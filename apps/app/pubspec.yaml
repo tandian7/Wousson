@@ -1,0 +1,49 @@
+name: wousson
+description: "Wousson - gestion de fermes avicoles pondeuses"
+publish_to: 'none'
+
+# Version unique MAJOR.MINOR.PATCH, partagee par Web, Android et iOS.
+# Voir docs/workflow.md, section Versions.
+#
+# 0.2.0 : la ferme porte le cheptel (ADR-009), suivi par periode (ADR-010),
+#         retrait de la couche offline (ADR-008). Trois ruptures de modele
+#         dans la meme livraison.
+version: 0.2.0+2
+
+environment:
+  sdk: ^3.11.1
+
+# `drift`, `drift_flutter` et `drift_dev` ont ete retires : l'application
+# n'a plus de base locale, elle ne parle qu'a Supabase. Voir
+# docs/architecture/ADR-008-supabase-source-unique.md.
+dependencies:
+  cupertino_icons: ^1.0.8
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.3.2
+  go_router: ^17.5.0
+  supabase_flutter: ^2.17.2
+  uuid: ^4.6.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # Les variantes 2.0x et 3.0x sont resolues automatiquement par Flutter.
+    # Ces fichiers ne sont references que par
+    # lib/shared/widgets/brand/wousson_logo.dart
+    - assets/brand/
+
+  fonts:
+    # docs/design-system.md demande Affogato, sinon une sans-serif tres
+    # proche. wousson-logo/README.md nomme ce repli : Plus Jakarta Sans.
+    # Licence SIL Open Font License 1.1, voir assets/fonts/OFL.txt
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800

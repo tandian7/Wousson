@@ -1,0 +1,420 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/providers.dart';
+import '../../../app/theme/wousson_colors.dart';
+import '../../../app/theme/wousson_theme.dart';
+import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_notification.dart';
+import '../../../shared/widgets/wousson_text_field.dart';
+import '../../finance/presentation/expense_sheet.dart' show FinanceDateField;
+import '../domain/inventory.dart';
+import 'inventory_providers.dart';
+
+/// Entree ou sortie de stock, cote gestionnaire.
+///
+/// LE SENS EST CHOISI D'ABORD. « Entree » et « sortie » ne sont pas deux
+/// valeurs d'une liste deroulante : ce sont deux gestes differents, et
+/// l'exploitant sait lequel il fait avant d'ouvrir l'ecran. Les separer
+/// evite le mouvement saisi a l'envers, qui fausse un stock sans qu'aucune
+/// erreur n'apparaisse.
+class MovementSheet extends ConsumerStatefulWidget {
+  const MovementSheet({
+    required this.farmId,
+    required this.item,
+    required this.entry,
+    super.key,
+  });
+
+  final String farmId;
+  final InventoryItem item;
+
+  /// `true` pour une entree, `false` pour une sortie.
+  final bool entry;
+
+  @override
+  ConsumerState<MovementSheet> createState() => _MovementSheetState();
+}
+
+class _MovementSheetState extends ConsumerState<MovementSheet> {
+  final _quantityController = TextEditingController();
+  final _costController = TextEditingController();
+  final _notesController = TextEditingController();
+
+  late InventoryMovementType _type = widget.entry
+      ? InventoryMovementType.purchase
+      : InventoryMovementType.loss;
+  DateTime _occurredOn = DateTime.now();
+  bool _submitting = false;
+  String? _error;
+
+  /// Les types proposes, selon le sens.
+  ///
+  /// `consumption` n'est PAS propose au gestionnaire : sortir l'aliment pour
+  /// les poules est un geste de terrain, et PostgreSQL le lui refuserait.
+  /// Afficher un choix que la base rejette produirait un bouton qui mene a
+  /// une erreur.
+  List<InventoryMovementType> get _options => widget.entry
+      ? const <InventoryMovementType>[
+          InventoryMovementType.purchase,
+          InventoryMovementType.adjustmentIn,
+          InventoryMovementType.transferIn,
+        ]
+      : const <InventoryMovementType>[
+          InventoryMovementType.loss,
+          InventoryMovementType.adjustmentOut,
+          InventoryMovementType.transferOut,
+        ];
+
+  @override
+  void dispose() {
+    _quantityController.dispose();
+    _costController.dispose();
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  double? _parse(TextEditingController c) =>
+      double.tryParse(c.text.trim().replaceAll(' ', '').replaceAll(',', '.'));
+
+  double get _quantity => _parse(_quantityController) ?? 0;
+
+  Future<void> _submit() async {
+    if (_quantity <= 0) {
+      setState(() => _error = 'Indiquez la quantite.');
+      return;
+    }
+
+    final userContext = ref.read(userContextProvider).value;
+    final organizationId = userContext?.organizationId;
+    if (organizationId == null) {
+      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+
+    try {
+      final cost = _parse(_costController);
+      final notes = _notesController.text.trim();
+
+      await ref
+          .read(inventoryRepositoryProvider)
+          .recordMovement(
+            organizationId: organizationId,
+            farmId: widget.farmId,
+            itemId: widget.item.id,
+            type: _type,
+            quantity: _quantity,
+            occurredOn: _occurredOn,
+            // Le cout ne vaut que pour un achat : une perte n'a pas de prix
+            // d'entree, et lui en donner un fausserait le cout de production.
+            unitCost: _type == InventoryMovementType.purchase ? cost : null,
+            currency: _type == InventoryMovementType.purchase && cost != null
+                ? ref.read(workingCurrencyProvider)
+                : null,
+            notes: notes.isEmpty ? null : notes,
+          );
+
+      ref
+        ..invalidate(stockProvider(widget.farmId))
+        ..invalidate(feedStockProvider(widget.farmId))
+        ..invalidate(movementsProvider(widget.farmId));
+
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _error = 'Le mouvement n a pas pu etre enregistre. $error';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final currency = ref.watch(workingCurrencyProvider);
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: WoussonSpacing.lg,
+        right: WoussonSpacing.lg,
+        top: WoussonSpacing.lg,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + WoussonSpacing.lg,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              widget.entry ? 'Entree de stock' : 'Sortie de stock',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: WoussonSpacing.xs),
+            Text(
+              widget.item.name,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: WoussonColors.blueLight,
+              ),
+            ),
+            const SizedBox(height: WoussonSpacing.lg),
+
+            Wrap(
+              spacing: WoussonSpacing.sm,
+              runSpacing: WoussonSpacing.sm,
+              children: <Widget>[
+                for (final type in _options)
+                  ChoiceChip(
+                    label: Text(type.label),
+                    selected: _type == type,
+                    onSelected: _submitting
+                        ? null
+                        : (_) => setState(() => _type = type),
+                  ),
+              ],
+            ),
+            const SizedBox(height: WoussonSpacing.lg),
+
+            WoussonTextField.number(
+              label: 'Quantite (${widget.item.unit})',
+              controller: _quantityController,
+              decimal: true,
+              enabled: !_submitting,
+              onChanged: (_) => setState(() {}),
+            ),
+
+            if (_type == InventoryMovementType.purchase) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonTextField.number(
+                label: 'Cout unitaire ($currency)',
+                helper:
+                    'Facultatif, mais c est lui qui alimente le cout de '
+                    'production par alveole.',
+                controller: _costController,
+                decimal: true,
+                enabled: !_submitting,
+              ),
+            ],
+
+            const SizedBox(height: WoussonSpacing.md),
+            WoussonTextField(
+              label: 'Note',
+              helper: 'Facultatif. Fournisseur, motif de la perte.',
+              controller: _notesController,
+              enabled: !_submitting,
+            ),
+            const SizedBox(height: WoussonSpacing.md),
+
+            FinanceDateField(
+              label: 'Date du mouvement',
+              value: _occurredOn,
+              enabled: !_submitting,
+              onPicked: (d) => setState(() => _occurredOn = d),
+            ),
+
+            if (_error != null) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonNotification.error(
+                message: _error!,
+                onDismiss: () => setState(() => _error = null),
+              ),
+            ],
+
+            const SizedBox(height: WoussonSpacing.xl),
+            WoussonButton.action(
+              label: 'Enregistrer',
+              icon: Icons.check,
+              expanded: true,
+              loading: _submitting,
+              onPressed: _submitting || _quantity <= 0 ? null : _submit,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Creation d'un article de stock.
+class NewItemSheet extends ConsumerStatefulWidget {
+  const NewItemSheet({required this.farmId, super.key});
+
+  final String farmId;
+
+  @override
+  ConsumerState<NewItemSheet> createState() => _NewItemSheetState();
+}
+
+class _NewItemSheetState extends ConsumerState<NewItemSheet> {
+  final _nameController = TextEditingController();
+  final _unitController = TextEditingController(text: 'kg');
+  final _thresholdController = TextEditingController();
+  final _rationController = TextEditingController();
+
+  InventoryCategory _category = InventoryCategory.feed;
+  bool _submitting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _unitController.dispose();
+    _thresholdController.dispose();
+    _rationController.dispose();
+    super.dispose();
+  }
+
+  double? _parse(TextEditingController c) =>
+      double.tryParse(c.text.trim().replaceAll(' ', '').replaceAll(',', '.'));
+
+  Future<void> _submit() async {
+    final name = _nameController.text.trim();
+    final unit = _unitController.text.trim();
+    if (name.isEmpty || unit.isEmpty) {
+      setState(() => _error = 'Le nom et l unite sont necessaires.');
+      return;
+    }
+
+    final userContext = ref.read(userContextProvider).value;
+    final organizationId = userContext?.organizationId;
+    if (organizationId == null) {
+      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+
+    try {
+      await ref
+          .read(inventoryRepositoryProvider)
+          .createItem(
+            organizationId: organizationId,
+            farmId: widget.farmId,
+            name: name,
+            category: _category,
+            unit: unit,
+            reorderThreshold: _parse(_thresholdController),
+            // La ration ne vaut que pour l'aliment : c'est elle qui donne
+            // l'autonomie en jours a l'agent terrain.
+            dailyRationPerHen: _category == InventoryCategory.feed
+                ? _parse(_rationController)
+                : null,
+          );
+
+      ref.invalidate(stockProvider(widget.farmId));
+      if (_category == InventoryCategory.feed) {
+        ref.invalidate(feedStockProvider(widget.farmId));
+      }
+
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _error = 'L article n a pas pu etre cree. $error';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: WoussonSpacing.lg,
+        right: WoussonSpacing.lg,
+        top: WoussonSpacing.lg,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + WoussonSpacing.lg,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text('Nouvel article', style: theme.textTheme.titleMedium),
+            const SizedBox(height: WoussonSpacing.lg),
+
+            Wrap(
+              spacing: WoussonSpacing.sm,
+              runSpacing: WoussonSpacing.sm,
+              children: <Widget>[
+                for (final category in InventoryCategory.values)
+                  ChoiceChip(
+                    label: Text(category.label),
+                    selected: _category == category,
+                    onSelected: _submitting
+                        ? null
+                        : (_) => setState(() => _category = category),
+                  ),
+              ],
+            ),
+            const SizedBox(height: WoussonSpacing.lg),
+
+            WoussonTextField(
+              label: 'Nom',
+              controller: _nameController,
+              enabled: !_submitting,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: WoussonSpacing.md),
+            WoussonTextField(
+              label: 'Unite',
+              helper: 'kg, sac, litre, unite.',
+              controller: _unitController,
+              enabled: !_submitting,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: WoussonSpacing.md),
+            WoussonTextField.number(
+              label: 'Seuil d alerte',
+              helper: 'Facultatif. En dessous, l ecran previent.',
+              controller: _thresholdController,
+              decimal: true,
+              enabled: !_submitting,
+            ),
+
+            if (_category == InventoryCategory.feed) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonTextField.number(
+                label: 'Ration par poule et par jour',
+                helper:
+                    'En unite de stock. Par exemple 0,12 kg. C est elle qui '
+                    'donne l autonomie en jours.',
+                controller: _rationController,
+                decimal: true,
+                enabled: !_submitting,
+              ),
+            ],
+
+            if (_error != null) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonNotification.error(
+                message: _error!,
+                onDismiss: () => setState(() => _error = null),
+              ),
+            ],
+
+            const SizedBox(height: WoussonSpacing.xl),
+            WoussonButton.primary(
+              label: 'Creer l article',
+              expanded: true,
+              loading: _submitting,
+              onPressed: _submitting ? null : _submit,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

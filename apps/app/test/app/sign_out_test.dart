@@ -1,0 +1,187 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/app/app.dart';
+import 'package:wousson/app/providers.dart';
+import 'package:wousson/core/auth/auth_repository.dart';
+import 'package:wousson/core/identity/user_context.dart';
+import 'package:wousson/core/permissions/roles.dart';
+import 'package:wousson/features/auth/presentation/sign_in_screen.dart';
+
+/// La deconnexion doit RAMENER A L'ECRAN DE CONNEXION.
+///
+/// Signale comme ne fonctionnant pas. Ce fichier sert d'abord a reproduire :
+/// on ne corrige pas un defaut qu'on n'a pas vu echouer.
+///
+/// Le faux depot imite le comportement reel du SDK Supabase : la session
+/// locale est effacee et l'evenement emis AVANT tout appel reseau, et un
+/// echec reseau survient ensuite sans annuler la deconnexion.
+///
+/// UN TEST A DISPARU ICI, et c'est une bonne nouvelle. « Une base locale en
+/// panne n'empeche pas de se deconnecter » verifiait que l'effacement du
+/// reglage local ne pouvait pas retenir quelqu'un dans sa session. Depuis
+/// ADR-008, il n'y a plus de reglage local a effacer : la propriete n'est
+/// plus a defendre par un test, elle tient par construction.
+class ControllableAuthRepository implements AuthRepository {
+  ControllableAuthRepository(this._user);
+
+  AuthUser? _user;
+  final _controller = StreamController<AuthUser?>.broadcast();
+
+  /// Motif d'echec de l'appel serveur, survenant apres l'effacement local.
+  String? failAfterLocalClear;
+
+  bool signOutCalled = false;
+
+  @override
+  AuthUser? get currentUser => _user;
+
+  @override
+  Stream<AuthUser?> get userChanges async* {
+    yield _user;
+    yield* _controller.stream;
+  }
+
+  @override
+  Future<SignInResult> signInWithPassword({
+    required String email,
+    required String password,
+  }) async => const SignInRejected();
+
+  @override
+  Future<PasswordResetResult> requestPasswordReset(String email) async =>
+      const PasswordResetRequested();
+
+  @override
+  Future<void> updatePassword(String password) async {}
+
+  @override
+  Future<void> signOut() async {
+    signOutCalled = true;
+
+    // Comme le SDK : on efface d'abord, on previent ensuite, et l'appel
+    // serveur ne vient qu'apres.
+    _user = null;
+    _controller.add(null);
+
+    final failure = failAfterLocalClear;
+    if (failure != null) throw Exception(failure);
+  }
+
+  void dispose() => _controller.close();
+}
+
+const _user = AuthUser(id: 'user-1', email: 'agent@test.invalid');
+
+UserContext _memberContext() => const UserContext(
+  userId: 'user-1',
+  isPlatformAdmin: false,
+  email: 'agent@test.invalid',
+  fullName: 'Fatoumata Camara',
+  organizationId: 'org-a',
+  organizationName: 'Ferme Demo',
+  role: OrgRole.fieldAgent,
+  status: MemberStatus.active,
+  // Sans ferme, volontairement. Ce fichier verifie la deconnexion, pas la
+  // collecte : donner un perimetre lancerait les requetes Supabase de
+  // l'ecran d'accueil, qui echoueraient faute de client initialise.
+  farmIds: <String>{},
+);
+
+/// Ouvre l'onglet Compte et fait defiler jusqu'a la deconnexion.
+///
+/// Le bouton vit en bas de l'ecran, apres les autres fonctionnalites, l'aide
+/// et les parametres. Sur un telephone il faut donc defiler pour l'atteindre,
+/// et un test qui l'ignore ne prouve rien de l'usage reel.
+Future<void> openAccountAndReachSignOut(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.text('Se deconnecter'),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  late ControllableAuthRepository auth;
+
+  setUp(() => auth = ControllableAuthRepository(_user));
+  tearDown(() => auth.dispose());
+
+  Future<void> pumpApp(WidgetTester tester) async {
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          // Le contexte suit la session : sans session, plus de contexte.
+          // C'est ce que fait le serveur, qui refuse le RPC sans jeton.
+          userContextProvider.overrideWith((ref) async {
+            final user = await ref.watch(authUserProvider.future);
+            return user == null
+                ? const UserContext.signedOut()
+                : _memberContext();
+          }),
+        ],
+        child: const WoussonApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('un agent connecte atteint son ecran Compte', (tester) async {
+    await pumpApp(tester);
+
+    expect(find.byType(SignInScreen), findsNothing);
+
+    await tester.tap(find.text('Compte'));
+    await tester.pumpAndSettle();
+
+    await openAccountAndReachSignOut(tester);
+    expect(find.text('Se deconnecter'), findsOneWidget);
+  });
+
+  testWidgets('se deconnecter ramene a l ecran de connexion', (tester) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Compte'));
+    await tester.pumpAndSettle();
+    await openAccountAndReachSignOut(tester);
+
+    await tester.tap(find.text('Se deconnecter'));
+    await tester.pumpAndSettle();
+
+    expect(auth.signOutCalled, isTrue);
+    expect(
+      find.byType(SignInScreen),
+      findsOneWidget,
+      reason: 'la session est fermee : plus aucun ecran metier ne doit rester',
+    );
+  });
+
+  testWidgets('un serveur injoignable n empeche pas de se deconnecter', (
+    tester,
+  ) async {
+    // Cas de l'agent de terrain hors zone. La session locale est deja
+    // effacee : le rester connecte parce que le serveur ne repond pas
+    // serait le pire resultat, il croirait avoir quitte l'application.
+    auth.failAfterLocalClear = 'reseau injoignable';
+
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Compte'));
+    await tester.pumpAndSettle();
+    await openAccountAndReachSignOut(tester);
+
+    await tester.tap(find.text('Se deconnecter'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SignInScreen), findsOneWidget);
+  });
+}

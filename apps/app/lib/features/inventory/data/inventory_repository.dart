@@ -1,0 +1,229 @@
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import 'package:uuid/uuid.dart';
+
+import '../../livestock/domain/livestock_event.dart' show productionDay;
+import '../domain/inventory.dart';
+
+/// Acces aux stocks, directement sur Supabase.
+///
+/// AUCUN filtre `organization_id` ici : les politiques RLS filtrent deja.
+/// Ajouter un filtre client laisserait croire que c'est lui qui protege, et
+/// masquerait une faille de policy au lieu de la reveler.
+///
+/// QUI ECRIT QUOI, porte par PostgreSQL et rappele ici pour le lecteur :
+///
+///   achat, correction, perte, transfert   gestionnaire
+///   consommation                          agent terrain
+///
+/// L'application ne teste pas ces roles -- elle demande une permission pour
+/// afficher un bouton, et PostgreSQL tranche.
+class InventoryRepository {
+  const InventoryRepository(this._client, {Uuid uuid = const Uuid()})
+    : _uuid = uuid;
+
+  final supabase.SupabaseClient _client;
+  final Uuid _uuid;
+
+  // -------------------------------------------------------------------
+  // Lecture
+  // -------------------------------------------------------------------
+
+  /// Articles actifs d'une ferme.
+  Future<List<InventoryItem>> items(
+    String farmId, {
+    InventoryCategory? category,
+    bool activeOnly = true,
+  }) async {
+    var query = _client.from('inventory_items').select().eq('farm_id', farmId);
+    if (activeOnly) query = query.eq('is_active', true);
+    if (category != null) query = query.eq('category', category.wireName);
+
+    final rows = await query.order('name');
+    return rows.map(InventoryItem.fromRow).toList(growable: false);
+  }
+
+  /// Niveaux courants, indexes par article.
+  Future<Map<String, InventoryLevel>> levels(String farmId) async {
+    final rows = await _client
+        .from('inventory_levels')
+        .select()
+        .eq('farm_id', farmId);
+
+    return <String, InventoryLevel>{
+      for (final row in rows)
+        row['item_id'] as String: InventoryLevel.fromRow(row),
+    };
+  }
+
+  /// Articles et niveaux assembles, prets a afficher.
+  ///
+  /// DEUX REQUETES, PAS UNE JOINTURE. Un article sans aucun mouvement
+  /// n'apparait pas dans la vue : une jointure interne le ferait
+  /// disparaitre de l'ecran alors qu'il existe et vaut zero.
+  Future<List<StockLine>> stock(
+    String farmId, {
+    InventoryCategory? category,
+  }) async {
+    final [itemRows, levelMap] = await Future.wait<Object>([
+      items(farmId, category: category),
+      levels(farmId),
+    ]);
+
+    final list = itemRows as List<InventoryItem>;
+    final byItem = levelMap as Map<String, InventoryLevel>;
+
+    return list
+        .map((item) => StockLine(item: item, level: byItem[item.id]))
+        .toList(growable: false);
+  }
+
+  /// Mouvements d'une ferme, du plus recent au plus ancien.
+  Future<List<InventoryMovement>> movements(
+    String farmId, {
+    String? itemId,
+    int limit = 50,
+  }) async {
+    var query = _client
+        .from('inventory_movements')
+        .select()
+        .eq('farm_id', farmId);
+    if (itemId != null) query = query.eq('item_id', itemId);
+
+    final rows = await query
+        .order('occurred_on', ascending: false)
+        .order('created_at', ascending: false)
+        .limit(limit);
+
+    return rows.map(InventoryMovement.fromRow).toList(growable: false);
+  }
+
+  // -------------------------------------------------------------------
+  // Ecriture
+  // -------------------------------------------------------------------
+
+  /// Cree un article.
+  Future<InventoryItem> createItem({
+    required String organizationId,
+    required String farmId,
+    required String name,
+    required InventoryCategory category,
+    required String unit,
+    double? reorderThreshold,
+    double? dailyRationPerHen,
+  }) async {
+    final created = await _client
+        .from('inventory_items')
+        .insert(
+          InventoryItem(
+            id: '',
+            organizationId: organizationId,
+            farmId: farmId,
+            name: name,
+            category: category,
+            unit: unit,
+            reorderThreshold: reorderThreshold,
+            dailyRationPerHen: dailyRationPerHen,
+          ).toPayload(),
+        )
+        .select()
+        .single();
+
+    return InventoryItem.fromRow(created);
+  }
+
+  /// Enregistre un mouvement.
+  ///
+  /// Le cout unitaire et la devise vont ensemble : `docs/finance-billing.md`
+  /// interdit un montant nu, et un domaine PostgreSQL le refuserait de toute
+  /// facon. On le verifie ici pour le dire clairement plutot que de laisser
+  /// remonter une erreur de contrainte.
+  Future<InventoryMovement> recordMovement({
+    required String organizationId,
+    required String farmId,
+    required String itemId,
+    required InventoryMovementType type,
+    required double quantity,
+    required DateTime occurredOn,
+    double? unitCost,
+    String? currency,
+    String? reversesMovementId,
+    String? notes,
+  }) async {
+    if (quantity <= 0) {
+      throw ArgumentError.value(
+        quantity,
+        'quantity',
+        'le sens vient du type, jamais du signe : la quantite est positive',
+      );
+    }
+    if ((unitCost == null) != (currency == null)) {
+      throw ArgumentError.value(
+        unitCost,
+        'unitCost/currency',
+        'un montant ne va jamais sans sa devise',
+      );
+    }
+
+    final created = await _client
+        .from('inventory_movements')
+        .insert(
+          InventoryMovement(
+            id: '',
+            organizationId: organizationId,
+            farmId: farmId,
+            itemId: itemId,
+            type: type,
+            quantity: quantity,
+            occurredOn: productionDay(occurredOn),
+            operationId: _uuid.v4(),
+            unitCost: unitCost,
+            currency: currency,
+            reversesMovementId: reversesMovementId,
+            notes: notes,
+          ).toPayload(),
+        )
+        .select()
+        .single();
+
+    return InventoryMovement.fromRow(created);
+  }
+
+  /// Annule un mouvement par son inverse.
+  ///
+  /// UN MOUVEMENT NE SE MODIFIE PAS. `inventory_movements` n'a aucune policy
+  /// de mise a jour : corriger une erreur, c'est ecrire le mouvement
+  /// contraire, qui porte `reverses_movement_id` et laisse les deux traces.
+  ///
+  /// C'est ce que l'ADR-003 impose, et ce n'est pas une convention d'equipe :
+  /// le SGBD refuse l'autre chemin.
+  Future<InventoryMovement> reverse(
+    InventoryMovement original, {
+    required String reason,
+  }) {
+    return recordMovement(
+      organizationId: original.organizationId,
+      farmId: original.farmId,
+      itemId: original.itemId,
+      type: _opposite(original.type),
+      quantity: original.quantity,
+      // A LA DATE DU JOUR, pas a celle de l'original : la correction est un
+      // fait d'aujourd'hui. La reporter a la date d'origine changerait
+      // retroactivement un stock que quelqu'un a peut-etre deja lu.
+      occurredOn: DateTime.now(),
+      unitCost: original.unitCost,
+      currency: original.currency,
+      reversesMovementId: original.id,
+      notes: reason,
+    );
+  }
+
+  /// Le mouvement qui annule celui-ci.
+  ///
+  /// Les corrections d'inventaire servent de contraire universel : elles
+  /// disent « cette ligne n'aurait pas du exister », sans pretendre qu'un
+  /// achat a ete rembourse ou qu'une perte a ete retrouvee.
+  static InventoryMovementType _opposite(InventoryMovementType type) =>
+      type.isEntry
+      ? InventoryMovementType.adjustmentOut
+      : InventoryMovementType.adjustmentIn;
+}

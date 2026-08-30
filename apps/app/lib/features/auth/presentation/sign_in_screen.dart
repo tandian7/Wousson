@@ -1,0 +1,196 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/providers.dart';
+import '../../../app/theme/wousson_colors.dart';
+import '../../../app/theme/wousson_theme.dart';
+import '../../../core/auth/auth_repository.dart';
+import '../../../shared/widgets/brand/wousson_logo.dart';
+import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_notification.dart';
+import '../../../shared/widgets/wousson_text_field.dart';
+import 'password_reset_sheet.dart';
+
+/// Ecran de connexion.
+///
+/// Aucune logique metier : l'ecran collecte deux champs, delegue au depot
+/// d'authentification et traduit le resultat en message. La redirection est
+/// faite par le routeur, qui observe la session.
+class SignInScreen extends ConsumerStatefulWidget {
+  const SignInScreen({super.key});
+
+  @override
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends ConsumerState<SignInScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  bool _submitting = false;
+  bool _obscurePassword = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  /// Ouvre la demande de reinitialisation.
+  ///
+  /// L'adresse deja saisie est reprise : quelqu'un qui vient d'echouer a se
+  /// connecter n'a pas a la retaper.
+  void _openPasswordReset() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => PasswordResetSheet(email: _emailController.text.trim()),
+    );
+  }
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+
+    final result = await ref
+        .read(authRepositoryProvider)
+        .signInWithPassword(
+          email: _emailController.text,
+          password: _passwordController.text,
+        );
+
+    if (!mounted) return;
+
+    setState(() {
+      _submitting = false;
+      _error = switch (result) {
+        SignInSucceeded() => null,
+        // Volontairement identique pour une adresse inconnue et un mot de
+        // passe faux : distinguer les deux renseignerait un attaquant sur
+        // les comptes existants.
+        SignInRejected() => 'Adresse ou mot de passe incorrect.',
+        SignInUnavailable() =>
+          'Serveur injoignable. Verifiez votre connexion et reessayez.',
+        SignInFailed(:final reason) => 'Connexion impossible. $reason',
+      };
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final layout = WoussonLayout.of(MediaQuery.sizeOf(context).width);
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(WoussonSpacing.lg),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Center(
+                      child: WoussonLogo.vertical(
+                        height: layout.isMobile ? 56 : 72,
+                      ),
+                    ),
+                    const SizedBox(height: WoussonSpacing.lg),
+                    WoussonTextField(
+                      label: 'Adresse e-mail',
+                      controller: _emailController,
+                      enabled: !_submitting,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.next,
+                      prefixIcon: Icons.mail_outline,
+                      autofillHints: const <String>[AutofillHints.email],
+                      validator: (value) {
+                        final text = value?.trim() ?? '';
+                        if (text.isEmpty) return 'Saisissez votre adresse.';
+                        if (!text.contains('@') || text.length < 5) {
+                          return 'Cette adresse ne semble pas valide.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: WoussonSpacing.md),
+                    WoussonTextField(
+                      label: 'Mot de passe',
+                      controller: _passwordController,
+                      enabled: !_submitting,
+                      obscureText: _obscurePassword,
+                      textInputAction: TextInputAction.done,
+                      prefixIcon: Icons.lock_outline,
+                      autofillHints: const <String>[AutofillHints.password],
+                      onSubmitted: (_) => _submit(),
+                      suffix: IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                          size: 20,
+                        ),
+                        tooltip: _obscurePassword ? 'Afficher' : 'Masquer',
+                        onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                      ),
+                      validator: (value) => (value?.isEmpty ?? true)
+                          ? 'Saisissez votre mot de passe.'
+                          : null,
+                    ),
+                    if (_error != null) ...<Widget>[
+                      const SizedBox(height: WoussonSpacing.md),
+                      WoussonNotification.error(
+                        message: _error!,
+                        onDismiss: () => setState(() => _error = null),
+                      ),
+                    ],
+                    const SizedBox(height: WoussonSpacing.lg),
+                    WoussonButton.primary(
+                      label: 'Se connecter',
+                      onPressed: _submit,
+                      loading: _submitting,
+                      expanded: true,
+                    ),
+
+                    // Sous le bouton, pas au-dessus : on n'y arrive
+                    // qu'apres avoir essaye. Le placer plus haut le mettrait
+                    // sur le chemin de ceux qui se souviennent.
+                    const SizedBox(height: WoussonSpacing.sm),
+                    Center(
+                      child: TextButton(
+                        onPressed: _submitting ? null : _openPasswordReset,
+                        child: const Text('Mot de passe oublie ?'),
+                      ),
+                    ),
+
+                    const SizedBox(height: WoussonSpacing.sm),
+                    Text(
+                      'L acces a Wousson se fait par invitation. '
+                      'Contactez le responsable de votre ferme.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: WoussonColors.blueLight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

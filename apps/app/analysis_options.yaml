@@ -1,0 +1,46 @@
+# Analyse statique de l'application Wousson.
+#
+# Toute regle ajoutee ici doit rester tenable : la CI echoue sur le moindre
+# avertissement (voir .github/workflows/, etape CI du socle).
+
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+  errors:
+    # Les marqueurs TODO(PRODUCTION) prevus par CLAUDE.md sont volontaires :
+    # ils ne doivent pas polluer la sortie de l'analyse.
+    todo: ignore
+
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/generated_plugin_registrant.dart"
+
+linter:
+  rules:
+    - always_declare_return_types
+    - avoid_dynamic_calls
+    - avoid_print
+    - avoid_slow_async_io
+    - cancel_subscriptions
+    - close_sinks
+    - depend_on_referenced_packages
+    - directives_ordering
+    - omit_local_variable_types
+    - only_throw_errors
+    - prefer_final_locals
+    - prefer_single_quotes
+    - require_trailing_commas
+    - sort_pub_dependencies
+    - test_types_in_equals
+    - throw_in_finally
+    - unawaited_futures
+    - unnecessary_await_in_return
+    - unnecessary_lambdas
+    - unnecessary_parenthesis
+    - use_super_parameters

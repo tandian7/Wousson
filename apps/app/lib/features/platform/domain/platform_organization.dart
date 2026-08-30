@@ -1,0 +1,135 @@
+import '../../../core/permissions/roles.dart';
+
+/// Une organisation cliente, vue depuis la console plateforme.
+///
+/// Ne porte AUCUNE donnee d'exploitation : ni collecte, ni cheptel, ni
+/// finance. Uniquement la structure et les personnes, ce dont l'equipe
+/// Wousson a besoin pour ouvrir et suivre un compte.
+/// Voir `docs/architecture/ADR-004-acces-support-plateforme.md`.
+class PlatformOrganization {
+  const PlatformOrganization({
+    required this.id,
+    required this.name,
+    required this.slug,
+    required this.farms,
+    required this.members,
+    required this.pendingInvitations,
+    this.createdAt,
+  });
+
+  factory PlatformOrganization.fromJson(Map<String, Object?> json) {
+    final farms = json['farms'];
+    final members = json['members'];
+
+    return PlatformOrganization(
+      id: json['id']! as String,
+      name: json['name']! as String,
+      slug: json['slug'] as String? ?? '',
+      createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+      farms: farms is List
+          ? farms
+                .map((f) => PlatformFarm.fromJson(f as Map<String, Object?>))
+                .toList()
+          : const <PlatformFarm>[],
+      members: members is List
+          ? members
+                .map((m) => PlatformMember.fromJson(m as Map<String, Object?>))
+                .toList()
+          : const <PlatformMember>[],
+      pendingInvitations: (json['pending_invitations'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  final String id;
+  final String name;
+  final String slug;
+  final DateTime? createdAt;
+  final List<PlatformFarm> farms;
+  final List<PlatformMember> members;
+  final int pendingInvitations;
+
+  /// Le ou les responsables de l'organisation.
+  List<PlatformMember> get managers =>
+      members.where((m) => m.role == OrgRole.farmManager).toList();
+
+  /// Une organisation sans responsable actif est inexploitable : personne
+  /// ne peut y inviter qui que ce soit. C'est la situation a corriger en
+  /// priorite, et la console doit la signaler.
+  bool get hasActiveManager =>
+      managers.any((m) => m.status == MemberStatus.active);
+}
+
+class PlatformFarm {
+  const PlatformFarm({
+    required this.id,
+    required this.name,
+    required this.isActive,
+  });
+
+  factory PlatformFarm.fromJson(Map<String, Object?> json) => PlatformFarm(
+    id: json['id']! as String,
+    name: json['name']! as String,
+    isActive: json['is_active'] != false,
+  );
+
+  final String id;
+  final String name;
+  final bool isActive;
+}
+
+class PlatformMember {
+  const PlatformMember({
+    required this.userId,
+    required this.role,
+    required this.status,
+    this.email,
+    this.fullName,
+    this.joinedAt,
+  });
+
+  factory PlatformMember.fromJson(Map<String, Object?> json) => PlatformMember(
+    userId: json['user_id']! as String,
+    role: OrgRole.tryParse(json['role'] as String?),
+    status: MemberStatus.tryParse(json['status'] as String?),
+    email: json['email'] as String?,
+    fullName: json['full_name'] as String?,
+    joinedAt: DateTime.tryParse(json['joined_at'] as String? ?? ''),
+  );
+
+  final String userId;
+  final OrgRole? role;
+  final MemberStatus? status;
+  final String? email;
+  final String? fullName;
+  final DateTime? joinedAt;
+
+  String get displayName {
+    final name = fullName?.trim();
+    if (name != null && name.isNotEmpty) return name;
+    return email?.trim().isNotEmpty ?? false ? email! : 'Compte sans nom';
+  }
+}
+
+/// Resultat de l'ouverture d'un client.
+class ProvisionedOrganization {
+  const ProvisionedOrganization({
+    required this.organizationId,
+    required this.organizationName,
+    required this.managerEmail,
+    required this.invitationToken,
+    this.farmId,
+    this.acceptUrl,
+    this.deliveredByEmail = false,
+  });
+
+  final String organizationId;
+  final String organizationName;
+  final String managerEmail;
+
+  /// Retourne une seule fois. Le responsable en a besoin pour rejoindre.
+  final String invitationToken;
+
+  final String? farmId;
+  final String? acceptUrl;
+  final bool deliveredByEmail;
+}
