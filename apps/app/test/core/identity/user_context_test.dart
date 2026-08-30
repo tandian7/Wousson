@@ -1,0 +1,192 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/core/identity/user_context.dart';
+import 'package:wousson/core/permissions/access_control.dart';
+import 'package:wousson/core/permissions/access_scope.dart';
+import 'package:wousson/core/permissions/permissions.dart';
+import 'package:wousson/core/permissions/roles.dart';
+
+/// Reponse type de `public.current_user_context()`.
+Map<String, Object?> contextJson({
+  bool authenticated = true,
+  String? userId = 'user-1',
+  bool isPlatformAdmin = false,
+  String? organizationId,
+  String? role,
+  String? status,
+  List<String> farmIds = const <String>[],
+}) {
+  return <String, Object?>{
+    'authenticated': authenticated,
+    'user_id': userId,
+    'email': 'membre@test.invalid',
+    'full_name': 'Mariama Diallo',
+    'is_platform_admin': isPlatformAdmin,
+    'organization_id': organizationId,
+    'organization_name': organizationId == null ? null : 'Ferme Demo',
+    'organization_currency': organizationId == null ? null : 'GNF',
+    'role': role,
+    'status': status,
+    'member_since': '2026-01-15T08:00:00Z',
+    'farm_ids': farmIds,
+  };
+}
+
+void main() {
+  group('Lecture de la reponse serveur', () {
+    test('un membre actif est lu au complet', () {
+      final context = UserContext.fromJson(
+        contextJson(
+          organizationId: 'org-a',
+          role: 'farm_manager',
+          status: 'active',
+          farmIds: <String>['farm-1', 'farm-2'],
+        ),
+      );
+
+      expect(context.organizationId, 'org-a');
+      expect(context.role, OrgRole.farmManager);
+      expect(context.status, MemberStatus.active);
+      expect(context.farmIds, <String>{'farm-1', 'farm-2'});
+      expect(context.isOrganizationMember, isTrue);
+      expect(context.hasNoOrganization, isFalse);
+    });
+
+    test('une session absente donne l etat deconnecte', () {
+      final context = UserContext.fromJson(<String, Object?>{
+        'authenticated': false,
+      });
+
+      expect(context.isSignedOut, isTrue);
+      expect(context.isOrganizationMember, isFalse);
+    });
+
+    test('un role inconnu du client ne devient jamais un acces', () {
+      final context = UserContext.fromJson(
+        contextJson(
+          organizationId: 'org-a',
+          role: 'super_admin',
+          status: 'active',
+        ),
+      );
+
+      expect(context.role, isNull);
+      expect(
+        context.isOrganizationMember,
+        isFalse,
+        reason: 'un role qu on ne sait pas lire se refuse, il ne se devine pas',
+      );
+    });
+
+    test('un statut non actif ne vaut pas appartenance', () {
+      for (final status in <String>['invited', 'suspended', 'disabled']) {
+        final context = UserContext.fromJson(
+          contextJson(
+            organizationId: 'org-a',
+            role: 'farm_manager',
+            status: status,
+          ),
+        );
+        expect(
+          context.isOrganizationMember,
+          isFalse,
+          reason: 'le statut $status ne doit rien ouvrir',
+        );
+      }
+    });
+  });
+
+  group('Les trois etats sont distincts', () {
+    test('deconnecte', () {
+      const context = UserContext.signedOut();
+      expect(context.isSignedOut, isTrue);
+      expect(context.hasNoOrganization, isFalse);
+      expect(context.isOrganizationMember, isFalse);
+    });
+
+    test('connecte sans organisation', () {
+      final context = UserContext.fromJson(contextJson());
+      expect(context.isSignedOut, isFalse);
+      expect(context.hasNoOrganization, isTrue);
+      expect(context.isOrganizationMember, isFalse);
+    });
+
+    test('membre d une organisation', () {
+      final context = UserContext.fromJson(
+        contextJson(
+          organizationId: 'org-a',
+          role: 'field_agent',
+          status: 'active',
+        ),
+      );
+      expect(context.isSignedOut, isFalse);
+      expect(context.hasNoOrganization, isFalse);
+      expect(context.isOrganizationMember, isTrue);
+    });
+
+    test("l'administrateur plateforme est connecte sans organisation", () {
+      final context = UserContext.fromJson(contextJson(isPlatformAdmin: true));
+      expect(context.hasNoOrganization, isTrue);
+      expect(context.isPlatformAdmin, isTrue);
+    });
+  });
+
+  group('Du contexte aux permissions', () {
+    test('un administrateur plateforme obtient ses droits plateforme', () {
+      final scope = AccessScope.fromContext(
+        UserContext.fromJson(contextJson(isPlatformAdmin: true)),
+      );
+      final access = AccessControl(scope);
+
+      expect(access.can(Permissions.usersManage), isTrue);
+      expect(access.can(Permissions.organizationsManage), isTrue);
+      expect(
+        access.can(Permissions.productionRead),
+        isFalse,
+        reason: 'ADR-004 : aucune donnee operationnelle',
+      );
+    });
+
+    test('un agent terrain saisit mais ne lit pas les finances', () {
+      final scope = AccessScope.fromContext(
+        UserContext.fromJson(
+          contextJson(
+            organizationId: 'org-a',
+            role: 'field_agent',
+            status: 'active',
+            farmIds: <String>['farm-1'],
+          ),
+        ),
+      );
+      final access = AccessControl(scope);
+
+      expect(access.can(Permissions.productionCreate), isTrue);
+      expect(access.can(Permissions.financeRead), isFalse);
+      expect(access.canInFarm(Permissions.productionCreate, 'farm-1'), isTrue);
+      expect(
+        access.canInFarm(Permissions.productionCreate, 'farm-2'),
+        isFalse,
+        reason: 'le perimetre vient du serveur, pas du client',
+      );
+    });
+
+    test('un membre suspendu perd tout, malgre son role', () {
+      final scope = AccessScope.fromContext(
+        UserContext.fromJson(
+          contextJson(
+            organizationId: 'org-a',
+            role: 'farm_manager',
+            status: 'suspended',
+            farmIds: <String>['farm-1'],
+          ),
+        ),
+      );
+
+      expect(AccessControl(scope).grantedPermissions, isEmpty);
+    });
+
+    test('une session absente ne donne aucune permission', () {
+      final scope = AccessScope.fromContext(const UserContext.signedOut());
+      expect(AccessControl(scope).grantedPermissions, isEmpty);
+    });
+  });
+}

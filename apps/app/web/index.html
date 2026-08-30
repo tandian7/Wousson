@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!--
+    Chemin de base, remplace par l'argument `--base-href` de `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Wousson - gestion de fermes avicoles pondeuses">
+
+  <!-- Bleu Wousson. Colore la barre du navigateur et la barre systeme
+       lorsque l'application est installee. -->
+  <meta name="theme-color" content="#124483">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Wousson">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>Wousson</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    /*
+      Splash screen web : fond bleu plein, marque blanche centree.
+      Identique a Android et a iOS. Aucune animation, aucun degrade.
+
+      Ces valeurs sont ecrites ici parce qu'elles doivent s'appliquer avant
+      que Flutter ne demarre : aucun theme Dart n'existe encore a ce moment.
+      C'est le seul endroit du projet ou une couleur de marque est ecrite
+      hors du theme, et c'est structurellement inevitable.
+    */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #124483;
+    }
+
+    #wousson-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #124483;
+    }
+
+    /* Ratio 4 pour 5, jamais deforme. */
+    #wousson-splash img {
+      width: 80px;
+      height: 100px;
+    }
+
+    /* Retire des que Flutter a peint sa premiere image. */
+    body.flutter-ready #wousson-splash {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="wousson-splash">
+    <img src="icons/splash-mark.png" alt="Wousson" width="80" height="100">
+  </div>
+
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Le splash disparait lorsque Flutter a rendu sa premiere image.
+    window.addEventListener('flutter-first-frame', function () {
+      document.body.classList.add('flutter-ready');
+    });
+  </script>
+</body>
+</html>

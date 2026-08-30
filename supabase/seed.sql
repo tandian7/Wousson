@@ -1,0 +1,3 @@
+-- Donnees de developpement local uniquement.
+-- Ce fichier n'est jamais applique en staging ni en production.
+-- Il sera rempli quand le schema existera (etape 2 du socle).

@@ -1,0 +1,376 @@
+// Jeu de donnees des tests d'isolation.
+//
+// Deux organisations concurrentes, chacune avec ses fermes, ses lots et
+// ses ecritures. Tous les roles et tous les statuts sont representes, y
+// compris ceux qui ne doivent rien voir.
+//
+// Tout est insere avec le role de session (`postgres`), qui contourne RLS.
+// Les tests, eux, lisent avec l'identite d'utilisateurs reels.
+
+const INSTANCE = '00000000-0000-0000-0000-000000000000';
+
+/** Identifiants fixes, lisibles dans les messages d'echec. */
+export const ids = {
+  orgA: 'a0000000-0000-4000-8000-000000000001',
+  orgB: 'b0000000-0000-4000-8000-000000000001',
+
+  farmA1: 'a0000000-0000-4000-8000-0000000000f1',
+  farmA2: 'a0000000-0000-4000-8000-0000000000f2',
+  farmB1: 'b0000000-0000-4000-8000-0000000000f1',
+
+  // Organisation A
+  aManager: 'a0000000-0000-4000-8000-00000000aa01',
+  aOperator: 'a0000000-0000-4000-8000-00000000aa02',
+  aAgent: 'a0000000-0000-4000-8000-00000000aa03',
+  aSuspended: 'a0000000-0000-4000-8000-00000000aa04',
+  aDisabled: 'a0000000-0000-4000-8000-00000000aa05',
+  aInvited: 'a0000000-0000-4000-8000-00000000aa06',
+
+  // Organisation B
+  bManager: 'b0000000-0000-4000-8000-00000000bb01',
+
+  // Equipe plateforme
+  platform: 'c0000000-0000-4000-8000-00000000cc01',
+
+  // Utilisateur authentifie sans aucune appartenance : ni membre, ni
+  // equipe plateforme. Cas D des exigences d'isolation.
+  orphan: 'e0000000-0000-4000-8000-00000000ee01',
+
+  // Ressources metier. Un UUID n'accepte que des caracteres
+  // hexadecimaux : pas de `s` pour sale.
+  //
+  // Ni lot ni batiment : la ferme porte le cheptel (ADR-009).
+  itemA1: 'a0000000-0000-4000-8000-0000000000d1',
+  expenseA1: 'a0000000-0000-4000-8000-0000000000e1',
+  expenseConfirmed: 'a0000000-0000-4000-8000-0000000000e2',
+  saleA1: 'a0000000-0000-4000-8000-00000000005a',
+  eventA1: 'a0000000-0000-4000-8000-0000000000ec',
+  collectionA1: 'a0000000-0000-4000-8000-0000000000cc',
+  planFree: 'd0000000-0000-4000-8000-0000000000f0',
+};
+
+// Les identifiants ci-dessus doivent rester des UUID valides.
+for (const [key, value] of Object.entries(ids)) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value)) {
+    throw new Error(`fixture: identifiant invalide pour ${key} : ${value}`);
+  }
+}
+
+async function createUser(client, id, email) {
+  await client.query(
+    `insert into auth.users (id, instance_id, aud, role, email)
+     values ($1, $2, 'authenticated', 'authenticated', $3)`,
+    [id, INSTANCE, email],
+  );
+}
+
+async function addMember(client, orgId, userId, role, status) {
+  await client.query(
+    `insert into public.organization_members
+       (organization_id, user_id, role, status)
+     values ($1, $2, $3, $4)`,
+    [orgId, userId, role, status],
+  );
+}
+
+export async function seed(client) {
+  // --- Comptes -------------------------------------------------------
+  await createUser(client, ids.aManager, 'manager.a@test.invalid');
+  await createUser(client, ids.aOperator, 'operator.a@test.invalid');
+  await createUser(client, ids.aAgent, 'agent.a@test.invalid');
+  await createUser(client, ids.aSuspended, 'suspended.a@test.invalid');
+  await createUser(client, ids.aDisabled, 'disabled.a@test.invalid');
+  await createUser(client, ids.aInvited, 'invited.a@test.invalid');
+  await createUser(client, ids.bManager, 'manager.b@test.invalid');
+  await createUser(client, ids.platform, 'platform@test.invalid');
+  await createUser(client, ids.orphan, 'orphelin@test.invalid');
+
+  await client.query('insert into app.platform_admins (user_id) values ($1)', [
+    ids.platform,
+  ]);
+
+  // --- Organisations et fermes ---------------------------------------
+  await client.query(
+    `insert into public.organizations (id, name, slug) values
+       ($1, 'Organisation Alpha', 'test-alpha'),
+       ($2, 'Organisation Beta',  'test-beta')`,
+    [ids.orgA, ids.orgB],
+  );
+
+  await client.query(
+    `insert into public.farms (id, organization_id, name) values
+       ($1, $4, 'Ferme Conakry'),
+       ($2, $4, 'Ferme Kindia'),
+       ($3, $5, 'Ferme Labe')`,
+    [ids.farmA1, ids.farmA2, ids.farmB1, ids.orgA, ids.orgB],
+  );
+
+  // --- Appartenances --------------------------------------------------
+  await addMember(client, ids.orgA, ids.aManager, 'farm_manager', 'active');
+  await addMember(client, ids.orgA, ids.aOperator, 'farm_operator', 'active');
+  await addMember(client, ids.orgA, ids.aAgent, 'field_agent', 'active');
+  await addMember(client, ids.orgA, ids.aSuspended, 'farm_operator', 'suspended');
+  await addMember(client, ids.orgA, ids.aDisabled, 'farm_manager', 'disabled');
+  await addMember(client, ids.orgA, ids.aInvited, 'field_agent', 'invited');
+  await addMember(client, ids.orgB, ids.bManager, 'farm_manager', 'active');
+
+  // Scope ferme : l'operateur, l'agent et le suspendu ne sont rattaches
+  // qu'a la ferme A1. Le farm_manager n'a pas besoin de rattachement, il
+  // voit toute son organisation.
+  for (const userId of [ids.aOperator, ids.aAgent, ids.aSuspended]) {
+    await client.query(
+      `insert into public.farm_members (organization_id, farm_id, user_id)
+       values ($1, $2, $3)`,
+      [ids.orgA, ids.farmA1, userId],
+    );
+  }
+
+  // --- Invitations -----------------------------------------------------
+  await client.query(
+    `insert into public.invitations
+       (organization_id, email, role, token_hash, expires_at)
+     values ($1, 'nouvelle@test.invalid', 'field_agent', 'empreinte-test-a',
+             now() + interval '7 days')`,
+    [ids.orgA],
+  );
+
+  // --- Cheptel --------------------------------------------------------
+  //
+  // Mise en place initiale, puis une mortalite. Les evenements se
+  // rattachent a la FERME : ni lot ni batiment (ADR-009).
+  await client.query(
+    `insert into public.livestock_events
+       (id, organization_id, farm_id, event_type, quantity,
+        occurred_on, is_initial, hatch_date, breed, operation_id)
+     values
+       ($1, $2, $3, 'arrival', 1000, date '2026-01-15', true,
+        date '2025-09-01', 'ISA Brown', gen_random_uuid()),
+       (gen_random_uuid(), $2, $3, 'mortality', 12, date '2026-02-10',
+        false, null, null, gen_random_uuid())`,
+    [ids.eventA1, ids.orgA, ids.farmA1],
+  );
+
+  await client.query(
+    `insert into public.livestock_events
+       (organization_id, farm_id, event_type, quantity,
+        occurred_on, is_initial, operation_id)
+     values ($1, $2, 'arrival', 800, date '2026-01-20', true,
+             gen_random_uuid())`,
+    [ids.orgB, ids.farmB1],
+  );
+
+  // --- Production ------------------------------------------------------
+  await client.query(
+    `insert into public.egg_collections
+       (id, organization_id, farm_id, collection_date, trays,
+        units, operation_id)
+     values ($1, $2, $3, date '2026-02-10', 30, 7, gen_random_uuid())`,
+    [ids.collectionA1, ids.orgA, ids.farmA1],
+  );
+
+  // --- Stocks -----------------------------------------------------------
+  await client.query(
+    `insert into public.inventory_items
+       (id, organization_id, farm_id, name, category, unit,
+        daily_ration_per_hen)
+     values ($1, $2, $3, 'Aliment ponte', 'feed', 'kg', 0.120)`,
+    [ids.itemA1, ids.orgA, ids.farmA1],
+  );
+
+  await client.query(
+    `insert into public.inventory_movements
+       (organization_id, farm_id, item_id, movement_type, quantity,
+        occurred_on, unit_cost, currency, operation_id)
+     values ($1, $2, $3, 'purchase', 500, date '2026-02-01', 8500, 'GNF',
+             gen_random_uuid())`,
+    [ids.orgA, ids.farmA1, ids.itemA1],
+  );
+
+  // --- Finances ---------------------------------------------------------
+  await client.query(
+    `insert into public.expenses
+       (id, organization_id, farm_id, category, amount, currency, status,
+        incurred_on, operation_id)
+     values
+       ($1, $3, $4, 'feed', 4250000, 'GNF', 'draft', date '2026-02-01',
+        gen_random_uuid()),
+       ($2, $3, $4, 'health', 300000, 'GNF', 'confirmed', date '2026-02-05',
+        gen_random_uuid())`,
+    [ids.expenseA1, ids.expenseConfirmed, ids.orgA, ids.farmA1],
+  );
+
+  await client.query(
+    `insert into public.sales
+       (id, organization_id, farm_id, sale_type, quantity, unit,
+        unit_price, currency, status, occurred_on, customer_name,
+        operation_id)
+     values ($1, $2, $3, 'eggs', 120, 'alveole', 32000, 'GNF',
+             'confirmed', date '2026-02-11', 'Marche Madina',
+             gen_random_uuid())`,
+    [ids.saleA1, ids.orgA, ids.farmA1],
+  );
+
+  await client.query(
+    `insert into public.payments
+       (organization_id, sale_id, amount, currency, method, paid_on,
+        operation_id)
+     values ($1, $2, 2000000, 'GNF', 'mobile_money', date '2026-02-12',
+             gen_random_uuid())`,
+    [ids.orgA, ids.saleA1],
+  );
+
+  await client.query(
+    `insert into public.attachments
+       (organization_id, expense_id, storage_path, file_name, operation_id)
+     values ($1, $2, 'org-a/expenses/facture-test.pdf', 'facture-test.pdf',
+             gen_random_uuid())`,
+    [ids.orgA, ids.expenseA1],
+  );
+
+  // --- Abonnements -------------------------------------------------------
+  await client.query(
+    `insert into public.plans
+       (id, code, name, price_amount, currency, billing_interval, max_farms)
+     values ($1, 'test_free', 'Offre de test', 0, 'GNF', 'month', 1)`,
+    [ids.planFree],
+  );
+
+  await client.query(
+    `insert into public.subscriptions (organization_id, plan_id, status)
+     values ($1, $3, 'active'), ($2, $3, 'active')`,
+    [ids.orgA, ids.orgB, ids.planFree],
+  );
+
+  await client.query(
+    `insert into public.subscription_events
+       (organization_id, event_type, provider)
+     values ($1, 'activated', 'manual')`,
+    [ids.orgA],
+  );
+
+  // --- Audit ---------------------------------------------------------------
+  await client.query(
+    `insert into public.audit_log
+       (actor_user_id, organization_id, farm_id, action, entity_type,
+        entity_id)
+     values ($1, $2, $3, 'insert', 'expenses', $4)`,
+    [ids.aOperator, ids.orgA, ids.farmA1, ids.expenseA1],
+  );
+
+  await seedMirrorForOrgB(client);
+}
+
+/**
+ * Donne a l'organisation B une ligne dans CHAQUE table metier.
+ *
+ * Sans cela, un test « l'utilisateur A voit zero ligne de B » reussirait
+ * meme si RLS etait desactivee, faute de ligne a voir. La symetrie est ce
+ * qui rend la preuve valable.
+ */
+async function seedMirrorForOrgB(client) {
+  await client.query(
+    `insert into public.farm_members (organization_id, farm_id, user_id)
+     values ($1, $2, $3)`,
+    [ids.orgB, ids.farmB1, ids.bManager],
+  );
+
+  await client.query(
+    `insert into public.egg_collections
+       (organization_id, farm_id, collection_date, trays, units,
+        operation_id)
+     values ($1, $2, date '2026-02-10', 22, 4, gen_random_uuid())`,
+    [ids.orgB, ids.farmB1],
+  );
+
+  const item = (await client.query(
+    `insert into public.inventory_items
+       (organization_id, farm_id, name, category, unit)
+     values ($1, $2, 'Aliment B', 'feed', 'kg') returning id`,
+    [ids.orgB, ids.farmB1],
+  )).rows[0].id;
+
+  await client.query(
+    `insert into public.inventory_movements
+       (organization_id, farm_id, item_id, movement_type, quantity,
+        occurred_on, operation_id)
+     values ($1, $2, $3, 'purchase', 300, date '2026-02-02',
+             gen_random_uuid())`,
+    [ids.orgB, ids.farmB1, item],
+  );
+
+  const expense = (await client.query(
+    `insert into public.expenses
+       (organization_id, farm_id, category, amount, currency, incurred_on,
+        operation_id)
+     values ($1, $2, 'feed', 990000, 'GNF', date '2026-02-02',
+             gen_random_uuid()) returning id`,
+    [ids.orgB, ids.farmB1],
+  )).rows[0].id;
+
+  const sale = (await client.query(
+    `insert into public.sales
+       (organization_id, farm_id, sale_type, quantity, unit, unit_price,
+        currency, status, occurred_on, operation_id)
+     values ($1, $2, 'eggs', 40, 'alveole', 31000, 'GNF', 'confirmed',
+             date '2026-02-12', gen_random_uuid()) returning id`,
+    [ids.orgB, ids.farmB1],
+  )).rows[0].id;
+
+  await client.query(
+    `insert into public.payments
+       (organization_id, sale_id, amount, currency, method, paid_on,
+        operation_id)
+     values ($1, $2, 500000, 'GNF', 'cash', date '2026-02-13',
+             gen_random_uuid())`,
+    [ids.orgB, sale],
+  );
+
+  await client.query(
+    `insert into public.attachments
+       (organization_id, expense_id, storage_path, file_name, operation_id)
+     values ($1, $2, 'org-b/expenses/piece.pdf', 'piece.pdf',
+             gen_random_uuid())`,
+    [ids.orgB, expense],
+  );
+
+  await client.query(
+    `insert into public.subscription_events
+       (organization_id, event_type, provider)
+     values ($1, 'activated', 'manual')`,
+    [ids.orgB],
+  );
+
+  await client.query(
+    `insert into public.invitations
+       (organization_id, email, role, token_hash, expires_at)
+     values ($1, 'nouvelle@beta.invalid', 'field_agent', 'empreinte-test-b',
+             now() + interval '7 days')`,
+    [ids.orgB],
+  );
+
+  await client.query(
+    `insert into public.audit_log
+       (actor_user_id, organization_id, farm_id, action, entity_type,
+        entity_id)
+     values ($1, $2, $3, 'insert', 'expenses', $4)`,
+    [ids.bManager, ids.orgB, ids.farmB1, expense],
+  );
+}
+
+/** Tables metier portant une colonne `organization_id`. */
+export const TENANT_TABLES = [
+  'organizations',
+  'farms',
+  'farm_members',
+  'livestock_events',
+  'egg_collections',
+  'inventory_items',
+  'inventory_movements',
+  'expenses',
+  'sales',
+  'payments',
+  'attachments',
+  'subscriptions',
+  'subscription_events',
+  'audit_log',
+];

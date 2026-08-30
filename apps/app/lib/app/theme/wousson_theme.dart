@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+
+import 'wousson_colors.dart';
+import 'wousson_typography.dart';
+
+/// Echelle d'espacement.
+///
+/// `docs/design-system.md` : « espacements reguliers issus d'une echelle
+/// unique ». Aucun `EdgeInsets` arbitraire dans un ecran.
+abstract final class WoussonSpacing {
+  const WoussonSpacing._();
+
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 16;
+  static const double lg = 24;
+  static const double xl = 32;
+  static const double xxl = 48;
+}
+
+/// Rayons de coins. « Coins legerement arrondis. »
+abstract final class WoussonRadius {
+  const WoussonRadius._();
+
+  static const double control = 8;
+  static const double card = 12;
+  static const double sheet = 20;
+
+  static const BorderRadius controlBorder = BorderRadius.all(
+    Radius.circular(control),
+  );
+  static const BorderRadius cardBorder = BorderRadius.all(
+    Radius.circular(card),
+  );
+}
+
+/// Seuils de mise en page.
+///
+/// `docs/architecture.md` decrit trois comportements : navigation basse en
+/// mobile, navigation intermediaire en tablette, barre laterale en
+/// desktop. Le metier reste identique, seule l'interface change.
+enum WoussonLayout {
+  mobile,
+  tablet,
+  desktop;
+
+  /// En dessous : barre basse, navigation de telephone.
+  static const double tabletBreakpoint = 900;
+
+  /// Au-dessus : sidebar verticale groupee par domaine metier.
+  ///
+  /// 1200 px et non 1024 : une sidebar deployee de 264 px sur un ecran de
+  /// 1024 laisse trop peu de place au contenu, qui est ce qu'on est venu
+  /// lire. Voir `docs/architecture/ADR-007-navigation-web-groupee.md`.
+  static const double desktopBreakpoint = 1200;
+
+  static WoussonLayout of(double width) {
+    if (width >= desktopBreakpoint) return WoussonLayout.desktop;
+    if (width >= tabletBreakpoint) return WoussonLayout.tablet;
+    return WoussonLayout.mobile;
+  }
+
+  bool get isMobile => this == WoussonLayout.mobile;
+  bool get isDesktop => this == WoussonLayout.desktop;
+}
+
+/// Theme de l'application.
+///
+/// Construit entierement a partir des tokens. Aucune valeur visuelle n'est
+/// ecrite dans un ecran : si un token manque, on l'ajoute ici.
+abstract final class WoussonTheme {
+  const WoussonTheme._();
+
+  /// Cible tactile minimale sur mobile, imposee par
+  /// `docs/design-system.md`. L'agent terrain saisit debout, parfois avec
+  /// des gants.
+  static const double minimumTouchTarget = 44;
+
+  static ThemeData get light {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: WoussonColors.bluePrimary,
+      primary: WoussonColors.bluePrimary,
+      onPrimary: WoussonColors.white,
+      primaryContainer: WoussonColors.blueLightest,
+      onPrimaryContainer: WoussonColors.bluePrimary,
+      error: WoussonColors.redAccent,
+      onError: WoussonColors.white,
+      errorContainer: WoussonColors.redLightest,
+      onErrorContainer: WoussonColors.redAccent,
+      surface: WoussonColors.white,
+      onSurface: WoussonColors.neutralInk,
+      outline: WoussonColors.blueLight2,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      colorScheme: scheme,
+      fontFamily: WoussonTypography.fontFamily,
+      scaffoldBackgroundColor: WoussonColors.white,
+
+      appBarTheme: const AppBarTheme(
+        backgroundColor: WoussonColors.white,
+        foregroundColor: WoussonColors.bluePrimary,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        centerTitle: false,
+      ),
+
+      // « Ombres tres discretes, bordures fines. »
+      cardTheme: CardThemeData(
+        color: WoussonColors.white,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: const RoundedRectangleBorder(
+          borderRadius: WoussonRadius.cardBorder,
+          side: BorderSide(color: WoussonColors.blueLight2),
+        ),
+      ),
+
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, minimumTouchTarget),
+          shape: const RoundedRectangleBorder(
+            borderRadius: WoussonRadius.controlBorder,
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, minimumTouchTarget),
+          foregroundColor: WoussonColors.bluePrimary,
+          side: const BorderSide(color: WoussonColors.blueLight2),
+          shape: const RoundedRectangleBorder(
+            borderRadius: WoussonRadius.controlBorder,
+          ),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: WoussonColors.blueLightest,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: WoussonSpacing.md,
+          vertical: WoussonSpacing.md,
+        ),
+        border: const OutlineInputBorder(
+          borderRadius: WoussonRadius.controlBorder,
+          borderSide: BorderSide(color: WoussonColors.blueLight2),
+        ),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: WoussonRadius.controlBorder,
+          borderSide: BorderSide(color: WoussonColors.blueLight2),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderRadius: WoussonRadius.controlBorder,
+          borderSide: BorderSide(color: WoussonColors.bluePrimary, width: 2),
+        ),
+        errorBorder: const OutlineInputBorder(
+          borderRadius: WoussonRadius.controlBorder,
+          borderSide: BorderSide(color: WoussonColors.redAccent),
+        ),
+      ),
+
+      dividerTheme: const DividerThemeData(
+        color: WoussonColors.blueLight2,
+        thickness: 1,
+        space: 1,
+      ),
+
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: WoussonColors.white,
+        indicatorColor: WoussonColors.blueLightest,
+        elevation: 0,
+        height: 68,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        surfaceTintColor: Colors.transparent,
+      ),
+
+      navigationRailTheme: const NavigationRailThemeData(
+        backgroundColor: WoussonColors.white,
+        indicatorColor: WoussonColors.blueLightest,
+        selectedIconTheme: IconThemeData(color: WoussonColors.bluePrimary),
+        unselectedIconTheme: IconThemeData(color: WoussonColors.blueLight),
+      ),
+
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: WoussonColors.neutralInk,
+        contentTextStyle: TextStyle(color: WoussonColors.white),
+        behavior: SnackBarBehavior.floating,
+      ),
+
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: WoussonColors.bluePrimary,
+        linearTrackColor: WoussonColors.blueLightest,
+      ),
+    );
+  }
+}

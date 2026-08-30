@@ -1,0 +1,112 @@
+/// Authentification.
+///
+/// `CLAUDE.md` interdit tout systeme d'authentification parallele a
+/// Supabase Auth. Cette interface ne cree pas un tel systeme : elle isole
+/// l'application du SDK, ce qui permet de tester les ecrans et le routeur
+/// sans reseau.
+library;
+
+/// Utilisateur authentifie, reduit a ce dont l'application a besoin.
+class AuthUser {
+  const AuthUser({required this.id, this.email});
+
+  final String id;
+  final String? email;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || (other is AuthUser && other.id == id);
+
+  @override
+  int get hashCode => id.hashCode;
+}
+
+/// Issue d'une tentative de connexion.
+sealed class SignInResult {
+  const SignInResult();
+}
+
+class SignInSucceeded extends SignInResult {
+  const SignInSucceeded(this.user);
+
+  final AuthUser user;
+}
+
+/// Identifiants refuses.
+///
+/// Le message ne distingue jamais « adresse inconnue » de « mot de passe
+/// incorrect » : cela renseignerait un attaquant sur les comptes
+/// existants.
+class SignInRejected extends SignInResult {
+  const SignInRejected();
+}
+
+/// Serveur injoignable. L'utilisateur peut reessayer.
+class SignInUnavailable extends SignInResult {
+  const SignInUnavailable(this.reason);
+
+  final String reason;
+}
+
+/// Erreur inattendue.
+class SignInFailed extends SignInResult {
+  const SignInFailed(this.reason);
+
+  final String reason;
+}
+
+/// Issue d'une demande de reinitialisation de mot de passe.
+///
+/// DEUX CAS SEULEMENT, et c'est deliberé : « la demande est partie » ou
+/// « le serveur est injoignable ».
+///
+/// Il n'existe PAS de cas « adresse inconnue ». Repondre cela transformerait
+/// l'ecran en annuaire : on saisit une adresse, et la reponse dit si le
+/// compte existe. Meme raison que [SignInRejected], qui ne distingue jamais
+/// l'adresse inconnue du mot de passe faux.
+sealed class PasswordResetResult {
+  const PasswordResetResult();
+}
+
+/// La demande a ete transmise.
+///
+/// Ne signifie PAS qu'un courriel a ete envoye : si l'adresse n'existe pas,
+/// rien ne part. L'utilisateur voit le meme message dans les deux cas.
+class PasswordResetRequested extends PasswordResetResult {
+  const PasswordResetRequested();
+}
+
+/// Serveur injoignable, ou quota d'envoi atteint.
+class PasswordResetUnavailable extends PasswordResetResult {
+  const PasswordResetUnavailable(this.reason);
+
+  final String reason;
+}
+
+abstract interface class AuthRepository {
+  /// Utilisateur courant, ou `null`.
+  AuthUser? get currentUser;
+
+  /// Changements de session : connexion, deconnexion, expiration du jeton.
+  Stream<AuthUser?> get userChanges;
+
+  Future<SignInResult> signInWithPassword({
+    required String email,
+    required String password,
+  });
+
+  /// Envoie un lien de reinitialisation a cette adresse.
+  ///
+  /// Le lien authentifie temporairement son porteur, qui peut alors definir
+  /// un nouveau mot de passe via [updatePassword]. Le mot de passe actuel
+  /// n'est jamais demande -- c'est justement celui qui est oublie.
+  Future<PasswordResetResult> requestPasswordReset(String email);
+
+  /// Definit un nouveau mot de passe pour la session en cours.
+  ///
+  /// Suppose une session ouverte : soit l'utilisateur est connecte, soit il
+  /// arrive d'un lien de reinitialisation, qui en ouvre une.
+  Future<void> updatePassword(String password);
+
+  Future<void> signOut();
+}

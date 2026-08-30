@@ -1,0 +1,425 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/app/app.dart';
+import 'package:wousson/app/providers.dart';
+import 'package:wousson/app/shell/web_sidebar.dart';
+import 'package:wousson/core/auth/auth_repository.dart';
+import 'package:wousson/core/permissions/access_scope.dart';
+import 'package:wousson/core/permissions/roles.dart';
+import 'package:wousson/features/auth/presentation/sign_in_screen.dart';
+import 'package:wousson/features/livestock/domain/farm_population.dart';
+import 'package:wousson/features/livestock/presentation/livestock_providers.dart';
+import 'package:wousson/features/production/domain/egg_collection.dart';
+import 'package:wousson/features/production/presentation/collection_providers.dart';
+
+/// Depot d'authentification sans reseau.
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository(this._user);
+
+  final AuthUser? _user;
+  bool signedOut = false;
+
+  @override
+  AuthUser? get currentUser => _user;
+
+  @override
+  Stream<AuthUser?> get userChanges => Stream<AuthUser?>.value(_user);
+
+  @override
+  Future<SignInResult> signInWithPassword({
+    required String email,
+    required String password,
+  }) async => const SignInRejected();
+
+  @override
+  Future<PasswordResetResult> requestPasswordReset(String email) async =>
+      const PasswordResetRequested();
+
+  @override
+  Future<void> updatePassword(String password) async {}
+
+  @override
+  Future<void> signOut() async => signedOut = true;
+}
+
+const _user = AuthUser(id: 'user-1', email: 'agent@test.invalid');
+const _farmA = 'farm-a';
+
+/// Perimetre impose directement.
+///
+/// C'est legitime dans un test de widget : on verifie ici la navigation,
+/// pas la resolution du perimetre. Cette derniere est verifiee contre le
+/// serveur reel par `test/e2e/` et `supabase/tests/e2e.mjs`.
+AccessScope stubScopeFor(
+  OrgRole role, {
+  MemberStatus status = MemberStatus.active,
+}) {
+  return AccessScope(
+    userId: _user.id,
+    organizationId: 'org-a',
+    role: role,
+    status: status,
+    farmIds: const <String>{_farmA},
+  );
+}
+
+const _stubPlatformScope = AccessScope.platform(userId: 'staff-1');
+
+void main() {
+  /// Monte l'application avec une session et un perimetre imposes.
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    AuthUser? user,
+    AccessScope? scope,
+    Size size = const Size(390, 844),
+  }) async {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeAuthRepository(user)),
+          authUserProvider.overrideWith((ref) => Stream<AuthUser?>.value(user)),
+          accessScopeProvider.overrideWith(
+            (ref) async => scope ?? const AccessScope.signedOut(),
+          ),
+          // L'ecran d'accueil de l'agent est la Collecte, qui lit Supabase :
+          // des appels reseau reels, que `pumpAndSettle` attendrait
+          // indefiniment. Ce fichier teste la NAVIGATION, pas le contenu
+          // des ecrans.
+          farmPopulationProvider.overrideWith(
+            (ref, farmId) async =>
+                FarmPopulation(farmId: farmId, currentCount: 0),
+          ),
+          recentCollectionsProvider.overrideWith(
+            (ref, farmId) async => const <EggCollection>[],
+          ),
+          todayCollectionProvider.overrideWith((ref, farmId) async => null),
+        ],
+        child: const WoussonApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  /// Largeur du rail lateral : au-dessus de 900 px, en dessous de 1200.
+  ///
+  /// C'est la fenetre ou la navigation reste une liste d'onglets. Au-dela,
+  /// la sidebar groupee prend le relais et n'affiche plus des onglets mais
+  /// la carte du produit -- voir ADR-007.
+  const railSize = Size(1000, 900);
+
+  /// Libelles des onglets reellement affiches, dans l'ordre.
+  List<String> renderedTabs(WidgetTester tester) {
+    final rail = find.byType(NavigationRail);
+    if (rail.evaluate().isNotEmpty) {
+      return tester
+          .widget<NavigationRail>(rail)
+          .destinations
+          .map((d) => (d.label as Text).data!)
+          .toList();
+    }
+    return tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .destinations
+        .map((d) => (d as NavigationDestination).label)
+        .toList();
+  }
+
+  group('Session', () {
+    testWidgets('sans session, l ecran de connexion est affiche', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(find.text('Se connecter'), findsOneWidget);
+    });
+
+    testWidgets('un membre suspendu n atteint aucune fonctionnalite', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(
+          OrgRole.farmManager,
+          status: MemberStatus.suspended,
+        ),
+      );
+
+      expect(find.text('Aucun acces'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+  });
+
+  group('Onglets par role', () {
+    // Le tableau de l'ADR-005, verifie a l'ecran et non sur le papier.
+    final layouts = <(String, AccessScope, List<String>)>[
+      (
+        'Agent terrain',
+        stubScopeFor(OrgRole.fieldAgent),
+        <String>['Collecte', 'Aliment', 'Historique', 'Compte'],
+      ),
+      (
+        'Gestionnaire ferme',
+        stubScopeFor(OrgRole.farmOperator),
+        <String>['Activite', 'Stocks', 'Ventes', 'Depenses', 'Compte'],
+      ),
+      (
+        'Responsable ferme',
+        stubScopeFor(OrgRole.farmManager),
+        <String>['Accueil', 'Production', 'Finances', 'Compte'],
+      ),
+      (
+        'Admin Wousson',
+        _stubPlatformScope,
+        <String>['Clients', 'Paiement', 'Support', 'Compte'],
+      ),
+    ];
+
+    for (final (label, scope, expected) in layouts) {
+      testWidgets('$label : ${expected.join(', ')}', (tester) async {
+        await pumpApp(
+          tester,
+          user: _user,
+          scope: scope,
+          size: const Size(1000, 900),
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(
+          renderedTabs(tester),
+          expected,
+          reason: 'les onglets et leur ordre sont fixes par l ADR-005',
+        );
+      });
+    }
+  });
+
+  group('Ecran d entree par role', () {
+    // « Ce que chaque role voit a l'ouverture. » L'accueil est le premier
+    // onglet de la disposition : aucun test de role n'intervient dans ce
+    // calcul, il decoule de l'ordre du tableau.
+    final entries = <(String, AccessScope, String)>[
+      ('Admin Wousson', _stubPlatformScope, 'Clients'),
+      ('Responsable ferme', stubScopeFor(OrgRole.farmManager), 'Accueil'),
+      ('Gestionnaire ferme', stubScopeFor(OrgRole.farmOperator), 'Activite'),
+      ('Agent terrain', stubScopeFor(OrgRole.fieldAgent), 'Collecte'),
+    ];
+
+    for (final (label, scope, entryScreen) in entries) {
+      testWidgets('$label ouvre sur « $entryScreen »', (tester) async {
+        await pumpApp(
+          tester,
+          user: _user,
+          scope: scope,
+          size: const Size(1000, 900),
+        );
+
+        expect(renderedTabs(tester).first, entryScreen);
+      });
+    }
+
+    testWidgets('l agent terrain n ouvre pas sur un tableau de bord', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.fieldAgent),
+        size: const Size(1000, 900),
+      );
+
+      expect(
+        find.text('Accueil'),
+        findsNothing,
+        reason: 'sa journee a une seule chose a produire',
+      );
+    });
+  });
+
+  group('Ce qu un role ne voit pas', () {
+    testWidgets('un agent terrain n a aucune entree financiere', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.fieldAgent),
+        size: const Size(1000, 900),
+      );
+
+      for (final absent in <String>[
+        'Finances',
+        'Ventes',
+        'Depenses',
+        'Utilisateurs',
+        'Clients',
+      ]) {
+        expect(find.text(absent), findsNothing, reason: 'interdit a l agent');
+      }
+    });
+
+    testWidgets('un gestionnaire ne gere pas les utilisateurs', (tester) async {
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmOperator),
+        size: const Size(1000, 900),
+      );
+
+      expect(find.text('Utilisateurs'), findsNothing);
+      expect(find.text('Clients'), findsNothing);
+    });
+
+    testWidgets('la plateforme ne voit aucune donnee d exploitation', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: _stubPlatformScope,
+        size: const Size(1000, 900),
+      );
+
+      for (final absent in <String>[
+        'Accueil',
+        'Production',
+        'Cheptel',
+        'Stocks',
+        'Collecte',
+        'Ventes',
+        'Depenses',
+        'Finances',
+      ]) {
+        expect(
+          find.text(absent),
+          findsNothing,
+          reason: 'ADR-004 : aucune donnee d exploitation pour la plateforme',
+        );
+      }
+    });
+  });
+
+  group('Mise en page responsive', () {
+    testWidgets('mobile : navigation basse', (tester) async {
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmManager),
+        size: const Size(390, 844),
+      );
+
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+    });
+
+    testWidgets('un telephone large reste en navigation basse', (tester) async {
+      // 800 px : sous le seuil de 900. Une tablette en portrait n'a pas
+      // assez de largeur pour un rail plus du contenu.
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmManager),
+        size: const Size(800, 1000),
+      );
+
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(WebSidebar), findsNothing);
+    });
+
+    testWidgets('intermediaire : rail compact', (tester) async {
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmManager),
+        size: railSize,
+      );
+
+      final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
+      expect(rail.extended, isFalse);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(WebSidebar), findsNothing);
+    });
+
+    testWidgets('grand ecran : sidebar groupee', (tester) async {
+      // 1400 px : la sidebar remplace les onglets. Ce n'est pas la meme
+      // navigation, et c'est delibere -- ADR-007.
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmManager),
+        size: const Size(1400, 900),
+      );
+
+      expect(find.byType(WebSidebar), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.byType(NavigationRail), findsNothing);
+    });
+
+    testWidgets('la sidebar montre les domaines metier', (tester) async {
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmManager),
+        size: const Size(1400, 900),
+      );
+
+      for (final label in <String>['CHEPTEL', 'PRODUCTION', 'FINANCES']) {
+        expect(find.text(label), findsOneWidget);
+      }
+    });
+
+    testWidgets('un agent terrain n a pas de groupe Finances', (tester) async {
+      // Meme filtrage que sur telephone : `access.can(...)`, et rien
+      // d'autre. Il n'y a pas de permissions propres au Web.
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.fieldAgent),
+        size: const Size(1400, 900),
+      );
+
+      expect(find.byType(WebSidebar), findsOneWidget);
+      expect(find.text('FINANCES'), findsNothing);
+      expect(find.text('PLATEFORME'), findsNothing);
+      expect(find.text('PRODUCTION'), findsOneWidget);
+    });
+
+    testWidgets('la barre d onglets ne change pas avec la taille', (
+      tester,
+    ) async {
+      // On compte les onglets offerts, pas le texte rendu : en mode rail
+      // les libelles sont masques. Ce qui doit rester constant, c'est ce a
+      // quoi l'utilisateur a acces.
+      //
+      // La sidebar est exclue de ce comptage : elle n'affiche PAS des
+      // onglets mais la carte du produit. Que le meme role atteigne les
+      // memes ecrans a toutes les largeurs est verifie ailleurs, dans
+      // `navigation_layout_test.dart`, qui compare les surfaces completes.
+      final counts = <int>[];
+      for (final size in <Size>[const Size(390, 844), railSize]) {
+        await pumpApp(
+          tester,
+          user: _user,
+          scope: stubScopeFor(OrgRole.farmOperator),
+          size: size,
+        );
+        counts.add(renderedTabs(tester).length);
+      }
+
+      expect(
+        counts.toSet(),
+        hasLength(1),
+        reason:
+            'seule la presentation change avec la taille, jamais le metier. '
+            'Onglets comptes : $counts',
+      );
+      expect(counts.first, 5);
+    });
+  });
+}

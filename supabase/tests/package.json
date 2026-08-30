@@ -1,0 +1,16 @@
+{
+  "name": "wousson-db-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tests d'isolation RLS executes contre PostgreSQL.",
+  "scripts": {
+    "test": "node run.mjs",
+    "test:pending": "node run.mjs --with-pending",
+    "test:mutations": "node mutation-check.mjs",
+    "test:e2e": "node e2e.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
+}

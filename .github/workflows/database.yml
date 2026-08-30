@@ -1,0 +1,127 @@
+name: Base de donnees
+
+# Se declenche aussi sur la couche Flutter dont ce workflow verifie la
+# coherence avec PostgreSQL : la matrice des permissions.
+#
+# `core/sync/**` figurait ici. Cette couche a ete retiree (ADR-008), et avec
+# elle le contrat de vocabulaire qu'elle faisait verifier.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'apps/app/lib/core/permissions/**'
+      - '.github/workflows/database.yml'
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'apps/app/lib/core/permissions/**'
+      - '.github/workflows/database.yml'
+
+concurrency:
+  # Une seule execution a la fois : les tests ouvrent une transaction
+  # longue sur la base partagee.
+  group: database
+  cancel-in-progress: false
+
+jobs:
+  isolation:
+    name: Isolation RLS et parite des contrats
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.4'
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: supabase/tests/package-lock.json
+
+      # L'ordre compte : `flutter test` ecrit la matrice des permissions que
+      # la suite SQL compare ensuite aux policies. Sans cette etape, le
+      # controle de parite echoue explicitement plutot que de passer en
+      # silence.
+      - name: Exporter la matrice des permissions depuis Flutter
+        working-directory: apps/app
+        run: |
+          flutter pub get
+          flutter test test/core/permissions/
+
+      - name: Dependances des tests
+        working-directory: supabase/tests
+        run: npm ci
+
+      - name: Isolation, permissions et suivi par periode
+        working-directory: supabase/tests
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::SUPABASE_DB_PASSWORD absent. Poser les secrets dans"
+            echo "::error::Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          npm test
+
+      # Authentification REELLE contre l'API Auth, puis appels PostgREST
+      # avec les jetons obtenus. Sans ce job, une couture entre couches
+      # peut ceder sans qu'aucun test ne le voie : c'est ce qui est arrive
+      # avec l'administrateur plateforme.
+      - name: Bout en bout, avec authentification reelle
+        working-directory: supabase/tests
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          PLATFORM_ADMIN_EMAIL: ${{ secrets.PLATFORM_ADMIN_EMAIL }}
+          PLATFORM_ADMIN_PASSWORD: ${{ secrets.PLATFORM_ADMIN_PASSWORD }}
+        run: npm run test:e2e
+
+      - name: Audit de securite du schema deploye
+        working-directory: supabase/tools
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: node audit-security.mjs
+
+      # Une suite qui ne peut pas echouer ne prouve rien. Sept failles sont
+      # injectees et doivent toutes etre detectees, chacune sur un compteur
+      # remis a zero.
+      - name: Les tests sont-ils capables d echouer ?
+        working-directory: supabase/tests
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+        run: npm run test:mutations
+
+  migrations:
+    name: Les migrations s appliquent
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # La pile locale part d'une base vide : c'est le seul endroit ou l'on
+      # verifie qu'une migration s'applique sur un schema neuf, et non sur
+      # l'etat accumule du projet heberge.
+      - name: Rejouer toutes les migrations sur une base neuve
+        run: supabase db start
+
+      - name: Verifier qu aucune migration ne diverge du schema
+        run: |
+          supabase db diff --linked=false --local > /tmp/diff.sql || true
+          if [ -s /tmp/diff.sql ]; then
+            echo "::error::Le schema local diverge des migrations :"
+            cat /tmp/diff.sql
+            exit 1
+          fi

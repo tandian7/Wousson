@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icone adaptative Android 8 et superieur.
+     Le lanceur applique lui-meme la forme (cercle, carre arrondi, goutte) :
+     la source ne doit donc porter aucun arrondi.
+     L'avant-plan tient dans la zone sure centrale de 72 dp sur 108. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>

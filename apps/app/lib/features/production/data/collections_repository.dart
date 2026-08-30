@@ -1,0 +1,183 @@
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import 'package:uuid/uuid.dart';
+
+import '../../livestock/domain/livestock_event.dart' show asDate;
+import '../domain/egg_collection.dart';
+
+/// Levee quand une collecte existe deja pour cette ferme et ce jour.
+///
+/// Ce n'est pas un doublon technique mais un DESACCORD : deux personnes ont
+/// compte le meme jour. On le dit plutot que de trancher.
+class CollectionAlreadyRecorded implements Exception {
+  const CollectionAlreadyRecorded(this.existing);
+
+  final EggCollection? existing;
+
+  @override
+  String toString() => existing == null
+      ? 'une collecte existe deja pour ce jour'
+      : 'une collecte de ${existing!.totalEggs} oeufs existe deja pour ce jour';
+}
+
+/// Acces aux collectes, directement sur Supabase.
+///
+/// AUCUNE BASE LOCALE : voir `docs/architecture/ADR-008`. Sans reseau, ces
+/// methodes echouent, et les ecrans le disent.
+///
+/// UNE COLLECTE PAR FERME ET PAR JOUR : voir `docs/architecture/ADR-009`.
+class CollectionsRepository {
+  const CollectionsRepository(this._client, {Uuid uuid = const Uuid()})
+    : _uuid = uuid;
+
+  final supabase.SupabaseClient _client;
+  final Uuid _uuid;
+
+  /// Collectes recentes d'une ferme, de la plus recente a la plus ancienne.
+  Future<List<EggCollection>> recent(String farmId, {int days = 7}) async {
+    final since = productionDay(
+      DateTime.now().subtract(Duration(days: days - 1)),
+    );
+
+    final rows = await _client
+        .from('egg_collections')
+        .select()
+        .eq('farm_id', farmId)
+        .gte('collection_date', asDate(since))
+        .order('collection_date', ascending: false);
+
+    return rows.map(EggCollection.fromRow).toList(growable: false);
+  }
+
+  /// Collecte deja enregistree pour cette ferme ce jour-la, s'il y en a une.
+  ///
+  /// Sert a prevenir AVANT la saisie, pas a dedoublonner apres : l'agent
+  /// l'apprend pendant qu'il a encore ses alveoles sous les yeux.
+  Future<EggCollection?> collectionOn(String farmId, DateTime day) async {
+    final row = await _client
+        .from('egg_collections')
+        .select()
+        .eq('farm_id', farmId)
+        .eq('collection_date', asDate(productionDay(day)))
+        .maybeSingle();
+
+    return row == null ? null : EggCollection.fromRow(row);
+  }
+
+  /// Enregistre la collecte du jour.
+  ///
+  /// Refuse si la ferme a deja la sienne. La regle est portee cote serveur
+  /// par `egg_collections_one_per_day` ; la verifier aussi ici n'est pas
+  /// une duplication de securite mais une politesse -- et le serveur reste
+  /// le juge en cas de course entre deux appareils.
+  Future<EggCollection> record({
+    required String organizationId,
+    required String farmId,
+    required DateTime day,
+    required int trays,
+    required int units,
+    int broken = 0,
+    int dirty = 0,
+    String? notes,
+  }) async {
+    final date = productionDay(day);
+
+    final existing = await collectionOn(farmId, date);
+    if (existing != null) throw CollectionAlreadyRecorded(existing);
+
+    final collection = EggCollection(
+      id: '',
+      organizationId: organizationId,
+      farmId: farmId,
+      collectionDate: date,
+      operationId: _uuid.v4(),
+      trays: trays,
+      units: units,
+      broken: broken,
+      dirty: dirty,
+      notes: notes,
+    );
+
+    if (collection.isEmpty) {
+      throw ArgumentError.value(
+        0,
+        'trays/units',
+        'une collecte vide est une saisie erronee, pas une journee sans ponte',
+      );
+    }
+    if (collection.broken + collection.dirty > collection.totalEggs) {
+      throw ArgumentError.value(
+        collection.broken + collection.dirty,
+        'broken/dirty',
+        'on ne peut pas casser plus d oeufs qu on n en a ramasses',
+      );
+    }
+
+    try {
+      final created = await _client
+          .from('egg_collections')
+          .insert(collection.toPayload())
+          .select()
+          .single();
+
+      return EggCollection.fromRow(created);
+    } on supabase.PostgrestException catch (error) {
+      // 23505 : une autre saisie a gagne la course entre notre lecture et
+      // notre ecriture. Le serveur tranche, et il a raison de le faire.
+      if (error.code == '23505') {
+        throw CollectionAlreadyRecorded(await collectionOn(farmId, date));
+      }
+      rethrow;
+    }
+  }
+
+  /// Corrige une collecte deja enregistree.
+  ///
+  /// CORRIGER, PAS SUPPRIMER. L'agent a compte 14 alveoles au lieu de 15 :
+  /// il reprend son chiffre. La ligne reste, avec son `operation_id`, sa
+  /// date et son auteur ; seules les quantites bougent.
+  ///
+  /// C'est `production.update`, accordee au SEUL agent terrain : celui qui
+  /// a compte est celui qui corrige. Le responsable qui reprendrait la
+  /// saisie effacerait la seule trace de ce que l'agent a reellement vu.
+  ///
+  /// Aucune suppression n'est possible, ici ni ailleurs : `egg_collections`
+  /// n'a pas de policy `delete`.
+  Future<EggCollection> correct(
+    EggCollection collection, {
+    required int trays,
+    required int units,
+    required int broken,
+    required int dirty,
+    String? notes,
+  }) async {
+    if (trays == 0 && units == 0) {
+      throw ArgumentError.value(
+        0,
+        'trays/units',
+        'une collecte vide est une saisie erronee, pas une journee sans ponte',
+      );
+    }
+    if (broken + dirty > trays * 30 + units) {
+      throw ArgumentError.value(
+        broken + dirty,
+        'broken/dirty',
+        'on ne peut pas casser plus d oeufs qu on n en a ramasses',
+      );
+    }
+
+    final updated = await _client
+        .from('egg_collections')
+        .update(<String, Object?>{
+          'trays': trays,
+          'units': units,
+          'broken': broken,
+          'dirty': dirty,
+          'notes': ?notes,
+        })
+        .eq('id', collection.id)
+        .select()
+        .single();
+
+    return EggCollection.fromRow(updated);
+  }
+}

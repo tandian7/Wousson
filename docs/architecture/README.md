@@ -1,0 +1,40 @@
+# Decisions d'architecture
+
+Une decision structurante est consignee ici **avant** d'etre implementee.
+
+Une ADR acceptee ne se reecrit pas : si la decision change, on en ecrit une
+nouvelle qui remplace la precedente, et on marque l'ancienne `remplacee par`.
+On ne la supprime jamais -- son raisonnement reste le meilleur point de
+depart le jour ou la question se rouvre.
+
+| ADR | Sujet | Statut |
+| --- | --- | --- |
+| [ADR-001](ADR-001-monorepo.md) | Monorepo unique pour les trois surfaces | accepte |
+| [ADR-002](ADR-002-multi-tenancy-rls.md) | Multi-tenancy par colonne et isolation par RLS | accepte |
+| [ADR-003](ADR-003-evenements-source-de-verite.md) | Les evenements sont la source de verite | accepte |
+| [ADR-004](ADR-004-acces-support-plateforme.md) | L'acces support de la plateforme ne passe pas par RLS | accepte |
+| [ADR-005](ADR-005-navigation-par-role.md) | Navigation composee par role, non filtree | accepte |
+| [ADR-006](ADR-006-modele-de-lecture-local.md) | SQLite comme source de lecture des ecrans terrain | **remplacee par ADR-008** |
+| [ADR-007](ADR-007-navigation-web-groupee.md) | Deux presentations, un registre de routes | accepte |
+| [ADR-008](ADR-008-supabase-source-unique.md) | Supabase est la seule source de donnees | accepte |
+| [ADR-009](ADR-009-la-ferme-porte-le-cheptel.md) | La ferme porte le cheptel : ni lot, ni batiment | accepte |
+| [ADR-010](ADR-010-suivi-par-periode.md) | Suivi par periode : jour, semaine, mois, annee | accepte |
+
+Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
+
+## Ce que ces decisions ont change ensemble
+
+L'ADR-008 et l'ADR-009 ont ete prises le meme jour, et elles se repondent.
+
+L'ADR-008 a retire une couche qui s'interposait entre l'utilisateur et la
+verite, et pouvait mentir sans le dire. L'ADR-009 a retire deux niveaux de
+modele qui s'interposaient entre l'eleveur et sa ferme, et lui faisaient
+declarer des objets dont il ne parle pas.
+
+Dans les deux cas, la question posee etait la meme : **cette couche
+gagne-t-elle sa place ?** Une abstraction qui coute une complexite complete
+sans tenir sa promesse est plus chere que son absence.
+
+L'ADR-010 est la contrepartie : ce qu'on retire en structure, on le rend en
+lecture. Le produit savait dire l'instant ; il sait maintenant dire la duree,
+qui est ce qui fait decider.

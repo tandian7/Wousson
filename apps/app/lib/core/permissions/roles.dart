@@ -1,0 +1,86 @@
+/// Roles et statuts, refletant exactement le modele PostgreSQL.
+///
+/// Les valeurs `wireName` correspondent aux types `public.org_role` et
+/// `public.member_status`. Toute divergence casserait la lecture des
+/// donnees renvoyees par l'API.
+///
+/// Voir `docs/roles-access.md`.
+library;
+
+/// Role d'un membre au sein d'une organisation cliente.
+///
+/// `platform_admin` n'y figure pas, et c'est deliberé : le type
+/// PostgreSQL `org_role` ne le contient pas non plus. Un utilisateur
+/// client ne peut donc pas recevoir ce role, ni en base ni ici. La
+/// separation plateforme / client de `docs/roles-access.md` est portee par
+/// le type lui-meme, pas par une regle qu'on pourrait oublier d'ecrire.
+///
+/// L'appartenance a l'equipe Wousson est un fait distinct, porte par
+/// `AccessScope.isPlatformAdmin`.
+enum OrgRole {
+  /// Responsable ferme. Comprend la performance et decide.
+  farmManager('farm_manager'),
+
+  /// Gestionnaire ferme. Enregistre les mouvements, suit stocks et finances.
+  farmOperator('farm_operator'),
+
+  /// Agent terrain. Saisit la donnee de base : collecte, mortalite,
+  /// sortie d'aliment.
+  fieldAgent('field_agent');
+
+  const OrgRole(this.wireName);
+
+  /// Valeur telle que stockee dans PostgreSQL et transmise par l'API.
+  final String wireName;
+
+  /// Lit un role depuis l'API.
+  ///
+  /// Retourne `null` sur une valeur inconnue plutot que de deviner : un
+  /// role non reconnu doit se traduire par une absence de droits, jamais
+  /// par un repli permissif.
+  static OrgRole? tryParse(String? value) {
+    if (value == null) return null;
+    for (final role in OrgRole.values) {
+      if (role.wireName == value) return role;
+    }
+    return null;
+  }
+}
+
+/// Statut d'un membre dans une organisation.
+///
+/// Seul [MemberStatus.active] ouvre un acces. C'est la meme regle que
+/// celle appliquee par `app.current_user_org_ids()` cote PostgreSQL :
+/// un membre invite, suspendu ou desactive n'obtient rien.
+enum MemberStatus {
+  /// Invitation envoyee, pas encore acceptee.
+  invited('invited'),
+
+  /// Compte actif.
+  active('active'),
+
+  /// Acces suspendu temporairement.
+  suspended('suspended'),
+
+  /// Compte desactive. La ligne reste, pour que l'historique demeure
+  /// attribuable.
+  disabled('disabled');
+
+  const MemberStatus(this.wireName);
+
+  final String wireName;
+
+  /// Vrai uniquement pour [MemberStatus.active].
+  bool get grantsAccess => this == MemberStatus.active;
+
+  /// Lit un statut depuis l'API.
+  ///
+  /// Une valeur inconnue donne `null`, ce qui revient a refuser l'acces.
+  static MemberStatus? tryParse(String? value) {
+    if (value == null) return null;
+    for (final status in MemberStatus.values) {
+      if (status.wireName == value) return status;
+    }
+    return null;
+  }
+}

@@ -1,0 +1,29 @@
+# Normalisation des fins de ligne. Le depot stocke en LF ; chaque poste
+# recupere la convention de sa plateforme. Evite des diffs entierement
+# artificiels entre Windows, macOS et la CI Linux.
+* text=auto eol=lf
+
+# Fichiers qui doivent rester en CRLF cote Windows.
+*.bat        text eol=crlf
+*.cmd        text eol=crlf
+*.ps1        text eol=crlf
+
+# Binaires.
+*.png        binary
+*.jpg        binary
+*.jpeg       binary
+*.gif        binary
+*.ico        binary
+*.pdf        binary
+*.ttf        binary
+*.otf        binary
+*.woff       binary
+*.woff2      binary
+*.jar        binary
+*.keystore   binary
+
+# Fichiers generes : exclus des statistiques de langage et des diffs de revue.
+*.g.dart          linguist-generated=true -diff
+*.freezed.dart    linguist-generated=true -diff
+pubspec.lock      -diff
+package-lock.json -diff

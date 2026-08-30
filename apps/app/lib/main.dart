@@ -1,0 +1,73 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'app/app.dart';
+import 'core/config/app_config.dart';
+
+/// Point d'entree.
+///
+/// Trois responsabilites, et rien d'autre : verifier la configuration,
+/// initialiser Supabase, lancer l'application.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  if (!AppConfig.hasBackendConfig) {
+    // Sans URL ni cle, l'application ne peut rien faire. Mieux vaut le
+    // dire clairement que de laisser l'utilisateur devant un ecran de
+    // connexion qui echouera sans explication.
+    runApp(MisconfiguredApp(missing: AppConfig.missingKeys));
+    return;
+  }
+
+  await Supabase.initialize(
+    url: AppConfig.supabaseUrl,
+    // `publishableKey` remplace `anonKey`, deprecie. La variable
+    // d'environnement garde son nom : c'est celui qu'affiche le tableau de
+    // bord Supabase pour les cles existantes, et le meme champ accepte le
+    // nouveau format `sb_publishable_...` le jour d'une rotation.
+    publishableKey: AppConfig.supabaseAnonKey,
+    authOptions: const FlutterAuthClientOptions(
+      // La session survit au redemarrage : un agent de terrain ne doit pas
+      // ressaisir son mot de passe chaque matin, surtout hors reseau.
+      autoRefreshToken: true,
+    ),
+  );
+
+  runApp(const ProviderScope(child: WoussonApp()));
+}
+
+/// Ecran affiche lorsque la configuration de compilation est incomplete.
+class MisconfiguredApp extends StatelessWidget {
+  const MisconfiguredApp({required this.missing, super.key});
+
+  final List<String> missing;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Text('Configuration incomplete'),
+                const SizedBox(height: 8),
+                Text('Cles manquantes : ${missing.join(', ')}'),
+                const SizedBox(height: 8),
+                const Text(
+                  'Lancer avec --dart-define-from-file=.env. '
+                  'Voir docs/security/environment-variables.md',
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

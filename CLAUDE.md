@@ -1,0 +1,185 @@
+# Wousson
+
+SaaS B2B commercial de gestion de fermes avicoles (pondeuses). Produit payant, multi-tenant, destiné à la Guinée et à l'Afrique de l'Ouest.
+
+**L'application ne parle qu'à Supabase.** Aucune base locale, aucune file de synchronisation : voir [ADR-008](docs/architecture/ADR-008-supabase-source-unique.md), qui explique pourquoi l'offline a été retiré et à quelles conditions il reviendra.
+
+Ce n'est pas un prototype. Tout code écrit ici est du code de production susceptible de vivre plusieurs années.
+
+## Les trois surfaces
+
+| Surface | Stack | Rôle |
+| --- | --- | --- |
+| Application | Flutter (Web, Android, iOS), une seule base de code | Produit métier |
+| Site public | Next.js, TypeScript, Tailwind | SEO, marketing, tarifs, docs, blog |
+| Backend | Supabase (PostgreSQL, Auth, Storage, Realtime, Edge Functions, RLS) | Source de vérité |
+
+Jamais trois applications séparées pour Web, Android et iOS. Jamais de système d'authentification parallèle à Supabase Auth.
+
+## Ordre de priorité (non négociable)
+
+1. Exactitude des données
+2. Sécurité
+3. Intégrité financière
+4. Multi-tenancy
+5. Maintenabilité
+6. Performance
+7. UX
+8. Nouvelles fonctionnalités
+
+Une fonctionnalité spectaculaire qui peut perdre des données est un échec.
+
+*L'offline occupait le troisième rang. Il a été retiré du produit (ADR-008) et n'est donc plus une priorité à arbitrer. Son retour se décidera par un ADR, et il retrouvera alors sa place dans cette liste.*
+
+## Les 9 questions avant toute fonctionnalité
+
+1. Est-ce multi-tenant ?
+2. Est-ce idempotent ?
+3. Est-ce sécurisé par RLS ?
+4. Est-ce compatible Web, Android et iOS ?
+5. Est-ce testable ?
+6. Est-ce auditable si nécessaire ?
+7. Est-ce compatible avec les abonnements et les permissions ?
+8. Que se passe-t-il si le réseau tombe ? — l'écran doit le **dire**, jamais l'inventer ni faire semblant d'avoir enregistré.
+9. Que se passe-t-il si deux appareils font la même opération ?
+
+Une fonctionnalité n'est pas terminée tant que les points pertinents ne sont pas traités.
+
+## Interdits absolus
+
+* Logique métier dans les widgets.
+* Accès direct à la base depuis l'UI.
+* Contourner ou désactiver RLS.
+* `service_role key` Supabase ou tout secret embarqué dans le client.
+* Frontend traité comme couche de sécurité ou comme source de vérité d'un abonnement.
+* Dupliquer une feature parce que la plateforme change.
+* Modifier une migration déjà appliquée en production (créer une nouvelle migration).
+* Coupler le cœur métier directement à Stripe.
+* Valeurs visuelles codées en dur dans les pages.
+* `if (user.role == '...')` dispersé dans le code.
+
+Si une solution temporaire est indispensable, la marquer : `TODO(PRODUCTION): raison + ce qu'il faut faire`.
+
+## Avant de modifier le code
+
+1. Comprendre l'architecture existante.
+2. Identifier les modules concernés.
+3. Vérifier les modèles et migrations existants.
+4. Vérifier les règles RLS concernées.
+5. Vérifier ce que l'écran affiche quand le réseau tombe.
+6. Vérifier les impacts Web, Android et iOS.
+7. Vérifier les tests existants.
+8. Implémenter la solution la plus simple compatible avec l'architecture.
+
+Ne pas réécrire une partie importante du projet sans nécessité. Ne pas ajouter une dépendance si une dépendance existante résout proprement le problème.
+
+## Documentation détaillée
+
+| Fichier | Contenu |
+| --- | --- |
+| `docs/architecture.md` | Vue d'ensemble, stack complète, structure Flutter, responsive |
+| `docs/roles-access.md` | Les 4 rôles, matrice d'accès, scope, permissions dans le code |
+| `docs/database.md` | Modèle multi-tenant, RLS, audit, événements, performance |
+| `docs/indicateurs.md` | Suivi par période : jour, semaine, mois, année |
+| `docs/offline-sync.md` | **Historique.** Ce qui existait avant l'ADR-008, et ce qu'un retour de l'offline devra traiter |
+| `docs/finance-billing.md` | Finances, statuts, abonnements, paiements, storage |
+| `docs/design-system.md` | Tokens, composants, palette, typographie |
+| `docs/workflow.md` | Git, CI/CD, versions, feature flags, tests, observabilité |
+| `docs/security/environment-variables.md` | Variables publiques, secrets, `.env`, secrets CI |
+| `docs/architecture/` | Décisions d'architecture (ADR) |
+| `wousson-logo/README.md` | Construction de la marque, palette, interdits |
+
+`docs/sources/` conserve les documents d'origine, antérieurs au changement de nom. Ils sont historiques et **ne font pas autorité** : en cas d'écart, les fichiers ci-dessus l'emportent.
+
+## Domaine métier
+
+Cheptel, arrivages, mortalités, réformes, production d'œufs, collectes quotidiennes, stocks, consommation d'aliment, dépenses, ventes, créances, justificatifs, indicateurs, marges, utilisateurs et permissions, plusieurs fermes par organisation.
+
+**La ferme est l'unité de gestion.** Il n'y a ni lot ni bâtiment : ce niveau ne correspondait pas au terrain et obligeait à créer trois objets avant qu'un œuf puisse être enregistré. Voir [ADR-009](docs/architecture/ADR-009-la-ferme-porte-le-cheptel.md).
+
+Règles métier fondatrices :
+
+* Une collecte d'œufs par jour et par ferme. Aucune contrainte d'horaire : l'agent ramasse quand il ramasse. Saisie en alvéoles de 30 œufs plus les œufs à l'unité.
+* Taux de ponte = œufs produits / poules présentes x 100.
+* Effectif actuel = effectif initial + arrivages - mortalités - réformes. Calculé depuis les événements, jamais stocké comme source de vérité.
+* Consommation d'aliment déductible automatiquement d'un ratio (par exemple 120 g/jour/poule).
+* Coût de production réel par alvéole et marge nette accessibles en moins de trois clics.
+* Tout se lit par période : jour, semaine, mois, année. Une période sans donnée existe et vaut zéro — elle ne disparaît pas du tableau.
+
+---
+
+# Ce qui existe déjà
+
+Le socle est posé. Ne pas le réinventer : le prolonger.
+
+## Décisions structurantes prises
+
+| ADR | Ce qu'elle fixe |
+| --- | --- |
+| [ADR-001](docs/architecture/ADR-001-monorepo.md) | Monorepo unique, `apps/app` + `apps/web` + `supabase` |
+| [ADR-002](docs/architecture/ADR-002-multi-tenancy-rls.md) | `organization_id` sur chaque table, isolation par RLS, fonctions `app.*` |
+| [ADR-003](docs/architecture/ADR-003-evenements-source-de-verite.md) | Aucun agrégat stocké, l'effectif initial est un événement `arrival` |
+| [ADR-004](docs/architecture/ADR-004-acces-support-plateforme.md) | `platform_admin` n'a aucun accès RLS aux données métier |
+| [ADR-005](docs/architecture/ADR-005-navigation-par-role.md) | Navigation composée par rôle : 4 ou 5 onglets, filtrés par permission |
+| ~~[ADR-006](docs/architecture/ADR-006-modele-de-lecture-local.md)~~ | *Remplacée par l'ADR-008.* Miroir SQLite pour l'agent terrain |
+| [ADR-007](docs/architecture/ADR-007-navigation-web-groupee.md) | Deux présentations, un registre : sidebar groupée au-delà de 1200 px |
+| [ADR-008](docs/architecture/ADR-008-supabase-source-unique.md) | L'application ne parle qu'à Supabase. Ni base locale, ni file |
+| [ADR-009](docs/architecture/ADR-009-la-ferme-porte-le-cheptel.md) | La ferme porte l'effectif et la production. Ni lot, ni bâtiment |
+| [ADR-010](docs/architecture/ADR-010-suivi-par-periode.md) | Jour, semaine, mois, année. Agrégats calculés, jamais stockés |
+
+Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
+
+## Couches en place
+
+| Emplacement | Rôle |
+| --- | --- |
+| `supabase/migrations/` | 23 migrations : 19 tables, 4 vues calculées, 47 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 294 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
+| `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
+| `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
+| `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |
+| `apps/app/lib/app/shell/` | Registre des routes, onglets par rôle, groupes métier, sidebar Web |
+| `apps/app/lib/app/theme/` | Tokens : couleurs, espacements, rayons, seuils |
+| `apps/app/lib/shared/widgets/` | Design system : 10 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
+| `apps/app/lib/core/auth/` | Supabase Auth, périmètre lu depuis RLS |
+| `supabase/tools/` | Scripts qui **écrivent réellement** en base |
+| `tools/brand/` | Régénération des rasters de marque |
+
+## Deux contrats vérifiés automatiquement
+
+Ces contrôles existent parce qu'une divergence entre deux couches ne se voit pas à la lecture :
+
+* **Permissions** : `supabase/tests/permission-parity.mjs` compare la matrice Dart aux policies, rôle par rôle. Une divergence produit soit un bouton menant à une erreur, soit une fonction inaccessible sans raison.
+* **Secrets** : `apps/app/test/core/config/no_server_secrets_test.dart` échoue si une clé serveur entre dans un build client.
+
+*Il y en avait trois. `sync-contract.mjs` comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
+
+`npm run test:mutations` injecte sept failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
+
+## Vérifier
+
+```bash
+cd apps/app        && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test
+cd apps/web        && npm run format && npm run lint && npm run typecheck && npm run build
+cd supabase/tests  && npm test && npm run test:mutations
+```
+
+`flutter test` doit précéder les tests base : il exporte les contrats que ceux-ci comparent.
+
+## Après une modification du schéma
+
+```bash
+supabase migration new nom_explicite
+cd supabase/tests && npm run test:pending   # applique et teste sans rien écrire
+supabase db push                            # seulement une fois la preuve faite
+```
+
+`npm run test:pending` joue les migrations en attente **dans une transaction annulée**. On ne pousse jamais sans avoir vu la suite passer.
+
+## Dépendances
+
+Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `cupertino_icons`. Dev : `flutter_lints`.
+
+*`drift`, `drift_flutter`, `drift_dev` et `build_runner` ont été retirés avec la base locale (ADR-008). L'application n'a plus aucune étape de génération de code.*
+
+Toute dépendance supplémentaire se demande avant d'être ajoutée. Les graphiques d'indicateurs sont dessinés sans bibliothèque tierce, pour cette raison.

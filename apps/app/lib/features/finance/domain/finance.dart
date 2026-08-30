@@ -1,0 +1,364 @@
+import 'package:flutter/foundation.dart';
+
+import '../../livestock/domain/livestock_event.dart' show asDate;
+
+/// Etat d'une ecriture financiere.
+///
+/// Miroir de l'enum PostgreSQL `financial_status`.
+///
+/// SEUL `confirmed` COMPTE dans les totaux, les marges et le cout par
+/// alveole. Un brouillon qui entrerait dans une marge donnerait un resultat
+/// qui change quand quelqu'un ouvre un formulaire.
+enum FinancialStatus {
+  draft('draft', 'Brouillon'),
+  confirmed('confirmed', 'Confirme'),
+  cancelled('cancelled', 'Annule'),
+  reversed('reversed', 'Contre-passe');
+
+  const FinancialStatus(this.wireName, this.label);
+
+  final String wireName;
+  final String label;
+
+  /// Une ecriture confirmee est FIGEE : les policies `*_update` exigent
+  /// `status = 'draft'`. On corrige par contre-ecriture, jamais en place.
+  bool get isEditable => this == FinancialStatus.draft;
+
+  static FinancialStatus fromWire(String value) => values.firstWhere(
+    (s) => s.wireName == value,
+    orElse: () => throw ArgumentError.value(value, 'value', 'statut inconnu'),
+  );
+}
+
+/// Nature d'une depense.
+enum ExpenseCategory {
+  feed('feed', 'Aliment'),
+  health('health', 'Sante animale'),
+  energy('energy', 'Energie'),
+  staff('staff', 'Personnel'),
+  transport('transport', 'Transport'),
+  maintenance('maintenance', 'Entretien'),
+  other('other', 'Autre');
+
+  const ExpenseCategory(this.wireName, this.label);
+
+  final String wireName;
+  final String label;
+
+  static ExpenseCategory fromWire(String value) => values.firstWhere(
+    (c) => c.wireName == value,
+    orElse: () =>
+        throw ArgumentError.value(value, 'value', 'categorie inconnue'),
+  );
+}
+
+/// Ce qu'on vend.
+enum SaleType {
+  eggs('eggs', 'Oeufs', 'alveole'),
+  cullHens('cull_hens', 'Poules de reforme', 'poule'),
+  manure('manure', 'Fiente', 'sac'),
+  other('other', 'Autre', 'unite');
+
+  const SaleType(this.wireName, this.label, this.defaultUnit);
+
+  final String wireName;
+  final String label;
+
+  /// Unite proposee par defaut. L'oeuf se vend a l'alveole de 30, la poule
+  /// de reforme a la piece : proposer la bonne evite une saisie a corriger.
+  final String defaultUnit;
+
+  static SaleType fromWire(String value) => values.firstWhere(
+    (t) => t.wireName == value,
+    orElse: () => throw ArgumentError.value(value, 'value', 'type inconnu'),
+  );
+}
+
+/// Moyen de reglement.
+enum PaymentMethod {
+  cash('cash', 'Especes'),
+  mobileMoney('mobile_money', 'Mobile money'),
+  bankTransfer('bank_transfer', 'Virement'),
+  other('other', 'Autre');
+
+  const PaymentMethod(this.wireName, this.label);
+
+  final String wireName;
+  final String label;
+
+  static PaymentMethod fromWire(String value) => values.firstWhere(
+    (m) => m.wireName == value,
+    orElse: () => throw ArgumentError.value(value, 'value', 'moyen inconnu'),
+  );
+}
+
+/// Une depense.
+@immutable
+class Expense {
+  const Expense({
+    required this.id,
+    required this.organizationId,
+    required this.farmId,
+    required this.category,
+    required this.amount,
+    required this.currency,
+    required this.incurredOn,
+    required this.operationId,
+    this.status = FinancialStatus.draft,
+    this.supplier,
+    this.description,
+    this.attachmentCount = 0,
+  }) : assert(amount > 0, 'une depense porte un montant strictement positif');
+
+  factory Expense.fromRow(Map<String, dynamic> row) => Expense(
+    id: row['id'] as String,
+    organizationId: row['organization_id'] as String,
+    farmId: row['farm_id'] as String,
+    category: ExpenseCategory.fromWire(row['category'] as String),
+    amount: _num(row['amount']) ?? 0,
+    currency: row['currency'] as String,
+    incurredOn: DateTime.parse(row['incurred_on'] as String),
+    operationId: row['operation_id'] as String,
+    status: FinancialStatus.fromWire(row['status'] as String),
+    supplier: row['supplier'] as String?,
+    description: row['description'] as String?,
+    attachmentCount: _attachmentCount(row['attachments']),
+  );
+
+  final String id;
+  final String organizationId;
+  final String farmId;
+  final ExpenseCategory category;
+
+  /// Jamais un montant nu : la devise l'accompagne toujours.
+  final double amount;
+  final String currency;
+
+  final FinancialStatus status;
+
+  /// Journee de la depense, distincte de l'horodatage de saisie. C'est elle
+  /// qui decide de la periode a laquelle la depense appartient.
+  final DateTime incurredOn;
+
+  final String operationId;
+  final String? supplier;
+  final String? description;
+
+  /// Nombre de justificatifs joints, lu par jointure imbriquee.
+  final int attachmentCount;
+
+  bool get isEditable => status.isEditable;
+
+  Map<String, Object?> toPayload() => <String, Object?>{
+    'organization_id': organizationId,
+    'farm_id': farmId,
+    'category': category.wireName,
+    'amount': amount,
+    'currency': currency,
+    'status': status.wireName,
+    'incurred_on': asDate(incurredOn),
+    'operation_id': operationId,
+    if (supplier != null) 'supplier': supplier,
+    if (description != null) 'description': description,
+  };
+}
+
+/// Une vente.
+///
+/// LE CLIENT EST SAISI A LA VOLEE, pas choisi dans une liste : il n'y a pas
+/// de referentiel clients, et c'est une decision produit. Un acheteur de
+/// marche ne revient pas forcement, et l'obliger a exister avant la vente
+/// ajouterait un ecran au geste le plus frequent du gestionnaire.
+@immutable
+class Sale {
+  const Sale({
+    required this.id,
+    required this.organizationId,
+    required this.farmId,
+    required this.type,
+    required this.quantity,
+    required this.unit,
+    required this.unitPrice,
+    required this.currency,
+    required this.occurredOn,
+    required this.operationId,
+    this.status = FinancialStatus.draft,
+    this.customerName,
+    this.customerPhone,
+    this.notes,
+  }) : assert(quantity > 0, 'une vente porte une quantite positive'),
+       assert(unitPrice >= 0, 'un prix unitaire n est jamais negatif');
+
+  factory Sale.fromRow(Map<String, dynamic> row) => Sale(
+    id: row['id'] as String,
+    organizationId: row['organization_id'] as String,
+    farmId: row['farm_id'] as String,
+    type: SaleType.fromWire(row['sale_type'] as String),
+    quantity: _num(row['quantity']) ?? 0,
+    unit: row['unit'] as String,
+    unitPrice: _num(row['unit_price']) ?? 0,
+    currency: row['currency'] as String,
+    occurredOn: DateTime.parse(row['occurred_on'] as String),
+    operationId: row['operation_id'] as String,
+    status: FinancialStatus.fromWire(row['status'] as String),
+    customerName: row['customer_name'] as String?,
+    customerPhone: row['customer_phone'] as String?,
+    notes: row['notes'] as String?,
+  );
+
+  final String id;
+  final String organizationId;
+  final String farmId;
+  final SaleType type;
+  final double quantity;
+  final String unit;
+  final double unitPrice;
+  final String currency;
+  final FinancialStatus status;
+  final DateTime occurredOn;
+  final String operationId;
+
+  /// Saisis au moment de la vente. Facultatifs : une vente comptant a un
+  /// passant n'a pas de nom, et l'exiger ferait inventer des « Client ».
+  final String? customerName;
+  final String? customerPhone;
+
+  final String? notes;
+
+  /// Miroir de la colonne generee cote serveur : `quantity * unit_price`.
+  /// Recalcule ici pour l'affichage immediat, avant l'envoi.
+  double get totalAmount => quantity * unitPrice;
+
+  bool get isEditable => status.isEditable;
+
+  Map<String, Object?> toPayload() => <String, Object?>{
+    'organization_id': organizationId,
+    'farm_id': farmId,
+    'sale_type': type.wireName,
+    'quantity': quantity,
+    'unit': unit,
+    'unit_price': unitPrice,
+    'currency': currency,
+    'status': status.wireName,
+    'occurred_on': asDate(occurredOn),
+    'operation_id': operationId,
+    if (customerName != null) 'customer_name': customerName,
+    if (customerPhone != null) 'customer_phone': customerPhone,
+    if (notes != null) 'notes': notes,
+  };
+}
+
+/// Un encaissement.
+@immutable
+class Payment {
+  const Payment({
+    required this.id,
+    required this.organizationId,
+    required this.saleId,
+    required this.amount,
+    required this.currency,
+    required this.method,
+    required this.paidOn,
+    required this.operationId,
+    this.status = FinancialStatus.confirmed,
+    this.externalReference,
+  }) : assert(amount > 0, 'un reglement porte un montant positif');
+
+  factory Payment.fromRow(Map<String, dynamic> row) => Payment(
+    id: row['id'] as String,
+    organizationId: row['organization_id'] as String,
+    saleId: row['sale_id'] as String,
+    amount: _num(row['amount']) ?? 0,
+    currency: row['currency'] as String,
+    method: PaymentMethod.fromWire(row['method'] as String),
+    paidOn: DateTime.parse(row['paid_on'] as String),
+    operationId: row['operation_id'] as String,
+    status: FinancialStatus.fromWire(row['status'] as String),
+    externalReference: row['external_reference'] as String?,
+  );
+
+  final String id;
+  final String organizationId;
+  final String saleId;
+  final double amount;
+  final String currency;
+  final PaymentMethod method;
+  final FinancialStatus status;
+  final DateTime paidOn;
+  final String operationId;
+
+  /// Numero de transaction mobile money, bordereau. C'est ce qui permet de
+  /// retrouver un reglement conteste.
+  final String? externalReference;
+
+  Map<String, Object?> toPayload() => <String, Object?>{
+    'organization_id': organizationId,
+    'sale_id': saleId,
+    'amount': amount,
+    'currency': currency,
+    'method': method.wireName,
+    'status': status.wireName,
+    'paid_on': asDate(paidOn),
+    'operation_id': operationId,
+    if (externalReference != null) 'external_reference': externalReference,
+  };
+}
+
+/// Reste du sur une vente, lu depuis la vue `sale_balances`.
+///
+/// LE STATUT « PAYE / CREDIT » N'EST PAS UNE COLONNE, et c'est deliberé. Un
+/// statut stocke mentirait des le premier reglement partiel : il faudrait le
+/// mettre a jour a chaque encaissement, et il derive au premier oubli.
+///
+/// La creance est une soustraction : total confirme moins reglements
+/// confirmes. Elle ne peut pas se tromper.
+@immutable
+class SaleBalance {
+  const SaleBalance({
+    required this.saleId,
+    required this.totalAmount,
+    required this.paidAmount,
+    required this.currency,
+    required this.occurredOn,
+    this.customerName,
+  });
+
+  factory SaleBalance.fromRow(Map<String, dynamic> row) => SaleBalance(
+    saleId: row['sale_id'] as String? ?? row['id'] as String,
+    totalAmount: _num(row['total_amount']) ?? 0,
+    paidAmount: _num(row['paid_amount']) ?? 0,
+    currency: row['currency'] as String,
+    occurredOn: DateTime.parse(row['occurred_on'] as String),
+    customerName: row['customer_name'] as String?,
+  );
+
+  final String saleId;
+  final double totalAmount;
+  final double paidAmount;
+  final String currency;
+  final DateTime occurredOn;
+  final String? customerName;
+
+  /// Reste du.
+  double get outstanding => totalAmount - paidAmount;
+
+  /// Entierement reglee.
+  bool get isSettled => outstanding <= 0;
+
+  /// Reglee en partie seulement. Ni « payee », ni « impayee » : c'est le
+  /// cas le plus frequent sur un marche, et le confondre avec l'un des deux
+  /// fausserait la relance.
+  bool get isPartial => paidAmount > 0 && outstanding > 0;
+}
+
+double? _num(Object? value) => switch (value) {
+  null => null,
+  final num n => n.toDouble(),
+  // PostgreSQL rend les `numeric` sous forme de chaine pour ne pas perdre
+  // de precision. Les lire comme des nombres donnerait `null` en silence --
+  // donc un montant a zero sans erreur, sur une ligne financiere.
+  final String s => double.tryParse(s),
+  _ => null,
+};
+
+int _attachmentCount(Object? value) => value is List ? value.length : 0;

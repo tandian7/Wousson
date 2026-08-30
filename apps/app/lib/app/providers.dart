@@ -1,0 +1,181 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+
+import '../core/auth/auth_repository.dart';
+import '../core/auth/supabase_auth_repository.dart';
+import '../core/identity/user_context.dart';
+import '../core/identity/user_context_repository.dart';
+import '../core/permissions/access_control.dart';
+import '../core/permissions/access_scope.dart';
+import '../features/farms/data/farms_repository.dart';
+import '../features/farms/domain/farm.dart';
+import '../features/finance/data/finance_repository.dart';
+import '../features/insights/data/insights_repository.dart';
+import '../features/inventory/data/inventory_repository.dart';
+import '../features/livestock/data/livestock_repository.dart';
+import '../features/livestock/data/mortality_causes_repository.dart';
+import '../features/production/data/collections_repository.dart';
+
+/// Graphe de dependances de l'application.
+///
+/// Tout est surchargeable dans les tests : aucun de ces objets n'est
+/// construit directement par un ecran.
+
+// --- Backend ---------------------------------------------------------------
+
+final supabaseClientProvider = Provider<supabase.SupabaseClient>((ref) {
+  return supabase.Supabase.instance.client;
+});
+
+// --- Authentification -------------------------------------------------------
+
+final authRepositoryProvider = Provider<AuthRepository>((ref) {
+  return SupabaseAuthRepository(ref.watch(supabaseClientProvider));
+});
+
+/// Utilisateur courant. Emet a chaque connexion, deconnexion ou expiration.
+final authUserProvider = StreamProvider<AuthUser?>((ref) {
+  final repository = ref.watch(authRepositoryProvider);
+  return repository.userChanges;
+});
+
+// --- Identite et contexte ---------------------------------------------------
+
+final userContextRepositoryProvider = Provider<UserContextRepository>((ref) {
+  return SupabaseUserContextRepository(ref.watch(supabaseClientProvider));
+});
+
+/// Contexte resolu par le serveur, recharge a chaque changement de session.
+///
+/// Source unique de l'organisation, du role et du perimetre ferme. Le
+/// client ne deduit rien : declarer `organizationId` ou `role` ici ne
+/// changerait rien a ce que PostgreSQL accorde.
+final userContextProvider = FutureProvider<UserContext>((ref) async {
+  final user = ref.watch(authUserProvider).value;
+  if (user == null) return const UserContext.signedOut();
+  return ref.watch(userContextRepositoryProvider).resolve();
+});
+
+/// Perimetre d'acces, derive du contexte serveur.
+final accessScopeProvider = FutureProvider<AccessScope>((ref) async {
+  final context = await ref.watch(userContextProvider.future);
+  return AccessScope.fromContext(context);
+});
+
+/// Controle d'acces cote interface.
+///
+/// Tant que le perimetre n'est pas charge, l'utilisateur n'a aucun droit :
+/// on prefere masquer brievement une fonction que d'en afficher une a
+/// laquelle il n'a pas droit.
+final accessProvider = Provider<AccessControl>((ref) {
+  final scope = ref.watch(accessScopeProvider).value;
+  return scope == null ? const AccessControl.signedOut() : AccessControl(scope);
+});
+
+// --- Fermes ----------------------------------------------------------------
+
+final farmsRepositoryProvider = Provider<FarmsRepository>((ref) {
+  return FarmsRepository(ref.watch(supabaseClientProvider));
+});
+
+/// Fermes que l'utilisateur peut ouvrir.
+///
+/// La liste vient du serveur, filtree par RLS. Le client ne la deduit
+/// jamais de son propre perimetre : ce serait faire du filtre client une
+/// frontiere de securite.
+final accessibleFarmsProvider = FutureProvider<List<Farm>>((ref) async {
+  final context = await ref.watch(userContextProvider.future);
+  if (!context.isOrganizationMember) return const <Farm>[];
+
+  return ref.watch(farmsRepositoryProvider).accessibleFarms();
+});
+
+/// Ferme sur laquelle on travaille.
+///
+/// EN MEMOIRE SEULEMENT. L'application ne stocke plus rien sur l'appareil
+/// (ADR-008) : le choix est donc redemande a chaque lancement. Sans effet
+/// pour qui n'a qu'une ferme, ce qui est le cas des agents de terrain.
+///
+/// Par defaut, la premiere ferme du perimetre resolu par le serveur. Un
+/// choix hors perimetre n'ouvrirait rien de toute facon : RLS refuserait
+/// les donnees.
+class CurrentFarm extends Notifier<String?> {
+  @override
+  String? build() {
+    final farms = ref.watch(accessScopeProvider).value?.farmIds;
+    if (farms == null || farms.isEmpty) return null;
+
+    // Un choix deja fait survit au rechargement du perimetre, tant que la
+    // ferme y figure encore.
+    final chosen = stateOrNull;
+    if (chosen != null && farms.contains(chosen)) return chosen;
+
+    return farms.first;
+  }
+
+  void select(String farmId) => state = farmId;
+}
+
+final currentFarmIdProvider = NotifierProvider<CurrentFarm, String?>(
+  CurrentFarm.new,
+);
+
+// --- Interface ---------------------------------------------------------------
+
+/// Sidebar repliee ou deployee, sur grand ecran.
+///
+/// En memoire, comme le reste : un confort d'affichage ne justifie pas de
+/// garder une base de donnees sur l'appareil.
+class SidebarCollapsed extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+}
+
+final sidebarCollapsedProvider = NotifierProvider<SidebarCollapsed, bool>(
+  SidebarCollapsed.new,
+);
+
+// --- Cheptel et production ---------------------------------------------------
+
+final livestockRepositoryProvider = Provider<LivestockRepository>((ref) {
+  return LivestockRepository(ref.watch(supabaseClientProvider));
+});
+
+final collectionsRepositoryProvider = Provider<CollectionsRepository>((ref) {
+  return CollectionsRepository(ref.watch(supabaseClientProvider));
+});
+
+final mortalityCausesRepositoryProvider = Provider<MortalityCausesRepository>((
+  ref,
+) {
+  return MortalityCausesRepository(ref.watch(supabaseClientProvider));
+});
+
+// --- Stocks et finances --------------------------------------------------------
+
+final inventoryRepositoryProvider = Provider<InventoryRepository>((ref) {
+  return InventoryRepository(ref.watch(supabaseClientProvider));
+});
+
+final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
+  return FinanceRepository(ref.watch(supabaseClientProvider));
+});
+
+// --- Suivi par periode --------------------------------------------------------
+
+final insightsRepositoryProvider = Provider<InsightsRepository>((ref) {
+  return InsightsRepository(ref.watch(supabaseClientProvider));
+});
+
+/// Devise de travail de l'organisation.
+///
+/// EN DUR POUR L'INSTANT, et c'est marque comme tel. Les tables portent
+/// deja la devise sur chaque montant -- rien n'est perdu -- mais aucun
+/// ecran ne permet encore de la choisir.
+///
+/// TODO(PRODUCTION): lire la devise depuis l'organisation. Le marche initial
+/// est la Guinee ; une organisation ivoirienne facturerait en XOF, et un
+/// total mixte serait faux sans que rien ne le signale.
+final workingCurrencyProvider = Provider<String>((ref) => 'GNF');
