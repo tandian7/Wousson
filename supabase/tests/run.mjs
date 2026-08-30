@@ -1,0 +1,98 @@
+// Lanceur des tests de base de donnees.
+//
+// Deroulement, entierement contenu dans une transaction annulee a la fin :
+//
+//   1. begin
+//   2. application des migrations non encore poussees, si demande
+//   3. insertion du jeu de donnees
+//   4. execution des tests
+//   5. rollback
+//
+// Rien n'est jamais ecrit dans la base. Les tests peuvent donc s'executer
+// contre le projet reel sans y laisser de trace : pas d'organisation de
+// test oubliee, pas d'utilisateur fantome, pas d'ecriture financiere.
+//
+// Usage :
+//   node run.mjs                 tests contre le schema deja en place
+//   node run.mjs --with-pending  applique d'abord les migrations locales
+//                                non encore poussees, puis teste
+
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { connect, report } from './harness.mjs';
+import { seed } from './fixtures.mjs';
+import { run as runRlsTests } from './rls.test.mjs';
+import { run as runParityTests } from './permission-parity.mjs';
+import { run as runUsersTests } from './users-invitations.test.mjs';
+import { run as runPlatformTests } from './platform-console.test.mjs';
+import { run as runGuardTests } from './membership-guards.test.mjs';
+import { run as runAuditTests } from './audit.test.mjs';
+import { run as runMortalityCausesTests } from './mortality-causes.test.mjs';
+import { run as runPeriodTests } from './period-tracking.test.mjs';
+import { run as runAgentWriteTests } from './agent-writes.test.mjs';
+import { run as runOperatorWriteTests } from './operator-writes.test.mjs';
+import { run as runStorageTests } from './storage.test.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const migrationsDir = join(here, '..', 'migrations');
+
+const applyPending = process.argv.includes('--with-pending');
+
+async function pendingMigrations(client) {
+  const applied = await client.query(
+    'select version from supabase_migrations.schema_migrations',
+  );
+  const known = new Set(applied.rows.map((r) => r.version));
+  return readdirSync(migrationsDir)
+    .filter((name) => name.endsWith('.sql'))
+    .sort()
+    .filter((name) => !known.has(name.split('_')[0]));
+}
+
+const client = await connect();
+let failures = 1;
+
+try {
+  await client.query('begin');
+
+  if (applyPending) {
+    const pending = await pendingMigrations(client);
+    if (pending.length === 0) {
+      console.log('Aucune migration en attente.');
+    } else {
+      console.log(`Application de ${pending.length} migration(s) en attente :`);
+      for (const name of pending) {
+        process.stdout.write(`  ${name} ... `);
+        await client.query(readFileSync(join(migrationsDir, name), 'utf8'));
+        console.log('ok');
+      }
+    }
+  }
+
+  await seed(client);
+  await runRlsTests(client);
+  await runParityTests(client);
+  await runUsersTests(client);
+  await runPlatformTests(client);
+  await runGuardTests(client);
+  await runAuditTests(client);
+  await runMortalityCausesTests(client);
+  await runPeriodTests(client);
+  await runAgentWriteTests(client);
+  await runOperatorWriteTests(client);
+  await runStorageTests(client);
+  failures = report();
+} catch (error) {
+  console.error('\nErreur pendant les tests :');
+  console.error(`  ${error.code ?? ''} ${error.message}`);
+  if (error.where) console.error(`  ${error.where}`);
+} finally {
+  // Toujours annuler, y compris apres une erreur.
+  await client.query('rollback');
+  await client.end();
+  console.log('\nTransaction annulee : la base est inchangee.');
+}
+
+process.exit(failures === 0 ? 0 : 1);

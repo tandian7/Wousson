@@ -1,0 +1,114 @@
+// Verification de la suite elle-meme : on introduit volontairement trois
+// failles, et on exige que les tests les detectent. Une suite qui reste
+// verte face a une faille ne prouve rien.
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { connect, report, reset } from './harness.mjs';
+import { seed } from './fixtures.mjs';
+import { run } from './rls.test.mjs';
+import { run as runParity } from './permission-parity.mjs';
+import { run as runPeriod } from './period-tracking.test.mjs';
+
+const MUTATIONS = [
+  ['fuite inter-organisations sur egg_collections',
+   `drop policy egg_collections_select on public.egg_collections;
+    create policy egg_collections_select on public.egg_collections
+      for select to authenticated using (true);`],
+  ['un membre suspendu redevient actif',
+   `create or replace function app.is_org_member(p_organization_id uuid)
+    returns boolean language sql stable security definer set search_path = ''
+    as $f$ select exists (select 1 from public.organization_members om
+      where om.organization_id = p_organization_id
+        and om.user_id = (select auth.uid())) $f$;
+    create or replace function app.current_user_farm_ids()
+    returns uuid[] language sql stable security definer set search_path = ''
+    as $f$ select coalesce(array_agg(distinct f.id), array[]::uuid[])
+      from public.farms f join public.organization_members om
+        on om.organization_id = f.organization_id
+       and om.user_id = (select auth.uid()) $f$;`],
+  ['TRUNCATE rendu a authenticated',
+   `grant truncate on all tables in schema public to authenticated;`],
+  ['divergence interface / base : l agent terrain lit les depenses',
+   `drop policy expenses_select on public.expenses;
+    create policy expenses_select on public.expenses
+      for select to authenticated using (app.has_farm_access(farm_id));`],
+  ['divergence interface / base : le responsable perd la creation de ferme',
+   `drop policy farms_insert on public.farms;`],
+  // Depuis ADR-008, l'idempotence ne repose plus que sur cette contrainte :
+  // il n'y a plus de file locale pour dedoublonner en amont. Un reessai
+  // apres coupure reseau creerait donc une seconde collecte, silencieusement.
+  ['perte de l idempotence : la contrainte de rejeu disparait',
+   `alter table public.egg_collections
+      drop constraint egg_collections_operation_unique;`],
+
+  // ADR-010 : une fonction d'agregat en `security definer` s'execute avec
+  // les droits de son proprietaire, pas de l'appelant. RLS ne s'applique
+  // plus, et la fonction devient un tunnel qui livre les chiffres d'un
+  // concurrent. Rien a la relecture ne le signale : c'est un seul mot.
+  ['tunnel multi-tenant : un agregat passe en security definer',
+   `alter function public.production_by_period(uuid, public.period_grain, date, date)
+      security definer;`],
+];
+
+// Toutes les migrations EN ATTENTE, et non un nombre fige.
+//
+// Ce nombre etait code en dur a deux. Le jour ou trois migrations
+// attendent, la plus ancienne n'est pas appliquee : les mutations
+// s'executent alors sur un schema qui n'existe nulle part, et le
+// resultat ne prouve rien. On lit ce que la base sait deja avoir.
+const migrations = join(process.cwd(), '..', 'migrations');
+
+async function pendingMigrations(client) {
+  const applied = await client.query(
+    'select version from supabase_migrations.schema_migrations',
+  );
+  const known = new Set(applied.rows.map((r) => r.version));
+  return readdirSync(migrations)
+    .filter((name) => name.endsWith('.sql'))
+    .sort()
+    .filter((name) => !known.has(name.split('_')[0]));
+}
+
+let allDetected = true;
+for (const [label, sql] of MUTATIONS) {
+  const c = await connect();
+  await c.query('begin');
+  let failures = 0;
+  try {
+    // REMISE A ZERO AVANT CHAQUE FAILLE. Le harnais accumule ses
+    // resultats dans un module, partage par toutes les iterations. Sans
+    // cela, la faille numero deux herite des echecs de la numero un et
+    // passe pour detectee sans l'etre -- le controleur cesserait de
+    // controler, en silence.
+    reset();
+
+    for (const m of await pendingMigrations(c)) {
+      await c.query(readFileSync(join(migrations, m), 'utf8'));
+    }
+    await c.query(sql);
+    await seed(c);
+    await run(c);
+    await runParity(c);
+    await runPeriod(c);
+    // report() imprime ; on veut juste le compte.
+    const originalLog = console.log;
+    console.log = () => {};
+    failures = report();
+    console.log = originalLog;
+  } catch (e) {
+    failures = -1;
+  } finally {
+    await c.query('rollback');
+    await c.end();
+  }
+  const detected = failures !== 0;
+  allDetected &&= detected;
+  console.log(`  ${detected ? '\x1b[32mdetectee\x1b[0m' : '\x1b[31mNON DETECTEE\x1b[0m'}  ${label}` +
+              (failures > 0 ? `  (${failures} verification(s) en echec)` : ''));
+}
+console.log(
+  allDetected
+    ? `\nLes ${MUTATIONS.length} failles sont detectees : la suite est capable d echouer.`
+    : '\nUne faille est passee inapercue : la suite ne protege pas.',
+);
+process.exit(allDetected ? 0 : 1);
