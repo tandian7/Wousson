@@ -1,0 +1,63 @@
+name: Site public
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - '.github/workflows/web.yml'
+  pull_request:
+    paths:
+      - 'apps/web/**'
+      - '.github/workflows/web.yml'
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/web
+
+jobs:
+  verify:
+    name: Format, lint, types et build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Dependances
+        run: npm ci
+
+      - name: Format
+        run: npm run format
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Types
+        run: npm run typecheck
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://wousson.com' }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_APP_ENV: production
+        run: npm run build
+
+      # Next.js sert ces fichiers automatiquement s'ils sont a cote de
+      # app/layout.tsx. Un renommage silencieux ferait disparaitre le
+      # favicon et l'image de partage sans casser le build.
+      - name: Les ressources de marque sont-elles en place ?
+        run: |
+          for asset in icon.svg apple-icon.png favicon.ico opengraph-image.png; do
+            test -f "src/app/$asset" \
+              || { echo "::error::src/app/$asset manquant"; exit 1; }
+          done

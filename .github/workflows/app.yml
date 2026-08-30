@@ -1,0 +1,133 @@
+name: Application Flutter
+
+# Filtrage par chemin : une modification limitee au site public ne relance
+# pas la suite Flutter. Voir docs/architecture/ADR-001-monorepo.md
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/app/**'
+      - '.github/workflows/app.yml'
+  pull_request:
+    paths:
+      - 'apps/app/**'
+      - '.github/workflows/app.yml'
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/app
+
+env:
+  FLUTTER_VERSION: '3.41.4'
+
+jobs:
+  verify:
+    name: Format, analyse et tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Dependances
+        run: flutter pub get
+
+      # Aucune etape de generation de code : `build_runner` et `drift_dev`
+      # ont ete retires avec la base locale (ADR-008). Les modeles sont
+      # ecrits a la main, avec un constructeur `fromRow`.
+
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyse statique
+        run: flutter analyze --fatal-infos
+
+      # Les cles reelles sont injectees pour que le controle « aucun secret
+      # serveur dans le client » porte sur la configuration reellement
+      # livree, et non sur une configuration vide.
+      - name: Configuration de build
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          {
+            echo "APP_ENV=production"
+            echo "APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//' | cut -d+ -f1)"
+            echo "SUPABASE_URL=${SUPABASE_URL}"
+            echo "SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}"
+          } > .env
+
+      # Les tests marques `e2e` exigent le reseau et des comptes reels :
+      # ils tournent dans une etape distincte, pour qu'un incident de
+      # reseau ne se confonde pas avec une regression de code.
+      - name: Tests unitaires
+        run: flutter test --exclude-tags e2e --dart-define-from-file=.env
+
+      - name: Tests de bout en bout
+        run: flutter test test/e2e --tags e2e --dart-define-from-file=.env
+
+      # La matrice des permissions est ecrite par `flutter test`. La suite
+      # base de donnees la compare aux policies, role par role.
+      - name: Contrats exportes pour la suite base de donnees
+        uses: actions/upload-artifact@v4
+        with:
+          name: contracts
+          path: supabase/tests/generated/
+          if-no-files-found: error
+
+  build:
+    name: Builds
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - run: flutter pub get
+
+      - name: Configuration de build
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          {
+            echo "APP_ENV=production"
+            echo "SUPABASE_URL=${SUPABASE_URL}"
+            echo "SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}"
+          } > .env
+
+      - name: Build Web
+        run: flutter build web --release --dart-define-from-file=.env
+
+      - name: Build Android
+        run: flutter build apk --debug --dart-define-from-file=.env
+
+      # DEUX CONTROLES ONT DISPARU ICI, et c'est une bonne nouvelle.
+      #
+      # On verifiait que `sqlite3.wasm` et `drift_worker.js` etaient livres
+      # dans le build Web, et que `libsqlite3.so` etait embarque pour les
+      # trois architectures Android. Leur absence ne cassait aucun build :
+      # l'application echouait seulement a l'ouverture de sa base locale,
+      # c'est-a-dire chez l'utilisateur.
+      #
+      # Depuis l'ADR-008 il n'y a plus de base locale, donc plus rien a
+      # embarquer et plus de facon de se tromper. Une classe entiere de
+      # defauts de livraison a disparu avec la dependance.
