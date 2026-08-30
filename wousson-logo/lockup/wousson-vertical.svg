@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="130" viewBox="0 0 220 130" fill="none">
+  <defs><clipPath id="clip5200"><ellipse cx="110" cy="42" rx="24.44" ry="30.94"></ellipse></clipPath></defs>
+  <ellipse cx="110" cy="42" rx="24.44" ry="30.94" fill="#E9F1FC"></ellipse>
+  <rect x="84" y="36.8" width="52" height="37.699999999999996" fill="#124483" clip-path="url(#clip5200)"></rect>
+  <ellipse cx="110" cy="42" rx="24.44" ry="30.94" stroke="#124483" stroke-width="3.12"></ellipse>
+  <text x="110" y="118" text-anchor="middle" font-family="Affogato, 'Plus Jakarta Sans', system-ui, sans-serif" font-size="30" font-weight="800" letter-spacing="-0.9" fill="#124483">Wousson</text>
+</svg>

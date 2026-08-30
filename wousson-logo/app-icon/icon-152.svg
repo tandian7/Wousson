@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="152" viewBox="0 0 152 152" fill="none">
+  <rect width="152" height="152" rx="35.6" fill="#124483"></rect>
+  <defs><clipPath id="clip6384"><ellipse cx="76" cy="76" rx="30.0048" ry="37.9848"></ellipse></clipPath></defs>
+  <ellipse cx="76" cy="76" rx="30.0048" ry="37.9848" fill="rgba(255,255,255,0.2)"></ellipse>
+  <rect x="44.08" y="69.616" width="63.839999999999996" height="46.28399999999999" fill="#FFFFFF" clip-path="url(#clip6384)"></rect>
+  <ellipse cx="76" cy="76" rx="30.0048" ry="37.9848" stroke="#FFFFFF" stroke-width="3.8303999999999996"></ellipse>
+</svg>
