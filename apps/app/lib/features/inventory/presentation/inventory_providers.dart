@@ -30,3 +30,36 @@ final movementsProvider =
     FutureProvider.family<List<InventoryMovement>, String>((ref, farmId) {
       return ref.watch(inventoryRepositoryProvider).movements(farmId);
     });
+
+/// Sorties d'aliment, du plus recent au plus ancien.
+///
+/// L'HISTORIQUE DE L'AGENT, ET RIEN D'AUTRE. Deux filtres, chacun a sa
+/// place :
+///
+///   les ARTICLES d'aliment  cote serveur, avant la limite de cinquante,
+///                           sinon du materiel occuperait toute la liste ;
+///   les SORTIES             cote client, sur `isEntry` -- l'enum Dart
+///                           porte deja le sens, et le refaire en SQL
+///                           donnerait deux definitions du mot « sortie ».
+///
+/// Les receptions du gestionnaire n'y figurent pas : l'ecran repond a
+/// « qu'ai-je distribue », pas a « qu'est-il arrive au magasin ».
+///
+/// DEPEND DU STOCK ALIMENT, dont il tire les identifiants. Invalider
+/// `feedStockProvider` apres une saisie recalcule donc aussi cette liste,
+/// et la sortie apparait sans geste supplementaire.
+final feedMovementsProvider =
+    FutureProvider.family<List<InventoryMovement>, String>((ref, farmId) async {
+      final feed = await ref.watch(feedStockProvider(farmId).future);
+
+      final movements = await ref
+          .watch(inventoryRepositoryProvider)
+          .movements(
+            farmId,
+            itemIds: <String>[for (final line in feed) line.item.id],
+          );
+
+      return movements
+          .where((movement) => !movement.type.isEntry)
+          .toList(growable: false);
+    });

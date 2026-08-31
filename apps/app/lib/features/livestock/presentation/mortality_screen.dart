@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
-import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
-import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
@@ -15,24 +12,23 @@ import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/farm_population.dart';
 import '../domain/livestock_event.dart';
 import 'livestock_providers.dart';
+import 'mortality_sheet.dart';
 
-/// Declaration de mortalite.
+/// Mortalites : l'effectif, ce qui a ete declare, et le geste pour
+/// declarer.
 ///
-/// Ecran d'agent terrain : gros boutons, pas de clavier obligatoire, une
-/// seule action principale. `docs/roles-access.md` le demande nommement, et
-/// la raison est concrete - on saisit debout, dans un poulailler, parfois
-/// sous la pluie.
+/// MEME FORME QUE COLLECTE ET ALIMENT. L'ecran portait le formulaire en
+/// plein : l'agent arrivait sur un compteur a un, sans voir ce qu'il avait
+/// declare les jours precedents. Or c'est ce voisinage qui dit si la
+/// journee est anormale -- trois poules un mardi n'a pas le meme sens
+/// apres une semaine a zero qu'apres une semaine a trente.
 ///
-/// PLUS DE CHOIX DE LOT (ADR-009). La ferme porte le cheptel : l'agent
-/// compte ses poules mortes et declare, sans designer quoi que ce soit.
+/// L'EFFECTIF EN TETE, PARCE QUE C'EST LA REFERENCE. Une mortalite ne se
+/// lit que rapportee au cheptel : dix poules sur deux cents et dix sur dix
+/// mille ne racontent pas la meme chose.
 ///
-/// EXIGE LE RESEAU (ADR-008). La declaration part directement dans
-/// PostgreSQL, et l'effectif confirme est celui que le serveur renvoie. En
-/// echange, ce que l'agent lit apres sa saisie est vrai : plus d'effectif
-/// « en attente » qui pouvait encore etre refuse a l'envoi.
-///
-/// En cas d'echec, l'ecran le dit et garde la saisie a l'ecran : l'agent
-/// reessaie sans recompter.
+/// AUCUN EFFECTIF N'EST STOCKE (ADR-003). Le nombre affiche vient de la vue
+/// `farm_populations`, somme des evenements.
 class MortalityScreen extends ConsumerStatefulWidget {
   const MortalityScreen({super.key});
 
@@ -41,57 +37,17 @@ class MortalityScreen extends ConsumerStatefulWidget {
 }
 
 class _MortalityScreenState extends ConsumerState<MortalityScreen> {
-  int _quantity = 1;
-  String? _cause;
-  bool _submitting = false;
-  String? _error;
-  FarmPopulation? _confirmed;
+  String? _confirmation;
 
-  Future<void> _submit(String farmId) async {
-    final userContext = ref.read(userContextProvider).value;
-    final organizationId = userContext?.organizationId;
-    if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
-      return;
-    }
+  Future<void> _openSheet(String farmId) async {
+    final message = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => MortalitySheet(farmId: farmId),
+    );
 
-    setState(() {
-      _submitting = true;
-      _error = null;
-    });
-
-    try {
-      final population = await ref
-          .read(livestockRepositoryProvider)
-          .recordEvent(
-            organizationId: organizationId,
-            farmId: farmId,
-            type: LivestockEventType.mortality,
-            quantity: _quantity,
-            occurredOn: DateTime.now(),
-            notes: _cause,
-          );
-
-      // L'effectif affiche ailleurs vient de la meme vue : sans cela, le
-      // cheptel continuerait d'annoncer le nombre d'avant la declaration.
-      ref
-        ..invalidate(farmPopulationProvider(farmId))
-        ..invalidate(livestockEventsProvider(farmId));
-
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _confirmed = population;
-        _quantity = 1;
-        _cause = null;
-      });
-    } on Object catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _error = 'La declaration n a pas pu etre enregistree. $error';
-      });
-    }
+    if (!mounted || message == null) return;
+    setState(() => _confirmation = message);
   }
 
   @override
@@ -101,10 +57,6 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
 
   Widget _body(String farmId) {
     final population = ref.watch(farmPopulationProvider(farmId));
-
-    // Vide si la lecture echoue. L'ecran reste utilisable : la cause est
-    // facultative, une mortalite se declare sans elle.
-    final causes = ref.watch(mortalityCausesProvider).value ?? const <String>[];
 
     return population.when(
       loading: () => const WoussonLoader(message: 'Chargement du cheptel'),
@@ -117,7 +69,9 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
         onRetry: () => ref.invalidate(farmPopulationProvider(farmId)),
       ),
       data: (current) {
-        if (current.currentCount == 0 && _confirmed == null) {
+        // Rien a declarer tant qu'aucune poule n'est entree. Le bouton
+        // serait un piege : la contrainte refuserait la declaration.
+        if (current.currentCount == 0 && _confirmation == null) {
           return const WoussonEmptyState(
             icon: Icons.pets_outlined,
             title: 'Aucune poule',
@@ -127,93 +81,52 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
           );
         }
 
-        return ListView(
-          padding: const EdgeInsets.all(WoussonSpacing.lg),
-          children: <Widget>[
-            if (_confirmed != null) ...<Widget>[
-              WoussonNotification.success(
-                title: 'Declaration enregistree',
-                message:
-                    'Effectif restant : ${_confirmed!.currentCount} poules.',
-                onDismiss: () => setState(() => _confirmed = null),
-              ),
-              const SizedBox(height: WoussonSpacing.lg),
-            ],
-
-            _PopulationHeader(population: current),
-            const SizedBox(height: WoussonSpacing.lg),
-
-            WoussonCounter(
-              label: 'Combien de poules mortes',
-              value: _quantity,
-              // Declarer zero mortalite n'est pas une declaration.
-              minimum: 1,
-              // On ne peut pas perdre plus de poules qu'il n'y en a. Le
-              // serveur laisserait passer -- l'effectif deviendrait
-              // negatif, ce qui n'a aucun sens et se propagerait a tous les
-              // taux.
-              maximum: current.currentCount,
-              enabled: !_submitting,
-              onChanged: (value) => setState(() => _quantity = value),
-            ),
-            const SizedBox(height: WoussonSpacing.lg),
-
-            // Les causes viennent de la base, par organisation. Une liste
-            // vide n'empeche PAS de declarer : la cause est un complement
-            // utile, jamais une condition. Une poule morte se constate ;
-            // savoir pourquoi vient parfois plus tard.
-            if (causes.isNotEmpty) ...<Widget>[
-              Text(
-                'CAUSE PRESUMEE',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: WoussonColors.blueLight,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const SizedBox(height: WoussonSpacing.sm),
-              Wrap(
-                spacing: WoussonSpacing.sm,
-                runSpacing: WoussonSpacing.sm,
-                children: <Widget>[
-                  for (final cause in causes)
-                    ChoiceChip(
-                      label: Text(cause),
-                      selected: _cause == cause,
-                      onSelected: _submitting
-                          ? null
-                          : (picked) =>
-                                setState(() => _cause = picked ? cause : null),
-                    ),
+        return Scaffold(
+          body: RefreshIndicator(
+            // Sans miroir local, c'est le seul moyen de revoir ce qu'un
+            // autre appareil a saisi.
+            onRefresh: () async {
+              ref
+                ..invalidate(farmPopulationProvider(farmId))
+                ..invalidate(livestockEventsProvider(farmId));
+              await ref.read(farmPopulationProvider(farmId).future);
+            },
+            child: ListView(
+              padding: const EdgeInsets.all(WoussonSpacing.lg),
+              children: <Widget>[
+                if (_confirmation != null) ...<Widget>[
+                  WoussonNotification.success(
+                    title: 'Declaration enregistree',
+                    message: _confirmation!,
+                    onDismiss: () => setState(() => _confirmation = null),
+                  ),
+                  const SizedBox(height: WoussonSpacing.lg),
                 ],
-              ),
-            ],
 
-            if (_error != null) ...<Widget>[
-              const SizedBox(height: WoussonSpacing.md),
-              WoussonNotification.error(
-                message: _error!,
-                onDismiss: () => setState(() => _error = null),
-              ),
-            ],
+                _PopulationCard(population: current),
+                const SizedBox(height: WoussonSpacing.lg),
 
-            const SizedBox(height: WoussonSpacing.xl),
-            WoussonButton.action(
-              label: 'Declarer',
-              icon: Icons.check,
-              expanded: true,
-              loading: _submitting,
-              onPressed: _submitting ? null : () => _submit(farmId),
+                _MortalityHistory(farmId: farmId),
+
+                // Le bouton flottant recouvre la fin de la liste.
+                const SizedBox(height: WoussonSpacing.xxl * 2),
+              ],
             ),
-          ],
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: () => _openSheet(farmId),
+            icon: const Icon(Icons.add),
+            label: const Text('Mortalite'),
+          ),
         );
       },
     );
   }
 }
 
-/// Effectif courant, relu apres chaque declaration.
-class _PopulationHeader extends StatelessWidget {
-  const _PopulationHeader({required this.population});
+/// L'effectif du moment, et l'age du cheptel.
+class _PopulationCard extends StatelessWidget {
+  const _PopulationCard({required this.population});
 
   final FarmPopulation population;
 
@@ -223,8 +136,11 @@ class _PopulationHeader extends StatelessWidget {
     final age = population.ageInWeeksAt(DateTime.now());
 
     return WoussonCard(
-      title: 'Cheptel',
-      subtitle: age == null ? null : '$age semaines',
+      title: 'Effectif actuel',
+      // L'age n'est pas decoratif : une mortalite s'interprete a un age
+      // donne. Quelques poules par semaine est normal a 80 semaines, pas a
+      // 20.
+      subtitle: age == null ? null : 'Cheptel de $age semaines',
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
@@ -245,6 +161,98 @@ class _PopulationHeader extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Les dernieres declarations, de la plus recente a la plus ancienne.
+///
+/// CET ECRAN NE MONTRE QUE LES MORTALITES. Arrivages et transferts vivent
+/// dans Effectif : melanges ici, ils diraient a l'agent des choses qui ne
+/// sont pas son geste.
+class _MortalityHistory extends ConsumerWidget {
+  const _MortalityHistory({required this.farmId});
+
+  final String farmId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final events = ref.watch(livestockEventsProvider(farmId));
+
+    return WoussonCard(
+      title: 'Mortalites declarees',
+      subtitle: 'De la plus recente a la plus ancienne',
+      child: events.when(
+        loading: () => const WoussonLoader.inline(),
+        error: (error, _) => Text(
+          'L historique n a pas pu etre lu. Vous pouvez tout de meme '
+          'declarer une mortalite.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: WoussonColors.blueLight,
+          ),
+        ),
+        data: (list) {
+          final deaths = list
+              .where((event) => event.type == LivestockEventType.mortality)
+              .toList(growable: false);
+
+          if (deaths.isEmpty) {
+            return Text(
+              'Aucune mortalite declaree. C est la bonne nouvelle que cet '
+              'ecran peut donner.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: WoussonColors.blueLight,
+              ),
+            );
+          }
+
+          return Column(
+            children: <Widget>[
+              for (final event in deaths)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      SizedBox(
+                        width: 72,
+                        child: Text(
+                          '${event.occurredOn.day.toString().padLeft(2, '0')}/'
+                          '${event.occurredOn.month.toString().padLeft(2, '0')}',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: WoussonColors.blueLight,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          // La cause quand elle a ete donnee. Elle est
+                          // facultative : une poule morte se constate,
+                          // savoir pourquoi vient parfois plus tard.
+                          event.notes == null || event.notes!.isEmpty
+                              ? 'Cause non precisee'
+                              : event.notes!,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: event.notes == null || event.notes!.isEmpty
+                                ? WoussonColors.blueLight
+                                : null,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '−${event.quantity}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: WoussonColors.redAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

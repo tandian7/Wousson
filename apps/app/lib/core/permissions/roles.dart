@@ -45,6 +45,22 @@ enum OrgRole {
     }
     return null;
   }
+
+  /// Ce role exige-t-il un rattachement a une ferme ?
+  ///
+  /// UN AGENT ET UN GESTIONNAIRE TRAVAILLENT DANS UNE FERME. Leur perimetre
+  /// EST une ferme : sans rattachement, `app.current_user_farm_ids()` rend
+  /// une liste vide, RLS ne leur accorde aucune ligne, et ils ouvrent un
+  /// produit vide sans savoir pourquoi.
+  ///
+  /// LE RESPONSABLE, LUI, EST AU NIVEAU DE L'ORGANISATION. Il arbitre entre
+  /// ses fermes, en ouvre, y affecte ses equipes -- l'enfermer dans une
+  /// seule lui retirerait ce qui fait son role.
+  ///
+  /// C'est une regle de PRODUIT, ecrite ici une fois. L'interface s'en sert
+  /// pour exiger le choix d'une ferme a l'invitation. Elle ne remplace pas
+  /// la verification serveur, qui reste celle de PostgreSQL.
+  bool get needsFarm => this != OrgRole.farmManager;
 }
 
 /// Statut d'un membre dans une organisation.

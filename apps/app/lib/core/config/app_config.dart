@@ -57,6 +57,20 @@ abstract final class AppConfig {
     defaultValue: 'dev',
   );
 
+  // --- Site public ---------------------------------------------------------
+
+  /// Racine du site public Wousson.
+  ///
+  /// L'application y renvoie pour le guide, le centre d'aide, les mentions
+  /// legales et les notes de plateforme : ces textes n'ont qu'un seul
+  /// exemplaire, dans `apps/web`. Voir `core/links/public_site.dart`.
+  ///
+  /// Publique par nature -- c'est une adresse qu'on lit dans un navigateur.
+  static const String publicSiteUrl = String.fromEnvironment(
+    'PUBLIC_SITE_URL',
+    defaultValue: 'https://wousson.com',
+  );
+
   // --- Observabilite -------------------------------------------------------
 
   /// Ou renvoyer l'utilisateur apres un lien de reinitialisation.
@@ -105,6 +119,11 @@ abstract final class AppConfig {
     'STRIPE_WEBHOOK_SECRET',
     'MOBILE_MONEY_API_SECRET',
     'MOBILE_MONEY_WEBHOOK_SECRET',
+    // Cle SMTP Brevo. GoTrue l'emploie cote serveur pour envoyer les
+    // courriels d'authentification ; le client n'a aucune raison de la
+    // connaitre, et l'embarquer permettrait d'envoyer du courrier au nom
+    // du domaine.
+    'BREVO_SMTP_KEY',
   ];
 
   /// Secrets serveur presents par erreur dans ce build.

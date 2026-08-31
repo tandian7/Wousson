@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_button.dart';
-import '../../../shared/widgets/wousson_card.dart';
+import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../../shared/widgets/wousson_unit_field.dart';
+import '../domain/amount_entry.dart';
 import '../domain/finance.dart';
-import 'expense_sheet.dart' show FinanceDateField;
 import 'finance_providers.dart';
 
 /// Enregistrement d'une vente.
@@ -35,6 +37,7 @@ class SaleSheet extends ConsumerStatefulWidget {
 class _SaleSheetState extends ConsumerState<SaleSheet> {
   final _quantityController = TextEditingController();
   final _priceController = TextEditingController();
+  final _totalController = TextEditingController();
   final _customerNameController = TextEditingController();
   final _customerPhoneController = TextEditingController();
   final _paidController = TextEditingController();
@@ -51,6 +54,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
   void dispose() {
     _quantityController.dispose();
     _priceController.dispose();
+    _totalController.dispose();
     _customerNameController.dispose();
     _customerPhoneController.dispose();
     _paidController.dispose();
@@ -62,8 +66,61 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
 
   double get _quantity => _parse(_quantityController) ?? 0;
   double get _unitPrice => _parse(_priceController) ?? 0;
-  double get _total => _quantity * _unitPrice;
   double get _paid => _parse(_paidController) ?? 0;
+
+  /// Les trois montants, tels qu'ils sont saisis.
+  AmountEntry get _amounts => AmountEntry(
+    quantity: _parse(_quantityController),
+    unitPrice: _parse(_priceController),
+    total: _parse(_totalController),
+  );
+
+  /// Le total REELLEMENT enregistre, arrondi du prix unitaire compris.
+  double get _storedTotal => _amounts.storedTotal ?? 0;
+
+  /// Recalcule le champ manquant. La REGLE vit dans `AmountEntry` ; ici on
+  /// ne fait que reporter le resultat dans les champs de texte.
+  void _derive(AmountField edited) {
+    final before = _amounts;
+    final after = before.derive(edited);
+
+    if (edited != AmountField.quantity && after.quantity != before.quantity) {
+      _write(_quantityController, after.quantity!);
+    }
+    if (edited != AmountField.unitPrice &&
+        after.unitPrice != before.unitPrice) {
+      _write(_priceController, after.unitPrice!);
+    }
+    if (edited != AmountField.total && after.total != before.total) {
+      _write(_totalController, after.total!);
+    }
+  }
+
+  /// « Nombre d alveoles », « Nombre de poules », « Quantite ».
+  ///
+  /// POUR LES ALVEOLES, RIEN D'AUTRE QUE LES ALVEOLES. La ferme vend des
+  /// alveoles et les compte en alveoles ; ajouter « soit 360 oeufs »
+  /// obligerait le lecteur a choisir lequel des deux nombres est celui
+  /// qu'on lui demande.
+  String get _quantityLabel {
+    final unit = MeasurementUnit.fromWire(_unit);
+    if (unit == null) return 'Quantite';
+
+    return switch (unit) {
+      MeasurementUnit.tray => 'Nombre d alveoles',
+      MeasurementUnit.hen => 'Nombre de poules',
+      MeasurementUnit.bag => 'Nombre de sacs',
+      MeasurementUnit.piece => 'Nombre d unites',
+      _ => 'Quantite',
+    };
+  }
+
+  void _write(TextEditingController controller, double value) {
+    final rounded = AmountEntry.round2(value);
+    controller.text = rounded == rounded.roundToDouble()
+        ? rounded.toStringAsFixed(0)
+        : rounded.toStringAsFixed(2);
+  }
 
   Future<void> _submit() async {
     if (_quantity <= 0) {
@@ -137,7 +194,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final currency = ref.watch(workingCurrencyProvider);
-    final outstanding = _total - _paid;
+    final outstanding = _storedTotal - _paid;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -168,9 +225,13 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                         ? null
                         : (_) => setState(() {
                             _type = type;
-                            // L'unite suit le produit : l'oeuf se vend a
-                            // l'alveole, la poule a la piece. La laisser
-                            // inchangee produirait « 12 alveoles de poules ».
+                            // L'unite SUIT le produit sans s'y enfermer :
+                            // l'oeuf se vend a l'alveole, la poule a la
+                            // piece. La laisser inchangee produirait « 12
+                            // alveoles de poules » ; l'imposer empecherait
+                            // de vendre la fiente au kilo plutot qu'au sac.
+                            // Elle est donc proposee, puis modifiable
+                            // juste en dessous.
                             _unit = type.defaultUnit;
                           }),
                   ),
@@ -182,45 +243,72 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               children: <Widget>[
                 Expanded(
                   child: WoussonTextField.number(
-                    label: 'Quantite ($_unit)',
+                    // « Nombre d alveoles », et non « Quantite (alveole) ».
+                    // Le nom de l'unite dans le libelle du nombre melangeait
+                    // les deux informations ; l'unite a son propre champ.
+                    label: _quantityLabel,
                     controller: _quantityController,
                     decimal: true,
                     enabled: !_submitting,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) =>
+                        setState(() => _derive(AmountField.quantity)),
                   ),
                 ),
                 const SizedBox(width: WoussonSpacing.md),
                 Expanded(
-                  child: WoussonTextField.number(
-                    label: 'Prix unitaire',
-                    controller: _priceController,
-                    decimal: true,
+                  child: WoussonUnitField(
+                    value: _unit,
                     enabled: !_submitting,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (unit) => setState(() => _unit = unit),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: WoussonSpacing.md),
 
-            WoussonCard(
-              child: Row(
-                children: <Widget>[
-                  Text(
-                    'Total',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: WoussonColors.blueLight,
-                    ),
+            // TROIS CHAMPS, DEUX SUFFISENT. Prix unitaire et total se
+            // deduisent l'un de l'autre des que la quantite est connue.
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: WoussonTextField.number(
+                    label: 'Prix unitaire ($currency)',
+                    controller: _priceController,
+                    decimal: true,
+                    enabled: !_submitting,
+                    onChanged: (_) =>
+                        setState(() => _derive(AmountField.unitPrice)),
                   ),
-                  const Spacer(),
-                  Text(
-                    '${_total.round()} $currency',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: WoussonColors.bluePrimary,
-                    ),
+                ),
+                const SizedBox(width: WoussonSpacing.md),
+                Expanded(
+                  child: WoussonTextField.number(
+                    label: 'Montant total ($currency)',
+                    controller: _totalController,
+                    decimal: true,
+                    enabled: !_submitting,
+                    // L'ECART S'AFFICHE SUR LE CHAMP QUI LE PRODUIT.
+                    //
+                    // `sales.total_amount` est une colonne GENEREE :
+                    // PostgreSQL recalcule quantite x prix unitaire, prix
+                    // arrondi au centieme. « 100 000 pour 3 sacs » donne
+                    // 33 333,33 l'unite, donc 99 999,99 au total.
+                    //
+                    // Une carte « Total enregistre » portait ce message ;
+                    // elle repetait un chiffre deja saisi juste au-dessus.
+                    // Il vit maintenant sous le champ, et seulement quand
+                    // l'ecart existe -- c'est-a-dire rarement.
+                    errorText: _amounts.hasDrift
+                        ? 'Sera enregistre '
+                              '${(_amounts.storedTotal ?? 0).round()} '
+                              '$currency : le prix unitaire deduit est '
+                              'arrondi au centieme.'
+                        : null,
+                    onChanged: (_) =>
+                        setState(() => _derive(AmountField.total)),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
@@ -267,7 +355,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               ],
             ),
 
-            if (_total > 0) ...<Widget>[
+            if (_storedTotal > 0) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               Text(
                 outstanding <= 0
@@ -283,10 +371,11 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             ],
 
             const SizedBox(height: WoussonSpacing.md),
-            FinanceDateField(
+            WoussonDateField(
               label: 'Date de la vente',
               value: _occurredOn,
               enabled: !_submitting,
+              earliest: financeEarliestDay(),
               onPicked: (d) => setState(() => _occurredOn = d),
             ),
 

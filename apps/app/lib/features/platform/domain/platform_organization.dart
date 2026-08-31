@@ -1,4 +1,5 @@
 import '../../../core/permissions/roles.dart';
+import '../../users/domain/invitation.dart';
 
 /// Une organisation cliente, vue depuis la console plateforme.
 ///
@@ -120,6 +121,8 @@ class ProvisionedOrganization {
     this.farmId,
     this.acceptUrl,
     this.deliveredByEmail = false,
+    this.deliveryProblem,
+    this.deliveryNote,
   });
 
   final String organizationId;
@@ -130,6 +133,16 @@ class ProvisionedOrganization {
   final String invitationToken;
 
   final String? farmId;
+
+  /// Lien d'acceptation. N'est montre qu'en cas d'echec d'envoi.
   final String? acceptUrl;
+
+  /// Vrai quand le courriel est parti.
   final bool deliveredByEmail;
+
+  /// Pourquoi l'envoi a manque, quand il a manque.
+  final InvitationError? deliveryProblem;
+
+  /// Ce que le serveur de courriel a repondu, mot pour mot.
+  final String? deliveryNote;
 }

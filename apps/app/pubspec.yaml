@@ -21,8 +21,21 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.3.2
+  # Fourni par le SDK, pas telecharge. Sert a une seule ligne de main.dart :
+  # servir des adresses Web sans diese, sans quoi les liens d invitation et
+  # de reinitialisation n atteignent pas leur ecran.
+  flutter_web_plugins:
+    sdk: flutter
   go_router: ^17.5.0
   supabase_flutter: ^2.17.2
+  # Ouvrir le site public depuis l application : guide, centre d aide,
+  # informations legales, notes de plateforme. Ces textes vivent dans
+  # apps/web et n ont pas de second exemplaire ici.
+  #
+  # Deja present dans l arbre : supabase_flutter s en sert pour les liens
+  # d authentification. Le declarer ici ne fait entrer aucun code neuf, il
+  # rend une dependance existante visible et versionnee.
+  url_launcher: ^6.3.2
   uuid: ^4.6.0
 
 dev_dependencies:

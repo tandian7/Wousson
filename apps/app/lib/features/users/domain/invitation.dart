@@ -99,6 +99,8 @@ class IssuedInvitation {
     required this.expiresAt,
     this.deliveredByEmail = false,
     this.acceptUrl,
+    this.deliveryProblem,
+    this.deliveryNote,
   });
 
   final String invitationId;
@@ -113,7 +115,83 @@ class IssuedInvitation {
   ///
   /// Le SMTP par defaut de Supabase est fortement limite. Quand l'envoi
   /// echoue, le lien reste affiche pour transmission manuelle.
+  ///
+  /// CE BOOLEEN A DEJA MENTI. Le repli appelait `generateLink`, qui
+  /// FABRIQUE un lien sans envoyer le moindre courriel, et marquait
+  /// pourtant l'invitation comme delivree. Le responsable attendait un
+  /// message qui ne partait jamais.
   final bool deliveredByEmail;
 
+  /// Pourquoi le courriel n'est pas parti. `null` quand il est parti.
+  ///
+  /// L'INVITATION EXISTE DANS LES DEUX CAS. Creer l'invitation est le
+  /// geste utile ; l'envoyer est un confort. Distinguer un quota atteint
+  /// d'une panne SMTP dit au responsable s'il doit reessayer plus tard ou
+  /// transmettre le lien a la main.
+  final InvitationError? deliveryProblem;
+
+  /// Ce que le serveur de courriel a repondu, mot pour mot.
+  ///
+  /// TECHNIQUE, ET ASSUME. « 550 Sender address rejected » ne se traduit
+  /// pas en francais courant sans perdre ce qui permet d'agir. La phrase
+  /// est montree telle quelle, sous le message lisible, a un
+  /// administrateur qui regle une configuration.
+  final String? deliveryNote;
+
   final String? acceptUrl;
+}
+
+/// Ce qui a empeche une invitation d'aboutir, ou son courriel de partir.
+///
+/// UN MESSAGE UNIQUE OBLIGE A DEVINER. « Adresse deja membre » se corrige
+/// en changeant l'adresse ; « quota de courriels atteint » se contourne en
+/// copiant le lien ; « service non configure » n'est pas l'affaire de
+/// l'utilisateur. Trois reactions differentes derriere un seul texte
+/// laissaient le responsable sans conduite a tenir.
+///
+/// Les codes sont ceux que rend la fonction `invite-user`.
+enum InvitationError {
+  unauthenticated('unauthenticated'),
+  forbidden('forbidden'),
+  invalidEmail('invalid_email'),
+  invalidRequest('invalid_request'),
+  alreadyMember('already_member'),
+
+  /// L'invitation existe, le courriel n'est pas parti : quota atteint.
+  emailRateLimited('email_rate_limited'),
+
+  /// L'invitation existe, le courriel n'est pas parti : SMTP, reseau, ou
+  /// fonction indisponible.
+  emailNotSent('email_not_sent'),
+
+  /// Un secret serveur manque. Rien que l'utilisateur puisse corriger.
+  misconfigured('misconfigured'),
+
+  serverError('server_error');
+
+  const InvitationError(this.wireName);
+
+  final String wireName;
+
+  /// `null` quand il n'y a pas de probleme -- le courriel est parti.
+  static InvitationError? fromCode(String? code) {
+    if (code == null) return null;
+    for (final value in values) {
+      if (value.wireName == code) return value;
+    }
+    return InvitationError.serverError;
+  }
+}
+
+/// Echec metier d'une invitation, formule pour l'utilisateur.
+class InvitationFailure implements Exception {
+  const InvitationFailure(this.reason, this.message);
+
+  /// Ce qui a echoue. L'ecran s'en sert pour dire quoi faire ensuite.
+  final InvitationError reason;
+
+  final String message;
+
+  @override
+  String toString() => message;
 }

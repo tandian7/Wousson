@@ -277,8 +277,12 @@ void main() {
     // sens, pour qu'un elargissement « pratique » ne la defasse pas en
     // silence.
 
-    test('la collecte appartient au seul agent terrain', () {
+    test('la donnee de base appartient a l agent terrain', () {
       final agentOnly = <String>{
+        // `production.create` a quitte cette liste un temps, puis y est
+        // revenu : la saisie de la collecte avait ete ouverte au
+        // responsable, et cette ouverture a ete reprise. Voir l'ADR-011,
+        // abandonnee.
         Permissions.productionCreate,
         Permissions.productionUpdate,
         Permissions.livestockMortalityCreate,
@@ -302,9 +306,35 @@ void main() {
       }
     });
 
-    test('le cheptel appartient au seul responsable', () {
+    test('le responsable ne produit aucune donnee de terrain', () {
+      // CE QU'IL LIT N'EST PAS CE QU'IL ECRIT. Compter les oeufs, declarer
+      // une mortalite, sortir de l'aliment : trois gestes de l'agent. Les
+      // partager rendrait indiscernable qui a reellement fait quoi, et
+      // « qui a compte ces oeufs » cesserait d'avoir une reponse.
+      //
+      // `production.create` lui a ete accorde un temps (ADR-011) puis
+      // repris. Ce test existe pour que la reprise tienne.
+      final manager = PermissionMatrix.forOrgRole(OrgRole.farmManager);
+
+      expect(manager, contains(Permissions.productionRead));
+      expect(manager, isNot(contains(Permissions.productionCreate)));
+      expect(manager, isNot(contains(Permissions.productionUpdate)));
+
+      // Le gestionnaire non plus : il tient les comptes, pas le poulailler.
+      final operator = PermissionMatrix.forOrgRole(OrgRole.farmOperator);
+      expect(operator, isNot(contains(Permissions.productionCreate)));
+      expect(operator, isNot(contains(Permissions.productionUpdate)));
+    });
+
+    test('la structure et le pilotage restent au seul responsable', () {
+      // OUVRIR UNE FERME, NOMMER QUELQU'UN, LIRE LES INDICATEURS. Trois
+      // actes de decision, pas d'execution. Ils n'appartiennent qu'a lui.
+      //
+      // `livestock.movement.create` a quitte cette liste : le gestionnaire
+      // enregistre les arrivages, reformes et transferts, comme
+      // `docs/roles-access.md` le prevoyait depuis le debut. La policy ne
+      // suivait pas, et l'ecart ne se voyait pas a la lecture.
       final managerOnly = <String>{
-        Permissions.livestockMovementCreate,
         Permissions.farmsCreate,
         Permissions.farmsUpdate,
         Permissions.usersManage,
@@ -320,11 +350,24 @@ void main() {
         expect(
           PermissionMatrix.forOrgRole(role).intersection(managerOnly),
           isEmpty,
-          reason:
-              'enregistrer un arrivage ou ouvrir une ferme est un acte de '
-              'decision',
+          reason: 'ouvrir une ferme ou nommer quelqu un est une decision',
         );
       }
+    });
+
+    test('le mouvement de cheptel se partage, la mortalite jamais', () {
+      // LA MORTALITE RESTE A L'AGENT, SEUL, et c'est ce qui rend l'origine
+      // d'une saisie certaine. Le mouvement, lui, est une ecriture
+      // administrative : elle accompagne une facture ou une vente.
+      for (final role in <OrgRole>[OrgRole.farmManager, OrgRole.farmOperator]) {
+        final matrix = PermissionMatrix.forOrgRole(role);
+        expect(matrix, contains(Permissions.livestockMovementCreate));
+        expect(matrix, isNot(contains(Permissions.livestockMortalityCreate)));
+      }
+
+      final agent = PermissionMatrix.forOrgRole(OrgRole.fieldAgent);
+      expect(agent, contains(Permissions.livestockMortalityCreate));
+      expect(agent, isNot(contains(Permissions.livestockMovementCreate)));
     });
 
     test('les stocks et les ecritures appartiennent au seul gestionnaire', () {

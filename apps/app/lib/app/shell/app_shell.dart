@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/farms/presentation/farm_selector.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../shared/widgets/brand/wousson_logo.dart';
 import '../providers.dart';
 import '../theme/wousson_theme.dart';
@@ -22,6 +23,39 @@ import 'web_sidebar.dart';
 ///
 /// Les onglets viennent de `navigation_layout.dart` : cinq par role, dans
 /// un ordre fixe. Voir ADR-005.
+/// Onglet a marquer pour le chemin courant.
+///
+/// TROIS ETAPES, DANS CET ORDRE :
+///
+///   1. l'ecran EST un onglet -- le cas courant ;
+///   2. il declare un onglet parent, et ce role le possede -- le detail
+///      d'une vente reste sous Finances ;
+///   3. rien de tout cela -- il vient donc de « Autres fonctionnalites »,
+///      qui vit sur la fiche Compte. C'est la que le marqueur se pose.
+///
+/// L'etape 2 depend du ROLE, pas seulement de la route : `/sales` est un
+/// onglet chez le gestionnaire et un detail de Finances chez le
+/// responsable. C'est pourquoi la correspondance directe passe en premier.
+///
+/// La derniere etape ne peut pas echouer : les quatre profils ont un
+/// onglet Compte (ADR-005). Elle rend `-1` impossible, et c'est ce `-1`
+/// replie sur zero qui faisait sauter le marqueur sur le premier onglet.
+int _selectedTab(List<AppTab> tabs, String currentPath) {
+  bool matches(AppTab tab) =>
+      currentPath == tab.path || currentPath.startsWith('${tab.path}/');
+
+  final direct = tabs.indexWhere(matches);
+  if (direct >= 0) return direct;
+
+  final parent = routeForPath(currentPath)?.parentTab;
+  if (parent != null) {
+    final byParent = tabs.indexWhere((tab) => tab.path == parent);
+    if (byParent >= 0) return byParent;
+  }
+
+  return tabs.indexWhere((tab) => tab.path == '/account');
+}
+
 class AppShell extends ConsumerWidget {
   const AppShell({required this.child, super.key});
 
@@ -34,14 +68,11 @@ class AppShell extends ConsumerWidget {
     final layout = WoussonLayout.of(MediaQuery.sizeOf(context).width);
 
     final currentPath = GoRouterState.of(context).uri.path;
-    final selectedIndex = tabs.indexWhere(
-      (tab) =>
-          currentPath == tab.path || currentPath.startsWith('${tab.path}/'),
-    );
+    final selectedIndex = _selectedTab(tabs, currentPath);
 
-    // Un ecran atteint hors de la barre — `/users` depuis l'onglet Compte
-    // d'un responsable — n'appartient a aucun onglet. Le titre vient alors
-    // du registre des routes, et aucun onglet n'est marque actif.
+    // Le titre vient du registre des routes : c'est lui qui nomme l'ecran
+    // reellement affiche, y compris quand ce n'est pas celui de l'onglet
+    // marque -- « Ventes » sous l'onglet Finances.
     final title =
         routeForPath(currentPath)?.title ??
         (selectedIndex >= 0 ? tabs[selectedIndex].label : 'Wousson');
@@ -82,34 +113,6 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-/// Compteur a afficher sur un onglet, ou rien s'il n'y a rien a signaler.
-///
-/// Un badge n'apparait que sur un onglet dans tout le produit : Activite
-/// chez le gestionnaire. Voir ADR-005.
-class _TabIcon extends StatelessWidget {
-  const _TabIcon({required this.tab, required this.selected});
-
-  final AppTab tab;
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final icon = Icon(selected ? tab.selectedIcon : tab.icon);
-
-    final count = switch (tab.badge) {
-      AppTabBadge.none => 0,
-      // TODO(PRODUCTION): brancher sur le decompte reel des alertes une fois
-      // les seuils de stock et les creances implementes. Zero jusque-la,
-      // donc aucun badge affiche : mieux vaut aucun signal qu'un faux.
-      AppTabBadge.alerts => 0,
-    };
-
-    if (count == 0) return icon;
-
-    return Badge.count(count: count, child: icon);
-  }
-}
-
 class _MobileScaffold extends StatelessWidget {
   const _MobileScaffold({
     required this.tabs,
@@ -140,7 +143,10 @@ class _MobileScaffold extends StatelessWidget {
         // Le selecteur de ferme est en mode compact : son cadre de 260 px
         // deborderait d'une barre haute de telephone, deja occupee par le
         // titre de l'ecran.
-        actions: const <Widget>[FarmSelector(compact: true)],
+        actions: const <Widget>[
+          NotificationBell(),
+          FarmSelector(compact: true),
+        ],
       ),
       body: child,
       // `NavigationBar` exige au moins deux destinations.
@@ -170,8 +176,8 @@ class _MobileScaffold extends StatelessWidget {
                 destinations: <Widget>[
                   for (var i = 0; i < tabs.length; i++)
                     NavigationDestination(
-                      icon: _TabIcon(tab: tabs[i], selected: false),
-                      selectedIcon: _TabIcon(tab: tabs[i], selected: true),
+                      icon: Icon(tabs[i].icon),
+                      selectedIcon: Icon(tabs[i].selectedIcon),
                       label: tabs[i].label,
                     ),
                 ],
@@ -279,8 +285,8 @@ class _RailScaffold extends StatelessWidget {
             destinations: <NavigationRailDestination>[
               for (final tab in tabs)
                 NavigationRailDestination(
-                  icon: _TabIcon(tab: tab, selected: false),
-                  selectedIcon: _TabIcon(tab: tab, selected: true),
+                  icon: Icon(tab.icon),
+                  selectedIcon: Icon(tab.selectedIcon),
                   // Un libelle trop long doit se couper proprement plutot
                   // que deborder sur le contenu. Ce n'est qu'un filet : la
                   // vraie regle est qu'un libelle de navigation tient en un
@@ -326,6 +332,8 @@ class _DesktopHeader extends StatelessWidget {
         children: <Widget>[
           Text(title, style: Theme.of(context).textTheme.titleLarge),
           const Spacer(),
+          const NotificationBell(),
+          const SizedBox(width: WoussonSpacing.sm),
           const FarmSelector(),
         ],
       ),

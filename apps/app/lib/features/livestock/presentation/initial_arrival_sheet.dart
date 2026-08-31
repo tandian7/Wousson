@@ -137,14 +137,6 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
               'Mise en place du cheptel',
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: WoussonSpacing.xs),
-            Text(
-              'Le nombre de poules a l arrivee. Tout se compte a partir de '
-              'la : mortalites, reformes et taux de ponte.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
-              ),
-            ),
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonTextField.number(

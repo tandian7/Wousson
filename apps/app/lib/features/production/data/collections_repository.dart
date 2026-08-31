@@ -48,6 +48,28 @@ class CollectionsRepository {
     return rows.map(EggCollection.fromRow).toList(growable: false);
   }
 
+  /// Collectes d'un mois donne, de la plus recente a la plus ancienne.
+  ///
+  /// UN MOIS ENTIER, PAS UNE FENETRE GLISSANTE. « Les sept derniers jours »
+  /// repond a « ai-je oublie quelque chose » ; « aout » repond a « qu'a
+  /// donne ce mois-la », qui est la question qu'on pose en relisant.
+  Future<List<EggCollection>> forMonth(String farmId, DateTime month) async {
+    final from = DateTime(month.year, month.month, 1);
+    // Le jour 0 du mois suivant est le dernier du mois courant, y compris
+    // en fevrier et les annees bissextiles.
+    final to = DateTime(month.year, month.month + 1, 0);
+
+    final rows = await _client
+        .from('egg_collections')
+        .select()
+        .eq('farm_id', farmId)
+        .gte('collection_date', asDate(from))
+        .lte('collection_date', asDate(to))
+        .order('collection_date', ascending: false);
+
+    return rows.map(EggCollection.fromRow).toList(growable: false);
+  }
+
   /// Collecte deja enregistree pour cette ferme ce jour-la, s'il y en a une.
   ///
   /// Sert a prevenir AVANT la saisie, pas a dedoublonner apres : l'agent

@@ -1,0 +1,105 @@
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+
+import '../domain/user_profile.dart';
+
+/// Lecture et ecriture du profil personnel.
+///
+/// LIT ET ECRIT SUPABASE, RIEN D'AUTRE (ADR-008). Aucun cache, aucune file :
+/// sans reseau, l'appel echoue et l'ecran le dit.
+///
+/// L'ISOLATION N'EST PAS ICI. `profiles_update` borne l'ecriture a
+/// `id = auth.uid()`. Le `eq('id', ...)` ci-dessous ne fait que designer la
+/// ligne : meme sans lui, PostgreSQL refuserait celle d'un autre.
+class ProfileRepository {
+  const ProfileRepository(this._client);
+
+  final supabase.SupabaseClient _client;
+
+  /// Profil du compte connecte.
+  ///
+  /// Retourne `null` quand personne n'est connecte -- l'appelant n'a alors
+  /// rien a afficher, et ce n'est pas une erreur.
+  Future<UserProfile?> current() async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return null;
+
+    final row = await _client
+        .from('profiles')
+        .select('id, full_name, phone, avatar_path')
+        .eq('id', userId)
+        .maybeSingle();
+
+    return row == null ? null : UserProfile.fromRow(row);
+  }
+
+  /// Met a jour le nom et le telephone.
+  ///
+  /// UNE CHAINE VIDE DEVIENT `null`. « Aucun telephone » et « le telephone
+  /// est la chaine vide » sont la meme chose pour un humain, et deux choses
+  /// differentes pour une requete. On n'en garde qu'une.
+  Future<void> updateIdentity({String? fullName, String? phone}) async {
+    final userId = _requireUser();
+
+    await _client
+        .from('profiles')
+        .update(<String, Object?>{
+          'full_name': _blankToNull(fullName),
+          'phone': _blankToNull(phone),
+        })
+        .eq('id', userId);
+  }
+
+  /// Change l'adresse de connexion.
+  ///
+  /// PASSE PAR AUTH, PAS PAR `profiles`. La colonne `email` de la table est
+  /// un reflet tenu par le trigger `app.sync_profile_email` ; l'ecrire
+  /// directement la ferait diverger de l'adresse qui authentifie
+  /// reellement.
+  ///
+  /// Supabase envoie un message de confirmation a la NOUVELLE adresse :
+  /// tant qu'il n'est pas ouvert, la connexion se fait toujours avec
+  /// l'ancienne. L'ecran doit le dire, sinon l'utilisateur se croit
+  /// enferme dehors.
+  Future<void> updateEmail(String email) async {
+    await _client.auth.updateUser(supabase.UserAttributes(email: email));
+  }
+
+  /// Verifie le mot de passe actuel.
+  ///
+  /// RE-AUTHENTIFICATION AVANT UNE OPERATION SENSIBLE. Une session ouverte
+  /// sur un telephone pose sur une table suffirait sinon a changer l'adresse
+  /// de connexion, donc a prendre le compte.
+  ///
+  /// La verification passe par une connexion reelle avec l'adresse courante.
+  /// Elle OUVRE DONC UNE NOUVELLE SESSION pour le meme utilisateur : les
+  /// jetons sont remplaces, l'identite non. L'utilisateur reste connecte sur
+  /// cet appareil, et c'est ce que la feuille lui annonce.
+  ///
+  /// Verifier sans ouvrir de session demanderait un point d'appel serveur
+  /// dedie. C'est le prix a payer pour ne pas embarquer de secret dans le
+  /// client.
+  Future<bool> verifyPassword(String password) async {
+    final email = _client.auth.currentUser?.email;
+    if (email == null) return false;
+
+    try {
+      await _client.auth.signInWithPassword(email: email, password: password);
+      return true;
+    } on supabase.AuthException {
+      return false;
+    }
+  }
+
+  String _requireUser() {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) {
+      throw StateError('Aucune session : le profil ne peut pas etre ecrit.');
+    }
+    return userId;
+  }
+
+  static String? _blankToNull(String? value) {
+    final trimmed = value?.trim();
+    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+  }
+}

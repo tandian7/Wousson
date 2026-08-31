@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
-import '../data/users_repository.dart';
 import '../domain/invitation.dart';
 import 'member_labels.dart';
 import 'users_providers.dart';
@@ -31,8 +31,15 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   final _emailController = TextEditingController();
 
   OrgRole _role = OrgRole.fieldAgent;
+
+  /// Ferme de rattachement. Obligatoire sauf pour le responsable.
+  String? _farmId;
+
   bool _submitting = false;
   String? _error;
+
+  /// Detail technique, replie sous le message.
+  String? _details;
   IssuedInvitation? _issued;
 
   @override
@@ -41,8 +48,33 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
     super.dispose();
   }
 
+  /// Ce que le role permet, en une phrase.
+  ///
+  /// LE LIBELLE SEUL NE SUFFIT PAS. « Gestionnaire » et « Responsable » se
+  /// ressemblent au point qu'on invite l'un pour l'autre, et l'erreur ne se
+  /// voit qu'au premier ecran refuse. La phrase dit le geste, pas le rang.
+  static String _roleDescription(OrgRole role) => switch (role) {
+    OrgRole.fieldAgent =>
+      'Compte les oeufs, declare les mortalites, sort l aliment. Ne voit '
+          'aucun montant.',
+    OrgRole.farmOperator =>
+      'Tient les stocks, les ventes et les depenses d une ferme. Ne touche '
+          'pas au cheptel.',
+    OrgRole.farmManager =>
+      'Lit les indicateurs de toutes les fermes, gere le cheptel et invite '
+          'les membres.',
+  };
+
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    // UN AGENT SANS FERME N'A RIEN A OUVRIR. Son perimetre est une ferme :
+    // sans rattachement, il se connecte et RLS ne lui rend aucune ligne --
+    // il voit un produit vide sans savoir pourquoi.
+    if (_role.needsFarm && _farmId == null) {
+      setState(() => _error = 'Choisissez la ferme de rattachement.');
+      return;
+    }
 
     setState(() {
       _submitting = true;
@@ -52,7 +84,14 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
     try {
       final issued = await ref
           .read(usersRepositoryProvider)
-          .invite(email: _emailController.text.trim(), role: _role);
+          .invite(
+            email: _emailController.text.trim(),
+            role: _role,
+            // Transmis a `create_invitation`, qui le verifie ; a
+            // l'acceptation, `accept_invitation` cree la ligne
+            // `farm_members` correspondante.
+            farmId: _role.needsFarm ? _farmId : null,
+          );
 
       if (!mounted) return;
       setState(() {
@@ -64,16 +103,49 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = failure.message;
+        _error = _explain(failure);
       });
     } on Object catch (error) {
+      // Reseau coupe, reponse illisible, panne inconnue. On ne montre pas
+      // la trace brute : elle ne dit rien a un exploitant.
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'L invitation n a pas pu etre creee. $error';
+        _error =
+            'L invitation n a pas pu etre creee. Verifiez votre connexion, '
+            'puis reessayez.';
+        _details = '$error';
       });
     }
   }
+
+  /// Ce que l'utilisateur doit FAIRE, pas seulement ce qui a rate.
+  ///
+  /// Chaque cas appelle une conduite differente : changer l'adresse,
+  /// attendre, rattacher une ferme, ou prevenir Wousson. Un message unique
+  /// laissait le responsable sans rien a tenter.
+  static String _explain(InvitationFailure failure) => switch (failure.reason) {
+    InvitationError.unauthenticated =>
+      'Votre session a expire. Reconnectez-vous, puis reessayez.',
+    InvitationError.forbidden =>
+      "Vous n'avez pas le droit d'inviter dans cette organisation.",
+    InvitationError.alreadyMember =>
+      'Cette adresse appartient deja a un membre. Utilisez-en une autre, ou '
+          'reactivez le compte existant depuis la liste.',
+    InvitationError.invalidEmail =>
+      "Cette adresse n'est pas valide. Verifiez la saisie.",
+    InvitationError.invalidRequest => failure.message,
+    InvitationError.emailRateLimited =>
+      'Le quota de courriels est atteint pour le moment. Reessayez plus '
+          'tard, ou transmettez le lien a la main.',
+    InvitationError.emailNotSent =>
+      'Le courriel n a pas pu partir. Transmettez le lien a la main.',
+    InvitationError.misconfigured =>
+      "Le service d'invitation n'est pas configure. Prevenez Wousson : ce "
+          "n'est pas quelque chose que vous pouvez corriger.",
+    InvitationError.serverError =>
+      'L invitation n a pas pu etre creee. Reessayez dans un moment.',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -120,25 +192,80 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           const SizedBox(height: WoussonSpacing.md),
           Text('Role', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: WoussonSpacing.xs),
-          SegmentedButton<OrgRole>(
-            segments: <ButtonSegment<OrgRole>>[
+          // UNE LISTE, PAS TROIS SEGMENTS. « Responsable », « Gestionnaire »
+          // et « Agent terrain » font onze a treize caracteres : dans un
+          // `SegmentedButton` sur telephone, ils se tronquaient en
+          // « Respons… », et le role choisi devenait illisible -- sur le
+          // champ qui decide de ce que la personne pourra faire.
+          //
+          // La liste deroulante donne au libelle toute la largeur, et lui
+          // laisse la place de dire ce que le role fait.
+          DropdownButtonFormField<OrgRole>(
+            initialValue: _role,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              labelText: 'Role',
+              border: OutlineInputBorder(),
+            ),
+            items: <DropdownMenuItem<OrgRole>>[
               for (final role in OrgRole.values)
-                ButtonSegment<OrgRole>(
+                DropdownMenuItem<OrgRole>(
                   value: role,
-                  label: Text(roleLabel(role)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Text(roleLabel(role), overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
                 ),
             ],
-            selected: <OrgRole>{_role},
-            showSelectedIcon: false,
-            onSelectionChanged: _submitting
+            onChanged: _submitting
                 ? null
-                : (selection) => setState(() => _role = selection.first),
+                : (chosen) {
+                    if (chosen != null) setState(() => _role = chosen);
+                  },
           ),
+          const SizedBox(height: WoussonSpacing.sm),
+          Text(
+            _roleDescription(_role),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+          ),
+
+          // LE RATTACHEMENT SUIT LE ROLE. Un agent et un gestionnaire
+          // travaillent DANS une ferme ; le responsable arbitre ENTRE ses
+          // fermes. Le selecteur n'apparait donc que pour les deux
+          // premiers, et il est obligatoire.
+          if (_role.needsFarm) ...<Widget>[
+            const SizedBox(height: WoussonSpacing.lg),
+            _FarmPicker(
+              value: _farmId,
+              enabled: !_submitting,
+              onChanged: (id) => setState(() => _farmId = id),
+            ),
+          ] else ...<Widget>[
+            const SizedBox(height: WoussonSpacing.sm),
+            Text(
+              'Un responsable couvre toutes les fermes de l organisation.',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+            ),
+          ],
+
           if (_error != null) ...<Widget>[
+            // Le detail technique accompagne le message sans le remplacer :
+            // l'exploitant lit la conduite a tenir, le support lit la
+            // cause.
             const SizedBox(height: WoussonSpacing.md),
             WoussonNotification.error(
-              message: _error!,
-              onDismiss: () => setState(() => _error = null),
+              message: _details == null ? _error! : '$_error\n\n$_details',
+              onDismiss: () => setState(() {
+                _error = null;
+                _details = null;
+              }),
             ),
           ],
           const SizedBox(height: WoussonSpacing.lg),
@@ -161,14 +288,13 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
 
   Widget _buildResult(BuildContext context) {
     final issued = _issued!;
-    final link = issued.acceptUrl ?? issued.token;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'Invitation creee',
+          issued.deliveredByEmail ? 'Invitation envoyee' : 'Invitation creee',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: WoussonSpacing.md),
@@ -177,15 +303,107 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
               ? WoussonNotificationTone.success
               : WoussonNotificationTone.warning,
           message: issued.deliveredByEmail
-              ? 'Un courriel a ete envoye a ${issued.email}.'
-              : 'Le courriel n a pas pu partir. Transmettez le lien '
-                    'ci-dessous a ${issued.email}.',
+              ? 'Un courriel a ete envoye a ${issued.email}. Il contient le '
+                    'lien pour rejoindre votre organisation.'
+              : deliveryFailureMessage(issued.deliveryProblem, issued.email),
         ),
+        // LE LIEN N'APPARAIT QU'EN CAS D'ECHEC. Quand le courriel part, le
+        // recopier a la main n'aurait aucun sens. Quand il ne part pas,
+        // c'est le seul moyen de ne pas perdre l'invitation.
+        if (!issued.deliveredByEmail) ...<Widget>[
+          DeliveryNote(note: issued.deliveryNote),
+          const SizedBox(height: WoussonSpacing.md),
+          _InvitationLink(
+            link: issued.acceptUrl ?? issued.token,
+            expiresAt: issued.expiresAt,
+            email: issued.email,
+          ),
+        ],
         const SizedBox(height: WoussonSpacing.md),
+        WoussonButton.secondary(
+          label: 'Terminer',
+          expanded: true,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ],
+    );
+  }
+}
+
+/// Ce qu'on dit quand le courriel n'est pas parti.
+String deliveryFailureMessage(InvitationError? problem, String email) =>
+    switch (problem) {
+      InvitationError.emailRateLimited =>
+        'Le quota de courriels est atteint : rien n a ete envoye a $email. '
+            'L invitation existe, transmettez le lien ci-dessous.',
+      InvitationError.misconfigured =>
+        'L envoi de courriels n est pas configure : rien n a ete envoye a '
+            '$email. L invitation existe, transmettez le lien ci-dessous.',
+      _ =>
+        'Le courriel n a pas pu partir vers $email. L invitation existe, '
+            'transmettez le lien ci-dessous.',
+    };
+
+/// La reponse du serveur de courriel, quand il en a donne une.
+///
+/// Repliee par defaut : elle ne sert qu'a celui qui regle le SMTP, et
+/// encombrerait tous les autres.
+class DeliveryNote extends StatelessWidget {
+  const DeliveryNote({required this.note, super.key});
+
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = note?.trim();
+    if (text == null || text.isEmpty) return const SizedBox.shrink();
+
+    return Theme(
+      data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+      child: ExpansionTile(
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
+        title: Text(
+          'Detail technique',
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+        ),
+        children: <Widget>[
+          SelectableText(
+            text,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              fontFamily: 'monospace',
+              color: WoussonColors.blueLight,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Le lien d'acceptation, montre seulement quand l'envoi a echoue.
+class _InvitationLink extends StatelessWidget {
+  const _InvitationLink({
+    required this.link,
+    required this.expiresAt,
+    required this.email,
+  });
+
+  final String link;
+  final DateTime expiresAt;
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
         Text(
           'Ce lien ne sera plus affiche. Il expire le '
-          '${issued.expiresAt.toLocal().toString().split(' ').first} et ne '
-          'fonctionne que pour ${issued.email}.',
+          '${expiresAt.toLocal().toString().split(' ').first} et ne '
+          'fonctionne que pour $email.',
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -219,13 +437,69 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             ).showSnackBar(const SnackBar(content: Text('Lien copie')));
           },
         ),
-        const SizedBox(height: WoussonSpacing.sm),
-        WoussonButton.secondary(
-          label: 'Terminer',
-          expanded: true,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
       ],
+    );
+  }
+}
+
+/// Choix de la ferme de rattachement.
+///
+/// LES FERMES VIENNENT DU SERVEUR, filtrees par RLS : on ne peut rattacher
+/// quelqu'un qu'a une ferme qu'on lit soi-meme. Aucun filtre client n'est
+/// pose -- ce serait faire du filtre une frontiere de securite.
+class _FarmPicker extends ConsumerWidget {
+  const _FarmPicker({
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String? value;
+  final bool enabled;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final farms = ref.watch(accessibleFarmsProvider);
+
+    return farms.when(
+      loading: () => const LinearProgressIndicator(),
+      error: (error, _) => Text(
+        'Les fermes n ont pas pu etre lues. Sans elles, impossible de '
+        'rattacher ce membre.',
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: WoussonColors.redAccent),
+      ),
+      data: (list) {
+        if (list.isEmpty) {
+          return Text(
+            'Aucune ferme a proposer. Ouvrez-en une avant d inviter un '
+            'agent ou un gestionnaire.',
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: WoussonColors.redAccent),
+          );
+        }
+
+        return DropdownButtonFormField<String>(
+          initialValue: list.any((f) => f.id == value) ? value : null,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Ferme de rattachement',
+            border: OutlineInputBorder(),
+          ),
+          hint: const Text('Choisir la ferme'),
+          items: <DropdownMenuItem<String>>[
+            for (final farm in list)
+              DropdownMenuItem<String>(
+                value: farm.id,
+                child: Text(farm.name, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: enabled ? onChanged : null,
+        );
+      },
     );
   }
 }

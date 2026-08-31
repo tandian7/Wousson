@@ -20,6 +20,7 @@ Un ecran choisit un composant et un etat. Il ne restyle jamais.
 | `WoussonLoader` | attente | plein ecran, `.inline` |
 | `WoussonEmptyState` | rien a afficher | avec ou sans action |
 | `WoussonErrorState` | echec pleine page | general, `.offline` |
+| `WoussonSiteLink` | ouvrir une page du site public | normal, en cours, echec |
 | `WoussonLogo` | la marque | voir `brand/` |
 
 ## Regles portees par le code

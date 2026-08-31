@@ -15,6 +15,8 @@ import '../features/inventory/data/inventory_repository.dart';
 import '../features/livestock/data/livestock_repository.dart';
 import '../features/livestock/data/mortality_causes_repository.dart';
 import '../features/production/data/collections_repository.dart';
+import '../features/profile/data/profile_repository.dart';
+import '../features/profile/domain/user_profile.dart';
 
 /// Graphe de dependances de l'application.
 ///
@@ -37,6 +39,23 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 final authUserProvider = StreamProvider<AuthUser?>((ref) {
   final repository = ref.watch(authRepositoryProvider);
   return repository.userChanges;
+});
+
+// --- Profil personnel -------------------------------------------------------
+
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
+  return ProfileRepository(ref.watch(supabaseClientProvider));
+});
+
+/// Profil du compte connecte, recharge a chaque changement de session.
+///
+/// Distinct de `userContextProvider` : celui-ci porte le role et le
+/// perimetre, resolus par le serveur ; celui-la porte le nom et le
+/// telephone, que l'utilisateur ecrit lui-meme.
+final userProfileProvider = FutureProvider<UserProfile?>((ref) async {
+  final user = ref.watch(authUserProvider).value;
+  if (user == null) return null;
+  return ref.watch(profileRepositoryProvider).current();
 });
 
 // --- Identite et contexte ---------------------------------------------------

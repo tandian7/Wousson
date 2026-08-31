@@ -92,14 +92,20 @@ UserContext _memberContext() => const UserContext(
 
 /// Ouvre l'onglet Compte et fait defiler jusqu'a la deconnexion.
 ///
-/// Le bouton vit en bas de l'ecran, apres les autres fonctionnalites, l'aide
-/// et les parametres. Sur un telephone il faut donc defiler pour l'atteindre,
-/// et un test qui l'ignore ne prouve rien de l'usage reel.
+/// Le bouton vit en bas de l'ecran, apres le profil, les autres
+/// fonctionnalites, l'aide et les parametres. Sur un telephone il faut donc
+/// defiler pour l'atteindre, et un test qui l'ignore ne prouve rien de
+/// l'usage reel.
+///
+/// LA PREMIERE LISTE, PAS LA DERNIERE. Depuis que l'ecran porte le profil
+/// modifiable, chaque champ de saisie apporte son propre defilement
+/// interne : `.last` designait celui d'un champ de texte, qui ne mene nulle
+/// part.
 Future<void> openAccountAndReachSignOut(WidgetTester tester) async {
   await tester.scrollUntilVisible(
     find.text('Se deconnecter'),
     200,
-    scrollable: find.byType(Scrollable).last,
+    scrollable: find.byType(Scrollable).first,
   );
   await tester.pumpAndSettle();
 }
@@ -110,9 +116,12 @@ void main() {
   setUp(() => auth = ControllableAuthRepository(_user));
   tearDown(() => auth.dispose());
 
-  Future<void> pumpApp(WidgetTester tester) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    Size size = const Size(390, 844),
+  }) async {
     tester.view
-      ..physicalSize = const Size(390, 844)
+      ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -147,6 +156,27 @@ void main() {
     expect(find.text('Se deconnecter'), findsOneWidget);
   });
 
+  // SUR TELEPHONE, LE COMPTE NE SE MODIFIE PAS ICI. L'onglet se touche a
+  // chaque passage d'un ecran a l'autre : y deposer trois champs de saisie
+  // mettait un formulaire sous le pouce de quelqu'un qui voulait seulement
+  // verifier sous quel nom il travaille. La modification est dans
+  // Parametres.
+  testWidgets('sans sidebar, le compte est une fiche en lecture', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+
+    await tester.tap(find.text('Compte'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fatoumata Camara'), findsOneWidget);
+    expect(find.text('Agent terrain'), findsOneWidget);
+
+    expect(find.text('Enregistrer les modifications'), findsNothing);
+    expect(find.text('Nom'), findsNothing);
+    expect(find.text('Telephone'), findsNothing);
+  });
+
   testWidgets('se deconnecter ramene a l ecran de connexion', (tester) async {
     await pumpApp(tester);
 
@@ -162,6 +192,34 @@ void main() {
       find.byType(SignInScreen),
       findsOneWidget,
       reason: 'la session est fermee : plus aucun ecran metier ne doit rester',
+    );
+  });
+
+  // SUR GRAND ECRAN LA PAGE S'ARRETE AU BOUTON D'ENREGISTREMENT. L'aide,
+  // les textes legaux et la deconnexion sont dans le menu du profil : les
+  // repeter sous le formulaire faisait une page qui n'en finissait pas.
+  testWidgets('avec la sidebar, le compte ne repete pas le menu', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(1400, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await pumpApp(tester, size: const Size(1400, 900));
+
+    await tester.tap(find.text('Mon profil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mon profil').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enregistrer les modifications'), findsOneWidget);
+    expect(
+      find.text('Se deconnecter'),
+      findsNothing,
+      reason:
+          'la deconnexion est dans le menu du profil, pas sous le '
+          'formulaire',
     );
   });
 

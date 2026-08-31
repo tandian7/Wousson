@@ -31,9 +31,9 @@ void main() {
     // qu'il fait rarement descend dans « Autres fonctionnalites ».
     const expected = <String, int>{
       'field_agent': 4,
-      'farm_operator': 5,
+      'farm_operator': 4,
       'farm_manager': 4,
-      'platform_admin': 4,
+      'platform_admin': 5,
     };
 
     for (final role in OrgRole.values) {
@@ -42,8 +42,10 @@ void main() {
       });
     }
 
-    test('platform_admin : 4 onglets', () {
-      expect(tabsFor(platformAccess), hasLength(4));
+    test('platform_admin : 5 onglets', () {
+      // Clients, Fermes, Support, Paiement, Compte : ses quatre
+      // responsabilites, plus le repere commun.
+      expect(tabsFor(platformAccess), hasLength(5));
     });
 
     test('jamais plus de cinq, une barre de telephone n en tient pas plus', () {
@@ -86,6 +88,7 @@ void main() {
       // reste : ces libelles ont le droit d etre explicites.
       final labels = <String>[
         for (final entry in AccountSections.all) entry.label,
+        for (final entry in SiteSections.all) entry.label,
       ];
 
       expect(labels.any((l) => l.length > maxTabLabel), isTrue);
@@ -100,14 +103,30 @@ void main() {
     // Si un nettoyage futur « alignait » la matrice sur la barre, il
     // retirerait un droit reel sans que rien ne le signale. Ce test est la
     // pour que ce nettoyage echoue.
+    //
+    // LES DEUX CAS `platform_admin` ONT ETE RETIRES. `/users` et `/farms`
+    // ne sont plus seulement hors de sa barre : ils sont hors de son
+    // PERIMETRE. L'ADR-004 pose qu'il n'appartient a aucune organisation ;
+    // l'equipe d'une ferme et la liste des fermes d'un client ne le
+    // regardent pas.
+    //
+    // Ses permissions n'ont pas bouge pour autant -- il garde
+    // `users.manage` pour designer un responsable -- et c'est le test
+    // suivant qui le verifie.
     final cases = <(String, AccessControl, String, String)>[
-      ('platform_admin', platformAccess, '/users', Permissions.usersManage),
-      ('platform_admin', platformAccess, '/farms', Permissions.farmsCreate),
       (
         'farm_manager',
         accessFor(OrgRole.farmManager),
-        '/livestock',
-        Permissions.livestockRead,
+        // `/livestock` occupait cette place : c'est devenu son onglet
+        // « Effectif ». `/dashboard` a pris le relais, puis a ete supprime
+        // avec son ecran.
+        //
+        // `/farms` illustre desormais la regle, et mieux : ouvrir une ferme
+        // est un acte de structure, rare par nature, qui n'a jamais eu sa
+        // place dans une barre parcourue chaque jour. `farms.create` reste
+        // pourtant accorde au responsable, et PostgreSQL l'autorise.
+        '/farms',
+        Permissions.farmsCreate,
       ),
       (
         'field_agent',
@@ -135,6 +154,60 @@ void main() {
         expect(routeForPath(path), isNotNull);
       });
     }
+  });
+
+  group('L administrateur Wousson n est pas un utilisateur de ferme', () {
+    // ADR-004 : il n'appartient a aucune organisation. Ce qui l'en separe
+    // n'est pas un droit -- il possede `users.manage`, il lui faut
+    // designer un responsable -- mais un PERIMETRE, declare dans
+    // `NavigationScope`.
+    const interdits = <String>[
+      '/users', // l equipe d une organisation
+      '/farms', // les fermes d UN client
+      '/livestock', '/production', '/finance', '/collection', '/inventory',
+      '/sales', '/expenses', '/receivables', '/margins',
+    ];
+
+    test('aucun ecran client ne lui est propose', () {
+      final joignables = <String>{
+        for (final tab in tabsFor(platformAccess)) tab.path,
+        for (final extra in extrasFor(platformAccess)) extra.path,
+      };
+
+      for (final path in interdits) {
+        expect(
+          joignables,
+          isNot(contains(path)),
+          reason:
+              '$path est un ecran de ferme : l administrateur Wousson ne '
+              'doit pas se le voir proposer',
+        );
+      }
+    });
+
+    test('ses permissions ne sont pas retirees pour autant', () {
+      // Retirer le droit au lieu de l'ecran casserait la designation d'un
+      // responsable, qui passe par `users.manage`.
+      expect(platformAccess.can(Permissions.usersManage), isTrue);
+      expect(platformAccess.can(Permissions.farmsCreate), isTrue);
+    });
+
+    test('ses quatre responsabilites lui sont proposees', () {
+      final joignables = <String>{
+        for (final tab in tabsFor(platformAccess)) tab.path,
+        for (final extra in extrasFor(platformAccess)) extra.path,
+      };
+
+      expect(
+        joignables,
+        containsAll(<String>[
+          '/organizations',
+          '/platform/farms',
+          '/support',
+          '/subscriptions',
+        ]),
+      );
+    });
   });
 
   group('Aucune disposition ne promet ce que la matrice refuse', () {
@@ -197,18 +270,46 @@ void main() {
       }
     });
 
-    test('un onglet exige la meme permission que sa route', () {
-      // Sans cela, un onglet visible pourrait etre refuse par la
-      // redirection du routeur : l'utilisateur cliquerait et reviendrait a
-      // l accueil, sans explication.
-      for (final tabs in NavigationLayouts.byRole.values) {
-        for (final tab in tabs) {
+    test('un onglet visible mene toujours a une route autorisee', () {
+      // LA PROPRIETE EST UNE IMPLICATION, PAS UNE EGALITE.
+      //
+      // Le danger est qu'un onglet s'affiche et que la redirection du
+      // routeur le refuse juste apres : l'utilisateur clique et revient a
+      // l'accueil, sans explication. Cela n'arrive que dans UN sens --
+      // quand l'onglet est plus permissif que sa route.
+      //
+      // L'inverse est legitime et desormais employe. `/sales` exige
+      // `finance.read`, parce que le responsable y lit l'historique
+      // derriere son indicateur Ventes ; l'ONGLET « Ventes » du
+      // gestionnaire, lui, exige `finance.create`, parce que dans une barre
+      // ce mot designe le geste de vendre, pas la consultation. L'onglet
+      // est plus strict que sa route, et personne ne rebondit.
+      //
+      // On verifie donc l'implication, role par role : si l'onglet est
+      // visible, la route est autorisee.
+      for (final role in OrgRole.values) {
+        final access = accessFor(role);
+        for (final tab in NavigationLayouts.byRole[role.wireName]!) {
+          if (!access.can(tab.permission)) continue;
           expect(
-            routeForPath(tab.path)!.permission,
-            tab.permission,
-            reason: 'divergence sur ${tab.path}',
+            access.can(routeForPath(tab.path)!.permission),
+            isTrue,
+            reason:
+                '${role.wireName} voit l onglet ${tab.label} mais la route '
+                '${tab.path} lui serait refusee',
           );
         }
+      }
+
+      for (final tab in NavigationLayouts.platformAdmin) {
+        if (!platformAccess.can(tab.permission)) continue;
+        expect(
+          platformAccess.can(routeForPath(tab.path)!.permission),
+          isTrue,
+          reason:
+              'platform_admin voit l onglet ${tab.label} mais la route '
+              '${tab.path} lui serait refusee',
+        );
       }
     });
 
@@ -222,10 +323,22 @@ void main() {
         for (final group in NavigationGroups.all)
           for (final entry in group.entries) entry.path,
         for (final entry in AccountSections.all) entry.path,
+
+        // LA CLOCHE EST UNE QUATRIEME PORTE. Elle vit dans la barre haute,
+        // donc sur chaque ecran et aux deux dispositions : les alertes ne
+        // sont pas orphelines, elles sont atteignables de partout.
+        '/notifications',
       };
 
+      // UNE FICHE DE DETAIL N'EST PAS UN ORPHELIN. `/organizations/:id`
+      // s'ouvre en touchant une ligne de la liste Clients, jamais depuis
+      // un menu -- on ne met pas dans une barre une entree par client.
+      //
+      // Le reste de la regle tient : la fiche porte une permission, la
+      // redirection du routeur la verifie, et RLS refuserait les donnees.
       final orphans = shellRoutes
           .map((route) => route.path)
+          .where((path) => !path.contains(':'))
           .where((path) => !reachable.contains(path))
           .toList();
 
@@ -250,14 +363,10 @@ void main() {
     // presentee pour deux metiers. Un responsable n'a pas besoin des deux.
 
     /// Present dans l'ecran Compte de tous les profils, sans exception.
-    const common = <String>[
-      '/guide',
-      '/help',
-      '/account/settings',
-      '/about',
-      '/legal',
-      '/release-notes',
-    ];
+    ///
+    /// Guide, aide, a propos et legal n'y figurent plus : ce sont des
+    /// renvois vers le site public, pas des chemins d'application.
+    const common = <String>['/parametres'];
 
     final surfaces = <String, (AccessControl, List<String>)>{
       // UN GESTE, UN ROLE. Ces trois listes ne doivent presque pas se
@@ -276,30 +385,43 @@ void main() {
       'farm_operator': (
         accessFor(OrgRole.farmOperator),
         <String>[
-          // Onglets : le suivi du jour, les stocks, les deux ecritures.
-          '/activity', '/inventory', '/sales', '/expenses', '/account',
-          // Hors onglets : les creances qu'il relance, et le cheptel qu'il
-          // consulte pour vendre des poules.
-          '/receivables', '/livestock',
+          // Onglets : les stocks, les deux ecritures.
+          '/inventory', '/sales', '/expenses', '/account',
+          // Hors onglets : les creances qu'il relance, le cheptel qu'il
+          // consulte, et les mouvements qu'il enregistre -- arrivages,
+          // reformes, transferts.
+          '/receivables', '/livestock', '/arrivals', '/movements',
         ],
       ),
       'farm_manager': (
         accessFor(OrgRole.farmManager),
         <String>[
-          // Onglets : il lit des resultats.
-          '/dashboard', '/production', '/finance', '/account',
-          // Hors onglets : le cheptel qu'il pilote, la structure qu'il
-          // ouvre, les syntheses qu'il consulte.
-          '/livestock', '/arrivals', '/movements', '/culling',
-          '/receivables', '/margins', '/farms', '/users', '/reports',
+          // Onglets : combien de poules, combien d argent, combien d oeufs.
+          '/livestock', '/finance', '/production', '/account',
+          // Hors onglets : les mouvements de cheptel, les creances et les
+          // marges, la structure qu il ouvre.
+          //
+          // `/collection` n y figure PLUS : la saisie lui avait ete
+          // ouverte (ADR-011) puis reprise. Trois entrees ont par ailleurs
+          // ete retirees du produit, pas seulement de cette liste --
+          // « Accueil » (/dashboard, avec son ecran), « Indicateurs »
+          // (/reports) et « Reformes » (/culling).
+          '/arrivals', '/movements',
+          '/receivables', '/margins', '/farms', '/users',
+          // Atteints depuis leur onglet, pas depuis la fiche Compte :
+          // Finances mene aux ventes et aux depenses, Production mene a
+          // l historique.
+          '/sales', '/expenses', '/history',
         ],
       ),
       'platform_admin': (
         platformAccess,
         <String>[
-          '/organizations', '/subscriptions', '/support', '/account',
-          // Actes de structure, rares par nature.
-          '/farms', '/users',
+          // Ses quatre responsabilites, plus le repere commun. Ni `/users`
+          // ni `/farms` : ce sont les ecrans d'une organisation, et il
+          // n'appartient a aucune (ADR-004).
+          '/organizations', '/platform/farms', '/support', '/subscriptions',
+          '/account',
         ],
       ),
     };
@@ -308,10 +430,20 @@ void main() {
       test(entry.key, () {
         final (access, expected) = entry.value;
 
+        final onTabBar = tabsFor(access).map((tab) => tab.path).toSet();
+
         final reachable = <String>{
-          for (final tab in tabsFor(access)) tab.path,
+          ...onTabBar,
           for (final extra in extrasFor(access)) extra.path,
           for (final section in AccountSections.all) section.path,
+          // UN ECRAN RATTACHE A UN ONGLET S ATTEINT DEPUIS CET ONGLET, et
+          // non depuis la fiche Compte. Le compter ici est ce qui permet
+          // de le retirer d « Autres fonctionnalites » sans le perdre.
+          for (final route in shellRoutes)
+            if (route.parentTab != null &&
+                onTabBar.contains(route.parentTab) &&
+                access.can(route.permission))
+              route.path,
         };
 
         expect(reachable, {...expected, ...common});

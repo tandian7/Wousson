@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/farms/presentation/farm_selector.dart';
+import '../../core/permissions/access_control.dart';
+import '../../core/permissions/permissions.dart';
 import '../../shared/widgets/brand/wousson_logo.dart';
 import '../providers.dart';
 import '../theme/wousson_colors.dart';
 import '../theme/wousson_theme.dart';
 import 'navigation_groups.dart';
 import 'navigation_layout.dart';
+import 'profile_menu.dart';
 
 /// Navigation laterale des grands ecrans.
 ///
@@ -36,8 +38,13 @@ class WebSidebar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final groups = groupsFor(ref.watch(accessProvider));
-
+    final access = ref.watch(accessProvider);
+    final groups = groupsFor(access);
+    // LE SELECTEUR DE FERME N'EST PAS ICI. Il vit dans la barre haute, ou
+    // il figure pour toutes les largeurs (`app_shell.dart`). La sidebar en
+    // portait un second : sur grand ecran, la meme liste apparaissait deux
+    // fois a trente centimetres d'ecart, et changer de ferme d'un cote
+    // laissait l'autre l'air de ne pas avoir suivi.
     return AnimatedContainer(
       duration: const Duration(milliseconds: 160),
       curve: Curves.easeOut,
@@ -56,20 +63,6 @@ class WebSidebar extends ConsumerWidget {
           // ne determine pas l'acces, le perimetre compte aussi. Un
           // responsable qui gere deux fermes doit voir laquelle il regarde
           // sans avoir a le deviner des donnees.
-          if (!collapsed) ...<Widget>[
-            const Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: WoussonSpacing.sm,
-                vertical: WoussonSpacing.sm,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FarmSelector(),
-              ),
-            ),
-            const Divider(height: 1, color: WoussonColors.blueLight2),
-          ],
-
           Expanded(
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.sm),
@@ -80,6 +73,14 @@ class WebSidebar extends ConsumerWidget {
                     collapsed: collapsed,
                     currentPath: currentPath,
                   ),
+
+                // PARAMETRES, AIDE ET LEGAL SONT DANS LE MENU DU PROFIL.
+                // Ils occupaient huit lignes de barre pour des pages qu'on
+                // ouvre rarement, et le menu les met a un clic.
+                if (access.can(sidebarProfileEntry.permission)) ...<Widget>[
+                  const _Rule(),
+                  ProfileMenuButton(collapsed: collapsed),
+                ],
               ],
             ),
           ),
@@ -87,6 +88,45 @@ class WebSidebar extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Le profil, dernier de la barre.
+const AppTab sidebarProfileEntry = AppTab(
+  path: '/account',
+  label: 'Mon profil',
+  icon: Icons.person_outline,
+  selectedIcon: Icons.person,
+  permission: Permissions.profileRead,
+);
+
+/// Tout ce que la barre propose, pour les controles de coherence.
+///
+/// LE MENU DU PROFIL EN FAIT PARTIE. Ses entrees ne sont pas des lignes de
+/// barre, mais elles sont atteignables en un clic depuis elle : les
+/// omettre ferait passer Parametres pour un ecran perdu.
+Set<String> sidebarPathsFor(AccessControl access) => <String>{
+  for (final group in groupsFor(access))
+    for (final entry in group.entries) entry.path,
+  if (access.can(sidebarProfileEntry.permission)) ...<String>[
+    sidebarProfileEntry.path,
+    for (final block in profileMenuBlocks)
+      for (final entry in block)
+        if (entry.action case OpenRoute(:final route)) route,
+  ],
+};
+
+/// Un filet de separation, aux memes marges que les entrees.
+class _Rule extends StatelessWidget {
+  const _Rule();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(
+      horizontal: WoussonSpacing.md,
+      vertical: WoussonSpacing.sm,
+    ),
+    child: Divider(height: 1, color: WoussonColors.blueLight2),
+  );
 }
 
 class _Header extends StatelessWidget {
@@ -97,29 +137,50 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final toggle = IconButton(
+      onPressed: onToggle,
+      tooltip: collapsed ? 'Deployer le menu' : 'Reduire le menu',
+      iconSize: 20,
+      icon: Icon(
+        collapsed ? Icons.chevron_right : Icons.chevron_left,
+        color: WoussonColors.blueLight,
+      ),
+    );
+
+    // REPLIE, LA MARQUE PASSE AU-DESSUS DU BOUTON.
+    //
+    // Cote a cote, ils se partageaient 44 px -- 76 px de barre moins les
+    // marges -- dont le bouton en prenait quarante a lui seul. Il restait
+    // quatre pixels a la marque, qui s'ecrasait jusqu'a disparaitre.
+    //
+    // L'un sous l'autre, chacun a la largeur entiere. La barre gagne une
+    // trentaine de pixels en hauteur, ce qui ne coute rien : c'est
+    // justement l'etat ou l'on a de la place verticale.
+    if (collapsed) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: WoussonSpacing.sm,
+          vertical: WoussonSpacing.md,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const WoussonLogo.mark(height: 28, applyClearSpace: false),
+            const SizedBox(height: WoussonSpacing.xs),
+            toggle,
+          ],
+        ),
+      );
+    }
+
     return Padding(
       padding: const EdgeInsets.all(WoussonSpacing.md),
       child: Row(
         children: <Widget>[
-          if (collapsed)
-            const Expanded(
-              child: Center(
-                child: WoussonLogo.mark(height: 28, applyClearSpace: false),
-              ),
-            )
-          else
-            const Expanded(
-              child: WoussonLogo.horizontal(height: 26, applyClearSpace: false),
-            ),
-          IconButton(
-            onPressed: onToggle,
-            tooltip: collapsed ? 'Deployer le menu' : 'Reduire le menu',
-            iconSize: 20,
-            icon: Icon(
-              collapsed ? Icons.chevron_right : Icons.chevron_left,
-              color: WoussonColors.blueLight,
-            ),
+          const Expanded(
+            child: WoussonLogo.horizontal(height: 26, applyClearSpace: false),
           ),
+          toggle,
         ],
       ),
     );
@@ -200,13 +261,6 @@ class _Entry extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
 
-    final count = switch (entry.badge) {
-      AppTabBadge.none => 0,
-      // Voir ADR-005 : branche sur le decompte reel une fois les seuils de
-      // stock et les creances implementes. Aucun badge plutot qu'un faux.
-      AppTabBadge.alerts => 0,
-    };
-
     final icon = Icon(
       selected ? entry.selectedIcon : entry.icon,
       size: 20,
@@ -223,7 +277,7 @@ class _Entry extends ConsumerWidget {
             ? MainAxisAlignment.center
             : MainAxisAlignment.start,
         children: <Widget>[
-          count == 0 ? icon : Badge.count(count: count, child: icon),
+          icon,
           if (!collapsed) ...<Widget>[
             const SizedBox(width: WoussonSpacing.sm),
             Expanded(

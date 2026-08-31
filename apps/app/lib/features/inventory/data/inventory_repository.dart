@@ -78,16 +78,30 @@ class InventoryRepository {
   }
 
   /// Mouvements d'une ferme, du plus recent au plus ancien.
+  ///
+  /// [itemIds] restreint a plusieurs articles -- l'ecran Aliment s'en sert
+  /// pour ne remonter que les mouvements d'aliment. Le filtrer apres coup
+  /// cote client donnerait une liste tronquee par `limit` AVANT le filtre :
+  /// cinquante mouvements de materiel, et pas une seule sortie d'aliment
+  /// affichee.
+  ///
+  /// Une liste VIDE n'est pas l'absence de filtre : elle ne designe aucun
+  /// article, donc aucun mouvement. Confondre les deux afficherait tout le
+  /// stock la ou l'on n'attendait rien.
   Future<List<InventoryMovement>> movements(
     String farmId, {
     String? itemId,
+    List<String>? itemIds,
     int limit = 50,
   }) async {
+    if (itemIds != null && itemIds.isEmpty) return const <InventoryMovement>[];
+
     var query = _client
         .from('inventory_movements')
         .select()
         .eq('farm_id', farmId);
     if (itemId != null) query = query.eq('item_id', itemId);
+    if (itemIds != null) query = query.inFilter('item_id', itemIds);
 
     final rows = await query
         .order('occurred_on', ascending: false)

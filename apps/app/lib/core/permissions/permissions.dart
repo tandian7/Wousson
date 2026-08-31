@@ -158,13 +158,16 @@ abstract final class PermissionMatrix {
 
   /// Permissions du responsable ferme.
   ///
-  /// Il decide et il lit. Il ne saisit pas au fil de la journee : ni
-  /// collecte, ni mortalite, ni mouvement de stock, ni depense. Ce sont
-  /// les gestes de ses equipes, et les lui donner rendrait indiscernable
-  /// qui a reellement fait quoi.
+  /// Il decide et il lit. Il ne saisit ni mortalite, ni mouvement de
+  /// stock, ni depense : ce sont les gestes de ses equipes, et les lui
+  /// donner rendrait indiscernable qui a reellement fait quoi.
   ///
   /// Ce qui lui reste en ecriture releve de la DECISION : enregistrer un
   /// arrivage ou une reforme, ouvrir une ferme, inviter un utilisateur.
+  ///
+  /// La collecte du jour lui avait ete ouverte un temps, puis reprise :
+  /// voir [ADR-011](../../../../docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md),
+  /// abandonnee. Il lit la production, il ne la produit pas.
   static const Set<String> _farmManager = <String>{
     Permissions.organizationsRead,
     Permissions.farmsRead,
@@ -182,6 +185,10 @@ abstract final class PermissionMatrix {
 
     // Production et stocks : LECTURE SEULE. Il consulte le taux de ponte
     // et l'etat des stocks, il ne saisit ni collecte ni mouvement.
+    //
+    // `production.create` lui a ete accorde un temps, puis repris : la
+    // saisie de la collecte est le geste de l'agent, et le partager rendait
+    // indiscernable qui avait reellement compte. Voir l'ADR-011, abandonnee.
     Permissions.productionRead,
     Permissions.inventoryRead,
 
@@ -219,8 +226,16 @@ abstract final class PermissionMatrix {
     Permissions.farmsRead,
     Permissions.usersRead,
 
-    // Consultation seule : le cheptel appartient au responsable.
+    // Le cheptel : il l'enregistre, il ne le compte pas. Arrivages,
+    // reformes, transferts, sorties -- `docs/roles-access.md` le lui
+    // donnait deja, la policy ne suivait pas.
+    //
+    // PAS `livestock.mortality.create` : compter les poules mortes est le
+    // geste de l'agent, et de lui seul. C'est ce qui rend l'origine d'une
+    // mortalite certaine.
     Permissions.livestockRead,
+    Permissions.livestockMovementCreate,
+
     Permissions.productionRead,
 
     // Les stocks sont son domaine : livraisons, inventaires, ajustements.

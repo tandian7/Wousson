@@ -7,6 +7,7 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../users/presentation/invite_member_sheet.dart';
 import '../domain/platform_organization.dart';
 import 'organizations_screen.dart';
 
@@ -185,49 +186,63 @@ class _ProvisionOrganizationSheetState
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonNotification(
-          message:
-              'Transmettez ce lien a ${created.managerEmail} pour qu il '
-              'rejoigne son organisation comme responsable.',
+          tone: created.deliveredByEmail
+              ? WoussonNotificationTone.success
+              : WoussonNotificationTone.warning,
+          message: created.deliveredByEmail
+              ? 'Un courriel a ete envoye a ${created.managerEmail}. Il '
+                    'contient le lien pour rejoindre son organisation comme '
+                    'responsable.'
+              : deliveryFailureMessage(
+                  created.deliveryProblem,
+                  created.managerEmail,
+                ),
         ),
-        const SizedBox(height: WoussonSpacing.md),
-        Text(
-          'Ce lien ne sera plus affiche.',
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
-        ),
-        const SizedBox(height: WoussonSpacing.sm),
-        Container(
-          padding: const EdgeInsets.all(WoussonSpacing.sm),
-          decoration: BoxDecoration(
-            color: WoussonColors.blueLightest,
-            borderRadius: WoussonRadius.controlBorder,
-            border: Border.all(color: WoussonColors.blueLight2),
+        // LE LIEN N'APPARAIT QU'EN CAS D'ECHEC : voir invite_member_sheet.
+        if (!created.deliveredByEmail) ...<Widget>[
+          DeliveryNote(note: created.deliveryNote),
+          const SizedBox(height: WoussonSpacing.md),
+          Text(
+            'Ce lien ne sera plus affiche.',
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
           ),
-          child: SelectableText(
-            created.invitationToken,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontFamily: 'monospace',
-              color: WoussonColors.bluePrimary,
+          const SizedBox(height: WoussonSpacing.sm),
+          Container(
+            padding: const EdgeInsets.all(WoussonSpacing.sm),
+            decoration: BoxDecoration(
+              color: WoussonColors.blueLightest,
+              borderRadius: WoussonRadius.controlBorder,
+              border: Border.all(color: WoussonColors.blueLight2),
+            ),
+            child: SelectableText(
+              created.acceptUrl ?? created.invitationToken,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                fontFamily: 'monospace',
+                color: WoussonColors.bluePrimary,
+              ),
             ),
           ),
-        ),
+          const SizedBox(height: WoussonSpacing.md),
+          WoussonButton.primary(
+            label: 'Copier le lien',
+            icon: Icons.copy_outlined,
+            expanded: true,
+            onPressed: () async {
+              await Clipboard.setData(
+                ClipboardData(
+                  text: created.acceptUrl ?? created.invitationToken,
+                ),
+              );
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(const SnackBar(content: Text('Lien copie')));
+            },
+          ),
+        ],
         const SizedBox(height: WoussonSpacing.md),
-        WoussonButton.primary(
-          label: 'Copier le lien',
-          icon: Icons.copy_outlined,
-          expanded: true,
-          onPressed: () async {
-            await Clipboard.setData(
-              ClipboardData(text: created.invitationToken),
-            );
-            if (!context.mounted) return;
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Lien copie')));
-          },
-        ),
-        const SizedBox(height: WoussonSpacing.sm),
         WoussonButton.secondary(
           label: 'Terminer',
           expanded: true,

@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="wousson"
+        android:label="Wousson"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round">
@@ -41,6 +41,15 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+
+        <!-- Ouvrir le site public dans le navigateur. Depuis Android 11, une
+             application ne voit pas les autres sans le declarer : sans ce
+             bloc, canLaunchUrl repond faux et les liens vers le guide, le
+             centre d aide et les mentions legales paraissent casses. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>

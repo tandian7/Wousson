@@ -1,22 +1,28 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../core/permissions/permissions.dart';
-import '../../features/finance/presentation/activity_screen.dart';
+import '../../features/farms/presentation/farms_screen.dart';
 import '../../features/finance/presentation/expenses_screen.dart';
+import '../../features/finance/presentation/finance_screen.dart';
+import '../../features/finance/presentation/margins_screen.dart';
 import '../../features/finance/presentation/receivables_screen.dart';
 import '../../features/finance/presentation/sales_screen.dart';
-import '../../features/insights/presentation/insights_screen.dart';
 import '../../features/inventory/presentation/feed_screen.dart';
 import '../../features/inventory/presentation/inventory_screen.dart';
+import '../../features/livestock/presentation/livestock_movement_sheet.dart';
 import '../../features/livestock/presentation/livestock_screen.dart';
 import '../../features/livestock/presentation/mortality_screen.dart';
+import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/platform/presentation/organization_detail_screen.dart';
 import '../../features/platform/presentation/organizations_screen.dart';
+import '../../features/platform/presentation/platform_farms_screen.dart';
+import '../../features/platform/presentation/platform_screens.dart';
 import '../../features/production/presentation/collection_screen.dart';
 import '../../features/production/presentation/history_screen.dart';
+import '../../features/production/presentation/production_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/profile/presentation/settings_screen.dart';
 import '../../features/users/presentation/users_screen.dart';
-import '../../shared/widgets/wousson_empty_state.dart';
 
 /// Une route de la coquille.
 ///
@@ -39,10 +45,33 @@ class ShellRouteSpec {
     required this.path,
     required this.title,
     required this.permission,
-    required this.builder,
-  });
+    this.builder,
+    this.paramBuilder,
+    this.parentTab,
+  }) : assert(
+         (builder == null) != (paramBuilder == null),
+         'une route porte un builder, et un seul',
+       );
 
   final String path;
+
+  /// Onglet auquel cet ecran appartient quand il n'en est pas un lui-meme.
+  ///
+  /// LE MARQUEUR DOIT RESTER OU L'UTILISATEUR CROIT ETRE. Ouvrir le detail
+  /// des ventes depuis l'onglet Finances faisait sauter le marqueur sur
+  /// Effectif -- le premier onglet -- parce que `/sales` ne correspondait a
+  /// aucun onglet et que la coquille repliait alors sur l'indice zero. On
+  /// se retrouvait « dans Effectif » en lisant des ventes.
+  ///
+  /// Le meme ecran appartient a des onglets differents selon le role :
+  /// `/sales` EST un onglet du gestionnaire, et un detail de Finances chez
+  /// le responsable. La correspondance directe passe donc en premier, et
+  /// ce champ ne sert que lorsqu'elle echoue.
+  ///
+  /// Les ecrans atteints depuis « Autres fonctionnalites » n'en declarent
+  /// aucun : ils retombent sur Compte, qui est litteralement d'ou ils
+  /// viennent.
+  final String? parentTab;
 
   /// Titre affiche dans la barre haute. Peut differer du libelle de
   /// l'onglet, plus court par contrainte de place.
@@ -51,11 +80,15 @@ class ShellRouteSpec {
   /// Permission requise. Une URL forcee sans elle renvoie a l'accueil.
   final String permission;
 
-  final Widget Function() builder;
-}
+  /// Ecran sans parametre : le cas courant.
+  final Widget Function()? builder;
 
-Widget _todo(String title, String description, IconData icon) =>
-    WoussonEmptyState(title: title, description: description, icon: icon);
+  /// Ecran qui lit un segment de son chemin -- `/organizations/:id`.
+  ///
+  /// SEPARE DU BUILDER ORDINAIRE, pour que les vingt-cinq autres routes
+  /// n'aient pas a declarer une map qu'elles n'emploient jamais.
+  final Widget Function(Map<String, String> params)? paramBuilder;
+}
 
 /// Toutes les routes de la coquille.
 ///
@@ -74,11 +107,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     path: '/farms',
     title: 'Fermes',
     permission: Permissions.farmsCreate,
-    builder: () => _todo(
-      'Fermes',
-      'Les fermes de chaque organisation cliente, et leur configuration.',
-      Icons.warehouse_outlined,
-    ),
+    builder: FarmsScreen.new,
   ),
   ShellRouteSpec(
     path: '/users',
@@ -90,12 +119,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     path: '/subscriptions',
     title: 'Paiement',
     permission: Permissions.billingManage,
-    builder: () => _todo(
-      'Abonnements',
-      'Plans souscrits, statuts de paiement, periodes d essai et '
-          'resiliations.',
-      Icons.credit_card_outlined,
-    ),
+    builder: SubscriptionsScreen.new,
   ),
   // `organizations.manage` et non `audit.read` : le responsable client
   // possede lui aussi `audit.read`, pour lire le journal de SA ferme. Cet
@@ -105,36 +129,51 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // TODO(PRODUCTION): le journal d'activite cote client — « qui a saisi
   // quoi, quand, depuis quel appareil » — reste a construire. Il portera
   // `audit.read`, qui n'a aujourd'hui aucun ecran.
+  // Annuaire de PLATEFORME : toutes les fermes, toutes organisations
+  // confondues. A ne pas confondre avec `/farms`, l'ecran du responsable
+  // client, qui ne montre que les siennes. Deux publics, deux perimetres,
+  // deux ecrans.
+  // Fiche d'un client. `parentTab` la rattache a l'onglet Clients : sans
+  // lui, le marqueur sauterait sur le premier onglet des qu'on ouvre une
+  // organisation.
+  ShellRouteSpec(
+    path: '/organizations/:id',
+    title: 'Client',
+    permission: Permissions.organizationsManage,
+    paramBuilder: (params) =>
+        OrganizationDetailScreen(organizationId: params['id']!),
+  ),
+  ShellRouteSpec(
+    path: '/platform/farms',
+    title: 'Fermes',
+    permission: Permissions.organizationsManage,
+    builder: PlatformFarmsScreen.new,
+  ),
   ShellRouteSpec(
     path: '/support',
     title: 'Support',
     permission: Permissions.organizationsManage,
-    builder: () => _todo(
-      'Support',
-      'Interventions, journal d audit et incidents clients.',
-      Icons.support_agent_outlined,
-    ),
+    builder: SupportScreen.new,
   ),
 
   // --- Responsable ferme -------------------------------------------------
   //
-  // Accueil, Production et Finances montrent LE MEME ECRAN, et c'est
-  // delibere. Les quatre dimensions repondent a une seule question --
-  // « comment va la ferme sur cette periode » -- et les separer obligerait
-  // a changer quatre fois de maille pour obtenir une reponse. Les trois
-  // chemins restent distincts pour que la navigation reste lisible, mais
-  // ils menent au meme endroit. Voir ADR-010.
-  ShellRouteSpec(
-    path: '/dashboard',
-    title: 'Accueil',
-    permission: Permissions.reportsRead,
-    builder: InsightsScreen.new,
-  ),
+  // `/dashboard` a ete SUPPRIMEE, avec l'ecran `InsightsScreen` qui la
+  // servait. Elle empilait les quatre dimensions sur une seule page ;
+  // Effectif, Finances et Production repondent desormais chacun a une
+  // question, et personne ne cherchait la vue melangee.
+  //
+  // Ce qu'elle portait et qui n'a pas de nouveau foyer : la consommation
+  // d'aliment par poule et le stock disponible cote responsable. Les deux
+  // se lisent toujours en base -- `feed_by_period` et `inventory_levels`
+  // n'ont pas bouge -- mais plus aucun ecran ne les affiche pour lui.
   ShellRouteSpec(
     path: '/production',
     title: 'Production',
-    permission: Permissions.reportsRead,
-    builder: InsightsScreen.new,
+    // `production.read` et non `reports.read` : ce n'est plus une synthese
+    // parmi d'autres, mais l'ecran de la production de la ferme.
+    permission: Permissions.productionRead,
+    builder: ProductionScreen.new,
   ),
   ShellRouteSpec(
     path: '/livestock',
@@ -146,33 +185,41 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     path: '/finance',
     title: 'Finances',
     permission: Permissions.financeRead,
-    builder: InsightsScreen.new,
+    builder: FinanceScreen.new,
   ),
 
   // --- Gestionnaire ferme ------------------------------------------------
-  ShellRouteSpec(
-    path: '/activity',
-    title: 'Activite',
-    permission: Permissions.dashboardRead,
-    builder: ActivityScreen.new,
-  ),
   ShellRouteSpec(
     path: '/inventory',
     title: 'Stocks',
     permission: Permissions.inventoryCreate,
     builder: InventoryScreen.new,
   ),
+  // `finance.read` et non `finance.create` : ces deux ecrans sont
+  // l'historique detaille derriere les indicateurs Ventes et Depenses du
+  // responsable, qui n'ecrit pas.
+  //
+  // Cela n'ouvre AUCUNE ecriture. Le bouton d'enregistrement et l'edition
+  // d'une ligne sont gouvernes a l'interieur des ecrans, sur
+  // `finance.create` : le responsable voit la liste, le gestionnaire voit
+  // la liste et le bouton. Un seul ecran, deux droits.
+  //
+  // L'entree de menu, elle, reste sur `finance.create`
+  // (`navigation_groups.dart`) : « Ventes » dans une barre designe le
+  // geste de vendre, pas la consultation d'un historique.
   ShellRouteSpec(
     path: '/sales',
     title: 'Ventes',
-    permission: Permissions.financeCreate,
+    permission: Permissions.financeRead,
     builder: SalesScreen.new,
+    parentTab: '/finance',
   ),
   ShellRouteSpec(
     path: '/expenses',
     title: 'Depenses',
-    permission: Permissions.financeCreate,
+    permission: Permissions.financeRead,
     builder: ExpensesScreen.new,
+    parentTab: '/finance',
   ),
 
   // --- Agent terrain -----------------------------------------------------
@@ -181,6 +228,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: 'Collecte',
     permission: Permissions.productionCreate,
     builder: CollectionScreen.new,
+    parentTab: '/production',
   ),
   ShellRouteSpec(
     path: '/mortality',
@@ -199,74 +247,49 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: 'Historique',
     permission: Permissions.productionRead,
     builder: HistoryScreen.new,
+    parentTab: '/production',
   ),
 
-  // --- Ecrans encore a construire ----------------------------------------
+  // --- Cheptel, finances, plateforme -------------------------------------
   //
-  // Declares ici pour que la navigation Web montre le produit en entier, y
-  // compris ce qui vient. Chacun porte la permission qui le conditionne :
-  // un ecran non construit n'est pas un ecran sans droits.
+  // Ces ecrans etaient declares vides pour que la navigation Web montre le
+  // produit en entier. Ils sont desormais construits : le registre ne
+  // porte plus aucun ecran fictif.
+  // AUCUN ONGLET PARENT, ET C'EST CE QUI LES REND ATTEIGNABLES. Sur
+  // telephone ces deux ecrans s'ouvrent depuis « Autres fonctionnalites »,
+  // donc depuis Compte, ou le marqueur doit rester : c'est litteralement
+  // d'ou l'on vient. Les rattacher a Effectif les faisait disparaitre de
+  // cette liste -- `extrasFor` ecarte ce dont l'onglet parent est deja
+  // dans la barre -- et l'ecran Effectif ne les propose plus.
+  //
+  // Sur grand ecran rien ne change : la sidebar les porte nommement sous
+  // Cheptel, et le marqueur suit la correspondance directe.
   ShellRouteSpec(
     path: '/arrivals',
     title: 'Arrivages',
     permission: Permissions.livestockMovementCreate,
-    builder: () => _todo(
-      'Arrivages',
-      'Mises en place et renforts. Chaque arrivage est un evenement de la '
-          'ferme, jamais une correction de son effectif.',
-      Icons.move_to_inbox_outlined,
-    ),
+    builder: ArrivalsScreen.new,
   ),
   ShellRouteSpec(
     path: '/movements',
     title: 'Mouvements',
     permission: Permissions.livestockMovementCreate,
-    builder: () => _todo(
-      'Mouvements',
-      'Transferts entre fermes. Les deux cotes d un transfert partagent un '
-          'meme groupe.',
-      Icons.swap_horiz_outlined,
-    ),
-  ),
-  ShellRouteSpec(
-    path: '/culling',
-    title: 'Reformes',
-    permission: Permissions.livestockMovementCreate,
-    builder: () => _todo(
-      'Reformes',
-      'Sorties de fin de cycle, et poules destinees a la vente.',
-      Icons.outbox_outlined,
-    ),
+    builder: MovementsScreen.new,
   ),
   ShellRouteSpec(
     path: '/receivables',
     title: 'Creances',
     permission: Permissions.financeRead,
     builder: ReceivablesScreen.new,
+    parentTab: '/finance',
   ),
   ShellRouteSpec(
     path: '/margins',
     title: 'Marges',
     permission: Permissions.reportsRead,
-    builder: () => _todo(
-      'Marges',
-      'Cout de production reel par alveole, et marge nette. Accessible en '
-          'moins de trois clics.',
-      Icons.trending_up_outlined,
-    ),
+    builder: MarginsScreen.new,
+    parentTab: '/finance',
   ),
-  ShellRouteSpec(
-    path: '/reports',
-    title: 'Indicateurs',
-    permission: Permissions.reportsRead,
-    builder: () => _todo(
-      'Indicateurs',
-      'Taux de ponte, mortalite cumulee, consommation d aliment et '
-          'tresorerie, du jour a l annee.',
-      Icons.insights_outlined,
-    ),
-  ),
-
   // --- Compte, identique pour tous les profils ---------------------------
   //
   // Ces ecrans ne dependent d'aucun role : ils portent tous
@@ -279,63 +302,18 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     builder: ProfileScreen.new,
   ),
   ShellRouteSpec(
-    path: '/account/settings',
+    path: '/parametres',
     title: 'Parametres',
     permission: Permissions.profileRead,
     builder: SettingsScreen.new,
   ),
+  // LES ALERTES SONT ADRESSEES A UNE PERSONNE, pas a un role : tout compte
+  // authentifie a la sienne, et n'y lit que la sienne.
   ShellRouteSpec(
-    path: '/guide',
-    title: 'Guide d utilisation',
+    path: '/notifications',
+    title: 'Alertes',
     permission: Permissions.profileRead,
-    builder: () => _todo(
-      'Guide d utilisation Wousson',
-      'Comment tenir une ferme avec Wousson : la collecte du jour, le suivi '
-          'du cheptel, les stocks et les comptes.',
-      Icons.menu_book_outlined,
-    ),
-  ),
-  ShellRouteSpec(
-    path: '/help',
-    title: 'Centre d aide',
-    permission: Permissions.profileRead,
-    builder: () => _todo(
-      'Centre d aide',
-      'Questions frequentes, et comment joindre l equipe Wousson.',
-      Icons.help_outline,
-    ),
-  ),
-  ShellRouteSpec(
-    path: '/about',
-    title: 'A propos',
-    permission: Permissions.profileRead,
-    builder: () => _todo(
-      'A propos de Wousson',
-      'Ce qu est Wousson, pour qui, et par qui.',
-      Icons.info_outline,
-    ),
-  ),
-  ShellRouteSpec(
-    path: '/legal',
-    title: 'Informations legales',
-    permission: Permissions.profileRead,
-    builder: () => _todo(
-      'Informations legales',
-      'Conditions d utilisation, politique de confidentialite et mentions '
-          'legales.',
-      Icons.gavel_outlined,
-    ),
-  ),
-  ShellRouteSpec(
-    path: '/release-notes',
-    title: 'Notes de plateforme',
-    permission: Permissions.profileRead,
-    builder: () => _todo(
-      'Notes de plateforme',
-      'Ce qui a change dans chaque version, et les interruptions de service '
-          'annoncees.',
-      Icons.campaign_outlined,
-    ),
+    builder: NotificationsScreen.new,
   ),
 ];
 
@@ -344,9 +322,18 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
 /// Le chemin le PLUS LONG l'emporte. Sans cela `/account/settings` serait
 /// resolu par `/account`, declare avant lui : l'ecran serait bon, le titre
 /// faux.
-ShellRouteSpec? routeForPath(String path) {
+ShellRouteSpec? routeForPath(String location) {
+  // Une requete ne change pas d'ecran : `/parametres?tab=securite` reste
+  // `/parametres`.
+  final path = location.split('?').first;
+
   ShellRouteSpec? best;
   for (final route in shellRoutes) {
+    // Une route parametree ne correspond a rien litteralement :
+    // `/organizations/abc` doit retomber sur `/organizations`, qui porte
+    // la meme permission et designe le bon onglet.
+    if (route.path.contains(':')) continue;
+
     final matches = path == route.path || path.startsWith('${route.path}/');
     if (matches && (best == null || route.path.length > best.path.length)) {
       best = route;

@@ -20,6 +20,7 @@ class UserContext {
     this.organizationId,
     this.organizationName,
     this.organizationCurrency,
+    this.collectionBackfillDays = 92,
     this.role,
     this.status,
     this.memberSince,
@@ -35,6 +36,7 @@ class UserContext {
       organizationId = null,
       organizationName = null,
       organizationCurrency = null,
+      collectionBackfillDays = 92,
       role = null,
       status = null,
       memberSince = null,
@@ -56,6 +58,8 @@ class UserContext {
       organizationId: json['organization_id'] as String?,
       organizationName: json['organization_name'] as String?,
       organizationCurrency: json['organization_currency'] as String?,
+      collectionBackfillDays:
+          (json['collection_backfill_days'] as num?)?.toInt() ?? 92,
       role: OrgRole.tryParse(json['role'] as String?),
       status: MemberStatus.tryParse(json['status'] as String?),
       memberSince: DateTime.tryParse(json['member_since'] as String? ?? ''),
@@ -78,6 +82,17 @@ class UserContext {
   final String? organizationId;
   final String? organizationName;
   final String? organizationCurrency;
+
+  /// Jusqu'ou la saisie d'une collecte peut remonter.
+  ///
+  /// REGLAGE D'ORGANISATION, pas constante de produit. Une ferme qui
+  /// arrive avec un an de cahier n'a pas le meme besoin qu'une ferme
+  /// en regime de croisiere, ou une fenetre large devient une
+  /// invitation a saisir de memoire.
+  ///
+  /// Le defaut vaut pour un contexte incomplet : mieux vaut la valeur
+  /// du serveur qu'un zero qui interdirait toute saisie.
+  final int collectionBackfillDays;
 
   final OrgRole? role;
   final MemberStatus? status;

@@ -13,12 +13,17 @@ import 'users_providers.dart';
 
 /// Gestion d'un membre : role, statut, fermes.
 ///
-/// TROIS LEVIERS, ET AUCUNE SUPPRESSION.
+/// DESACTIVER, OU RETIRER. Deux gestes, du plus leger au plus lourd.
 ///
-/// Un membre ne se supprime pas : ses saisies portent son identite, et le
-/// retirer laisserait des collectes et des depenses sans auteur. On le
-/// DESACTIVE -- il perd tout acces immediatement, RLS ne le reconnait plus
-/// comme membre actif, et l'historique reste lisible.
+/// Desactiver garde le membre dans la liste, marque comme tel : il perd
+/// tout acces immediatement, RLS ne le reconnait plus comme membre actif,
+/// et un clic le reactive. C'est le geste courant.
+///
+/// Retirer le fait sortir de l'organisation ; il faudra une nouvelle
+/// invitation pour revenir. AUCUN COMPTE N'EST SUPPRIME pour autant : seule
+/// l'appartenance part, `profiles` reste, et « collecte saisie par Mamadou »
+/// demeure lisible. C'est ce qui rend ce retrait acceptable la ou une
+/// suppression de compte ne le serait pas.
 ///
 /// DEUX GARDE-FOUS VIENNENT DU SERVEUR, pas de cet ecran :
 ///
@@ -84,6 +89,46 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
         _error = _explain(error);
       });
     }
+  }
+
+  /// Retire ce membre de l'organisation, apres confirmation.
+  ///
+  /// DEUX GESTES A NE PAS CONFONDRE. Desactiver garde le membre dans la
+  /// liste, marque comme tel, et se defait d'un clic. Retirer le fait
+  /// sortir : il faudra une nouvelle invitation pour revenir.
+  ///
+  /// SES SAISIES GARDENT SON NOM dans les deux cas. C'est ce qui rend ce
+  /// retrait acceptable la ou une suppression de compte ne le serait pas :
+  /// seule l'appartenance part, le profil reste.
+  Future<void> _confirmRemoval(String name) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Retirer ce membre ?'),
+        content: Text(
+          '$name sortira de votre organisation et perdra tout acces. Ses '
+          'saisies passees gardent son nom.\n\n'
+          'Pour lui rendre l acces, il faudra une nouvelle invitation.',
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Annuler'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Retirer'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    await _run(
+      () =>
+          ref.read(usersRepositoryProvider).removeMember(widget.member.userId),
+    );
   }
 
   /// Traduit un refus du serveur en phrase utile.
@@ -200,11 +245,15 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
 
-            // DESACTIVER, PAS SUPPRIMER. Le libelle le dit, et le
-            // sous-titre explique pourquoi -- sans quoi on chercherait la
-            // suppression ailleurs.
-            if (!widget.isSelf && !_isLastManager)
-              WoussonButton.action(
+            // DEUX GESTES, DU PLUS LEGER AU PLUS LOURD. Desactiver garde
+            // le membre dans la liste et se defait ; retirer le fait
+            // sortir de l'organisation.
+            //
+            // Les memes gardes que le serveur : ni soi-meme, ni le dernier
+            // responsable actif. L'ecran double le controle, il ne le
+            // remplace pas.
+            if (!widget.isSelf && !_isLastManager) ...<Widget>[
+              WoussonButton.secondary(
                 label: member.isActive
                     ? 'Desactiver ce membre'
                     : 'Reactiver ce membre',
@@ -222,15 +271,21 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
                         ),
                       ),
               ),
-            const SizedBox(height: WoussonSpacing.sm),
-            Text(
-              'Un membre ne se supprime pas : ses saisies portent son nom. '
-              'Desactive, il perd tout acces et l historique reste lisible.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+              const SizedBox(height: WoussonSpacing.md),
+              const Divider(height: 1, color: WoussonColors.blueLight2),
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonButton.action(
+                label: 'Retirer de l organisation',
+                icon: Icons.person_remove_outlined,
+                expanded: true,
+                loading: _busy,
+                onPressed: _busy
+                    ? null
+                    : () => _confirmRemoval(
+                        member.fullName ?? member.email ?? 'Ce membre',
+                      ),
               ),
-            ),
+            ],
           ],
         ),
       ),

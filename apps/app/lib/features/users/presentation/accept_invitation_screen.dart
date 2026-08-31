@@ -4,12 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../app/providers.dart';
-import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../shared/widgets/brand/wousson_logo.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../../shared/widgets/wousson_text_field.dart';
+import '../../profile/domain/user_profile.dart';
 
 /// Acceptation d'une invitation.
 ///
@@ -30,13 +31,69 @@ class AcceptInvitationScreen extends ConsumerStatefulWidget {
       _AcceptInvitationScreenState();
 }
 
-enum _Step { idle, working, joined, failed }
+enum _Step { idle, working, profile, joined, failed }
 
 class _AcceptInvitationScreenState
     extends ConsumerState<AcceptInvitationScreen> {
   _Step _step = _Step.idle;
   String? _message;
   String? _organizationName;
+
+  final _lastName = TextEditingController();
+  final _firstName = TextEditingController();
+  final _phone = TextEditingController();
+
+  bool _savingProfile = false;
+  String? _profileError;
+
+  @override
+  void dispose() {
+    _lastName.dispose();
+    _firstName.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  bool get _identityComplete =>
+      _lastName.text.trim().isNotEmpty && _firstName.text.trim().isNotEmpty;
+
+  /// Enregistre l'identite, puis ouvre l'application.
+  ///
+  /// UN ECHEC N'ENFERME PERSONNE. L'appartenance est deja acquise : si
+  /// l'ecriture du profil rate, on le dit et on laisse entrer. Bloquer ici
+  /// couterait l'acces pour une ligne de texte.
+  Future<void> _saveProfile() async {
+    setState(() {
+      _savingProfile = true;
+      _profileError = null;
+    });
+
+    try {
+      await ref
+          .read(profileRepositoryProvider)
+          .updateIdentity(
+            fullName: UserProfile.joinName(_firstName.text, _lastName.text),
+            phone: _phone.text,
+          );
+      ref.invalidate(userProfileProvider);
+      ref.invalidate(userContextProvider);
+    } on Object {
+      if (!mounted) return;
+      setState(() {
+        _savingProfile = false;
+        _profileError =
+            'Vos informations n ont pas pu etre enregistrees. Vous pourrez '
+            'les saisir depuis Parametres.';
+      });
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _savingProfile = false;
+      _step = _Step.joined;
+    });
+  }
 
   @override
   void initState() {
@@ -87,8 +144,18 @@ class _AcceptInvitationScreenState
       final context = await ref.read(userContextProvider.future);
 
       if (!mounted) return;
+
+      // Le nom deja connu sert de valeur de depart : reinvite, on ne
+      // redemande pas ce qui est renseigne.
+      final profile = await ref.read(userProfileProvider.future);
+      if (!mounted) return;
+
+      _lastName.text = profile?.lastName ?? '';
+      _firstName.text = profile?.firstName ?? '';
+      _phone.text = profile?.phone ?? '';
+
       setState(() {
-        _step = _Step.joined;
+        _step = _Step.profile;
         _organizationName =
             context.organizationName ?? result['organization_id']?.toString();
       });
@@ -145,11 +212,57 @@ class _AcceptInvitationScreenState
   }
 
   List<Widget> _body(BuildContext context) {
-    final theme = Theme.of(context);
-
     return switch (_step) {
       _Step.idle || _Step.working => const <Widget>[
         WoussonLoader(message: 'Verification de votre invitation'),
+      ],
+
+      _Step.profile => <Widget>[
+        WoussonNotification.success(
+          title: 'Bienvenue',
+          message: _organizationName == null
+              ? 'Vous avez rejoint votre organisation.'
+              : 'Vous avez rejoint $_organizationName.',
+        ),
+        const SizedBox(height: WoussonSpacing.lg),
+        Text(
+          'Vos informations',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: WoussonSpacing.md),
+        WoussonTextField(
+          controller: _lastName,
+          label: 'Nom',
+          enabled: !_savingProfile,
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: WoussonSpacing.md),
+        WoussonTextField(
+          controller: _firstName,
+          label: 'Prenom',
+          enabled: !_savingProfile,
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: WoussonSpacing.md),
+        WoussonTextField(
+          controller: _phone,
+          label: 'Telephone',
+          keyboardType: TextInputType.phone,
+          enabled: !_savingProfile,
+        ),
+        if (_profileError != null) ...<Widget>[
+          const SizedBox(height: WoussonSpacing.md),
+          WoussonNotification.error(message: _profileError!),
+        ],
+        const SizedBox(height: WoussonSpacing.lg),
+        WoussonButton.primary(
+          label: 'Continuer',
+          expanded: true,
+          loading: _savingProfile,
+          // Nom et prenom identifient chaque saisie aupres de l'equipe :
+          // c'est ici qu'on les obtient, ou jamais.
+          onPressed: _identityComplete && !_savingProfile ? _saveProfile : null,
+        ),
       ],
 
       _Step.joined => <Widget>[
@@ -171,15 +284,6 @@ class _AcceptInvitationScreenState
         WoussonNotification.error(
           title: 'Invitation non acceptee',
           message: _message ?? 'Une erreur est survenue.',
-        ),
-        const SizedBox(height: WoussonSpacing.md),
-        Text(
-          'Une invitation ne vaut que pour l adresse a laquelle elle a ete '
-          'envoyee, et une seule fois.',
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: WoussonColors.blueLight,
-          ),
         ),
         const SizedBox(height: WoussonSpacing.lg),
         WoussonButton.secondary(

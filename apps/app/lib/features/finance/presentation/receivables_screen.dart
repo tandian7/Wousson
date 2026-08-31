@@ -86,13 +86,23 @@ class _ReceivablesBody extends ConsumerWidget {
             children: <Widget>[
               _Total(byCurrency: byCurrency, count: ordered.length),
               const SizedBox(height: WoussonSpacing.lg),
-              for (final balance in ordered)
-                _ReceivableCard(
-                  balance: balance,
-                  sale: sales?.where((s) => s.id == balance.saleId).firstOrNull,
+
+              // UN TABLEAU PAR DEVISE. Elle passe en tete plutot que d'etre
+              // repetee sur chaque montant, et deux monnaies ne se
+              // retrouvent jamais dans une meme colonne -- elles s'y
+              // compareraient a l'oeil sans etre comparables.
+              for (final currency in byCurrency.keys) ...<Widget>[
+                _ReceivableTable(
+                  currency: currency,
+                  balances: ordered
+                      .where((b) => b.currency == currency)
+                      .toList(growable: false),
+                  sales: sales,
                   farmId: farmId,
                   canWrite: canWrite,
                 ),
+                const SizedBox(height: WoussonSpacing.lg),
+              ],
             ],
           ),
         );
@@ -136,8 +146,285 @@ class _Total extends StatelessWidget {
   }
 }
 
-class _ReceivableCard extends StatelessWidget {
-  const _ReceivableCard({
+/// Les creances en colonnes : client, regle, restant, duree.
+///
+/// UN TABLEAU PLUTOT QUE DES CARTES. Relancer un client, c'est comparer des
+/// lignes entre elles -- qui doit le plus, qui attend depuis le plus
+/// longtemps. Des cartes empilees obligent a relire quatre libelles avant
+/// d'atteindre le chiffre suivant.
+///
+/// DEUX PRESENTATIONS, LES MEMES QUATRE FAITS. Les colonnes alignees ne
+/// tiennent pas dans 360 px. Elles ont d'abord glisse horizontalement --
+/// et c'etait un defaut : rien n'indique qu'un tableau defile, si bien que
+/// « regle », « restant » et « duree » restaient invisibles sur un
+/// telephone. Or c'est precisement ce qu'on vient lire.
+///
+/// Sous 460 px, chaque creance devient donc un bloc : le client sur une
+/// ligne, les trois chiffres sur celle d'en dessous. Rien a faire glisser,
+/// rien de cache.
+class _ReceivableTable extends StatelessWidget {
+  const _ReceivableTable({
+    required this.currency,
+    required this.balances,
+    required this.sales,
+    required this.farmId,
+    required this.canWrite,
+  });
+
+  final String currency;
+  final List<SaleBalance> balances;
+  final List<Sale>? sales;
+  final String farmId;
+  final bool canWrite;
+
+  @override
+  Widget build(BuildContext context) {
+    return WoussonCard(
+      title: 'Creances en $currency',
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // La largeur du tableau aligne : client, deux montants, duree.
+          final wide =
+              constraints.maxWidth >=
+              _clientWidth + _amountWidth * 2 + _ageWidth;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (wide) ...<Widget>[
+                const _TableHeader(),
+                const Divider(height: WoussonSpacing.md),
+              ],
+              for (final balance in balances)
+                if (wide)
+                  _ReceivableRow(
+                    balance: balance,
+                    sale: sales
+                        ?.where((s) => s.id == balance.saleId)
+                        .firstOrNull,
+                    farmId: farmId,
+                    canWrite: canWrite,
+                  )
+                else
+                  _ReceivableBlock(
+                    balance: balance,
+                    sale: sales
+                        ?.where((s) => s.id == balance.saleId)
+                        .firstOrNull,
+                    farmId: farmId,
+                    canWrite: canWrite,
+                  ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Une creance sur telephone : le client, puis ses trois chiffres.
+///
+/// LES QUATRE FAITS SONT VISIBLES D'UN COUP. C'est la seule exigence de cet
+/// ecran -- savoir qui doit, combien il a deja verse, ce qu'il reste et
+/// depuis quand. Aucun des trois chiffres ne se merite en faisant glisser
+/// quoi que ce soit.
+///
+/// LES LIBELLES SONT SUR CHAQUE BLOC, et non en tete comme dans le
+/// tableau. Trois montants nus alignes sans en-tete se confondent : le
+/// deuxieme se lirait comme le total.
+class _ReceivableBlock extends StatelessWidget {
+  const _ReceivableBlock({
+    required this.balance,
+    required this.sale,
+    required this.farmId,
+    required this.canWrite,
+  });
+
+  final SaleBalance balance;
+  final Sale? sale;
+  final String farmId;
+  final bool canWrite;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ageInDays = DateTime.now().difference(balance.occurredOn).inDays;
+    final late = ageInDays >= 30;
+
+    return InkWell(
+      onTap: canWrite && sale != null
+          ? () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) =>
+                  PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
+            )
+          : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              balance.customerName ?? 'Client non renseigne',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: balance.customerName == null
+                    ? WoussonColors.blueLight
+                    : null,
+              ),
+            ),
+            if (sale?.customerPhone != null)
+              Text(
+                sale!.customerPhone!,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: WoussonColors.blueLight,
+                ),
+              ),
+            const SizedBox(height: WoussonSpacing.sm),
+
+            // TROIS LIGNES, UN LIBELLE PAR LIGNE. Les chiffres se lisent
+            // l'un sous l'autre, libelle a gauche, valeur a sa droite. Cote
+            // a cote, les libelles etaient trop courts pour qu'on sache
+            // lequel allait avec quel nombre.
+            _Figure(
+              label: 'Regle',
+              value: _plain(balance.paidAmount),
+              tone: WoussonColors.blueLight,
+            ),
+            _Figure(
+              label: 'Restant',
+              value: _plain(balance.outstanding),
+              tone: WoussonColors.redAccent,
+            ),
+            _Figure(
+              label: 'Duree',
+              value: ageInDays == 0
+                  ? 'Aujourd hui'
+                  : '$ageInDays jour${ageInDays > 1 ? 's' : ''}',
+              tone: late ? WoussonColors.redAccent : WoussonColors.blueLight,
+            ),
+            const Divider(height: WoussonSpacing.lg),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Un libelle et son chiffre, sur une ligne.
+///
+/// LE LIBELLE A UNE LARGEUR FIXE. C'est ce qui aligne les trois valeurs
+/// l'une sous l'autre : « Regle », « Restant » et « Duree » n'ont pas la
+/// meme longueur, et sans cette colonne les nombres formeraient un
+/// escalier.
+class _Figure extends StatelessWidget {
+  const _Figure({required this.label, required this.value, required this.tone});
+
+  final String label;
+  final String value;
+  final Color tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: <Widget>[
+          SizedBox(
+            width: 84,
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: WoussonColors.blueLight,
+              ),
+            ),
+          ),
+          // Le chiffre RETRECIT plutot que de deborder ou d'etre tronque :
+          // un montant coupe se lit comme un autre montant.
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: theme.textTheme.bodyMedium?.copyWith(color: tone),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Montant sans devise, groupe par milliers.
+///
+/// La devise est nommee une fois, en tete de carte. La repeter a chaque
+/// cellule mangerait la largeur de trois chiffres par ligne, sur un ecran
+/// qui n'en a pas.
+String _plain(double amount) {
+  final rounded = amount.round().toString();
+  final buffer = StringBuffer();
+  for (var i = 0; i < rounded.length; i++) {
+    if (i > 0 && (rounded.length - i) % 3 == 0) buffer.write(' ');
+    buffer.write(rounded[i]);
+  }
+  return buffer.toString();
+}
+
+/// Largeurs partagees par l'en-tete et les lignes.
+///
+/// Fixes, et non `Expanded` : dans un defilement horizontal la largeur
+/// disponible est infinie, et une colonne souple n'aurait rien a quoi se
+/// rapporter. Ce sont ces trois nombres qui alignent les colonnes.
+const double _clientWidth = 150;
+const double _amountWidth = 110;
+const double _ageWidth = 90;
+
+class _TableHeader extends StatelessWidget {
+  const _TableHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: WoussonColors.blueLight,
+      letterSpacing: 0.6,
+    );
+
+    return Row(
+      children: <Widget>[
+        SizedBox(
+          width: _clientWidth,
+          child: Text('CLIENT', style: style),
+        ),
+        SizedBox(
+          width: _amountWidth,
+          child: Text('REGLE', style: style, textAlign: TextAlign.end),
+        ),
+        SizedBox(
+          width: _amountWidth,
+          child: Text('RESTANT', style: style, textAlign: TextAlign.end),
+        ),
+        SizedBox(
+          width: _ageWidth,
+          child: Text('DUREE', style: style, textAlign: TextAlign.end),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReceivableRow extends StatelessWidget {
+  const _ReceivableRow({
     required this.balance,
     required this.sale,
     required this.farmId,
@@ -154,80 +441,94 @@ class _ReceivableCard extends StatelessWidget {
     final theme = Theme.of(context);
     final ageInDays = DateTime.now().difference(balance.occurredOn).inDays;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
-      child: WoussonCard(
-        // La vente est necessaire pour encaisser : elle porte la devise que
-        // PostgreSQL verrouille sur le reglement. Sans elle, on n'ouvre pas
-        // une feuille qui echouerait a l'envoi.
-        onTap: canWrite && sale != null
-            ? () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) =>
-                    PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
-              )
-            : null,
-        child: Column(
+    // Au-dela d'un mois, la creance change de nature : ce n'est plus un
+    // delai de paiement, c'est un impaye. La couleur le dit sans un mot.
+    final late = ageInDays >= 30;
+
+    return InkWell(
+      // La vente est necessaire pour encaisser : elle porte la devise que
+      // PostgreSQL verrouille sur le reglement. Sans elle, on n'ouvre pas
+      // une feuille qui echouerait a l'envoi.
+      onTap: canWrite && sale != null
+          ? () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) =>
+                  PaymentSheet(sale: sale!, balance: balance, farmId: farmId),
+            )
+          : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.sm),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
+            SizedBox(
+              width: _clientWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
                     balance.customerName ?? 'Client non renseigne',
-                    style: theme.textTheme.bodyLarge?.copyWith(
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: balance.customerName == null
                           ? WoussonColors.blueLight
                           : null,
                     ),
                   ),
-                ),
-                Text(
-                  formatAmount(balance.outstanding, balance.currency),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: WoussonColors.redAccent,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: WoussonSpacing.xs),
-            Row(
-              children: <Widget>[
-                Text(
-                  // L'age de la creance, pas seulement sa date : « 47 jours »
-                  // dit tout de suite s'il faut relancer, ce qu'une date
-                  // oblige a calculer de tete.
-                  ageInDays == 0
-                      ? 'Aujourd hui'
-                      : 'Depuis $ageInDays jour${ageInDays > 1 ? 's' : ''}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: ageInDays >= 30
-                        ? WoussonColors.redAccent
-                        : WoussonColors.blueLight,
-                  ),
-                ),
-                const Spacer(),
-                if (balance.paidAmount > 0)
-                  Text(
-                    'Deja regle : '
-                    '${formatAmount(balance.paidAmount, balance.currency)}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                  if (sale?.customerPhone != null)
+                    Text(
+                      sale!.customerPhone!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: WoussonColors.blueLight,
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-            if (sale?.customerPhone != null) ...<Widget>[
-              const SizedBox(height: WoussonSpacing.xs),
-              Text(
-                sale!.customerPhone!,
-                style: theme.textTheme.bodySmall?.copyWith(
+            SizedBox(
+              width: _amountWidth,
+              child: Text(
+                // Montants nus : la devise est en tete de tableau. La
+                // repeter a chaque cellule mangerait la largeur de trois
+                // chiffres par ligne.
+                _plain(balance.paidAmount),
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
               ),
-            ],
+            ),
+            SizedBox(
+              width: _amountWidth,
+              child: Text(
+                _plain(balance.outstanding),
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: WoussonColors.redAccent,
+                ),
+              ),
+            ),
+            SizedBox(
+              width: _ageWidth,
+              child: Text(
+                // L'AGE, PAS LA DATE. « 47 jours » dit tout de suite s'il
+                // faut relancer ; une date oblige a compter de tete.
+                ageInDays == 0
+                    ? 'Aujourd hui'
+                    : '$ageInDays jour${ageInDays > 1 ? 's' : ''}',
+                textAlign: TextAlign.end,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: late
+                      ? WoussonColors.redAccent
+                      : WoussonColors.blueLight,
+                ),
+              ),
+            ),
           ],
         ),
       ),

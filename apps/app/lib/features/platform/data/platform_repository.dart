@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../core/permissions/roles.dart';
+import '../../users/domain/invitation.dart';
 import '../domain/platform_organization.dart';
 
 /// Acces a la console plateforme.
@@ -20,6 +21,24 @@ abstract interface class PlatformRepository {
     String? farmName,
   });
 
+  /// Supprime definitivement une ferme et tout ce qu'elle porte.
+  ///
+  /// SANS RETOUR. A distinguer de `setFarmActive`, qui ferme une ferme en
+  /// gardant son histoire. Ici, collectes, ventes, depenses et mouvements
+  /// disparaissent. Le nom doit etre confirme, et le serveur le verifie.
+  Future<void> deleteFarm({
+    required String farmId,
+    required String confirmName,
+  });
+
+  /// Supprime definitivement une organisation, ses fermes et leur contenu.
+  ///
+  /// Les comptes des membres survivent : seule leur appartenance part.
+  Future<void> deleteOrganization({
+    required String organizationId,
+    required String confirmName,
+  });
+
   Future<void> createFarm({
     required String organizationId,
     required String name,
@@ -31,9 +50,55 @@ abstract interface class PlatformRepository {
     required String email,
     required OrgRole role,
   });
+
+  /// Abonnements des organisations clientes, plan compris.
+  Future<List<SubscriptionLine>> subscriptions();
+
+  /// Dernieres ecritures tracees, de la plus recente a la plus ancienne.
+  Future<List<AuditEntry>> auditTrail({int limit = 100});
+
+  /// Renomme une organisation.
+  ///
+  /// `organizations_update` n'est ouverte qu'a l'equipe plateforme : un
+  /// responsable client lit son organisation, il ne la renomme pas. Le nom
+  /// figure sur des documents et dans la facturation.
+  Future<void> renameOrganization({
+    required String organizationId,
+    required String name,
+  });
+
+  /// Renomme une ferme, ou change son emplacement.
+  Future<void> updateFarm({
+    required String farmId,
+    String? name,
+    String? location,
+  });
+
+  /// Ferme ou rouvre une ferme.
+  ///
+  /// DESACTIVER, JAMAIS SUPPRIMER. Une ferme porte des collectes, des
+  /// mortalites, des ventes -- tout un historique qui doit rester lisible.
+  /// La supprimer emporterait des annees de saisies, et il n'existe
+  /// d'ailleurs aucune policy de suppression sur `farms` : le refus est
+  /// dans le schema, pas seulement dans l'interface.
+  Future<void> setFarmActive({required String farmId, required bool active});
+
+  /// Change le statut d'un membre : actif, suspendu, desactive.
+  ///
+  /// Sert a retirer le responsable d'une organisation sans effacer ses
+  /// saisies : « collecte creee par Mamadou » reste lisible.
+  Future<void> setMemberStatus({
+    required String userId,
+    required String organizationId,
+    required String status,
+  });
 }
 
 class SupabasePlatformRepository implements PlatformRepository {
+  /// L'Edge Function qui cree ET envoie. La meme que pour une invitation
+  /// ordinaire : un seul endroit ou le courriel part.
+  static const String _inviteFunction = 'invite-user';
+
   const SupabasePlatformRepository(this._client);
 
   final supabase.SupabaseClient _client;
@@ -59,6 +124,75 @@ class SupabasePlatformRepository implements PlatformRepository {
     required String managerEmail,
     String? farmName,
   }) async {
+    // L'EDGE FUNCTION D'ABORD, parce qu'elle envoie le courriel. Le
+    // responsable doit recevoir son lien, pas se le faire transmettre a la
+    // main. L'autorisation reste celle de l'appelant : la fonction appelle
+    // `provision_organization` avec son JWT, et seule l'equipe plateforme
+    // y a droit.
+    try {
+      final response = await _client.functions.invoke(
+        _inviteFunction,
+        body: <String, Object?>{
+          'mode': 'provision',
+          'name': name,
+          'manager_email': managerEmail,
+          'farm_name': ?farmName,
+        },
+      );
+
+      final data = response.data;
+      if (data is Map) {
+        final payload = Map<String, Object?>.from(data);
+
+        // Une erreur METIER ne se rejoue pas en repli : elle serait
+        // refusee pareillement, et le repli masquerait la raison.
+        if (payload['error'] != null) {
+          throw InvitationFailure(
+            InvitationError.fromCode(payload['code'] as String?) ??
+                InvitationError.serverError,
+            payload['error'].toString(),
+          );
+        }
+
+        if (payload['organization_id'] != null) {
+          return ProvisionedOrganization(
+            organizationId: payload['organization_id']! as String,
+            organizationName: payload['organization_name']! as String,
+            managerEmail: payload['email']! as String,
+            invitationToken: payload['token']! as String,
+            farmId: payload['farm_id'] as String?,
+            acceptUrl: payload['accept_url'] as String?,
+            deliveredByEmail: payload['delivered_by_email'] == true,
+            deliveryProblem: InvitationError.fromCode(
+              payload['delivery_code'] as String?,
+            ),
+            deliveryNote: payload['delivery_note'] as String?,
+          );
+        }
+      }
+    } on InvitationFailure {
+      rethrow;
+    } on Object {
+      // Fonction absente ou injoignable. On ouvre quand meme le client :
+      // c'est le geste utile. L'ecran dira que le courriel n'est pas parti
+      // et proposera le lien.
+    }
+
+    return _provisionWithoutEmail(
+      name: name,
+      managerEmail: managerEmail,
+      farmName: farmName,
+    );
+  }
+
+  /// Ouvre le client sans passer par l'Edge Function.
+  ///
+  /// Aucun courriel ne part : l'ecran le dit et propose le lien.
+  Future<ProvisionedOrganization> _provisionWithoutEmail({
+    required String name,
+    required String managerEmail,
+    String? farmName,
+  }) async {
     final response = await _client.rpc<Map<String, Object?>>(
       'provision_organization',
       params: <String, Object?>{
@@ -76,6 +210,40 @@ class SupabasePlatformRepository implements PlatformRepository {
       managerEmail: invitation['email']! as String,
       invitationToken: invitation['token']! as String,
       farmId: response['farm_id'] as String?,
+      // JAMAIS `true` ici : rien n'a ete envoye, et le dire faux ferait
+      // attendre un courriel qui n'arrivera pas.
+      deliveryProblem: InvitationError.emailNotSent,
+    );
+  }
+
+  @override
+  Future<void> deleteFarm({
+    required String farmId,
+    required String confirmName,
+  }) async {
+    // Le controle d'appartenance a l'equipe plateforme est fait par la
+    // fonction, en `security definer`. Un client qui appellerait ce meme
+    // RPC recevrait 42501, meme si l'interface le lui avait laisse.
+    await _client.rpc<Map<String, Object?>>(
+      'delete_farm',
+      params: <String, Object?>{
+        'p_farm_id': farmId,
+        'p_confirm_name': confirmName,
+      },
+    );
+  }
+
+  @override
+  Future<void> deleteOrganization({
+    required String organizationId,
+    required String confirmName,
+  }) async {
+    await _client.rpc<Map<String, Object?>>(
+      'delete_organization',
+      params: <String, Object?>{
+        'p_organization_id': organizationId,
+        'p_confirm_name': confirmName,
+      },
     );
   }
 
@@ -94,6 +262,79 @@ class SupabasePlatformRepository implements PlatformRepository {
   }
 
   @override
+  Future<List<SubscriptionLine>> subscriptions() async {
+    final rows = await _client
+        .from('subscriptions')
+        .select(
+          'organization_id, status, current_period_end, trial_ends_at, '
+          'plans(name, price_amount, currency), organizations(name)',
+        )
+        .order('created_at', ascending: false);
+
+    return rows.map(SubscriptionLine.fromRow).toList(growable: false);
+  }
+
+  @override
+  Future<List<AuditEntry>> auditTrail({int limit = 100}) async {
+    final rows = await _client
+        .from('audit_log')
+        .select(
+          'action, entity_type, occurred_at, actor_role, is_platform_actor',
+        )
+        .order('occurred_at', ascending: false)
+        .limit(limit);
+
+    return rows.map(AuditEntry.fromRow).toList(growable: false);
+  }
+
+  @override
+  Future<void> renameOrganization({
+    required String organizationId,
+    required String name,
+  }) async {
+    await _client
+        .from('organizations')
+        .update(<String, Object?>{'name': name})
+        .eq('id', organizationId);
+  }
+
+  @override
+  Future<void> updateFarm({
+    required String farmId,
+    String? name,
+    String? location,
+  }) async {
+    final changes = <String, Object?>{'name': ?name, 'location': ?location};
+    if (changes.isEmpty) return;
+
+    await _client.from('farms').update(changes).eq('id', farmId);
+  }
+
+  @override
+  Future<void> setFarmActive({
+    required String farmId,
+    required bool active,
+  }) async {
+    await _client
+        .from('farms')
+        .update(<String, Object?>{'is_active': active})
+        .eq('id', farmId);
+  }
+
+  @override
+  Future<void> setMemberStatus({
+    required String userId,
+    required String organizationId,
+    required String status,
+  }) async {
+    await _client
+        .from('organization_members')
+        .update(<String, Object?>{'status': status})
+        .eq('user_id', userId)
+        .eq('organization_id', organizationId);
+  }
+
+  @override
   Future<String> inviteToOrganization({
     required String organizationId,
     required String email,
@@ -109,4 +350,83 @@ class SupabasePlatformRepository implements PlatformRepository {
     );
     return response['token']! as String;
   }
+}
+
+/// Un abonnement et le plan qu'il porte.
+///
+/// LE STATUT VIENT DU SERVEUR, JAMAIS DU CLIENT. `CLAUDE.md` interdit de
+/// traiter le frontend comme source de verite d'un abonnement : ce qui est
+/// lu ici sert a AFFICHER, jamais a decider qu'une fonctionnalite s'ouvre.
+class SubscriptionLine {
+  const SubscriptionLine({
+    required this.organizationId,
+    required this.status,
+    this.organizationName,
+    this.planName,
+    this.priceAmount,
+    this.currency,
+    this.periodEnd,
+    this.trialEndsAt,
+  });
+
+  factory SubscriptionLine.fromRow(Map<String, dynamic> row) {
+    final plan = row['plans'];
+    final organization = row['organizations'];
+    final planFields = plan is Map<String, dynamic> ? plan : null;
+    final orgFields = organization is Map<String, dynamic>
+        ? organization
+        : null;
+
+    return SubscriptionLine(
+      organizationId: row['organization_id'] as String,
+      status: row['status'] as String? ?? 'inconnu',
+      organizationName: orgFields?['name'] as String?,
+      planName: planFields?['name'] as String?,
+      priceAmount: (planFields?['price_amount'] as num?)?.toDouble(),
+      currency: planFields?['currency'] as String?,
+      periodEnd: DateTime.tryParse(row['current_period_end'] as String? ?? ''),
+      trialEndsAt: DateTime.tryParse(row['trial_ends_at'] as String? ?? ''),
+    );
+  }
+
+  final String organizationId;
+  final String status;
+  final String? organizationName;
+  final String? planName;
+  final double? priceAmount;
+  final String? currency;
+  final DateTime? periodEnd;
+  final DateTime? trialEndsAt;
+}
+
+/// Une ecriture tracee.
+class AuditEntry {
+  const AuditEntry({
+    required this.action,
+    required this.entityType,
+    required this.occurredAt,
+    this.actorRole,
+    this.isPlatformActor = false,
+  });
+
+  factory AuditEntry.fromRow(Map<String, dynamic> row) => AuditEntry(
+    action: row['action'] as String? ?? '?',
+    entityType: row['entity_type'] as String? ?? '?',
+    occurredAt:
+        DateTime.tryParse(row['occurred_at'] as String? ?? '') ??
+        DateTime.fromMillisecondsSinceEpoch(0),
+    actorRole: row['actor_role'] as String?,
+    isPlatformActor: row['is_platform_actor'] == true,
+  );
+
+  final String action;
+  final String entityType;
+  final DateTime occurredAt;
+  final String? actorRole;
+
+  /// L'auteur etait-il l'equipe Wousson plutot que le client ?
+  ///
+  /// C'est la colonne qui compte pour l'ADR-004 : une intervention de
+  /// support doit se distinguer d'une saisie de ferme.
+  final bool isPlatformActor;
 }

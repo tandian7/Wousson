@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/permissions/permissions.dart';
+import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
@@ -150,8 +151,11 @@ class _SaleCard extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    '${sale.quantity.toStringAsFixed(0)} ${sale.unit} · '
-                    '${sale.type.label}',
+                    // « 12 alveoles », et non « 12 alveole » suivi d'un
+                    // separateur et de « Oeufs ». L'unite dit deja ce qui
+                    // est vendu quand elle lui est propre ; repeter le
+                    // produit ajoutait un mot sans ajouter une information.
+                    _describeSale(sale),
                     style: theme.textTheme.bodyLarge,
                   ),
                 ),
@@ -175,7 +179,7 @@ class _SaleCard extends StatelessWidget {
                 if (sale.customerName != null)
                   Expanded(
                     child: Text(
-                      ' · ${sale.customerName}',
+                      ', vendu a ${sale.customerName}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -249,4 +253,27 @@ class _SettlementBadge extends StatelessWidget {
       tone: WoussonBadgeTone.critical,
     );
   }
+}
+
+/// « 12 alveoles », « 8 poules », « 40 kg de fiente ».
+///
+/// LE PRODUIT N'EST NOMME QUE S'IL AJOUTE QUELQUE CHOSE. « Alveoles » et
+/// « poules » designent deja ce qui est vendu ; « 40 kg », non -- il faut
+/// alors dire de quoi. La regle est la meme partout : on n'ecrit pas deux
+/// fois la meme information de part et d'autre d'un separateur.
+String _describeSale(Sale sale) {
+  final quantity = MeasurementUnit.describe(sale.quantity, sale.unit);
+  final unit = MeasurementUnit.fromWire(sale.unit);
+
+  final speaksForItself =
+      unit == MeasurementUnit.tray || unit == MeasurementUnit.hen;
+
+  if (speaksForItself) return quantity;
+
+  // « 40 kg d oeufs », pas « 40 kg de oeufs ». L'elision se fait ici parce
+  // que le libelle du produit vient d'un enum, pas d'une phrase.
+  final produit = sale.type.label.toLowerCase();
+  final elide = <String>['a', 'e', 'i', 'o', 'u', 'y'].contains(produit[0]);
+
+  return '$quantity ${elide ? "d" : "de"} $produit';
 }

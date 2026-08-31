@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
@@ -11,6 +12,15 @@ import 'core/config/app_config.dart';
 /// initialiser Supabase, lancer l'application.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // ADRESSES SANS DIESE SUR LE WEB. Par defaut Flutter sert
+  // `/#/accept-invitation`, et un lien d ouverture de compte pointe vers
+  // `/accept-invitation` : sans cette ligne, l invite atterrit sur
+  // l ecran de connexion et son jeton est perdu.
+  //
+  // Sans effet hors Web. Exige une regle de reecriture cote hebergeur :
+  // toute adresse doit servir index.html.
+  usePathUrlStrategy();
 
   if (!AppConfig.hasBackendConfig) {
     // Sans URL ni cle, l'application ne peut rien faire. Mieux vaut le
