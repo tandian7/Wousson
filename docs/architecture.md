@@ -53,6 +53,9 @@ l'endroit où une erreur silencieuse coûte le plus cher.
 **Site public**
 
 * Next.js, TypeScript, Tailwind CSS
+* Accueil, fonctionnalités, à propos, centre d'aide, guide, informations légales, notes de plateforme
+* Le contenu vit dans `apps/web/src/content/`, typé et versionné avec le code. Les pages le lisent, elles ne l'écrivent pas — voir [`apps/web/README.md`](../apps/web/README.md)
+* Le site ne parle jamais à Supabase et ne porte aucune donnée métier
 
 **Infrastructure**
 

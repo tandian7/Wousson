@@ -150,7 +150,7 @@ qu'on montre — une tendance sur quelques périodes — n'en justifie pas une.
 | `features/insights/data/insights_repository.dart` | appelle les cinq fonctions RPC |
 | `features/insights/presentation/` | sélecteur, tuiles, histogramme, écran |
 
-La fenêtre par défaut dépend de la maille : 30 jours, 12 semaines, 12 mois,
+La fenêtre par défaut dépend de la maille : 30 jours, 12 mois,
 5 ans. Une fenêtre unique donnerait soit un graphique illisible en maille
 jour, soit une seule barre en maille année.
 

@@ -19,6 +19,7 @@ depart le jour ou la question se rouvre.
 | [ADR-008](ADR-008-supabase-source-unique.md) | Supabase est la seule source de donnees | accepte |
 | [ADR-009](ADR-009-la-ferme-porte-le-cheptel.md) | La ferme porte le cheptel : ni lot, ni batiment | accepte |
 | [ADR-010](ADR-010-suivi-par-periode.md) | Suivi par periode : jour, semaine, mois, annee | accepte |
+| [ADR-011](ADR-011-le-responsable-saisit-la-collecte.md) | Le responsable saisit la collecte, il ne la corrige pas | **abandonne** |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 

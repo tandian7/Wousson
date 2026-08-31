@@ -77,7 +77,7 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 | Organisations | oui | non | non | non |
 | Fermes | oui | **oui** | consultation | non |
 | Utilisateurs | oui | **oui** | non | non |
-| Accueil, indicateurs | non | **oui** | non | non |
+| Indicateurs de la ferme | non | **oui** | non | non |
 | Activité du jour | non | non | **oui** | non |
 | Cheptel (effectif de la ferme) | support | **oui** | consultation | consultation |
 | Arrivages, réformes, transferts | support | **oui** | non | non |
@@ -98,8 +98,8 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 
 Les rôles **ne sont pas emboîtés**. Un responsable n'a pas « tout ce qu'ont
 ses équipes, plus le reste » : il ne saisit ni collecte, ni mortalité, ni
-dépense. Ce sont les gestes de ses équipes, et les lui donner rendrait
-indiscernable qui a réellement fait quoi.
+mouvement de stock, ni dépense. Ce sont les gestes de ses équipes, et les lui donner
+rendrait indiscernable qui a réellement fait quoi.
 
 Trois droits sont **exclusifs à l'agent terrain** : enregistrer une collecte,
 déclarer une mortalité, sortir de l'aliment. C'est ce qui rend l'origine
@@ -107,6 +107,12 @@ d'une saisie certaine.
 
 Conséquence assumée : si l'agent est absent, personne ne peut enregistrer la
 collecte du jour.
+
+*La collecte a failli être ouverte au responsable —
+[ADR-011](architecture/ADR-011-le-responsable-saisit-la-collecte.md), écrite
+puis abandonnée avant toute migration. Le problème qu'elle décrit reste
+entier : une journée manquée l'est définitivement. Ce qui a tranché, c'est
+que partager le geste rend indiscernable qui a réellement compté.*
 
 Cette séparation est portée par PostgreSQL, pas seulement par l'interface.
 `supabase/tests/permission-parity.mjs` compare la matrice Dart aux policies
@@ -250,7 +256,7 @@ d'ouverture, le dernier est toujours Compte.
 | Rôle | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
 | platform_admin | Clients | Paiement | Support | Compte | |
-| farm_manager | Accueil | Production | Finances | Compte | |
+| farm_manager | Effectif | Finances | Production | Compte | |
 | farm_operator | Activité | Stocks | Ventes | Dépenses | Compte |
 | field_agent | Collecte | Aliment | Historique | Compte | |
 
@@ -260,8 +266,8 @@ fiche Compte :
 | Rôle | Autres fonctionnalités |
 | --- | --- |
 | platform_admin | Fermes · Utilisateurs et invitations |
-| farm_manager | Cheptel · Fermes · Utilisateurs et invitations · Stocks |
-| farm_operator | Cheptel · Production |
+| farm_manager | Arrivages · Mouvements · Collectes · Créances · Marges · Fermes · Utilisateurs et invitations |
+| farm_operator | Créances · Cheptel |
 | field_agent | Déclarer une mortalité · Cheptel |
 
 Chez l'agent terrain, déclarer une mortalité et consulter le cheptel sont deux

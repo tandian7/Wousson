@@ -1,7 +1,6 @@
 # Wousson
 
-SaaS B2B de gestion de fermes avicoles pondeuses. Multi-tenant, destine a la
-Guinee et a l'Afrique de l'Ouest.
+SaaS B2B de gestion de fermes avicoles pondeuses. Multi-tenant.
 
 Code de production. Les regles qui gouvernent ce depot sont dans
 [CLAUDE.md](CLAUDE.md) et dans [docs/](docs/). Ces documents font autorite.
@@ -87,14 +86,29 @@ celle que le serveur ordonne.
 
 ### Et le site public
 
-Une page. Il annonce le produit et rien d'autre : ni tarifs, ni
-documentation, ni blog. C'est voulu a ce stade -- on ne vend pas encore.
+Entierement pre-rendu. Quatre entrees de barre : Fonctionnalites, Tarifs,
+Ressources, A propos. Le guide et le centre d'aide se rejoignent sous
+« Ressources », parce qu'ils repondent a deux questions differentes et qu'il
+vaut mieux le dire que les melanger.
+
+Les fonctionnalites se lisent par domaine metier -- cheptel, production,
+aliment et stocks, depenses et ventes, creances, indicateurs -- chacun avec
+sa page et les regles que le serveur applique reellement.
+
+Le texte vit dans `apps/web/src/content/`, type et versionne. Les pages le
+lisent, elles ne l'ecrivent pas. C'est aussi ce que l'application Flutter
+ouvre plutot que d'en porter une seconde copie : voir
+[apps/web/README.md](apps/web/README.md).
+
+La page Tarification dit comment l'abonnement est construit et ce qu'il
+comprend, mais n'affiche aucun montant : la table `plans` ne contient pas
+encore d'offre publiee, et une grille inventee ne servirait personne.
 
 ## Structure
 
 ```
 apps/app/            Application Flutter : Web, Android, iOS, une seule base de code
-apps/web/            Site public Next.js : SEO, tarifs, documentation, blog
+apps/web/            Site public Next.js : SEO, marketing, documentation
 supabase/migrations/ Schema PostgreSQL et politiques RLS
 supabase/tests/      Tests d'isolation, en transaction toujours annulee
 supabase/tools/      Scripts qui ecrivent reellement en base
