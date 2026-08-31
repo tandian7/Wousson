@@ -1,0 +1,37 @@
+# Site public Wousson.
+#
+# Base directory a regler sur `apps/web` dans Netlify : le depot est un
+# monorepo, et ce fichier ne decrit que le site.
+#
+# AUCUN SECRET ICI. Les deux variables sont publiques par conception et se
+# posent dans Netlify > Site configuration > Environment variables :
+#
+#   NEXT_PUBLIC_SITE_URL   l'adresse de ce site, pour les URL canoniques
+#                          et le plan du site
+#   NEXT_PUBLIC_APP_URL    l'adresse de l'application Flutter, ou mene
+#                          « Se connecter »
+#
+# Sans elles, le site se construit quand meme : les valeurs de repli sont
+# `http://localhost:3000` et `https://app.wousson.com`. Le referencement
+# serait faux, pas le rendu.
+
+[build]
+  command = "npm run build"
+  publish = "out"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# AUCUN PLUGIN, AUCUNE FONCTION. `output: export` produit des fichiers
+# statiques : les 45 pages, le plan du site et robots.txt. Rien a executer
+# a la requete, donc rien qui puisse tomber.
+
+# En-tetes de securite. Le site ne porte aucune donnee et n'appelle pas
+# Supabase : rien a autoriser au-dela de ses propres ressources.
+[[headers]]
+  for = "/*"
+
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
