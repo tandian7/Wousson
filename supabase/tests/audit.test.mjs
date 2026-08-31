@@ -204,7 +204,8 @@ export async function run(client) {
 
   await asUser(client, ids.aManager, async () => {
     await client.query(
-      `select public.create_invitation('trace@test.invalid', 'field_agent')`,
+      `select public.create_invitation('trace@test.invalid', 'field_agent', $1)`,
+      [ids.farmA1],
     );
   });
 

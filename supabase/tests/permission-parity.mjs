@@ -90,11 +90,13 @@ function buildProbes() {
     },
     'invitations.manage': {
       kind: 'write',
+      // La ferme est obligatoire pour un agent : le role decide du
+      // rattachement, et le trigger `invitations_scope_guard` le tient.
       sql: `insert into public.invitations
-              (organization_id, email, role, token_hash, expires_at)
-            values ($1, 'sonde@test.invalid', 'field_agent',
+              (organization_id, farm_id, email, role, token_hash, expires_at)
+            values ($1, $2, 'sonde@test.invalid', 'field_agent',
                     'sonde-' || gen_random_uuid(), now() + interval '7 days')`,
-      params: [ids.orgA],
+      params: [ids.orgA, ids.farmA1],
     },
     // `houses.*` et `flocks.*` ont disparu : la ferme porte le cheptel,
     // il n'y a plus ni batiment ni lot (ADR-009).

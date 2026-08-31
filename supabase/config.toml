@@ -45,5 +45,32 @@ enable_signup = false
 enable_signup = false
 enable_confirmations = true
 
+# SMTP LOCAL. En production, ces valeurs se saisissent dans le Dashboard
+# (Authentication > SMTP Settings) : ce fichier ne sert qu'au poste de
+# developpement.
+#
+# LE MOT DE PASSE VIENT DE L'ENVIRONNEMENT, jamais du fichier. `env()` lit
+# `supabase/.env`, qui n'est pas commite -- une cle SMTP dans le depot est
+# une cle a revoquer.
+#
+# POURQUOI UN SMTP DE PROJET. Sans lui, GoTrue plafonne les courriels
+# d'authentification a quelques envois par heure, et l'invitation echoue
+# sur « email rate limit exceeded ». Le SMTP n'ameliore pas la
+# distribution : il debloque le quota.
+[auth.email.smtp]
+enabled = true
+host = "smtp-relay.brevo.com"
+port = 587
+user = "b72e5b001@smtp-brevo.com"
+pass = "env(BREVO_SMTP_KEY)"
+# L'expediteur doit etre un expediteur VERIFIE chez Brevo, sinon le relais
+# refuse le message sans que Supabase le distingue d'une panne.
+#
+# Adresse personnelle en attendant que le domaine wousson.com soit
+# authentifie (SPF/DKIM). Un envoi "de la part de" gmail.com via un relais
+# tiers passe souvent en indesirable : c'est une etape, pas une cible.
+admin_email = "lansana6c@gmail.com"
+sender_name = "Wousson"
+
 [analytics]
 enabled = false

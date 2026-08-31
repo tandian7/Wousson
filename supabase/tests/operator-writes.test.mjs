@@ -330,6 +330,42 @@ export async function run(client) {
   });
 
   // ===================================================================
+  group('Le responsable ne compte pas les oeufs');
+  // ===================================================================
+  //
+  // La saisie de la collecte lui a ete ouverte le temps d'une ADR, puis
+  // reprise avant toute migration (ADR-011, abandonnee). Ce groupe existe
+  // pour que la reprise tienne : compter les oeufs est le geste de
+  // l'agent, et le partager rendrait indiscernable qui a reellement compte.
+
+  await asUser(client, ids.aManager, async () => {
+    const entry = await attempt(
+      client,
+      `insert into public.egg_collections
+         (organization_id, farm_id, collection_date, trays, units,
+          operation_id)
+       values ($1, $2, date '2026-05-17', 24, 7, gen_random_uuid())`,
+      [ids.orgA, ids.farmA1],
+    );
+    expectEqual(
+      'un responsable n enregistre aucune collecte',
+      entry.code,
+      DENIED,
+    );
+
+    const rewrite = await attempt(
+      client,
+      `update public.egg_collections set trays = 99 where id = $1`,
+      [ids.collectionA1],
+    );
+    expectEqual(
+      'un responsable ne reecrit pas une collecte enregistree',
+      rewrite.rowCount,
+      0,
+    );
+  });
+
+  // ===================================================================
   group('L agent terrain reste hors des finances');
   // ===================================================================
 
