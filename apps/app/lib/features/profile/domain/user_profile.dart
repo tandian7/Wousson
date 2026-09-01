@@ -38,10 +38,15 @@ class UserProfile {
   /// Aucun ecran ne l'affiche encore : deposer une photo demande un bucket
   /// dedie et un choix de dependance pour la selection d'image.
   ///
-  /// TODO(PRODUCTION): la photo de profil. Il faut un bucket prive
-  /// `avatars` avec ses policies -- le bucket `justificatifs` est cloisonne
-  /// par organisation, ce qui ne convient pas a une donnee personnelle --
-  /// et une dependance de selection d'image, a demander avant de l'ajouter.
+  /// Chemin de la photo dans le bucket `avatars`, ou `null`.
+  ///
+  /// PAS UNE URL. Le bucket est prive : il n'existe aucune adresse
+  /// permanente, et l'application demande une URL signee d'une heure a
+  /// chaque affichage. Stocker une URL la rendrait fausse au bout d'une
+  /// heure, et lisible par quiconque la recopierait entre-temps.
+  ///
+  /// Le premier segment du chemin est l'identifiant du compte : c'est lui
+  /// que les policies du bucket comparent.
   final String? avatarPath;
 
   /// Prenom : le premier mot de `full_name`.

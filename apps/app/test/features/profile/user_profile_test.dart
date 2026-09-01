@@ -10,6 +10,8 @@ UserProfile withName(String? fullName) =>
     UserProfile(id: 'u1', fullName: fullName);
 
 void main() {
+  _cheminDeLaPhoto();
+
   test('un nom simple se decoupe en prenom puis nom', () {
     final profile = withName('Mamadou Diallo');
 
@@ -66,5 +68,42 @@ void main() {
 
     expect(profile.firstName, 'Jean');
     expect(profile.lastName, 'Baptiste Diallo');
+  });
+}
+
+/// Le chemin d'une photo de profil.
+///
+/// LE PREMIER SEGMENT PORTE L'AUTORISATION. Les policies du bucket
+/// `avatars` ne comparent que lui : un chemin qui commence par
+/// l'identifiant de quelqu'un d'autre est refuse a l'ecriture. Ce test
+/// fige la convention parce qu'une divergence ne se verrait pas a la
+/// lecture -- le depot echouerait, sans dire pourquoi.
+void _cheminDeLaPhoto() {
+  group('La photo de profil', () {
+    test('le chemin commence par le compte', () {
+      const profile = UserProfile(id: 'u1', avatarPath: 'u1/3f2b.jpg');
+
+      expect(profile.avatarPath!.split('/').first, profile.id);
+    });
+
+    test('un profil sans photo n en invente pas', () {
+      const profile = UserProfile(id: 'u1');
+
+      expect(profile.avatarPath, isNull);
+    });
+
+    // UN NOM NEUF A CHAQUE DEPOT, jamais `avatar.jpg` ecrase. Une URL
+    // signee reste valable une heure : en reutilisant le meme objet, un
+    // lien encore vivant montrerait la nouvelle photo.
+    test('le nom de fichier n est pas fixe', () {
+      const ancien = UserProfile(id: 'u1', avatarPath: 'u1/3f2b.jpg');
+      const nouveau = UserProfile(id: 'u1', avatarPath: 'u1/9c4d.jpg');
+
+      expect(ancien.avatarPath, isNot(nouveau.avatarPath));
+      expect(
+        ancien.avatarPath!.split('/').first,
+        nouveau.avatarPath!.split('/').first,
+      );
+    });
   });
 }

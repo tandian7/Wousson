@@ -548,8 +548,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
             "n'est pas prévenu d'un impayé.",
           'Vous choisissez ce dont vous voulez être prévenu, et le réglage ' +
             "coupe l'alerte à la source.",
-          "Dans l'application pour l'instant : le SMS et le courriel " +
-            'restent à brancher.',
+          "Dans l'application pour l'instant : le courriel reste à " +
+            'brancher.',
         ],
       },
     ],
@@ -617,15 +617,15 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         ],
       },
       {
-        slug: 'notifications-hors-application',
-        title: 'Alertes par SMS et par courriel',
+        slug: 'alertes-par-courriel',
+        title: 'Alertes par courriel',
         summary:
-          "Les alertes existent dans l'application ; les recevoir ailleurs " +
-          'reste à brancher.',
+          "Les alertes existent dans l'application ; les recevoir par " +
+          'courriel reste à brancher.',
         status: 'building',
         details: [
-          'Le canal engage un fournisseur et un coût par message.',
-          'Vos réglages sont déjà conservés : le jour où un canal existe, ' +
+          "L'envoi engage un fournisseur et un coût par message.",
+          'Vos réglages sont déjà conservés : le jour où le canal existe, ' +
             'ils s’appliquent sans que vous ayez à les refaire.',
         ],
       },

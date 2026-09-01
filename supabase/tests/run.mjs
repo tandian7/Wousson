@@ -34,6 +34,7 @@ import { run as runPeriodTests } from './period-tracking.test.mjs';
 import { run as runAgentWriteTests } from './agent-writes.test.mjs';
 import { run as runOperatorWriteTests } from './operator-writes.test.mjs';
 import { run as runStorageTests } from './storage.test.mjs';
+import { run as runAvatarTests } from './avatars.test.mjs';
 import { run as runNotificationTests } from './notifications.test.mjs';
 import { run as runTransferTests } from './transfers.test.mjs';
 import { run as runMemberRemovalTests } from './member-removal.test.mjs';
@@ -87,6 +88,7 @@ try {
   await runAgentWriteTests(client);
   await runOperatorWriteTests(client);
   await runStorageTests(client);
+  await runAvatarTests(client);
   await runNotificationTests(client);
   await runTransferTests(client);
 

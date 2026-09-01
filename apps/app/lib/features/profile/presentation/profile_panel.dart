@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
@@ -161,38 +162,171 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
   }
 }
 
-/// La photo de profil.
+/// L'URL temporaire de la photo du compte, ou `null` s'il n'y en a pas.
 ///
-/// TODO(PRODUCTION): le depot d'une photo demande deux choses qui
-/// n'existent pas. Un bucket `avatars` PRIVE avec ses policies -- le
-/// bucket `justificatifs` est cloisonne par organisation, ce qui ne
-/// convient pas a une donnee personnelle qu'un membre emporte s'il change
-/// d'organisation. Et une dependance de selection d'image, a demander
-/// avant de l'ajouter.
+/// SEPAREE DU PROFIL parce qu'elle expire. Le profil se lit une fois et
+/// reste ; une URL signee vaut une heure, et doit pouvoir etre redemandee
+/// sans relire le profil entier.
+final avatarUrlProvider = FutureProvider<String?>((ref) async {
+  final profile = await ref.watch(userProfileProvider.future);
+  return ref.watch(profileRepositoryProvider).avatarUrl(profile?.avatarPath);
+});
+
+/// La photo de profil : on la depose, on la remplace, on la retire.
 ///
-/// En attendant, l'initiale. Elle identifie deja dans une liste, et ne
-/// promet rien.
-class _Avatar extends ConsumerWidget {
+/// L'INITIALE RESTE LE DEFAUT, et ce n'est pas un pis-aller. Elle
+/// identifie deja dans une liste, elle ne coute aucun octet sur une
+/// connexion guineenne, et elle ne promet rien.
+///
+/// LA PHOTO EST REDIMENSIONNEE AVANT L'ENVOI. Un telephone recent produit
+/// des images de plusieurs megaoctets ; le bucket en refuse deux, et un
+/// portrait s'affiche dans un cercle de soixante-quatre pixels. Envoyer
+/// l'original ferait payer une minute de reseau pour rien.
+class _Avatar extends ConsumerStatefulWidget {
   const _Avatar();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends ConsumerState<_Avatar> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _pick() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+
+      // Choix annule : ce n'est pas une erreur, et rien ne doit s'afficher.
+      if (picked == null) {
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
+
+      final bytes = await picked.readAsBytes();
+      final extension = picked.name.split('.').last;
+
+      await ref
+          .read(profileRepositoryProvider)
+          .uploadAvatar(bytes: bytes, extension: extension);
+
+      ref
+        ..invalidate(userProfileProvider)
+        ..invalidate(avatarUrlProvider);
+
+      if (!mounted) return;
+      setState(() => _busy = false);
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = _explain(error);
+      });
+    }
+  }
+
+  Future<void> _remove() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      await ref.read(profileRepositoryProvider).removeAvatar();
+      ref
+        ..invalidate(userProfileProvider)
+        ..invalidate(avatarUrlProvider);
+
+      if (!mounted) return;
+      setState(() => _busy = false);
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = _explain(error);
+      });
+    }
+  }
+
+  /// Les deux refus previsibles meritent leur phrase.
+  String _explain(Object error) {
+    final text = '$error'.toLowerCase();
+    if (text.contains('exceeded') || text.contains('too large')) {
+      return 'Image trop lourde. Deux megaoctets au maximum.';
+    }
+    if (text.contains('mime') || text.contains('type')) {
+      return 'Format refuse. JPEG, PNG ou WebP.';
+    }
+    return 'La photo n a pas pu etre enregistree. $error';
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final userContext = ref.watch(userContextProvider).value;
+    final url = ref.watch(avatarUrlProvider).value;
+
     final initial = (userContext?.fullName ?? userContext?.email ?? '?')
         .characters
         .first
         .toUpperCase();
 
-    return CircleAvatar(
-      radius: 32,
-      backgroundColor: WoussonColors.blueLightest,
-      child: Text(
-        initial,
-        style: theme.textTheme.headlineSmall?.copyWith(
-          color: WoussonColors.bluePrimary,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            CircleAvatar(
+              radius: 32,
+              backgroundColor: WoussonColors.blueLightest,
+              foregroundImage: url == null ? null : NetworkImage(url),
+              // L'initiale reste dessous : elle s'affiche pendant le
+              // chargement de l'image, et si celui-ci echoue.
+              child: Text(
+                initial,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: WoussonColors.bluePrimary,
+                ),
+              ),
+            ),
+            const SizedBox(width: WoussonSpacing.md),
+            WoussonButton.secondary(
+              label: url == null ? 'Ajouter une photo' : 'Changer',
+              icon: Icons.photo_camera_outlined,
+              loading: _busy,
+              onPressed: _busy ? null : _pick,
+            ),
+            if (url != null) ...<Widget>[
+              const SizedBox(width: WoussonSpacing.sm),
+              IconButton(
+                tooltip: 'Retirer la photo',
+                onPressed: _busy ? null : _remove,
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: WoussonColors.blueLight,
+                ),
+              ),
+            ],
+          ],
         ),
-      ),
+        if (_error != null) ...<Widget>[
+          const SizedBox(height: WoussonSpacing.md),
+          WoussonNotification.error(
+            message: _error!,
+            onDismiss: () => setState(() => _error = null),
+          ),
+        ],
+      ],
     );
   }
 }

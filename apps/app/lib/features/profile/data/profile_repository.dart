@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import 'package:uuid/uuid.dart';
 
 import '../domain/user_profile.dart';
 
@@ -48,6 +51,114 @@ class ProfileRepository {
         })
         .eq('id', userId);
   }
+
+  /// Depose une photo de profil et la rattache au compte.
+  ///
+  /// UN NOM NEUF A CHAQUE DEPOT, jamais `avatar.jpg` ecrase. Une URL
+  /// signee reste valable le temps de sa signature : en reutilisant le
+  /// meme objet, un lien encore vivant montrerait la nouvelle photo. Un
+  /// nom aleatoire rend l'ancien lien inoffensif -- il pointe vers un
+  /// objet supprime.
+  ///
+  /// L'ANCIENNE EST EFFACEE APRES, PAS AVANT. Si le depot echoue, le
+  /// compte garde la photo qu'il avait ; l'inverse laisserait un profil
+  /// sans visage sur un reseau qui a laché au mauvais moment.
+  ///
+  /// L'ISOLATION N'EST PAS ICI. La policy `avatars_insert` borne le depot
+  /// au dossier `auth.uid()` : le chemin construit ci-dessous ne fait que
+  /// designer, il n'autorise rien.
+  Future<String> uploadAvatar({
+    required Uint8List bytes,
+    required String extension,
+  }) async {
+    final userId = _requireUser();
+    final previous = (await current())?.avatarPath;
+
+    final path = '$userId/${_uuid.v4()}.$extension';
+
+    await _client.storage
+        .from(_avatarBucket)
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: supabase.FileOptions(contentType: _mimeFor(extension)),
+        );
+
+    await _client
+        .from('profiles')
+        .update(<String, Object?>{'avatar_path': path})
+        .eq('id', userId);
+
+    if (previous != null && previous.isNotEmpty) {
+      await _removeObject(previous);
+    }
+
+    return path;
+  }
+
+  /// Retire la photo de profil.
+  Future<void> removeAvatar() async {
+    final userId = _requireUser();
+    final previous = (await current())?.avatarPath;
+
+    // LA REFERENCE D'ABORD, LE FICHIER ENSUITE. Dans l'autre ordre, un
+    // echec au milieu laisserait `avatar_path` pointer vers un objet
+    // disparu, et chaque affichage partirait en erreur.
+    await _client
+        .from('profiles')
+        .update(<String, Object?>{'avatar_path': null})
+        .eq('id', userId);
+
+    if (previous != null && previous.isNotEmpty) {
+      await _removeObject(previous);
+    }
+  }
+
+  /// URL temporaire pour afficher une photo.
+  ///
+  /// LE BUCKET EST PRIVE : il n'existe aucune URL permanente. Une heure
+  /// suffit largement a un affichage, et un lien qui aurait fuite cesse de
+  /// valoir tout seul.
+  Future<String?> avatarUrl(String? path) async {
+    if (path == null || path.isEmpty) return null;
+
+    try {
+      return await _client.storage
+          .from(_avatarBucket)
+          .createSignedUrl(path, 3600);
+    } on Object {
+      // Objet disparu, ou droit refuse : on affiche l'initiale plutot que
+      // de casser l'ecran pour une image d'agrement.
+      return null;
+    }
+  }
+
+  /// Un echec de suppression ne doit pas defaire ce qui a reussi.
+  ///
+  /// Le fichier reste alors dans le bucket sans que rien n'y renvoie. Ce
+  /// n'est pas une fuite -- la policy le protege toujours -- seulement de
+  /// l'espace perdu, et c'est preferable a une erreur affichee apres un
+  /// changement de photo qui, lui, a abouti.
+  Future<void> _removeObject(String path) async {
+    try {
+      await _client.storage.from(_avatarBucket).remove(<String>[path]);
+    } on Object {
+      return;
+    }
+  }
+
+  static const String _avatarBucket = 'avatars';
+
+  static const Uuid _uuid = Uuid();
+
+  /// Le bucket n'accepte que ces types : les envoyer explicitement evite
+  /// que le SDK devine `application/octet-stream`, que Storage refuserait.
+  static String _mimeFor(String extension) => switch (extension.toLowerCase()) {
+    'png' => 'image/png',
+    'webp' => 'image/webp',
+    'heic' => 'image/heic',
+    _ => 'image/jpeg',
+  };
 
   /// Change l'adresse de connexion.
   ///

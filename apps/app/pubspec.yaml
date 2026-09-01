@@ -27,6 +27,7 @@ dependencies:
   flutter_web_plugins:
     sdk: flutter
   go_router: ^17.5.0
+  image_picker: ^1.2.3
   supabase_flutter: ^2.17.2
   # Ouvrir le site public depuis l application : guide, centre d aide,
   # informations legales, notes de plateforme. Ces textes vivent dans

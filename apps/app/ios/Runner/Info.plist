@@ -66,5 +66,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Wousson ouvre vos photos pour que vous puissiez choisir votre photo de profil. Aucune autre image n'est lue.</string>
 </dict>
 </plist>
