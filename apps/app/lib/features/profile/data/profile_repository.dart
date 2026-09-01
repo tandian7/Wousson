@@ -103,3 +103,43 @@ class ProfileRepository {
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
   }
 }
+
+/// Les reglages d'exploitation de l'organisation.
+///
+/// PAS DANS `ProfileRepository`, et ce n'est pas un detail de rangement :
+/// ceux-ci n'appartiennent a personne en particulier. Ils decident de la
+/// facon dont TOUTE l'organisation travaille, et un seul role les change.
+///
+/// L'ISOLATION N'EST PAS ICI. `set_operational_settings` verifie
+/// elle-meme que l'appelant est responsable actif de l'organisation
+/// qu'elle modifie ; il n'y a aucun identifiant a passer, donc rien a
+/// falsifier.
+class OperationalSettingsRepository {
+  const OperationalSettingsRepository(this._client);
+
+  final supabase.SupabaseClient _client;
+
+  /// Enregistre les reglages. Un argument omis laisse la valeur en place.
+  ///
+  /// Retourne les deux valeurs telles que le serveur les a retenues :
+  /// c'est lui qui borne, et c'est donc lui qui dit le resultat.
+  Future<({int backfillDays, int dueDays})> save({
+    int? collectionBackfillDays,
+    int? receivableDueDays,
+  }) async {
+    final row =
+        await _client.rpc<dynamic>(
+              'set_operational_settings',
+              params: <String, dynamic>{
+                'p_collection_backfill_days': collectionBackfillDays,
+                'p_receivable_due_days': receivableDueDays,
+              },
+            )
+            as Map<String, dynamic>;
+
+    return (
+      backfillDays: (row['collection_backfill_days'] as num).toInt(),
+      dueDays: (row['receivable_due_days'] as num).toInt(),
+    );
+  }
+}

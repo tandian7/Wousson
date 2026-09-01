@@ -21,6 +21,12 @@ enum SettingsTab {
   ),
   security('securite', 'Securite', Icons.lock_outline),
   notifications('notifications', 'Notifications', Icons.notifications_outlined),
+  operations(
+    'exploitation',
+    'Exploitation',
+    Icons.tune_outlined,
+    permission: Permissions.organizationsSettings,
+  ),
   billing(
     'facturation',
     'Facturation',

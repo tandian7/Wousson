@@ -21,6 +21,7 @@ class UserContext {
     this.organizationName,
     this.organizationCurrency,
     this.collectionBackfillDays = 92,
+    this.receivableDueDays = 30,
     this.role,
     this.status,
     this.memberSince,
@@ -37,6 +38,7 @@ class UserContext {
       organizationName = null,
       organizationCurrency = null,
       collectionBackfillDays = 92,
+      receivableDueDays = 30,
       role = null,
       status = null,
       memberSince = null,
@@ -60,6 +62,7 @@ class UserContext {
       organizationCurrency: json['organization_currency'] as String?,
       collectionBackfillDays:
           (json['collection_backfill_days'] as num?)?.toInt() ?? 92,
+      receivableDueDays: (json['receivable_due_days'] as num?)?.toInt() ?? 30,
       role: OrgRole.tryParse(json['role'] as String?),
       status: MemberStatus.tryParse(json['status'] as String?),
       memberSince: DateTime.tryParse(json['member_since'] as String? ?? ''),
@@ -93,6 +96,13 @@ class UserContext {
   /// Le defaut vaut pour un contexte incomplet : mieux vaut la valeur
   /// du serveur qu'un zero qui interdirait toute saisie.
   final int collectionBackfillDays;
+
+  /// Au bout de combien de jours un impaye est signale en retard.
+  ///
+  /// UNE VENTE N'A PAS DE DATE D'ECHEANCE, et il n'en faut pas : sur un
+  /// marche de Conakry, une alveole se vend sans terme ecrit. Le delai est
+  /// une pratique d'exploitation, donc un reglage.
+  final int receivableDueDays;
 
   final OrgRole? role;
   final MemberStatus? status;

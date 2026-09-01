@@ -1,4 +1,8 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/app/providers.dart';
 import 'package:wousson/core/identity/user_context.dart';
 import 'package:wousson/core/permissions/access_control.dart';
 import 'package:wousson/core/permissions/access_scope.dart';
@@ -32,6 +36,8 @@ Map<String, Object?> contextJson({
 }
 
 void main() {
+  _devise();
+
   group('Lecture de la reponse serveur', () {
     test('un membre actif est lu au complet', () {
       final context = UserContext.fromJson(
@@ -187,6 +193,69 @@ void main() {
     test('une session absente ne donne aucune permission', () {
       final scope = AccessScope.fromContext(const UserContext.signedOut());
       expect(AccessControl(scope).grantedPermissions, isEmpty);
+    });
+  });
+}
+
+/// La devise de travail suit l'organisation.
+///
+/// ELLE ETAIT ECRITE EN DUR : `workingCurrencyProvider` renvoyait 'GNF'
+/// quelle que soit l'organisation. Une organisation ivoirienne aurait
+/// enregistre des ventes en XOF affichees en GNF -- et un total mixte est
+/// faux sans que rien ne le signale.
+void _devise() {
+  group('La devise vient du serveur', () {
+    test('elle est lue dans le contexte', () {
+      final container = ProviderContainer(
+        overrides: [
+          userContextProvider.overrideWith(
+            (ref) async => UserContext.fromJson(<String, Object?>{
+              'authenticated': true,
+              'user_id': 'u1',
+              'organization_id': 'org-ci',
+              'organization_currency': 'XOF',
+              'role': 'farm_manager',
+              'status': 'active',
+              'farm_ids': <String>[],
+            }),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      return container.read(userContextProvider.future).then((_) {
+        expect(container.read(workingCurrencyProvider), 'XOF');
+      });
+    });
+
+    test('un contexte pas encore charge retombe sur GNF', () {
+      // PAS SUR UNE CHAINE VIDE : la contrainte `currency_code` de
+      // PostgreSQL refuserait l'ecriture apres que tout a ete saisi.
+      final container = ProviderContainer(
+        overrides: [
+          userContextProvider.overrideWith(
+            (ref) => Completer<UserContext>().future,
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(container.read(workingCurrencyProvider), 'GNF');
+    });
+
+    test('une organisation sans devise declaree retombe sur GNF', () {
+      final container = ProviderContainer(
+        overrides: [
+          userContextProvider.overrideWith(
+            (ref) async => const UserContext.signedOut(),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      return container.read(userContextProvider.future).then((_) {
+        expect(container.read(workingCurrencyProvider), 'GNF');
+      });
     });
   });
 }

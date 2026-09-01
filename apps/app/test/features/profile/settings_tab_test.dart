@@ -61,6 +61,37 @@ void main() {
     );
   });
 
+  // LES REGLAGES D'EXPLOITATION SONT UNE DECISION, PAS UNE EXECUTION.
+  // `organizations.settings` decide de la fenetre de saisie et du delai
+  // avant retard : le gestionnaire les applique, il ne les fixe pas.
+  test('l exploitation est reservee au responsable', () {
+    expect(manager.can(Permissions.organizationsSettings), isTrue);
+    expect(agent.can(Permissions.organizationsSettings), isFalse);
+
+    expect(
+      SettingsTab.visibleTo(manager, withSidebar: true),
+      contains(SettingsTab.operations),
+    );
+    expect(
+      SettingsTab.visibleTo(agent, withSidebar: true),
+      isNot(contains(SettingsTab.operations)),
+    );
+  });
+
+  // ELLE NE SE CONTOURNE PAS PAR L'URL, comme la facturation. Le serveur
+  // refuserait, mais l'ecran ne doit pas ouvrir un panneau qui repondra
+  // par une erreur.
+  test('un agent ne l ouvre pas en tapant son adresse', () {
+    expect(
+      SettingsTab.resolve(
+        SettingsTab.operations.slug,
+        agent,
+        withSidebar: true,
+      ),
+      isNot(SettingsTab.operations),
+    );
+  });
+
   test('la facturation demande billing.read', () {
     expect(manager.can(Permissions.billingRead), isTrue);
     expect(agent.can(Permissions.billingRead), isFalse);

@@ -10,6 +10,7 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../domain/settings_tab.dart';
 import 'profile_panel.dart';
+import 'settings/operations_panel.dart';
 import 'settings/other_panels.dart';
 import 'settings/security_panel.dart';
 
@@ -226,6 +227,7 @@ class _Panel extends StatelessWidget {
             SettingsTab.security => const SecurityPanel(),
             SettingsTab.notifications => const NotificationsPanel(),
             SettingsTab.profile => const ProfilePanel(),
+            SettingsTab.operations => const OperationsPanel(),
             SettingsTab.billing => const BillingPanel(),
           },
         ),

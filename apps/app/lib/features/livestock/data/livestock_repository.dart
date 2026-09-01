@@ -134,6 +134,39 @@ class LivestockRepository {
     );
   }
 
+  /// Enregistre les deux cotes d'un transfert entre fermes.
+  ///
+  /// UN TRANSFERT N'EST PAS UN EVENEMENT, C'EN EST DEUX -- un depart et
+  /// une arrivee, dans deux fermes. Les ecrire separement laisserait un
+  /// envoi jamais recu invisible : l'effectif de l'organisation baisserait
+  /// sans que personne puisse dire ou sont passees les poules.
+  /// `record_farm_transfer` les cree ensemble ou pas du tout.
+  ///
+  /// L'`operation_id` VIENT DU CLIENT et sert de garde au rejeu : touche
+  /// deux fois, ou reessaye apres une coupure, le meme identifiant rend le
+  /// transfert deja enregistre au lieu d'en creer un second.
+  Future<FarmPopulation> recordTransfer({
+    required String fromFarmId,
+    required String toFarmId,
+    required int quantity,
+    required DateTime occurredOn,
+    String? notes,
+  }) async {
+    await _client.rpc<dynamic>(
+      'record_farm_transfer',
+      params: <String, dynamic>{
+        'p_from_farm': fromFarmId,
+        'p_to_farm': toFarmId,
+        'p_quantity': quantity,
+        'p_occurred_on': asDate(productionDay(occurredOn)),
+        'p_operation_id': _uuid.v4(),
+        'p_notes': notes,
+      },
+    );
+
+    return population(fromFarmId);
+  }
+
   Future<FarmPopulation> _insert(LivestockEvent event) async {
     await _client.from('livestock_events').insert(event.toPayload());
     return population(event.farmId);

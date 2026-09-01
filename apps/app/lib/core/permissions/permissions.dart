@@ -31,6 +31,15 @@ abstract final class Permissions {
   static const String organizationsRead = 'organizations.read';
   static const String organizationsManage = 'organizations.manage';
 
+  /// Regler l'exploitation : fenetre de saisie, delai de creance.
+  ///
+  /// DISTINCTE DE `organizations.manage`, et il ne faut pas les confondre.
+  /// `manage` touche au nom, a la devise et au fuseau -- ce qui engage la
+  /// facturation et tous les montants deja enregistres. Ces deux reglages
+  /// n'engagent que la facon de travailler, et c'est le responsable qui
+  /// decide comment sa ferme travaille.
+  static const String organizationsSettings = 'organizations.settings';
+
   // --- Fermes ------------------------------------------------------------
   static const String farmsRead = 'farms.read';
   static const String farmsCreate = 'farms.create';
@@ -100,6 +109,7 @@ abstract final class Permissions {
   static const Set<String> all = <String>{
     organizationsRead,
     organizationsManage,
+    organizationsSettings,
     farmsRead,
     farmsCreate,
     farmsUpdate,
@@ -170,6 +180,12 @@ abstract final class PermissionMatrix {
   /// abandonnee. Il lit la production, il ne la produit pas.
   static const Set<String> _farmManager = <String>{
     Permissions.organizationsRead,
+
+    // Il decide comment sa ferme travaille : jusqu'ou la saisie remonte,
+    // au bout de combien de jours un impaye est en retard. Pas le nom de
+    // l'organisation ni sa devise, qui engagent la facturation.
+    Permissions.organizationsSettings,
+
     Permissions.farmsRead,
     Permissions.farmsCreate,
     Permissions.farmsUpdate,

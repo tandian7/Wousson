@@ -248,4 +248,100 @@ export async function run(client) {
     Number(voisine.rows[0].n) >= 0,
     'les invitations voisines ont ete touchees',
   );
+
+  // ===================================================================
+  group('Le responsable regle son exploitation');
+  // ===================================================================
+
+  // POURQUOI UNE FONCTION ET NON UNE POLICY : `organizations_update` reste
+  // reservee a la plateforme, parce que la table porte aussi le nom, la
+  // devise et le fuseau -- qui engagent la facturation et tous les montants
+  // deja enregistres. Ouvrir `update` pour deux colonnes en ouvrirait six.
+  const reglagesDe = async (org) =>
+    (
+      await client.query(
+        `select collection_backfill_days as b, receivable_due_days as d
+           from public.organizations where id = $1`,
+        [org],
+      )
+    ).rows[0];
+
+  const reglagesAvant = await reglagesDe(ids.orgA);
+  expectEqual('trente jours avant retard par defaut', Number(reglagesAvant.d), 30);
+
+  const parLeResponsable = await asUser(client, ids.aManager, () =>
+    callOrCode(
+      client,
+      'select public.set_operational_settings($1, $2) as v',
+      [45, 15],
+    ),
+  );
+  check(
+    'le responsable enregistre les deux reglages',
+    parLeResponsable.ok,
+    parLeResponsable.code ?? '',
+  );
+
+  const reglagesApres = await reglagesDe(ids.orgA);
+  expectEqual('la fenetre de saisie a suivi', Number(reglagesApres.b), 45);
+  expectEqual('le delai de creance a suivi', Number(reglagesApres.d), 15);
+
+  // UN ARGUMENT OMIS LAISSE LA VALEUR EN PLACE. Regler une fenetre ne doit
+  // pas remettre l'autre a son defaut sans que personne l'ait demande.
+  await asUser(client, ids.aManager, () =>
+    client.query('select public.set_operational_settings($1, null)', [60]),
+  );
+  const partiel = await reglagesDe(ids.orgA);
+  expectEqual('la fenetre change seule', Number(partiel.b), 60);
+  expectEqual('le delai n a pas bouge', Number(partiel.d), 15);
+
+  // LES BORNES SONT CELLES DE LA COLONNE, pas de la fonction : une seule
+  // source, et c'est PostgreSQL qui refuse.
+  for (const [libelle, backfill, due, accepte] of [
+    ['six jours de saisie', 6, null, false],
+    ['plus de deux ans', 731, null, false],
+    ['zero jour avant retard', null, 0, false],
+    ['plus d un an avant retard', null, 366, false],
+    ['une annee pleine', null, 365, true],
+  ]) {
+    const essai = await asUser(client, ids.aManager, () =>
+      callOrCode(
+        client,
+        'select public.set_operational_settings($1, $2)',
+        [backfill, due],
+      ),
+    );
+    check(
+      `${libelle} : ${accepte ? 'accepte' : 'refuse'}`,
+      essai.ok === accepte,
+      essai.code ?? 'accepte',
+    );
+  }
+
+  // LE GESTIONNAIRE APPLIQUE CES REGLAGES, IL NE LES DECIDE PAS. Sans ce
+  // garde il pourrait s'ouvrir une fenetre de deux ans et saisir de
+  // memoire des journees que personne ne pourrait plus verifier.
+  for (const [libelle, userId] of [
+    ['un gestionnaire', ids.aOperator],
+    ['un agent terrain', ids.aAgent],
+    ["l equipe plateforme", ids.platform],
+  ]) {
+    const refuse = await asUser(client, userId, () =>
+      callOrCode(client, 'select public.set_operational_settings(92, 30)'),
+    );
+    check(
+      `${libelle} ne regle rien`,
+      !refuse.ok && refuse.code === DENIED,
+      refuse.code ?? 'accepte',
+    );
+  }
+
+  // ET JAMAIS CHEZ LE VOISIN. La fonction ne prend aucun identifiant
+  // d'organisation : il n'y a rien a falsifier, et ce test le constate.
+  const voisineReglages = await reglagesDe(ids.orgB);
+  expectEqual(
+    'l organisation voisine garde ses reglages',
+    Number(voisineReglages.d),
+    30,
+  );
 }

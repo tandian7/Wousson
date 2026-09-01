@@ -8,6 +8,7 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../farms/domain/farm.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/livestock_event.dart';
 import 'livestock_providers.dart';
@@ -56,11 +57,24 @@ class _LivestockMovementSheetState
   bool _submitting = false;
   String? _error;
 
+  /// La ferme qui recoit. Ne concerne que le transfert.
+  ///
+  /// LA DESTINATION EST UN CHAMP, PAS UNE NOTE. Elle etait demandee dans
+  /// « Ferme de destination, transporteur, motif » -- du texte libre, que
+  /// rien ne reliait a une ferme reelle. Les poules partaient de nulle
+  /// part vers nulle part, et l'effectif de l'organisation baissait sans
+  /// explication.
+  String? _destinationId;
+
   @override
   void dispose() {
     _notesController.dispose();
     super.dispose();
   }
+
+  /// UN TRANSFERT N'EST PLUS UN EVENEMENT ORDINAIRE. Il en produit deux,
+  /// dans deux fermes, et passe par `record_farm_transfer`.
+  bool get _isTransfer => widget.type == LivestockEventType.transferOut;
 
   bool get _isEntry =>
       widget.type == LivestockEventType.arrival ||
@@ -69,7 +83,7 @@ class _LivestockMovementSheetState
   String get _title => switch (widget.type) {
     LivestockEventType.arrival => 'Nouvel arrivage',
     LivestockEventType.transferIn => 'Transfert entrant',
-    LivestockEventType.transferOut => 'Transfert sortant',
+    LivestockEventType.transferOut => 'Transfert vers une autre ferme',
     LivestockEventType.culling => 'Reforme',
     LivestockEventType.mortality => 'Mortalite',
   };
@@ -78,7 +92,8 @@ class _LivestockMovementSheetState
     LivestockEventType.arrival =>
       'Renfort de poules ajoute au cheptel existant.',
     LivestockEventType.transferIn => 'Poules recues d une autre ferme.',
-    LivestockEventType.transferOut => 'Poules envoyees vers une autre ferme.',
+    LivestockEventType.transferOut =>
+      'Les deux fermes sont mises a jour ensemble.',
     LivestockEventType.culling => 'Sortie de fin de cycle.',
     LivestockEventType.mortality => 'Poules mortes.',
   };
@@ -98,20 +113,40 @@ class _LivestockMovementSheetState
     try {
       final notes = _notesController.text.trim();
 
-      await ref
-          .read(livestockRepositoryProvider)
-          .recordEvent(
-            organizationId: organizationId,
-            farmId: widget.farmId,
-            type: widget.type,
-            quantity: _quantity,
-            occurredOn: _occurredOn,
-            notes: notes.isEmpty ? null : notes,
-          );
+      final repository = ref.read(livestockRepositoryProvider);
+      final destination = _destinationId;
+
+      if (_isTransfer) {
+        await repository.recordTransfer(
+          fromFarmId: widget.farmId,
+          toFarmId: destination!,
+          quantity: _quantity,
+          occurredOn: _occurredOn,
+          notes: notes.isEmpty ? null : notes,
+        );
+      } else {
+        await repository.recordEvent(
+          organizationId: organizationId,
+          farmId: widget.farmId,
+          type: widget.type,
+          quantity: _quantity,
+          occurredOn: _occurredOn,
+          notes: notes.isEmpty ? null : notes,
+        );
+      }
 
       ref
         ..invalidate(farmPopulationProvider(widget.farmId))
         ..invalidate(livestockEventsProvider(widget.farmId));
+
+      // LA FERME QUI RECOIT A CHANGE ELLE AUSSI. Sans cela son effectif
+      // resterait celui d'avant jusqu'au prochain demarrage, et deux
+      // ecrans donneraient deux nombres pour la meme ferme.
+      if (destination != null) {
+        ref
+          ..invalidate(farmPopulationProvider(destination))
+          ..invalidate(livestockEventsProvider(destination));
+      }
 
       if (!mounted) return;
       Navigator.of(context).pop('$_quantity poules, $_title enregistre.');
@@ -155,6 +190,16 @@ class _LivestockMovementSheetState
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
+            if (_isTransfer) ...<Widget>[
+              _DestinationField(
+                currentFarmId: widget.farmId,
+                value: _destinationId,
+                enabled: !_submitting,
+                onChanged: (id) => setState(() => _destinationId = id),
+              ),
+              const SizedBox(height: WoussonSpacing.lg),
+            ],
+
             WoussonCounter(
               label: 'Nombre de poules',
               value: _quantity,
@@ -186,8 +231,8 @@ class _LivestockMovementSheetState
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField(
               label: 'Note',
-              helper: widget.type == LivestockEventType.transferOut
-                  ? 'Ferme de destination, transporteur, motif.'
+              helper: _isTransfer
+                  ? 'Transporteur, motif.'
                   : 'Provenance, race, motif.',
               controller: _notesController,
               enabled: !_submitting,
@@ -207,11 +252,75 @@ class _LivestockMovementSheetState
               expanded: true,
               loading: _submitting,
               // Un mouvement de zero poule n'est pas un mouvement.
-              onPressed: _submitting || _quantity == 0 ? null : _submit,
+              // On n'enregistre pas un transfert sans savoir vers ou.
+              onPressed:
+                  _submitting ||
+                      _quantity == 0 ||
+                      (_isTransfer && _destinationId == null)
+                  ? null
+                  : _submit,
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// La ferme qui recoit.
+///
+/// LA FERME COURANTE EN EST EXCLUE : une ferme ne se transfere pas a
+/// elle-meme, et le serveur le refuse. La proposer n'aurait servi qu'a
+/// faire echouer la saisie une fois tout rempli.
+///
+/// UNE SEULE FERME DANS L'ORGANISATION, PAS DE TRANSFERT. Le champ le dit
+/// plutot que d'afficher une liste vide qu'on prendrait pour une panne.
+class _DestinationField extends ConsumerWidget {
+  const _DestinationField({
+    required this.currentFarmId,
+    required this.value,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String currentFarmId;
+  final String? value;
+  final bool enabled;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final farms = ref.watch(accessibleFarmsProvider).value ?? const <Farm>[];
+    final others = farms
+        .where((farm) => farm.id != currentFarmId)
+        .toList(growable: false);
+
+    if (others.isEmpty) {
+      return Text(
+        'Aucune autre ferme dans votre organisation.',
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: WoussonColors.blueLight,
+        ),
+      );
+    }
+
+    return DropdownButtonFormField<String>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(
+        labelText: 'Ferme de destination',
+        border: OutlineInputBorder(),
+      ),
+      hint: const Text('Choisir la ferme'),
+      items: <DropdownMenuItem<String>>[
+        for (final farm in others)
+          DropdownMenuItem<String>(
+            value: farm.id,
+            child: Text(farm.name, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: enabled ? onChanged : null,
     );
   }
 }
@@ -529,14 +638,15 @@ class ArrivalsScreen extends StatelessWidget {
 
 /// Mouvements : les transferts entre fermes.
 ///
-/// DEUX SENS, DEUX BOUTONS. Un transfert vu de la ferme qui envoie et un
-/// transfert vu de la ferme qui recoit sont deux evenements distincts, dans
-/// deux fermes. Les saisir depuis un menu deroulant produirait le mouvement
-/// a l'envers, qui fausse les deux effectifs a la fois.
+/// UN SEUL BOUTON, ET IL PART D'ICI. La liste montre les deux sens --
+/// depart et arrivee -- mais on n'enregistre qu'un envoi, depuis la ferme
+/// qu'on regarde vers une autre. Le serveur ecrit les deux cotes ensemble.
 ///
-/// TODO(PRODUCTION): relier les deux cotes d'un transfert par un meme
-/// identifiant de groupe, pour qu'un envoi non recu se voie. Aujourd'hui
-/// chaque ferme enregistre son cote independamment.
+/// L'ARRIVEE NE SE SAISIT PLUS A LA MAIN, et c'est ce qui change tout.
+/// Deux boutons independants laissaient un envoi jamais recu invisible :
+/// l'effectif de l'organisation baissait sans que personne puisse dire ou
+/// etaient passees les poules. Les deux cotes naissent maintenant du meme
+/// geste, sous le meme `transfer_group_id`, ou aucun des deux ne nait.
 class MovementsScreen extends StatelessWidget {
   const MovementsScreen({super.key});
 
@@ -550,10 +660,7 @@ class MovementsScreen extends StatelessWidget {
           LivestockEventType.transferOut,
         },
         emptyMessage: 'Aucun transfert entre fermes enregistre.',
-        actions: const <LivestockEventType>[
-          LivestockEventType.transferIn,
-          LivestockEventType.transferOut,
-        ],
+        actions: const <LivestockEventType>[LivestockEventType.transferOut],
       ),
     );
   }

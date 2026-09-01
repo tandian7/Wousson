@@ -56,6 +56,15 @@ function buildProbes() {
       sql: 'update public.organizations set timezone = timezone where id = $1',
       params: [ids.orgA],
     },
+    // La fonction EST la sonde : il n'y a pas de policy a interroger,
+    // puisque `organizations_update` reste reservee a la plateforme. Ce
+    // qui compte est qu'elle refuse exactement les roles que la matrice
+    // Dart refuse.
+    'organizations.settings': {
+      kind: 'write',
+      sql: 'select public.set_operational_settings(92, 30)',
+      params: [],
+    },
     'farms.read': {
       kind: 'read',
       sql: 'select 1 from public.farms where organization_id = $1',
