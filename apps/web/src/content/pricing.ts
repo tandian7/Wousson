@@ -45,9 +45,32 @@ export type PricingPlan = {
 /**
  * Les offres publiees.
  *
- * VIDE, ET CE N'EST PAS UN OUBLI. Voir l'en-tete de ce fichier.
+ * UNE SEULE, ET C'EST UN CHOIX. Une grille a trois colonnes se construit
+ * quand on sait ce qui sépare les clients ; on ne le sait pas encore.
+ * Ajouter une ligne ici fera apparaître la colonne sans qu'aucune page ne
+ * change.
+ *
+ * CES CHIFFRES DOIVENT CORRESPONDRE À `public.plans`. Le serveur applique
+ * ce qu'il a en base ; cette page ne fait que le publier. Une divergence
+ * afficherait un prix que personne ne facture — voir la migration
+ * `20260901082457_abonnement_et_lecture_seule.sql`.
  */
-export const PRICING_PLANS: readonly PricingPlan[] = [];
+export const PRICING_PLANS: readonly PricingPlan[] = [
+  {
+    code: 'standard',
+    name: 'Wousson',
+    description:
+      "Toutes les fonctionnalités, sans limite de fermes ni " +
+      "d'utilisateurs.",
+    priceAmount: 150000,
+    currency: 'GNF',
+    billingInterval: 'month',
+    trialDays: 14,
+    maxFarms: null,
+    maxUsers: null,
+    historyMonths: null,
+  },
+];
 
 /**
  * Sur quoi une offre se differencie.

@@ -75,9 +75,20 @@ enum SaleType {
 }
 
 /// Moyen de reglement.
+///
+/// LES OPERATEURS SONT NOMMES, et « mobile money » ne suffisait pas. Un
+/// exploitant qui rapproche ses comptes en fin de mois veut savoir si
+/// l'argent est chez Orange ou chez MTN : les deux comptes ne se lisent
+/// pas au meme endroit, et un ecart ne se retrouve pas sans le savoir.
+///
+/// `mobileMoney` RESTE, pour un operateur qu'on n'a pas encore distingue.
+/// Sans lui, encaisser chez un nouveau venu demanderait une migration.
 enum PaymentMethod {
   cash('cash', 'Especes'),
-  mobileMoney('mobile_money', 'Mobile money'),
+  orangeMoney('orange_money', 'Orange Money'),
+  mtnMoney('mtn_money', 'MTN MoMo'),
+  wave('wave', 'Wave'),
+  mobileMoney('mobile_money', 'Autre mobile money'),
   bankTransfer('bank_transfer', 'Virement'),
   other('other', 'Autre');
 
