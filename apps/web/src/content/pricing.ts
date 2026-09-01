@@ -60,7 +60,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     code: 'standard',
     name: 'Wousson',
     description:
-      "Toutes les fonctionnalités, sans limite de fermes ni " +
+      'Toutes les fonctionnalités, sans limite de fermes ni ' +
       "d'utilisateurs.",
     priceAmount: 150000,
     currency: 'GNF',
