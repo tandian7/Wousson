@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -132,7 +133,10 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'Le mouvement n a pas pu etre enregistre. $error';
+        _error = describeFailure(
+          error,
+          action: 'Le mouvement n a pas pu etre enregistre.',
+        ).message;
       });
     }
   }
@@ -336,7 +340,10 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'L article n a pas pu etre cree. $error';
+        _error = describeFailure(
+          error,
+          action: 'L article n a pas pu etre cree.',
+        ).message;
       });
     }
   }

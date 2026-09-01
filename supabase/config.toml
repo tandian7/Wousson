@@ -41,6 +41,19 @@ enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
 enable_signup = false
 
+# LA LONGUEUR MINIMALE EST UNE REGLE DE SERVEUR, pas d'interface.
+#
+# L'application exige huit caracteres depuis toujours ; GoTrue en acceptait
+# six, son defaut. Un appel direct a `/auth/v1/user` contournait donc la
+# saisie Flutter -- un audit l'a releve (M-3). Le controle client reste,
+# pour dire la regle au moment ou l'on tape, mais il ne la fait plus
+# respecter : c'est ici que la regle vit.
+#
+# CE FICHIER NE PILOTE QUE LE LOCAL. La meme valeur doit etre posee dans
+# le tableau de bord du projet de production, sans quoi seule la base de
+# developpement est protegee.
+minimum_password_length = 8
+
 [auth.email]
 enable_signup = false
 enable_confirmations = true

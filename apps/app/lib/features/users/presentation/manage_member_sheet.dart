@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -134,8 +135,8 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
   /// Traduit un refus du serveur en phrase utile.
   ///
   /// Les deux declencheurs levent avec un message explicite ; le reste
-  /// remonte tel quel plutot que d'etre masque derriere un « une erreur
-  /// est survenue » qui n'aide personne.
+  /// passe par la couche commune, qui garde la phrase du serveur quand
+  /// c'est lui qui l'a ecrite pour l'utilisateur.
   String _explain(Object error) {
     final text = '$error';
     if (text.contains('dernier responsable')) {
@@ -146,7 +147,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
       return 'Vous ne pouvez pas reduire votre propre acces. '
           'Un autre responsable doit le faire.';
     }
-    return 'La modification a echoue. $text';
+    return describeFailure(error, action: 'La modification a echoue.').message;
   }
 
   @override

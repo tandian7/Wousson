@@ -93,6 +93,10 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() => _client.auth.signOut();
 
+  @override
+  Future<void> signOutOtherSessions() =>
+      _client.auth.signOut(scope: supabase.SignOutScope.others);
+
   AuthUser? _toUser(supabase.User? user) {
     if (user == null) return null;
     return AuthUser(id: user.id, email: user.email);

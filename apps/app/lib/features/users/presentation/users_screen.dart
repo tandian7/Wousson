@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -379,7 +380,11 @@ class _PurgeButtonState extends ConsumerState<_PurgeButton> {
       );
     } on Object catch (error) {
       messenger?.showSnackBar(
-        SnackBar(content: Text('La purge a echoue. $error')),
+        SnackBar(
+          content: Text(
+            describeFailure(error, action: 'La purge a echoue.').message,
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _busy = false);

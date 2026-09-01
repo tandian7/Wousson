@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -185,7 +186,10 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'La vente n a pas pu etre enregistree. $error';
+        _error = describeFailure(
+          error,
+          action: 'La vente n a pas pu etre enregistree.',
+        ).message;
       });
     }
   }

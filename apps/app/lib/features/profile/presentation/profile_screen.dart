@@ -7,6 +7,7 @@ import '../../../app/shell/navigation_groups.dart';
 import '../../../app/shell/navigation_layout.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/identity/user_context.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -165,7 +166,10 @@ class _SignOutButtonState extends ConsumerState<_SignOutButton> {
         _busy = false;
         // Le silence laisserait croire a un bouton mort, et l'utilisateur
         // repartirait en pensant sa session fermee.
-        _error = 'La deconnexion a echoue. $error';
+        _error = describeFailure(
+          error,
+          action: 'La deconnexion a echoue.',
+        ).message;
       });
     }
   }

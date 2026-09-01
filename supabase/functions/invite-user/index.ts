@@ -28,12 +28,64 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-};
+/**
+ * Origines autorisees a invoquer cette fonction.
+ *
+ * `*` REPONDAIT A TOUT LE MONDE. L'autorisation reelle vient du JWT --
+ * la passerelle exige `verify_jwt` -- donc l'exploitation supposait un
+ * jeton deja vole. Mais rien ne justifiait d'ouvrir l'invocation a
+ * n'importe quelle origine, et un audit l'a releve (M-5).
+ *
+ * `APP_URL` fournit l'origine de production ; les deux adresses locales
+ * servent au developpement, ou l'application tourne sur 8080 et le site
+ * sur 3000.
+ */
+const ORIGINES = new Set(
+  [
+    Deno.env.get('APP_URL'),
+    Deno.env.get('APP_URL_STAGING'),
+    'http://localhost:8080',
+    'http://localhost:3000',
+  ]
+    .filter((v): v is string => !!v)
+    .map((v) => {
+      try {
+        return new URL(v).origin;
+      } catch {
+        return null;
+      }
+    })
+    .filter((v): v is string => !!v),
+);
+
+/**
+ * En-tetes CORS pour une requete donnee.
+ *
+ * UNE ORIGINE INCONNUE N'EN RECOIT AUCUN. Le navigateur bloque alors la
+ * reponse de lui-meme : on ne renvoie pas d'`Access-Control-Allow-Origin`
+ * plutot que d'en renvoyer un qui autorise.
+ *
+ * `Vary: Origin` est indispensable des lors que l'en-tete depend de la
+ * requete : sans lui, un cache pourrait servir la reponse d'une origine
+ * autorisee a une autre.
+ */
+function cors(request: Request): Record<string, string> {
+  const origine = request.headers.get('Origin');
+  const base: Record<string, string> = {
+    'Access-Control-Allow-Headers':
+      'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  };
+
+  // Sans en-tete `Origin`, la requete ne vient pas d'un navigateur :
+  // curl, un script, un client mobile. Il n'y a rien a autoriser.
+  if (origine && ORIGINES.has(origine)) {
+    base['Access-Control-Allow-Origin'] = origine;
+  }
+
+  return base;
+}
 
 /**
  * Codes rendus au client.
@@ -69,20 +121,22 @@ const APP_URL = Deno.env.get('APP_URL') ?? 'http://localhost:8080';
  */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS, 'Content-Type': 'application/json' },
-  });
-}
-
-function fail(code: string, error: string, status: number): Response {
-  return json({ code, error }, status);
-}
-
 Deno.serve(async (request) => {
+  const enTetes = cors(request);
+
+  function json(body: unknown, status = 200): Response {
+    return new Response(JSON.stringify(body), {
+      status,
+      headers: { ...enTetes, 'Content-Type': 'application/json' },
+    });
+  }
+
+  function fail(code: string, error: string, status: number): Response {
+    return json({ code, error }, status);
+  }
+
   if (request.method === 'OPTIONS') {
-    return new Response('ok', { headers: CORS });
+    return new Response('ok', { headers: enTetes });
   }
 
   // --- 0. La configuration, AVANT tout le reste ---------------------------
@@ -220,14 +274,25 @@ Deno.serve(async (request) => {
       case '23514':
         // `invitations_scope_guard` : un agent et un gestionnaire doivent
         // etre rattaches a une ferme, un responsable ne doit pas l'etre.
+        // Ce message-la est ECRIT POUR L'UTILISATEUR dans la contrainte
+        // elle-meme, et lui dire « rattachez une ferme » est exactement
+        // ce dont il a besoin.
         return fail(
           Code.invalidRequest,
           createError.message,
           400,
         );
       default:
+        // AUCUN MESSAGE BRUT VERS LE CLIENT. Il portait le texte
+        // PostgreSQL : noms de contraintes, de colonnes, parfois la
+        // valeur qui a echoue. Le detail part au journal du serveur, ou
+        // il sert au diagnostic sans etre lisible par l'appelant.
         console.error(`create_invitation : ${createError.code}`);
-        return fail(Code.serverError, createError.message, 400);
+        return fail(
+          Code.serverError,
+          "L'invitation n'a pas pu etre creee.",
+          400,
+        );
     }
   }
 
@@ -275,8 +340,16 @@ Deno.serve(async (request) => {
     // `generateLink`, qui FABRIQUE un lien sans envoyer le moindre
     // courriel, et marquait pourtant l'invitation comme delivree. Le
     // responsable attendait un message qui ne partait jamais.
-    deliveryNote = raw;
-    console.error(`Envoi impossible (${deliveryCode})`);
+    //
+    // MAIS LE MESSAGE DE GOTRUE NE SORT PLUS. Il disait notamment
+    // « User already registered » : un responsable pouvait donc, en
+    // invitant une adresse quelconque, apprendre si elle avait deja un
+    // compte Wousson -- une enumeration rendue possible par la seule cle
+    // serveur. Un audit l'a releve (API-1). Le detail reste au journal.
+    deliveryNote = deliveryCode === Code.emailRateLimited
+      ? "Le quota d'envoi est atteint. Reessayez plus tard."
+      : "Le courriel n'a pas pu etre envoye.";
+    console.error(`Envoi impossible (${deliveryCode}) : ${raw}`);
   }
 
   // L'invitation EXISTE meme si l'envoi a echoue. Le lien est renvoye,
@@ -286,18 +359,32 @@ Deno.serve(async (request) => {
     ? (created as Record<string, unknown>)
     : null;
 
+  // LE JETON NE SORT QUE SI LE COURRIEL N'EST PAS PARTI.
+  //
+  // Il figurait dans TOUTES les reponses, succes compris. L'application
+  // ne l'affichait qu'en cas d'echec, mais il transitait quand meme --
+  // dans une reponse HTTP, donc potentiellement dans un journal
+  // d'intermediaire, un cache ou un outil de diagnostic. Un audit l'a
+  // releve (API-2).
+  //
+  // En cas d'echec d'envoi il reste necessaire : sans lui, l'invitation
+  // existerait sans qu'aucun moyen ne permette de la transmettre, et le
+  // responsable devrait la recreer.
+  const recuperation = delivered
+    ? {}
+    : { token, accept_url: acceptUrl };
+
   return json({
     invitation_id: invitation.invitation_id,
     email: invitation.email,
     role: invitation.role,
     expires_at: invitation.expires_at,
-    token,
-    accept_url: acceptUrl,
     delivered_by_email: delivered,
     delivery_code: deliveryCode,
     delivery_note: deliveryNote,
     organization_id: organization?.organization_id ?? null,
     organization_name: organization?.organization_name ?? null,
     farm_id: organization?.farm_id ?? null,
+    ...recuperation,
   });
 });

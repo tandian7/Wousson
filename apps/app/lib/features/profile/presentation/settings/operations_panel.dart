@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/providers.dart';
 import '../../../../app/theme/wousson_colors.dart';
 import '../../../../app/theme/wousson_theme.dart';
+import '../../../../core/errors/user_message.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
 import 'settings_shared.dart';
@@ -148,7 +149,10 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = 'L enregistrement a echoue. $error';
+        _error = describeFailure(
+          error,
+          action: 'L enregistrement a echoue.',
+        ).message;
       });
     }
   }

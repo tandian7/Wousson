@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
@@ -225,7 +226,14 @@ class _IdentityCardState extends ConsumerState<_IdentityCard> {
       ref.invalidate(platformOrganizationsProvider);
       if (mounted) setState(() => _editing = false);
     } on Object catch (error) {
-      if (mounted) setState(() => _error = 'Echec de l enregistrement.$error');
+      if (mounted) {
+        setState(
+          () => _error = describeFailure(
+            error,
+            action: 'Le nom n a pas pu etre enregistre.',
+          ).message,
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -457,7 +465,14 @@ class _FarmCardState extends ConsumerState<_FarmCard> {
       ref.invalidate(platformOrganizationsProvider);
       if (mounted) setState(() => _editing = false);
     } on Object catch (error) {
-      if (mounted) setState(() => _error = 'Echec. $error');
+      if (mounted) {
+        setState(
+          () => _error = describeFailure(
+            error,
+            action: 'L operation a echoue.',
+          ).message,
+        );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -39,6 +39,11 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> updatePassword(String password) async {}
 
+  /// AUTH-1 : les doubles n'ont rien a simuler de plus tant qu'ils ne
+  /// testent pas la reprise de controle.
+  @override
+  Future<void> signOutOtherSessions() async {}
+
   @override
   Future<void> signOut() async => signedOut = true;
 }

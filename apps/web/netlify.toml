@@ -35,3 +35,7 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # `frame-ancestors` double `X-Frame-Options` : la premiere est
+    # comprise partout, la seconde est celle que les navigateurs recents
+    # appliquent vraiment.
+    Content-Security-Policy = "frame-ancestors 'none'"

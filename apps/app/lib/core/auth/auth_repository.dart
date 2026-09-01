@@ -108,5 +108,19 @@ abstract interface class AuthRepository {
   /// arrive d'un lien de reinitialisation, qui en ouvre une.
   Future<void> updatePassword(String password);
 
+  /// Ferme toutes les sessions SAUF celle-ci.
+  ///
+  /// C'EST LE GESTE D'UN COMPTE COMPROMIS. Se deconnecter ne ferme que
+  /// l'appareil courant -- c'est le defaut de GoTrue, et il est juste :
+  /// quitter l'application sur son telephone ne doit pas deconnecter son
+  /// collegue. Mais quelqu'un dont le mot de passe a fuite n'avait alors
+  /// aucun moyen d'expulser l'intrus, l'application n'ayant pas d'ecran
+  /// « appareils connectes ». Un audit l'a releve (AUTH-1).
+  ///
+  /// `others` PLUTOT QUE `global` : l'utilisateur reste connecte la ou il
+  /// vient d'agir. Le deconnecter lui aussi transformerait une mesure de
+  /// securite en punition, et il hesiterait a s'en servir.
+  Future<void> signOutOtherSessions();
+
   Future<void> signOut();
 }

@@ -4,22 +4,34 @@
 // seule source, donc aucune derive possible entre ce qui est cree, ce qui
 // est teste et ce qui est supprime.
 //
-// ATTENTION AUX ADRESSES.
+// LES ADRESSES SONT INJOIGNABLES, ET C'EST LE POINT.
 //
-// Elles sont en `@gmail.com`, donc potentiellement REELLES : rien ne dit
-// que `mariama.diallo@gmail.com` n'appartient a personne.
+// `.invalid` est reserve par la RFC 2606 : aucun domaine ne peut y etre
+// enregistre, aucun courriel n'y arrivera jamais. Un « mot de passe
+// oublie » ou une invitation declenchee par erreur sur ce jeu ne part
+// donc nulle part.
 //
-// Le semis n'envoie aucun courriel -- les comptes sont crees directement
-// dans `auth.users`, deja confirmes, sans passer par l'API Auth. Mais
-// declencher « mot de passe oublie » ou une invitation sur l'une de ces
-// adresses ferait partir un message vers la boite d'un inconnu.
-//
-// A NE JAMAIS FAIRE sur ce jeu de test.
+// Elles etaient auparavant sur un domaine grand public, donc
+// potentiellement REELLES : rien ne disait qu'elles n'appartenaient a
+// personne. Un audit de securite l'a releve (SEC-2), et le semis ne cree
+// plus d'identite susceptible d'exister.
 
-export const DEMO_PASSWORD = 'Wousson2026!';
+/**
+ * Mot de passe du jeu de demonstration.
+ *
+ * IL N'EST PLUS DANS LE CODE. Il etait ecrit en clair ici, dans le README
+ * et dans un test -- et les comptes correspondants existaient en
+ * production, dont celui de l'administrateur plateforme. Un audit l'a
+ * releve (CRIT-1) : un mot de passe publie dans un depot est un mot de
+ * passe compromis, meme retire ensuite.
+ *
+ * Le semis le lit desormais dans l'environnement. Sans lui, il refuse de
+ * s'executer plutot que de retomber sur une valeur devinable.
+ */
+export const DEMO_PASSWORD = process.env.WOUSSON_DEMO_PASSWORD ?? '';
 
-/** Reconnaissable a l'oeil dans une liste de comptes. */
-export const DEMO_DOMAIN = '@gmail.com';
+/** Reserve par la RFC 2606 : rien n'y est routable. */
+export const DEMO_DOMAIN = '@demo.invalid';
 
 /**
  * Administrateur Wousson.

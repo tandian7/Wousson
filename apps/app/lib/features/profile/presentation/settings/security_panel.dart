@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../app/theme/wousson_theme.dart';
+import '../../../../core/errors/user_message.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
 import '../../../../shared/widgets/wousson_text_field.dart';
@@ -106,7 +107,7 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
     if (text.contains('invalid') || text.contains('credentials')) {
       return 'Le mot de passe actuel ne correspond pas.';
     }
-    return 'L operation a echoue. $error';
+    return describeFailure(error, action: 'L operation a echoue.').message;
   }
 
   @override
@@ -155,11 +156,48 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
           loading: _busy,
           onPressed: _canChangePassword && !_busy
               ? () => _run(
-                  () => ref
-                      .read(authRepositoryProvider)
-                      .updatePassword(_password.text),
-                  'Votre mot de passe est change. Vous restez connecte sur '
-                  'cet appareil.',
+                  () async {
+                    final auth = ref.read(authRepositoryProvider);
+                    await auth.updatePassword(_password.text);
+
+                    // CHANGER SON MOT DE PASSE, C'EST REPRENDRE LA MAIN.
+                    // GoTrue ne ferme pas les autres sessions de lui-meme :
+                    // sans cet appel, quelqu'un qui change son mot de passe
+                    // parce qu'il le croit compromis laisserait l'intrus
+                    // connecte. On ne le suppose pas, on le fait.
+                    await auth.signOutOtherSessions();
+                  },
+                  'Votre mot de passe est change et les autres appareils sont '
+                  'deconnectes. Vous restez connecte ici.',
+                )
+              : null,
+        ),
+
+        const SizedBox(height: WoussonSpacing.xl),
+        const PanelSection(label: 'Appareils connectes'),
+
+        // POUR CELUI QUI DOUTE SANS VOULOIR TOUT CHANGER. Un telephone
+        // oublie chez un client, une session laissee ouverte sur un poste
+        // partage : il n'y a pas toujours de mot de passe a changer, mais
+        // il y a toujours une session a fermer.
+        //
+        // Le mot de passe actuel reste exige -- c'est `_run` qui le
+        // verifie -- sans quoi un poste laisse deverrouille cinq minutes
+        // suffirait a deconnecter quelqu'un de partout.
+        WoussonButton.secondary(
+          label: 'Deconnecter les autres appareils',
+          // NI ICONE, NI LARGEUR IMPOSEE. Le contenu d'un bouton Wousson
+          // est une Row a taille minimale : une icone plus ce libelle
+          // deborde de quarante pixels sur un ecran de 390. Le libelle
+          // complet dit mieux ce qui va se passer qu'une icone plus une
+          // abreviation.
+          expanded: true,
+          loading: _busy,
+          onPressed: _current.text.isNotEmpty && !_busy
+              ? () => _run(
+                  () => ref.read(authRepositoryProvider).signOutOtherSessions(),
+                  'Les autres appareils sont deconnectes. Vous restez '
+                  'connecte ici.',
                 )
               : null,
         ),

@@ -38,6 +38,8 @@ import { run as runAvatarTests } from './avatars.test.mjs';
 import { run as runNotificationTests } from './notifications.test.mjs';
 import { run as runTransferTests } from './transfers.test.mjs';
 import { run as runSubscriptionGateTests } from './subscription-gate.test.mjs';
+import { run as runOverpaymentTests } from './payment-overpayment.test.mjs';
+import { run as runHardeningTests } from './hardening.test.mjs';
 import { run as runMemberRemovalTests } from './member-removal.test.mjs';
 import { run as runDeletionTests } from './platform-deletion.test.mjs';
 
@@ -93,6 +95,8 @@ try {
   await runNotificationTests(client);
   await runTransferTests(client);
   await runSubscriptionGateTests(client);
+  await runOverpaymentTests(client);
+  await runHardeningTests(client);
 
   // APRES LES NOTIFICATIONS, jamais avant : cette suite retire l agent de
   // son organisation, et un compte sans appartenance ne recoit plus rien.

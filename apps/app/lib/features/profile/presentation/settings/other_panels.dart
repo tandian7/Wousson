@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/providers.dart';
 import '../../../../app/theme/wousson_colors.dart';
 import '../../../../app/theme/wousson_theme.dart';
+import '../../../../core/errors/user_message.dart';
 import '../../../../core/permissions/permissions.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
@@ -44,7 +45,10 @@ class NotificationsPanel extends ConsumerWidget {
             child: LinearProgressIndicator(),
           ),
           error: (error, _) => WoussonNotification.error(
-            message: 'Vos reglages n ont pas pu etre lus. $error',
+            message: describeFailure(
+              error,
+              action: 'Vos reglages n ont pas pu etre lus.',
+            ).message,
             onDismiss: () => ref.invalidate(notificationPreferencesProvider),
           ),
           data: (rows) => _Matrix(rows: rows),
@@ -89,7 +93,12 @@ class _MatrixState extends ConsumerState<_Matrix> {
       ref.invalidate(notificationsProvider);
     } on Object catch (error) {
       if (!mounted) return;
-      setState(() => _error = 'Le reglage n a pas pu etre enregistre. $error');
+      setState(
+        () => _error = describeFailure(
+          error,
+          action: 'Le reglage n a pas pu etre enregistre.',
+        ).message,
+      );
     } finally {
       if (mounted) setState(() => _saving = null);
     }

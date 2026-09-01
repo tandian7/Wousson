@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -84,7 +85,10 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
       if (!mounted) return;
       setState(() {
         _saving = false;
-        _error = 'L enregistrement a echoue. $error';
+        _error = describeFailure(
+          error,
+          action: 'L enregistrement a echoue.',
+        ).message;
       });
     }
   }
@@ -267,7 +271,10 @@ class _AvatarState extends ConsumerState<_Avatar> {
     if (text.contains('mime') || text.contains('type')) {
       return 'Format refuse. JPEG, PNG ou WebP.';
     }
-    return 'La photo n a pas pu etre enregistree. $error';
+    return describeFailure(
+      error,
+      action: 'La photo n a pas pu etre enregistree.',
+    ).message;
   }
 
   @override

@@ -1,9 +1,10 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -73,7 +74,10 @@ class _ProvisionOrganizationSheetState
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'L organisation n a pas pu etre creee. $error';
+        _error = describeFailure(
+          error,
+          action: 'L organisation n a pas pu etre creee.',
+        ).message;
       });
     }
   }

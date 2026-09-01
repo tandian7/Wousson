@@ -314,6 +314,21 @@ function operationId(farmId, kind, index) {
   ].join('-');
 }
 
+// LE MOT DE PASSE VIENT DE L'ENVIRONNEMENT, jamais du depot. Refuser
+// plutot que retomber sur une valeur par defaut : un jeu de
+// demonstration dont tout le monde connait le mot de passe est
+// exactement ce qu'un audit a releve (CRIT-1).
+if (!DEMO_PASSWORD) {
+  console.error(
+    'WOUSSON_DEMO_PASSWORD est absent.\n' +
+      'Definissez-le avant de semer :\n' +
+      '  WOUSSON_DEMO_PASSWORD="<un mot de passe a vous>" \\\n' +
+      '    node supabase/tools/seed-demo.mjs\n' +
+      'Il ne doit etre ecrit ni dans le depot, ni dans un fichier commite.',
+  );
+  process.exit(1);
+}
+
 const client = await connect();
 
 try {
@@ -387,13 +402,15 @@ try {
   console.log('\n  Wousson  (aucune organisation)');
   console.log(`    ${PLATFORM_ADMIN.email.padEnd(32)} platform_admin`);
 
-  console.log(`\n  Mot de passe commun : ${DEMO_PASSWORD}`);
+  // LE MOT DE PASSE N'EST PAS REAFFICHE. Celui qui seme vient de le
+  // fournir ; l'ecrire dans un terminal le depose dans un historique de
+  // shell, et parfois dans un journal de CI.
+  console.log('\n  Mot de passe : celui fourni dans WOUSSON_DEMO_PASSWORD.');
   console.log('  Suppression : node supabase/tools/drop-demo.mjs\n');
 
-  console.log('  ATTENTION : ces adresses sont en @gmail.com et peuvent');
-  console.log('  appartenir a de vraies personnes. Aucun courriel n a ete');
-  console.log('  envoye ici. Ne declenchez jamais « mot de passe oublie »');
-  console.log('  ni d invitation sur elles.\n');
+  console.log('  Adresses en @demo.invalid : domaine reserve par la RFC 2606,');
+  console.log('  ou rien n est routable. Aucun courriel ne peut y arriver,');
+  console.log('  meme declenche par erreur.\n');
 } catch (error) {
   await client.query('rollback');
   console.error('Echec :', error.code ?? '', error.message);

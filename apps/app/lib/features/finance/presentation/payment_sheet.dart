@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -108,7 +109,10 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'Le reglement n a pas pu etre enregistre. $error';
+        _error = describeFailure(
+          error,
+          action: 'Le reglement n a pas pu etre enregistre.',
+        ).message;
       });
     }
   }

@@ -102,10 +102,67 @@ export async function run(client) {
       'select public.remove_member($1) as v',
       [ids.aAgent],
     );
+    // LE CODE A CHANGE, ET C'EST LE CORRECTIF. Cette verification
+    // attendait `42501` : la fonction cherchait le membre AVANT de
+    // verifier l'appelant, et repondait donc « reserve au responsable »
+    // pour un identifiant existant contre « membre introuvable » pour un
+    // inconnu. Cet ecart etait un oracle d'enumeration (L-1).
+    //
+    // La recherche est desormais bornee a l'organisation de l'appelant :
+    // le membre d'un autre client est introuvable, au sens propre.
     check(
       'un responsable ne touche pas au membre d une autre organisation',
-      !result.ok && result.code === DENIED,
-      `attendu ${DENIED}, obtenu ${result.code ?? 'succes'}`,
+      !result.ok && result.code === REFUSED,
+      `attendu ${REFUSED}, obtenu ${result.code ?? 'succes'}`,
+    );
+  });
+
+  // ===================================================================
+  group('Aucun oracle d existence sur remove_member');
+  // ===================================================================
+
+  // LA PROPRIETE QUI FERME L-1 : pour un appelant qui n'a pas le droit,
+  // un identifiant existant et un identifiant inexistant doivent etre
+  // indistinguables. Sinon, la fonction devient un moyen de tester quels
+  // comptes existent.
+  const INEXISTANT = '00000000-0000-4000-8000-0000000000fe';
+
+  for (const [libelle, qui] of [
+    ['un gestionnaire', ids.aOperator],
+    ['un agent terrain', ids.aAgent],
+  ]) {
+    const reponses = await asUser(client, qui, async () => {
+      const sur = [];
+      for (const cible of [ids.aManager, INEXISTANT]) {
+        const r = await callOrCode(
+          client,
+          'select public.remove_member($1) as v',
+          [cible],
+        );
+        sur.push(`${r.code ?? 'succes'}|${r.message ?? ''}`);
+      }
+      return sur;
+    });
+
+    check(
+      `${libelle} ne distingue pas un identifiant existant d un inconnu`,
+      reponses[0] === reponses[1],
+      `${reponses[0]}  vs  ${reponses[1]}`,
+    );
+  }
+
+  // Un responsable, lui, distingue -- dans SA propre organisation, ou il
+  // a le droit de savoir qui en est membre.
+  await asUser(client, ids.aManager, async () => {
+    const connu = await callOrCode(
+      client,
+      'select public.remove_member($1) as v',
+      [ids.aOperator],
+    );
+    check(
+      'le responsable reste servi normalement chez lui',
+      connu.ok,
+      connu.code ?? '',
     );
   });
 

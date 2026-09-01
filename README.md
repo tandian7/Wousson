@@ -223,19 +223,22 @@ redimensionne montre les trois sans rien relancer :
 
 Le jeu de demonstration se pose en une commande, et se retire de meme :
 
+Le mot de passe se fournit par l'environnement et n'est ecrit nulle part
+dans le depot :
+
 ```bash
-node supabase/tools/seed-demo.mjs     # idempotent, relancable
+WOUSSON_DEMO_PASSWORD="<un mot de passe a vous>" \
+  node supabase/tools/seed-demo.mjs   # idempotent, relancable
+
 node supabase/tools/drop-demo.mjs     # suppression complete
 ```
 
 | Compte | Role | Ce qu'il ouvre |
 | --- | --- | --- |
-| `fatoumata.camara@gmail.com` | agent terrain | Collecte, sur une ferme de ~730 poules |
-| `ibrahima.bah@gmail.com` | gestionnaire | Activite, stocks, ventes, depenses |
-| `mariama.diallo@gmail.com` | responsable | Accueil, cheptel, finances, utilisateurs |
-| `ousmane.sow@gmail.com` | **admin Wousson** | Clients, paiement, support |
-
-Mot de passe commun : `Wousson2026!`
+| `fatoumata.camara@demo.invalid` | agent terrain | Collecte, sur une ferme de ~730 poules |
+| `ibrahima.bah@demo.invalid` | gestionnaire | Activite, stocks, ventes, depenses |
+| `mariama.diallo@demo.invalid` | responsable | Accueil, cheptel, finances, utilisateurs |
+| `ousmane.sow@demo.invalid` | **admin Wousson** | Clients, paiement, support |
 
 Le jeu couvre **une annee complete** : 365 collectes suivant une vraie courbe
 de ponte, douze mois de depenses, cinquante-deux semaines de ventes dont
@@ -251,11 +254,15 @@ L'admin Wousson n'appartient a AUCUNE organisation : c'est le niveau
 d'administration au-dessus des clients, et l'ADR-004 lui interdit tout acces
 a leurs donnees metier.
 
-> **Ces adresses sont en `@gmail.com` et peuvent appartenir a de vraies
-> personnes.** Le semis n'envoie rien : les comptes sont crees directement
-> dans `auth.users`, deja confirmes. Mais declencher « mot de passe oublie »
-> ou une invitation sur l'une d'elles ferait partir un courriel chez un
-> inconnu. **A ne jamais faire.**
+> **Ce jeu n'est pas un compte de production.** Les adresses sont en
+> `.invalid`, un domaine reserve par la RFC 2606 : rien n'y est routable,
+> aucun courriel ne peut y arriver, meme declenche par erreur.
+>
+> Le depot a publie un temps un mot de passe partage par ces comptes, et
+> ces comptes existaient en production. Un audit l'a releve. **Les mots de
+> passe correspondants sont a considerer comme compromis** : ils doivent
+> etre changes, et le mot de passe de demonstration ne doit plus jamais
+> etre ecrit dans un fichier commite.
 
 Pour repartir d'une base entierement vide :
 
@@ -267,10 +274,10 @@ node supabase/tools/seed-demo.mjs
 
 ### Ce qu'il faut regarder en premier
 
-1. `mariama.diallo@gmail.com` -- l'onglet **Accueil**. Basculer entre Jour,
+1. `mariama.diallo@demo.invalid` -- l'onglet **Accueil**. Basculer entre Jour,
    Semaine, Mois et Annee : les chiffres et l'histogramme suivent. Le cout
    par alveole est en tete, comme `CLAUDE.md` l'exige.
-2. `fatoumata.camara@gmail.com` -- l'onglet **Collecte**. La collecte du jour
+2. `fatoumata.camara@demo.invalid` -- l'onglet **Collecte**. La collecte du jour
    est deja enregistree : l'ecran le dit au lieu de laisser compter pour
    rien. Le taux de ponte s'affiche pendant la saisie.
 3. Couper le reseau et recharger. Les ecrans annoncent l'echec avec un bouton

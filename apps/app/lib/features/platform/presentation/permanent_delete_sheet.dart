@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -95,7 +96,10 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = 'La suppression a echoue. $error';
+        _error = describeFailure(
+          error,
+          action: 'La suppression a echoue.',
+        ).message;
       });
     }
   }

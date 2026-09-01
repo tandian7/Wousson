@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
@@ -295,9 +296,13 @@ class _MovementRowState extends ConsumerState<_MovementRow> {
         ..invalidate(movementsProvider(widget.farmId));
     } on Object catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Annulation impossible. $error')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            describeFailure(error, action: 'L annulation a echoue.').message,
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _busy = false);
     }

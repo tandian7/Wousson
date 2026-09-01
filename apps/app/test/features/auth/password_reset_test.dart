@@ -39,6 +39,11 @@ class RecordingAuthRepository implements AuthRepository {
   @override
   Future<void> updatePassword(String password) async => passwords.add(password);
 
+  /// AUTH-1 : compte par defaut, la portee locale. Les doubles n'ont rien
+  /// a simuler de plus tant qu'ils ne testent pas la reprise de controle.
+  @override
+  Future<void> signOutOtherSessions() async {}
+
   @override
   Future<void> signOut() async {}
 }

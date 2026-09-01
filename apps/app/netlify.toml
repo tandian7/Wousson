@@ -56,12 +56,31 @@
   to = "/index.html"
   status = 200
 
+# CETTE APPLICATION NE S'ENCADRE PAS.
+#
+# Le site public refusait deja l'encadrement ; l'application, elle, ne
+# posait rien -- et c'est elle qui porte les gestes destructeurs. Un audit
+# l'a releve (M-1) : un site piege pouvait la superposer d'un leurre et
+# faire declencher « Retirer de l'organisation » a un responsable
+# connecte.
+#
+# DEUX EN-TETES POUR LA MEME REGLE, et ce n'est pas une redondance
+# inutile : `X-Frame-Options` est comprise partout depuis longtemps,
+# `frame-ancestors` est celle que les navigateurs recents respectent
+# reellement et que la premiere ne peut pas exprimer.
+#
+# LA CSP S'ARRETE LA. Une politique complete demanderait
+# `wasm-unsafe-eval` pour le moteur Flutter et une revue de chaque
+# ressource ; la poser a moitie casserait l'application sans rien
+# protéger de plus. `frame-ancestors` se suffit a elle-meme.
 [[headers]]
   for = "/*"
 
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"
 
 # Le moteur Flutter et les ressources portent une empreinte dans leur nom :
 # ils ne changent jamais sous la meme adresse.

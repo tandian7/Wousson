@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_counter.dart';
@@ -125,7 +126,10 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'La collecte n a pas pu etre enregistree. $error';
+        _error = describeFailure(
+          error,
+          action: 'La collecte n a pas pu etre enregistree.',
+        ).message;
       });
     }
   }
