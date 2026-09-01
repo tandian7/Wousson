@@ -258,7 +258,7 @@ abstract final class NavigationGroups {
           label: 'Fermes',
           icon: Icons.warehouse_outlined,
           selectedIcon: Icons.warehouse,
-          permission: Permissions.farmsCreate,
+          permission: Permissions.farmsUpdate,
         ),
         AppTab(
           path: '/users',

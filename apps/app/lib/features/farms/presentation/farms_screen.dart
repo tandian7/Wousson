@@ -23,15 +23,19 @@ import '../domain/farm.dart';
 /// ecrans ; sans ce reperage, un responsable a deux fermes ne saurait pas
 /// laquelle il consulte depuis l'onglet Effectif.
 ///
-/// PAS D'OUVERTURE DE FERME ICI. `farms.create` est accorde au responsable
-/// et PostgreSQL l'autorise, mais ouvrir une ferme engage l'organisation
-/// pour des annees : c'est un acte de structure, pose une fois. Il se fait
-/// depuis la console de la plateforme, ou il a un accompagnement.
+/// PAS D'OUVERTURE DE FERME ICI, ET PLUS AUCUN DROIT DE LE FAIRE.
+/// `farms.create` a ete retire au responsable, cote matrice comme cote
+/// policy : le droit existait sans le geste, aucun ecran ne le proposait.
 ///
-/// TODO(PRODUCTION): l'ouverture de ferme cote client. Elle suppose de
-/// trancher qui la declenche et ce qu'elle initialise -- au minimum un
-/// arrivage, sans lequel la ferme est un objet vide qui fausse les moyennes
-/// de l'organisation.
+/// LA DECISION EST PRISE, ce n'est plus une etape en attente. Une ferme
+/// neuve doit etre MISE EN SERVICE -- effectif de depart, perimetre,
+/// membres -- sans quoi elle entre dans les moyennes de l'organisation
+/// avec un effectif nul et un taux de ponte inexistant. Ce n'est pas un
+/// formulaire a deux champs, et c'est Wousson qui s'en charge depuis sa
+/// console.
+///
+/// Le responsable garde `farms.update` : renommer sa ferme et corriger son
+/// adresse sont ses affaires.
 class FarmsScreen extends ConsumerWidget {
   const FarmsScreen({super.key});
 

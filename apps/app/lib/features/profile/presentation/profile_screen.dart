@@ -194,15 +194,25 @@ class _SignOutButtonState extends ConsumerState<_SignOutButton> {
   }
 }
 
-/// Nom, adresse et role : les trois lignes du haut.
-class _IdentityCard extends StatelessWidget {
+/// Photo, nom, adresse et role : la fiche du haut.
+///
+/// LA PHOTO EST ICI PARCE QUE C'EST ICI QU'ON SE RECONNAIT. La fiche
+/// repond a « qui suis-je, dans quelle organisation, avec quel role » ;
+/// l'y montrer en initiale alors que le compte en porte une vraie donnait
+/// l'impression que le depot n'avait pas pris.
+///
+/// L'INITIALE RESTE DESSOUS. Elle s'affiche pendant le chargement de
+/// l'image, et si celui-ci echoue -- une URL signee expire, un reseau
+/// tombe -- plutot qu'un cercle vide.
+class _IdentityCard extends ConsumerWidget {
   const _IdentityCard({required this.context});
 
   final UserContext context;
 
   @override
-  Widget build(BuildContext buildContext) {
+  Widget build(BuildContext buildContext, WidgetRef ref) {
     final theme = Theme.of(buildContext);
+    final url = ref.watch(avatarUrlProvider).value;
 
     return WoussonCard(
       child: Row(
@@ -210,6 +220,7 @@ class _IdentityCard extends StatelessWidget {
           CircleAvatar(
             radius: 28,
             backgroundColor: WoussonColors.blueLightest,
+            foregroundImage: url == null ? null : NetworkImage(url),
             child: Text(
               (context.fullName ?? context.email ?? '?').characters.first
                   .toUpperCase(),

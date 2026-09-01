@@ -103,10 +103,13 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     permission: Permissions.organizationsManage,
     builder: OrganizationsScreen.new,
   ),
+  // `farms.update` ET NON `farms.create` : l'ecran liste les fermes et
+  // permet de les renommer. Ouvrir une ferme appartient a Wousson, et le
+  // droit a ete retire au responsable en meme temps que la policy.
   ShellRouteSpec(
     path: '/farms',
     title: 'Fermes',
-    permission: Permissions.farmsCreate,
+    permission: Permissions.farmsUpdate,
     builder: FarmsScreen.new,
   ),
   ShellRouteSpec(

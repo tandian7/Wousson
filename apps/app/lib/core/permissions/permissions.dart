@@ -187,7 +187,13 @@ abstract final class PermissionMatrix {
     Permissions.organizationsSettings,
 
     Permissions.farmsRead,
-    Permissions.farmsCreate,
+
+    // PAS `farms.create`. Le droit existait sans le geste : aucun ecran
+    // ne le proposait. Une ferme neuve doit etre MISE EN SERVICE --
+    // effectif de depart, perimetre, membres -- sans quoi elle fausse les
+    // moyennes de l'organisation des sa creation. C'est Wousson qui s'en
+    // charge. Il garde `farms.update` : renommer sa ferme et corriger son
+    // adresse sont ses affaires.
     Permissions.farmsUpdate,
     Permissions.usersRead,
     Permissions.usersManage,

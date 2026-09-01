@@ -116,10 +116,18 @@ void main() {
     late AccessControl access;
     setUp(() => access = _member(OrgRole.farmManager));
 
-    test('gere les fermes, les utilisateurs et lit l audit', () {
-      expect(access.can(Permissions.farmsCreate), isTrue);
+    test('gere ses fermes, ses utilisateurs, et lit l audit', () {
+      expect(access.can(Permissions.farmsUpdate), isTrue);
       expect(access.can(Permissions.usersManage), isTrue);
       expect(access.can(Permissions.auditRead), isTrue);
+    });
+
+    // IL NE CREE PAS DE FERME. Une ferme neuve doit etre mise en service
+    // -- effectif de depart, perimetre, membres -- sans quoi elle entre
+    // dans les moyennes de l'organisation avec un effectif nul. C'est
+    // Wousson qui s'en charge, et la policy le refuse aussi.
+    test('il n ouvre pas de ferme', () {
+      expect(access.can(Permissions.farmsCreate), isFalse);
     });
 
     test('ne touche ni aux parametres globaux ni a la facturation', () {
@@ -335,7 +343,6 @@ void main() {
       // `docs/roles-access.md` le prevoyait depuis le debut. La policy ne
       // suivait pas, et l'ecart ne se voyait pas a la lecture.
       final managerOnly = <String>{
-        Permissions.farmsCreate,
         Permissions.farmsUpdate,
         Permissions.usersManage,
         Permissions.reportsRead,

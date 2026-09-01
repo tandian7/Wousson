@@ -121,12 +121,17 @@ void main() {
         // « Effectif ». `/dashboard` a pris le relais, puis a ete supprime
         // avec son ecran.
         //
-        // `/farms` illustre desormais la regle, et mieux : ouvrir une ferme
-        // est un acte de structure, rare par nature, qui n'a jamais eu sa
-        // place dans une barre parcourue chaque jour. `farms.create` reste
-        // pourtant accorde au responsable, et PostgreSQL l'autorise.
+        // `/farms` illustre desormais la regle : consulter et renommer ses
+        // fermes est rare, cela n'a jamais eu sa place dans une barre
+        // parcourue chaque jour, et `farms.update` reste accorde --
+        // PostgreSQL l'autorise.
+        //
+        // `farms.create`, LUI, A ETE RETIRE, matrice et policy ensemble :
+        // ce n'est pas un ecran disparu de la barre, c'est un droit qui
+        // n'existe plus pour ce role. Ouvrir une ferme demande de la mettre
+        // en service, et c'est Wousson qui le fait.
         '/farms',
-        Permissions.farmsCreate,
+        Permissions.farmsUpdate,
       ),
       (
         'field_agent',
