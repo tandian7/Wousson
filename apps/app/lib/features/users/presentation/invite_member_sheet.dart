@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -37,9 +38,6 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
 
   bool _submitting = false;
   String? _error;
-
-  /// Detail technique, replie sous le message.
-  String? _details;
   IssuedInvitation? _issued;
 
   @override
@@ -106,15 +104,24 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
         _error = _explain(failure);
       });
     } on Object catch (error) {
-      // Reseau coupe, reponse illisible, panne inconnue. On ne montre pas
-      // la trace brute : elle ne dit rien a un exploitant.
+      // CE CHEMIN VOIT PLUS QUE DU RESEAU. `invite` retombe sur
+      // `create_invitation` quand l'Edge Function ne repond pas, et cet
+      // appel-la leve une `PostgrestException` que rien ne convertit en
+      // `InvitationFailure`. Son `toString()` porte le champ `details`,
+      // ou PostgreSQL recopie la ligne refusee.
+      //
+      // Le detail part au journal, ou il sert au diagnostic ; l'ecran
+      // recoit ce que la couche commune sait en dire.
+      final failure = describeFailure(
+        error,
+        action: 'L invitation n a pas pu etre creee.',
+      );
+      debugPrint('invite_member: ${failure.kind.name} -- ${failure.technical}');
+
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error =
-            'L invitation n a pas pu etre creee. Verifiez votre connexion, '
-            'puis reessayez.';
-        _details = '$error';
+        _error = failure.message;
       });
     }
   }
@@ -256,16 +263,10 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           ],
 
           if (_error != null) ...<Widget>[
-            // Le detail technique accompagne le message sans le remplacer :
-            // l'exploitant lit la conduite a tenir, le support lit la
-            // cause.
             const SizedBox(height: WoussonSpacing.md),
             WoussonNotification.error(
-              message: _details == null ? _error! : '$_error\n\n$_details',
-              onDismiss: () => setState(() {
-                _error = null;
-                _details = null;
-              }),
+              message: _error!,
+              onDismiss: () => setState(() => _error = null),
             ),
           ],
           const SizedBox(height: WoussonSpacing.lg),
