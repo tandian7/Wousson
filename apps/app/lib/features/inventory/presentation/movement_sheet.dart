@@ -235,7 +235,7 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
               label: 'Date du mouvement',
               value: _occurredOn,
               enabled: !_submitting,
-              earliest: financeEarliestDay(),
+              earliest: backfillEarliestDay(ref.watch(backfillDaysProvider)),
               onPicked: (d) => setState(() => _occurredOn = d),
             ),
 

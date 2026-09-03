@@ -135,8 +135,8 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 39 migrations : 21 tables, 4 vues calculées, 49 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 542 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
+| `supabase/migrations/` | 40 migrations : 21 tables, 4 vues calculées, 49 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 560 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |

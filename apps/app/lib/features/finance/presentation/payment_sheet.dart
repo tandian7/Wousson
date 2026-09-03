@@ -222,7 +222,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                 label: 'Date du reglement',
                 value: _paidOn,
                 enabled: !_submitting,
-                earliest: financeEarliestDay(),
+                earliest: backfillEarliestDay(ref.watch(backfillDaysProvider)),
                 onPicked: (d) => setState(() => _paidOn = d),
               ),
 

@@ -30,9 +30,12 @@ export async function run(client) {
   group('La fenetre de saisie est un reglage, pas une constante');
   // ===================================================================
 
+  // LE JEU DE TEST OUVRE LA FENETRE EN GRAND (`fixtures.mjs`) : on ne peut
+  // donc pas lire le defaut sur `orgA`. Une organisation neuve le porte.
   const defaut = await client.query(
-    'select collection_backfill_days as d from public.organizations where id = $1',
-    [ids.orgA],
+    `insert into public.organizations (name, slug)
+     values ('Organisation Defaut', 'test-defaut-fenetre')
+     returning backfill_days as d`,
   );
   expectEqual(
     'quatre-vingt-douze jours par defaut',
@@ -43,13 +46,14 @@ export async function run(client) {
   for (const [label, value, accepte] of [
     ['une semaine', 7, true],
     ['deux ans', 730, true],
+    ['dix ans', 3650, true],
     ['six jours', 6, false],
-    ['plus de deux ans', 731, false],
+    ['plus de dix ans', 3651, false],
     ['zero', 0, false],
   ]) {
     const result = await callOrCode(
       client,
-      'update public.organizations set collection_backfill_days = $2 where id = $1',
+      'update public.organizations set backfill_days = $2 where id = $1',
       [ids.orgA, value],
     );
     check(
@@ -67,10 +71,18 @@ export async function run(client) {
     );
     check(
       'le contexte utilisateur porte la fenetre',
-      Number(context.rows[0].v.collection_backfill_days) > 0,
+      Number(context.rows[0].v.backfill_days) > 0,
       'un agent ne saurait pas jusqu ou sa saisie peut remonter',
     );
   });
+
+  // LA FENETRE REVIENT GRANDE OUVERTE. Les suites qui suivent ecrivent des
+  // lignes datees de plusieurs mois ; les laisser derriere une fenetre de
+  // sept jours ferait echouer des tests qui ne parlent pas de la fenetre.
+  await client.query(
+    'update public.organizations set backfill_days = 3650 where id = $1',
+    [ids.orgA],
+  );
 
   // ===================================================================
   group('Retirer un membre : reserve au responsable');
@@ -317,7 +329,7 @@ export async function run(client) {
   const reglagesDe = async (org) =>
     (
       await client.query(
-        `select collection_backfill_days as b, receivable_due_days as d
+        `select backfill_days as b, receivable_due_days as d
            from public.organizations where id = $1`,
         [org],
       )
@@ -356,7 +368,7 @@ export async function run(client) {
   // source, et c'est PostgreSQL qui refuse.
   for (const [libelle, backfill, due, accepte] of [
     ['six jours de saisie', 6, null, false],
-    ['plus de deux ans', 731, null, false],
+    ['plus de dix ans', 3651, null, false],
     ['zero jour avant retard', null, 0, false],
     ['plus d un an avant retard', null, 366, false],
     ['une annee pleine', null, 365, true],

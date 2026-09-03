@@ -6,6 +6,7 @@ import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../domain/livestock_event.dart';
@@ -112,10 +113,11 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      // Deux ans en arriere : une poule pondeuse depasse rarement cet age,
-      // et une date plus ancienne serait presque toujours une faute de
-      // frappe.
-      firstDate: DateTime.now().subtract(const Duration(days: 730)),
+      // LA FENETRE DE L'ORGANISATION, comme toute saisie datee. Elle
+      // portait deux ans en dur : une ferme qui reprenait plus loin
+      // enregistrait sa production sans pouvoir declarer le cheptel qui
+      // l'avait pondue.
+      firstDate: backfillEarliestDay(ref.watch(backfillDaysProvider)),
       lastDate: DateTime.now(),
     );
     if (picked != null) onPicked(productionDay(picked));

@@ -12,9 +12,9 @@ import '../../features/livestock/domain/livestock_event.dart'
 /// samedi : sans ce champ, la marge du samedi serait fausse et celle du
 /// lundi aussi.
 ///
-/// LA FENETRE SE PASSE EN PARAMETRE. Une depense se rattrape sur un an,
-/// une mortalite sur la fenetre de rattrapage de l'organisation : les deux
-/// bornes ne relevent pas de ce widget, qui ne fait que les appliquer.
+/// LA FENETRE SE PASSE EN PARAMETRE. Elle vient du reglage de
+/// l'organisation, lu par `backfillDaysProvider` : elle ne releve pas de ce
+/// widget, qui ne fait que l'appliquer.
 class WoussonDateField extends StatelessWidget {
   const WoussonDateField({
     required this.label,
@@ -77,14 +77,11 @@ class WoussonDateField extends StatelessWidget {
   }
 }
 
-/// La fenetre d'une ecriture financiere : un an.
+/// Le premier jour qu'une saisie peut porter.
 ///
-/// Au-dela, c'est un exercice comptable clos, et la saisie serait presque
-/// toujours une faute de frappe.
-DateTime financeEarliestDay({DateTime? from}) =>
-    productionDay(from ?? DateTime.now()).subtract(const Duration(days: 365));
-
-/// La fenetre de rattrapage d'un geste de terrain.
+/// LA MEME REGLE QUE `app.assert_within_backfill_window`, cote serveur, et
+/// c'est voulu : un calendrier qui proposerait une date que le declencheur
+/// refuse ferait echouer la saisie apres que l'agent a tout tape.
 ///
 /// `- 1` : la fenetre COMPTE aujourd'hui. Sept jours signifie « cette
 /// journee et les six precedentes », pas huit dates ouvertes.

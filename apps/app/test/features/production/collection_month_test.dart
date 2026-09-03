@@ -155,34 +155,26 @@ void main() {
       );
     });
 
-    // LES TROIS GESTES DE L AGENT PARTAGENT LA MEME FENETRE. Il pouvait
+    // TOUTES LES SAISIES DATEES PARTAGENT LA MEME FENETRE. Il pouvait
     // rattraper la collecte du 28 sans pouvoir dater la mortalite du 28 :
-    // le taux de mortalite du 28 restait faux pour toujours.
-    test(
-      'la meme fenetre vaut pour la collecte, la mortalite et l aliment',
-      () {
-        final today = DateTime(2026, 8, 31);
-
-        // Une seule fonction est appelee par les trois feuilles : il n'y a
-        // donc rien a comparer entre elles, seulement a constater que la
-        // borne existe et remonte.
-        expect(backfillEarliestDay(92, from: today), DateTime(2026, 6, 1));
-        expect(backfillEarliestDay(30, from: today).isBefore(today), isTrue);
-      },
-    );
-
-    // UNE ECRITURE COMPTABLE N A PAS LA MEME FENETRE. Un an, parce
-    // qu'au-dela l'exercice est clos.
-    test('les ecritures financieres remontent d un an, pas de trois mois', () {
+    // le taux de mortalite du 28 restait faux pour toujours. Et la depense
+    // d aliment vivait sous une troisieme fenetre, ecrite en dur.
+    test('une seule fonction borne toutes les feuilles de saisie', () {
       final today = DateTime(2026, 8, 31);
 
-      expect(financeEarliestDay(from: today), DateTime(2025, 8, 31));
-      expect(
-        financeEarliestDay(
-          from: today,
-        ).isBefore(backfillEarliestDay(92, from: today)),
-        isTrue,
-      );
+      expect(backfillEarliestDay(92, from: today), DateTime(2026, 6, 1));
+      expect(backfillEarliestDay(30, from: today).isBefore(today), isTrue);
+    });
+
+    // LE PLAFOND DU SERVEUR OUVRE DIX ANS. Deux ans suffisaient a une
+    // reprise recente ; ils ne suffisent pas a une exploitation qui tient
+    // un cahier depuis 2018 et veut le porter en entier.
+    test('la borne haute du serveur ouvre dix ans', () {
+      final today = DateTime(2026, 8, 31);
+      final premier = backfillEarliestDay(3650, from: today);
+
+      expect(today.difference(premier).inDays, 3649);
+      expect(premier.year, 2016);
     });
   });
 
@@ -193,7 +185,7 @@ void main() {
       // choix de produit.
       const vide = UserContext.signedOut();
 
-      expect(vide.collectionBackfillDays, 92);
+      expect(vide.backfillDays, 92);
     });
 
     test('le serveur peut resserrer la fenetre', () {
@@ -203,11 +195,11 @@ void main() {
         'organization_id': 'org-1',
         'role': 'field_agent',
         'status': 'active',
-        'collection_backfill_days': 30,
+        'backfill_days': 30,
         'farm_ids': <String>['farm-1'],
       });
 
-      expect(context.collectionBackfillDays, 30);
+      expect(context.backfillDays, 30);
     });
 
     test('une valeur absente ne vaut pas zero', () {
@@ -220,7 +212,7 @@ void main() {
         'farm_ids': <String>['farm-1'],
       });
 
-      expect(context.collectionBackfillDays, 92);
+      expect(context.backfillDays, 92);
     });
   });
 }
