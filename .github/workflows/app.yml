@@ -172,6 +172,18 @@ jobs:
           name: web-release
           path: web-release
 
+      - name: Les jetons Cloudflare sont-ils poses ?
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN ou CLOUDFLARE_ACCOUNT_ID absent."
+            echo "::error::Settings > Secrets and variables > Actions."
+            echo "::error::Marche a suivre : docs/deploiement.md, section 5."
+            exit 1
+          fi
+
       - name: Publier
         uses: cloudflare/wrangler-action@v3
         with:
