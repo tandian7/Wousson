@@ -21,12 +21,11 @@ Deux faits contraignent la réponse :
    l'une ni l'autre n'a besoin d'un runtime.
 2. **Flutter n'existe pas dans l'image de build de Cloudflare Pages.**
    L'intégration Git de Pages sait lancer `npm run build` ; elle ne sait pas
-   compiler du Dart. Installer Flutter à chaque build dans le conteneur de
-   Pages est possible, lent, et casse au premier changement d'image.
+   compiler du Dart. On l'y installe couramment par un `git clone` en
+   commande de build : c'est lent, mais cela marche.
 
-Le monorepo ajoute une troisième contrainte : deux projets Pages branchés
-sur le même dépôt reconstruisent tous les deux à chaque commit, quel que
-soit le dossier touché.
+Le monorepo, lui, ne contraint rien : les *build watch paths* de Pages
+savent ne reconstruire que la surface touchée.
 
 ## Décision
 
@@ -42,19 +41,32 @@ La CI construit, vérifie, puis pousse l'artefact avec `wrangler pages
 deploy`. Cloudflare ne voit jamais le dépôt : il reçoit un dossier déjà
 compilé.
 
-**Trois raisons, dans cet ordre :**
+**La raison décisive, et elle est seule :** rien ne se déploie sans avoir
+été vérifié. Le job de publication dépend du job de vérification ; un build
+dont l'analyse ou les tests échouent n'a pas de job de déploiement à
+exécuter. C'est la priorité 1 de `CLAUDE.md` — l'exactitude des données —
+appliquée à la livraison. Pages compile et publie ; il ne lance ni
+`flutter analyze`, ni `flutter test`, ni l'export de la matrice de
+permissions que la suite SQL compare aux policies.
 
-- **Un seul mécanisme.** Faire construire le site par Pages et
-  l'application par Actions donnerait deux endroits où chercher quand un
-  déploiement échoue, deux façons de poser une variable, deux journaux.
-- **Le filtrage par chemin existe déjà.** Les workflows du dépôt ne
-  relancent la suite Flutter que si `apps/app/**` bouge
-  ([ADR-001](ADR-001-monorepo.md)). Le déploiement hérite de cette règle ;
-  l'intégration Git de Pages ne l'a pas.
-- **Rien ne se déploie sans être vérifié.** Le job de déploiement rejoue
-  l'analyse et les tests de sa surface avant de publier. C'est la priorité 1
-  de `CLAUDE.md` — l'exactitude des données — appliquée à la livraison :
-  un build rouge ne doit pas pouvoir atteindre un client.
+Deux raisons secondaires :
+
+- **Flutter n'est pas dans l'image de build de Pages.** Un
+  `git clone flutter && flutter build web` en commande de build fonctionne
+  — c'est une pratique courante — mais il faut alors épingler un tag, pas
+  la branche `stable` : sinon la production change de compilateur le jour
+  où Flutter publie, sans qu'aucun commit ne le dise, et l'artefact livré
+  est compilé par une chaîne d'outils avec laquelle aucun test n'a tourné.
+- **Un seul mécanisme.** Deux systèmes de publication, ce sont deux
+  endroits où chercher quand un déploiement échoue, deux façons de poser
+  une variable, deux journaux.
+
+**Un argument a été écarté après vérification.** La première rédaction
+avançait que l'intégration Git de Pages ne savait pas filtrer par chemin
+dans un monorepo. C'est faux : les *build watch paths* existent et
+couvrent ce cas. La seule réserve est que Pages ignore le filtrage quand
+un push porte plus de 3 000 fichiers ou plus de 20 commits. Ce n'est pas
+ce qui fonde la décision.
 
 **La configuration du client est écrite au moment du build**, jamais lue à
 l'exécution. Un export statique n'a pas de serveur pour injecter une
@@ -77,6 +89,14 @@ projet Supabase, sans quoi les liens d'invitation et de réinitialisation
 sont refusés et la personne reste dehors. C'est une valeur de tableau de
 bord, invisible depuis le dépôt : elle est consignée dans
 [docs/deploiement.md](../deploiement.md).
+
+**Les prévisualisations par pull request sont rendues explicitement.**
+C'était le seul avantage réel de l'intégration Git de Pages. `wrangler
+pages deploy --branch=pr-<n>` les produit depuis la CI, et l'adresse est
+postée en commentaire sur la pull request. Le jeton peut manquer — sur une
+PR issue d'un fork, les secrets ne sont pas exposés : la prévisualisation
+se saute alors, là où le déploiement de production échoue bruyamment. Une
+prévisualisation est un confort, pas une garantie.
 
 **Deux jetons Cloudflare vivent dans les secrets GitHub** :
 `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID`. Le jeton porte la seule

@@ -128,7 +128,6 @@ jobs:
       # Recompiler dans le job de deploiement livrerait des octets que
       # personne n'a testes.
       - name: Conserver le build Web
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: web-release
@@ -190,3 +189,63 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy web-release --project-name=wousson-app --branch=main
+
+  # Previsualisation par pull request. Meme artefact que la production :
+  # ce qu'on relit dans le navigateur est ce qui partira.
+  #
+  # Le jeton peut manquer -- fork, ou Cloudflare pas encore configure. Une
+  # previsualisation se saute ; le deploiement de production, non.
+  previsualisation:
+    name: Previsualisation Cloudflare
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cloudflare est-il configure ?
+        id: jeton
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "pret=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+            echo "::notice::Jeton Cloudflare absent : previsualisation sautee."
+          fi
+
+      - name: Recuperer le build verifie
+        if: steps.jeton.outputs.pret == 'oui'
+        uses: actions/download-artifact@v4
+        with:
+          name: web-release
+          path: web-release
+
+      - name: Publier la previsualisation
+        id: publication
+        if: steps.jeton.outputs.pret == 'oui'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy web-release --project-name=wousson-app
+            --branch=pr-${{ github.event.pull_request.number }}
+
+      - name: Donner l'adresse dans la pull request
+        if: steps.jeton.outputs.pret == 'oui'
+        uses: actions/github-script@v7
+        env:
+          URL: ${{ steps.publication.outputs.deployment-url }}
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `Application previsualisee : ${process.env.URL}`,
+            });

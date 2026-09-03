@@ -113,3 +113,77 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
           command: pages deploy out --project-name=wousson-site --branch=main
+
+  # Previsualisation par pull request.
+  #
+  # Le jeton peut manquer -- secrets indisponibles sur une PR issue d'un
+  # fork, ou Cloudflare pas encore configure. Une previsualisation est un
+  # confort, pas une garantie : elle se saute, la ou le deploiement de
+  # production echoue bruyamment.
+  previsualisation:
+    name: Previsualisation Cloudflare
+    runs-on: ubuntu-latest
+    needs: verify
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cloudflare est-il configure ?
+        id: jeton
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "pret=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+            echo "::notice::Jeton Cloudflare absent : previsualisation sautee."
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.jeton.outputs.pret == 'oui'
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Dependances
+        if: steps.jeton.outputs.pret == 'oui'
+        run: npm ci
+
+      - name: Build
+        if: steps.jeton.outputs.pret == 'oui'
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://wousson.com' }}
+          NEXT_PUBLIC_APP_URL: ${{ vars.APP_URL || 'https://app.wousson.com' }}
+          NEXT_PUBLIC_APP_ENV: staging
+        run: npm run build
+
+      - name: Publier la previsualisation
+        id: publication
+        if: steps.jeton.outputs.pret == 'oui'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/web
+          command: >-
+            pages deploy out --project-name=wousson-site
+            --branch=pr-${{ github.event.pull_request.number }}
+
+      - name: Donner l'adresse dans la pull request
+        if: steps.jeton.outputs.pret == 'oui'
+        uses: actions/github-script@v7
+        env:
+          URL: ${{ steps.publication.outputs.deployment-url }}
+        with:
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `Site public previsualise : ${process.env.URL}`,
+            });
