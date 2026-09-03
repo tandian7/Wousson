@@ -64,21 +64,44 @@ pas une option de repli tenable.
 
 Brevo → **Senders, Domains & Dedicated IPs → Domains → Authenticate**.
 Brevo affiche des enregistrements **propres à votre compte** — le sélecteur
-DKIM et la clé sont uniques. Les recopier tels quels dans Cloudflare →
-**DNS → Records** :
+DKIM et la clé sont uniques. Les recopier dans Cloudflare → **DNS → Records**,
+avec le proxy **désactivé** (nuage gris) : un enregistrement TXT ne se proxie
+pas.
 
-| Type | Nom | Contenu | Proxy |
-| --- | --- | --- | --- |
-| TXT | `@` | SPF, fourni par Brevo | — |
-| TXT | sélecteur DKIM fourni | clé fournie | — |
-| TXT | `_dmarc` | politique DMARC | — |
-| TXT | code de vérification Brevo | valeur fournie | — |
+| Type | Nom | Contenu |
+| --- | --- | --- |
+| TXT | `@` | SPF — **à fusionner**, voir ci-dessous |
+| TXT | sélecteur DKIM fourni par Brevo | clé fournie par Brevo |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:vous@wousson.com` |
+| TXT | code de vérification Brevo | valeur fournie par Brevo |
 
-Ne recopiez aucune valeur trouvée ailleurs que dans votre propre écran
-Brevo : un SPF emprunté fait échouer l'authentification sans message clair.
+### Le SPF se fusionne, il ne s'ajoute pas
 
-Si un SPF existe déjà sur `@`, **le fusionner** — un domaine ne doit porter
-qu'un seul enregistrement SPF. Deux SPF valent zéro SPF.
+**La zone porte déjà un SPF**, parce que le courrier du domaine est chez
+OVH :
+
+```
+v=spf1 include:mx.ovh.com -all
+```
+
+Ajouter un second enregistrement SPF n'autorise pas Brevo : cela **invalide
+les deux**. Un domaine ne peut en porter qu'un. Il faut donc modifier
+l'existant :
+
+```
+v=spf1 include:mx.ovh.com include:spf.brevo.com -all
+```
+
+L'ordre est indifférent, `-all` reste en dernier. Deux `include` consomment
+deux des dix résolutions DNS qu'autorise SPF : il reste de la marge.
+
+**Ne touchez pas aux enregistrements MX.** Ils pointent vers
+`mx1/2/3.mail.ovh.net` et portent le courrier entrant du domaine. Les
+supprimer en croyant faire de la place couperait la réception.
+
+`noreply@wousson.com` n'a pas besoin d'exister comme boîte aux lettres :
+c'est une adresse d'émission. Les réponses éventuelles retomberont chez
+OVH, ce qui est le comportement voulu.
 
 ## 3. Réglages du tableau de bord Supabase
 
@@ -107,11 +130,24 @@ s'ouvrent depuis la console plateforme, par un compte `platform_admin`.
    quelques minutes à 24 h.
 2. **Cloudflare → SSL/TLS** : mode **Full (strict)**.
 3. Créer les deux projets Pages, **sans les connecter à GitHub** — la CI
-   pousse les artefacts elle-même (ADR-013) :
-   - `wousson-site`, domaine `wousson.com` (et `www` en redirection)
-   - `wousson-app`, domaine `app.wousson.com`
-4. Dans chaque projet : **Custom domains** → ajouter le domaine. Cloudflare
-   pose le CNAME lui-même puisque la zone est chez lui.
+   pousse les artefacts elle-même (ADR-013).
+4. Dans chaque projet : **Custom domains** → **Set up a custom domain**.
+   Cloudflare pose l'enregistrement lui-même puisque la zone est chez lui —
+   un CNAME pour `app`, aplati par CNAME flattening sur l'apex.
+
+### L'apex porte déjà des enregistrements
+
+`wousson.com` répond aujourd'hui sur des A et AAAA proxifiés qui mènent à la
+page de parking OVH. **Ils entrent en conflit avec le domaine
+personnalisé** : Cloudflare proposera de les remplacer, ou refusera tant
+qu'ils sont là. Les supprimer est la bonne réponse — la page « Site en
+construction » n'a plus de raison d'être.
+
+`app.wousson.com` n'existe pas encore en DNS : rien à nettoyer de ce côté.
+
+Là encore, **les MX ne se touchent pas**. Supprimer « tous les anciens
+enregistrements » emporterait le courrier du domaine avec la page de
+parking.
 
 ## 5. Secrets et variables GitHub
 
