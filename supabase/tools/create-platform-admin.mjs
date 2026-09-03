@@ -9,9 +9,13 @@ import { connect } from '../tests/harness.mjs';
 
 const EMAIL = process.argv[2];
 if (!EMAIL) {
-  console.error('usage : node create_admin.mjs <adresse@exemple.com>');
+  console.error('usage : node create-platform-admin.mjs <adresse> [note]');
   process.exit(1);
 }
+
+// La note etait ecrite en dur a 'compte de test', ce que le premier compte
+// reel de l'equipe n'est pas.
+const NOTE = process.argv[3] ?? 'compte administrateur Wousson';
 
 /** Mot de passe lisible, sans caracteres ambigus. */
 function generatePassword() {
@@ -72,8 +76,8 @@ try {
   // l'API cliente.
   await client.query(
     `insert into app.platform_admins (user_id, note)
-     values ($1, 'compte de test cree par la mise en place du socle')`,
-    [userId],
+     values ($1, $2)`,
+    [userId, NOTE],
   );
 
   const profile = await client.query(
