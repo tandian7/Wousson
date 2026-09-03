@@ -135,14 +135,14 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 28 migrations : 21 tables, 4 vues calculées, 49 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 389 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
+| `supabase/migrations/` | 38 migrations : 21 tables, 4 vues calculées, 49 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 518 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |
 | `apps/app/lib/app/shell/` | Registre des routes, onglets par rôle, groupes métier, sidebar Web |
 | `apps/app/lib/app/theme/` | Tokens : couleurs, espacements, rayons, seuils |
-| `apps/app/lib/shared/widgets/` | Design system : 10 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
+| `apps/app/lib/shared/widgets/` | Design system : 13 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
 | `apps/app/lib/core/auth/` | Supabase Auth, périmètre lu depuis RLS |
 | `supabase/tools/` | Scripts qui **écrivent réellement** en base |
 | `apps/web/src/content/` | Contenu du site public, typé et versionné. Les pages le lisent, elles ne l'écrivent pas |

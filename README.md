@@ -11,8 +11,10 @@ Code de production. Les regles qui gouvernent ce depot sont dans
 isolation multi-tenant, navigation, journal d'audit, agregats par periode. Le
 metier, lui, commence a peine.
 
-Neuf ecrans sur vingt-trois font quelque chose. Les autres affichent le titre
-et la description de ce qu'ils contiendront.
+Les vingt-trois ecrans du registre sont branches : chacun lit la base et
+ecrit ce que son role autorise. Ce qui manque n'est plus de l'ecran vide,
+c'est du metier -- comparaison de periodes, journal d'activite cote client,
+abonnements payants.
 
 ### Deux decisions recentes a connaitre avant de lire le code
 
@@ -38,9 +40,13 @@ creation.
 | Mortalite | agent terrain | declare, met a jour l'effectif immediatement, plafonne a l'effectif reel |
 | Collecte | agent terrain | alveoles et unites, casses et sales, taux de ponte immediat, une par ferme et par jour |
 | Accueil, Production, Finances | responsable | suivi par jour, semaine, mois, annee sur les quatre dimensions |
+| Stocks, Aliment | gestionnaire, agent terrain | entrees, sorties, historique par article avec l'auteur de chaque saisie |
+| Ventes, Depenses, Creances, Marges | gestionnaire, responsable | ecritures par devise, encaissements, restes dus |
+| Arrivages, Mouvements, Historique | responsable | evenements du cheptel, transferts entre fermes en une seule ecriture |
+| Fermes, Parametres | responsable | devise, reglages d'exploitation, securite du compte |
 | Utilisateurs | responsable, plateforme | invite, revoque, jeton a usage unique |
-| Organisations | plateforme | ouvre un client avec sa ferme et son responsable |
-| Compte | tous | identite, autres fonctionnalites, deconnexion |
+| Organisations, Support | plateforme | ouvre un client avec sa ferme et son responsable, lit le journal d'audit |
+| Compte | tous | identite, photo, autres fonctionnalites, deconnexion |
 
 ### Le suivi par periode
 
@@ -64,16 +70,15 @@ Tout est calcule par PostgreSQL a la demande, jamais stocke -- meme regle que
 l'effectif. Voir [docs/indicateurs.md](docs/indicateurs.md) et
 [ADR-010](docs/architecture/ADR-010-suivi-par-periode.md).
 
-### Ce qui n'est encore que de l'affichage
+### Ce qui reste a ecrire
 
-Activite, Historique, Arrivages, Mouvements, Reformes, Aliment, Inventaire,
-Ventes, Depenses, Creances, Fermes, Abonnement, Support, et les pages d'aide.
+Le paiement des abonnements : la table `plans` ne porte aucune offre
+publiee, et les Edge Functions `stripe-webhook` et `mobile-money-webhook`
+sont des dossiers vides. Rien n'encaisse encore.
 
-Ces ecrans existent, sont atteignables et respectent les permissions -- mais
-leur contenu reste a ecrire. Chacun affiche ce qu'il portera.
-
-Les six sections de **Parametres** sont declarees et inertes : chacune porte
-la contrainte a trancher avant de l'implementer.
+La comparaison de periodes -- « ce mois contre le mois dernier » -- et le
+journal d'activite cote client, dont la permission `audit.read` existe deja
+sans ecran pour elle.
 
 ### Aucune donnee metier dans le code
 
@@ -391,9 +396,10 @@ Jamais la cle `service_role`.
 
 ## Design system
 
-Onze composants dans [apps/app/lib/shared/widgets/](apps/app/lib/shared/widgets/) :
-boutons, champ, compteur, carte, badge, barre de progression, notification,
-loader, etat vide, etat d'erreur, marque.
+Treize composants dans [apps/app/lib/shared/widgets/](apps/app/lib/shared/widgets/) :
+boutons, champ, champ de date, champ d'unite, compteur, carte, badge, barre
+de progression, notification, loader, etat vide, etat d'erreur, lien vers le
+site public. La marque vit dans `brand/`.
 
 Le compteur merite un mot : cibles de 56 px, bien au-dela des 44 px
 minimum. `docs/roles-access.md` demande pour l'agent terrain « aucun clavier
@@ -431,7 +437,7 @@ valeur visuelle vient de `app/theme/` : si un token manque, on l'ajoute.
 | [docs/security/environment-variables.md](docs/security/environment-variables.md) | Variables publiques, secrets, `.env`, secrets CI |
 | [docs/architecture/](docs/architecture/) | Decisions d'architecture (ADR) |
 
-Dix decisions structurantes, chacune ecrite AVANT son implementation :
+Douze decisions structurantes, chacune ecrite AVANT son implementation :
 
 | ADR | Ce qu'elle fixe |
 | --- | --- |
@@ -445,6 +451,8 @@ Dix decisions structurantes, chacune ecrite AVANT son implementation :
 | [008](docs/architecture/ADR-008-supabase-source-unique.md) | Supabase est la seule source de donnees |
 | [009](docs/architecture/ADR-009-la-ferme-porte-le-cheptel.md) | La ferme porte le cheptel : ni lot, ni batiment |
 | [010](docs/architecture/ADR-010-suivi-par-periode.md) | Suivi par periode, agregats calcules et jamais stockes |
+| ~~[011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte reste le geste du seul agent |
+| [012](docs/architecture/ADR-012-alertes-calculees-a-la-demande.md) | Alertes produites par le client, pour lui seul. Un seul canal : l'application |
 
 Une ADR remplacee n'est pas supprimee : son raisonnement reste le meilleur
 point de depart le jour ou la question se rouvre.
@@ -453,19 +461,16 @@ point de depart le jour ou la question se rouvre.
 
 Dans l'ordre ou ces chantiers se tiennent :
 
-1. **Stocks et aliment** -- saisie des entrees et sorties, deduction
-   automatique depuis le ratio par poule, autonomie en jours, alerte de
-   rupture. Le SUIVI de l'aliment existe deja ; ce qui manque, c'est de quoi
-   l'alimenter autrement que par un script.
-2. **Ventes et depenses** -- avec justificatif photographie. Le gestionnaire
-   n'a encore aucun ecran qui ecrit, alors que ses chiffres remontent deja
-   dans les indicateurs.
-3. **Journal d'activite cote client** -- « qui a saisi quoi, quand, depuis
+1. **Justificatif photographie** sur une depense et sur une vente. Le
+   bucket, ses policies et `FinanceRepository.attachToExpense` existent
+   deja ; aucun ecran ne les appelle encore. C'est le seul endroit du depot
+   ou une methode attend son ecran.
+2. **Journal d'activite cote client** -- « qui a saisi quoi, quand, depuis
    quel appareil ». La permission `audit.read` est accordee au responsable
    et n'a aucun ecran.
-4. **Comparaison de periodes** -- « ce mois contre le mois dernier ». Le
+3. **Comparaison de periodes** -- « ce mois contre le mois dernier ». Le
    calcul est trivial, la presentation ne l'est pas.
-5. **Abonnements** -- plans, paiements, essais. Rien n'est branche.
+4. **Abonnements** -- plans, paiements, essais. Rien n'est branche.
 
 **L'offline reviendra probablement**, et ce sera un ADR a part entiere. Il
 devra traiter ce que l'ADR-006 decrivait sans que ce soit ecrit : le tirage
