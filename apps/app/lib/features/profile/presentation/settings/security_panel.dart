@@ -15,10 +15,22 @@ import 'settings_shared.dart';
 /// dix minutes suffirait a prendre le compte -- et en Guinee, un telephone
 /// se prete.
 ///
-/// L'ADRESSE NE CHANGE PAS TOUT DE SUITE. Un message de confirmation part
-/// vers la NOUVELLE adresse ; tant qu'il n'est pas ouvert, la connexion se
-/// fait avec l'ancienne. C'est GoTrue qui l'impose, et c'est ce qui empeche
-/// de se verrouiller dehors avec une faute de frappe.
+/// L'ADRESSE NE CHANGE PAS TOUT DE SUITE. Un message part vers la NOUVELLE
+/// adresse ; tant que son lien n'est pas ouvert, la connexion se fait avec
+/// l'ancienne. C'est ce qui empeche de se verrouiller dehors avec une
+/// faute de frappe.
+///
+/// DEUX PREUVES, DANS CET ORDRE : le mot de passe d'abord -- [_run]
+/// re-authentifie avant d'envoyer quoi que ce soit -- puis l'acces a la
+/// nouvelle boite. `secure_email_change_enabled` est donc a `false` : le
+/// second courriel, vers l'ancienne adresse, ferait une troisieme preuve
+/// dont personne n'a besoin, et c'est lui qui bloquait les changements a
+/// une confirmation sur deux.
+///
+/// L'ATTENTE SE VOIT. Une demande envoyee et pas encore confirmee
+/// n'apparaissait nulle part : le formulaire redevenait vide, comme avant
+/// la demande, et l'utilisateur cherchait la panne du cote de son mot de
+/// passe.
 class SecurityPanel extends ConsumerStatefulWidget {
   const SecurityPanel({super.key});
 
@@ -114,6 +126,13 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
   Widget build(BuildContext context) {
     final repository = ref.read(profileRepositoryProvider);
 
+    // L'identite vient du jeton courant. `pendingEmail` y apparait des que
+    // le changement est demande, et disparait quand les deux confirmations
+    // sont faites.
+    final user = ref.watch(authUserProvider).value;
+    final current = user?.email;
+    final pending = user?.pendingEmail;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
@@ -174,36 +193,24 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         ),
 
         const SizedBox(height: WoussonSpacing.xl),
-        const PanelSection(label: 'Appareils connectes'),
-
-        // POUR CELUI QUI DOUTE SANS VOULOIR TOUT CHANGER. Un telephone
-        // oublie chez un client, une session laissee ouverte sur un poste
-        // partage : il n'y a pas toujours de mot de passe a changer, mais
-        // il y a toujours une session a fermer.
-        //
-        // Le mot de passe actuel reste exige -- c'est `_run` qui le
-        // verifie -- sans quoi un poste laisse deverrouille cinq minutes
-        // suffirait a deconnecter quelqu'un de partout.
-        WoussonButton.secondary(
-          label: 'Deconnecter les autres appareils',
-          // NI ICONE, NI LARGEUR IMPOSEE. Le contenu d'un bouton Wousson
-          // est une Row a taille minimale : une icone plus ce libelle
-          // deborde de quarante pixels sur un ecran de 390. Le libelle
-          // complet dit mieux ce qui va se passer qu'une icone plus une
-          // abreviation.
-          expanded: true,
-          loading: _busy,
-          onPressed: _current.text.isNotEmpty && !_busy
-              ? () => _run(
-                  () => ref.read(authRepositoryProvider).signOutOtherSessions(),
-                  'Les autres appareils sont deconnectes. Vous restez '
-                  'connecte ici.',
-                )
-              : null,
-        ),
-
-        const SizedBox(height: WoussonSpacing.xl),
         const PanelSection(label: 'Changer l adresse de connexion'),
+
+        // CE QUI MANQUAIT LE JOUR OU QUELQU'UN S'EST RETROUVE BLOQUE.
+        // Un changement a moitie confirme ne se voit nulle part : l'ecran
+        // affichait le meme formulaire vide qu'avant la demande, et
+        // l'utilisateur cherchait la panne du cote de son mot de passe.
+        if (pending != null) ...<Widget>[
+          WoussonNotification(
+            tone: WoussonNotificationTone.warning,
+            title: 'Changement d adresse en attente',
+            message:
+                'Ouvrez le lien de confirmation envoye a $pending. Tant qu il '
+                'n est pas ouvert, connectez-vous avec '
+                '${current ?? 'votre adresse actuelle'}.',
+          ),
+          const SizedBox(height: WoussonSpacing.md),
+        ],
+
         WoussonTextField(
           controller: _email,
           label: 'Nouvelle adresse',
@@ -219,7 +226,8 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
               ? () => _run(
                   () => repository.updateEmail(_email.text.trim()),
                   'Un message de confirmation est parti vers la nouvelle '
-                  'adresse.',
+                  'adresse. Ouvrez son lien pour terminer. Jusque-la, vous '
+                  'vous connectez avec votre adresse actuelle.',
                 )
               : null,
         ),

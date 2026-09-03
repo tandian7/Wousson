@@ -8,10 +8,22 @@ library;
 
 /// Utilisateur authentifie, reduit a ce dont l'application a besoin.
 class AuthUser {
-  const AuthUser({required this.id, this.email});
+  const AuthUser({required this.id, this.email, this.pendingEmail});
 
   final String id;
   final String? email;
+
+  /// Adresse demandee, pas encore effective.
+  ///
+  /// GoTrue exige DEUX confirmations quand « secure email change » est
+  /// actif : une depuis l'ancienne adresse, une depuis la nouvelle. Tant
+  /// que les deux ne sont pas ouvertes, [email] reste l'ancienne et c'est
+  /// avec elle qu'on se connecte.
+  ///
+  /// Sans ce champ, l'ecran ne pouvait pas dire a quelqu'un pourquoi sa
+  /// nouvelle adresse ne fonctionne pas : il lui annonçait un changement
+  /// fait, alors qu'il etait a moitie fait.
+  final String? pendingEmail;
 
   @override
   bool operator ==(Object other) =>
@@ -114,8 +126,12 @@ abstract interface class AuthRepository {
   /// l'appareil courant -- c'est le defaut de GoTrue, et il est juste :
   /// quitter l'application sur son telephone ne doit pas deconnecter son
   /// collegue. Mais quelqu'un dont le mot de passe a fuite n'avait alors
-  /// aucun moyen d'expulser l'intrus, l'application n'ayant pas d'ecran
-  /// « appareils connectes ». Un audit l'a releve (AUTH-1).
+  /// aucun moyen d'expulser l'intrus. Un audit l'a releve (AUTH-1).
+  ///
+  /// UN SEUL APPELANT : le changement de mot de passe, qui la declenche
+  /// sans la demander. C'est le seul chemin qui expulse un intrus, et il
+  /// est le bon -- laisser l'intrus dehors sans changer le mot de passe
+  /// qu'il connait ne le tiendrait qu'une minute.
   ///
   /// `others` PLUTOT QUE `global` : l'utilisateur reste connecte la ou il
   /// vient d'agir. Le deconnecter lui aussi transformerait une mesure de

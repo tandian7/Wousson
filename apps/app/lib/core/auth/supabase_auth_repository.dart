@@ -115,6 +115,11 @@ class SupabaseAuthRepository implements AuthRepository {
 
   AuthUser? _toUser(supabase.User? user) {
     if (user == null) return null;
-    return AuthUser(id: user.id, email: user.email);
+    return AuthUser(
+      id: user.id,
+      email: user.email,
+      // `new_email` est vide des que les deux confirmations sont faites.
+      pendingEmail: (user.newEmail?.isEmpty ?? true) ? null : user.newEmail,
+    );
   }
 }

@@ -58,6 +58,26 @@ minimum_password_length = 8
 enable_signup = false
 enable_confirmations = true
 
+# UNE SEULE CONFIRMATION, VERS LA NOUVELLE ADRESSE.
+#
+# Le defaut de GoTrue est la double confirmation : un lien a l'ancienne
+# adresse, un a la nouvelle, et la bascule n'a lieu qu'une fois les deux
+# ouverts. Ce n'est pas ce que le produit veut, et surtout ce n'est pas ce
+# que l'ecran disait -- il annoncait un seul message. Quelqu'un s'est
+# retrouve avec un changement bloque a une confirmation sur deux, sans
+# rien a l'ecran pour le lui dire.
+#
+# LA PREUVE RESTE DOUBLE, dans l'autre ordre : l'ecran exige le mot de
+# passe AVANT d'envoyer (`SecurityPanel._run` re-authentifie), et le lien
+# prouve l'acces a la nouvelle boite. Un poste laisse deverrouille ne
+# suffit donc toujours pas a detourner l'adresse de connexion.
+#
+# CE FICHIER NE PILOTE QUE LE LOCAL. La meme valeur doit etre posee dans
+# le Dashboard du projet de production (Authentication > Providers >
+# Email > Secure email change), sans quoi la production garde la double
+# confirmation.
+secure_email_change_enabled = false
+
 # SMTP LOCAL. En production, ces valeurs se saisissent dans le Dashboard
 # (Authentication > SMTP Settings) : ce fichier ne sert qu'au poste de
 # developpement.

@@ -13,9 +13,12 @@ import 'package:wousson/features/profile/presentation/settings/security_panel.da
 /// Reprendre le controle d'un compte compromis.
 ///
 /// CONSTAT D'AUDIT AUTH-1. `signOut()` de GoTrue est en portee `local` :
-/// se deconnecter ne ferme que l'appareil courant. Sans ecran « appareils
-/// connectes », quelqu'un dont le mot de passe a fuite n'avait aucun moyen
-/// d'expulser l'intrus.
+/// se deconnecter ne ferme que l'appareil courant, et quelqu'un dont le
+/// mot de passe a fuite n'avait aucun moyen d'expulser l'intrus.
+///
+/// LE CHANGEMENT DE MOT DE PASSE EST LE SEUL CHEMIN, et il ferme les
+/// autres sessions sans qu'on ait a le demander. C'est donc la seule
+/// propriete a tenir, et ce fichier la tient.
 ///
 /// CE FICHIER FIGE LE COMPORTEMENT REEL plutot que de le supposer : GoTrue
 /// v2.196 ne ferme pas les autres sessions lors d'un changement de mot de
@@ -161,35 +164,39 @@ void main() {
     expect(auth.deconnexionsLocales, 0);
   });
 
-  testWidgets('les autres appareils se ferment sans changer de mot de passe', (
-    tester,
-  ) async {
-    await monter(tester);
-
-    // POUR CELUI QUI DOUTE SANS VOULOIR TOUT CHANGER : un telephone oublie
-    // chez un client, une session laissee ouverte sur un poste partage.
-    await saisir(tester, 'Mot de passe actuel', 'ancien-mot-de-passe');
-
-    await tester.tap(
-      find.widgetWithText(OutlinedButton, 'Deconnecter les autres appareils'),
-    );
-    await tester.pumpAndSettle();
-
-    expect(auth.autresSessionsFermees, 1);
-    expect(auth.motsDePasseChanges, 0);
-    expect(auth.deconnexionsLocales, 0);
-  });
-
   testWidgets('sans le mot de passe actuel, rien ne part', (tester) async {
     await monter(tester);
 
-    // UN POSTE LAISSE DEVERROUILLE CINQ MINUTES ne doit pas suffire a
-    // deconnecter quelqu'un de partout.
-    final bouton = tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'Deconnecter les autres appareils'),
+    // UN POSTE LAISSE DEVERROUILLE CINQ MINUTES ne doit rien permettre.
+    // Les deux gestes de cet ecran exigent le mot de passe actuel : celui
+    // qui change l'adresse de connexion comme celui qui change le mot de
+    // passe. Sans lui, les deux boutons restent morts.
+    await saisir(tester, 'Nouvelle adresse', 'moi@ailleurs.invalid');
+    await saisir(tester, 'Nouveau mot de passe', 'nouveau-mot-de-passe');
+    await saisir(
+      tester,
+      'Confirmer le nouveau mot de passe',
+      'nouveau-mot-de-passe',
     );
 
-    expect(bouton.onPressed, isNull);
+    expect(
+      tester
+          .widget<OutlinedButton>(
+            find.widgetWithText(OutlinedButton, 'Changer l adresse'),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Changer le mot de passe'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    expect(auth.motsDePasseChanges, 0);
     expect(auth.autresSessionsFermees, 0);
   });
 }
