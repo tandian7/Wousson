@@ -34,6 +34,14 @@ import { run as runPeriodTests } from './period-tracking.test.mjs';
 import { run as runAgentWriteTests } from './agent-writes.test.mjs';
 import { run as runOperatorWriteTests } from './operator-writes.test.mjs';
 import { run as runStorageTests } from './storage.test.mjs';
+import { run as runAvatarTests } from './avatars.test.mjs';
+import { run as runNotificationTests } from './notifications.test.mjs';
+import { run as runTransferTests } from './transfers.test.mjs';
+import { run as runSubscriptionGateTests } from './subscription-gate.test.mjs';
+import { run as runOverpaymentTests } from './payment-overpayment.test.mjs';
+import { run as runHardeningTests } from './hardening.test.mjs';
+import { run as runMemberRemovalTests } from './member-removal.test.mjs';
+import { run as runDeletionTests } from './platform-deletion.test.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, '..', 'migrations');
@@ -83,6 +91,21 @@ try {
   await runAgentWriteTests(client);
   await runOperatorWriteTests(client);
   await runStorageTests(client);
+  await runAvatarTests(client);
+  await runNotificationTests(client);
+  await runTransferTests(client);
+  await runSubscriptionGateTests(client);
+  await runOverpaymentTests(client);
+  await runHardeningTests(client);
+
+  // APRES LES NOTIFICATIONS, jamais avant : cette suite retire l agent de
+  // son organisation, et un compte sans appartenance ne recoit plus rien.
+  await runMemberRemovalTests(client);
+
+  // EN DERNIER, et ce n est pas negociable : ces tests suppriment des
+  // fixtures que les suites precedentes lisent. Tout est annule a la fin,
+  // mais pas entre deux suites.
+  await runDeletionTests(client);
   failures = report();
 } catch (error) {
   console.error('\nErreur pendant les tests :');

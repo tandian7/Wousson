@@ -63,6 +63,39 @@ function resolveProjectRef() {
   );
 }
 
+/**
+ * Base explicitement designee par `SUPABASE_DB_URL`.
+ *
+ * POURQUOI CETTE PORTE EXISTE. Le test de concurrence des paiements ne
+ * peut pas tourner dans une transaction annulee : il lui faut deux
+ * connexions qui valident vraiment. Il ecrit donc, puis efface. Le faire
+ * contre la production serait imprudent, et le harnais ne savait viser
+ * qu'elle.
+ *
+ * ELLE NE S'OUVRE QUE SI ON LA NOMME. Aucune valeur par defaut, aucune
+ * lecture de fichier : sans la variable, le harnais reste sur le pooler du
+ * projet lie, exactement comme avant. Une base de test ne devient jamais
+ * la cible par accident, et la production ne le devient jamais par oubli.
+ */
+export function explicitDatabaseUrl() {
+  const raw = process.env.SUPABASE_DB_URL;
+  if (!raw) return null;
+
+  const url = new URL(raw);
+  return {
+    host: url.hostname,
+    port: Number(url.port || 5432),
+    user: decodeURIComponent(url.username),
+    password: decodeURIComponent(url.password),
+    database: url.pathname.replace(/^\//, '') || 'postgres',
+    ssl: url.searchParams.get('sslmode') === 'disable'
+      ? false
+      : { rejectUnauthorized: false },
+    statement_timeout: 30_000,
+    connectionTimeoutMillis: 20_000,
+  };
+}
+
 export function buildConfig() {
   const password =
     process.env.SUPABASE_DB_PASSWORD ??

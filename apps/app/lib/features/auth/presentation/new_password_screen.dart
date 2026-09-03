@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/brand/wousson_logo.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -70,9 +71,12 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error =
-            'Le mot de passe n a pas pu etre change. Le lien a peut-etre '
-            'expire : demandez-en un nouveau. ($error)';
+        _error = describeFailure(
+          error,
+          action:
+              'Le mot de passe n a pas pu etre change. Le lien a peut-etre '
+              'expire : demandez-en un nouveau.',
+        ).message;
       });
     }
   }

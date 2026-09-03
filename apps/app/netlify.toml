@@ -1,0 +1,99 @@
+# Application Wousson, build Web.
+#
+# Base directory a regler sur `apps/app` dans Netlify.
+#
+# LE SDK N'EST PAS DANS L'IMAGE NETLIFY. On le clone au build, sur la
+# version EXACTE du poste de developpement : `stable` livrerait un jour une
+# version differente de celle qui a passe les tests, et l'ecart se
+# decouvrirait en production.
+#
+# LE BUILD DURE ENVIRON CINQ MINUTES, dont trois pour le clone. C'est le
+# prix d'un environnement reproductible.
+#
+# AUCUN SECRET. Tout ce qui passe en `--dart-define` finit dans le bundle
+# JavaScript, lisible par n'importe quel visiteur. Seules des valeurs
+# publiques par conception y figurent, et
+# `test/core/config/no_server_secrets_test.dart` echoue si une cle serveur
+# s'y glisse.
+#
+# A poser dans Netlify > Site configuration > Environment variables :
+#
+#   SUPABASE_URL        publique
+#   SUPABASE_ANON_KEY   publique, protegee par RLS cote PostgreSQL
+#   PUBLIC_SITE_URL     l'adresse du site public, ouvert depuis l'aide
+#
+# JAMAIS : SUPABASE_SERVICE_ROLE_KEY, BREVO_SMTP_KEY, ni aucune cle
+# serveur. Elles n'ont leur place que dans les Edge Functions.
+
+[build]
+  publish = "build/web"
+  command = """
+    set -e
+    FLUTTER_VERSION=3.41.4
+    if [ ! -d "$HOME/flutter" ]; then
+      git clone https://github.com/flutter/flutter.git \
+        --depth 1 --branch "$FLUTTER_VERSION" "$HOME/flutter"
+    fi
+    export PATH="$HOME/flutter/bin:$PATH"
+    flutter --version
+    flutter pub get
+    flutter build web --release \
+      --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+      --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+      --dart-define=PUBLIC_SITE_URL="$PUBLIC_SITE_URL" \
+      --dart-define=APP_ENV=staging \
+      --dart-define=APP_VERSION="$(grep '^version:' pubspec.yaml | cut -d' ' -f2)"
+  """
+
+# TOUTE ADRESSE SERT index.html. `usePathUrlStrategy()` sert des chemins
+# sans diese : sans cette regle, ouvrir `/accept-invitation?token=...`
+# directement -- ce que fait exactement un lien d'invitation -- renverrait
+# une 404 de Netlify avant que l'application ne demarre.
+#
+# Le jeton passe en parametre de requete, conserve par la redirection.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# CETTE APPLICATION NE S'ENCADRE PAS.
+#
+# Le site public refusait deja l'encadrement ; l'application, elle, ne
+# posait rien -- et c'est elle qui porte les gestes destructeurs. Un audit
+# l'a releve (M-1) : un site piege pouvait la superposer d'un leurre et
+# faire declencher « Retirer de l'organisation » a un responsable
+# connecte.
+#
+# DEUX EN-TETES POUR LA MEME REGLE, et ce n'est pas une redondance
+# inutile : `X-Frame-Options` est comprise partout depuis longtemps,
+# `frame-ancestors` est celle que les navigateurs recents respectent
+# reellement et que la premiere ne peut pas exprimer.
+#
+# LA CSP S'ARRETE LA. Une politique complete demanderait
+# `wasm-unsafe-eval` pour le moteur Flutter et une revue de chaque
+# ressource ; la poser a moitie casserait l'application sans rien
+# protéger de plus. `frame-ancestors` se suffit a elle-meme.
+[[headers]]
+  for = "/*"
+
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"
+
+# Le moteur Flutter et les ressources portent une empreinte dans leur nom :
+# ils ne changent jamais sous la meme adresse.
+[[headers]]
+  for = "/assets/*"
+
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# index.html, lui, ne se met jamais en cache : c'est lui qui pointe vers la
+# version courante du reste.
+[[headers]]
+  for = "/index.html"
+
+  [headers.values]
+    Cache-Control = "no-cache"

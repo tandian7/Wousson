@@ -7,7 +7,7 @@ import '../../../app/shell/navigation_groups.dart';
 import '../../../app/shell/navigation_layout.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
-import '../../../core/config/app_config.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/identity/user_context.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -16,27 +16,32 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../../shared/widgets/wousson_site_link.dart';
+import 'profile_panel.dart';
 
 /// Ecran Compte.
 ///
-/// STRUCTURE IDENTIQUE POUR TOUS LES PROFILS, de l'agent terrain a
-/// l'administrateur Wousson, dans cet ordre :
+/// QUI JE SUIS, ET OU ALLER.
 ///
-///   1. identite : nom, adresse, role
-///   2. les fonctionnalites du role qui n'ont pas d'onglet
-///   3. guide d'utilisation et centre d'aide
-///   4. parametres
-///   5. a propos, informations legales, notes de plateforme
-///   6. deconnexion
-///   7. version de l'application
+/// DEUX PRESENTATIONS, UN REGISTRE (ADR-007), et elles ne montrent pas la
+/// meme chose parce qu'elles n'ont pas les memes portes.
 ///
-/// Seul le bloc 2 varie d'un role a l'autre, et il est calcule a partir de
-/// `RoleExtras` : declaration ∩ permissions. Tout le reste est commun, au
-/// meme endroit, pour que l'ecran s'apprenne une fois pour toutes.
+/// Sur TELEPHONE, l'onglet Compte s'ouvre sur une FICHE EN LECTURE :
+/// avatar, nom, role, organisation. Il se touche a chaque passage d'un
+/// onglet a l'autre ; y deposer trois champs de saisie mettait un
+/// formulaire sous le pouce de quelqu'un qui voulait seulement verifier
+/// sous quel nom il travaille. La modification vit dans Parametres.
 ///
-/// Tout ce qui touche a l'identite vient de `current_user_context()`, donc
-/// du serveur. Rien n'y est modifiable ici : changer son nom ou son mot de
-/// passe demandera ses propres regles, et vivra dans les parametres.
+/// Au-dela de 1200 px, la sidebar porte le menu du profil, et c'est ce
+/// menu qui designe cet ecran : il est alors la destination du profil, et
+/// porte le formulaire. La rubrique Profil disparait des Parametres.
+///
+/// Les blocs intermediaires disparaissent aussi quand la sidebar les
+/// porte : ils seraient une seconde porte vers la meme piece.
+///
+/// L'ATTENTE ET LA PANNE SE DISENT ICI. Sans cette enveloppe, un reseau
+/// coupe donnerait une fiche vide qu'on prendrait pour un profil sans
+/// nom.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -64,20 +69,27 @@ class _ProfileView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext buildContext, WidgetRef ref) {
-    final theme = Theme.of(buildContext);
-    final extras = extrasFor(ref.watch(accessProvider));
+    // Au-dela de 1200 px la sidebar porte deja ces entrees (ADR-007) :
+    // les repeter ferait deux portes vers la meme piece.
+    final withSidebar =
+        WoussonLayout.of(MediaQuery.sizeOf(buildContext).width) ==
+        WoussonLayout.desktop;
+
+    final extras = withSidebar
+        ? const <AppTab>[]
+        : extrasFor(ref.watch(accessProvider));
 
     return ListView(
       padding: const EdgeInsets.all(WoussonSpacing.lg),
       children: <Widget>[
-        // --- 1. Qui suis-je ------------------------------------------------
-        _IdentityCard(context: context),
+        // La fiche sur telephone, le formulaire sur grand ecran.
+        if (withSidebar)
+          const ProfilePanel()
+        else
+          _IdentityCard(context: context),
 
-        // --- 2. Ce que je peux faire, hors onglets -------------------------
-        //
-        // Le complement exact de la barre : ce que le role peut faire mais
-        // qu'il fait trop rarement pour meriter un onglet. Une section vide
-        // ne s'affiche pas — mieux vaut rien qu'un titre suivi du neant.
+        // Le complement de la barre : ce que le role peut faire mais trop
+        // rarement pour meriter un onglet.
         if (extras.isNotEmpty) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
           const _SectionTitle('Autres fonctionnalites'),
@@ -85,40 +97,40 @@ class _ProfileView extends ConsumerWidget {
           _LinkGroup(entries: extras),
         ],
 
-        // --- 3. Apprendre et se faire aider --------------------------------
-        const SizedBox(height: WoussonSpacing.lg),
-        const _SectionTitle('Aide'),
-        const SizedBox(height: WoussonSpacing.sm),
-        const _LinkGroup(entries: AccountSections.assistance),
-
-        // --- 4. Reglages ---------------------------------------------------
-        const SizedBox(height: WoussonSpacing.lg),
-        const _LinkGroup(entries: AccountSections.settings),
-
-        // --- 5. L'editeur, le droit, les changements -----------------------
-        const SizedBox(height: WoussonSpacing.lg),
-        const _SectionTitle('Wousson'),
-        const SizedBox(height: WoussonSpacing.sm),
-        const _LinkGroup(entries: AccountSections.about),
-
-        // --- 6. Partir -----------------------------------------------------
-        const SizedBox(height: WoussonSpacing.lg),
-        const _SignOutButton(),
-
-        // --- 7. Quelle version ai-je entre les mains ? ---------------------
+        // TOUT CECI EST DANS LE MENU DU PROFIL quand la sidebar est la :
+        // l'aide, les parametres, les textes legaux et la deconnexion y
+        // sont a un clic. Les repeter sous le formulaire faisait une page
+        // qui n'en finissait pas.
         //
-        // En clair et en bas : c'est la premiere question posee au support
-        // quand quelque chose ne se comporte pas comme prevu.
-        const SizedBox(height: WoussonSpacing.lg),
-        Center(
-          child: Text(
-            'Wousson ${AppConfig.appVersion}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
-            ),
-          ),
-        ),
-        const SizedBox(height: WoussonSpacing.md),
+        // Sur telephone il n'y a pas de menu, et ce sont les SEULES portes
+        // vers les parametres, les documents legaux et la sortie de
+        // session : les retirer la enfermerait l'utilisateur.
+        if (!withSidebar) ...<Widget>[
+          const SizedBox(height: WoussonSpacing.lg),
+          const _SectionTitle('Aide'),
+          const SizedBox(height: WoussonSpacing.sm),
+          const WoussonSiteLinkGroup(entries: SiteSections.resources),
+
+          const SizedBox(height: WoussonSpacing.lg),
+          const _LinkGroup(entries: AccountSections.settings),
+
+          // Ces textes vivent sur le site : les entrees ouvrent le
+          // navigateur plutot qu'un ecran qui en porterait une copie.
+          const SizedBox(height: WoussonSpacing.lg),
+          const _SectionTitle('Wousson'),
+          const SizedBox(height: WoussonSpacing.sm),
+          const WoussonSiteLinkGroup(entries: SiteSections.company),
+
+          const SizedBox(height: WoussonSpacing.lg),
+          const _SectionTitle('Legal'),
+          const SizedBox(height: WoussonSpacing.sm),
+          const WoussonSiteLinkGroup(entries: SiteSections.legal),
+
+          const SizedBox(height: WoussonSpacing.lg),
+          const _SignOutButton(),
+
+          const SizedBox(height: WoussonSpacing.md),
+        ],
       ],
     );
   }
@@ -126,15 +138,9 @@ class _ProfileView extends ConsumerWidget {
 
 /// Quitter la session.
 ///
-/// RIEN NE DOIT POUVOIR RETENIR QUELQU'UN DANS SA SESSION.
-///
-/// Le defaut d'origine, garde en memoire : l'effacement de la ferme
-/// choisie -- une ecriture dans la base locale -- precedait la deconnexion.
-/// Sur une plateforme ou cette base ne s'ouvrait pas, l'attente levait et
-/// l'utilisateur restait connecte sans le moindre message.
-///
-/// Depuis ADR-008 il n'y a plus rien a nettoyer sur l'appareil, et donc
-/// plus rien qui puisse s'interposer.
+/// RIEN NE DOIT POUVOIR RETENIR QUELQU'UN DANS SA SESSION. Depuis ADR-008
+/// il n'y a plus rien a nettoyer sur l'appareil, donc plus rien qui puisse
+/// s'interposer entre le bouton et la deconnexion.
 class _SignOutButton extends ConsumerStatefulWidget {
   const _SignOutButton();
 
@@ -158,18 +164,14 @@ class _SignOutButtonState extends ConsumerState<_SignOutButton> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        // Un echec de deconnexion se dit. Le silence laisserait croire a un
-        // bouton mort, et l'utilisateur repartirait en pensant sa session
-        // fermee.
-        _error = 'La deconnexion a echoue. $error';
+        // Le silence laisserait croire a un bouton mort, et l'utilisateur
+        // repartirait en pensant sa session fermee.
+        _error = describeFailure(
+          error,
+          action: 'La deconnexion a echoue.',
+        ).message;
       });
-      return;
     }
-
-    // Rien a nettoyer sur l'appareil : depuis ADR-008, la ferme choisie ne
-    // vit qu'en memoire et le perimetre est redemande au serveur a chaque
-    // session. L'utilisateur suivant ne peut donc plus ouvrir
-    // l'application sur la ferme du precedent.
   }
 
   @override
@@ -196,15 +198,25 @@ class _SignOutButtonState extends ConsumerState<_SignOutButton> {
   }
 }
 
-/// Nom, adresse et role : les trois lignes du haut.
-class _IdentityCard extends StatelessWidget {
+/// Photo, nom, adresse et role : la fiche du haut.
+///
+/// LA PHOTO EST ICI PARCE QUE C'EST ICI QU'ON SE RECONNAIT. La fiche
+/// repond a « qui suis-je, dans quelle organisation, avec quel role » ;
+/// l'y montrer en initiale alors que le compte en porte une vraie donnait
+/// l'impression que le depot n'avait pas pris.
+///
+/// L'INITIALE RESTE DESSOUS. Elle s'affiche pendant le chargement de
+/// l'image, et si celui-ci echoue -- une URL signee expire, un reseau
+/// tombe -- plutot qu'un cercle vide.
+class _IdentityCard extends ConsumerWidget {
   const _IdentityCard({required this.context});
 
   final UserContext context;
 
   @override
-  Widget build(BuildContext buildContext) {
+  Widget build(BuildContext buildContext, WidgetRef ref) {
     final theme = Theme.of(buildContext);
+    final url = ref.watch(avatarUrlProvider).value;
 
     return WoussonCard(
       child: Row(
@@ -212,6 +224,7 @@ class _IdentityCard extends StatelessWidget {
           CircleAvatar(
             radius: 28,
             backgroundColor: WoussonColors.blueLightest,
+            foregroundImage: url == null ? null : NetworkImage(url),
             child: Text(
               (context.fullName ?? context.email ?? '?').characters.first
                   .toUpperCase(),
@@ -238,9 +251,7 @@ class _IdentityCard extends StatelessWidget {
                     ),
                   ),
                 const SizedBox(height: WoussonSpacing.xs),
-                // Troisieme ligne : le role. L'equipe plateforme n'a pas de
-                // role d'organisation — son appartenance a Wousson en tient
-                // lieu.
+                // L'equipe plateforme n'a pas de role d'organisation.
                 if (context.isPlatformAdmin)
                   const WoussonBadge(
                     label: 'Admin Wousson',
@@ -287,10 +298,8 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-/// Groupe de liens, tous construits pareil.
-///
-/// Les entrees viennent de `navigation_groups.dart` et sont deja filtrees
-/// par permission : cette classe n'en decide aucune, elle les rend.
+/// Groupe de liens. Les entrees viennent de `navigation_groups.dart`, deja
+/// filtrees par permission : cette classe n'en decide aucune.
 class _LinkGroup extends StatelessWidget {
   const _LinkGroup({required this.entries});
 

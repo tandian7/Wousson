@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -98,45 +99,57 @@ class _MembersView extends ConsumerWidget {
         }
 
         // Cas 3 : la liste.
-        return RefreshIndicator(
-          onRefresh: () async {
-            ref
-              ..invalidate(organizationMembersProvider)
-              ..invalidate(organizationInvitationsProvider);
-            await ref.read(organizationMembersProvider.future);
-          },
-          child: ListView(
-            padding: const EdgeInsets.all(WoussonSpacing.lg),
-            children: <Widget>[
-              _Header(
-                organizationName: organizationName,
-                memberCount: members.length,
-                canManage: canManage,
-                onInvite: () => _openInvite(context),
-              ),
-              const SizedBox(height: WoussonSpacing.lg),
-              for (final member in members) ...<Widget>[
-                _MemberCard(
-                  member: member,
-                  canManage: canManage,
-                  isSelf:
-                      member.userId ==
-                      ref.read(userContextProvider).value?.userId,
-                  activeManagerCount: members
-                      .where(
-                        (item) =>
-                            item.role == OrgRole.farmManager && item.isActive,
-                      )
-                      .length,
-                ),
-                const SizedBox(height: WoussonSpacing.sm),
-              ],
-              if (canManage) ...<Widget>[
+        return Scaffold(
+          body: RefreshIndicator(
+            onRefresh: () async {
+              ref
+                ..invalidate(organizationMembersProvider)
+                ..invalidate(organizationInvitationsProvider);
+              await ref.read(organizationMembersProvider.future);
+            },
+            child: ListView(
+              padding: const EdgeInsets.all(WoussonSpacing.lg),
+              children: <Widget>[
+                _Header(memberCount: members.length),
                 const SizedBox(height: WoussonSpacing.lg),
-                const _InvitationsSection(),
+                for (final member in members) ...<Widget>[
+                  _MemberCard(
+                    member: member,
+                    canManage: canManage,
+                    isSelf:
+                        member.userId ==
+                        ref.read(userContextProvider).value?.userId,
+                    activeManagerCount: members
+                        .where(
+                          (item) =>
+                              item.role == OrgRole.farmManager && item.isActive,
+                        )
+                        .length,
+                  ),
+                  const SizedBox(height: WoussonSpacing.sm),
+                ],
+                if (canManage) ...<Widget>[
+                  const SizedBox(height: WoussonSpacing.lg),
+                  const _InvitationsSection(),
+                ],
+
+                // Le bouton flottant recouvre la fin de la liste. Sans cet
+                // espace, la derniere invitation serait illisible.
+                const SizedBox(height: WoussonSpacing.xxl * 2),
               ],
-            ],
+            ),
           ),
+          // MEME GESTE QUE « COLLECTE » ET « SORTIE » : l'action principale
+          // d'un ecran vit en bas a droite, au pouce. Elle etait ici en
+          // haut, a cote du titre -- une place differente pour un geste de
+          // meme nature, et l'utilisateur devait la chercher.
+          floatingActionButton: canManage
+              ? FloatingActionButton.extended(
+                  onPressed: () => _openInvite(context),
+                  icon: const Icon(Icons.person_add_outlined),
+                  label: const Text('Inviter'),
+                )
+              : null,
         );
       },
     );
@@ -151,50 +164,23 @@ class _MembersView extends ConsumerWidget {
   }
 }
 
+/// Combien de membres, et rien d'autre.
+///
+/// LE NOM DE L'ORGANISATION A ETE RETIRE. Il figure deja dans la barre
+/// haute, avec le selecteur de ferme : le repeter en tete de liste occupait
+/// une ligne pour redire ce que l'utilisateur venait de lire.
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.memberCount,
-    required this.canManage,
-    required this.onInvite,
-    this.organizationName,
-  });
+  const _Header({required this.memberCount});
 
-  final String? organizationName;
   final int memberCount;
-  final bool canManage;
-  final VoidCallback onInvite;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: <Widget>[
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (organizationName != null)
-                Text(
-                  organizationName!,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              Text(
-                '$memberCount membre${memberCount > 1 ? 's' : ''}',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
-              ),
-            ],
-          ),
-        ),
-        if (canManage)
-          WoussonButton.primary(
-            label: 'Inviter',
-            icon: Icons.person_add_outlined,
-            onPressed: onInvite,
-          ),
-      ],
+    return Text(
+      '$memberCount membre${memberCount > 1 ? 's' : ''}',
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
     );
   }
 }
@@ -311,10 +297,36 @@ class _InvitationsSection extends ConsumerWidget {
         if (invitations.isEmpty) return const SizedBox.shrink();
         final now = DateTime.now();
 
+        // UNE INVITATION CLOSE N'A PLUS D'EFFET. Revoquee ou expiree, elle
+        // ne peut plus etre acceptee : la garder n'apporte rien, et la
+        // liste finit par contenir plus de tentatives mortes que de
+        // membres.
+        final closed = invitations
+            .where(
+              (invitation) =>
+                  invitation.status == InvitationStatus.revoked ||
+                  invitation.status == InvitationStatus.expired,
+            )
+            .length;
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Invitations', style: Theme.of(context).textTheme.titleSmall),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    'Invitations',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+                // Rien a purger, pas de bouton : un bouton qui ne fait
+                // rien vaut moins que son absence.
+                if (closed > 0 &&
+                    ref.watch(accessProvider).can(Permissions.usersManage))
+                  _PurgeButton(count: closed),
+              ],
+            ),
             const SizedBox(height: WoussonSpacing.sm),
             for (final invitation in invitations) ...<Widget>[
               _InvitationCard(invitation: invitation, now: now),
@@ -323,6 +335,69 @@ class _InvitationsSection extends ConsumerWidget {
           ],
         );
       },
+    );
+  }
+}
+
+/// Efface les invitations revoquees ou expirees.
+///
+/// LES ACCEPTEES RESTENT. Elles disent comment un membre est entre : c'est
+/// la meme exigence de tracabilite que partout ailleurs, et c'est le
+/// serveur qui la tient, pas ce bouton.
+class _PurgeButton extends ConsumerStatefulWidget {
+  const _PurgeButton({required this.count});
+
+  /// Nombre d'invitations closes, tel que l'ecran le voit. Sert au
+  /// libelle ; le decompte qui fait foi est celui que renvoie le serveur.
+  final int count;
+
+  @override
+  ConsumerState<_PurgeButton> createState() => _PurgeButtonState();
+}
+
+class _PurgeButtonState extends ConsumerState<_PurgeButton> {
+  bool _busy = false;
+
+  Future<void> _purge() async {
+    setState(() => _busy = true);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+
+    try {
+      final removed = await ref
+          .read(usersRepositoryProvider)
+          .purgeClosedInvitations();
+      ref.invalidate(organizationInvitationsProvider);
+
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            removed == 0
+                ? 'Aucune invitation a effacer.'
+                : '$removed invitation${removed > 1 ? 's' : ''} effacee'
+                      '${removed > 1 ? 's' : ''}.',
+          ),
+        ),
+      );
+    } on Object catch (error) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            describeFailure(error, action: 'La purge a echoue.').message,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return WoussonButton.secondary(
+      label: 'Effacer les ${widget.count} closes',
+      icon: Icons.delete_sweep_outlined,
+      loading: _busy,
+      onPressed: _busy ? null : _purge,
     );
   }
 }
@@ -351,7 +426,7 @@ class _InvitationCard extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 Text(
-                  '${roleLabel(invitation.role)} · expire le '
+                  '${roleLabel(invitation.role)}, expire le '
                   '${_formatDate(invitation.expiresAt)}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,

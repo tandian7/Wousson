@@ -41,9 +41,69 @@ enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
 enable_signup = false
 
+# LA LONGUEUR MINIMALE EST UNE REGLE DE SERVEUR, pas d'interface.
+#
+# L'application exige huit caracteres depuis toujours ; GoTrue en acceptait
+# six, son defaut. Un appel direct a `/auth/v1/user` contournait donc la
+# saisie Flutter -- un audit l'a releve (M-3). Le controle client reste,
+# pour dire la regle au moment ou l'on tape, mais il ne la fait plus
+# respecter : c'est ici que la regle vit.
+#
+# CE FICHIER NE PILOTE QUE LE LOCAL. La meme valeur doit etre posee dans
+# le tableau de bord du projet de production, sans quoi seule la base de
+# developpement est protegee.
+minimum_password_length = 8
+
 [auth.email]
 enable_signup = false
 enable_confirmations = true
+
+# UNE SEULE CONFIRMATION, VERS LA NOUVELLE ADRESSE.
+#
+# Le defaut de GoTrue est la double confirmation : un lien a l'ancienne
+# adresse, un a la nouvelle, et la bascule n'a lieu qu'une fois les deux
+# ouverts. Ce n'est pas ce que le produit veut, et surtout ce n'est pas ce
+# que l'ecran disait -- il annoncait un seul message. Quelqu'un s'est
+# retrouve avec un changement bloque a une confirmation sur deux, sans
+# rien a l'ecran pour le lui dire.
+#
+# LA PREUVE RESTE DOUBLE, dans l'autre ordre : l'ecran exige le mot de
+# passe AVANT d'envoyer (`SecurityPanel._run` re-authentifie), et le lien
+# prouve l'acces a la nouvelle boite. Un poste laisse deverrouille ne
+# suffit donc toujours pas a detourner l'adresse de connexion.
+#
+# CE FICHIER NE PILOTE QUE LE LOCAL. La meme valeur doit etre posee dans
+# le Dashboard du projet de production (Authentication > Providers >
+# Email > Secure email change), sans quoi la production garde la double
+# confirmation.
+secure_email_change_enabled = false
+
+# SMTP LOCAL. En production, ces valeurs se saisissent dans le Dashboard
+# (Authentication > SMTP Settings) : ce fichier ne sert qu'au poste de
+# developpement.
+#
+# LE MOT DE PASSE VIENT DE L'ENVIRONNEMENT, jamais du fichier. `env()` lit
+# `supabase/.env`, qui n'est pas commite -- une cle SMTP dans le depot est
+# une cle a revoquer.
+#
+# POURQUOI UN SMTP DE PROJET. Sans lui, GoTrue plafonne les courriels
+# d'authentification a quelques envois par heure, et l'invitation echoue
+# sur « email rate limit exceeded ». Le SMTP n'ameliore pas la
+# distribution : il debloque le quota.
+[auth.email.smtp]
+enabled = true
+host = "smtp-relay.brevo.com"
+port = 587
+user = "b72e5b001@smtp-brevo.com"
+pass = "env(BREVO_SMTP_KEY)"
+# L'expediteur doit etre un expediteur VERIFIE chez Brevo, sinon le relais
+# refuse le message sans que Supabase le distingue d'une panne.
+#
+# Adresse personnelle en attendant que le domaine wousson.com soit
+# authentifie (SPF/DKIM). Un envoi "de la part de" gmail.com via un relais
+# tiers passe souvent en indesirable : c'est une etape, pas une cible.
+admin_email = "lansana6c@gmail.com"
+sender_name = "Wousson"
 
 [analytics]
 enabled = false

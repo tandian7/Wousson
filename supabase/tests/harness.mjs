@@ -11,9 +11,22 @@
 // reel de l'application.
 
 import pg from 'pg';
-import { buildConfig, POOLER_HOSTS } from './connect.mjs';
+import {
+  buildConfig,
+  explicitDatabaseUrl,
+  POOLER_HOSTS,
+} from './connect.mjs';
 
 export async function connect() {
+  // Une base nommee a la main court-circuite la recherche de pooler :
+  // c'est le seul cas ou les tests ne visent pas le projet lie.
+  const dediee = explicitDatabaseUrl();
+  if (dediee) {
+    const client = new pg.Client(dediee);
+    await client.connect();
+    return client;
+  }
+
   let lastError;
   for (const host of POOLER_HOSTS) {
     const client = new pg.Client({ ...buildConfig(), host });

@@ -11,12 +11,32 @@ import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
+import '../../insights/domain/period.dart';
+import '../../insights/presentation/insights_providers.dart';
+import '../../insights/presentation/metric_widgets.dart';
 import '../domain/farm_population.dart';
 import '../domain/livestock_event.dart';
 import 'initial_arrival_sheet.dart';
 import 'livestock_providers.dart';
 
-/// Cheptel : l'effectif de la ferme et ses mouvements.
+/// Effectif : combien de poules, et ce qui les fait varier.
+///
+/// PREMIER ONGLET DU RESPONSABLE. C'est la question qui precede toutes les
+/// autres : un cheptel qui fond invalide le taux de ponte comme la marge.
+/// L'ecran sert aussi de fiche « Cheptel » a l'agent et au gestionnaire,
+/// qui l'atteignent depuis leur fiche Compte -- un seul ecran, trois
+/// chemins, aucun duplicata.
+///
+/// DEUX CHOSES, ET RIEN D'AUTRE : l'effectif du moment, et le taux de
+/// mortalite. L'ecran ne renvoie vers aucun autre ; Arrivages et
+/// Mouvements ont leurs propres ecrans, atteints depuis la sidebar sur
+/// grand ecran et depuis « Autres fonctionnalites » sur telephone. Y
+/// remettre des cartes de renvoi les donnerait deux fois.
+///
+/// L'EFFECTIF EST UN ETAT, LE RESTE EST UN FLUX. Le nombre de poules
+/// presentes ne depend d'aucune periode : c'est vrai maintenant. Les
+/// mouvements et le taux de mortalite, eux, se comptent sur une duree --
+/// ici le mois en cours, et l'ecran le dit plutot que de laisser deviner.
 ///
 /// LA FERME PORTE LE CHEPTEL (ADR-009). Il n'y a ni lot ni batiment : ce
 /// niveau ne correspondait pas a la facon dont une ferme se tient, et
@@ -99,6 +119,9 @@ class LivestockScreen extends ConsumerWidget {
             children: <Widget>[
               _PopulationCard(population: current),
               const SizedBox(height: WoussonSpacing.lg),
+              _MortalityCard(farmId: farmId),
+              const SizedBox(height: WoussonSpacing.lg),
+
               _EventHistory(events: events),
             ],
           ),
@@ -157,6 +180,72 @@ class _PopulationCard extends StatelessWidget {
   }
 }
 
+/// Taux de mortalite du mois en cours.
+///
+/// RAPPORTE A L'EFFECTIF DE DEBUT DE PERIODE, et c'est PostgreSQL qui le
+/// calcule (`livestock_by_period`). Le mesurer sur l'effectif de fin le
+/// sous-estimerait d'autant qu'il a ete fort — exactement le mauvais sens.
+///
+/// LE MOIS, ET NON LA MAILLE CHOISIE AILLEURS. Cet ecran repond a « ou en
+/// est la ferme », pas « compare-moi deux periodes ». Le selecteur de
+/// maille vit sur Finances et Production, ou la comparaison est le sujet ;
+/// ici il ajouterait un reglage a un ecran qui doit se lire d'un coup
+/// d'oeil. La periode est donc ecrite en toutes lettres sous le titre.
+class _MortalityCard extends ConsumerWidget {
+  const _MortalityCard({required this.farmId});
+
+  final String farmId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final query = InsightsQuery(farmId, PeriodWindow.recent(PeriodGrain.month));
+    final metrics = ref.watch(livestockMetricsProvider(query));
+
+    return WoussonCard(
+      title: 'Mortalite',
+      subtitle: 'Ce mois-ci',
+      child: metrics.when(
+        loading: () => const WoussonLoader.inline(),
+        error: (error, _) => Text(
+          'Le taux de mortalite n a pas pu etre lu.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: WoussonColors.blueLight,
+          ),
+        ),
+        data: (rows) {
+          // La periode COURANTE, donc la derniere de la serie.
+          final latest = rows.isEmpty ? null : rows.last;
+
+          return MetricGrid(
+            tiles: <Widget>[
+              MetricTile(
+                label: 'Taux de mortalite',
+                // Le tiret n'est pas un zero : « aucune mortalite » et
+                // « effectif inconnu » appellent des reactions opposees.
+                value: latest?.mortalityRatePercent?.toStringAsFixed(2),
+                unit: '%',
+                tone: WoussonColors.redAccent,
+              ),
+              MetricTile(
+                label: 'Poules mortes',
+                value: latest == null ? null : '${latest.mortalities}',
+                tone: WoussonColors.redAccent,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Ce qui entre, puis ce qui sort.
+///
+/// DEUX LISTES ET NON UNE. Melangees, un arrivage de 500 poules et une
+/// reforme de 500 poules se ressemblent : meme date, meme nombre, seul le
+/// signe les separe. Separees, la question « qu'est-ce qui fait bouger mon
+/// effectif » se lit sans arithmetique.
 class _EventHistory extends StatelessWidget {
   const _EventHistory({required this.events});
 
@@ -177,62 +266,102 @@ class _EventHistory extends StatelessWidget {
       data: (list) {
         if (list.isEmpty) return const SizedBox.shrink();
 
+        final entering = list.where((e) => _entering(e.type)).toList();
+        final leaving = list.where((e) => !_entering(e.type)).toList();
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(
-              'MOUVEMENTS',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: WoussonColors.blueLight,
-                letterSpacing: 0.8,
-              ),
+            _MovementList(
+              title: 'MOUVEMENTS D ENTREE',
+              events: entering,
+              entering: true,
             ),
-            const SizedBox(height: WoussonSpacing.sm),
-            for (final event in list)
-              Padding(
-                padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
-                child: Row(
-                  children: <Widget>[
-                    SizedBox(
-                      width: 72,
-                      child: Text(
-                        _shortDate(event.occurredOn),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: WoussonColors.blueLight,
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        _describe(event),
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ),
-                    Text(
-                      '${_sign(event.type)}${event.quantity}',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: _entering(event.type)
-                            ? WoussonColors.bluePrimary
-                            : WoussonColors.redAccent,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            if (entering.isNotEmpty && leaving.isNotEmpty)
+              const SizedBox(height: WoussonSpacing.lg),
+            _MovementList(
+              title: 'MOUVEMENTS DE SORTIE',
+              events: leaving,
+              entering: false,
+            ),
           ],
         );
       },
     );
   }
 
-  // Le signe affiche est un CHOIX D'INTERFACE, pas la regle metier : celle-
-  // ci vit dans la vue `farm_populations` et n'a pas de jumelle ici. Ce
-  // libelle ne sert qu'a lire une liste.
+  // Le classement est un CHOIX D'INTERFACE, pas la regle metier : celle-ci
+  // vit dans la vue `farm_populations` et n'a pas de jumelle ici. Ce qui
+  // suit ne sert qu'a lire deux listes.
   static bool _entering(LivestockEventType type) =>
       type == LivestockEventType.arrival ||
       type == LivestockEventType.transferIn;
+}
 
-  static String _sign(LivestockEventType type) => _entering(type) ? '+' : '−';
+class _MovementList extends StatelessWidget {
+  const _MovementList({
+    required this.title,
+    required this.events,
+    required this.entering,
+  });
+
+  final String title;
+  final List<LivestockEvent> events;
+  final bool entering;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    // Une section vide ne s'affiche pas : mieux vaut rien qu'un titre suivi
+    // du neant.
+    if (events.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          title,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: WoussonColors.blueLight,
+            letterSpacing: 0.8,
+          ),
+        ),
+        const SizedBox(height: WoussonSpacing.sm),
+        for (final event in events)
+          Padding(
+            padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
+            child: Row(
+              children: <Widget>[
+                SizedBox(
+                  width: 72,
+                  child: Text(
+                    _shortDate(event.occurredOn),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: WoussonColors.blueLight,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    _describe(event),
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+                Text(
+                  '${entering ? '+' : '−'}${event.quantity}',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: entering
+                        ? WoussonColors.bluePrimary
+                        : WoussonColors.redAccent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 
   static String _describe(LivestockEvent event) {
     final label = switch (event.type) {
@@ -245,7 +374,7 @@ class _EventHistory extends StatelessWidget {
     };
 
     final notes = event.notes;
-    return notes == null || notes.isEmpty ? label : '$label · $notes';
+    return notes == null || notes.isEmpty ? label : '$label : $notes';
   }
 
   static String _shortDate(DateTime date) =>

@@ -21,23 +21,35 @@ import 'package:wousson/core/permissions/roles.dart';
 /// vu au premier passage.
 ///
 /// Depend du jeu de demonstration : `node supabase/tools/seed-demo.mjs`.
-const _password = 'Wousson2026!';
+///
+/// LE MOT DE PASSE N'EST PAS DANS CE FICHIER. Il y etait ecrit en clair,
+/// avec les adresses correspondantes -- et ces comptes existaient en
+/// production, dont celui de l'administrateur plateforme. Un audit l'a
+/// releve (CRIT-1). Il se passe desormais au build :
+///
+///   flutter test test/e2e --tags e2e --dart-define-from-file=.env \
+///     --dart-define=WOUSSON_DEMO_PASSWORD=...
+///
+/// Absent, le fichier se saute au lieu d'echouer : un depot qu'on vient de
+/// cloner doit pouvoir lancer `flutter test` sans identifiants.
+const _password = String.fromEnvironment('WOUSSON_DEMO_PASSWORD');
+
 const _demoOrgName = 'Ferme avicole de Coyah';
 
-// Ces adresses sont en `@gmail.com` et peuvent appartenir a de vraies
-// personnes. Ce test se contente de S'Y CONNECTER : aucune reinitialisation,
-// aucune invitation, donc aucun courriel ne part.
-const _manager = 'mariama.diallo@gmail.com';
-const _operator = 'ibrahima.bah@gmail.com';
-const _agent = 'fatoumata.camara@gmail.com';
+// `.invalid` est reserve par la RFC 2606 : aucun courriel ne peut y
+// arriver, meme declenche par erreur. Ces identites sont synthetiques.
+const _manager = 'mariama.diallo@demo.invalid';
+const _operator = 'ibrahima.bah@demo.invalid';
+const _agent = 'fatoumata.camara@demo.invalid';
 
 void main() {
   // Sans configuration, le test se saute proprement : `flutter test` doit
   // rester utilisable hors ligne et sans identifiants.
-  if (!AppConfig.hasBackendConfig) {
+  if (!AppConfig.hasBackendConfig || _password.isEmpty) {
     test('E2E ignore : configuration absente', () {
       markTestSkipped(
-        'Lancer avec --dart-define-from-file=.env pour executer les tests E2E.',
+        'Lancer avec --dart-define-from-file=.env et '
+        '--dart-define=WOUSSON_DEMO_PASSWORD=... pour executer les tests E2E.',
       );
     }, skip: true);
     return;

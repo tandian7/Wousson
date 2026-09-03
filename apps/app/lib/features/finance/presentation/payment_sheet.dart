@@ -4,13 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
+import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../domain/finance.dart';
-import 'expense_sheet.dart' show FinanceDateField;
 import 'finance_providers.dart';
 
 /// Encaissement d'un reglement sur une vente.
@@ -108,7 +109,10 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'Le reglement n a pas pu etre enregistre. $error';
+        _error = describeFailure(
+          error,
+          action: 'Le reglement n a pas pu etre enregistre.',
+        ).message;
       });
     }
   }
@@ -140,7 +144,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
             WoussonCard(
               title: widget.balance.customerName ?? 'Client non renseigne',
               subtitle:
-                  'Vente du ${_shortDate(widget.sale.occurredOn)} · '
+                  'Vente du ${_shortDate(widget.sale.occurredOn)}, '
                   '${formatAmount(widget.balance.totalAmount, currency)}',
               child: Row(
                 children: <Widget>[
@@ -197,10 +201,11 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
             ),
             const SizedBox(height: WoussonSpacing.md),
 
-            FinanceDateField(
+            WoussonDateField(
               label: 'Date du reglement',
               value: _paidOn,
               enabled: !_submitting,
+              earliest: financeEarliestDay(),
               onPicked: (d) => setState(() => _paidOn = d),
             ),
 

@@ -4,10 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
-import '../../livestock/domain/livestock_event.dart' show productionDay;
 import '../data/finance_repository.dart';
 import '../domain/finance.dart';
 import 'finance_providers.dart';
@@ -129,7 +130,10 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'La depense n a pas pu etre enregistree. $error';
+        _error = describeFailure(
+          error,
+          action: 'La depense n a pas pu etre enregistree.',
+        ).message;
       });
     }
   }
@@ -206,10 +210,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             ),
             const SizedBox(height: WoussonSpacing.md),
 
-            _DateField(
+            WoussonDateField(
               label: 'Date de la depense',
               value: _incurredOn,
               enabled: !_submitting,
+              earliest: financeEarliestDay(),
               onPicked: (d) => setState(() => _incurredOn = d),
             ),
 
@@ -244,79 +249,9 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                   ? null
                   : () => _submit(confirm: true),
             ),
-            const SizedBox(height: WoussonSpacing.sm),
-            Text(
-              'Une depense confirmee entre dans la marge et ne se modifie '
-              'plus.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
-              ),
-            ),
           ],
         ),
       ),
     );
   }
 }
-
-/// Champ de date, partage par les feuilles financieres.
-class _DateField extends StatelessWidget {
-  const _DateField({
-    required this.label,
-    required this.value,
-    required this.enabled,
-    required this.onPicked,
-  });
-
-  final String label;
-  final DateTime value;
-  final bool enabled;
-  final ValueChanged<DateTime> onPicked;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return InkWell(
-      onTap: enabled ? () => _pick(context) : null,
-      borderRadius: WoussonRadius.controlBorder,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.sm),
-        child: Row(
-          children: <Widget>[
-            Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
-            Text(
-              '${value.day.toString().padLeft(2, '0')}/'
-              '${value.month.toString().padLeft(2, '0')}/${value.year}',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: WoussonColors.bluePrimary,
-              ),
-            ),
-            const SizedBox(width: WoussonSpacing.sm),
-            const Icon(
-              Icons.calendar_today_outlined,
-              size: 18,
-              color: WoussonColors.blueLight,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _pick(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: value,
-      // Un an en arriere : au-dela, c'est un exercice comptable clos, et la
-      // saisie serait presque toujours une faute de frappe.
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now(),
-    );
-    if (picked != null) onPicked(productionDay(picked));
-  }
-}
-
-/// Reutilise par les autres feuilles financieres.
-typedef FinanceDateField = _DateField;

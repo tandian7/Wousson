@@ -131,7 +131,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           for (final route in shellRoutes)
             GoRoute(
               path: route.path,
-              builder: (context, state) => route.builder(),
+              builder: (context, state) =>
+                  route.builder?.call() ??
+                  route.paramBuilder!(state.pathParameters),
             ),
         ],
       ),

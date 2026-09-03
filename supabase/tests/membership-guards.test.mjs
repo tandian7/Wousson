@@ -220,7 +220,8 @@ export async function run(client) {
     const reinvite = await probe(
       client,
       `select public.create_invitation('suspended.a@test.invalid',
-                                       'farm_operator')`,
+                                       'farm_operator', $1)`,
+    [ids.farmA1],
     );
     expectEqual(
       'un membre existant ne peut pas etre reinvite',

@@ -85,7 +85,7 @@ navigation est precisement ce qui differe d'un metier a l'autre.
 | --- | --- | --- | --- | --- | --- |
 | Agent terrain | Collecte | Aliment | Historique | Compte | |
 | Gestionnaire | Activite | Stocks | Ventes | Depenses | Compte |
-| Responsable | Accueil | Production | Finances | Compte | |
+| Responsable | Effectif | Finances | Production | Compte | |
 | Admin Wousson | Clients | Paiement | Support | Compte | |
 
 Le dernier onglet est **toujours le compte**, pour tout le monde. C'est le
@@ -98,8 +98,17 @@ responsable, l'ouverture d'une ferme pour la plateforme. Cinq est un plafond,
 impose par la largeur d'une barre de telephone, pas un objectif.
 
 L'agent terrain ouvre sur **Collecte**, pas sur un tableau de bord : a 18 h,
-il a une seule chose a faire. Le responsable, lui, ouvre sur **Accueil** —
-c'est chez lui que remontent indicateurs et alertes.
+il a une seule chose a faire.
+
+*Le responsable ouvrait sur **Accueil**, un tableau de bord melangeant les
+quatre dimensions. Sa barre a ete recomposee depuis en trois questions —
+**Effectif**, **Finances**, **Production** — posees dans l'ordre ou un
+exploitant s'inquiete : un cheptel qui fond invalide tout ce qui suit.
+« Accueil » a ensuite ete **supprime**, avec son ecran : personne n'allait
+chercher la vue melangee une fois que chaque onglet repondait a une
+question. Voir aussi
+[ADR-011](ADR-011-le-responsable-saisit-la-collecte.md), qui donne a l'onglet
+Production la saisie de la collecte.*
 
 ### Un libelle d'onglet tient en dix caracteres
 
@@ -156,11 +165,26 @@ comprise. C'est son seul chemin de deconnexion.
 Ouvrir une ferme, ouvrir un compte : ce sont des actes rares, poses une fois
 puis oublies. Ils encombrent une barre parcourue chaque jour.
 
-`/farms` et `/users` ont donc quitte la barre de l'administrateur plateforme,
-et `/livestock` celle du responsable. Tous trois restent atteignables depuis
-« Autres fonctionnalites », et **aucune permission n'a ete retiree** :
-`farms.create`, `users.manage` et `livestock.read` restent accordees,
-PostgreSQL autorise toujours ces operations.
+`/farms` et `/users` ont donc quitte la barre de l'administrateur plateforme.
+Tous deux restent atteignables depuis « Autres fonctionnalites », et **aucune
+permission n'a ete retiree** : `farms.create` et `users.manage` restent
+accordees, PostgreSQL autorise toujours ces operations.
+
+*C'etait `/livestock` qui illustrait ce point pour le responsable. Il est
+depuis remonte en premier onglet sous le nom **Effectif** : un cheptel n'est
+pas un acte de structure, c'est la question qu'il se pose chaque matin. C'est
+`/farms` qui porte l'exemple pour lui — il possede `farms.create`, et ouvrir
+une ferme reste un acte rare.*
+
+**Ne pas confondre avec une SUPPRESSION.** Retirer un ecran de la barre le
+laisse atteignable ailleurs ; supprimer sa route le retire du produit. Trois
+entrees ont ete supprimees ainsi — « Accueil » (`/dashboard`), « Indicateurs »
+(`/reports`) et « Reformes » (`/culling`) — et leurs routes avec elles. Le
+test « aucune route ne reste injoignable » l'impose : une route que plus rien
+n'atteint est du code mort, et le laisser en place ferait croire a un chemin
+qui n'existe pas. **Aucune permission n'a bouge pour autant** :
+`reports.read` et `livestock.movement.create` restent accordees, et
+PostgreSQL autorise toujours les operations correspondantes.
 
 C'est la difference entre les deux couches, illustree : **retirer un onglet ne
 retire rien**. Si cela avait suffi a retirer l'acces, la navigation serait

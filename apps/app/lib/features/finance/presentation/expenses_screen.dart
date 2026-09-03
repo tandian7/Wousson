@@ -159,7 +159,7 @@ class _ExpenseCard extends StatelessWidget {
                 ),
                 if (expense.supplier != null) ...<Widget>[
                   Text(
-                    ' · ${expense.supplier}',
+                    ', ${expense.supplier}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: WoussonColors.blueLight,
                     ),

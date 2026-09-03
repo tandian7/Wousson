@@ -10,6 +10,44 @@ final recentCollectionsProvider =
       return ref.watch(collectionsRepositoryProvider).recent(farmId);
     });
 
+/// Ferme et mois, pour relire une periode revolue.
+@immutable
+class FarmMonth {
+  FarmMonth(this.farmId, DateTime month)
+    : month = DateTime(month.year, month.month);
+
+  final String farmId;
+
+  /// Toujours ramene au premier du mois : deux dates du meme mois doivent
+  /// designer la meme requete, sinon le cache la refait chaque jour.
+  final DateTime month;
+
+  FarmMonth shifted(int months) =>
+      FarmMonth(farmId, DateTime(month.year, month.month + months));
+
+  @override
+  bool operator ==(Object other) =>
+      other is FarmMonth &&
+      other.farmId == farmId &&
+      other.month.year == month.year &&
+      other.month.month == month.month;
+
+  @override
+  int get hashCode => Object.hash(farmId, month.year, month.month);
+}
+
+/// Collectes d'un mois donne.
+final monthlyCollectionsProvider =
+    FutureProvider.family<List<EggCollection>, FarmMonth>((ref, query) {
+      // Depend des collectes recentes : une saisie du jour doit apparaitre
+      // dans le mois courant sans qu'on ait a rafraichir a la main.
+      ref.watch(recentCollectionsProvider(query.farmId));
+
+      return ref
+          .watch(collectionsRepositoryProvider)
+          .forMonth(query.farmId, query.month);
+    });
+
 /// Ferme et journee, pour interroger une date precise.
 ///
 /// L'ecran de collecte permet de rattraper une journee manquee : il ne peut

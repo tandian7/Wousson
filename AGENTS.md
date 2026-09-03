@@ -80,7 +80,7 @@ Ne pas réécrire une partie importante du projet sans nécessité. Ne pas ajout
 | `docs/architecture.md` | Vue d'ensemble, stack complète, structure Flutter, responsive |
 | `docs/roles-access.md` | Les 4 rôles, matrice d'accès, scope, permissions dans le code |
 | `docs/database.md` | Modèle multi-tenant, RLS, audit, événements, performance |
-| `docs/indicateurs.md` | Suivi par période : jour, semaine, mois, année |
+| `docs/indicateurs.md` | Suivi par période : jour, mois, année |
 | `docs/offline-sync.md` | **Historique.** Ce qui existait avant l'ADR-008, et ce qu'un retour de l'offline devra traiter |
 | `docs/finance-billing.md` | Finances, statuts, abonnements, paiements, storage |
 | `docs/design-system.md` | Tokens, composants, palette, typographie |
@@ -104,7 +104,7 @@ Règles métier fondatrices :
 * Effectif actuel = effectif initial + arrivages - mortalités - réformes. Calculé depuis les événements, jamais stocké comme source de vérité.
 * Consommation d'aliment déductible automatiquement d'un ratio (par exemple 120 g/jour/poule).
 * Coût de production réel par alvéole et marge nette accessibles en moins de trois clics.
-* Tout se lit par période : jour, semaine, mois, année. Une période sans donnée existe et vaut zéro — elle ne disparaît pas du tableau.
+* Tout se lit par période : jour, mois, année. Une période sans donnée existe et vaut zéro — elle ne disparaît pas du tableau.
 
 ---
 
@@ -125,7 +125,8 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-007](docs/architecture/ADR-007-navigation-web-groupee.md) | Deux présentations, un registre : sidebar groupée au-delà de 1200 px |
 | [ADR-008](docs/architecture/ADR-008-supabase-source-unique.md) | L'application ne parle qu'à Supabase. Ni base locale, ni file |
 | [ADR-009](docs/architecture/ADR-009-la-ferme-porte-le-cheptel.md) | La ferme porte l'effectif et la production. Ni lot, ni bâtiment |
-| [ADR-010](docs/architecture/ADR-010-suivi-par-periode.md) | Jour, semaine, mois, année. Agrégats calculés, jamais stockés |
+| [ADR-010](docs/architecture/ADR-010-suivi-par-periode.md) | Jour, mois, année. Agrégats calculés, jamais stockés |
+| ~~[ADR-011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte reste le geste du seul agent |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -133,8 +134,8 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 23 migrations : 19 tables, 4 vues calculées, 47 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 294 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
+| `supabase/migrations/` | 24 migrations : 19 tables, 4 vues calculées, 47 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 302 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |
@@ -143,16 +144,18 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 | `apps/app/lib/shared/widgets/` | Design system : 10 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
 | `apps/app/lib/core/auth/` | Supabase Auth, périmètre lu depuis RLS |
 | `supabase/tools/` | Scripts qui **écrivent réellement** en base |
+| `apps/web/src/content/` | Contenu du site public, typé et versionné. Les pages le lisent, elles ne l'écrivent pas |
 | `tools/brand/` | Régénération des rasters de marque |
 
-## Deux contrats vérifiés automatiquement
+## Trois contrats vérifiés automatiquement
 
 Ces contrôles existent parce qu'une divergence entre deux couches ne se voit pas à la lecture :
 
 * **Permissions** : `supabase/tests/permission-parity.mjs` compare la matrice Dart aux policies, rôle par rôle. Une divergence produit soit un bouton menant à une erreur, soit une fonction inaccessible sans raison.
 * **Secrets** : `apps/app/test/core/config/no_server_secrets_test.dart` échoue si une clé serveur entre dans un build client.
+* **Site public** : `apps/app/test/core/links/public_site_parity_test.dart` lit `APP_DOC_LINKS` dans `apps/web/src/content/site.ts` et le compare aux chemins que Flutter ouvre. Une route renommée sur le site ne casse rien à la compilation : elle produit une page 404 chez le client, sur l'écran où il cherchait de l'aide.
 
-*Il y en avait trois. `sync-contract.mjs` comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
+*`sync-contract.mjs` en était un quatrième. Il comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
 
 `npm run test:mutations` injecte sept failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
 
@@ -178,7 +181,9 @@ supabase db push                            # seulement une fois la preuve faite
 
 ## Dépendances
 
-Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `cupertino_icons`. Dev : `flutter_lints`.
+Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `cupertino_icons`. Dev : `flutter_lints`.
+
+*`url_launcher` etait deja dans l'arbre, tire par `supabase_flutter`. Le declarer n'ajoute aucun code : il rend visible ce dont l'application se sert pour ouvrir le site public.*
 
 *`drift`, `drift_flutter`, `drift_dev` et `build_runner` ont été retirés avec la base locale (ADR-008). L'application n'a plus aucune étape de génération de code.*
 

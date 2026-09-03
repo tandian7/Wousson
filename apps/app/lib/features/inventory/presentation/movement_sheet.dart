@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
+import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
-import '../../finance/presentation/expense_sheet.dart' show FinanceDateField;
+import '../../../shared/widgets/wousson_unit_field.dart';
 import '../domain/inventory.dart';
 import 'inventory_providers.dart';
 
@@ -122,7 +125,13 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
       ref
         ..invalidate(stockProvider(widget.farmId))
         ..invalidate(feedStockProvider(widget.farmId))
-        ..invalidate(movementsProvider(widget.farmId));
+        ..invalidate(movementsProvider(widget.farmId))
+        ..invalidate(
+          itemMovementsProvider((
+            farmId: widget.farmId,
+            itemId: widget.item.id,
+          )),
+        );
 
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -130,7 +139,10 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'Le mouvement n a pas pu etre enregistre. $error';
+        _error = describeFailure(
+          error,
+          action: 'Le mouvement n a pas pu etre enregistre.',
+        ).message;
       });
     }
   }
@@ -182,7 +194,15 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonTextField.number(
-              label: 'Quantite (${widget.item.unit})',
+              // L'UNITE N'EST PAS CHOISIE ICI, et c'est deliberé. Elle est
+              // celle de l'article, fixee a sa creation. Offrir une liste
+              // permettrait de sortir « 5 sacs » d'un stock tenu en kilos :
+              // le niveau baisserait de cinq, et l'inventaire serait faux
+              // sans qu'aucun controle ne s'en apercoive.
+              //
+              // Elle est donc RAPPELEE, pas proposee.
+              label:
+                  'Quantite en ${MeasurementUnit.labelFor(widget.item.unit).toLowerCase()}',
               controller: _quantityController,
               decimal: true,
               enabled: !_submitting,
@@ -211,10 +231,11 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
             ),
             const SizedBox(height: WoussonSpacing.md),
 
-            FinanceDateField(
+            WoussonDateField(
               label: 'Date du mouvement',
               value: _occurredOn,
               enabled: !_submitting,
+              earliest: financeEarliestDay(),
               onPicked: (d) => setState(() => _occurredOn = d),
             ),
 
@@ -253,7 +274,13 @@ class NewItemSheet extends ConsumerStatefulWidget {
 
 class _NewItemSheetState extends ConsumerState<NewItemSheet> {
   final _nameController = TextEditingController();
-  final _unitController = TextEditingController(text: 'kg');
+
+  /// Unite de tenue du stock. CHOISIE, pas tapee.
+  ///
+  /// Le champ libre laissait entrer « Kg », « kgs », « kilo » : trois
+  /// articles voisins finissaient avec trois unites qui ne s'additionnent
+  /// pas, et personne ne le voyait avant de lire un inventaire.
+  String _unit = MeasurementUnit.kilogram.wireName;
   final _thresholdController = TextEditingController();
   final _rationController = TextEditingController();
 
@@ -264,7 +291,6 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
   @override
   void dispose() {
     _nameController.dispose();
-    _unitController.dispose();
     _thresholdController.dispose();
     _rationController.dispose();
     super.dispose();
@@ -275,9 +301,8 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
 
   Future<void> _submit() async {
     final name = _nameController.text.trim();
-    final unit = _unitController.text.trim();
-    if (name.isEmpty || unit.isEmpty) {
-      setState(() => _error = 'Le nom et l unite sont necessaires.');
+    if (name.isEmpty) {
+      setState(() => _error = 'Donnez un nom a l article.');
       return;
     }
 
@@ -301,7 +326,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
             farmId: widget.farmId,
             name: name,
             category: _category,
-            unit: unit,
+            unit: _unit,
             reorderThreshold: _parse(_thresholdController),
             // La ration ne vaut que pour l'aliment : c'est elle qui donne
             // l'autonomie en jours a l'agent terrain.
@@ -321,7 +346,10 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'L article n a pas pu etre cree. $error';
+        _error = describeFailure(
+          error,
+          action: 'L article n a pas pu etre cree.',
+        ).message;
       });
     }
   }
@@ -368,12 +396,11 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: WoussonSpacing.md),
-            WoussonTextField(
-              label: 'Unite',
-              helper: 'kg, sac, litre, unite.',
-              controller: _unitController,
+            WoussonUnitField(
+              label: 'Unite de tenue du stock',
+              value: _unit,
               enabled: !_submitting,
-              onChanged: (_) => setState(() {}),
+              onChanged: (unit) => setState(() => _unit = unit),
             ),
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField.number(
@@ -417,4 +444,29 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
       ),
     );
   }
+}
+
+/// Ouvre la saisie d'un mouvement.
+///
+/// Le sens est choisi AVANT d'ouvrir la feuille : voir [MovementSheet].
+void showMovementSheet(
+  BuildContext context, {
+  required String farmId,
+  required InventoryItem item,
+  required bool entry,
+}) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => MovementSheet(farmId: farmId, item: item, entry: entry),
+  );
+}
+
+/// Ouvre la creation d'un article.
+void showNewItemSheet(BuildContext context, {required String farmId}) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => NewItemSheet(farmId: farmId),
+  );
 }

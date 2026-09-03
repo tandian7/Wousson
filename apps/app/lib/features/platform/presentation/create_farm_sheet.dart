@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -61,7 +62,10 @@ class _CreateFarmSheetState extends ConsumerState<CreateFarmSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'La ferme n a pas pu etre creee. $error';
+        _error = describeFailure(
+          error,
+          action: 'La ferme n a pas pu etre creee.',
+        ).message;
       });
     }
   }

@@ -57,6 +57,20 @@ abstract final class AppConfig {
     defaultValue: 'dev',
   );
 
+  // --- Site public ---------------------------------------------------------
+
+  /// Racine du site public Wousson.
+  ///
+  /// L'application y renvoie pour le guide, le centre d'aide, les mentions
+  /// legales et les notes de plateforme : ces textes n'ont qu'un seul
+  /// exemplaire, dans `apps/web`. Voir `core/links/public_site.dart`.
+  ///
+  /// Publique par nature -- c'est une adresse qu'on lit dans un navigateur.
+  static const String publicSiteUrl = String.fromEnvironment(
+    'PUBLIC_SITE_URL',
+    defaultValue: 'https://wousson.com',
+  );
+
   // --- Observabilite -------------------------------------------------------
 
   /// Ou renvoyer l'utilisateur apres un lien de reinitialisation.
@@ -105,19 +119,46 @@ abstract final class AppConfig {
     'STRIPE_WEBHOOK_SECRET',
     'MOBILE_MONEY_API_SECRET',
     'MOBILE_MONEY_WEBHOOK_SECRET',
+    // Cle SMTP Brevo. GoTrue l'emploie cote serveur pour envoyer les
+    // courriels d'authentification ; le client n'a aucune raison de la
+    // connaitre, et l'embarquer permettrait d'envoyer du courrier au nom
+    // du domaine.
+    'BREVO_SMTP_KEY',
   ];
+
+  /// Ce que le garde sait reconnaitre, nom par nom.
+  ///
+  /// UNE SEULE SOURCE, PARCE QUE LES DEUX LISTES AVAIENT DIVERGE.
+  /// `forbiddenKeys` declarait sept noms ; la detection, ecrite a cote,
+  /// n'en couvrait que six. `BREVO_SMTP_KEY` etait donc interdite sur le
+  /// papier et invisible en pratique : injectee dans un build, elle
+  /// partait dans le bundle et le controle restait vert.
+  ///
+  /// Les valeurs ne sortent jamais d'ici : seules les CLES sont exposees.
+  static const Map<String, String> _serverSecrets = <String, String>{
+    'SUPABASE_SERVICE_ROLE_KEY': _serviceRoleKey,
+    'SUPABASE_DB_URL': _dbUrl,
+    'STRIPE_SECRET_KEY': _stripeSecretKey,
+    'STRIPE_WEBHOOK_SECRET': _stripeWebhookSecret,
+    'MOBILE_MONEY_API_SECRET': _mobileMoneyApiSecret,
+    'MOBILE_MONEY_WEBHOOK_SECRET': _mobileMoneyWebhookSecret,
+    'BREVO_SMTP_KEY': _brevoSmtpKey,
+  };
+
+  /// Noms que le garde est capable de detecter.
+  ///
+  /// Un test exige que cet ensemble couvre `forbiddenKeys` en entier : une
+  /// cle interdite qu'on ne sait pas reconnaitre est une interdiction
+  /// decorative.
+  static Iterable<String> get detectableKeys => _serverSecrets.keys;
 
   /// Secrets serveur presents par erreur dans ce build.
   ///
   /// Ne retourne que des NOMS de variables. Une valeur secrete ne doit jamais
   /// atteindre un log, un rapport de test ou un message d'erreur.
   static List<String> get leakedServerSecrets => <String>[
-    if (_serviceRoleKey.isNotEmpty) 'SUPABASE_SERVICE_ROLE_KEY',
-    if (_dbUrl.isNotEmpty) 'SUPABASE_DB_URL',
-    if (_stripeSecretKey.isNotEmpty) 'STRIPE_SECRET_KEY',
-    if (_stripeWebhookSecret.isNotEmpty) 'STRIPE_WEBHOOK_SECRET',
-    if (_mobileMoneyApiSecret.isNotEmpty) 'MOBILE_MONEY_API_SECRET',
-    if (_mobileMoneyWebhookSecret.isNotEmpty) 'MOBILE_MONEY_WEBHOOK_SECRET',
+    for (final entry in _serverSecrets.entries)
+      if (entry.value.isNotEmpty) entry.key,
   ];
 
   // --- Etat de la configuration -------------------------------------------
@@ -157,4 +198,8 @@ abstract final class AppConfig {
   static const String _mobileMoneyWebhookSecret = String.fromEnvironment(
     'MOBILE_MONEY_WEBHOOK_SECRET',
   );
+
+  /// Cle SMTP Brevo. Elle n'etait pas lue, donc pas detectable : c'est la
+  /// faille que cette ligne ferme.
+  static const String _brevoSmtpKey = String.fromEnvironment('BREVO_SMTP_KEY');
 }

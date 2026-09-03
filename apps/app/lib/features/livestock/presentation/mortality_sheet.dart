@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/providers.dart';
+import '../../../app/theme/wousson_colors.dart';
+import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
+import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_counter.dart';
+import '../../../shared/widgets/wousson_date_field.dart';
+import '../../../shared/widgets/wousson_notification.dart';
+import '../domain/livestock_event.dart';
+import 'livestock_providers.dart';
+
+/// Declaration de mortalite.
+///
+/// GESTE D'AGENT TERRAIN : gros boutons, pas de clavier obligatoire, une
+/// seule action principale. `docs/roles-access.md` le demande nommement, et
+/// la raison est concrete -- on saisit debout, dans un poulailler, parfois
+/// sous la pluie.
+///
+/// PLUS DE CHOIX DE LOT (ADR-009). La ferme porte le cheptel : l'agent
+/// compte ses poules mortes et declare, sans designer quoi que ce soit.
+///
+/// ON NE PERD PAS PLUS DE POULES QU'IL N'Y EN A. Le compteur est plafonne
+/// par l'effectif : le serveur laisserait passer, et l'effectif deviendrait
+/// negatif -- ce qui n'a aucun sens et se propagerait a tous les taux.
+///
+/// EXIGE LE RESEAU (ADR-008). La declaration part directement dans
+/// PostgreSQL, et l'effectif confirme est celui que le serveur renvoie. En
+/// echange, ce que l'agent lit apres sa saisie est vrai.
+class MortalitySheet extends ConsumerStatefulWidget {
+  const MortalitySheet({required this.farmId, super.key});
+
+  final String farmId;
+
+  @override
+  ConsumerState<MortalitySheet> createState() => _MortalitySheetState();
+}
+
+class _MortalitySheetState extends ConsumerState<MortalitySheet> {
+  int _quantity = 1;
+  String? _cause;
+
+  /// Le jour de la mortalite, pas celui de la saisie.
+  ///
+  /// UN AGENT QUI REVIENT DE TROIS JOURS DE BROUSSE doit pouvoir declarer
+  /// ce qu'il a constate lundi. Sa collecte se rattrape deja ; sans cette
+  /// date, ses mortalites tombaient toutes au jour du retour, et le taux
+  /// du lundi restait faux pour toujours.
+  DateTime _occurredOn = productionDay(DateTime.now());
+
+  bool _submitting = false;
+  String? _error;
+
+  Future<void> _submit() async {
+    final organizationId = ref.read(userContextProvider).value?.organizationId;
+    if (organizationId == null) {
+      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      return;
+    }
+
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+
+    try {
+      final population = await ref
+          .read(livestockRepositoryProvider)
+          .recordEvent(
+            organizationId: organizationId,
+            farmId: widget.farmId,
+            type: LivestockEventType.mortality,
+            quantity: _quantity,
+            occurredOn: _occurredOn,
+            notes: _cause,
+          );
+
+      // L'effectif affiche ailleurs vient de la meme vue : sans cela, le
+      // cheptel continuerait d'annoncer le nombre d'avant la declaration.
+      ref
+        ..invalidate(farmPopulationProvider(widget.farmId))
+        ..invalidate(livestockEventsProvider(widget.farmId));
+
+      if (!mounted) return;
+      Navigator.of(
+        context,
+      ).pop('Effectif restant : ${population.currentCount} poules.');
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _error = describeFailure(
+          error,
+          action: 'La declaration n a pas pu etre enregistree.',
+        ).message;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final population = ref.watch(farmPopulationProvider(widget.farmId)).value;
+
+    // Vide si la lecture echoue. La feuille reste utilisable : la cause est
+    // facultative, une mortalite se declare sans elle.
+    final causes = ref.watch(mortalityCausesProvider).value ?? const <String>[];
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: WoussonSpacing.lg,
+        right: WoussonSpacing.lg,
+        top: WoussonSpacing.lg,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + WoussonSpacing.lg,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text('Declarer une mortalite', style: theme.textTheme.titleMedium),
+            if (population != null) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.xs),
+              Text(
+                'Effectif present : ${population.currentCount} poules.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: WoussonColors.blueLight,
+                ),
+              ),
+            ],
+            const SizedBox(height: WoussonSpacing.lg),
+
+            WoussonDateField(
+              label: 'Jour de la mortalite',
+              value: _occurredOn,
+              enabled: !_submitting,
+              earliest: backfillEarliestDay(
+                ref.watch(userContextProvider).value?.collectionBackfillDays ??
+                    92,
+              ),
+              onPicked: (day) => setState(() => _occurredOn = day),
+            ),
+            const SizedBox(height: WoussonSpacing.lg),
+
+            WoussonCounter(
+              label: 'Combien de poules mortes',
+              value: _quantity,
+              // Declarer zero mortalite n'est pas une declaration.
+              minimum: 1,
+              maximum: population?.currentCount ?? 9999,
+              enabled: !_submitting,
+              onChanged: (value) => setState(() => _quantity = value),
+            ),
+
+            // Les causes viennent de la base, par organisation. Une liste
+            // vide n'empeche PAS de declarer : la cause est un complement
+            // utile, jamais une condition. Une poule morte se constate ;
+            // savoir pourquoi vient parfois plus tard.
+            if (causes.isNotEmpty) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.lg),
+              Text(
+                'CAUSE PRESUMEE',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: WoussonColors.blueLight,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: WoussonSpacing.sm),
+              Wrap(
+                spacing: WoussonSpacing.sm,
+                runSpacing: WoussonSpacing.sm,
+                children: <Widget>[
+                  for (final cause in causes)
+                    ChoiceChip(
+                      label: Text(cause),
+                      selected: _cause == cause,
+                      onSelected: _submitting
+                          ? null
+                          : (picked) =>
+                                setState(() => _cause = picked ? cause : null),
+                    ),
+                ],
+              ),
+            ],
+
+            if (_error != null) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonNotification.error(
+                message: _error!,
+                onDismiss: () => setState(() => _error = null),
+              ),
+            ],
+
+            const SizedBox(height: WoussonSpacing.xl),
+            WoussonButton.action(
+              label: 'Declarer',
+              icon: Icons.check,
+              expanded: true,
+              loading: _submitting,
+              onPressed: _submitting ? null : _submit,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

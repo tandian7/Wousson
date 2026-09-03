@@ -77,6 +77,21 @@ fenêtre demandée, puis jointes aux données — pas l'inverse. Sans cela, un
 graphique sauterait les périodes vides et lisserait une chute de production
 en la faisant disparaître.
 
+### La semaine a quitté l'interface, pas la base
+
+*Ajouté après coup.* Le sélecteur ne propose plus que **jour, mois, année**.
+
+La maille semaine produisait des libellés de barres illisibles — douze
+« 14/03 » à la suite, impossibles à distinguer d'une maille jour — et
+personne ne pilote une ferme à la semaine : on compte la journée, on arbitre
+au mois, on compare à l'année.
+
+`period_grain` conserve `'week'` côté PostgreSQL, et les fonctions
+d'agrégation continuent de l'accepter. Retirer une valeur d'un enum
+PostgreSQL est une opération lourde, et celle-ci ne gêne personne :
+l'application ne l'envoie simplement plus. La rétablir coûterait une ligne
+dans `PeriodGrain`, plus le libellé de barre qui reste à trouver.
+
 ## Ce qui est délibérément absent
 
 **Aucune vue matérialisée.** À ce volume — une collecte par ferme et par

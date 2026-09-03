@@ -80,11 +80,19 @@ class WoussonBadge extends StatelessWidget {
             Icon(icon, size: 14, color: foreground),
             const SizedBox(width: WoussonSpacing.xs),
           ],
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: foreground,
-              fontWeight: FontWeight.w600,
+          // FLEXIBLE : un badge pose dans une cellule de tableau recoit une
+          // largeur, et « Sante animale » ne tient pas toujours dedans. Il
+          // se coupe alors proprement au lieu de deborder sur la colonne
+          // voisine.
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

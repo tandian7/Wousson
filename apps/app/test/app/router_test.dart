@@ -39,6 +39,11 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> updatePassword(String password) async {}
 
+  /// AUTH-1 : les doubles n'ont rien a simuler de plus tant qu'ils ne
+  /// testent pas la reprise de controle.
+  @override
+  Future<void> signOutOtherSessions() async {}
+
   @override
   Future<void> signOut() async => signedOut = true;
 }
@@ -167,17 +172,17 @@ void main() {
       (
         'Gestionnaire ferme',
         stubScopeFor(OrgRole.farmOperator),
-        <String>['Activite', 'Stocks', 'Ventes', 'Depenses', 'Compte'],
+        <String>['Stocks', 'Ventes', 'Depenses', 'Compte'],
       ),
       (
         'Responsable ferme',
         stubScopeFor(OrgRole.farmManager),
-        <String>['Accueil', 'Production', 'Finances', 'Compte'],
+        <String>['Effectif', 'Finances', 'Production', 'Compte'],
       ),
       (
         'Admin Wousson',
         _stubPlatformScope,
-        <String>['Clients', 'Paiement', 'Support', 'Compte'],
+        <String>['Clients', 'Fermes', 'Support', 'Paiement', 'Compte'],
       ),
     ];
 
@@ -206,8 +211,10 @@ void main() {
     // calcul, il decoule de l'ordre du tableau.
     final entries = <(String, AccessScope, String)>[
       ('Admin Wousson', _stubPlatformScope, 'Clients'),
-      ('Responsable ferme', stubScopeFor(OrgRole.farmManager), 'Accueil'),
-      ('Gestionnaire ferme', stubScopeFor(OrgRole.farmOperator), 'Activite'),
+      ('Responsable ferme', stubScopeFor(OrgRole.farmManager), 'Effectif'),
+      // Stocks depuis que « Activite » a ete retire : cet ecran repetait ce
+      // que la cloche des notifications signale deja.
+      ('Gestionnaire ferme', stubScopeFor(OrgRole.farmOperator), 'Stocks'),
       ('Agent terrain', stubScopeFor(OrgRole.fieldAgent), 'Collecte'),
     ];
 
@@ -419,7 +426,7 @@ void main() {
             'seule la presentation change avec la taille, jamais le metier. '
             'Onglets comptes : $counts',
       );
-      expect(counts.first, 5);
+      expect(counts.first, 4);
     });
   });
 }

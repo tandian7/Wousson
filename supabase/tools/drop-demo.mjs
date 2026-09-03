@@ -2,9 +2,9 @@
 //
 // Supprime PAR IDENTIFIANT EXPLICITE, depuis `demo-data.mjs`, et rien
 // d'autre. Les comptes nes d'une invitation pendant l'exploration ne sont
-// pas connus de ce script : les deviner par leur adresse serait dangereux
-// depuis que le jeu de test emploie `@gmail.com`. Pour une table rase
-// reelle, voir `reset-database.mjs`.
+// pas connus de ce script, et on ne les devine pas par leur adresse :
+// une suppression par motif finit toujours par emporter ce qu'elle ne
+// visait pas. Pour une table rase reelle, voir `reset-database.mjs`.
 //
 // Tout se joue dans une transaction : un echec partiel ne supprime rien.
 //
@@ -83,13 +83,12 @@ try {
   // PAR IDENTIFIANT EXPLICITE, ET RIEN D'AUTRE.
   //
   // Ce script supprimait aussi tout compte dont l'adresse finissait par le
-  // domaine du jeu de test. C'etait sans danger tant que ce domaine etait
-  // `@demo.wousson.local`, qui n'existe pas. Il est aujourd'hui
-  // `@gmail.com` : le meme filtre effacerait n'importe quel compte Gmail de
-  // la base, client reel compris.
+  // domaine du jeu de test. Le domaine est redevenu injoignable
+  // (`@demo.invalid`, RFC 2606), mais la suppression par motif ne revient
+  // pas pour autant : rien ne garantit qu'un compte reel ne portera jamais
+  // une adresse qui y ressemble, et l'erreur serait irreparable.
   //
-  // Une suppression par motif n'est acceptable que sur un motif qui ne peut
-  // designer que du jetable. Ce n'est plus le cas, donc elle disparait.
+  // On supprime ce qu'on a cree, par identifiant, et rien d'autre.
   const removed = await client.query(
     'delete from auth.users where id = any($1::uuid[])',
     [userIds],

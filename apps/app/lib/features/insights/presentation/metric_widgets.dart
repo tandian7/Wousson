@@ -40,16 +40,29 @@ class MetricTile extends StatelessWidget {
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),
+        // LE NOMBRE RETRECIT, IL NE SE COUPE PAS. Une tuile fait la moitie
+        // d'un telephone ; « 4 200 000 GNF » y debordait par la droite.
+        //
+        // `FittedBox` plutot qu'une ellipse : sur un montant, « 4 200 0… »
+        // est pire que rien -- on croit lire un chiffre et on en lit un
+        // autre. Reduit, il reste juste.
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: <Widget>[
-            Text(
-              value ?? '—',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: value == null
-                    ? WoussonColors.blueLight
-                    : (tone ?? WoussonColors.bluePrimary),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value ?? '—',
+                  maxLines: 1,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: value == null
+                        ? WoussonColors.blueLight
+                        : (tone ?? WoussonColors.bluePrimary),
+                  ),
+                ),
               ),
             ),
             if (unit != null && value != null) ...<Widget>[
@@ -182,9 +195,6 @@ String shortPeriodLabel(PeriodBounds bounds, PeriodGrain grain) {
 
   return switch (grain) {
     PeriodGrain.day =>
-      '${start.day.toString().padLeft(2, '0')}/'
-          '${start.month.toString().padLeft(2, '0')}',
-    PeriodGrain.week =>
       '${start.day.toString().padLeft(2, '0')}/'
           '${start.month.toString().padLeft(2, '0')}',
     PeriodGrain.month => _months[start.month - 1],

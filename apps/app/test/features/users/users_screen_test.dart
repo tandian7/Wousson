@@ -47,6 +47,23 @@ class FakeUsersRepository implements UsersRepository {
     revoked.add(invitationId);
   }
 
+  /// Membres retires, dans l ordre.
+  final List<String> removed = <String>[];
+
+  @override
+  Future<void> removeMember(String userId) async {
+    removed.add(userId);
+  }
+
+  /// Nombre d invitations closes que la purge pretend avoir effacees.
+  int purged = 0;
+
+  @override
+  Future<int> purgeClosedInvitations() async {
+    purged += 1;
+    return purged;
+  }
+
   @override
   Future<void> changeRole({
     required String userId,
@@ -255,6 +272,90 @@ void main() {
       );
 
       expect(find.text('Invitations'), findsNothing);
+    });
+  });
+
+  group('Purger les invitations closes', () {
+    Invitation invitation(String id, InvitationStatus status) => Invitation(
+      id: id,
+      email: '$id@demo.invalid',
+      role: OrgRole.fieldAgent,
+      status: status,
+      createdAt: DateTime.utc(2026, 2),
+      expiresAt: DateTime.utc(2026, 12),
+    );
+
+    testWidgets('aucun bouton quand tout est en attente', (tester) async {
+      // UN BOUTON QUI NE FAIT RIEN VAUT MOINS QUE SON ABSENCE.
+      await pump(
+        tester,
+        context: memberContext(role: OrgRole.farmManager),
+        repository: FakeUsersRepository(
+          membersList: <OrganizationMember>[member()],
+          invitationsList: <Invitation>[
+            invitation('inv-1', InvitationStatus.pending),
+          ],
+        ),
+      );
+
+      expect(find.textContaining('closes'), findsNothing);
+    });
+
+    testWidgets('le bouton compte les invitations closes', (tester) async {
+      await pump(
+        tester,
+        context: memberContext(role: OrgRole.farmManager),
+        repository: FakeUsersRepository(
+          membersList: <OrganizationMember>[member()],
+          invitationsList: <Invitation>[
+            invitation('inv-1', InvitationStatus.pending),
+            invitation('inv-2', InvitationStatus.revoked),
+            invitation('inv-3', InvitationStatus.expired),
+            // ACCEPTEE : elle dit comment un membre est entre, et ne se
+            // purge pas. Elle ne doit donc pas etre comptee.
+            invitation('inv-4', InvitationStatus.accepted),
+          ],
+        ),
+      );
+
+      expect(find.text('Effacer les 2 closes'), findsOneWidget);
+    });
+
+    testWidgets('un gestionnaire ne voit pas la purge', (tester) async {
+      // Le serveur la refuserait ; proposer le bouton menerait a une
+      // erreur, ce qui est pire qu'un bouton absent.
+      await pump(
+        tester,
+        context: memberContext(role: OrgRole.farmOperator),
+        repository: FakeUsersRepository(
+          membersList: <OrganizationMember>[member()],
+          invitationsList: <Invitation>[
+            invitation('inv-1', InvitationStatus.revoked),
+          ],
+        ),
+      );
+
+      expect(find.textContaining('closes'), findsNothing);
+    });
+
+    testWidgets('la purge appelle le serveur', (tester) async {
+      final repository = FakeUsersRepository(
+        membersList: <OrganizationMember>[member()],
+        invitationsList: <Invitation>[
+          invitation('inv-1', InvitationStatus.revoked),
+        ],
+      );
+
+      await pump(
+        tester,
+        context: memberContext(role: OrgRole.farmManager),
+        repository: repository,
+      );
+
+      await tester.tap(find.text('Effacer les 1 closes'));
+      await tester.pumpAndSettle();
+
+      expect(repository.purged, 1);
     });
   });
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../config/app_config.dart';
+import '../errors/user_message.dart';
 import 'auth_repository.dart';
 
 /// Implementation adossee a Supabase Auth.
@@ -47,7 +48,14 @@ class SupabaseAuthRepository implements AuthRepository {
       return SignInFailed(error.message);
     } on Object catch (error) {
       // Coupure reseau, delai depasse. Reessayer a du sens.
-      return SignInUnavailable(error.toString());
+      //
+      // LE MOTIF EST CLASSIFIE, PAS RECOPIE. `SignInUnavailable` est un
+      // objet du domaine : rien ne garantit qu'un ecran ne l'affichera
+      // pas un jour, et y ranger `toString()` serait y ranger une fuite
+      // en attente.
+      return SignInUnavailable(
+        describeFailure(error, action: 'La connexion a echoue.').message,
+      );
     }
   }
 
@@ -81,7 +89,15 @@ class SupabaseAuthRepository implements AuthRepository {
       return PasswordResetUnavailable(error.message);
     } on Object catch (error) {
       // Coupure reseau, delai depasse. On ne pretend pas que c'est parti.
-      return PasswordResetUnavailable(error.toString());
+      //
+      // CELUI-CI EST AFFICHE : `password_reset_sheet` rend `reason` tel
+      // quel. L'exception n'y arrive donc jamais brute.
+      return PasswordResetUnavailable(
+        describeFailure(
+          error,
+          action: 'La demande n a pas pu etre transmise.',
+        ).message,
+      );
     }
   }
 
@@ -93,8 +109,17 @@ class SupabaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() => _client.auth.signOut();
 
+  @override
+  Future<void> signOutOtherSessions() =>
+      _client.auth.signOut(scope: supabase.SignOutScope.others);
+
   AuthUser? _toUser(supabase.User? user) {
     if (user == null) return null;
-    return AuthUser(id: user.id, email: user.email);
+    return AuthUser(
+      id: user.id,
+      email: user.email,
+      // `new_email` est vide des que les deux confirmations sont faites.
+      pendingEmail: (user.newEmail?.isEmpty ?? true) ? null : user.newEmail,
+    );
   }
 }

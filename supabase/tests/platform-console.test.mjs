@@ -262,10 +262,10 @@ export async function run(client) {
     await client.query('savepoint scoped');
     const created = await client.query(
       `select public.create_invitation(
-         'tentative@test.invalid', 'field_agent', null,
+         'tentative@test.invalid', 'field_agent', $2,
          interval '7 days', $1
        ) as v`,
-      [ids.orgB],
+      [ids.orgB, ids.farmA1],
     );
     expectEqual(
       "designer une autre organisation est ignore pour un client",

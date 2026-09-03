@@ -290,10 +290,10 @@ export async function run(client) {
     const invite = await expectDenied(
       client,
       `insert into public.invitations
-         (organization_id, email, role, token_hash, expires_at)
-       values ($1, 'x@test.invalid', 'field_agent', 'h-test',
+         (organization_id, farm_id, email, role, token_hash, expires_at)
+       values ($1, $2, 'x@test.invalid', 'field_agent', 'h-test',
                now() + interval '7 days')`,
-      [ids.orgA],
+      [ids.orgA, ids.farmA1],
     );
     expectEqual(
       'un gestionnaire ne peut pas inviter un utilisateur',

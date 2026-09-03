@@ -192,6 +192,8 @@ class InventoryMovement {
     required this.quantity,
     required this.occurredOn,
     required this.operationId,
+    this.createdAt,
+    this.createdBy,
     this.unitCost,
     this.currency,
     this.reversesMovementId,
@@ -208,6 +210,10 @@ class InventoryMovement {
         quantity: _num(row['quantity']) ?? 0,
         occurredOn: DateTime.parse(row['occurred_on'] as String),
         operationId: row['operation_id'] as String,
+        createdAt: row['created_at'] == null
+            ? null
+            : DateTime.parse(row['created_at'] as String).toLocal(),
+        createdBy: row['created_by'] as String?,
         unitCost: _num(row['unit_cost']),
         currency: row['currency'] as String?,
         reversesMovementId: row['reverses_movement_id'] as String?,
@@ -222,6 +228,15 @@ class InventoryMovement {
   final double quantity;
   final DateTime occurredOn;
   final String operationId;
+
+  /// Instant de la saisie, distinct de [occurredOn] qui est la date du
+  /// fait. Un achat d'hier saisi ce matin porte les deux.
+  final DateTime? createdAt;
+
+  /// Auteur de la saisie. Nul sur les mouvements anterieurs a la migration
+  /// qui a pose le defaut `auth.uid()` : l'inventer serait fabriquer une
+  /// trace d'audit.
+  final String? createdBy;
 
   /// Cout unitaire a l'entree. Alimente le cout de production reel.
   ///

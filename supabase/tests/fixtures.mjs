@@ -128,10 +128,10 @@ export async function seed(client) {
   // --- Invitations -----------------------------------------------------
   await client.query(
     `insert into public.invitations
-       (organization_id, email, role, token_hash, expires_at)
-     values ($1, 'nouvelle@test.invalid', 'field_agent', 'empreinte-test-a',
-             now() + interval '7 days')`,
-    [ids.orgA],
+       (organization_id, farm_id, email, role, token_hash, expires_at)
+     values ($1, $2, 'nouvelle@test.invalid', 'field_agent',
+             'empreinte-test-a', now() + interval '7 days')`,
+    [ids.orgA, ids.farmA1],
   );
 
   // --- Cheptel --------------------------------------------------------
@@ -342,10 +342,10 @@ async function seedMirrorForOrgB(client) {
 
   await client.query(
     `insert into public.invitations
-       (organization_id, email, role, token_hash, expires_at)
-     values ($1, 'nouvelle@beta.invalid', 'field_agent', 'empreinte-test-b',
-             now() + interval '7 days')`,
-    [ids.orgB],
+       (organization_id, farm_id, email, role, token_hash, expires_at)
+     values ($1, $2, 'nouvelle@beta.invalid', 'field_agent',
+             'empreinte-test-b', now() + interval '7 days')`,
+    [ids.orgB, ids.farmB1],
   );
 
   await client.query(

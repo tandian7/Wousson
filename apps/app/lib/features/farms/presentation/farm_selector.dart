@@ -19,6 +19,20 @@ import '../domain/farm.dart';
 /// Ce widget ne decide d'aucun acces. Le perimetre vient du serveur, et RLS
 /// refuserait les donnees d'une ferme hors perimetre meme si son
 /// identifiant etait force ici.
+/// Y a-t-il une ferme a choisir ?
+///
+/// UNE SEULE REGLE, DEUX LECTEURS. Le selecteur s'en sert pour disparaitre,
+/// la sidebar pour ne pas encadrer un vide : elle posait un filet au-dessus
+/// et un en dessous, et une ferme unique laissait les deux filets colles
+/// l'un a l'autre.
+///
+/// Ecrire la condition aux deux endroits les aurait laisses diverger le
+/// jour ou elle change.
+final hasFarmChoiceProvider = Provider<bool>((ref) {
+  final farms = ref.watch(accessibleFarmsProvider).value ?? const <Farm>[];
+  return farms.length >= 2 && ref.watch(currentFarmIdProvider) != null;
+});
+
 class FarmSelector extends ConsumerWidget {
   const FarmSelector({this.compact = false, super.key});
 
@@ -28,10 +42,10 @@ class FarmSelector extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(hasFarmChoiceProvider)) return const SizedBox.shrink();
+
     final farms = ref.watch(accessibleFarmsProvider).value ?? const <Farm>[];
     final currentId = ref.watch(currentFarmIdProvider);
-
-    if (farms.length < 2 || currentId == null) return const SizedBox.shrink();
 
     final current = farms.where((f) => f.id == currentId).firstOrNull;
     if (current == null) return const SizedBox.shrink();

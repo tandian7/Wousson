@@ -1,26 +1,16 @@
 ﻿import 'package:flutter/material.dart';
 
+import '../../core/links/public_site.dart';
 import '../../core/permissions/access_control.dart';
 import '../../core/permissions/permissions.dart';
 import '../../core/permissions/roles.dart';
 
-/// Compteur affiche sur un onglet.
-///
-/// Deliberement limite. Un badge partout ne signale plus rien : un seul
-/// onglet en porte un dans tout le produit. Voir ADR-005.
-///
-/// Il y en avait deux. Le compteur « saisies en attente d'envoi » de
-/// l'agent terrain a disparu avec la file locale (ADR-008) : l'application
-/// ecrit directement dans Supabase, il n'y a plus rien qui attende.
-enum AppTabBadge {
-  /// Aucun compteur.
-  none,
-
-  /// Alertes ouvertes. Gestionnaire, onglet Activite.
-  alerts,
-}
-
 /// Un onglet de la navigation principale.
+///
+/// AUCUN COMPTEUR SUR UN ONGLET. Il y en eut deux : les saisies en attente
+/// d'envoi, parties avec la file locale (ADR-008), et les alertes de
+/// l'onglet Activite, parties avec lui. Les alertes se comptent desormais
+/// sur la cloche de la barre haute, qui est la meme a toutes les largeurs.
 @immutable
 class AppTab {
   const AppTab({
@@ -29,7 +19,7 @@ class AppTab {
     required this.icon,
     required this.selectedIcon,
     required this.permission,
-    this.badge = AppTabBadge.none,
+    this.alwaysInExtras = false,
   });
 
   final String path;
@@ -44,7 +34,13 @@ class AppTab {
   /// matrice : un onglet dont la permission manque disparait.
   final String permission;
 
-  final AppTabBadge badge;
+  /// Reste dans « Autres fonctionnalites » meme quand son onglet parent est
+  /// sur la barre.
+  ///
+  /// UNE EXCEPTION DECLAREE VAUT MIEUX QU'UNE REGLE TORDUE. `extrasFor`
+  /// ecarte ce que l'onglet parent porte deja ; ce drapeau dit « celui-la,
+  /// on le veut aux deux endroits ». Une seule entree l'emploie.
+  final bool alwaysInExtras;
 }
 
 /// Navigation principale, composee par role.
@@ -120,15 +116,14 @@ abstract final class NavigationLayouts {
   /// en « Finances » : ce sont deux gestes differents, a deux moments
   /// differents de la journee. Les fusionner ajouterait un niveau de
   /// navigation sur les deux actions les plus frequentes du role.
+  ///
+  /// « ACTIVITE » A ETE RETIRE. Cet ecran montrait exactement ce que les
+  /// notifications signalent -- collecte manquante, stock sous le seuil,
+  /// creance en retard -- et sa cloche d'onglet ne se distinguait pas de
+  /// celle de la barre haute. Deux ecrans pour le meme contenu obligeaient
+  /// a choisir entre deux portes identiques. Le gestionnaire arrive donc
+  /// desormais sur Stocks, son premier geste de la journee.
   static const List<AppTab> farmOperator = <AppTab>[
-    AppTab(
-      path: '/activity',
-      label: 'Activite',
-      icon: Icons.notifications_outlined,
-      selectedIcon: Icons.notifications,
-      permission: Permissions.dashboardRead,
-      badge: AppTabBadge.alerts,
-    ),
     AppTab(
       path: '/inventory',
       label: 'Stocks',
@@ -153,29 +148,30 @@ abstract final class NavigationLayouts {
     _account,
   ];
 
-  /// Responsable ferme : il lit des resultats, il ne saisit pas au fil de
-  /// la journee.
+  /// Responsable ferme : trois questions, puis son compte.
   ///
-  /// Finances est un onglet unique, la ou le gestionnaire en a deux : il
-  /// consulte des chiffres quand l'autre execute deux gestes distincts.
+  /// ORDRE DELIBERE. Combien de poules, combien d'argent, combien
+  /// d'oeufs. C'est l'ordre dans lequel un exploitant s'inquiete : un
+  /// cheptel qui fond invalide tout ce qui suit, et une tresorerie qui
+  /// manque arrete la ferme avant que le taux de ponte ait le temps de
+  /// compter.
   ///
-  /// Ni Cheptel ni Stocks n'occupent la barre. Ce qui l'interesse au
-  /// quotidien remonte a l'accueil sous forme d'indicateur ou d'alerte ; le
-  /// detail se consulte ponctuellement, depuis sa fiche.
+  /// Il ouvre donc sur **Effectif**, et non sur un tableau de bord
+  /// generaliste. « Accueil » melangeait les quatre dimensions sur un seul
+  /// ecran ; il reste atteignable depuis « Autres fonctionnalites », pour
+  /// qui veut la vue d'ensemble plutot qu'une reponse.
+  ///
+  /// Finances reste un onglet unique, la ou le gestionnaire en a deux : le
+  /// responsable consulte des chiffres quand l'autre execute deux gestes
+  /// distincts. Le detail s'ouvre en touchant l'indicateur, pas en
+  /// changeant d'onglet.
   static const List<AppTab> farmManager = <AppTab>[
     AppTab(
-      path: '/dashboard',
-      label: 'Accueil',
-      icon: Icons.dashboard_outlined,
-      selectedIcon: Icons.dashboard,
-      permission: Permissions.reportsRead,
-    ),
-    AppTab(
-      path: '/production',
-      label: 'Production',
-      icon: Icons.egg_outlined,
-      selectedIcon: Icons.egg,
-      permission: Permissions.reportsRead,
+      path: '/livestock',
+      label: 'Effectif',
+      icon: Icons.pets_outlined,
+      selectedIcon: Icons.pets,
+      permission: Permissions.livestockRead,
     ),
     AppTab(
       path: '/finance',
@@ -184,19 +180,36 @@ abstract final class NavigationLayouts {
       selectedIcon: Icons.account_balance_wallet,
       permission: Permissions.financeRead,
     ),
+    AppTab(
+      path: '/production',
+      label: 'Production',
+      icon: Icons.egg_outlined,
+      selectedIcon: Icons.egg,
+      // `production.read` et non `reports.read` : cet onglet montre la
+      // production de la ferme et porte sa saisie, il n'est plus une vue
+      // de synthese parmi d'autres.
+      permission: Permissions.productionRead,
+    ),
     _account,
   ];
 
   /// Equipe plateforme.
   ///
-  /// Ni **Fermes** ni **Utilisateurs** dans la barre. Ce sont des actes de
-  /// structure — ouvrir une ferme, ouvrir un compte — rares par nature, et
-  /// qui se font depuis la fiche de l'organisation concernee, ou ils ont un
-  /// sens. Un annuaire global melangeant les fermes et les comptes de tous
-  /// les clients n'en aurait aucun.
+  /// SES QUATRE RESPONSABILITES, ET RIEN D'AUTRE : les organisations
+  /// clientes, toutes les fermes de la plateforme, le support, les
+  /// paiements.
   ///
-  /// Les deux ecrans restent atteignables depuis Compte, et les permissions
-  /// `farms.create` et `users.manage` restent accordees.
+  /// L'ADR-004 pose que l'administrateur Wousson n'appartient a aucune
+  /// organisation. Il ne gere donc ni l'equipe d'une ferme, ni ses roles
+  /// internes, ni ses reglages : ce sont les affaires du responsable
+  /// client. Ce qui l'en separe n'est pas un droit -- il possede
+  /// `users.manage`, il lui faut designer un responsable -- mais un
+  /// PERIMETRE, declare dans `NavigationScope`.
+  ///
+  /// **Fermes** est ici un annuaire de PLATEFORME : toutes les fermes,
+  /// toutes organisations confondues, avec leur responsable et l'etat de
+  /// leur paiement. Ce n'est pas l'ecran `/farms` du responsable client,
+  /// qui ne montre que les siennes.
   ///
   /// Voir ADR-005.
   static const List<AppTab> platformAdmin = <AppTab>[
@@ -213,15 +226,14 @@ abstract final class NavigationLayouts {
       permission: Permissions.organizationsManage,
     ),
     AppTab(
-      path: '/subscriptions',
-      // « Paiement » et non « Abonnement » : dix caracteres debordaient
-      // encore. Le mot du domaine reste « abonnement » dans le schema et
-      // dans `docs/finance-billing.md` ; c'est le libelle de barre qui
-      // plie, parce que c'est lui qui manque de place.
-      label: 'Paiement',
-      icon: Icons.credit_card_outlined,
-      selectedIcon: Icons.credit_card,
-      permission: Permissions.billingManage,
+      path: '/platform/farms',
+      label: 'Fermes',
+      icon: Icons.warehouse_outlined,
+      selectedIcon: Icons.warehouse,
+      // `organizations.manage` : seule l'equipe plateforme la possede.
+      // C'est ce qui distingue cet annuaire global de `/farms`, l'ecran
+      // du responsable qui ne montre que ses propres fermes.
+      permission: Permissions.organizationsManage,
     ),
     AppTab(
       path: '/support',
@@ -231,6 +243,17 @@ abstract final class NavigationLayouts {
       // Et non `audit.read`, que le responsable client possede aussi pour
       // lire le journal de SA ferme. Voir le commentaire de la route.
       permission: Permissions.organizationsManage,
+    ),
+    AppTab(
+      path: '/subscriptions',
+      // « Paiement » et non « Abonnement » : dix caracteres debordaient
+      // encore. Le mot du domaine reste « abonnement » dans le schema et
+      // dans `docs/finance-billing.md` ; c'est le libelle de barre qui
+      // plie, parce que c'est lui qui manque de place.
+      label: 'Paiement',
+      icon: Icons.credit_card_outlined,
+      selectedIcon: Icons.credit_card,
+      permission: Permissions.billingManage,
     ),
     _account,
   ];
@@ -248,34 +271,15 @@ abstract final class NavigationLayouts {
 
 /// Sections de l'ecran Compte communes a TOUS les profils.
 ///
-/// Un agent terrain et un administrateur Wousson y trouvent exactement la
-/// meme chose, au meme endroit. Seule la liste des autres fonctionnalites
-/// change d'un role a l'autre.
+/// Un agent terrain et un administrateur Wousson y trouvent la meme chose,
+/// au meme endroit. Seule la liste des autres fonctionnalites change.
 abstract final class AccountSections {
   const AccountSections._();
-
-  /// Apprendre a se servir du produit, et trouver de l'aide.
-  static const List<AppTab> assistance = <AppTab>[
-    AppTab(
-      path: '/guide',
-      label: 'Guide d utilisation Wousson',
-      icon: Icons.menu_book_outlined,
-      selectedIcon: Icons.menu_book,
-      permission: Permissions.profileRead,
-    ),
-    AppTab(
-      path: '/help',
-      label: 'Centre d aide',
-      icon: Icons.help_outline,
-      selectedIcon: Icons.help,
-      permission: Permissions.profileRead,
-    ),
-  ];
 
   /// Reglages du compte et de l'application.
   static const List<AppTab> settings = <AppTab>[
     AppTab(
-      path: '/account/settings',
+      path: '/parametres',
       label: 'Parametres',
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
@@ -283,36 +287,82 @@ abstract final class AccountSections {
     ),
   ];
 
-  /// L'editeur, le droit, et ce qui a change.
-  static const List<AppTab> about = <AppTab>[
-    AppTab(
-      path: '/about',
-      label: 'A propos de Wousson',
-      icon: Icons.info_outline,
-      selectedIcon: Icons.info,
-      permission: Permissions.profileRead,
+  /// Toutes les entrees communes, pour les controles de coherence.
+  static const List<AppTab> all = <AppTab>[...settings];
+}
+
+/// Une entree de menu qui ouvre le site public.
+///
+/// Elle ne porte pas de chemin d'application : ces textes n'existent que
+/// dans `apps/web`, et l'entree ouvre le navigateur.
+class SiteEntry {
+  const SiteEntry({
+    required this.page,
+    required this.label,
+    required this.icon,
+  });
+
+  final PublicSitePage page;
+  final String label;
+  final IconData icon;
+}
+
+/// Les renvois vers le site, groupes comme dans son pied de page.
+abstract final class SiteSections {
+  const SiteSections._();
+
+  /// Apprendre, et se depanner. L'aide avant le guide : on ouvre l'aide
+  /// quand quelque chose ne va pas, le guide quand on a le temps.
+  static const List<SiteEntry> resources = <SiteEntry>[
+    SiteEntry(
+      page: PublicSitePage.help,
+      label: 'Centre d aide',
+      icon: Icons.help_outline,
     ),
-    AppTab(
-      path: '/legal',
-      label: 'Informations legales',
-      icon: Icons.gavel_outlined,
-      selectedIcon: Icons.gavel,
-      permission: Permissions.profileRead,
-    ),
-    AppTab(
-      path: '/release-notes',
-      label: 'Notes de plateforme',
-      icon: Icons.campaign_outlined,
-      selectedIcon: Icons.campaign,
-      permission: Permissions.profileRead,
+    SiteEntry(
+      page: PublicSitePage.guide,
+      label: 'Guide d utilisation',
+      icon: Icons.menu_book_outlined,
     ),
   ];
 
-  /// Toutes les entrees communes, pour les controles de coherence.
-  static const List<AppTab> all = <AppTab>[
-    ...assistance,
-    ...settings,
-    ...about,
+  /// Qui edite le produit, et comment le joindre.
+  static const List<SiteEntry> company = <SiteEntry>[
+    SiteEntry(
+      page: PublicSitePage.about,
+      label: 'A propos de Wousson',
+      icon: Icons.info_outline,
+    ),
+    SiteEntry(
+      page: PublicSitePage.contact,
+      label: 'Contact',
+      icon: Icons.mail_outline,
+    ),
+  ];
+
+  /// Le droit.
+  static const List<SiteEntry> legal = <SiteEntry>[
+    SiteEntry(
+      page: PublicSitePage.legal,
+      label: 'Mentions legales',
+      icon: Icons.gavel_outlined,
+    ),
+    SiteEntry(
+      page: PublicSitePage.privacy,
+      label: 'Confidentialite',
+      icon: Icons.privacy_tip_outlined,
+    ),
+    SiteEntry(
+      page: PublicSitePage.terms,
+      label: 'Conditions generales',
+      icon: Icons.description_outlined,
+    ),
+  ];
+
+  static const List<SiteEntry> all = <SiteEntry>[
+    ...resources,
+    ...company,
+    ...legal,
   ];
 }
 

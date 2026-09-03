@@ -25,6 +25,18 @@ abstract interface class UsersRepository {
 
   Future<void> revokeInvitation(String invitationId);
 
+  /// Retire un membre de l'organisation.
+  ///
+  /// SON PROFIL RESTE, donc ses saisies gardent son nom. Le serveur refuse
+  /// qu'un responsable se retire lui-meme ou retire le dernier responsable
+  /// actif.
+  Future<void> removeMember(String userId);
+
+  /// Supprime les invitations revoquees ou expirees. Retourne le nombre
+  /// d'invitations effacees. Les acceptees restent : elles disent comment
+  /// un membre est entre.
+  Future<int> purgeClosedInvitations();
+
   /// Change le role d'un membre.
   ///
   /// DEUX GARDE-FOUS COTE SERVEUR, et aucun des deux n'est negociable :
@@ -65,16 +77,66 @@ class SupabaseUsersRepository implements UsersRepository {
   final supabase.SupabaseClient _client;
 
   /// Nom de l'Edge Function qui cree l'invitation puis tente l'envoi.
-  static const String _inviteFunction = 'send-invitation';
+  static const String _inviteFunction = 'invite-user';
 
   @override
   Future<List<OrganizationMember>> members() async {
     final rows = await _client
         .from('organization_members')
-        .select('user_id, role, status, created_at, profiles(full_name, email)')
+        .select('user_id, role, status, created_at')
         .order('created_at');
 
-    return rows.map(OrganizationMember.fromRow).toList();
+    final profiles = await _profilesById(
+      rows.map((row) => row['user_id'] as String),
+    );
+
+    return rows
+        .map(
+          (row) => OrganizationMember.fromRow(<String, Object?>{
+            ...row,
+            'profiles': profiles[row['user_id']],
+          }),
+        )
+        .toList();
+  }
+
+  /// Profils de ces utilisateurs, indexes par identifiant.
+  ///
+  /// DEUX REQUETES PLUTOT QU'UNE JOINTURE POSTGREST, et c'est un choix.
+  ///
+  /// La version imbriquee -- `select('..., profiles(full_name, email)')` --
+  /// ne chargeait rien : PostgREST ne devine pas un rapprochement, il le lit
+  /// dans les cles etrangeres, et `organization_members.user_id` reference
+  /// `auth.users`, pas `public.profiles`. La requete echouait sur
+  /// « Could not find a relationship between 'organization_members' and
+  /// 'profiles' », et l'ecran Utilisateurs restait vide pour tout le monde.
+  ///
+  /// On pourrait rebrancher la cle etrangere sur `profiles` -- c'est meme la
+  /// relation la plus juste. Mais l'ecran dependrait alors de la TOPOLOGIE
+  /// des cles pour afficher un nom, ce qui est exactement la fragilite qui
+  /// vient de le casser : une contrainte deplacee, et l'ecran retombe.
+  ///
+  /// Deux lectures explicites tiennent quel que soit le schema. Une equipe
+  /// de ferme compte quelques personnes : le second aller-retour ne se voit
+  /// pas.
+  ///
+  /// L'ISOLATION RESTE CELLE DE POSTGRESQL. `profiles_select` n'ouvre que
+  /// son propre profil et ceux de son organisation ; demander des
+  /// identifiants voisins ne renverrait rien.
+  Future<Map<String, Map<String, Object?>>> _profilesById(
+    Iterable<String> userIds,
+  ) async {
+    final ids = userIds.toSet().toList(growable: false);
+    if (ids.isEmpty) return const <String, Map<String, Object?>>{};
+
+    final rows = await _client
+        .from('profiles')
+        .select('id, full_name, email')
+        .inFilter('id', ids);
+
+    return <String, Map<String, Object?>>{
+      for (final row in rows) row['id'] as String: row,
+    };
   }
 
   @override
@@ -83,11 +145,25 @@ class SupabaseUsersRepository implements UsersRepository {
         .from('invitations')
         .select(
           'id, email, role, status, created_at, expires_at, farm_id, '
-          'invited_by:profiles!invitations_created_by_fkey(full_name)',
+          'created_by',
         )
         .order('created_at', ascending: false);
 
-    return rows.map(Invitation.fromRow).toList();
+    // Meme raison que pour les membres : le nom de l'invitant se lit en
+    // deux temps, jamais par une imbrication qui suppose une cle etrangere
+    // vers `profiles`.
+    final profiles = await _profilesById(
+      rows.map((row) => row['created_by'] as String?).whereType<String>(),
+    );
+
+    return rows
+        .map(
+          (row) => Invitation.fromRow(<String, Object?>{
+            ...row,
+            'invited_by': profiles[row['created_by']],
+          }),
+        )
+        .toList();
   }
 
   @override
@@ -96,27 +172,108 @@ class SupabaseUsersRepository implements UsersRepository {
     required OrgRole role,
     String? farmId,
   }) async {
+    // DEUX CHEMINS, ET LE SECOND N'EST PAS UN PIS-ALLER.
+    //
     // L'Edge Function cree l'invitation avec le JWT de l'appelant, puis
-    // tente l'envoi avec la cle serveur. L'autorisation reste donc celle de
-    // l'utilisateur, jamais celle de la fonction.
-    final response = await _client.functions.invoke(
-      _inviteFunction,
-      body: <String, Object?>{
-        'email': email,
-        'role': role.wireName,
-        'farm_id': ?farmId,
+    // tente l'envoi du courriel avec la cle serveur. L'autorisation reste
+    // celle de l'utilisateur, jamais celle de la fonction.
+    //
+    // Mais elle peut ne pas etre deployee -- et elle ne l'est pas encore.
+    // Sans repli, inviter quelqu'un echouait purement et simplement : le
+    // responsable ne pouvait constituer aucune equipe, alors que
+    // PostgreSQL, lui, etait pret a enregistrer l'invitation.
+    //
+    // Le repli appelle donc `create_invitation` directement. C'est la MEME
+    // fonction que celle employee par l'Edge Function, avec les memes
+    // controles cote serveur -- elle est `security definer` et deduit
+    // l'organisation de l'appelant. Rien n'est contourne : seul l'ENVOI du
+    // courriel manque, et c'est dit.
+    //
+    // LA SESSION PART AVEC L'APPEL, sans qu'on ait a la poser.
+    // `supabase_flutter` tient l'en-tete `Authorization` du client de
+    // fonctions a jour a chaque changement de session. On verifie tout de
+    // meme qu'il y en a une : un 401 apres un aller-retour reseau est un
+    // moins bon message qu'un refus immediat.
+    if (_client.auth.currentSession == null) {
+      throw const InvitationFailure(
+        InvitationError.unauthenticated,
+        'Votre session a expire. Reconnectez-vous pour inviter.',
+      );
+    }
+
+    // On tente l'envoi d'abord, sinon deux invitations seraient creees.
+    try {
+      final response = await _client.functions.invoke(
+        _inviteFunction,
+        body: <String, Object?>{
+          'email': email,
+          'role': role.wireName,
+          'farm_id': ?farmId,
+        },
+      );
+
+      final data = response.data;
+      if (data is Map) {
+        final payload = Map<String, Object?>.from(data);
+
+        // Une erreur METIER remontee par la fonction -- adresse deja
+        // membre, role refuse, ferme manquante -- ne se rejoue PAS en
+        // repli : elle serait refusee pareillement, et le repli masquerait
+        // la raison.
+        if (payload['error'] != null) {
+          throw InvitationFailure(
+            InvitationError.fromCode(payload['code'] as String?) ??
+                InvitationError.serverError,
+            payload['error'].toString(),
+          );
+        }
+
+        if (payload['invitation_id'] != null) {
+          return IssuedInvitation(
+            invitationId: payload['invitation_id']! as String,
+            email: payload['email']! as String,
+            token: payload['token']! as String,
+            expiresAt:
+                DateTime.tryParse(payload['expires_at'] as String? ?? '') ??
+                DateTime.now().toUtc().add(const Duration(days: 7)),
+            deliveredByEmail: payload['delivered_by_email'] == true,
+            acceptUrl: payload['accept_url'] as String?,
+            deliveryProblem: InvitationError.fromCode(
+              payload['delivery_code'] as String?,
+            ),
+            deliveryNote: payload['delivery_note'] as String?,
+          );
+        }
+      }
+    } on InvitationFailure {
+      rethrow;
+    } on Object {
+      // Fonction absente, injoignable, ou reponse inattendue. On enregistre
+      // quand meme l'invitation : la creer est le geste utile, l'envoyer
+      // est un confort. L'ecran dira que le courriel n'est pas parti.
+    }
+
+    return _inviteWithoutEmail(email: email, role: role, farmId: farmId);
+  }
+
+  /// Cree l'invitation sans passer par l'Edge Function.
+  ///
+  /// Le lien se transmet alors a la main -- la feuille propose de le copier.
+  /// En Guinee, c'est souvent ainsi que ca se passe de toute facon : le
+  /// jeton part par messagerie instantanee, pas par courriel.
+  Future<IssuedInvitation> _inviteWithoutEmail({
+    required String email,
+    required OrgRole role,
+    String? farmId,
+  }) async {
+    final payload = await _client.rpc<Map<String, dynamic>>(
+      'create_invitation',
+      params: <String, Object?>{
+        'p_email': email,
+        'p_role': role.wireName,
+        'p_farm_id': farmId,
       },
     );
-
-    final data = response.data;
-    if (data is! Map) {
-      throw StateError("reponse inattendue du service d'invitation");
-    }
-
-    final payload = Map<String, Object?>.from(data);
-    if (payload['error'] != null) {
-      throw InvitationFailure(payload['error'].toString());
-    }
 
     return IssuedInvitation(
       invitationId: payload['invitation_id']! as String,
@@ -125,9 +282,29 @@ class SupabaseUsersRepository implements UsersRepository {
       expiresAt:
           DateTime.tryParse(payload['expires_at'] as String? ?? '') ??
           DateTime.now().toUtc().add(const Duration(days: 7)),
-      deliveredByEmail: payload['delivered_by_email'] == true,
-      acceptUrl: payload['accept_url'] as String?,
+      // JAMAIS `true` ici : rien n'a ete envoye, et le dire faux ferait
+      // attendre un courriel qui n'arrivera pas.
+      deliveredByEmail: false,
+      deliveryProblem: InvitationError.emailNotSent,
     );
+  }
+
+  @override
+  Future<void> removeMember(String userId) async {
+    // RETIRER N'EST PAS DESACTIVER. Desactiver garde le membre dans la
+    // liste et se defait ; retirer le fait sortir de l'organisation. Les
+    // deux refus qui comptent -- soi-meme, dernier responsable actif --
+    // sont tenus par la fonction, pas par cet ecran.
+    await _client.rpc<Map<String, Object?>>(
+      'remove_member',
+      params: <String, Object?>{'p_user_id': userId},
+    );
+  }
+
+  @override
+  Future<int> purgeClosedInvitations() async {
+    final removed = await _client.rpc<Object?>('purge_closed_invitations');
+    return (removed as num?)?.toInt() ?? 0;
   }
 
   @override
@@ -199,14 +376,4 @@ class SupabaseUsersRepository implements UsersRepository {
         .eq('farm_id', farmId)
         .eq('user_id', userId);
   }
-}
-
-/// Echec metier d'une invitation, formule pour l'utilisateur.
-class InvitationFailure implements Exception {
-  const InvitationFailure(this.message);
-
-  final String message;
-
-  @override
-  String toString() => message;
 }

@@ -56,6 +56,15 @@ function buildProbes() {
       sql: 'update public.organizations set timezone = timezone where id = $1',
       params: [ids.orgA],
     },
+    // La fonction EST la sonde : il n'y a pas de policy a interroger,
+    // puisque `organizations_update` reste reservee a la plateforme. Ce
+    // qui compte est qu'elle refuse exactement les roles que la matrice
+    // Dart refuse.
+    'organizations.settings': {
+      kind: 'write',
+      sql: 'select public.set_operational_settings(92, 30)',
+      params: [],
+    },
     'farms.read': {
       kind: 'read',
       sql: 'select 1 from public.farms where organization_id = $1',
@@ -90,11 +99,13 @@ function buildProbes() {
     },
     'invitations.manage': {
       kind: 'write',
+      // La ferme est obligatoire pour un agent : le role decide du
+      // rattachement, et le trigger `invitations_scope_guard` le tient.
       sql: `insert into public.invitations
-              (organization_id, email, role, token_hash, expires_at)
-            values ($1, 'sonde@test.invalid', 'field_agent',
+              (organization_id, farm_id, email, role, token_hash, expires_at)
+            values ($1, $2, 'sonde@test.invalid', 'field_agent',
                     'sonde-' || gen_random_uuid(), now() + interval '7 days')`,
-      params: [ids.orgA],
+      params: [ids.orgA, ids.farmA1],
     },
     // `houses.*` et `flocks.*` ont disparu : la ferme porte le cheptel,
     // il n'y a plus ni batiment ni lot (ADR-009).

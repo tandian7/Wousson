@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -96,7 +97,10 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = 'La mise en place n a pas pu etre enregistree. $error';
+        _error = describeFailure(
+          error,
+          action: 'La mise en place n a pas pu etre enregistree.',
+        ).message;
       });
     }
   }
@@ -136,14 +140,6 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
             Text(
               'Mise en place du cheptel',
               style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: WoussonSpacing.xs),
-            Text(
-              'Le nombre de poules a l arrivee. Tout se compte a partir de '
-              'la : mortalites, reformes et taux de ponte.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
-              ),
             ),
             const SizedBox(height: WoussonSpacing.lg),
 

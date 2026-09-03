@@ -1,0 +1,49 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/providers.dart';
+import '../data/notifications_repository.dart';
+import '../domain/app_notification.dart';
+
+final notificationsRepositoryProvider = Provider<NotificationsRepository>((
+  ref,
+) {
+  return SupabaseNotificationsRepository(ref.watch(supabaseClientProvider));
+});
+
+/// La boite de l'utilisateur, produite puis lue.
+///
+/// LA PRODUCTION PRECEDE LA LECTURE, dans le meme provider. La pile n'a pas
+/// d'ordonnanceur : si le client ne demandait pas le calcul, la liste
+/// resterait celle de la derniere ouverture, et une creance echue hier ne
+/// serait jamais signalee.
+///
+/// UN ECHEC DE PRODUCTION N'EMPECHE PAS DE LIRE. Mieux vaut la liste
+/// d'hier qu'un ecran d'erreur : les alertes deja produites restent utiles.
+final notificationsProvider = FutureProvider<List<AppNotification>>((
+  ref,
+) async {
+  final repository = ref.watch(notificationsRepositoryProvider);
+
+  try {
+    await repository.refresh();
+  } on Object {
+    // Volontairement silencieux : la lecture qui suit dira l'etat reel.
+  }
+
+  return repository.list();
+});
+
+/// Nombre d'alertes non lues. Sert la pastille de la barre.
+final unreadNotificationsProvider = Provider<int>((ref) {
+  return ref
+          .watch(notificationsProvider)
+          .value
+          ?.where((notification) => notification.isUnread)
+          .length ??
+      0;
+});
+
+final notificationPreferencesProvider =
+    FutureProvider<List<NotificationPreference>>((ref) {
+      return ref.watch(notificationsRepositoryProvider).preferences();
+    });

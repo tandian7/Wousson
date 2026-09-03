@@ -44,17 +44,26 @@ void main() {
       }
     });
 
-    test('une entree exige la meme permission que sa route', () {
-      // Sinon l'entree s'afficherait et la redirection du routeur la
-      // refuserait juste apres : l'utilisateur cliquerait et reviendrait a
-      // l accueil, sans explication.
-      for (final group in NavigationGroups.all) {
-        for (final entry in group.entries) {
-          expect(
-            routeForPath(entry.path)!.permission,
-            entry.permission,
-            reason: 'divergence sur ${entry.path}',
-          );
+    test('une entree visible mene toujours a une route autorisee', () {
+      // IMPLICATION, PAS EGALITE. Voir le meme controle dans
+      // `navigation_layout_test.dart` : l'entree qui s'affiche puis rebondit
+      // n'existe que si elle est PLUS PERMISSIVE que sa route. Une entree
+      // plus stricte est legitime -- « Ventes » designe le geste de vendre
+      // dans un menu, quand la route porte l'historique que le responsable
+      // consulte.
+      for (final role in OrgRole.values) {
+        final access = accessFor(role);
+        for (final group in NavigationGroups.all) {
+          for (final entry in group.entries) {
+            if (!access.can(entry.permission)) continue;
+            expect(
+              access.can(routeForPath(entry.path)!.permission),
+              isTrue,
+              reason:
+                  '${role.wireName} voit ${entry.label} mais la route '
+                  '${entry.path} lui serait refusee',
+            );
+          }
         }
       }
     });
@@ -169,7 +178,7 @@ void main() {
       ];
 
       expect(paths, isNot(contains('/account')));
-      expect(paths, isNot(contains('/account/settings')));
+      expect(paths, isNot(contains('/parametres')));
     });
 
     test('le compte reste pourtant atteignable par tout role', () {
@@ -213,18 +222,20 @@ void main() {
       // Les exceptions sont nommees, pas tolerees en silence.
       const reachableElsewhere = <String>{
         // Ecrans propres a une disposition de role, presentes autrement.
-        '/activity', '/collection', '/mortality', '/feed', '/history',
+        '/collection', '/mortality', '/feed', '/history',
         // Agregat du responsable sur telephone. Sur grand ecran il est
         // eclate en Depenses, Ventes, Creances et Marges : la place le
         // permet, et le detail vaut mieux qu'un resume.
         '/finance',
-        // Contenu documentaire, atteint depuis la fiche Compte.
-        '/guide', '/help', '/about', '/legal', '/release-notes',
         // Le compte et ses reglages ne sont pas des fonctionnalites
         // metier : ils n'appartiennent a aucun domaine et sont identiques
         // pour les quatre profils. Le compte est un onglet, les reglages
         // une section de sa fiche.
-        '/account', '/account/settings',
+        '/account', '/parametres',
+        // Les alertes s'ouvrent par la cloche de la barre haute, presente
+        // sur chaque ecran et aux deux dispositions. Leur donner en plus
+        // une ligne de menu ferait deux portes vers la meme piece.
+        '/notifications',
       };
 
       final inGroups = <String>{
@@ -234,6 +245,9 @@ void main() {
 
       final missing = shellRoutes
           .map((route) => route.path)
+          // Une fiche de detail s'ouvre depuis sa liste, pas depuis un
+          // menu : on ne met pas une entree par client dans une barre.
+          .where((path) => !path.contains(':'))
           .where((path) => !inGroups.contains(path))
           .where((path) => !reachableElsewhere.contains(path))
           .toList();

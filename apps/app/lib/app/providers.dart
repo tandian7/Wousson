@@ -15,6 +15,8 @@ import '../features/inventory/data/inventory_repository.dart';
 import '../features/livestock/data/livestock_repository.dart';
 import '../features/livestock/data/mortality_causes_repository.dart';
 import '../features/production/data/collections_repository.dart';
+import '../features/profile/data/profile_repository.dart';
+import '../features/profile/domain/user_profile.dart';
 
 /// Graphe de dependances de l'application.
 ///
@@ -37,6 +39,28 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 final authUserProvider = StreamProvider<AuthUser?>((ref) {
   final repository = ref.watch(authRepositoryProvider);
   return repository.userChanges;
+});
+
+// --- Profil personnel -------------------------------------------------------
+
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
+  return ProfileRepository(ref.watch(supabaseClientProvider));
+});
+
+final operationalSettingsRepositoryProvider =
+    Provider<OperationalSettingsRepository>((ref) {
+      return OperationalSettingsRepository(ref.watch(supabaseClientProvider));
+    });
+
+/// Profil du compte connecte, recharge a chaque changement de session.
+///
+/// Distinct de `userContextProvider` : celui-ci porte le role et le
+/// perimetre, resolus par le serveur ; celui-la porte le nom et le
+/// telephone, que l'utilisateur ecrit lui-meme.
+final userProfileProvider = FutureProvider<UserProfile?>((ref) async {
+  final user = ref.watch(authUserProvider).value;
+  if (user == null) return null;
+  return ref.watch(profileRepositoryProvider).current();
 });
 
 // --- Identite et contexte ---------------------------------------------------
@@ -171,11 +195,14 @@ final insightsRepositoryProvider = Provider<InsightsRepository>((ref) {
 
 /// Devise de travail de l'organisation.
 ///
-/// EN DUR POUR L'INSTANT, et c'est marque comme tel. Les tables portent
-/// deja la devise sur chaque montant -- rien n'est perdu -- mais aucun
-/// ecran ne permet encore de la choisir.
+/// LUE SUR LE SERVEUR, pas ecrite en dur. `current_user_context()` la
+/// porte, comme le role et le perimetre : une organisation ivoirienne
+/// facture en XOF, et un total mixte serait faux sans que rien ne le
+/// signale.
 ///
-/// TODO(PRODUCTION): lire la devise depuis l'organisation. Le marche initial
-/// est la Guinee ; une organisation ivoirienne facturerait en XOF, et un
-/// total mixte serait faux sans que rien ne le signale.
-final workingCurrencyProvider = Provider<String>((ref) => 'GNF');
+/// LE REPLI SUR GNF NE VAUT QUE POUR UN CONTEXTE PAS ENCORE CHARGE. Une
+/// chaine vide ferait echouer la contrainte `currency_code` de PostgreSQL
+/// au moment d'enregistrer, apres que l'utilisateur a tout saisi.
+final workingCurrencyProvider = Provider<String>((ref) {
+  return ref.watch(userContextProvider).value?.organizationCurrency ?? 'GNF';
+});

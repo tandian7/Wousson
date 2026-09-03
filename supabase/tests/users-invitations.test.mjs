@@ -18,6 +18,24 @@ import { ids } from './fixtures.mjs';
 
 const DENIED = '42501';
 
+/// Joue une requete et rend son SQLSTATE, ou `null` si elle passe.
+///
+/// Comme `expectDenied`, mais sans presumer du code : ici on attend une
+/// violation de contrainte (`23514`), pas un refus de RLS.
+async function probe(client, sql, params = []) {
+  await client.query('savepoint scope_probe');
+  try {
+    await client.query(sql, params);
+    await client.query('rollback to savepoint scope_probe');
+    await client.query('release savepoint scope_probe');
+    return null;
+  } catch (error) {
+    await client.query('rollback to savepoint scope_probe');
+    await client.query('release savepoint scope_probe');
+    return error.code;
+  }
+}
+
 async function contextOf(client) {
   const result = await client.query('select public.current_user_context() as c');
   return result.rows[0].c;
@@ -38,6 +56,118 @@ async function callOrCode(client, sql, params = []) {
 }
 
 export async function run(client) {
+  // ===================================================================
+  group('Les profils d une organisation se lisent en une requete');
+  // ===================================================================
+  //
+  // CE GROUPE EXISTE PARCE QUE L ECRAN NE CHARGEAIT RIEN.
+  //
+  // L'application demandait a PostgREST d'imbriquer le profil dans la ligne
+  // de membre. PostgREST ne devine pas un rapprochement : il le lit dans les
+  // cles etrangeres, et `organization_members.user_id` reference
+  // `auth.users`, pas `public.profiles`. Aucun chemin n'existait, la requete
+  // echouait, et rien ne s'affichait -- sans qu'aucune donnee soit en cause.
+  //
+  // L'ecran lit desormais les profils separement. Ce qui suit verifie que
+  // cette seconde lecture rend bien ce qu'il faut, et RIEN DE PLUS : c'est
+  // `profiles_select` qui borne, pas la requete.
+
+  await asUser(client, ids.aManager, async () => {
+    const members = await client.query(
+      'select user_id from public.organization_members',
+    );
+    const ids_ = members.rows.map((r) => r.user_id);
+
+    const profiles = await client.query(
+      'select id, full_name, email from public.profiles where id = any($1)',
+      [ids_],
+    );
+
+    check(
+      'chaque membre lu a un profil lisible',
+      profiles.rows.length === ids_.length,
+      `${profiles.rows.length} profils pour ${ids_.length} membres`,
+    );
+
+    // La borne est celle de la policy : demander l'identifiant d'un membre
+    // d'une autre organisation ne rend rien.
+    const voisin = await client.query(
+      'select id from public.profiles where id = $1',
+      [ids.bManager],
+    );
+    expectEqual(
+      'le profil d un membre voisin reste invisible',
+      voisin.rows.length,
+      0,
+    );
+  });
+
+  // ===================================================================
+  group('Le role decide du rattachement');
+  // ===================================================================
+  //
+  // Un agent et un gestionnaire travaillent DANS une ferme : leur perimetre
+  // EST une ferme, et `app.current_user_farm_ids()` le lit dans
+  // `farm_members`. Sans rattachement, cette liste est vide, RLS ne leur
+  // accorde aucune ligne, et ils ouvrent un produit entierement vide sans
+  // comprendre pourquoi -- un silence, pas un refus lisible.
+  //
+  // Le responsable, lui, arbitre ENTRE ses fermes. Le rattacher a une seule
+  // le DIMINUERAIT : il perdrait la lecture des autres.
+  //
+  // L'interface demande deja la ferme a l'invitation. Elle ne peut pas le
+  // garantir -- un appel direct passerait a cote. C'est le trigger
+  // `invitations_scope_guard` qui tient la regle.
+
+  await asUser(client, ids.aManager, async () => {
+    const sansFerme = await probe(
+      client,
+      `select public.create_invitation('sans.ferme@test.invalid',
+                                       'field_agent')`,
+    );
+    expectEqual(
+      'un agent sans ferme est refuse',
+      sansFerme,
+      '23514',
+    );
+
+    const operateurSansFerme = await probe(
+      client,
+      `select public.create_invitation('sans.ferme.op@test.invalid',
+                                       'farm_operator')`,
+    );
+    expectEqual(
+      'un gestionnaire sans ferme est refuse',
+      operateurSansFerme,
+      '23514',
+    );
+
+    const responsableAvecFerme = await probe(
+      client,
+      `select public.create_invitation('resp@test.invalid',
+                                       'farm_manager', $1)`,
+      [ids.farmA1],
+    );
+    expectEqual(
+      'un responsable rattache a une ferme est refuse',
+      responsableAvecFerme,
+      '23514',
+    );
+
+    await client.query('savepoint scope_ok');
+    const responsable = await client.query(
+      `select public.create_invitation('resp.ok@test.invalid',
+                                       'farm_manager') as r`,
+    );
+    check(
+      'un responsable sans ferme est accepte',
+      responsable.rows[0].r.invitation_id != null,
+      'aucune invitation creee',
+    );
+    await client.query('rollback to savepoint scope_ok');
+    await client.query('release savepoint scope_ok');
+  });
+
   // ===================================================================
   group('Cas A : administrateur plateforme');
   // ===================================================================
@@ -76,7 +206,8 @@ export async function run(client) {
     // Sans organisation active, il ne peut pas inviter.
     const invite = await callOrCode(
       client,
-      `select public.create_invitation('x@test.invalid', 'field_agent') as r`,
+      `select public.create_invitation('x@test.invalid', 'field_agent', $1) as r`,
+      [ids.farmA1],
     );
     expectEqual(
       "il ne peut pas inviter faute d'organisation",
@@ -193,7 +324,8 @@ export async function run(client) {
 
     const invite = await callOrCode(
       client,
-      `select public.create_invitation('x@test.invalid', 'field_agent') as r`,
+      `select public.create_invitation('x@test.invalid', 'field_agent', $1) as r`,
+      [ids.farmA1],
     );
     expectEqual(
       'un gestionnaire ne peut pas inviter',
@@ -205,7 +337,8 @@ export async function run(client) {
   await asUser(client, ids.aAgent, async () => {
     const invite = await callOrCode(
       client,
-      `select public.create_invitation('x@test.invalid', 'field_agent') as r`,
+      `select public.create_invitation('x@test.invalid', 'field_agent', $1) as r`,
+      [ids.farmA1],
     );
     expectEqual('un agent terrain ne peut pas inviter', invite.code, DENIED);
   });
@@ -260,7 +393,8 @@ export async function run(client) {
 
     const invite = await expectDenied(
       client,
-      `select public.create_invitation('x@test.invalid', 'field_agent')`,
+      `select public.create_invitation('x@test.invalid', 'field_agent', $1)`,
+      [ids.farmA1],
     );
     expectEqual('anon ne peut pas inviter', invite, DENIED);
 
@@ -314,7 +448,8 @@ export async function run(client) {
     // Inviter une adresse deja membre n'a pas de sens.
     const duplicate = await callOrCode(
       client,
-      `select public.create_invitation('operator.a@test.invalid', 'field_agent') as r`,
+      `select public.create_invitation('operator.a@test.invalid', 'field_agent', $1) as r`,
+      [ids.farmA1],
     );
     expectEqual(
       'inviter une adresse deja membre est refuse',
@@ -326,8 +461,9 @@ export async function run(client) {
     // que de heurter l'index unique partiel.
     const again = await client.query(
       `select public.create_invitation(
-         'nouveau.collegue@test.invalid', 'field_agent'
+         'nouveau.collegue@test.invalid', 'field_agent', $1
        ) as r`,
+      [ids.farmA1],
     );
     check(
       'reinviter la meme adresse fonctionne et revoque la precedente',

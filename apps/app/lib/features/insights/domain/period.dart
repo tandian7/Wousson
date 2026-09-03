@@ -3,9 +3,18 @@ import 'package:flutter/foundation.dart';
 /// Maille d'agregation : jour, semaine, mois, annee.
 ///
 /// Miroir de l'enum PostgreSQL `period_grain`. Voir ADR-010.
+/// TROIS MAILLES, PAS QUATRE. La semaine a ete retiree du selecteur : elle
+/// donnait des libelles de barres illisibles -- douze « 14/03 » a la
+/// suite, impossibles a distinguer d'une maille jour -- et personne ne
+/// pilote une ferme a la semaine. On compte la journee, on arbitre au mois,
+/// on compare a l'annee.
+///
+/// `period_grain` garde `'week'` cote PostgreSQL. Retirer une valeur d'un
+/// enum PostgreSQL est une operation lourde, et celle-ci ne gene personne :
+/// l'application ne l'envoie simplement plus. Le jour ou la semaine
+/// reviendrait, il suffirait de rajouter la ligne ci-dessous.
 enum PeriodGrain {
   day('day', 'Jour', 'Aujourd hui'),
-  week('week', 'Semaine', 'Cette semaine'),
   month('month', 'Mois', 'Ce mois-ci'),
   year('year', 'Annee', 'Cette annee');
 
@@ -33,7 +42,6 @@ enum PeriodGrain {
   /// maille jour, soit une seule barre en maille annee.
   int get defaultSpan => switch (this) {
     PeriodGrain.day => 30,
-    PeriodGrain.week => 12,
     PeriodGrain.month => 12,
     PeriodGrain.year => 5,
   };
@@ -43,7 +51,6 @@ enum PeriodGrain {
     final span = defaultSpan - 1;
     return switch (this) {
       PeriodGrain.day => reference.subtract(Duration(days: span)),
-      PeriodGrain.week => reference.subtract(Duration(days: span * 7)),
       PeriodGrain.month => DateTime(reference.year, reference.month - span, 1),
       PeriodGrain.year => DateTime(reference.year - span, 1, 1),
     };

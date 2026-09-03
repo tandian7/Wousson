@@ -1,0 +1,431 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/app/theme/wousson_theme.dart';
+import 'package:wousson/features/notifications/data/notifications_repository.dart';
+import 'package:wousson/features/notifications/domain/app_notification.dart';
+import 'package:wousson/features/notifications/presentation/notifications_providers.dart';
+import 'package:wousson/features/notifications/presentation/notifications_screen.dart';
+import 'package:wousson/features/profile/presentation/settings/other_panels.dart';
+
+/// Depot sans reseau.
+class FakeNotificationsRepository implements NotificationsRepository {
+  FakeNotificationsRepository({
+    this.items = const <AppNotification>[],
+    this.prefs = const <NotificationPreference>[],
+    this.refreshThrows = false,
+  });
+
+  List<AppNotification> items;
+  final List<NotificationPreference> prefs;
+
+  /// Simule un serveur injoignable au moment de produire les alertes.
+  final bool refreshThrows;
+
+  int refreshCalls = 0;
+  final List<List<String>> marked = <List<String>>[];
+  final List<(NotificationKind, NotificationChannel, bool)> written =
+      <(NotificationKind, NotificationChannel, bool)>[];
+
+  @override
+  Future<int> refresh() async {
+    refreshCalls++;
+    if (refreshThrows) throw StateError('serveur injoignable');
+    return 0;
+  }
+
+  @override
+  Future<List<AppNotification>> list() async => items;
+
+  @override
+  Future<int> markRead({List<String> ids = const <String>[]}) async {
+    marked.add(ids);
+    items = items
+        .map(
+          (item) => ids.isEmpty || ids.contains(item.id)
+              ? AppNotification(
+                  id: item.id,
+                  kind: item.kind,
+                  title: item.title,
+                  body: item.body,
+                  occurredOn: item.occurredOn,
+                  createdAt: item.createdAt,
+                  readAt: DateTime.utc(2026, 8, 31),
+                )
+              : item,
+        )
+        .toList();
+    return ids.isEmpty ? items.length : ids.length;
+  }
+
+  @override
+  Future<List<NotificationPreference>> preferences() async => prefs;
+
+  @override
+  Future<void> setPreference({
+    required NotificationKind kind,
+    required NotificationChannel channel,
+    required bool enabled,
+  }) async {
+    written.add((kind, channel, enabled));
+  }
+}
+
+AppNotification _alert({
+  required String id,
+  required NotificationKind kind,
+  required String title,
+  bool read = false,
+}) => AppNotification(
+  id: id,
+  kind: kind,
+  title: title,
+  body: 'detail de $title',
+  occurredOn: DateTime.utc(2026, 8, 30),
+  createdAt: DateTime.utc(2026, 8, 30, 6),
+  readAt: read ? DateTime.utc(2026, 8, 30, 7) : null,
+);
+
+void main() {
+  Future<void> pump(
+    WidgetTester tester,
+    FakeNotificationsRepository repository, {
+    Widget screen = const NotificationsScreen(),
+  }) async {
+    tester.view
+      ..physicalSize = const Size(500, 1200)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          notificationsRepositoryProvider.overrideWithValue(repository),
+        ],
+        child: MaterialApp(
+          theme: WoussonTheme.light,
+          home: Scaffold(body: screen),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  group('Lecture des valeurs venues du serveur', () {
+    // UN TYPE INCONNU NE SE DEVINE PAS. Une alerte qu'on ne sait pas nommer
+    // ne doit pas s'afficher sous le mauvais libelle : mieux vaut qu'elle
+    // disparaisse que de faire lire « rupture de stock » a la place d'autre
+    // chose.
+    test('un type inconnu ne se devine pas', () {
+      expect(
+        NotificationKind.tryParse('inventory_low'),
+        NotificationKind.inventoryLow,
+      );
+      expect(NotificationKind.tryParse('inventaire_bas'), isNull);
+      expect(NotificationKind.tryParse(null), isNull);
+
+      expect(NotificationChannel.tryParse('in_app'), NotificationChannel.inApp);
+      expect(NotificationChannel.tryParse('pigeon'), isNull);
+    });
+
+    test('les noms de transport suivent PostgreSQL au caractere pres', () {
+      expect(NotificationKind.values.map((k) => k.wireName), <String>[
+        'inventory_low',
+        'receivable_overdue',
+        'collection_missing',
+      ]);
+      expect(NotificationChannel.values.map((c) => c.wireName), <String>[
+        'in_app',
+        'email',
+        'sms',
+      ]);
+    });
+
+    test('seul le canal interne est en service', () {
+      expect(NotificationChannel.inApp.isDelivered, isTrue);
+      expect(NotificationChannel.email.isDelivered, isFalse);
+      expect(NotificationChannel.sms.isDelivered, isFalse);
+    });
+  });
+
+  group('La liste des alertes', () {
+    testWidgets('produit avant de lire', (tester) async {
+      // SANS ORDONNANCEUR DANS LA PILE, c'est le client qui declenche le
+      // calcul. S'il ne le faisait pas, la liste resterait celle de la
+      // derniere ouverture et une creance echue hier ne serait jamais dite.
+      final repository = FakeNotificationsRepository();
+      await pump(tester, repository);
+
+      expect(repository.refreshCalls, 1);
+    });
+
+    testWidgets('un calcul en echec n empeche pas de lire', (tester) async {
+      // Mieux vaut la liste d'hier qu'un ecran d'erreur : les alertes deja
+      // produites restent utiles quand le reseau tombe.
+      final repository = FakeNotificationsRepository(
+        refreshThrows: true,
+        items: <AppNotification>[
+          _alert(
+            id: 'n1',
+            kind: NotificationKind.inventoryLow,
+            title: 'Stock bas : Aliment ponte',
+          ),
+        ],
+      );
+      await pump(tester, repository);
+
+      expect(find.text('Stock bas : Aliment ponte'), findsOneWidget);
+    });
+
+    testWidgets('vide, elle dit ce qui sera signale', (tester) async {
+      await pump(tester, FakeNotificationsRepository());
+
+      expect(find.text('Rien a signaler'), findsOneWidget);
+      // Un ecran vide qui ne mene nulle part est une impasse.
+      expect(find.text('Regler mes alertes'), findsOneWidget);
+    });
+
+    testWidgets('le bouton de marquage compte les non lues', (tester) async {
+      final repository = FakeNotificationsRepository(
+        items: <AppNotification>[
+          _alert(
+            id: 'n1',
+            kind: NotificationKind.inventoryLow,
+            title: 'Stock bas',
+          ),
+          _alert(
+            id: 'n2',
+            kind: NotificationKind.collectionMissing,
+            title: 'Collecte non saisie',
+          ),
+          _alert(
+            id: 'n3',
+            kind: NotificationKind.collectionMissing,
+            title: 'Collecte du 29',
+            read: true,
+          ),
+        ],
+      );
+      await pump(tester, repository);
+
+      expect(find.text('Marquer les 2 non lues'), findsOneWidget);
+
+      await tester.tap(find.text('Marquer les 2 non lues'));
+      await tester.pumpAndSettle();
+
+      // Liste vide : le serveur marque tout ce qui reste non lu.
+      expect(repository.marked, <List<String>>[<String>[]]);
+      expect(find.textContaining('non lue'), findsNothing);
+    });
+
+    testWidgets('toucher une alerte ne marque que celle-la', (tester) async {
+      final repository = FakeNotificationsRepository(
+        items: <AppNotification>[
+          _alert(
+            id: 'n1',
+            kind: NotificationKind.inventoryLow,
+            title: 'Stock bas',
+          ),
+          _alert(
+            id: 'n2',
+            kind: NotificationKind.collectionMissing,
+            title: 'Collecte non saisie',
+          ),
+        ],
+      );
+      await pump(tester, repository);
+
+      await tester.tap(find.text('Stock bas'));
+      await tester.pumpAndSettle();
+
+      expect(repository.marked, <List<String>>[
+        <String>['n1'],
+      ]);
+    });
+
+    testWidgets('rien n est marque lu a la simple ouverture', (tester) async {
+      // Une liste parcourue des yeux n'est pas une liste traitee.
+      final repository = FakeNotificationsRepository(
+        items: <AppNotification>[
+          _alert(
+            id: 'n1',
+            kind: NotificationKind.inventoryLow,
+            title: 'Stock bas',
+          ),
+        ],
+      );
+      await pump(tester, repository);
+
+      expect(repository.marked, isEmpty);
+    });
+  });
+
+  group('La cloche', () {
+    testWidgets('elle porte le compte des non lues', (tester) async {
+      final repository = FakeNotificationsRepository(
+        items: <AppNotification>[
+          _alert(id: 'n1', kind: NotificationKind.inventoryLow, title: 'a'),
+          _alert(id: 'n2', kind: NotificationKind.inventoryLow, title: 'b'),
+          _alert(
+            id: 'n3',
+            kind: NotificationKind.inventoryLow,
+            title: 'c',
+            read: true,
+          ),
+        ],
+      );
+      await pump(tester, repository, screen: const NotificationBell());
+
+      expect(find.text('2'), findsOneWidget);
+    });
+
+    testWidgets('au-dela de neuf, le nombre exact n aide plus', (tester) async {
+      final repository = FakeNotificationsRepository(
+        items: <AppNotification>[
+          for (var i = 0; i < 12; i++)
+            _alert(
+              id: 'n$i',
+              kind: NotificationKind.inventoryLow,
+              title: 'alerte $i',
+            ),
+        ],
+      );
+      await pump(tester, repository, screen: const NotificationBell());
+
+      expect(find.text('9+'), findsOneWidget);
+    });
+
+    testWidgets('sans non lue, aucune pastille', (tester) async {
+      final repository = FakeNotificationsRepository(
+        items: <AppNotification>[
+          _alert(
+            id: 'n1',
+            kind: NotificationKind.inventoryLow,
+            title: 'a',
+            read: true,
+          ),
+        ],
+      );
+      await pump(tester, repository, screen: const NotificationBell());
+
+      expect(find.text('1'), findsNothing);
+    });
+  });
+
+  group('Les reglages', () {
+    NotificationPreference pref(
+      NotificationKind kind,
+      NotificationChannel channel, {
+      bool enabled = true,
+      bool concerned = true,
+    }) => NotificationPreference(
+      kind: kind,
+      channel: channel,
+      enabled: enabled,
+      concerned: concerned,
+    );
+
+    // LE SERVEUR REFUSE D'ENREGISTRER UNE ALERTE ETRANGERE AU ROLE. Un
+    // interrupteur qui repond par une erreur est pire que pas
+    // d'interrupteur : l'ecran ne le propose donc pas.
+    testWidgets('une alerte etrangere au role ne s affiche pas', (
+      tester,
+    ) async {
+      final repository = FakeNotificationsRepository(
+        prefs: <NotificationPreference>[
+          pref(NotificationKind.inventoryLow, NotificationChannel.inApp),
+          pref(
+            NotificationKind.receivableOverdue,
+            NotificationChannel.inApp,
+            concerned: false,
+          ),
+          pref(NotificationKind.collectionMissing, NotificationChannel.inApp),
+        ],
+      );
+      await pump(tester, repository, screen: const NotificationsPanel());
+
+      expect(find.text('Rupture de stock'), findsOneWidget);
+      expect(find.text('Collecte non saisie'), findsOneWidget);
+      expect(find.text('Creance en retard'), findsNothing);
+    });
+
+    // AUCUN INTERRUPTEUR POUR UN CANAL QUI N'ENVOIE RIEN. L'e-mail et le
+    // SMS n'ont pas de fournisseur : les afficher ferait croire a un envoi.
+    // Le panneau ne l'explique plus a l'ecran -- il ne les montre pas, ce
+    // qui suffit.
+    testWidgets('seul le canal interne a un interrupteur', (tester) async {
+      final repository = FakeNotificationsRepository(
+        prefs: <NotificationPreference>[
+          pref(NotificationKind.inventoryLow, NotificationChannel.inApp),
+          pref(
+            NotificationKind.inventoryLow,
+            NotificationChannel.email,
+            enabled: false,
+          ),
+          pref(
+            NotificationKind.inventoryLow,
+            NotificationChannel.sms,
+            enabled: false,
+          ),
+        ],
+      );
+      await pump(tester, repository, screen: const NotificationsPanel());
+
+      expect(find.byType(SwitchListTile), findsOneWidget);
+      expect(find.text(NotificationChannel.email.label), findsNothing);
+      expect(find.text(NotificationChannel.sms.label), findsNothing);
+    });
+
+    // LE PANNEAU NE PORTE QUE SES INTERRUPTEURS. Pas de bouton vers la
+    // liste des alertes : la cloche de la barre haute est deja partout, et
+    // un reglage qui renvoie ailleurs n'est plus un reglage.
+    testWidgets('aucun renvoi vers la liste des alertes', (tester) async {
+      final repository = FakeNotificationsRepository(
+        prefs: <NotificationPreference>[
+          pref(NotificationKind.inventoryLow, NotificationChannel.inApp),
+        ],
+      );
+      await pump(tester, repository, screen: const NotificationsPanel());
+
+      expect(find.text('Voir mes alertes'), findsNothing);
+      expect(find.byType(SwitchListTile), findsOneWidget);
+    });
+
+    testWidgets('basculer ecrit le reglage', (tester) async {
+      final repository = FakeNotificationsRepository(
+        prefs: <NotificationPreference>[
+          pref(NotificationKind.inventoryLow, NotificationChannel.inApp),
+        ],
+      );
+      await pump(tester, repository, screen: const NotificationsPanel());
+
+      await tester.tap(find.byType(SwitchListTile));
+      await tester.pumpAndSettle();
+
+      expect(
+        repository.written,
+        <(NotificationKind, NotificationChannel, bool)>[
+          (NotificationKind.inventoryLow, NotificationChannel.inApp, false),
+        ],
+      );
+    });
+
+    testWidgets('sans alerte concernee, l ecran le dit', (tester) async {
+      final repository = FakeNotificationsRepository(
+        prefs: <NotificationPreference>[
+          pref(
+            NotificationKind.inventoryLow,
+            NotificationChannel.inApp,
+            concerned: false,
+          ),
+        ],
+      );
+      await pump(tester, repository, screen: const NotificationsPanel());
+
+      expect(
+        find.text('Aucune alerte ne concerne votre role pour le moment.'),
+        findsOneWidget,
+      );
+    });
+  });
+}
