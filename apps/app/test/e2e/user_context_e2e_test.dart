@@ -61,7 +61,7 @@ void main() {
   setUpAll(() async {
     client = SupabaseClient(
       AppConfig.supabaseUrl,
-      AppConfig.supabaseAnonKey,
+      AppConfig.supabaseClientKey,
       authOptions: const AuthClientOptions(autoRefreshToken: false),
     );
     repository = SupabaseUserContextRepository(client);

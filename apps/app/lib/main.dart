@@ -36,7 +36,7 @@ Future<void> main() async {
     // d'environnement garde son nom : c'est celui qu'affiche le tableau de
     // bord Supabase pour les cles existantes, et le meme champ accepte le
     // nouveau format `sb_publishable_...` le jour d'une rotation.
-    publishableKey: AppConfig.supabaseAnonKey,
+    publishableKey: AppConfig.supabaseClientKey,
     authOptions: const FlutterAuthClientOptions(
       // La session survit au redemarrage : un agent de terrain ne doit pas
       // ressaisir son mot de passe chaque matin, surtout hors reseau.

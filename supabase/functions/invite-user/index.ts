@@ -14,7 +14,7 @@
 //      ou un agent est refuse par `create_invitation`, exactement comme
 //      s'il appelait le RPC directement.
 //
-//   2. Un client `service_role` envoie le courriel. Cette cle n'est
+//   2. Un client a cle serveur envoie le courriel. Cette cle n'est
 //      utilisee que pour cela, et ne quitte jamais le serveur.
 //
 // Inverser cet ordre, en creant l'invitation avec la cle serveur, ferait
@@ -109,8 +109,32 @@ const Code = {
 
 /** Injectees par la plateforme. Voir `functions/.env.example`. */
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
-const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+
+/**
+ * Cle issue des dictionnaires injectes par la plateforme.
+ *
+ * `SUPABASE_SECRET_KEYS` et `SUPABASE_PUBLISHABLE_KEYS` sont du JSON, pas
+ * des chaines : les lire brut donnerait une cle invalide sans rien dire.
+ * Un contenu illisible retombe sur l'ancienne cle plutot que de jeter --
+ * la panne se verrait alors a l'invitation, pas au demarrage.
+ */
+function keyFrom(dictName: string, legacyName: string): string | undefined {
+  const raw = Deno.env.get(dictName);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Record<string, string>;
+      if (parsed.default) return parsed.default;
+    } catch {
+      console.error(`${dictName} illisible ; repli sur ${legacyName}.`);
+    }
+  }
+  return Deno.env.get(legacyName);
+}
+
+// Supabase retire `anon` et `service_role` fin 2026. Les dictionnaires
+// l'emportent des qu'ils existent, sans rien a poser a la main.
+const CLIENT_KEY = keyFrom('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
+const SERVER_KEY = keyFrom('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
 
 /** Ou l'invite atterrit apres avoir clique. */
 const APP_URL = Deno.env.get('APP_URL') ?? 'http://localhost:8080';
@@ -151,8 +175,8 @@ Deno.serve(async (request) => {
   // On le dit maintenant, et sans jamais nommer de valeur.
   const missing = [
     ['SUPABASE_URL', SUPABASE_URL],
-    ['SUPABASE_ANON_KEY', ANON_KEY],
-    ['SUPABASE_SERVICE_ROLE_KEY', SERVICE_ROLE_KEY],
+    ['SUPABASE_PUBLISHABLE_KEYS ou SUPABASE_ANON_KEY', CLIENT_KEY],
+    ['SUPABASE_SECRET_KEYS ou SUPABASE_SERVICE_ROLE_KEY', SERVER_KEY],
   ]
     .filter(([, value]) => !value)
     .map(([name]) => name);
@@ -238,7 +262,7 @@ Deno.serve(async (request) => {
   // `provision_organization` exige l'equipe plateforme, `create_invitation`
   // exige le droit d'inviter : la cle serveur n'intervient qu'a l'envoi.
 
-  const asCaller = createClient(SUPABASE_URL!, ANON_KEY!, {
+  const asCaller = createClient(SUPABASE_URL!, CLIENT_KEY!, {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false },
   });
@@ -307,7 +331,7 @@ Deno.serve(async (request) => {
 
   // --- 2. Envoi, avec la cle serveur -------------------------------------
 
-  const asAdmin = createClient(SUPABASE_URL!, SERVICE_ROLE_KEY!, {
+  const asAdmin = createClient(SUPABASE_URL!, SERVER_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 

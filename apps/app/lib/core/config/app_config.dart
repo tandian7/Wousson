@@ -37,10 +37,23 @@ abstract final class AppConfig {
   /// URL du projet Supabase.
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 
-  /// Cle publique Supabase. Protegee par RLS cote PostgreSQL.
+  /// Cle publiable Supabase (`sb_publishable_...`). Protegee par RLS.
+  static const String supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+  );
+
+  /// Ancienne cle `anon`, au format JWT. Supabase la retire fin 2026.
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
   );
+
+  /// La cle que le client presente reellement.
+  ///
+  /// La publiable l'emporte des qu'elle est fournie, sans quoi la bascule
+  /// exigerait de changer le code et la configuration au meme instant.
+  static String get supabaseClientKey => supabasePublishableKey.isNotEmpty
+      ? supabasePublishableKey
+      : supabaseAnonKey;
 
   // --- Environnement et version -------------------------------------------
 
@@ -114,6 +127,9 @@ abstract final class AppConfig {
   /// Verifie par `test/core/config/no_server_secrets_test.dart`.
   static const List<String> forbiddenKeys = <String>[
     'SUPABASE_SERVICE_ROLE_KEY',
+    // Le nom que prend la cle serveur apres la migration. Sans cette
+    // entree, le garde laissait passer la nouvelle sous son nouveau nom.
+    'SUPABASE_SECRET_KEY',
     'SUPABASE_DB_URL',
     'STRIPE_SECRET_KEY',
     'STRIPE_WEBHOOK_SECRET',
@@ -137,6 +153,7 @@ abstract final class AppConfig {
   /// Les valeurs ne sortent jamais d'ici : seules les CLES sont exposees.
   static const Map<String, String> _serverSecrets = <String, String>{
     'SUPABASE_SERVICE_ROLE_KEY': _serviceRoleKey,
+    'SUPABASE_SECRET_KEY': _secretKey,
     'SUPABASE_DB_URL': _dbUrl,
     'STRIPE_SECRET_KEY': _stripeSecretKey,
     'STRIPE_WEBHOOK_SECRET': _stripeWebhookSecret,
@@ -165,12 +182,12 @@ abstract final class AppConfig {
 
   /// Vrai lorsque la configuration minimale pour joindre le backend est fournie.
   static bool get hasBackendConfig =>
-      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+      supabaseUrl.isNotEmpty && supabaseClientKey.isNotEmpty;
 
   /// Cles manquantes, pour un message de demarrage exploitable.
   static List<String> get missingKeys => <String>[
     if (supabaseUrl.isEmpty) 'SUPABASE_URL',
-    if (supabaseAnonKey.isEmpty) 'SUPABASE_ANON_KEY',
+    if (supabaseClientKey.isEmpty) 'SUPABASE_PUBLISHABLE_KEY',
   ];
 
   // --- Interne -------------------------------------------------------------
@@ -184,6 +201,9 @@ abstract final class AppConfig {
   // Elles ne sont jamais exposees publiquement et ne sont jamais journalisees.
   static const String _serviceRoleKey = String.fromEnvironment(
     'SUPABASE_SERVICE_ROLE_KEY',
+  );
+  static const String _secretKey = String.fromEnvironment(
+    'SUPABASE_SECRET_KEY',
   );
   static const String _dbUrl = String.fromEnvironment('SUPABASE_DB_URL');
   static const String _stripeSecretKey = String.fromEnvironment(
