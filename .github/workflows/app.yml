@@ -118,6 +118,28 @@ jobs:
             echo "SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}"
           } > .env
 
+      # UN BUILD SANS BACKEND SE COMPILE SANS BRONCHER, et s installe chez
+      # le client pour n afficher qu un ecran de configuration absente.
+      # `no_server_secrets_test` verifie qu aucun secret n entre ; personne
+      # ne verifiait que le necessaire y soit.
+      - name: La configuration livree joint-elle le backend ?
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          manquant=""
+          [ -z "$SUPABASE_URL" ] && manquant="SUPABASE_URL"
+          if [ -z "$SUPABASE_PUBLISHABLE_KEY" ] && [ -z "$SUPABASE_ANON_KEY" ]; then
+            manquant="$manquant SUPABASE_PUBLISHABLE_KEY"
+          fi
+          if [ -n "$manquant" ]; then
+            echo "::error::Secrets absents :$manquant"
+            echo "::error::Le build livre ne pourrait joindre aucun backend."
+            echo "::error::Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
       - name: Build Web
         run: flutter build web --release --dart-define-from-file=.env
 
