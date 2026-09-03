@@ -85,6 +85,7 @@ Ne pas réécrire une partie importante du projet sans nécessité. Ne pas ajout
 | `docs/finance-billing.md` | Finances, statuts, abonnements, paiements, storage |
 | `docs/design-system.md` | Tokens, composants, palette, typographie |
 | `docs/workflow.md` | Git, CI/CD, versions, feature flags, tests, observabilité |
+| `docs/deploiement.md` | Mise en production : clés, DNS, Cloudflare, SMTP, secrets |
 | `docs/security/environment-variables.md` | Variables publiques, secrets, `.env`, secrets CI |
 | `docs/architecture/` | Décisions d'architecture (ADR) |
 | `wousson-logo/README.md` | Construction de la marque, palette, interdits |
@@ -127,6 +128,8 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-009](docs/architecture/ADR-009-la-ferme-porte-le-cheptel.md) | La ferme porte l'effectif et la production. Ni lot, ni bâtiment |
 | [ADR-010](docs/architecture/ADR-010-suivi-par-periode.md) | Jour, mois, année. Agrégats calculés, jamais stockés |
 | ~~[ADR-011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte reste le geste du seul agent |
+| [ADR-012](docs/architecture/ADR-012-alertes-calculees-a-la-demande.md) | Alertes produites par le client, pour lui seul. Un seul canal : l'application |
+| [ADR-013](docs/architecture/ADR-013-deploiement-cloudflare.md) | Deux surfaces statiques sur Cloudflare Pages, publiées par la CI. Supabase reste le seul backend |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -134,14 +137,14 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 24 migrations : 19 tables, 4 vues calculées, 47 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 302 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
+| `supabase/migrations/` | 40 migrations : 21 tables, 4 vues calculées, 49 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 560 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |
 | `apps/app/lib/app/shell/` | Registre des routes, onglets par rôle, groupes métier, sidebar Web |
 | `apps/app/lib/app/theme/` | Tokens : couleurs, espacements, rayons, seuils |
-| `apps/app/lib/shared/widgets/` | Design system : 10 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
+| `apps/app/lib/shared/widgets/` | Design system : 13 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
 | `apps/app/lib/core/auth/` | Supabase Auth, périmètre lu depuis RLS |
 | `supabase/tools/` | Scripts qui **écrivent réellement** en base |
 | `apps/web/src/content/` | Contenu du site public, typé et versionné. Les pages le lisent, elles ne l'écrivent pas |

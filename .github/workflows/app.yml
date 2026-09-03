@@ -56,12 +56,14 @@ jobs:
       - name: Configuration de build
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           {
             echo "APP_ENV=production"
             echo "APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//' | cut -d+ -f1)"
             echo "SUPABASE_URL=${SUPABASE_URL}"
+            echo "SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY}"
             echo "SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}"
           } > .env
 
@@ -106,11 +108,13 @@ jobs:
       - name: Configuration de build
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           {
             echo "APP_ENV=production"
             echo "SUPABASE_URL=${SUPABASE_URL}"
+            echo "SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY}"
             echo "SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}"
           } > .env
 
@@ -119,6 +123,18 @@ jobs:
 
       - name: Build Android
         run: flutter build apk --debug --dart-define-from-file=.env
+
+      # Ce qui est publie est ce qui vient d'etre construit et verifie.
+      # Recompiler dans le job de deploiement livrerait des octets que
+      # personne n'a testes.
+      - name: Conserver le build Web
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-release
+          path: apps/app/build/web
+          retention-days: 5
+          if-no-files-found: error
 
       # DEUX CONTROLES ONT DISPARU ICI, et c'est une bonne nouvelle.
       #
@@ -131,3 +147,34 @@ jobs:
       # Depuis l'ADR-008 il n'y a plus de base locale, donc plus rien a
       # embarquer et plus de facon de se tromper. Une classe entiere de
       # defauts de livraison a disparu avec la dependance.
+
+  # Deploiement. Voir docs/architecture/ADR-013-deploiement-cloudflare.md
+  #
+  # `needs: build` enchaine sur `needs: verify` : analyse, tests et build
+  # sont passes. Le filtrage par chemin en tete de fichier evite de
+  # redeployer l'application quand seul le site public a bouge.
+  deploy:
+    name: Cloudflare Pages
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://app.wousson.com
+    steps:
+      # wrangler-action se procure son binaire depuis le depot : sans
+      # checkout, il n'a pas de quoi resoudre sa version.
+      - uses: actions/checkout@v4
+
+      - name: Recuperer le build verifie
+        uses: actions/download-artifact@v4
+        with:
+          name: web-release
+          path: web-release
+
+      - name: Publier
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy web-release --project-name=wousson-app --branch=main

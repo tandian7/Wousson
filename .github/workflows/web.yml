@@ -47,8 +47,7 @@ jobs:
       - name: Build
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://wousson.com' }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_APP_URL: ${{ vars.APP_URL || 'https://app.wousson.com' }}
           NEXT_PUBLIC_APP_ENV: production
         run: npm run build
 
@@ -61,3 +60,44 @@ jobs:
             test -f "src/app/$asset" \
               || { echo "::error::src/app/$asset manquant"; exit 1; }
           done
+
+  # Deploiement. Voir docs/architecture/ADR-013-deploiement-cloudflare.md
+  #
+  # `needs: verify` est le garde-fou : format, lint, types et build doivent
+  # passer avant qu'une ligne atteigne un client. Le filtrage par chemin en
+  # tete de fichier fait le reste -- un commit qui ne touche pas apps/web ne
+  # redeploie pas le site.
+  deploy:
+    name: Cloudflare Pages
+    runs-on: ubuntu-latest
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://wousson.com
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Dependances
+        run: npm ci
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'https://wousson.com' }}
+          NEXT_PUBLIC_APP_URL: ${{ vars.APP_URL || 'https://app.wousson.com' }}
+          NEXT_PUBLIC_APP_ENV: production
+        run: npm run build
+
+      - name: Publier
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/web
+          command: pages deploy out --project-name=wousson-site --branch=main

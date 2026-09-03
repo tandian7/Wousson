@@ -1,0 +1,163 @@
+# Déploiement
+
+Ce que le dépôt ne peut pas contenir : les valeurs de tableau de bord, les
+enregistrements DNS et les jetons. L'architecture qui les justifie est dans
+[ADR-013](architecture/ADR-013-deploiement-cloudflare.md).
+
+```
+OVHcloud  wousson.com
+    │
+    ▼
+Cloudflare   DNS · CDN · SSL · protection
+    ├── wousson.com      → Pages « wousson-site »  (apps/web, export statique)
+    └── app.wousson.com  → Pages « wousson-app »   (apps/app, Flutter Web)
+                                   │
+                                   ▼
+                              Supabase   Auth · PostgreSQL · Storage
+                                   │
+                                   ▼
+                              Brevo SMTP → noreply@wousson.com
+```
+
+L'ordre ci-dessous n'est pas indicatif. Chaque étape suppose la précédente :
+déployer avant d'avoir migré les clés livrerait une application signée avec
+une clé qu'on s'apprête à révoquer.
+
+---
+
+## 1. Migrer les clés d'API Supabase
+
+**Pourquoi d'abord.** La clé `service_role` a été exposée pendant le
+développement : elle est compromise. Supabase **ne permet plus de faire
+tourner les clés héritées** — l'ancienne procédure du README n'existe plus.
+Régénérer le secret JWT invaliderait du même coup la clé `anon`, donc
+l'application. La seule révocation propre passe par les nouvelles clés, qui
+se remplacent indépendamment. Les clés `anon` et `service_role` disparaissent
+de toute façon **fin 2026**.
+
+Le code accepte déjà les deux formes : la nouvelle l'emporte dès qu'elle est
+posée, l'ancienne sert de repli. La bascule ne demande donc aucun
+redéploiement synchronisé.
+
+1. Tableau de bord → **Settings → API Keys → Publishable and secret API keys**
+   → créer les deux clés.
+2. Poser `SUPABASE_PUBLISHABLE_KEY` (`sb_publishable_…`) dans les secrets
+   GitHub, et dans `apps/app/.env` pour les builds locaux.
+3. Les Edge Functions n'ont **rien** à recevoir : la plateforme injecte
+   `SUPABASE_PUBLISHABLE_KEYS` et `SUPABASE_SECRET_KEYS`, et
+   `invite-user/index.ts` les lit déjà (`keyFrom()`).
+4. Déployer, vérifier que l'application se connecte et qu'une invitation
+   part.
+5. Alors seulement : **désactiver les clés héritées** dans le même écran.
+   C'est cette action qui révoque la `service_role` compromise — pas la
+   création des nouvelles.
+
+La désactivation est réversible ; la suppression ne l'est pas. Désactiver,
+observer quelques jours, supprimer ensuite.
+
+## 2. Authentifier wousson.com chez Brevo
+
+Sans cette étape, `noreply@wousson.com` est refusé par le relais et **toute
+invitation, toute réinitialisation de mot de passe échoue**. Le SMTP de
+Supabase par défaut plafonne à environ deux courriels par heure : ce n'est
+pas une option de repli tenable.
+
+Brevo → **Senders, Domains & Dedicated IPs → Domains → Authenticate**.
+Brevo affiche des enregistrements **propres à votre compte** — le sélecteur
+DKIM et la clé sont uniques. Les recopier tels quels dans Cloudflare →
+**DNS → Records** :
+
+| Type | Nom | Contenu | Proxy |
+| --- | --- | --- | --- |
+| TXT | `@` | SPF, fourni par Brevo | — |
+| TXT | sélecteur DKIM fourni | clé fournie | — |
+| TXT | `_dmarc` | politique DMARC | — |
+| TXT | code de vérification Brevo | valeur fournie | — |
+
+Ne recopiez aucune valeur trouvée ailleurs que dans votre propre écran
+Brevo : un SPF emprunté fait échouer l'authentification sans message clair.
+
+Si un SPF existe déjà sur `@`, **le fusionner** — un domaine ne doit porter
+qu'un seul enregistrement SPF. Deux SPF valent zéro SPF.
+
+## 3. Réglages du tableau de bord Supabase
+
+`supabase/config.toml` **ne pilote que le poste de développement**. Ces trois
+valeurs doivent être posées à la main sur le projet hébergé, sinon seule la
+base locale est protégée :
+
+| Écran | Réglage | Valeur |
+| --- | --- | --- |
+| Authentication → URL Configuration | Site URL | `https://app.wousson.com` |
+| Authentication → URL Configuration | Redirect URLs | `https://app.wousson.com/**`, `https://wousson.com/**` |
+| Authentication → Sign In / Providers → Email | Minimum password length | `8` |
+| Authentication → Sign In / Providers → Email | Secure email change | **désactivé** |
+| Authentication → SMTP Settings | hôte, port, utilisateur, clé Brevo | expéditeur `noreply@wousson.com`, nom `Wousson` |
+
+**Les redirections sont une liste fermée.** Une URL absente fait refuser le
+lien par Supabase, et la personne reste dehors sans comprendre pourquoi.
+
+`enable_signup = false` : l'inscription libre est fermée. Les organisations
+s'ouvrent depuis la console plateforme, par un compte `platform_admin`.
+
+## 4. DNS et Cloudflare
+
+1. **OVHcloud** : remplacer les serveurs de noms de `wousson.com` par ceux
+   que Cloudflare indique à l'ajout du domaine. La propagation prend de
+   quelques minutes à 24 h.
+2. **Cloudflare → SSL/TLS** : mode **Full (strict)**.
+3. Créer les deux projets Pages, **sans les connecter à GitHub** — la CI
+   pousse les artefacts elle-même (ADR-013) :
+   - `wousson-site`, domaine `wousson.com` (et `www` en redirection)
+   - `wousson-app`, domaine `app.wousson.com`
+4. Dans chaque projet : **Custom domains** → ajouter le domaine. Cloudflare
+   pose le CNAME lui-même puisque la zone est chez lui.
+
+## 5. Secrets et variables GitHub
+
+**Settings → Secrets and variables → Actions.**
+
+| Secret | Sert à |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | publier sur Pages. Permission **Cloudflare Pages : Edit**, rien d'autre |
+| `CLOUDFLARE_ACCOUNT_ID` | identifier le compte |
+| `SUPABASE_URL` | build client et suites de tests |
+| `SUPABASE_PUBLISHABLE_KEY` | clé embarquée dans le build livré |
+| `SUPABASE_ANON_KEY` | repli, à retirer une fois les clés héritées désactivées |
+| `SUPABASE_DB_PASSWORD` | suites d'isolation |
+| `PLATFORM_ADMIN_EMAIL`, `PLATFORM_ADMIN_PASSWORD` | tests de bout en bout |
+| `WOUSSON_DEMO_PASSWORD` | tests de bout en bout |
+
+Variables (non secrètes) : `SITE_URL`, `APP_URL`.
+
+Le jeton Cloudflare ne doit **pas** porter de permission DNS. Publier une
+page et modifier une zone sont deux pouvoirs différents ; les réunir dans un
+jeton de CI donne à un commit le droit de détourner le domaine.
+
+## 6. Déployer
+
+Rien à lancer à la main. Un `push` sur `main` déclenche la surface
+concernée, et **seulement elle** :
+
+- `apps/web/**` → vérifie puis publie `wousson-site`
+- `apps/app/**` → vérifie, construit, puis publie `wousson-app`
+- `supabase/**` → joue les suites, sans rien déployer
+
+Le job de déploiement dépend du job de vérification. Un build rouge ne
+publie pas.
+
+**Le schéma ne se déploie pas par la CI.** `supabase db push` reste une
+action délibérée, et elle précède toujours la fusion vers `main` : une
+migration commitée mais absente de la base rend `main` rouge.
+
+## 7. Ce qui reste ouvert
+
+**Les tests de bout en bout visent le projet hébergé.** Ils exigent le jeu
+de comptes `@demo.invalid` que `seed-demo.mjs` crée. Ce jeu n'a rien à faire
+dans une base de production : il faut **un second projet Supabase pour la
+CI**, avec les mêmes migrations. Tant que ce n'est pas fait, le job de bout
+en bout échoue — proprement, en nommant ce qui lui manque.
+
+**Le poids du premier chargement.** CanvasKit pèse 6,8 Mo. Le CDN met en
+cache, mais la première visite reste la première visite, et les réseaux
+visés ne sont pas ceux d'un bureau européen. À mesurer sur le terrain.

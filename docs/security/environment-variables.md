@@ -26,7 +26,8 @@ dans un client. « Obscurcie » ne veut pas dire « secrete ».
 | Variable | Nature | Role |
 | --- | --- | --- |
 | `SUPABASE_URL` | publique | URL du projet |
-| `SUPABASE_ANON_KEY` | publique | Cle client, protegee par RLS |
+| `SUPABASE_PUBLISHABLE_KEY` | publique | Cle client (`sb_publishable_...`), protegee par RLS |
+| `SUPABASE_ANON_KEY` | publique | Ancienne cle client. Repli, retiree fin 2026 |
 | `APP_ENV` | publique | `local`, `staging` ou `production` |
 | `APP_VERSION` | publique | Derivee de `pubspec.yaml` par la CI |
 | `PUBLIC_SITE_URL` | publique | Racine du site public, ouvert depuis l'application |
@@ -34,18 +35,22 @@ dans un client. « Obscurcie » ne veut pas dire « secrete ».
 | `POSTHOG_API_KEY` | publique | Cle **projet**, pas la cle personnelle PostHog |
 | `POSTHOG_HOST` | publique | Instance PostHog |
 
-La cle `anon` est publique par conception : elle identifie le projet, elle
+La cle client est publique par conception : elle identifie le projet, elle
 n'accorde aucun droit. Ce sont les politiques RLS qui decident ce qu'un
-utilisateur authentifie peut lire ou ecrire. Une cle `anon` divulguee ne donne
-acces a rien tant que RLS est correcte, et c'est precisement pour cela que RLS
-n'est pas negociable.
+utilisateur authentifie peut lire ou ecrire. Une cle divulguee ne donne acces
+a rien tant que RLS est correcte, et c'est precisement pour cela que RLS n'est
+pas negociable.
+
+**Deux generations coexistent.** `SUPABASE_PUBLISHABLE_KEY` l'emporte des
+qu'elle est fournie ; `SUPABASE_ANON_KEY` sert de repli le temps de la
+bascule. La contrepartie serveur, `sb_secret_...`, se revoque seule, sans
+toucher a la cle client ni aux sessions ouvertes -- ce que les clefs heritees
+ne savaient pas faire. Voir [deploiement.md](../deploiement.md), section 1.
 
 ### Next.js (`apps/web/.env.local`)
 
 | Variable | Nature | Role |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | publique | URL du projet |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | publique | Cle client |
 | `NEXT_PUBLIC_APP_URL` | publique | Lien vers l'application Flutter |
 | `NEXT_PUBLIC_SITE_URL` | publique | Base des URL canoniques et du plan du site |
 | `NEXT_PUBLIC_APP_ENV` | publique | `local`, `staging` ou `production` |
@@ -130,7 +135,8 @@ dans *Settings, Secrets and variables, Actions*.
 | --- | --- |
 | `SUPABASE_ACCESS_TOKEN` | authentifier le CLI |
 | `SUPABASE_DB_PASSWORD` | appliquer les migrations |
-| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | builds Flutter et Next.js |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | build Flutter |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | publier sur Cloudflare Pages |
 | `SENTRY_DSN`, `POSTHOG_API_KEY` | observabilite des builds livres |
 
 Une variable non secrete, comme `SUPABASE_PROJECT_REF` ou `APP_ENV`, se pose en

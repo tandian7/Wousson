@@ -99,10 +99,11 @@ pass = "env(BREVO_SMTP_KEY)"
 # L'expediteur doit etre un expediteur VERIFIE chez Brevo, sinon le relais
 # refuse le message sans que Supabase le distingue d'une panne.
 #
-# Adresse personnelle en attendant que le domaine wousson.com soit
-# authentifie (SPF/DKIM). Un envoi "de la part de" gmail.com via un relais
-# tiers passe souvent en indesirable : c'est une etape, pas une cible.
-admin_email = "lansana6c@gmail.com"
+# CETTE ADRESSE EXIGE QUE wousson.com SOIT AUTHENTIFIE CHEZ BREVO --
+# SPF, DKIM et DMARC dans la zone Cloudflare. Tant que ce n'est pas fait,
+# le relais refuse, et les invitations echouent sans rien dire de plus.
+# La marche a suivre est dans docs/deploiement.md.
+admin_email = "noreply@wousson.com"
 sender_name = "Wousson"
 
 [analytics]

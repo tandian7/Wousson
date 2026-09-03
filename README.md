@@ -513,14 +513,24 @@ devra traiter ce que l'ADR-006 decrivait sans que ce soit ecrit : le tirage
 descendant, la resolution de conflits et la reprise apres reinstallation. On
 ne le rebatit pas tant que le produit connecte n'est pas juste.
 
-Deux points de securite restent dus :
+Deux points de securite restent dus. Les deux se reglent dans un tableau de
+bord, pas dans le depot : la marche a suivre est dans
+[docs/deploiement.md](docs/deploiement.md).
 
-* **Rotation de la cle `service_role`.** Elle a ete exposee pendant le
-  developpement et doit etre consideree comme compromise. Rien dans le depot
-  ne l'utilise : la rotation est sans effet de bord.
+* **Revoquer la cle `service_role`.** Elle a ete exposee pendant le
+  developpement et doit etre consideree comme compromise. *Elle ne se fait
+  plus tourner* : Supabase a retire cette possibilite pour les cles
+  heritees, et regenerer le secret JWT invaliderait aussi la cle `anon`,
+  donc l'application. La revocation passe par la migration vers les
+  nouvelles cles -- publiable et secrete -- qui se remplacent
+  independamment. Le code accepte deja les deux formes, la nouvelle
+  l'emportant des qu'elle est posee ; c'est la **desactivation** des cles
+  heritees qui revoque. Elles disparaissent de toute facon fin 2026.
 * **SMTP personnalise.** Le SMTP par defaut de Supabase plafonne a environ
   deux courriels par heure. Les invitations et les reinitialisations de mot
-  de passe en dependent.
+  de passe en dependent. L'expediteur vise est `noreply@wousson.com`, ce qui
+  suppose `wousson.com` authentifie chez Brevo -- SPF, DKIM et DMARC dans la
+  zone Cloudflare.
 
 ## Licence
 

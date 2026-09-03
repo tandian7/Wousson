@@ -85,6 +85,7 @@ Ne pas réécrire une partie importante du projet sans nécessité. Ne pas ajout
 | `docs/finance-billing.md` | Finances, statuts, abonnements, paiements, storage |
 | `docs/design-system.md` | Tokens, composants, palette, typographie |
 | `docs/workflow.md` | Git, CI/CD, versions, feature flags, tests, observabilité |
+| `docs/deploiement.md` | Mise en production : clés, DNS, Cloudflare, SMTP, secrets |
 | `docs/security/environment-variables.md` | Variables publiques, secrets, `.env`, secrets CI |
 | `docs/architecture/` | Décisions d'architecture (ADR) |
 | `wousson-logo/README.md` | Construction de la marque, palette, interdits |
@@ -128,6 +129,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-010](docs/architecture/ADR-010-suivi-par-periode.md) | Jour, mois, année. Agrégats calculés, jamais stockés |
 | ~~[ADR-011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte reste le geste du seul agent |
 | [ADR-012](docs/architecture/ADR-012-alertes-calculees-a-la-demande.md) | Alertes produites par le client, pour lui seul. Un seul canal : l'application |
+| [ADR-013](docs/architecture/ADR-013-deploiement-cloudflare.md) | Deux surfaces statiques sur Cloudflare Pages, publiées par la CI. Supabase reste le seul backend |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
