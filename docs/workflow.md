@@ -62,14 +62,17 @@ Elle est déclarée dans `apps/app/pubspec.yaml`. `apps/web/package.json` suit
 la même numérotation ; `supabase/tests/package.json` ne la suit pas — c'est
 un outil de développement, pas un livrable.
 
-**Tant qu'on est en `0.x`, une rupture de modèle incrémente le MINOR.** Le
-produit n'a aucun client et aucune donnée à migrer : monter en `1.0` pour
-signaler une rupture donnerait un signal faux sur la maturité.
+En `0.x`, une rupture de modèle incrémentait le MINOR : le produit n'avait
+ni client ni donnée à migrer, et monter en `1.0` aurait donné un signal faux
+sur la maturité. **Cette règle s'arrête à la `1.0.0`** — dès qu'une donnée
+appartient à quelqu'un, une rupture se signale par le MAJOR et se
+documente.
 
 | Version | Ce qu'elle porte |
 | --- | --- |
 | `0.1.0` | socle : multi-tenant, RLS, permissions, navigation par rôle |
 | `0.2.0` | retrait de l'offline (ADR-008), la ferme porte le cheptel (ADR-009), suivi par période (ADR-010) |
+| `1.0.0` | première mise en production : pièces numérotées, fenêtre de saisie, déploiement Cloudflare (ADR-013) |
 
 ## Feature flags
 

@@ -8,7 +8,7 @@ publish_to: 'none'
 # 0.2.0 : la ferme porte le cheptel (ADR-009), suivi par periode (ADR-010),
 #         retrait de la couche offline (ADR-008). Trois ruptures de modele
 #         dans la meme livraison.
-version: 0.2.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.11.1

@@ -1,6 +1,6 @@
 {
   "name": "wousson-web",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Site public Wousson : SEO, marketing, tarifs, documentation, blog.",
   "scripts": {
