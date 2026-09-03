@@ -211,4 +211,69 @@ export async function run(client) {
     );
     check('une invitation ordinaire passe toujours', normale.ok, normale.code ?? '');
   });
+
+  // ===================================================================
+  group('La signature d un mouvement de stock ne se delegue pas');
+  // ===================================================================
+
+  // `created_by` est devenu une trace affichee : l'historique d'un article
+  // nomme l'auteur de chaque saisie. Un defaut `auth.uid()` ne couvre que
+  // la colonne absente -- fournie, elle passait, et l'agent signait au nom
+  // du gestionnaire.
+  await asUser(client, ids.aAgent, async () => {
+    const usurpation = await tenter(
+      client,
+      `insert into public.inventory_movements
+         (organization_id, farm_id, item_id, movement_type, quantity,
+          occurred_on, operation_id, created_by)
+       values ($1, $2, $3, 'consumption', 1, current_date,
+               gen_random_uuid(), $4)`,
+      [ids.orgA, ids.farmA1, ids.itemA1, ids.aManager],
+    );
+    check(
+      'signer un mouvement du nom d un autre est refuse',
+      !usurpation.ok && usurpation.code === DENIED,
+      usurpation.ok ? 'USURPATION ACCEPTEE' : usurpation.code,
+    );
+
+    // LE GESTE ORDINAIRE RESTE INTACT, et c'est la moitie qui compte :
+    // l'application n'envoie pas la colonne, le defaut la remplit.
+    const ordinaire = await tenter(
+      client,
+      `insert into public.inventory_movements
+         (organization_id, farm_id, item_id, movement_type, quantity,
+          occurred_on, operation_id)
+       values ($1, $2, $3, 'consumption', 1, current_date,
+               gen_random_uuid())
+       returning created_by`,
+      [ids.orgA, ids.farmA1, ids.itemA1],
+    );
+    check(
+      'une sortie sans auteur declare passe toujours',
+      ordinaire.ok,
+      ordinaire.code ?? '',
+    );
+    expectEqual(
+      'et la base y inscrit l auteur reel',
+      ordinaire.ok ? ordinaire.rows[0].created_by : null,
+      ids.aAgent,
+    );
+
+    // Signer de son propre nom reste possible : le contrat porte sur la
+    // valeur, pas sur la presence de la colonne.
+    const explicite = await tenter(
+      client,
+      `insert into public.inventory_movements
+         (organization_id, farm_id, item_id, movement_type, quantity,
+          occurred_on, operation_id, created_by)
+       values ($1, $2, $3, 'consumption', 1, current_date,
+               gen_random_uuid(), $4)`,
+      [ids.orgA, ids.farmA1, ids.itemA1, ids.aAgent],
+    );
+    check(
+      'signer de son propre nom reste accepte',
+      explicite.ok,
+      explicite.code ?? '',
+    );
+  });
 }

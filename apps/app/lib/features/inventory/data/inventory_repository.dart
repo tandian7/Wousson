@@ -111,6 +111,34 @@ class InventoryRepository {
     return rows.map(InventoryMovement.fromRow).toList(growable: false);
   }
 
+  /// Noms des auteurs de mouvements, indexes par identifiant.
+  ///
+  /// DEUX LECTURES, PAS UNE IMBRICATION. `inventory_movements.created_by`
+  /// pointe vers `auth.users`, pas vers `public.profiles` : demander la
+  /// jointure a PostgREST echoue sur « no relationship ». Le meme piege
+  /// avait vide l'ecran Utilisateurs -- voir `users_repository.dart`.
+  ///
+  /// L'ISOLATION RESTE CELLE DE POSTGRESQL. `profiles_select` n'ouvre que
+  /// son propre profil et ceux de son organisation.
+  ///
+  /// Un identifiant sans profil lisible est ABSENT de la reponse, il n'y
+  /// figure pas sous un nom invente : l'ecran ecrira « — ».
+  Future<Map<String, String>> authors(Iterable<String> userIds) async {
+    final ids = userIds.toSet().toList(growable: false);
+    if (ids.isEmpty) return const <String, String>{};
+
+    final rows = await _client
+        .from('profiles')
+        .select('id, full_name')
+        .inFilter('id', ids);
+
+    return <String, String>{
+      for (final row in rows)
+        if ((row['full_name'] as String?)?.trim().isNotEmpty ?? false)
+          row['id'] as String: (row['full_name'] as String).trim(),
+    };
+  }
+
   // -------------------------------------------------------------------
   // Ecriture
   // -------------------------------------------------------------------

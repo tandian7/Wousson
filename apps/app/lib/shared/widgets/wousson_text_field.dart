@@ -33,6 +33,61 @@ class WoussonTextField extends StatelessWidget {
     this.validator,
     this.autofillHints,
     super.key,
+  }) : labelFloats = true;
+
+  /// Champ de recherche.
+  ///
+  /// LE LIBELLE RESTE, IL NE FLOTTE PLUS. Au-dessus d'un tableau, un
+  /// libelle qui monte au premier caractere fait sauter la barre de filtres
+  /// d'une ligne, et tout le tableau avec elle. Il devient donc un texte
+  /// d'invite : toujours ecrit, jamais mobile.
+  ///
+  /// C'est aussi lui qui NOMME le champ pour un lecteur d'ecran -- Flutter
+  /// pose l'invite comme etiquette quand il n'y a pas de libelle. Ajouter
+  /// une etiquette par-dessus ferait annoncer le texte deux fois.
+  const WoussonTextField.search({
+    required String label,
+    TextEditingController? controller,
+    Widget? suffix,
+    bool enabled = true,
+    ValueChanged<String>? onChanged,
+    Key? key,
+  }) : this._(
+         label: label,
+         hint: label,
+         labelFloats: false,
+         controller: controller,
+         prefixIcon: Icons.search,
+         suffix: suffix,
+         enabled: enabled,
+         textInputAction: TextInputAction.search,
+         onChanged: onChanged,
+         key: key,
+       );
+
+  const WoussonTextField._({
+    required this.label,
+    required this.labelFloats,
+    this.controller,
+    this.hint,
+    this.helper,
+    this.errorText,
+    this.successText,
+    this.prefixIcon,
+    this.suffix,
+    this.keyboardType,
+    this.textInputAction,
+    this.inputFormatters,
+    this.obscureText = false,
+    this.enabled = true,
+    this.readOnly = false,
+    this.autofocus = false,
+    this.maxLines = 1,
+    this.onChanged,
+    this.onSubmitted,
+    this.validator,
+    this.autofillHints,
+    super.key,
   });
 
   /// Champ numerique. Sur mobile, ouvre directement le pave numerique.
@@ -63,6 +118,11 @@ class WoussonTextField extends StatelessWidget {
        );
 
   final String label;
+
+  /// Le libelle monte-t-il au-dessus du champ des la saisie ? Faux pour la
+  /// recherche, ou il reste un texte d'invite.
+  final bool labelFloats;
+
   final TextEditingController? controller;
   final String? hint;
   final String? helper;
@@ -108,7 +168,7 @@ class WoussonTextField extends StatelessWidget {
       onFieldSubmitted: onSubmitted,
       validator: validator,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: labelFloats ? label : null,
         hintText: hint,
         errorText: errorText,
         helperText: hasSuccess ? successText : helper,

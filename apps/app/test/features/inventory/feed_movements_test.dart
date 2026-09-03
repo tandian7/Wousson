@@ -171,6 +171,10 @@ class FakeInventoryRepository implements InventoryRepository {
       const <String, InventoryLevel>{};
 
   @override
+  Future<Map<String, String>> authors(Iterable<String> userIds) async =>
+      const <String, String>{};
+
+  @override
   Future<InventoryItem> createItem({
     required String organizationId,
     required String farmId,

@@ -148,6 +148,32 @@ void main() {
       expect(find.text('Valeur obligatoire'), findsOneWidget);
     });
 
+    testWidgets('la recherche garde son libelle sans le faire flotter', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        host(const WoussonTextField.search(label: 'Rechercher un article')),
+      );
+
+      // Le libelle devient texte d'invite : il ne monte pas au-dessus du
+      // champ, ce qui ferait sauter d'une ligne la barre de filtres et le
+      // tableau avec elle.
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.decoration?.labelText, isNull);
+      expect(field.decoration?.hintText, 'Rechercher un article');
+
+      // Sans libelle visible, un lecteur d'ecran n'a plus de nom pour ce
+      // champ : l'etiquette prend le relais.
+      expect(
+        find.bySemanticsLabel('Rechercher un article'),
+        findsAtLeastNWidgets(1),
+      );
+
+      semantics.dispose();
+    });
+
     testWidgets('l erreur prend le pas sur l aide et sur le succes', (
       tester,
     ) async {
@@ -254,6 +280,25 @@ void main() {
       }
 
       expect(reds, <WoussonBadgeTone>[WoussonBadgeTone.critical]);
+    });
+
+    testWidgets('un libelle trop long se coupe au lieu de deborder', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          const SizedBox(
+            width: 80,
+            child: WoussonBadge(label: 'Sante animale'),
+          ),
+        ),
+      );
+
+      // Un badge vit dans une cellule de tableau, dont la largeur est
+      // fixee par la colonne : il s'y coupe proprement.
+      expect(tester.takeException(), isNull);
+      final text = tester.widget<Text>(find.text('Sante animale'));
+      expect(text.overflow, TextOverflow.ellipsis);
     });
   });
 

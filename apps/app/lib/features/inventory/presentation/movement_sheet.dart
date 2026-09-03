@@ -125,7 +125,13 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
       ref
         ..invalidate(stockProvider(widget.farmId))
         ..invalidate(feedStockProvider(widget.farmId))
-        ..invalidate(movementsProvider(widget.farmId));
+        ..invalidate(movementsProvider(widget.farmId))
+        ..invalidate(
+          itemMovementsProvider((
+            farmId: widget.farmId,
+            itemId: widget.item.id,
+          )),
+        );
 
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -438,4 +444,29 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
       ),
     );
   }
+}
+
+/// Ouvre la saisie d'un mouvement.
+///
+/// Le sens est choisi AVANT d'ouvrir la feuille : voir [MovementSheet].
+void showMovementSheet(
+  BuildContext context, {
+  required String farmId,
+  required InventoryItem item,
+  required bool entry,
+}) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => MovementSheet(farmId: farmId, item: item, entry: entry),
+  );
+}
+
+/// Ouvre la creation d'un article.
+void showNewItemSheet(BuildContext context, {required String farmId}) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => NewItemSheet(farmId: farmId),
+  );
 }

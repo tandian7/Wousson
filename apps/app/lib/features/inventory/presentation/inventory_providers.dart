@@ -63,3 +63,44 @@ final feedMovementsProvider =
           .where((movement) => !movement.type.isEntry)
           .toList(growable: false);
     });
+
+/// Mouvements d'UN article, du plus recent au plus ancien.
+///
+/// Le filtre part au serveur. Reprendre [movementsProvider] et trier apres
+/// coup donnerait la part d'un article dans les cinquante derniers
+/// mouvements de la ferme -- soit rien du tout des qu'un autre article
+/// bouge souvent.
+final itemMovementsProvider =
+    FutureProvider.family<
+      List<InventoryMovement>,
+      ({String farmId, String itemId})
+    >((ref, key) {
+      return ref
+          .watch(inventoryRepositoryProvider)
+          .movements(key.farmId, itemId: key.itemId);
+    });
+
+/// Mouvements d'un article et le nom de ceux qui les ont saisis.
+///
+/// LES NOMS PAR-DESSUS, PAS A LA PLACE. La liste des mouvements reste
+/// [itemMovementsProvider] : l'invalider apres une saisie recalcule aussi
+/// les noms, et une lecture de profils qui echoue ne fait pas disparaitre
+/// l'historique.
+typedef ItemHistory = ({
+  List<InventoryMovement> movements,
+  Map<String, String> authors,
+});
+
+final itemHistoryProvider =
+    FutureProvider.family<ItemHistory, ({String farmId, String itemId})>((
+      ref,
+      key,
+    ) async {
+      final movements = await ref.watch(itemMovementsProvider(key).future);
+
+      final authors = await ref
+          .watch(inventoryRepositoryProvider)
+          .authors(movements.map((m) => m.createdBy).whereType<String>());
+
+      return (movements: movements, authors: authors);
+    });
