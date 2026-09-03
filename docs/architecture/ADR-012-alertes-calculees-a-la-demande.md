@@ -90,7 +90,7 @@ gestionnaire arrive désormais sur Stocks.
 
 **`organizations.receivable_due_days`** décide à partir de quand un impayé
 est en retard — 30 jours par défaut, borné entre 1 et 365. Il n'a aucun
-écran : il se change en SQL, comme `collection_backfill_days`, pour la même
+écran : il se change en SQL, comme `backfill_days`, pour la même
 raison (le responsable n'a jamais `organizations.manage`).
 
 ## Ce qui ferait revenir sur cette décision

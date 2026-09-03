@@ -445,6 +445,7 @@ class _History extends ConsumerWidget {
                   farmId: farmId,
                   canWrite: canWrite,
                   unit: item.unit,
+                  item: item,
                 ),
             ],
           );

@@ -16,6 +16,7 @@ import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../domain/platform_organization.dart';
 import 'create_farm_sheet.dart';
+import 'legal_identity_sheet.dart';
 import 'organizations_screen.dart'
     show platformOrganizationsProvider, platformRepositoryProvider;
 import 'permanent_delete_sheet.dart';
@@ -97,6 +98,9 @@ class _Detail extends ConsumerWidget {
           padding: const EdgeInsets.all(WoussonSpacing.lg),
           children: <Widget>[
             _IdentityCard(organization: organization),
+            const SizedBox(height: WoussonSpacing.lg),
+
+            _LegalIdentityCard(organization: organization),
             const SizedBox(height: WoussonSpacing.lg),
 
             _ManagersCard(organization: organization, managers: managers),
@@ -313,6 +317,109 @@ class _IdentityCardState extends ConsumerState<_IdentityCard> {
 }
 
 /// Le responsable : qui pilote, et comment le joindre.
+
+/// Ce que le client imprimera en tete de ses pieces.
+///
+/// LA CONSOLE DIT CE QUI MANQUE, et le dit ici plutot que de laisser le
+/// responsable decouvrir le refus au moment ou il veut remettre une facture
+/// a un client. Une organisation ouverte sans NIF est une organisation qui
+/// ne peut rien justifier.
+class _LegalIdentityCard extends StatelessWidget {
+  const _LegalIdentityCard({required this.organization});
+
+  final PlatformOrganization organization;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final manquant = organization.missingLegalMentions;
+
+    return WoussonCard(
+      title: 'Identite legale',
+      subtitle: organization.legalName ?? 'Non renseignee',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (manquant.isEmpty)
+            Row(
+              children: <Widget>[
+                const Icon(
+                  Icons.verified_outlined,
+                  size: 16,
+                  color: WoussonColors.bluePrimary,
+                ),
+                const SizedBox(width: WoussonSpacing.xs),
+                Expanded(
+                  child: Text(
+                    'Ce client peut emettre des pieces opposables.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: WoussonColors.bluePrimary,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else
+            WoussonNotification(
+              tone: WoussonNotificationTone.warning,
+              message:
+                  'Aucune piece ne peut etre emise : il manque '
+                  '${manquant.join(', ')}.',
+            ),
+
+          const SizedBox(height: WoussonSpacing.md),
+
+          for (final ligne in <(String, String?)>[
+            ('Forme juridique', organization.legalForm),
+            ('NIF', organization.taxId),
+            ('RCCM', organization.tradeRegister),
+            ('Regime fiscal', organization.taxRegime),
+            ('Adresse', organization.address),
+            ('Telephone', organization.phone),
+            ('Courriel', organization.contactEmail),
+          ])
+            if (ligne.$2 != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    SizedBox(
+                      width: 110,
+                      child: Text(
+                        ligne.$1,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: WoussonColors.blueLight,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(ligne.$2!, style: theme.textTheme.bodySmall),
+                    ),
+                  ],
+                ),
+              ),
+
+          const SizedBox(height: WoussonSpacing.sm),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: Text(manquant.isEmpty ? 'Modifier' : 'Completer'),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => LegalIdentitySheet(organization: organization),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ManagersCard extends ConsumerWidget {
   const _ManagersCard({required this.organization, required this.managers});
 

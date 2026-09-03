@@ -197,6 +197,7 @@ class Sale {
     this.customerName,
     this.customerPhone,
     this.notes,
+    this.documentNumber,
   }) : assert(quantity > 0, 'une vente porte une quantite positive'),
        assert(unitPrice >= 0, 'un prix unitaire n est jamais negatif');
 
@@ -215,6 +216,7 @@ class Sale {
     customerName: row['customer_name'] as String?,
     customerPhone: row['customer_phone'] as String?,
     notes: row['notes'] as String?,
+    documentNumber: row['document_number'] as String?,
   );
 
   final String id;
@@ -235,6 +237,11 @@ class Sale {
   final String? customerPhone;
 
   final String? notes;
+
+  /// Numero de facture, pose par le serveur a la confirmation. Nul tant que
+  /// la vente est un brouillon : numeroter un brouillon abandonne laisserait
+  /// un trou dans la suite.
+  final String? documentNumber;
 
   /// Miroir de la colonne generee cote serveur : `quantity * unit_price`.
   /// Recalcule ici pour l'affichage immediat, avant l'envoi.
@@ -273,6 +280,7 @@ class Payment {
     required this.operationId,
     this.status = FinancialStatus.confirmed,
     this.externalReference,
+    this.receiptNumber,
   }) : assert(amount > 0, 'un reglement porte un montant positif');
 
   factory Payment.fromRow(Map<String, dynamic> row) => Payment(
@@ -286,6 +294,7 @@ class Payment {
     operationId: row['operation_id'] as String,
     status: FinancialStatus.fromWire(row['status'] as String),
     externalReference: row['external_reference'] as String?,
+    receiptNumber: row['receipt_number'] as String?,
   );
 
   final String id;
@@ -301,6 +310,10 @@ class Payment {
   /// Numero de transaction mobile money, bordereau. C'est ce qui permet de
   /// retrouver un reglement conteste.
   final String? externalReference;
+
+  /// Numero du recu, pose par le serveur a la confirmation. Nul sur les
+  /// encaissements anterieurs a la numerotation.
+  final String? receiptNumber;
 
   Map<String, Object?> toPayload() => <String, Object?>{
     'organization_id': organizationId,

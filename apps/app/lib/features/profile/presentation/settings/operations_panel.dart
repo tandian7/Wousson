@@ -30,7 +30,24 @@ class OperationsPanel extends ConsumerStatefulWidget {
 
 class _OperationsPanelState extends ConsumerState<OperationsPanel> {
   static const int _backfillMin = 7;
-  static const int _backfillMax = 730;
+  static const int _backfillMax = 3650;
+
+  /// Les fenetres qu'on choisit vraiment : une semaine, un mois, un
+  /// trimestre... jusqu'a dix ans. Entre deux paliers, l'ecart n'a jamais
+  /// change une decision d'exploitation.
+  static const List<int> _backfillSteps = <int>[
+    7,
+    14,
+    30,
+    60,
+    92,
+    183,
+    365,
+    730,
+    1095,
+    1825,
+    3650,
+  ];
   static const int _dueMin = 1;
   static const int _dueMax = 365;
 
@@ -52,7 +69,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
     if (userContext?.organizationId != null &&
         _loadedFor != userContext!.organizationId) {
       _loadedFor = userContext.organizationId;
-      _backfill = userContext.collectionBackfillDays;
+      _backfill = userContext.backfillDays;
       _due = userContext.receivableDueDays;
     }
 
@@ -69,6 +86,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
           value: backfill,
           minimum: _backfillMin,
           maximum: _backfillMax,
+          steps: _backfillSteps,
           enabled: !_saving,
           summary: _months(backfill),
           onChanged: (value) => setState(() {
@@ -116,11 +134,20 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
     );
   }
 
-  /// Un nombre de jours parle mal ; sa duree en mois parle.
+  /// Un nombre de jours parle mal ; sa duree parle.
+  ///
+  /// AU-DELA D'UN AN, ON COMPTE EN ANNEES. La fenetre monte a dix ans, et
+  /// « 3650 jours, environ 120 mois » ne dit plus rien a personne.
   String _months(int days) {
     if (days < 31) return '$days jours';
-    final months = (days / 30.4).round();
-    return '$days jours, environ ${months == 1 ? 'un mois' : '$months mois'}';
+
+    if (days < 365) {
+      final months = (days / 30.4).round();
+      return '$days jours, environ ${months == 1 ? 'un mois' : '$months mois'}';
+    }
+
+    final years = (days / 365.25).round();
+    return '$days jours, environ ${years == 1 ? 'un an' : '$years ans'}';
   }
 
   Future<void> _save() async {
@@ -133,7 +160,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
     try {
       await ref
           .read(operationalSettingsRepositoryProvider)
-          .save(collectionBackfillDays: _backfill, receivableDueDays: _due);
+          .save(backfillDays: _backfill, receivableDueDays: _due);
 
       // LE CONTEXTE PORTE CES DEUX VALEURS : sans cette relecture, la
       // feuille de collecte garderait l'ancienne fenetre jusqu'au
@@ -172,6 +199,7 @@ class _DaySlider extends StatelessWidget {
     required this.enabled,
     required this.summary,
     required this.onChanged,
+    this.steps,
   });
 
   final int value;
@@ -180,6 +208,23 @@ class _DaySlider extends StatelessWidget {
   final bool enabled;
   final String summary;
   final ValueChanged<int> onChanged;
+
+  /// Paliers proposes, quand l'etendue est trop large pour un curseur
+  /// continu.
+  ///
+  /// DIX ANS SUR TROIS CENTS PIXELS, c'est douze jours par pixel : viser
+  /// « trois mois » devient impossible. Une valeur hors paliers -- reglee
+  /// par l'API -- reste affichee telle quelle ; seule la poignee s'aligne
+  /// sur le palier le plus proche.
+  final List<int>? steps;
+
+  int get _nearestStep {
+    var best = 0;
+    for (var i = 1; i < steps!.length; i++) {
+      if ((steps![i] - value).abs() < (steps![best] - value).abs()) best = i;
+    }
+    return best;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -194,12 +239,20 @@ class _DaySlider extends StatelessWidget {
             color: WoussonColors.bluePrimary,
           ),
         ),
-        Slider(
-          value: value.clamp(minimum, maximum).toDouble(),
-          min: minimum.toDouble(),
-          max: maximum.toDouble(),
-          onChanged: enabled ? (v) => onChanged(v.round()) : null,
-        ),
+        if (steps == null)
+          Slider(
+            value: value.clamp(minimum, maximum).toDouble(),
+            min: minimum.toDouble(),
+            max: maximum.toDouble(),
+            onChanged: enabled ? (v) => onChanged(v.round()) : null,
+          )
+        else
+          Slider(
+            value: _nearestStep.toDouble(),
+            max: (steps!.length - 1).toDouble(),
+            divisions: steps!.length - 1,
+            onChanged: enabled ? (v) => onChanged(steps![v.round()]) : null,
+          ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[

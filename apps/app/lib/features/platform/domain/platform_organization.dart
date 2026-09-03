@@ -16,6 +16,14 @@ class PlatformOrganization {
     required this.members,
     required this.pendingInvitations,
     this.createdAt,
+    this.legalName,
+    this.legalForm,
+    this.taxId,
+    this.tradeRegister,
+    this.taxRegime,
+    this.address,
+    this.phone,
+    this.contactEmail,
   });
 
   factory PlatformOrganization.fromJson(Map<String, Object?> json) {
@@ -38,6 +46,14 @@ class PlatformOrganization {
                 .toList()
           : const <PlatformMember>[],
       pendingInvitations: (json['pending_invitations'] as num?)?.toInt() ?? 0,
+      legalName: _text(json['legal_name']),
+      legalForm: _text(json['legal_form']),
+      taxId: _text(json['tax_id']),
+      tradeRegister: _text(json['trade_register']),
+      taxRegime: _text(json['tax_regime']),
+      address: _text(json['address']),
+      phone: _text(json['phone']),
+      contactEmail: _text(json['contact_email']),
     );
   }
 
@@ -49,6 +65,30 @@ class PlatformOrganization {
   final List<PlatformMember> members;
   final int pendingInvitations;
 
+  /// Identite legale. Elle ne sert pas a l'application : elle sert aux
+  /// pieces que le client emet -- facture, recu, bon d'entree et de sortie.
+  final String? legalName;
+  final String? legalForm;
+  final String? taxId;
+  final String? tradeRegister;
+  final String? taxRegime;
+  final String? address;
+  final String? phone;
+  final String? contactEmail;
+
+  /// Ce qui manque pour que ce client puisse emettre une piece opposable.
+  ///
+  /// MEME LISTE QUE `LegalIdentity.missing`, et ce n'est pas un hasard : la
+  /// console doit voir exactement ce que le client verra refuser.
+  List<String> get missingLegalMentions => <String>[
+    if (legalName == null) 'la raison sociale',
+    if (taxId == null) 'le NIF',
+    if (tradeRegister == null) 'le RCCM',
+    if (address == null) 'l adresse',
+  ];
+
+  bool get canIssueDocuments => missingLegalMentions.isEmpty;
+
   /// Le ou les responsables de l'organisation.
   List<PlatformMember> get managers =>
       members.where((m) => m.role == OrgRole.farmManager).toList();
@@ -58,6 +98,12 @@ class PlatformOrganization {
   /// priorite, et la console doit la signaler.
   bool get hasActiveManager =>
       managers.any((m) => m.status == MemberStatus.active);
+
+  static String? _text(Object? value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
+  }
 }
 
 class PlatformFarm {

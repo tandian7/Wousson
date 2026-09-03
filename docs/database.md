@@ -58,6 +58,16 @@ Toutes en `security invoker` : elles lisent avec les droits de l'appelant, donc 
 
 Les détails du suivi par période sont dans [`docs/indicateurs.md`](indicateurs.md) et l'[ADR-010](architecture/ADR-010-suivi-par-periode.md).
 
+## Fenêtre de saisie
+
+Une écriture porte la date de ce qu'elle décrit, pas celle du moment où on la tape : une vente du samedi enregistrée le lundi reste une vente du samedi. Jusqu'où cette date peut remonter est un réglage d'organisation, `organizations.backfill_days` — 92 jours par défaut, borné entre 7 jours et 10 ans, modifiable par le responsable dans *Réglages → Exploitation*.
+
+Une seule fenêtre gouverne **toutes** les tables datées : `egg_collections`, `livestock_events`, `inventory_movements`, `expenses`, `sales`, `payments`. Elle compte aujourd'hui — sept jours signifient « cette journée et les six précédentes ».
+
+`app.enforce_backfill_window` la tient, en `before insert or update`, sur les six tables. Ce n'est pas une politesse d'interface : sans déclencheur, un appel direct à l'API posait une vente en 2016, et l'année 2016 restait pour toujours dans le sélecteur de période. Une mise à jour qui ne touche pas la date reste acceptée, sinon une créance sortie de la fenêtre deviendrait impossible à solder.
+
+L'écran borne le calendrier avec la même règle (`backfillEarliestDay`), pour ne jamais proposer une date que le serveur refusera.
+
 ## Audit
 
 Les opérations importantes sont auditables : modification d'un stock, suppression d'une dépense, modification d'une production, changement de permissions, changement d'abonnement, modification d'une facture.

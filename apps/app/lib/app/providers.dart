@@ -80,6 +80,20 @@ final userContextProvider = FutureProvider<UserContext>((ref) async {
   return ref.watch(userContextRepositoryProvider).resolve();
 });
 
+/// Jusqu'ou une saisie peut remonter, en jours.
+///
+/// UN SEUL ENDROIT OU LE LIRE. Huit feuilles de saisie bornent leur
+/// calendrier ; trois se partageaient ce reglage et cinq portaient leur
+/// propre constante. Une fenetre qui differe d'un ecran a l'autre n'est
+/// plus une regle, c'est une surprise.
+///
+/// Le repli a 92 jours -- le defaut du serveur -- ne sert qu'au contexte
+/// pas encore charge : mieux vaut la valeur usuelle qu'un zero qui
+/// interdirait toute saisie le temps d'un aller-retour reseau.
+final backfillDaysProvider = Provider<int>((ref) {
+  return ref.watch(userContextProvider).value?.backfillDays ?? 92;
+});
+
 /// Perimetre d'acces, derive du contexte serveur.
 final accessScopeProvider = FutureProvider<AccessScope>((ref) async {
   final context = await ref.watch(userContextProvider.future);

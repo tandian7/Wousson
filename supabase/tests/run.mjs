@@ -39,6 +39,8 @@ import { run as runNotificationTests } from './notifications.test.mjs';
 import { run as runTransferTests } from './transfers.test.mjs';
 import { run as runSubscriptionGateTests } from './subscription-gate.test.mjs';
 import { run as runOverpaymentTests } from './payment-overpayment.test.mjs';
+import { run as runDocumentTests } from './document-numbering.test.mjs';
+import { run as runBackfillWindowTests } from './backfill-window.test.mjs';
 import { run as runHardeningTests } from './hardening.test.mjs';
 import { run as runMemberRemovalTests } from './member-removal.test.mjs';
 import { run as runDeletionTests } from './platform-deletion.test.mjs';
@@ -96,6 +98,8 @@ try {
   await runTransferTests(client);
   await runSubscriptionGateTests(client);
   await runOverpaymentTests(client);
+  await runDocumentTests(client);
+  await runBackfillWindowTests(client);
   await runHardeningTests(client);
 
   // APRES LES NOTIFICATIONS, jamais avant : cette suite retire l agent de

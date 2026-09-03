@@ -67,6 +67,22 @@ abstract interface class PlatformRepository {
     required String name,
   });
 
+  /// Enregistre l'identite legale d'un client.
+  ///
+  /// CE SONT LES MENTIONS DES PIECES QU'IL EMET : raison sociale, forme
+  /// juridique, NIF, RCCM, regime fiscal, adresse, telephone, courriel.
+  /// Elles restent a l'equipe Wousson parce qu'elles engagent chaque
+  /// facture deja imprimee -- un NIF corrige apres coup rendrait faux tout
+  /// ce qui est sorti avant.
+  ///
+  /// Un champ absent de [changes] n'est pas touche ; une chaine vide efface
+  /// la mention. La distinction compte : effacer un NIF errone est un geste
+  /// legitime, le faire par inadvertance ne l'est pas.
+  Future<void> updateLegalIdentity({
+    required String organizationId,
+    required Map<String, String?> changes,
+  });
+
   /// Renomme une ferme, ou change son emplacement.
   Future<void> updateFarm({
     required String farmId,
@@ -295,6 +311,27 @@ class SupabasePlatformRepository implements PlatformRepository {
     await _client
         .from('organizations')
         .update(<String, Object?>{'name': name})
+        .eq('id', organizationId);
+  }
+
+  @override
+  Future<void> updateLegalIdentity({
+    required String organizationId,
+    required Map<String, String?> changes,
+  }) async {
+    if (changes.isEmpty) return;
+
+    await _client
+        .from('organizations')
+        .update(<String, Object?>{
+          for (final entry in changes.entries)
+            // `null` et non la chaine vide : la contrainte de colonne
+            // refuse une mention faite d'espaces, et une case laissee vide
+            // veut dire « pas de mention », pas « mention vide ».
+            entry.key: (entry.value?.trim().isEmpty ?? true)
+                ? null
+                : entry.value!.trim(),
+        })
         .eq('id', organizationId);
   }
 

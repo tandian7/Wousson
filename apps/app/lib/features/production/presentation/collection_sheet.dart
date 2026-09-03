@@ -159,15 +159,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
             _DayPicker(
               day: _day,
               enabled: !_submitting,
-              // Le repli a 92 jours ne sert qu'a un contexte incomplet :
-              // mieux vaut la valeur du serveur qu'un zero qui
-              // interdirait toute saisie.
-              backfillDays:
-                  ref
-                      .watch(userContextProvider)
-                      .value
-                      ?.collectionBackfillDays ??
-                  92,
+              backfillDays: ref.watch(backfillDaysProvider),
               onPicked: (day) => setState(() {
                 _day = day;
                 _error = null;

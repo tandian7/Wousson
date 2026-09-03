@@ -82,7 +82,14 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           PLATFORM_ADMIN_EMAIL: ${{ secrets.PLATFORM_ADMIN_EMAIL }}
           PLATFORM_ADMIN_PASSWORD: ${{ secrets.PLATFORM_ADMIN_PASSWORD }}
-        run: npm run test:e2e
+          WOUSSON_DEMO_PASSWORD: ${{ secrets.WOUSSON_DEMO_PASSWORD }}
+        run: |
+          if [ -z "$WOUSSON_DEMO_PASSWORD" ]; then
+            echo "::error::WOUSSON_DEMO_PASSWORD absent. Poser les secrets dans"
+            echo "::error::Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          npm run test:e2e
 
       - name: Audit de securite du schema deploye
         working-directory: supabase/tools
