@@ -47,6 +47,8 @@ Mission : enregistrer les mouvements de la ferme et assurer le suivi des stocks 
 
 **Finance** : créer et modifier des dépenses selon les règles définies, joindre des justificatifs, enregistrer ventes et paiements, suivre les créances, consulter factures et rapports financiers.
 
+**Pièces** : seul rôle client à émettre la facture d'une vente, le reçu d'un encaissement, le bon d'entrée ou de sortie d'un mouvement de stock — trois pièces numérotées par le serveur, imprimées en PDF. Le responsable lit les mêmes écritures mais n'émet aucune pièce : ce n'est pas lui qui les a enregistrées.
+
 **Stocks** : entrées, sorties, inventaires, achats d'aliment, consultation des niveaux, ajustements autorisés.
 
 **Cheptel** : ventes, réformes, transferts, sorties autorisées et autres mouvements prévus.

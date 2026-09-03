@@ -11,6 +11,9 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../documents/domain/business_document.dart';
+import '../../documents/domain/document_assembly.dart';
+import '../../documents/presentation/document_action.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../domain/finance.dart';
@@ -128,14 +131,16 @@ class _SaleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // Toucher une vente qui reste due ouvre l'encaissement. C'est le seul
-    // geste qu'elle appelle : une vente confirmee ne se modifie pas.
+    // Toucher une vente ouvre ses reglements : pour encaisser ce qui reste
+    // du, et -- une fois soldee -- pour retrouver le recu d'un reglement
+    // que le client conteste. Une vente confirmee ne se modifie toujours
+    // pas ; la feuille n'en propose pas le moyen.
     final owing = balance != null && !balance!.isSettled;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
       child: WoussonCard(
-        onTap: canWrite && owing
+        onTap: canWrite && balance != null
             ? () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
@@ -190,6 +195,26 @@ class _SaleCard extends StatelessWidget {
                 else
                   const Spacer(),
                 _SettlementBadge(balance: balance),
+
+                // LA FACTURE N'EXISTE QU'APRES CONFIRMATION. Un brouillon
+                // n'a pas de numero, donc rien a imprimer : le bouton ne
+                // s'affiche pas plutot que de s'afficher inerte.
+                //
+                // RESERVE AU GESTIONNAIRE. C'est lui qui tient les comptes ;
+                // le responsable lit les ventes en lecture seule et n'a pas
+                // a emettre les pieces qu'il n'a pas enregistrees.
+                if (canWrite && sale.documentNumber != null)
+                  DocumentAction(
+                    farmId: farmId,
+                    compact: true,
+                    kind: DocumentKind.invoice,
+                    compose: (issuer, farmName) => invoiceFor(
+                      sale: sale,
+                      issuer: issuer,
+                      farmName: farmName,
+                      balance: balance,
+                    ),
+                  ),
               ],
             ),
             if (owing) ...<Widget>[

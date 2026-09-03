@@ -28,6 +28,13 @@ dependencies:
     sdk: flutter
   go_router: ^17.5.0
   image_picker: ^1.2.3
+  # Emission des pieces : facture, recu, bon d entree, bon de sortie.
+  #
+  # `pdf` compose le document, `printing` l imprime et le partage -- et il
+  # le fait sur les trois plateformes avec le meme appel. Une piece qui ne
+  # sort pas de l ecran ne prouve rien a une banque ni a la DGI.
+  pdf: ^3.11.3
+  printing: ^5.14.2
   supabase_flutter: ^2.17.2
   # Ouvrir le site public depuis l application : guide, centre d aide,
   # informations legales, notes de plateforme. Ces textes vivent dans

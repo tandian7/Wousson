@@ -181,7 +181,9 @@ supabase db push                            # seulement une fois la preuve faite
 
 ## Dépendances
 
-Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `cupertino_icons`. Dev : `flutter_lints`.
+Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `image_picker`, `pdf`, `printing`, `cupertino_icons`. Dev : `flutter_lints`.
+
+*`pdf` et `printing` emettent les pieces : facture, recu, bon d'entree, bon de sortie. Un document qui ne quitte pas l'ecran ne prouve rien a une banque ni a la DGI ; `printing` couvre Web, Android et iOS avec le meme appel.*
 
 *`url_launcher` etait deja dans l'arbre, tire par `supabase_flutter`. Le declarer n'ajoute aucun code : il rend visible ce dont l'application se sert pour ouvrir le site public.*
 

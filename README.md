@@ -42,10 +42,11 @@ creation.
 | Accueil, Production, Finances | responsable | suivi par jour, semaine, mois, annee sur les quatre dimensions |
 | Stocks, Aliment | gestionnaire, agent terrain | entrees, sorties, historique par article avec l'auteur de chaque saisie |
 | Ventes, Depenses, Creances, Marges | gestionnaire, responsable | ecritures par devise, encaissements, restes dus |
+| Pieces | gestionnaire | facture, recu, bon d'entree, bon de sortie -- numerotes par le serveur, imprimes en PDF |
 | Arrivages, Mouvements, Historique | responsable | evenements du cheptel, transferts entre fermes en une seule ecriture |
 | Fermes, Parametres | responsable | devise, reglages d'exploitation, securite du compte |
 | Utilisateurs | responsable, plateforme | invite, revoque, jeton a usage unique |
-| Organisations, Support | plateforme | ouvre un client avec sa ferme et son responsable, lit le journal d'audit |
+| Organisations, Support | plateforme | ouvre un client avec sa ferme et son responsable, saisit son identite legale, lit le journal d'audit |
 | Compte | tous | identite, photo, autres fonctionnalites, deconnexion |
 
 ### Le suivi par periode
@@ -69,6 +70,40 @@ en moins de trois clics : ouvrir l'ecran en fait un.
 Tout est calcule par PostgreSQL a la demande, jamais stocke -- meme regle que
 l'effectif. Voir [docs/indicateurs.md](docs/indicateurs.md) et
 [ADR-010](docs/architecture/ADR-010-suivi-par-periode.md).
+
+### Les pieces que l'exploitation emet
+
+Quatre documents, une seule mise en page, un seul en-tete :
+
+| Piece | Prefixe | Emise quand |
+| --- | --- | --- |
+| Facture | `FA` | une vente passe en `confirmed` |
+| Recu de paiement | `RC` | un encaissement est enregistre |
+| Bon d'entree | `BE` | un mouvement de stock entrant est ecrit |
+| Bon de sortie | `BS` | un mouvement de stock sortant est ecrit |
+
+**Le numero vient du serveur, jamais du client.** `app.next_document_number`
+consomme un compteur par organisation, par nature de piece et par exercice ;
+le verrou de ligne serialise deux ventes confirmees au meme instant depuis
+deux appareils. Une insertion qui porterait son propre numero est refusee, et
+un numero emis ne se modifie plus. L'exercice est l'annee civile : la suite
+repart au 1er janvier, ce que l'AUDCIF impose.
+
+Un brouillon n'a pas de numero. Le lui donner garantirait des trous dans la
+suite le jour ou il est abandonne -- et une suite trouee se fait rejeter en
+bloc.
+
+**Seul le gestionnaire emet une piece.** Le responsable lit les memes
+ecritures mais ne les a pas saisies ; lui ouvrir le bouton d'impression
+melangerait qui a enregistre la vente et qui en sort la facture. La facture
+porte en plus l'etat net de la transaction -- montant deja regle, reste du --
+et pas seulement ce qui a ete vendu.
+
+**Rien ne s'imprime sans emetteur identifiable.** Tant que l'organisation n'a
+pas sa raison sociale, son NIF, son RCCM et son adresse, l'application refuse
+d'emettre et nomme ce qui manque. Ces mentions sont saisies par l'equipe
+Wousson dans la console : elles engagent chaque piece deja imprimee, et un NIF
+corrige apres coup contredirait tout ce qui est sorti avant.
 
 ### Ce qui reste a ecrire
 
@@ -464,7 +499,8 @@ Dans l'ordre ou ces chantiers se tiennent :
 1. **Justificatif photographie** sur une depense et sur une vente. Le
    bucket, ses policies et `FinanceRepository.attachToExpense` existent
    deja ; aucun ecran ne les appelle encore. C'est le seul endroit du depot
-   ou une methode attend son ecran.
+   ou une methode attend son ecran. Les pieces emises couvrent desormais ce
+   que l'exploitation *produit* ; il reste a ranger ce qu'elle *recoit*.
 2. **Journal d'activite cote client** -- « qui a saisi quoi, quand, depuis
    quel appareil ». La permission `audit.read` est accordee au responsable
    et n'a aucun ecran.

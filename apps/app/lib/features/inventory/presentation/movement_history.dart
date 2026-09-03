@@ -5,6 +5,9 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../documents/domain/business_document.dart';
+import '../../documents/domain/document_assembly.dart';
+import '../../documents/presentation/document_action.dart';
 import '../domain/inventory.dart';
 import 'inventory_providers.dart';
 import 'stock_format.dart';
@@ -22,12 +25,20 @@ class MovementLine extends ConsumerStatefulWidget {
     required this.canWrite,
     required this.unit,
     this.itemName,
+    this.item,
     super.key,
   });
 
   final InventoryMovement movement;
   final String farmId;
   final bool canWrite;
+
+  /// Article du mouvement, quand l'ecran le connait.
+  ///
+  /// Distinct de [itemName], qui ne sert qu'a l'affichage : le bon nomme ce
+  /// qui est entre ou sorti, y compris sur les listes qui ne repetent pas
+  /// l'article a chaque ligne.
+  final InventoryItem? item;
 
   /// Unite de l'article. Un mouvement affiche sans elle se lit au hasard :
   /// cinquante kilos ou cinquante sacs ne se corrigent pas pareil.
@@ -107,6 +118,7 @@ class _MovementLineState extends ConsumerState<MovementLine> {
     final theme = Theme.of(context);
     final m = widget.movement;
 
+    final item = widget.item;
     final label = m.isReversal ? '${m.type.label} (annulation)' : m.type.label;
     final unit = widget.unit;
     final quantity =
@@ -143,6 +155,27 @@ class _MovementLineState extends ConsumerState<MovementLine> {
                   : WoussonColors.redAccent,
             ),
           ),
+          // LE BON SUIT LE MOUVEMENT, y compris celui d'une annulation :
+          // une contre-ecriture circule aussi, et elle a son propre numero.
+          //
+          // RESERVE AU GESTIONNAIRE, meme quand l'agent terrain est
+          // l'auteur du mouvement (une sortie d'aliment, par exemple) :
+          // c'est le gestionnaire qui tient les pieces, pas qui les saisit.
+          if (widget.canWrite && item != null && m.voucherNumber != null)
+            DocumentAction(
+              farmId: widget.farmId,
+              compact: true,
+              kind: m.type.isEntry
+                  ? DocumentKind.entryVoucher
+                  : DocumentKind.exitVoucher,
+              compose: (issuer, farmName) => voucherFor(
+                movement: m,
+                item: item,
+                issuer: issuer,
+                farmName: farmName,
+              ),
+            ),
+
           // Une annulation ne s'annule pas : on s'arreterait a une chaine de
           // contre-ecritures dont personne ne lit plus le sens.
           if (widget.canWrite && !m.isReversal)

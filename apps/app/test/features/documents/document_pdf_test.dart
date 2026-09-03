@@ -1,0 +1,130 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/features/documents/application/document_pdf.dart';
+import 'package:wousson/features/documents/domain/business_document.dart';
+import 'package:wousson/features/documents/domain/document_format.dart';
+import 'package:wousson/features/documents/domain/legal_identity.dart';
+
+/// Le rendu PDF.
+///
+/// CE QUE CES TESTS FIGENT : les quatre pieces se composent sans lever, y
+/// compris les cas maigres -- pas de client, pas de prix, aucune mention
+/// complementaire. Une piece qui echoue au moment de l'impression echoue
+/// devant le client, comptoir ouvert.
+void main() {
+  const issuer = LegalIdentity(
+    organizationId: 'org-1',
+    displayName: 'Ferme de Kindia',
+    legalName: 'Ferme Avicole Kindia SARL',
+    legalForm: 'SARL',
+    taxId: '123456789',
+    tradeRegister: 'GN.KND.2026.B.00123',
+    taxRegime: 'Regime reel simplifie',
+    address: 'Route de Mamou, Kindia',
+    phone: '+224620000000',
+    contactEmail: 'contact@ferme-kindia.gn',
+  );
+
+  BusinessDocument document({
+    required DocumentKind kind,
+    String? counterparty = 'Marche Madina',
+    String? currency = 'GNF',
+    double? total = 3840000,
+    List<DocumentField> fields = const <DocumentField>[],
+  }) => BusinessDocument(
+    kind: kind,
+    number: '${kind.prefix}-2026-000012',
+    issuedOn: DateTime(2026, 2, 11),
+    issuer: issuer,
+    farmName: 'Ferme A',
+    counterpartyLabel: 'Client',
+    counterpartyName: counterparty,
+    lines: <DocumentLine>[
+      DocumentLine(
+        designation: 'Oeufs',
+        quantity: 120,
+        unit: 'alveole',
+        unitPrice: currency == null ? null : 32000,
+        total: total,
+      ),
+    ],
+    currency: currency,
+    total: total,
+    totalLabel: 'Total',
+    fields: fields,
+  );
+
+  /// Un PDF commence par `%PDF`. C'est la verification la plus simple qui
+  /// distingue un fichier reel d'un tableau d'octets vide.
+  void expectPdf(List<int> bytes) {
+    expect(bytes.length, greaterThan(1000));
+    expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+  }
+
+  for (final kind in DocumentKind.values) {
+    test('${kind.label} : le fichier est un PDF valide', () async {
+      final bytes = await buildDocumentPdf(document(kind: kind));
+      expectPdf(bytes);
+    });
+  }
+
+  test('une piece sans destinataire ni montant se rend quand meme', () async {
+    final bytes = await buildDocumentPdf(
+      document(
+        kind: DocumentKind.exitVoucher,
+        counterparty: null,
+        currency: null,
+        total: null,
+      ),
+    );
+
+    expectPdf(bytes);
+  });
+
+  // LE NOM DU CLIENT EST DU TEXTE LIBRE, et il porte des accents : « Conde »
+  // s'ecrit Condé. Le reste du produit ecrit sans accent par convention ;
+  // cette donnee-la doit en avoir, sans quoi le test ne teste rien.
+  test('un nom de client accentue sort quand meme', () async {
+    final bytes = await buildDocumentPdf(
+      document(kind: DocumentKind.invoice, counterparty: 'Aïssatou Condé'),
+    );
+
+    expectPdf(bytes);
+  });
+
+  test('les mentions complementaires ne cassent pas la mise en page', () async {
+    final bytes = await buildDocumentPdf(
+      document(
+        kind: DocumentKind.receipt,
+        fields: const <DocumentField>[
+          DocumentField('Mode de reglement', 'Mobile money'),
+          DocumentField('Reference', 'OM-8891'),
+          DocumentField('Reste du', '1 840 000 GNF'),
+        ],
+      ),
+    );
+
+    expectPdf(bytes);
+  });
+
+  group('Mise en forme', () {
+    test('les montants se groupent par trois, sans decimale', () {
+      expect(formatDocumentAmount(3840000, 'GNF'), '3 840 000 GNF');
+      expect(formatDocumentAmount(500, 'GNF'), '500 GNF');
+    });
+
+    // Le signe ne doit pas casser le groupement : « -1 200 », et non
+    // « - 1200 » ni « -1 200 » decale d'un cran.
+    test('un montant negatif garde son groupement', () {
+      expect(formatDocumentAmount(-1200, 'GNF'), '-1 200 GNF');
+    });
+
+    test('une quantite entiere ne traine pas de decimale', () {
+      expect(formatDocumentQuantity(120), '120');
+      expect(formatDocumentQuantity(12.5), '12.5');
+    });
+
+    test('la date se lit jour, mois, annee', () {
+      expect(formatDocumentDate(DateTime(2026, 9, 3)), '03/09/2026');
+    });
+  });
+}

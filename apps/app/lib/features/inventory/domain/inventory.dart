@@ -198,6 +198,7 @@ class InventoryMovement {
     this.currency,
     this.reversesMovementId,
     this.notes,
+    this.voucherNumber,
   }) : assert(quantity > 0, 'un mouvement porte une quantite positive');
 
   factory InventoryMovement.fromRow(Map<String, dynamic> row) =>
@@ -218,6 +219,7 @@ class InventoryMovement {
         currency: row['currency'] as String?,
         reversesMovementId: row['reverses_movement_id'] as String?,
         notes: row['notes'] as String?,
+        voucherNumber: row['voucher_number'] as String?,
       );
 
   final String id;
@@ -247,6 +249,10 @@ class InventoryMovement {
 
   final String? reversesMovementId;
   final String? notes;
+
+  /// Bon d'entree (BE) ou de sortie (BS), pose par le serveur a l'ecriture.
+  /// Nul sur les mouvements anterieurs a la numerotation.
+  final String? voucherNumber;
 
   /// Ce mouvement annule-t-il un autre ?
   bool get isReversal => reversesMovementId != null;
