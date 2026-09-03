@@ -41,6 +41,16 @@ if (!SUPABASE_URL || !ANON_KEY) {
   process.exit(1);
 }
 
+// Sans mot de passe, chaque connexion repond `invalid_credentials` et la
+// premiere assertion casse sur une trace illisible. Le dire ici.
+if (!DEMO_PASSWORD) {
+  console.error('WOUSSON_DEMO_PASSWORD est absent : aucune connexion reelle.');
+  console.error('  En local : WOUSSON_DEMO_PASSWORD="..." npm run test:e2e');
+  console.error('  En CI    : Settings > Secrets and variables > Actions');
+  console.error('  Les comptes se creent avec `node ../tools/seed-demo.mjs`.');
+  process.exit(1);
+}
+
 /** Se connecte reellement et retourne le jeton d'acces. */
 async function signIn(email, password = DEMO_PASSWORD) {
   const response = await fetch(
