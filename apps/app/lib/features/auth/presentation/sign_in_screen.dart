@@ -17,7 +17,11 @@ import 'password_reset_sheet.dart';
 /// d'authentification et traduit le resultat en message. La redirection est
 /// faite par le routeur, qui observe la session.
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({this.notice, super.key});
+
+  /// Message pose par le routeur, quand on arrive ici parce qu'un lien de
+  /// courriel a ete refuse. L'ecran ne l'interprete pas, il l'affiche.
+  final String? notice;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -30,6 +34,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   bool _submitting = false;
   bool _obscurePassword = true;
+  bool _noticeDismissed = false;
   String? _error;
 
   @override
@@ -105,6 +110,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         height: layout.isMobile ? 56 : 72,
                       ),
                     ),
+                    // Au-dessus du formulaire : c'est l'explication de ce
+                    // qui vient d'echouer, elle precede la reponse.
+                    if (widget.notice != null && !_noticeDismissed) ...<Widget>[
+                      const SizedBox(height: WoussonSpacing.lg),
+                      WoussonNotification(
+                        title: 'Lien inutilisable',
+                        message: widget.notice!,
+                        onDismiss: () =>
+                            setState(() => _noticeDismissed = true),
+                      ),
+                    ],
                     const SizedBox(height: WoussonSpacing.lg),
                     WoussonTextField(
                       label: 'Adresse e-mail',

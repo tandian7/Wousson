@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:wousson/app/app.dart';
 import 'package:wousson/app/providers.dart';
+import 'package:wousson/app/shell/app_shell.dart';
 import 'package:wousson/app/shell/web_sidebar.dart';
 import 'package:wousson/core/auth/auth_repository.dart';
 import 'package:wousson/core/permissions/access_scope.dart';
@@ -427,6 +429,58 @@ void main() {
             'Onglets comptes : $counts',
       );
       expect(counts.first, 4);
+    });
+  });
+  group('Liens de courriel', () {
+    // L ECRAN REELLEMENT VU EN PRODUCTION. Supabase ramene sur la racine,
+    // avec la raison en parametres. Sans route pour cette adresse,
+    // go_router affichait « no routes for location » et l adresse brute.
+    testWidgets('un lien expire explique, il ne montre pas une exception', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      GoRouter.of(tester.element(find.byType(SignInScreen))).go(
+        '/?error=access_denied&error_code=otp_expired'
+        '&error_description=Email+link+is+invalid+or+has+expired',
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SignInScreen), findsOneWidget);
+      expect(find.textContaining('Ce lien a expire'), findsOneWidget);
+      expect(find.textContaining('no routes for location'), findsNothing);
+    });
+
+    testWidgets('la racine seule mene a la connexion', (tester) async {
+      await pumpApp(tester);
+
+      GoRouter.of(tester.element(find.byType(SignInScreen))).go('/');
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SignInScreen), findsOneWidget);
+    });
+
+    testWidgets('une adresse inconnue reste une page de Wousson', (
+      tester,
+    ) async {
+      // Session ouverte : sans elle, toute adresse inconnue est ramenee a
+      // la connexion et l ecran d erreur ne s atteint pas.
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmManager),
+        size: railSize,
+      );
+
+      GoRouter.of(
+        tester.element(find.byType(AppShell)),
+      ).go('/page-qui-n-existe-pas');
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Adresse inconnue'), findsOneWidget);
     });
   });
 }
