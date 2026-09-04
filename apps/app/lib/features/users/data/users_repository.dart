@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
+import '../../../core/config/app_config.dart';
 import '../../../core/permissions/roles.dart';
 import '../domain/invitation.dart';
 import '../domain/organization_member.dart';
@@ -201,9 +202,14 @@ class SupabaseUsersRepository implements UsersRepository {
       );
     }
 
-    // On tente l'envoi d'abord, sinon deux invitations seraient creees.
+    // LE REPLI NE COUVRE QUE L'ABSENCE DE REPONSE, et cette limite est
+    // tout l'objet de la structure ci-dessous. Il englobait auparavant la
+    // LECTURE de la reponse : une invitation partie normalement, dont le
+    // client trebuchait a la relire, etait donc recreee -- et l'ecran
+    // annoncait un envoi manque alors que le courriel etait parti.
+    final supabase.FunctionResponse reponse;
     try {
-      final response = await _client.functions.invoke(
+      reponse = await _client.functions.invoke(
         _inviteFunction,
         body: <String, Object?>{
           'email': email,
@@ -211,49 +217,66 @@ class SupabaseUsersRepository implements UsersRepository {
           'farm_id': ?farmId,
         },
       );
-
-      final data = response.data;
-      if (data is Map) {
-        final payload = Map<String, Object?>.from(data);
-
-        // Une erreur METIER remontee par la fonction -- adresse deja
-        // membre, role refuse, ferme manquante -- ne se rejoue PAS en
-        // repli : elle serait refusee pareillement, et le repli masquerait
-        // la raison.
-        if (payload['error'] != null) {
-          throw InvitationFailure(
-            InvitationError.fromCode(payload['code'] as String?) ??
-                InvitationError.serverError,
-            payload['error'].toString(),
-          );
-        }
-
-        if (payload['invitation_id'] != null) {
-          return IssuedInvitation(
-            invitationId: payload['invitation_id']! as String,
-            email: payload['email']! as String,
-            token: payload['token']! as String,
-            expiresAt:
-                DateTime.tryParse(payload['expires_at'] as String? ?? '') ??
-                DateTime.now().toUtc().add(const Duration(days: 7)),
-            deliveredByEmail: payload['delivered_by_email'] == true,
-            acceptUrl: payload['accept_url'] as String?,
-            deliveryProblem: InvitationError.fromCode(
-              payload['delivery_code'] as String?,
-            ),
-            deliveryNote: payload['delivery_note'] as String?,
-          );
-        }
+    } on supabase.FunctionException catch (error) {
+      // RIEN N'A ETE CREE : on enregistre l'invitation nous-memes, la creer
+      // est le geste utile et l'envoyer un confort.
+      if (nothingWasCreated(error.status)) {
+        return _inviteWithoutEmail(email: email, role: role, farmId: farmId);
       }
-    } on InvitationFailure {
-      rethrow;
+
+      // LA FONCTION A TOURNE, ET ELLE A REFUSE. Adresse deja membre, role
+      // interdit, ferme manquante : rejouer `create_invitation` se ferait
+      // refuser pareillement, en remplacant un message ecrit pour
+      // l'utilisateur par une erreur de base brute.
+      final details = error.details;
+      final corps = details is Map ? details : const <String, Object?>{};
+      throw InvitationFailure(
+        InvitationError.fromCode(corps['code'] as String?) ??
+            InvitationError.serverError,
+        corps['error']?.toString() ??
+            'L invitation n a pas pu etre creee. Reessayez.',
+      );
     } on Object {
-      // Fonction absente, injoignable, ou reponse inattendue. On enregistre
-      // quand meme l'invitation : la creer est le geste utile, l'envoyer
-      // est un confort. L'ecran dira que le courriel n'est pas parti.
+      // Aucune reponse exploitable, et pas meme un statut a lire.
+      return _inviteWithoutEmail(email: email, role: role, farmId: farmId);
     }
 
-    return _inviteWithoutEmail(email: email, role: role, farmId: farmId);
+    // A PARTIR D'ICI LA FONCTION A REPONDU 2xx. On ne rejoue plus rien :
+    // l'invitation existe cote serveur, la recreer ferait un doublon.
+    final data = reponse.data;
+    final payload = data is Map
+        ? Map<String, Object?>.from(data)
+        : const <String, Object?>{};
+
+    final invitationId = payload['invitation_id'] as String?;
+    if (invitationId == null) {
+      throw const InvitationFailure(
+        InvitationError.serverError,
+        'L invitation a peut-etre ete creee, mais la reponse du serveur est '
+        'illisible. Verifiez la liste avant de recommencer.',
+      );
+    }
+
+    // `token` et `accept_url` SONT ABSENTS QUAND LE COURRIEL EST PARTI.
+    // Le serveur ne les renvoie qu'en cas d'echec d'envoi (audit API-2).
+    final token = payload['token'] as String?;
+
+    return IssuedInvitation(
+      invitationId: invitationId,
+      email: payload['email'] as String? ?? email,
+      token: token,
+      expiresAt:
+          DateTime.tryParse(payload['expires_at'] as String? ?? '') ??
+          DateTime.now().toUtc().add(const Duration(days: 7)),
+      deliveredByEmail: payload['delivered_by_email'] == true,
+      acceptUrl:
+          payload['accept_url'] as String? ??
+          (token == null ? null : AppConfig.acceptInvitationUrl(token)),
+      deliveryProblem: InvitationError.fromCode(
+        payload['delivery_code'] as String?,
+      ),
+      deliveryNote: payload['delivery_note'] as String?,
+    );
   }
 
   /// Cree l'invitation sans passer par l'Edge Function.
@@ -275,16 +298,22 @@ class SupabaseUsersRepository implements UsersRepository {
       },
     );
 
+    final token = payload['token']! as String;
+
     return IssuedInvitation(
       invitationId: payload['invitation_id']! as String,
       email: payload['email']! as String,
-      token: payload['token']! as String,
+      token: token,
       expiresAt:
           DateTime.tryParse(payload['expires_at'] as String? ?? '') ??
           DateTime.now().toUtc().add(const Duration(days: 7)),
       // JAMAIS `true` ici : rien n'a ete envoye, et le dire faux ferait
       // attendre un courriel qui n'arrivera pas.
       deliveredByEmail: false,
+      // UN LIEN, PAS UN JETON. L'ecran propose de « copier le lien » : sans
+      // cette ligne il copiait une suite hexadecimale, dont le destinataire
+      // ne pouvait rien faire.
+      acceptUrl: AppConfig.acceptInvitationUrl(token),
       deliveryProblem: InvitationError.emailNotSent,
     );
   }

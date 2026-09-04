@@ -163,7 +163,7 @@ class ProvisionedOrganization {
     required this.organizationId,
     required this.organizationName,
     required this.managerEmail,
-    required this.invitationToken,
+    this.invitationToken,
     this.farmId,
     this.acceptUrl,
     this.deliveredByEmail = false,
@@ -175,8 +175,12 @@ class ProvisionedOrganization {
   final String organizationName;
   final String managerEmail;
 
-  /// Retourne une seule fois. Le responsable en a besoin pour rejoindre.
-  final String invitationToken;
+  /// Jeton en clair, ou `null`.
+  ///
+  /// NUL QUAND LE COURRIEL EST PARTI. Voir `IssuedInvitation.token` : le
+  /// declarer obligatoire faisait echouer la lecture de la reponse sur le
+  /// chemin nominal, et le repli ouvrait alors une SECONDE organisation.
+  final String? invitationToken;
 
   final String? farmId;
 

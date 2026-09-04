@@ -203,7 +203,7 @@ class _ProvisionOrganizationSheetState
                 ),
         ),
         // LE LIEN N'APPARAIT QU'EN CAS D'ECHEC : voir invite_member_sheet.
-        if (!created.deliveredByEmail) ...<Widget>[
+        if (!created.deliveredByEmail && created.acceptUrl != null) ...<Widget>[
           DeliveryNote(note: created.deliveryNote),
           const SizedBox(height: WoussonSpacing.md),
           Text(
@@ -221,7 +221,7 @@ class _ProvisionOrganizationSheetState
               border: Border.all(color: WoussonColors.blueLight2),
             ),
             child: SelectableText(
-              created.acceptUrl ?? created.invitationToken,
+              created.acceptUrl!,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 fontFamily: 'monospace',
                 color: WoussonColors.bluePrimary,
@@ -234,11 +234,7 @@ class _ProvisionOrganizationSheetState
             icon: Icons.copy_outlined,
             expanded: true,
             onPressed: () async {
-              await Clipboard.setData(
-                ClipboardData(
-                  text: created.acceptUrl ?? created.invitationToken,
-                ),
-              );
+              await Clipboard.setData(ClipboardData(text: created.acceptUrl!));
               if (!context.mounted) return;
               ScaffoldMessenger.of(
                 context,

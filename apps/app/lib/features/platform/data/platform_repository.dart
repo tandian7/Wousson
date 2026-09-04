@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
+import '../../../core/config/app_config.dart';
 import '../../../core/permissions/roles.dart';
 import '../../users/domain/invitation.dart';
 import '../domain/platform_organization.dart';
@@ -145,8 +146,17 @@ class SupabasePlatformRepository implements PlatformRepository {
     // main. L'autorisation reste celle de l'appelant : la fonction appelle
     // `provision_organization` avec son JWT, et seule l'equipe plateforme
     // y a droit.
+    // LE REPLI NE COUVRE QUE L'ABSENCE DE REPONSE. Il englobait la LECTURE
+    // de la reponse, et c'est ce qui a ouvert DEUX organisations « Lamine
+    // CISSE » le 4 septembre 2026 : la fonction avait cree l'organisation
+    // et envoye le courriel, le client trebuchait en relisant sa reponse,
+    // et le repli recreait tout -- en annoncant un envoi manque.
+    //
+    // Une organisation n'a pas de contrainte d'unicite qui rattraperait le
+    // doublon. La lecture ne doit donc jamais retomber sur la creation.
+    final supabase.FunctionResponse reponse;
     try {
-      final response = await _client.functions.invoke(
+      reponse = await _client.functions.invoke(
         _inviteFunction,
         body: <String, Object?>{
           'mode': 'provision',
@@ -155,49 +165,66 @@ class SupabasePlatformRepository implements PlatformRepository {
           'farm_name': ?farmName,
         },
       );
-
-      final data = response.data;
-      if (data is Map) {
-        final payload = Map<String, Object?>.from(data);
-
-        // Une erreur METIER ne se rejoue pas en repli : elle serait
-        // refusee pareillement, et le repli masquerait la raison.
-        if (payload['error'] != null) {
-          throw InvitationFailure(
-            InvitationError.fromCode(payload['code'] as String?) ??
-                InvitationError.serverError,
-            payload['error'].toString(),
-          );
-        }
-
-        if (payload['organization_id'] != null) {
-          return ProvisionedOrganization(
-            organizationId: payload['organization_id']! as String,
-            organizationName: payload['organization_name']! as String,
-            managerEmail: payload['email']! as String,
-            invitationToken: payload['token']! as String,
-            farmId: payload['farm_id'] as String?,
-            acceptUrl: payload['accept_url'] as String?,
-            deliveredByEmail: payload['delivered_by_email'] == true,
-            deliveryProblem: InvitationError.fromCode(
-              payload['delivery_code'] as String?,
-            ),
-            deliveryNote: payload['delivery_note'] as String?,
-          );
-        }
+    } on supabase.FunctionException catch (error) {
+      // Rien n'a ete cree : on ouvre le client nous-memes.
+      if (nothingWasCreated(error.status)) {
+        return _provisionWithoutEmail(
+          name: name,
+          managerEmail: managerEmail,
+          farmName: farmName,
+        );
       }
-    } on InvitationFailure {
-      rethrow;
+
+      // La fonction a tourne, et elle a refuse. Rejouer la creation la
+      // ferait refuser pareillement, en perdant le message.
+      final details = error.details;
+      final corps = details is Map ? details : const <String, Object?>{};
+      throw InvitationFailure(
+        InvitationError.fromCode(corps['code'] as String?) ??
+            InvitationError.serverError,
+        corps['error']?.toString() ??
+            'Le client n a pas pu etre ouvert. Reessayez.',
+      );
     } on Object {
-      // Fonction absente ou injoignable. On ouvre quand meme le client :
-      // c'est le geste utile. L'ecran dira que le courriel n'est pas parti
-      // et proposera le lien.
+      // Aucune reponse exploitable, et pas meme un statut a lire.
+      return _provisionWithoutEmail(
+        name: name,
+        managerEmail: managerEmail,
+        farmName: farmName,
+      );
     }
 
-    return _provisionWithoutEmail(
-      name: name,
-      managerEmail: managerEmail,
-      farmName: farmName,
+    final data = reponse.data;
+    final payload = data is Map
+        ? Map<String, Object?>.from(data)
+        : const <String, Object?>{};
+
+    final organizationId = payload['organization_id'] as String?;
+    if (organizationId == null) {
+      throw const InvitationFailure(
+        InvitationError.serverError,
+        'Le client a peut-etre ete ouvert, mais la reponse du serveur est '
+        'illisible. Verifiez la liste des clients avant de recommencer.',
+      );
+    }
+
+    // `token` et `accept_url` SONT ABSENTS QUAND LE COURRIEL EST PARTI.
+    final token = payload['token'] as String?;
+
+    return ProvisionedOrganization(
+      organizationId: organizationId,
+      organizationName: payload['organization_name'] as String? ?? name,
+      managerEmail: payload['email'] as String? ?? managerEmail,
+      invitationToken: token,
+      farmId: payload['farm_id'] as String?,
+      acceptUrl:
+          payload['accept_url'] as String? ??
+          (token == null ? null : AppConfig.acceptInvitationUrl(token)),
+      deliveredByEmail: payload['delivered_by_email'] == true,
+      deliveryProblem: InvitationError.fromCode(
+        payload['delivery_code'] as String?,
+      ),
+      deliveryNote: payload['delivery_note'] as String?,
     );
   }
 
@@ -219,15 +246,19 @@ class SupabasePlatformRepository implements PlatformRepository {
     );
 
     final invitation = response['invitation']! as Map<String, Object?>;
+    final token = invitation['token']! as String;
 
     return ProvisionedOrganization(
       organizationId: response['organization_id']! as String,
       organizationName: response['organization_name']! as String,
       managerEmail: invitation['email']! as String,
-      invitationToken: invitation['token']! as String,
+      invitationToken: token,
       farmId: response['farm_id'] as String?,
       // JAMAIS `true` ici : rien n'a ete envoye, et le dire faux ferait
       // attendre un courriel qui n'arrivera pas.
+      deliveredByEmail: false,
+      // UN LIEN, PAS UN JETON : l'ecran propose de le copier.
+      acceptUrl: AppConfig.acceptInvitationUrl(token),
       deliveryProblem: InvitationError.emailNotSent,
     );
   }

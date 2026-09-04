@@ -89,14 +89,15 @@ class Invitation {
 
 /// Resultat de la creation d'une invitation.
 ///
-/// Porte le jeton en clair, qui n'existe qu'ici et ne sera plus jamais
-/// disponible. L'interface doit le presenter immediatement.
+/// Porte le jeton en clair QUAND LE COURRIEL N'EST PAS PARTI, et lui seul :
+/// un jeton qui a deja voyage par courriel n'a aucune raison de repasser
+/// par une reponse HTTP, ou il finirait dans un journal d'intermediaire.
 class IssuedInvitation {
   const IssuedInvitation({
     required this.invitationId,
     required this.email,
-    required this.token,
     required this.expiresAt,
+    this.token,
     this.deliveredByEmail = false,
     this.acceptUrl,
     this.deliveryProblem,
@@ -106,8 +107,14 @@ class IssuedInvitation {
   final String invitationId;
   final String email;
 
-  /// Retourne une seule fois par le serveur. Ni relisible, ni stocke.
-  final String token;
+  /// Jeton en clair, ou `null`.
+  ///
+  /// NUL QUAND LE COURRIEL EST PARTI, et c'est le contrat du serveur depuis
+  /// l'audit API-2. Le declarer obligatoire faisait echouer la lecture de la
+  /// reponse sur le chemin NOMINAL : l'invitation etait envoyee, le client
+  /// levait une exception en la relisant, et son repli recreait tout une
+  /// seconde fois en annoncant un envoi manque.
+  final String? token;
 
   final DateTime expiresAt;
 
@@ -184,6 +191,24 @@ enum InvitationError {
 }
 
 /// Echec metier d'une invitation, formule pour l'utilisateur.
+/// L appel a-t-il echoue AVANT que quoi que ce soit ne soit cree ?
+///
+/// C EST LA CONDITION DU REPLI, et elle merite d etre exacte. Recreer
+/// l invitation apres un appel qui avait deja abouti fait un doublon -- le
+/// 4 septembre 2026, deux organisations du meme nom sont nees ainsi.
+///
+/// Trois cas seulement laissent la creation entierement a faire :
+///
+///   * `0`   : aucune reponse. Reseau coupe, requete bloquee.
+///   * `404` : la fonction n est pas deployee. Rien n a tourne.
+///   * `503` : la fonction refuse faute de configuration, et elle le fait
+///             avant le moindre appel a la base.
+///
+/// Tout le reste -- adresse deja membre, role refuse, panne interne -- veut
+/// dire que la fonction a tourne. On ne rejoue pas.
+bool nothingWasCreated(int status) =>
+    status == 0 || status == 404 || status == 503;
+
 class InvitationFailure implements Exception {
   const InvitationFailure(this.reason, this.message);
 

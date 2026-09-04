@@ -84,6 +84,24 @@ abstract final class AppConfig {
     defaultValue: 'https://wousson.com',
   );
 
+  /// Racine de l'application elle-meme.
+  ///
+  /// Sert a composer un lien d'invitation quand l'Edge Function n'a pas
+  /// repondu : sans elle, l'ecran affichait un jeton nu sous un bouton
+  /// « Copier le lien », et le destinataire recevait une suite hexadecimale
+  /// dont il ne pouvait rien faire.
+  ///
+  /// Publique par nature -- c'est l'adresse qu'on lit dans la barre du
+  /// navigateur en se servant du produit.
+  static const String appUrl = String.fromEnvironment(
+    'APP_URL',
+    defaultValue: 'https://app.wousson.com',
+  );
+
+  /// Lien d'acceptation d'une invitation portant [token].
+  static String acceptInvitationUrl(String token) =>
+      '$appUrl/accept-invitation?token=$token';
+
   // --- Observabilite -------------------------------------------------------
 
   /// DSN Sentry. Vide desactive l'envoi. Public par conception : ce jeton

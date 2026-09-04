@@ -99,6 +99,21 @@ deux des dix résolutions DNS qu'autorise SPF : il reste de la marge.
 `mx1/2/3.mail.ovh.net` et portent le courrier entrant du domaine. Les
 supprimer en croyant faire de la place couperait la réception.
 
+### État constaté le 4 septembre 2026 : à moitié fait
+
+La zone porte le code de vérification Brevo et un DMARC en `p=none`. Les
+deux enregistrements qui font la différence manquent :
+
+| Enregistrement | Attendu | Constaté |
+| --- | --- | --- |
+| SPF `@` | `v=spf1 include:mx.ovh.com include:spf.brevo.com -all` | `v=spf1 include:mx.ovh.com -all` |
+| DKIM Brevo | la clé sur le sélecteur fourni | aucun enregistrement |
+
+Le relais accepte quand même les messages : un courriel d'invitation est
+bien parti le 4 septembre. Mais sans SPF ni DKIM alignés, ils arrivent
+souvent dans les indésirables, et un destinataire qui ne les y cherche pas
+conclut qu'ils ne sont jamais partis.
+
 `noreply@wousson.com` n'a pas besoin d'exister comme boîte aux lettres :
 c'est une adresse d'émission. Les réponses éventuelles retomberont chez
 OVH, ce qui est le comportement voulu.

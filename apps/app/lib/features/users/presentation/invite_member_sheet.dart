@@ -314,11 +314,15 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
         if (!issued.deliveredByEmail) ...<Widget>[
           DeliveryNote(note: issued.deliveryNote),
           const SizedBox(height: WoussonSpacing.md),
-          _InvitationLink(
-            link: issued.acceptUrl ?? issued.token,
-            expiresAt: issued.expiresAt,
-            email: issued.email,
-          ),
+          // UN LIEN, JAMAIS UN JETON NU. L'ecran retombait sur le jeton
+          // quand l'adresse manquait : le responsable copiait alors une
+          // suite hexadecimale, et son invite ne pouvait rien en faire.
+          if (issued.acceptUrl case final lien?)
+            _InvitationLink(
+              link: lien,
+              expiresAt: issued.expiresAt,
+              email: issued.email,
+            ),
         ],
         const SizedBox(height: WoussonSpacing.md),
         WoussonButton.secondary(
