@@ -45,6 +45,9 @@ class ControllableAuthRepository implements AuthRepository {
   }
 
   @override
+  Stream<void> get passwordRecoveries => const Stream<void>.empty();
+
+  @override
   Future<SignInResult> signInWithPassword({
     required String email,
     required String password,

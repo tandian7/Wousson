@@ -25,6 +25,9 @@ class RecordingAuthRepository implements AuthRepository {
   Stream<AuthUser?> get userChanges => const Stream<AuthUser?>.empty();
 
   @override
+  Stream<void> get passwordRecoveries => const Stream<void>.empty();
+
+  @override
   Future<SignInResult> signInWithPassword({
     required String email,
     required String password,

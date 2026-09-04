@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,7 @@ import 'package:wousson/app/shell/web_sidebar.dart';
 import 'package:wousson/core/auth/auth_repository.dart';
 import 'package:wousson/core/permissions/access_scope.dart';
 import 'package:wousson/core/permissions/roles.dart';
+import 'package:wousson/features/auth/presentation/new_password_screen.dart';
 import 'package:wousson/features/auth/presentation/sign_in_screen.dart';
 import 'package:wousson/features/livestock/domain/farm_population.dart';
 import 'package:wousson/features/livestock/presentation/livestock_providers.dart';
@@ -22,11 +25,18 @@ class FakeAuthRepository implements AuthRepository {
   final AuthUser? _user;
   bool signedOut = false;
 
+  /// Ce que le SDK emet a l ouverture d une session par lien de
+  /// reinitialisation. Pilote par le test.
+  final recoveries = StreamController<void>.broadcast();
+
   @override
   AuthUser? get currentUser => _user;
 
   @override
   Stream<AuthUser?> get userChanges => Stream<AuthUser?>.value(_user);
+
+  @override
+  Stream<void> get passwordRecoveries => recoveries.stream;
 
   @override
   Future<SignInResult> signInWithPassword({
@@ -48,6 +58,9 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> signOut() async => signedOut = true;
+
+  /// Ferme le flux en fin de scenario.
+  void dispose() => recoveries.close();
 }
 
 const _user = AuthUser(id: 'user-1', email: 'agent@test.invalid');
@@ -75,7 +88,7 @@ const _stubPlatformScope = AccessScope.platform(userId: 'staff-1');
 
 void main() {
   /// Monte l'application avec une session et un perimetre imposes.
-  Future<void> pumpApp(
+  Future<FakeAuthRepository> pumpApp(
     WidgetTester tester, {
     AuthUser? user,
     AccessScope? scope,
@@ -86,10 +99,13 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
+    final auth = FakeAuthRepository(user);
+    addTearDown(auth.dispose);
+
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          authRepositoryProvider.overrideWithValue(FakeAuthRepository(user)),
+          authRepositoryProvider.overrideWithValue(auth),
           authUserProvider.overrideWith((ref) => Stream<AuthUser?>.value(user)),
           accessScopeProvider.overrideWith(
             (ref) async => scope ?? const AccessScope.signedOut(),
@@ -111,6 +127,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    return auth;
   }
 
   /// Largeur du rail lateral : au-dessus de 900 px, en dessous de 1200.
@@ -481,6 +498,48 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Adresse inconnue'), findsOneWidget);
+    });
+  });
+  group('Session ouverte par un lien de reinitialisation', () {
+    // Le porteur du lien ne connait pas son mot de passe. Une session
+    // ordinaire le menerait a son accueil, ou le seul ecran de changement
+    // exige l ancien : une impasse.
+    testWidgets('elle mene au choix du mot de passe, pas a l accueil', (
+      tester,
+    ) async {
+      final auth = await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmManager),
+        size: railSize,
+      );
+      expect(find.byType(NewPasswordScreen), findsNothing);
+
+      auth.recoveries.add(null);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(NewPasswordScreen), findsOneWidget);
+    });
+
+    testWidgets('aucun autre ecran ne s atteint tant qu il n a pas change', (
+      tester,
+    ) async {
+      final auth = await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmManager),
+        size: railSize,
+      );
+      auth.recoveries.add(null);
+      await tester.pumpAndSettle();
+
+      GoRouter.of(
+        tester.element(find.byType(NewPasswordScreen)),
+      ).go('/livestock');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NewPasswordScreen), findsOneWidget);
     });
   });
 }

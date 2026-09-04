@@ -39,6 +39,9 @@ class _AuthEspion implements AuthRepository {
   Stream<AuthUser?> get userChanges => Stream<AuthUser?>.value(currentUser);
 
   @override
+  Stream<void> get passwordRecoveries => const Stream<void>.empty();
+
+  @override
   Future<SignInResult> signInWithPassword({
     required String email,
     required String password,

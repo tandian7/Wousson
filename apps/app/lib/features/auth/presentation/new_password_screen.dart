@@ -62,6 +62,10 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
           .read(authRepositoryProvider)
           .updatePassword(_passwordController.text);
 
+      // La retenue du routeur est levee : l'ecran n'a plus de raison de
+      // retenir quelqu'un qui connait maintenant son mot de passe.
+      ref.read(passwordRecoveryProvider.notifier).resolved();
+
       if (!mounted) return;
       setState(() {
         _submitting = false;

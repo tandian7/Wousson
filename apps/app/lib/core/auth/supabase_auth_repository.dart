@@ -23,6 +23,13 @@ class SupabaseAuthRepository implements AuthRepository {
   );
 
   @override
+  Stream<void> get passwordRecoveries => _client.auth.onAuthStateChange
+      .where(
+        (state) => state.event == supabase.AuthChangeEvent.passwordRecovery,
+      )
+      .map((_) {});
+
+  @override
   Future<SignInResult> signInWithPassword({
     required String email,
     required String password,

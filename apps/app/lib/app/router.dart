@@ -47,6 +47,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref
     ..listen(authUserProvider, (_, _) => refresh.value++)
     ..listen(accessScopeProvider, (_, _) => refresh.value++)
+    ..listen(passwordRecoveryProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
   return GoRouter(
@@ -70,6 +71,19 @@ final routerProvider = Provider<GoRouter>((ref) {
           path: AppRoutes.signIn,
           queryParameters: <String, String>{_linkFailureParameter: failure},
         ).toString();
+      }
+
+      // UN LIEN DE REINITIALISATION NE MENE QU'A UN SEUL ECRAN. La session
+      // qu'il ouvre est vraie, donc le routeur menait son porteur a
+      // l'accueil comme n'importe qui -- et l'y laissait sans issue :
+      // changer son mot de passe depuis son compte exige l'ancien, celui
+      // qu'il ne connait plus.
+      //
+      // Independant de l'adresse d'arrivee, qui depend d'un reglage de
+      // tableau de bord.
+      if (ref.read(passwordRecoveryProvider) &&
+          path != AppRoutes.resetPassword) {
+        return AppRoutes.resetPassword;
       }
 
       // Session pas encore etablie : on laisse l'ecran courant, le splash

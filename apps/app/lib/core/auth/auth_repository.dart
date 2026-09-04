@@ -102,6 +102,16 @@ abstract interface class AuthRepository {
   /// Changements de session : connexion, deconnexion, expiration du jeton.
   Stream<AuthUser?> get userChanges;
 
+  /// Emet quand une session vient d'etre ouverte par un lien de
+  /// reinitialisation.
+  ///
+  /// Une telle session ressemble a toutes les autres : rien dans
+  /// [userChanges] ne la distingue. Sans ce signal, le porteur du lien est
+  /// mene a son accueil comme un utilisateur ordinaire -- et il y est
+  /// coince, puisque changer son mot de passe depuis son compte exige
+  /// l'ancien, celui qu'il ne connait plus.
+  Stream<void> get passwordRecoveries;
+
   Future<SignInResult> signInWithPassword({
     required String email,
     required String password,

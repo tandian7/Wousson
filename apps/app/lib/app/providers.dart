@@ -41,6 +41,32 @@ final authUserProvider = StreamProvider<AuthUser?>((ref) {
   return repository.userChanges;
 });
 
+/// Vrai depuis l'ouverture d'une session par un lien de reinitialisation,
+/// jusqu'au nouveau mot de passe.
+///
+/// Le routeur s'en sert pour retenir le porteur du lien sur l'ecran de
+/// changement. Ce n'est pas une securite -- la session est reelle et RLS
+/// accorde ce qu'elle accorde -- c'est le seul chemin qui ne mene pas a une
+/// impasse : partout ailleurs, changer son mot de passe exige l'ancien.
+class PasswordRecovery extends Notifier<bool> {
+  @override
+  bool build() {
+    final subscription = ref
+        .watch(authRepositoryProvider)
+        .passwordRecoveries
+        .listen((_) => state = true);
+    ref.onDispose(subscription.cancel);
+    return false;
+  }
+
+  /// Le mot de passe vient d'etre change : la retenue est levee.
+  void resolved() => state = false;
+}
+
+final passwordRecoveryProvider = NotifierProvider<PasswordRecovery, bool>(
+  PasswordRecovery.new,
+);
+
 // --- Profil personnel -------------------------------------------------------
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
