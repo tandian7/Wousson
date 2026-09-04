@@ -173,12 +173,13 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'journee-oubliee',
         question: "J'ai oublié de saisir hier",
         answer: [
-          'Le sélecteur de date de la collecte remonte trois mois par ' +
+          'Le sélecteur de date remonte trois mois par ' +
             'défaut. Une journée manquée reste rattrapable.',
           "La fenêtre est large parce qu'elle sert à deux choses : " +
             "rattraper un oubli, et reprendre l'historique d'une ferme qui " +
             'arrive sur Wousson avec des mois de cahier.',
-          'Elle se règle par organisation, entre une semaine et deux ans. ' +
+          'Elle se règle par organisation, entre une semaine et dix ans, ' +
+            'et vaut pour toute saisie datée. ' +
             'Si la vôtre ne remonte pas assez loin, demandez-le à Wousson.',
         ],
       },
@@ -259,6 +260,47 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     ],
   },
   {
+    slug: 'pieces',
+    title: 'Factures, reçus et bons',
+    summary: 'Émission, numérotation, mentions légales.',
+    articles: [
+      {
+        slug: 'piece-refusee',
+        question: 'Le bouton refuse d’imprimer ma facture',
+        answer: [
+          'Il nomme ce qui manque à l’en-tête : raison sociale, NIF, RCCM ' +
+            'ou adresse. Sans ces mentions, la pièce aurait l’air ' +
+            'officielle sans l’être.',
+          'Ces informations sont saisies par Wousson et non dans ' +
+            'l’application : elles engagent toutes les pièces déjà ' +
+            'remises, et un NIF corrigé après coup contredirait celles qui ' +
+            'sont sorties avant.',
+        ],
+      },
+      {
+        slug: 'numero-piece',
+        question: 'Puis-je choisir le numéro d’une pièce',
+        answer: [
+          'Non. Le numéro vient du serveur, à la confirmation, et ne change ' +
+            'plus ensuite. Une écriture qui porterait son propre numéro est ' +
+            'refusée.',
+          'La suite est propre à votre organisation et à la nature de la ' +
+            'pièce ; elle repart au 1er janvier.',
+        ],
+      },
+      {
+        slug: 'piece-introuvable',
+        question: 'Je ne vois pas le bouton d’impression',
+        answer: [
+          'L’émission est réservée au gestionnaire, y compris sur un ' +
+            'mouvement saisi par l’agent.',
+          'Sur une vente, vérifiez aussi qu’elle est confirmée : un ' +
+            'brouillon n’a pas de pièce.',
+        ],
+      },
+    ],
+  },
+  {
     slug: 'utilisateurs',
     title: 'Utilisateurs et permissions',
     summary: 'Inviter, rattacher, changer un rôle, désactiver.',
@@ -305,9 +347,22 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'etat-abonnement',
         question: "Où voir l'état de mon abonnement",
         answer: [
-          'Paramètres, rubrique Facturation.',
+          'Paramètres, rubrique Facturation : le plan, la période en cours ' +
+            "et l'état du compte y sont lisibles.",
           "L'encaissement en ligne n'est pas encore en service : le " +
-            "règlement se fait aujourd'hui directement avec Wousson.",
+            "règlement se fait aujourd'hui directement avec Wousson, qui " +
+            'enregistre le paiement et prolonge la période.',
+        ],
+      },
+      {
+        slug: 'saisie-suspendue',
+        question: 'On me dit que la saisie est suspendue',
+        answer: [
+          'L’abonnement de votre organisation est échu. La lecture n’est ' +
+            'jamais coupée : vos chiffres restent consultables, seule ' +
+            'l’écriture est suspendue.',
+          'La saisie reprend dès que la période est prolongée. Aucune ' +
+            'donnée n’est perdue entre-temps.',
         ],
       },
     ],

@@ -18,7 +18,8 @@ export const metadata: Metadata = {
   title: 'Fonctionnalités',
   description:
     "Cheptel, production d'œufs, aliment et stocks, dépenses et ventes, " +
-    'créances, indicateurs et marges : ce que Wousson suit réellement.',
+    'créances, pièces, indicateurs et marges : ce que Wousson suit ' +
+    'réellement.',
   alternates: { canonical: '/fonctionnalites' },
 };
 
@@ -34,12 +35,12 @@ export default function FeaturesPage() {
           <SectionHeading
             as="h1"
             title="Fonctionnalités"
-            lead="Six domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l'aliment consommé. Chaque fonctionnalité porte son état réel."
+            lead="Sept domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l'aliment consommé. Chaque fonctionnalité porte son état réel."
           />
         </Container>
       </section>
 
-      {/* --- Les six domaines métier ------------------------------------- */}
+      {/* --- Les sept domaines métier ------------------------------------ */}
       <Section>
         <SectionHeading
           title="Ce que vous suivez"

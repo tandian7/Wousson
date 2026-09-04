@@ -50,7 +50,7 @@ export default function ResourcesPage() {
           <LinkCard
             href="/guide"
             title="Guide d'utilisation"
-            description="Comment se servir de Wousson, du premier écran au résultat. Douze parcours, chacun écrit pour le rôle qui l'accomplit : agent terrain, gestionnaire, responsable."
+            description="Comment se servir de Wousson, du premier écran au résultat. Treize parcours, chacun écrit pour le rôle qui l'accomplit : agent terrain, gestionnaire, responsable."
             meta={`${GUIDE_JOURNEYS.length} parcours`}
           />
           <LinkCard

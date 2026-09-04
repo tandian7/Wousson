@@ -40,7 +40,7 @@ export default function GuidePage() {
           <SectionHeading
             as="h1"
             title="Guide d'utilisation"
-            lead="Douze parcours, chacun mené du premier écran au résultat. Ils décrivent le produit tel qu'il fonctionne, pas tel qu'il devrait fonctionner."
+            lead="Treize parcours, chacun mené du premier écran au résultat. Ils décrivent le produit tel qu'il fonctionne, pas tel qu'il devrait fonctionner."
           />
         </Container>
       </section>

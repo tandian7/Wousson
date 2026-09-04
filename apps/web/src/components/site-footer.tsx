@@ -58,8 +58,7 @@ export function SiteFooter() {
 
         <p className="mt-10 border-t border-blue-light-2 pt-6 text-xs text-blue-primary/60">
           {year} {SITE_NAME}, édité par {PUBLISHER.name} — {PUBLISHER.place}.
-          Produit en construction : les fonctionnalités sont présentées avec
-          leur état réel.
+          Chaque fonctionnalité est présentée avec son état réel.
         </p>
       </div>
     </footer>

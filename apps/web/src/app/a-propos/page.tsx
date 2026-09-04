@@ -148,7 +148,7 @@ export default function AboutPage() {
       <Section tone="tinted">
         <SectionHeading
           title="Où en est le produit"
-          lead="Wousson est en construction active. Le dire ici évite de le découvrir après signature."
+          lead="Wousson est en service depuis septembre 2026. Ce qui n'est pas encore branché est nommé ici, plutôt que découvert après signature."
         />
         <div className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80">
           <p>
@@ -158,8 +158,13 @@ export default function AboutPage() {
             des rôles également.
           </p>
           <p>
-            Les paiements en ligne, les notifications et la saisie hors ligne ne
-            sont pas disponibles. La page{' '}
+            L&apos;exploitation émet ses pièces — facture, reçu, bon
+            d&apos;entrée et bon de sortie — numérotées par le serveur et
+            imprimées en PDF depuis le téléphone comme depuis le navigateur.
+          </p>
+          <p>
+            Le paiement en ligne de l&apos;abonnement, les alertes par courriel
+            et la saisie hors ligne ne sont pas disponibles. La page{' '}
             <Link className="underline" href="/fonctionnalites">
               Fonctionnalités
             </Link>{' '}

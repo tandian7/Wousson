@@ -187,10 +187,11 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           title: 'Rattrapage réglable, trois mois par défaut',
           body:
             'Une journée manquée reste enregistrable. La fenêtre se règle ' +
-            "par organisation, d'une semaine à deux ans, parce que deux " +
-            'besoins la traversent : rattraper un oubli se fait dans la ' +
-            'semaine, mais une ferme qui arrive sur Wousson reprend des ' +
-            'mois de cahier.',
+            'par organisation, d’une semaine à dix ans, et le serveur la ' +
+            'tient : elle vaut pour toute écriture datée, la collecte ' +
+            'comme la dépense. Une exploitation qui arrive avec dix ans de ' +
+            'cahier le reprend en entier, au lieu de commencer sa ' +
+            'comptabilité après son poulailler.',
         },
       ],
     },
@@ -205,9 +206,9 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
             '85 % si.',
           'Œufs cassés et sales comptés à part : ils sont produits, mais ne ' +
             'se vendent pas.',
-          'Rattrapage de trois mois par défaut, réglable par ' +
-            'organisation : une journée manquée reste enregistrable, et ' +
-            "l'historique d'une ferme se reprend.",
+          'Rattrapage de trois mois par défaut, réglable jusqu’à dix ans : ' +
+            'une journée manquée reste enregistrable, et le cahier des ' +
+            'années précédentes se reprend.',
         ],
       },
       {
@@ -457,6 +458,102 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
 
   // -------------------------------------------------------------------
   {
+    slug: 'pieces',
+    title: 'Pièces et documents',
+    intro:
+      'Facture, reçu, bon d’entrée et bon de sortie, numérotés par le ' +
+      'serveur et imprimés depuis l’écran où l’écriture existe déjà.',
+    page: {
+      lead:
+        'Un document qui ne quitte pas l’écran ne prouve rien à une banque ' +
+        'ni à la DGI. Les quatre pièces sortent des écritures déjà ' +
+        'saisies : elles ne recalculent rien, et ne se ressaisissent nulle ' +
+        'part.',
+      rules: [
+        {
+          title: 'Le numéro vient du serveur, jamais de l’appareil',
+          body:
+            'Un compteur par organisation, par nature de pièce et par ' +
+            'exercice attribue le numéro au moment de la confirmation. ' +
+            'Deux appareils qui confirment au même instant obtiennent deux ' +
+            'numéros distincts, et une écriture qui porterait son propre ' +
+            'numéro est refusée.',
+        },
+        {
+          title: 'La suite repart au 1er janvier',
+          body:
+            'L’exercice est l’année civile. Un brouillon ne reçoit pas de ' +
+            'numéro : le lui donner ouvrirait un trou dans la suite le ' +
+            'jour où il est abandonné, et une suite trouée se fait rejeter ' +
+            'en bloc.',
+        },
+        {
+          title: 'Rien ne s’imprime sans émetteur identifiable',
+          body:
+            'Tant que l’organisation n’a pas sa raison sociale, son NIF, ' +
+            'son RCCM et son adresse, l’application refuse d’émettre et ' +
+            'nomme ce qui manque. Ces mentions sont saisies par Wousson : ' +
+            'un NIF corrigé après coup contredirait les pièces déjà ' +
+            'remises.',
+        },
+        {
+          title: 'C’est le gestionnaire qui émet',
+          body:
+            'Y compris sur un mouvement saisi par l’agent. Celui qui tient ' +
+            'les pièces n’est pas celui qui a compté : ouvrir le bouton à ' +
+            'tous mélangerait qui a enregistré la vente et qui en sort la ' +
+            'facture.',
+        },
+      ],
+    },
+    features: [
+      {
+        slug: 'facture-recu',
+        title: 'Facture et reçu de paiement',
+        summary:
+          'Une vente confirmée donne sa facture, un encaissement son reçu.',
+        status: 'available',
+        details: [
+          'La facture porte l’état net de la vente : ce qui a été vendu, ce ' +
+            'qui est déjà réglé, et le reste dû.',
+          'Les montants viennent des écritures. Une pièce qui recalculerait ' +
+            'son total finirait par contredire la base.',
+          'Le même bouton imprime sur le téléphone, la tablette et le ' +
+            'navigateur.',
+        ],
+      },
+      {
+        slug: 'bons-de-stock',
+        title: 'Bon d’entrée et bon de sortie',
+        summary:
+          'Chaque mouvement de stock sort son bon, avec l’auteur de la ' +
+          'saisie.',
+        status: 'available',
+        details: [
+          'Le sens du bon vient du type du mouvement, jamais du signe de ' +
+            'la quantité.',
+          'Le bon nomme la ferme, l’article, la quantité et son unité.',
+        ],
+      },
+      {
+        slug: 'identite-legale',
+        title: 'Identité légale en tête de pièce',
+        summary:
+          'Raison sociale, forme juridique, NIF, RCCM, régime fiscal, ' +
+          'adresse et contacts.',
+        status: 'available',
+        details: [
+          'Saisie par Wousson à l’ouverture de l’organisation, lisible par ' +
+            'le client.',
+          'Un bouton qui refuse d’imprimer dit exactement quelle mention ' +
+            'manque, et à qui la demander.',
+        ],
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------
+  {
     slug: 'indicateurs',
     title: 'Indicateurs et marges',
     intro:
@@ -579,6 +676,20 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         ],
       },
       {
+        slug: 'abonnement',
+        title: 'Abonnement et accès',
+        summary:
+          'Le plan, la période en cours et l’état du compte se lisent dans ' +
+          'l’application.',
+        status: 'available',
+        details: [
+          'Un abonnement échu suspend la saisie, jamais la lecture : les ' +
+            'chiffres déjà enregistrés restent consultables.',
+          'La règle est tenue par le serveur, et elle dit pourquoi elle ' +
+            'refuse au lieu de renvoyer une erreur muette.',
+        ],
+      },
+      {
         slug: 'isolation',
         title: 'Isolation des données',
         summary:
@@ -600,20 +711,21 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     slug: 'a-venir',
     title: 'Ce qui arrive',
     intro:
-      'Annoncé ici parce que le produit est en construction, et parce que ' +
-      "masquer son état réel n'aiderait personne à décider.",
+      'Le produit est en service ; ces trois points ne le sont pas encore. ' +
+      'Les nommer évite de les découvrir après signature.',
     features: [
       {
         slug: 'paiements',
-        title: 'Abonnements et paiements',
+        title: 'Paiement en ligne de l’abonnement',
         summary:
-          "Plans, périodes et statuts existent en base ; l'encaissement " +
-          'reste à brancher.',
+          'L’offre, la période et l’état du compte sont en service ; ' +
+          'l’encaissement depuis l’application reste à brancher.',
         status: 'building',
         details: [
-          'Mobile Money et carte bancaire.',
-          "Aujourd'hui, l'abonnement se suit mais ne s'encaisse pas depuis " +
-            "l'application.",
+          'Orange Money, MTN Money, Wave, virement et carte bancaire sont ' +
+            'déjà les moyens que le catalogue reconnaît.',
+          'Le règlement se fait aujourd’hui directement avec Wousson, qui ' +
+            'enregistre le paiement et prolonge la période.',
         ],
       },
       {
@@ -659,5 +771,6 @@ export const HOME_HIGHLIGHTS: readonly string[] = [
   'cheptel',
   'production',
   'aliment-stocks',
+  'pieces',
   'indicateurs',
 ];

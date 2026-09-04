@@ -149,7 +149,7 @@ export default function HomePage() {
       <Section tone="tinted">
         <SectionHeading
           title="Ce que vous suivez"
-          lead="Six domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l'aliment consommé. En voici quatre."
+          lead="Sept domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l'aliment consommé. En voici cinq."
         />
         <ul className="mt-10 grid gap-6 md:grid-cols-2">
           {highlights.map((group) => (
@@ -192,7 +192,7 @@ export default function HomePage() {
         <Section tone="tinted">
           <SectionHeading
             title="Où en est le produit"
-            lead="Wousson est en construction. Cette page distingue ce qui fonctionne de ce qui arrive, parce que masquer l'état réel n'aide personne à décider."
+            lead="Wousson est en service. Le métier fonctionne ; ces trois points ne sont pas encore branchés, et les nommer vaut mieux que de les laisser découvrir."
           />
           <ul className="mt-10 grid gap-6 sm:grid-cols-3">
             {upcoming.features.map((feature) => (

@@ -182,8 +182,9 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
             'journée oubliée ne reste pas un trou définitif, et une ferme ' +
             'qui démarre peut saisir le cahier des mois précédents.',
           'Cette fenêtre se règle par organisation, entre une semaine et ' +
-            'deux ans. Demandez à Wousson si la vôtre ne remonte pas assez ' +
-            'loin pour votre reprise de données.',
+            'dix ans, et vaut pour toute saisie datée : collecte, cheptel, ' +
+            'stock, dépense, vente. Demandez à Wousson si la vôtre ne ' +
+            'remonte pas assez loin pour votre reprise de données.',
         ],
       },
     ],
@@ -288,6 +289,43 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Une pièce jointe se dépose sur une dépense. Elle reste privée et ' +
             'cloisonnée à votre organisation.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'emettre-une-piece',
+    title: 'Émettre une facture ou un reçu',
+    summary: 'Quatre pièces, numérotées par le serveur, imprimées en PDF.',
+    audience: 'Gestionnaire',
+    steps: [
+      {
+        title: 'Depuis l’écriture, jamais depuis un formulaire',
+        body: [
+          'Le bouton se trouve sur la vente, sur l’encaissement et sur le ' +
+            'mouvement de stock. Rien ne se ressaisit : la pièce reprend ' +
+            'les montants déjà enregistrés.',
+          'Une vente doit être confirmée pour donner sa facture. Un ' +
+            'brouillon n’a pas de numéro, et n’a donc pas de pièce.',
+        ],
+      },
+      {
+        title: 'Le numéro',
+        body: [
+          'Il est attribué par le serveur au moment de la confirmation, ' +
+            'une seule fois, et ne change plus.',
+          'La suite est propre à votre organisation et à la nature de la ' +
+            'pièce. Elle repart au 1er janvier.',
+        ],
+      },
+      {
+        title: 'Si le bouton refuse d’imprimer',
+        body: [
+          'Il nomme ce qui manque à l’en-tête : raison sociale, NIF, RCCM ' +
+            'ou adresse. Ces mentions sont saisies par Wousson, pas dans ' +
+            'l’application : demandez-les-nous.',
+          'Une pièce sans émetteur identifiable aurait l’air officielle ' +
+            'sans l’être, ce qui est pire que pas de pièce du tout.',
         ],
       },
     ],

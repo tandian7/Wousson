@@ -2,15 +2,11 @@
  * Tarification.
  *
  * AUCUN MONTANT N'EST INVENTE ICI. La table `plans` de `supabase` porte le
- * catalogue commercial ; elle ne contient aujourd'hui aucune offre publiee.
- * Ecrire « 250 000 GNF par mois » sur cette page produirait un prix que
- * personne n'a decide, qu'un prospect retiendrait, et qu'il faudrait ensuite
- * dementir. C'est le meme raisonnement que pour les mentions legales : un
- * document qui a l'air valable sans l'etre est pire que son absence.
+ * catalogue commercial, et cette page le publie. Un prix ecrit a cote de ce
+ * que le serveur applique serait un prix que personne ne facture.
  *
- * `PRICING_PLANS` est donc vide, et la page l'affiche comme tel. Le jour ou
- * l'offre est arretee, remplir ce tableau suffit : la grille apparait, le
- * bandeau d'attente disparait, aucune page ne change.
+ * Vider ce tableau ramene le bandeau d'attente a la place de la grille :
+ * aucune page ne change, ni dans un sens ni dans l'autre.
  */
 
 export type BillingInterval = 'month' | 'year';
@@ -129,6 +125,7 @@ export const PRICING_INCLUDED: readonly string[] = [
   'Les déclarations de mortalité et leurs causes',
   "Les stocks, les sorties d'aliment et l'autonomie en jours",
   'Les ventes, les créances et leur ordre de relance',
+  'Les pièces numérotées : facture, reçu, bon d’entrée, bon de sortie',
   'Les dépenses avec justificatifs',
   'Les marges et le coût de production par alvéole',
   'Le suivi par jour, par mois et par année',

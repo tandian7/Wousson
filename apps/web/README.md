@@ -12,17 +12,17 @@ métier dans `apps/app`.
 | Chemin                           | Rôle                                                                      |
 | -------------------------------- | ------------------------------------------------------------------------- |
 | `/`                              | Proposition de valeur, problèmes traités, contexte, état du produit       |
-| `/fonctionnalites`               | Les six domaines métier, plus organisation et ce qui arrive               |
+| `/fonctionnalites`               | Les sept domaines métier, plus organisation et ce qui arrive              |
 | `/fonctionnalites/[domaine]`     | Un domaine : ses fonctionnalités et les règles qu'il applique             |
 | `/tarifs`                        | Ce que comprend l'abonnement, comment il est construit, comment commencer |
 | `/ressources`                    | Choix entre le guide et le centre d'aide, et à quoi sert chacun           |
 | `/a-propos`                      | Pourquoi le produit existe, pour qui, comment il est construit            |
-| `/centre-aide` (+ `[categorie]`) | « J'ai un problème » : dix rubriques                                      |
-| `/guide` (+ `[parcours]`)        | « Comment utiliser » : douze parcours, groupés par rôle                   |
+| `/centre-aide` (+ `[categorie]`) | « J'ai un problème » : onze rubriques                                     |
+| `/guide` (+ `[parcours]`)        | « Comment utiliser » : treize parcours, groupés par rôle                  |
 | `/informations-legales`          | Mentions, hébergement, confidentialité, CGU, cookies                      |
 
-Les six domaines sont `cheptel`, `production`, `aliment-stocks`,
-`depenses-ventes`, `creances` et `indicateurs`. Une sous-page n'existe que si
+Les sept domaines sont `cheptel`, `production`, `aliment-stocks`,
+`depenses-ventes`, `creances`, `pieces` et `indicateurs`. Une sous-page n'existe que si
 le domaine porte des **règles métier** propres : sans elles, elle répéterait
 la page mère et diluerait le référencement au lieu de le servir. C'est ce que
 gouverne le champ `page` de `FeatureGroup`.
@@ -67,10 +67,11 @@ Fonctionnalités affichent l'étiquette. Un site qui promet un encaissement
 Mobile Money inexistant vend un produit que personne ne peut livrer.
 
 **Un prix ne s'invente pas non plus.** `public.plans` porte le catalogue
-commercial et ne contient aujourd'hui aucune offre publiée. `PRICING_PLANS`
-est donc vide, et `/tarification` le dit en haut de page plutôt que
-d'afficher une grille que personne n'a décidée. Remplir ce tableau fait
-apparaître la grille et disparaître le bandeau, sans toucher à la page.
+commercial, et `PRICING_PLANS` le publie tel quel — une seule offre
+aujourd'hui, celle que le serveur applique. Vider ce tableau ramène le
+bandeau d'attente à la place de la grille, sans toucher à la page : `/tarifs`
+dit alors en haut qu'aucun montant n'est arrêté, plutôt que d'afficher une
+grille que personne n'a décidée.
 
 **Un fait juridique ne s'invente pas.** Raison sociale, RCCM, siège,
 directeur de publication, région d'hébergement : ce sont des faits, et un

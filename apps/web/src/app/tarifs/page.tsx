@@ -129,8 +129,9 @@ export default function PricingPage() {
           ))}
         </ul>
         <p className="mt-8 max-w-3xl leading-relaxed text-blue-primary/70">
-          Les paiements en ligne, les notifications et la saisie hors ligne ne
-          sont pas disponibles, et ne sont donc pas vendus. La page{' '}
+          Le paiement en ligne de l&apos;abonnement, les alertes par courriel et
+          la saisie hors ligne ne sont pas disponibles, et ne sont donc pas
+          vendus. La page{' '}
           <Link className="underline" href="/fonctionnalites">
             Fonctionnalités
           </Link>{' '}
@@ -199,10 +200,16 @@ export default function PricingPage() {
             hors de l&apos;application.
           </p>
           <p>
-            Le Mobile Money et la carte bancaire sont prévus. Ils sont annoncés
-            comme « en développement » sur la page Fonctionnalités, et pas
-            autrement : tant qu&apos;un bouton de paiement n&apos;encaisse rien,
-            il ne sert personne.
+            Orange Money, MTN Money, Wave, le virement et la carte bancaire sont
+            les moyens que le catalogue reconnaît. Les brancher à
+            l&apos;application est annoncé « en développement » sur la page
+            Fonctionnalités, et pas autrement : tant qu&apos;un bouton de
+            paiement n&apos;encaisse rien, il ne sert personne.
+          </p>
+          <p>
+            Un abonnement échu suspend la saisie, jamais la lecture. Vos
+            chiffres restent consultables : retenir des données qui vous
+            appartiennent ne ferait payer personne plus vite.
           </p>
         </div>
         <div className="mt-8">
