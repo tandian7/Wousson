@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/auth/auth_repository.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/brand/wousson_logo.dart';
 import '../../../shared/widgets/wousson_button.dart';
@@ -13,14 +14,21 @@ import '../../../shared/widgets/wousson_text_field.dart';
 
 /// Choix d'un nouveau mot de passe.
 ///
-/// On arrive ici par le lien recu par courriel. Ce lien ouvre une session :
-/// c'est elle qui autorise le changement, et c'est pourquoi le mot de passe
-/// ACTUEL n'est pas demande -- c'est justement celui qu'on a oublie.
+/// On arrive ici par le lien recu par courriel. Le mot de passe ACTUEL
+/// n'est jamais demande : c'est justement celui qu'on a oublie.
 ///
-/// Sans session, l'ecran ne propose rien. Le lien a expire, ou quelqu'un est
-/// arrive ici par l'URL : dans les deux cas il n'y a rien a changer.
+/// DEUX CHEMINS, ET LE PREMIER EST LE BON. Avec un jeton dans l'adresse,
+/// rien n'est verifie ici : le jeton part vers l'Edge Function, qui ecrit
+/// le mot de passe et ferme toutes les sessions. Aucune session n'est
+/// ouverte dans le navigateur -- c'est l'ADR-014.
+///
+/// Sans jeton, l'ecran retombe sur la session ouverte par un ancien lien.
+/// Ce chemin sert le temps que les courriels deja partis expirent.
 class NewPasswordScreen extends ConsumerStatefulWidget {
-  const NewPasswordScreen({super.key});
+  const NewPasswordScreen({this.tokenHash, super.key});
+
+  /// Jeton porte par le lien, `token_hash` dans l'adresse.
+  final String? tokenHash;
 
   @override
   ConsumerState<NewPasswordScreen> createState() => _NewPasswordScreenState();
@@ -57,6 +65,12 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
       _error = null;
     });
 
+    final token = widget.tokenHash;
+    if (token != null) {
+      await _submitWithToken(token);
+      return;
+    }
+
     try {
       await ref
           .read(authRepositoryProvider)
@@ -85,6 +99,34 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
     }
   }
 
+  /// Chemin sans session : le serveur verifie et ecrit.
+  Future<void> _submitWithToken(String token) async {
+    final result = await ref
+        .read(authRepositoryProvider)
+        .changePasswordWithToken(
+          tokenHash: token,
+          password: _passwordController.text,
+        );
+
+    if (result is PasswordChanged) {
+      ref.read(passwordRecoveryProvider.notifier).resolved();
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _submitting = false;
+      _done = result is PasswordChanged;
+      _error = switch (result) {
+        PasswordChanged() => null,
+        PasswordChangeTokenRefused() =>
+          'Ce lien a expire ou a deja servi. Demandez-en un nouveau depuis '
+              'l ecran de connexion.',
+        PasswordChangeRejected(:final reason) => reason,
+        PasswordChangeUnavailable(:final reason) => reason,
+      };
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(authUserProvider);
@@ -102,12 +144,16 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
                 children: <Widget>[
                   const Center(child: WoussonLogo.vertical(height: 56)),
                   const SizedBox(height: WoussonSpacing.lg),
-                  if (session.isLoading)
+                  if (_done)
+                    ..._success(context)
+                  // Le jeton se suffit : on n'attend aucune session, et
+                  // c'est tout l'objet du chemin sans session.
+                  else if (widget.tokenHash != null)
+                    ..._form(context)
+                  else if (session.isLoading)
                     const Center(child: CircularProgressIndicator())
                   else if (session.value == null)
                     ..._expired(context)
-                  else if (_done)
-                    ..._success(context)
                   else
                     ..._form(context),
                 ],
@@ -134,18 +180,27 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
     ),
   ];
 
-  List<Widget> _success(BuildContext context) => <Widget>[
-    const WoussonNotification.success(
-      title: 'Mot de passe change',
-      message: 'Vous pouvez desormais vous connecter avec.',
-    ),
-    const SizedBox(height: WoussonSpacing.lg),
-    WoussonButton.primary(
-      label: 'Continuer',
-      expanded: true,
-      onPressed: () => context.go('/'),
-    ),
-  ];
+  List<Widget> _success(BuildContext context) {
+    // Le chemin par jeton ferme toutes les sessions du compte, la sienne
+    // comprise : il n'y a nulle part ou continuer, il faut se connecter.
+    final byToken = widget.tokenHash != null;
+
+    return <Widget>[
+      WoussonNotification.success(
+        title: 'Mot de passe change',
+        message: byToken
+            ? 'Toutes les sessions du compte ont ete fermees. '
+                  'Connectez-vous avec votre nouveau mot de passe.'
+            : 'Vous pouvez desormais vous connecter avec.',
+      ),
+      const SizedBox(height: WoussonSpacing.lg),
+      WoussonButton.primary(
+        label: byToken ? 'Se connecter' : 'Continuer',
+        expanded: true,
+        onPressed: () => context.go(byToken ? '/sign-in' : '/'),
+      ),
+    ];
+  }
 
   List<Widget> _form(BuildContext context) {
     final theme = Theme.of(context);

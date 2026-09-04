@@ -130,6 +130,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | ~~[ADR-011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte reste le geste du seul agent |
 | [ADR-012](docs/architecture/ADR-012-alertes-calculees-a-la-demande.md) | Alertes produites par le client, pour lui seul. Un seul canal : l'application |
 | [ADR-013](docs/architecture/ADR-013-deploiement-cloudflare.md) | Deux surfaces statiques sur Cloudflare Pages, publiées par la CI. Supabase reste le seul backend |
+| [ADR-014](docs/architecture/ADR-014-reinitialisation-sans-session.md) | Le mot de passe se change côté serveur. Un lien de courriel n'ouvre plus de session |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 

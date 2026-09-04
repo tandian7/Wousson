@@ -95,6 +95,38 @@ class PasswordResetUnavailable extends PasswordResetResult {
   final String reason;
 }
 
+/// Issue d'un changement de mot de passe par jeton de courriel.
+sealed class PasswordChangeResult {
+  const PasswordChangeResult();
+}
+
+/// Le mot de passe est change, et toutes les sessions du compte fermees.
+class PasswordChanged extends PasswordChangeResult {
+  const PasswordChanged();
+}
+
+/// Jeton expire, deja consomme, ou inexistant.
+///
+/// Les trois se reparent de la meme facon -- redemander un courriel -- et
+/// les distinguer renseignerait qui essaie des jetons.
+class PasswordChangeTokenRefused extends PasswordChangeResult {
+  const PasswordChangeTokenRefused();
+}
+
+/// Mot de passe refuse par la politique du projet.
+class PasswordChangeRejected extends PasswordChangeResult {
+  const PasswordChangeRejected(this.reason);
+
+  final String reason;
+}
+
+/// Serveur injoignable ou en echec. Reessayer a du sens.
+class PasswordChangeUnavailable extends PasswordChangeResult {
+  const PasswordChangeUnavailable(this.reason);
+
+  final String reason;
+}
+
 abstract interface class AuthRepository {
   /// Utilisateur courant, ou `null`.
   AuthUser? get currentUser;
@@ -123,6 +155,17 @@ abstract interface class AuthRepository {
   /// un nouveau mot de passe via [updatePassword]. Le mot de passe actuel
   /// n'est jamais demande -- c'est justement celui qui est oublie.
   Future<PasswordResetResult> requestPasswordReset(String email);
+
+  /// Change le mot de passe a partir du jeton recu par courriel.
+  ///
+  /// N'OUVRE AUCUNE SESSION. Le jeton part vers l'Edge Function
+  /// `reset-password`, qui le verifie et ecrit le mot de passe cote
+  /// serveur, puis ferme toutes les sessions du compte. Le navigateur ne
+  /// recoit jamais de jeton d'acces. Voir ADR-014.
+  Future<PasswordChangeResult> changePasswordWithToken({
+    required String tokenHash,
+    required String password,
+  });
 
   /// Definit un nouveau mot de passe pour la session en cours.
   ///

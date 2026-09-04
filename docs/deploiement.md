@@ -116,6 +116,7 @@ base locale est protégée :
 | Authentication → Sign In / Providers → Email | Minimum password length | `8` |
 | Authentication → Sign In / Providers → Email | Secure email change | **désactivé** |
 | Authentication → SMTP Settings | hôte, port, utilisateur, clé Brevo | expéditeur `noreply@wousson.com`, nom `Wousson` |
+| Authentication → Emails → Reset Password | corps du message | doit porter `{{ .TokenHash }}`, voir ci-dessous |
 
 **Les redirections sont une liste fermée.** Une URL absente fait refuser le
 lien par Supabase, et la personne reste dehors sans comprendre pourquoi.
@@ -125,6 +126,27 @@ comme retour de réinitialisation (`PASSWORD_RESET_REDIRECT`, posé par la CI
 depuis la variable `APP_URL`). Sans cette valeur, Supabase retombe sur la
 Site URL, c'est-à-dire la racine, et le lien ne mène pas à l'écran de
 choix du mot de passe.
+
+### Le modèle « Reset Password » ne doit pas porter de lien de connexion
+
+Par défaut, ce modèle contient `{{ .ConfirmationURL }}`. Cette adresse fait
+**ouvrir une session** au porteur du courriel : il entre dans l'application
+avec tous les droits de son rôle sans avoir prouvé qu'il connaît un mot de
+passe. C'est le comportement que l'[ADR-014](architecture/ADR-014-reinitialisation-sans-session.md)
+supprime.
+
+Le corps doit mener à la page de choix en portant le jeton, sans le faire
+vérifier par le navigateur :
+
+```html
+<a href="{{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}&type=recovery">
+  Choisir un nouveau mot de passe
+</a>
+```
+
+Tant que ce modèle porte `{{ .ConfirmationURL }}`, le dépôt ne peut rien y
+faire : l'application retombe alors sur son ancien chemin, celui qui
+s'appuie sur la session ouverte par le lien.
 
 `enable_signup = false` : l'inscription libre est fermée. Les organisations
 s'ouvrent depuis la console plateforme, par un compte `platform_admin`.
@@ -176,7 +198,21 @@ Le jeton Cloudflare ne doit **pas** porter de permission DNS. Publier une
 page et modifier une zone sont deux pouvoirs différents ; les réunir dans un
 jeton de CI donne à un commit le droit de détourner le domaine.
 
-## 6. Déployer
+## 6. Déployer les Edge Functions
+
+Elles ne partent **pas** avec la CI : ADR-013 ne lui confie que les deux
+surfaces statiques. Chaque fonction se déploie délibérément.
+
+```bash
+supabase functions deploy reset-password
+```
+
+`verify_jwt = false` est déclaré dans `supabase/config.toml` : la CLI le lit
+de là, il n'y a pas de drapeau à ne pas oublier sur la ligne de commande.
+C'est la seule fonction du projet ouverte sans jeton, et l'[ADR-014](architecture/ADR-014-reinitialisation-sans-session.md)
+dit à quelles conditions.
+
+## 7. Déployer
 
 Rien à lancer à la main. Un `push` sur `main` déclenche la surface
 concernée, et **seulement elle** :
@@ -192,7 +228,7 @@ publie pas.
 action délibérée, et elle précède toujours la fusion vers `main` : une
 migration commitée mais absente de la base rend `main` rouge.
 
-## 7. Ce qui reste ouvert
+## 8. Ce qui reste ouvert
 
 **Les tests de bout en bout visent le projet hébergé.** Ils exigent le jeu
 de comptes `@demo.invalid` que `seed-demo.mjs` crée. Ce jeu n'a rien à faire

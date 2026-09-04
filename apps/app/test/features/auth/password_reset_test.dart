@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/providers.dart';
 import 'package:wousson/core/auth/auth_repository.dart';
+import 'package:wousson/features/auth/presentation/new_password_screen.dart';
 import 'package:wousson/features/auth/presentation/password_reset_sheet.dart';
 
 /// Le parcours « mot de passe oublie ».
@@ -12,11 +13,21 @@ import 'package:wousson/features/auth/presentation/password_reset_sheet.dart';
 /// on saisit des adresses jusqu'a trouver celles qui repondent autrement.
 
 class RecordingAuthRepository implements AuthRepository {
-  RecordingAuthRepository({this.result = const PasswordResetRequested()});
+  RecordingAuthRepository({
+    this.result = const PasswordResetRequested(),
+    this.changeResult = const PasswordChanged(),
+  });
 
   final PasswordResetResult result;
+
+  /// Ce que rend l'Edge Function, du point de vue de l'ecran.
+  final PasswordChangeResult changeResult;
+
   final List<String> requested = <String>[];
   final List<String> passwords = <String>[];
+
+  /// Jetons envoyes au serveur, avec leur mot de passe.
+  final List<(String, String)> jetonsEnvoyes = <(String, String)>[];
 
   @override
   AuthUser? get currentUser => null;
@@ -41,6 +52,15 @@ class RecordingAuthRepository implements AuthRepository {
 
   @override
   Future<void> updatePassword(String password) async => passwords.add(password);
+
+  @override
+  Future<PasswordChangeResult> changePasswordWithToken({
+    required String tokenHash,
+    required String password,
+  }) async {
+    jetonsEnvoyes.add((tokenHash, password));
+    return changeResult;
+  }
 
   /// AUTH-1 : compte par defaut, la portee locale. Les doubles n'ont rien
   /// a simuler de plus tant qu'ils ne testent pas la reprise de controle.
@@ -163,6 +183,97 @@ void main() {
               'comptes',
         );
       }
+    });
+  });
+
+  /// L ecran de choix, tel qu il s ouvre depuis un lien.
+  Future<void> pumpScreen(
+    WidgetTester tester,
+    RecordingAuthRepository auth, {
+    String? tokenHash,
+  }) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          // AUCUNE SESSION. C est le point : l ecran doit fonctionner sans.
+          authUserProvider.overrideWith((ref) => Stream<AuthUser?>.value(null)),
+        ],
+        child: MaterialApp(home: NewPasswordScreen(tokenHash: tokenHash)),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> saisirEtValider(WidgetTester tester, String motDePasse) async {
+    final champs = find.byType(TextFormField);
+    await tester.enterText(champs.at(0), motDePasse);
+    await tester.enterText(champs.at(1), motDePasse);
+    await tester.tap(find.text('Enregistrer'));
+    await tester.pumpAndSettle();
+  }
+
+  group('Choix du mot de passe par jeton, sans session', () {
+    testWidgets('le formulaire s ouvre sans aucune session', (tester) async {
+      final auth = RecordingAuthRepository();
+      await pumpScreen(tester, auth, tokenHash: 'jeton-abc');
+
+      expect(find.byType(TextFormField), findsNWidgets(2));
+      expect(find.textContaining('a expire'), findsNothing);
+    });
+
+    testWidgets('le jeton part au serveur, la session n est pas touchee', (
+      tester,
+    ) async {
+      final auth = RecordingAuthRepository();
+      await pumpScreen(tester, auth, tokenHash: 'jeton-abc');
+
+      await saisirEtValider(tester, 'nouveaumotdepasse');
+
+      expect(auth.jetonsEnvoyes, <(String, String)>[
+        ('jeton-abc', 'nouveaumotdepasse'),
+      ]);
+      expect(
+        auth.passwords,
+        isEmpty,
+        reason:
+            'updatePassword suppose une session : le chemin par jeton '
+            'ne doit jamais y passer',
+      );
+    });
+
+    testWidgets('le succes annonce que tout est deconnecte', (tester) async {
+      final auth = RecordingAuthRepository();
+      await pumpScreen(tester, auth, tokenHash: 'jeton-abc');
+
+      await saisirEtValider(tester, 'nouveaumotdepasse');
+
+      expect(find.text('Mot de passe change'), findsOneWidget);
+      expect(
+        find.textContaining('sessions du compte ont ete fermees'),
+        findsOneWidget,
+      );
+      expect(find.text('Se connecter'), findsOneWidget);
+    });
+
+    testWidgets('un jeton refuse renvoie demander un courriel', (tester) async {
+      final auth = RecordingAuthRepository(
+        changeResult: const PasswordChangeTokenRefused(),
+      );
+      await pumpScreen(tester, auth, tokenHash: 'jeton-mort');
+
+      await saisirEtValider(tester, 'nouveaumotdepasse');
+
+      expect(find.textContaining('a expire ou a deja servi'), findsOneWidget);
+      expect(find.text('Mot de passe change'), findsNothing);
+    });
+
+    testWidgets('sans jeton ni session, rien n est propose', (tester) async {
+      final auth = RecordingAuthRepository();
+      await pumpScreen(tester, auth);
+
+      expect(find.byType(TextFormField), findsNothing);
+      expect(find.textContaining('a expire'), findsOneWidget);
     });
   });
 }

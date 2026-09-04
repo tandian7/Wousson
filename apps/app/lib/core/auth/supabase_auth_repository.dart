@@ -109,6 +109,62 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<PasswordChangeResult> changePasswordWithToken({
+    required String tokenHash,
+    required String password,
+  }) async {
+    try {
+      // `invoke` porte la cle publiable, pas de session : la fonction est
+      // declaree `verify_jwt = false` dans `supabase/config.toml`.
+      final response = await _client.functions.invoke(
+        'reset-password',
+        body: <String, String>{'token_hash': tokenHash, 'password': password},
+      );
+
+      if (response.status == 200) return const PasswordChanged();
+
+      final data = response.data;
+      final code = data is Map ? data['code'] as String? : null;
+      final message = data is Map ? data['error'] as String? : null;
+
+      return switch (code) {
+        'invalid_token' ||
+        'invalid_request' => const PasswordChangeTokenRefused(),
+        'weak_password' => PasswordChangeRejected(
+          message ?? 'Ce mot de passe est refuse. Choisissez-en un autre.',
+        ),
+        _ => PasswordChangeUnavailable(
+          message ?? 'Le mot de passe n a pas pu etre change. Reessayez.',
+        ),
+      };
+    } on supabase.FunctionException catch (error) {
+      // Le SDK jette au lieu de rendre des que le statut sort de 2xx,
+      // selon les versions. Les deux chemins menent au meme classement.
+      final details = error.details;
+      final code = details is Map ? details['code'] as String? : null;
+      final message = details is Map ? details['error'] as String? : null;
+
+      return switch (code) {
+        'invalid_token' ||
+        'invalid_request' => const PasswordChangeTokenRefused(),
+        'weak_password' => PasswordChangeRejected(
+          message ?? 'Ce mot de passe est refuse. Choisissez-en un autre.',
+        ),
+        _ => PasswordChangeUnavailable(
+          message ?? 'Le mot de passe n a pas pu etre change. Reessayez.',
+        ),
+      };
+    } on Object catch (error) {
+      return PasswordChangeUnavailable(
+        describeFailure(
+          error,
+          action: 'Le mot de passe n a pas pu etre change.',
+        ).message,
+      );
+    }
+  }
+
+  @override
   Future<void> updatePassword(String password) async {
     await _client.auth.updateUser(supabase.UserAttributes(password: password));
   }

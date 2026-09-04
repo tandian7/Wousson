@@ -108,3 +108,13 @@ sender_name = "Wousson"
 
 [analytics]
 enabled = false
+
+# LA SEULE FONCTION OUVERTE SANS JETON. Quelqu'un qui a oublie son mot de
+# passe n'a pas de session : exiger un JWT ici interdirait la seule
+# operation dont il a besoin. Declare dans ce fichier plutot que passe en
+# `--no-verify-jwt` au deploiement, ou l'oubli est silencieux.
+#
+# Ce que l'ouverture coute, et pourquoi elle tient :
+# docs/architecture/ADR-014-reinitialisation-sans-session.md
+[functions.reset-password]
+verify_jwt = false

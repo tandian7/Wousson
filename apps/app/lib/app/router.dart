@@ -169,7 +169,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       // encore de perimetre.
       GoRoute(
         path: AppRoutes.resetPassword,
-        builder: (context, state) => const NewPasswordScreen(),
+        builder: (context, state) => NewPasswordScreen(
+          tokenHash: state.uri.queryParameters['token_hash'],
+        ),
       ),
       GoRoute(
         path: AppRoutes.acceptInvitation,

@@ -58,6 +58,12 @@ class _AuthEspion implements AuthRepository {
   }
 
   @override
+  Future<PasswordChangeResult> changePasswordWithToken({
+    required String tokenHash,
+    required String password,
+  }) async => const PasswordChanged();
+
+  @override
   Future<void> signOutOtherSessions() async {
     autresSessionsFermees += 1;
     ordre.add('autres sessions');

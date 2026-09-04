@@ -51,6 +51,12 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> updatePassword(String password) async {}
 
+  @override
+  Future<PasswordChangeResult> changePasswordWithToken({
+    required String tokenHash,
+    required String password,
+  }) async => const PasswordChanged();
+
   /// AUTH-1 : les doubles n'ont rien a simuler de plus tant qu'ils ne
   /// testent pas la reprise de controle.
   @override
