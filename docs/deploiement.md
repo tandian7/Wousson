@@ -206,6 +206,7 @@ surfaces statiques. Chaque fonction se déploie délibérément.
 ```bash
 supabase functions deploy request-password-reset
 supabase functions deploy reset-password
+supabase functions deploy invite-user
 ```
 
 **Les deux vont ensemble.** `request-password-reset` demande le courriel,
@@ -220,6 +221,30 @@ de là, il n'y a pas de drapeau à ne pas oublier sur la ligne de commande. Ce
 sont les deux seules fonctions du projet ouvertes sans jeton, et
 l'[ADR-014](architecture/ADR-014-reinitialisation-sans-session.md) dit à
 quelles conditions.
+
+### `APP_URL` ne décide plus quelles origines sont acceptées
+
+Les trois fonctions lisaient ce seul secret pour composer leur liste
+d'origines autorisées. Le 4 septembre 2026, **aucune des trois** ne
+répondait d'`Access-Control-Allow-Origin` à `https://app.wousson.com` : le
+secret avait dérivé. Le navigateur bloquait donc toutes les réponses —
+invitation, demande de réinitialisation, changement de mot de passe — sans
+qu'aucune fonction soit en faute, et sans que rien dans le dépôt ne puisse
+le signaler.
+
+Les origines du produit vivent maintenant dans
+`supabase/functions/_shared/cors.ts`, versionnées. Une adresse qu'on lit
+dans une barre de navigateur n'est pas un secret.
+
+**`APP_URL` reste lu pour une autre chose**, et celle-là n'a pas de
+solution dans le code : `invite-user` en compose le lien d'acceptation
+(`${APP_URL}/accept-invitation?token=...`). Un secret absent fait retomber
+ce lien sur `http://localhost:8080`. Vérifier :
+
+```bash
+supabase secrets list          # affiche les noms, jamais les valeurs
+supabase secrets set APP_URL=https://app.wousson.com
+```
 
 ## 7. Déployer
 

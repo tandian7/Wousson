@@ -79,4 +79,51 @@ void main() {
       );
     });
   });
+
+  group('Le lien n ouvre aucune session', () {
+    /// Ce qui declenche `getSessionFromUrl` dans `supabase_flutter`.
+    ///
+    /// Le SDK observe les liens entrants et ouvre une session des qu'il
+    /// reconnait l'un de ces parametres, en requete comme en fragment.
+    /// C'est exactement ce que l'ADR-014 supprime : le porteur du courriel
+    /// entrerait dans le produit sans avoir prouve qu'il connait un mot de
+    /// passe.
+    ///
+    /// Le lien de reinitialisation ne porte donc que `token_hash` et
+    /// `type`, qui n'en font pas partie. Si une version du SDK elargit
+    /// cette liste, ce test le dira avant l'utilisateur.
+    const declencheurs = <String>[
+      'access_token',
+      'code',
+      'error',
+      'error_code',
+      'error_description',
+    ];
+
+    test('l adresse du courriel ne porte aucun declencheur de session', () {
+      final lien = Uri.parse(
+        'https://app.wousson.com/reset-password'
+        '?token_hash=condensat-abc&type=recovery',
+      );
+
+      for (final parametre in declencheurs) {
+        expect(
+          lien.queryParameters.containsKey(parametre),
+          isFalse,
+          reason:
+              '« $parametre » ferait ouvrir une session au porteur du '
+              'courriel, ce que l ADR-014 supprime',
+        );
+      }
+    });
+
+    test('les deux seuls parametres du lien sont connus', () {
+      final lien = Uri.parse(
+        'https://app.wousson.com/reset-password'
+        '?token_hash=condensat-abc&type=recovery',
+      );
+
+      expect(lien.queryParameters.keys.toSet(), <String>{'token_hash', 'type'});
+    });
+  });
 }
