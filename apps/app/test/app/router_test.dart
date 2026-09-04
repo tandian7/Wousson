@@ -548,4 +548,79 @@ void main() {
       expect(find.byType(NewPasswordScreen), findsOneWidget);
     });
   });
+
+  group('Lien de reinitialisation, sans aucune session', () {
+    /// Ouvre l'adresse du courriel sur une application deconnectee.
+    Future<NewPasswordScreen?> ouvrir(
+      WidgetTester tester,
+      String adresse,
+    ) async {
+      await pumpApp(tester, size: railSize);
+      await tester.pumpAndSettle();
+
+      GoRouter.of(tester.element(find.byType(SignInScreen))).go(adresse);
+      await tester.pumpAndSettle();
+
+      final ecran = find.byType(NewPasswordScreen);
+      return ecran.evaluate().isEmpty
+          ? null
+          : tester.widget<NewPasswordScreen>(ecran);
+    }
+
+    testWidgets('le lien complet ouvre le choix du mot de passe', (
+      tester,
+    ) async {
+      final ecran = await ouvrir(
+        tester,
+        '/reset-password?token_hash=condensat-abc&type=recovery',
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(ecran, isNotNull);
+      expect(ecran!.tokenHash, 'condensat-abc');
+      // Le formulaire s ouvre : sans session, et sans rien attendre.
+      expect(find.byType(TextFormField), findsNWidgets(2));
+    });
+
+    testWidgets('un lien sans type ne porte aucun jeton', (tester) async {
+      final ecran = await ouvrir(
+        tester,
+        '/reset-password?token_hash=condensat-abc',
+      );
+
+      expect(ecran, isNotNull);
+      expect(
+        ecran!.tokenHash,
+        isNull,
+        reason:
+            'un condensat dont on ignore ce qu il ouvre ne doit pas etre '
+            'envoye comme jeton de recuperation',
+      );
+      expect(find.textContaining('a expire'), findsOneWidget);
+    });
+
+    testWidgets('un type autre que recovery ne porte aucun jeton', (
+      tester,
+    ) async {
+      final ecran = await ouvrir(
+        tester,
+        '/reset-password?token_hash=condensat-abc&type=email_change',
+      );
+
+      expect(ecran, isNotNull);
+      expect(ecran!.tokenHash, isNull);
+      expect(find.byType(TextFormField), findsNothing);
+    });
+
+    testWidgets('le clic sur le lien n ouvre aucune session', (tester) async {
+      await ouvrir(
+        tester,
+        '/reset-password?token_hash=condensat-abc&type=recovery',
+      );
+
+      // L application est restee deconnectee : ni coquille, ni navigation.
+      expect(find.byType(AppShell), findsNothing);
+      expect(find.byType(NewPasswordScreen), findsOneWidget);
+    });
+  });
 }

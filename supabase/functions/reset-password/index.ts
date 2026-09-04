@@ -19,45 +19,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-/**
- * Origines autorisees a invoquer cette fonction.
- *
- * Meme regle que `invite-user` : une origine inconnue ne recoit aucun
- * en-tete d'autorisation, et le navigateur bloque la reponse de lui-meme.
- */
-const ORIGINES = new Set(
-  [
-    Deno.env.get('APP_URL'),
-    Deno.env.get('APP_URL_STAGING'),
-    'http://localhost:8080',
-    'http://localhost:3000',
-  ]
-    .filter((v): v is string => !!v)
-    .map((v) => {
-      try {
-        return new URL(v).origin;
-      } catch {
-        return null;
-      }
-    })
-    .filter((v): v is string => !!v),
-);
-
-function cors(request: Request): Record<string, string> {
-  const origine = request.headers.get('Origin');
-  const base: Record<string, string> = {
-    'Access-Control-Allow-Headers':
-      'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    Vary: 'Origin',
-  };
-
-  if (origine && ORIGINES.has(origine)) {
-    base['Access-Control-Allow-Origin'] = origine;
-  }
-
-  return base;
-}
+import { cors } from '../_shared/cors.ts';
 
 /**
  * Codes rendus au client.

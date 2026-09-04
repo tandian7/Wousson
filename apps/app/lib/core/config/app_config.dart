@@ -86,19 +86,6 @@ abstract final class AppConfig {
 
   // --- Observabilite -------------------------------------------------------
 
-  /// Ou renvoyer l'utilisateur apres un lien de reinitialisation.
-  ///
-  /// Vide en developpement : Supabase retombe alors sur l'URL du site
-  /// configuree dans le tableau de bord. En production, cette valeur doit
-  /// pointer vers `/reset-password` du site public, et l'URL doit figurer
-  /// dans la liste des redirections autorisees du projet -- sinon Supabase
-  /// refuse le lien, et l'utilisateur reste dehors.
-  ///
-  /// Rien de secret ici : c'est une URL publique, visible dans le courriel.
-  static const String passwordResetRedirect = String.fromEnvironment(
-    'PASSWORD_RESET_REDIRECT',
-  );
-
   /// DSN Sentry. Vide desactive l'envoi. Public par conception : ce jeton
   /// n'autorise que l'ecriture d'evenements, jamais la lecture.
   static const String sentryDsn = String.fromEnvironment('SENTRY_DSN');

@@ -36,6 +36,11 @@ lecture d'un courriel reste, elle, une session.
 **Le changement de mot de passe se fait côté serveur, et n'ouvre aucune
 session dans le navigateur.**
 
+**La demande passe elle aussi par le serveur.** L'application appelle
+`request-password-reset`, qui demande l'envoi à GoTrue. Elle n'appelle plus
+`resetPasswordForEmail` du SDK Dart — voir la section suivante, qui explique
+pourquoi ce détail décide de tout le reste.
+
 Le modèle de courriel Supabase porte `{{ .TokenHash }}` dans une adresse qui
 mène à `/reset-password` de l'application. La page ne vérifie rien
 elle-même : elle transmet le jeton et le nouveau mot de passe à une Edge
@@ -52,10 +57,37 @@ Function, `reset-password`, qui
 L'utilisateur revient ensuite à l'écran de connexion et saisit le mot de
 passe qu'il vient de choisir. C'est la preuve qu'il le connaît.
 
-Cette fonction est la **seule** du projet à répondre à un appelant non
-authentifié : c'est sa raison d'être. Elle est donc déployée avec
+Ces deux fonctions sont les **seules** du projet à répondre à un appelant non
+authentifié : c'est leur raison d'être — quelqu'un qui a oublié son mot de
+passe n'a, par définition, pas de session. Elles sont donc déployées avec
 `verify_jwt = false`, déclaré dans `config.toml` pour que ce ne soit jamais
 un oubli de ligne de commande.
+
+## Pourquoi la demande ne peut pas partir du client
+
+C'est le point qui a fait échouer la première mise en production, et il ne
+se devine pas à la lecture.
+
+**Le SDK Dart est en flux PKCE.** `resetPasswordForEmail` ouvre un état de
+flux et garde un `code_verifier` dans le navigateur qui a fait la demande ;
+GoTrue range alors un jeton préfixé `pkce_`. Vérifier un tel jeton **exige**
+ce `code_verifier`. Une Edge Function ne l'a pas et ne peut pas l'avoir :
+elle n'est pas le navigateur.
+
+Le jeton arrivait donc chez `reset-password`, qui le refusait — et l'écran
+annonçait un lien expiré alors qu'il venait d'être émis.
+
+**Le client JS, lui, est en flux implicite.** Le jeton rangé est un condensat
+nu, que `verifyOtp` vérifie sans rien d'autre. La demande part donc de
+`request-password-reset`, qui déclare `flowType: 'implicit'` explicitement
+plutôt que de s'en remettre au défaut de la bibliothèque : une montée de
+version qui basculerait ce défaut casserait le parcours sans qu'une seule
+ligne du dépôt ait changé.
+
+Cette fonction ne prend qu'une adresse et ne répond que `{ ok: true }`. Une
+adresse inconnue et une adresse connue sont indistinguables : il n'y a rien à
+énumérer. Seul le quota (429) se dit, parce que l'utilisateur doit savoir
+qu'il n'aura pas de courriel avant un moment.
 
 ## Ce qui rend l'ouverture acceptable
 
@@ -78,6 +110,13 @@ plus sur une session quand un jeton est présent dans l'adresse. La retenue
 posée par `passwordRecoveryProvider` reste : elle couvre les liens émis
 avant le changement de modèle, et tout ce qui ouvrirait encore une session
 de récupération.
+
+**Le type du lien est vérifié avant que l'écran ne demande quoi que ce
+soit.** `token_hash` seul ne suffit pas : GoTrue émet le même genre de
+condensat pour une invitation, une confirmation ou un changement d'adresse.
+L'adresse doit porter `type=recovery`, sans quoi l'écran annonce un lien
+invalide plutôt que de demander un mot de passe pour se faire refuser
+ensuite.
 
 **Un réglage de tableau de bord conditionne le tout.** Le modèle de courriel
 « Reset Password » doit porter `{{ .TokenHash }}`. Tant qu'il porte

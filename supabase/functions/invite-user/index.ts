@@ -28,64 +28,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-/**
- * Origines autorisees a invoquer cette fonction.
- *
- * `*` REPONDAIT A TOUT LE MONDE. L'autorisation reelle vient du JWT --
- * la passerelle exige `verify_jwt` -- donc l'exploitation supposait un
- * jeton deja vole. Mais rien ne justifiait d'ouvrir l'invocation a
- * n'importe quelle origine, et un audit l'a releve (M-5).
- *
- * `APP_URL` fournit l'origine de production ; les deux adresses locales
- * servent au developpement, ou l'application tourne sur 8080 et le site
- * sur 3000.
- */
-const ORIGINES = new Set(
-  [
-    Deno.env.get('APP_URL'),
-    Deno.env.get('APP_URL_STAGING'),
-    'http://localhost:8080',
-    'http://localhost:3000',
-  ]
-    .filter((v): v is string => !!v)
-    .map((v) => {
-      try {
-        return new URL(v).origin;
-      } catch {
-        return null;
-      }
-    })
-    .filter((v): v is string => !!v),
-);
-
-/**
- * En-tetes CORS pour une requete donnee.
- *
- * UNE ORIGINE INCONNUE N'EN RECOIT AUCUN. Le navigateur bloque alors la
- * reponse de lui-meme : on ne renvoie pas d'`Access-Control-Allow-Origin`
- * plutot que d'en renvoyer un qui autorise.
- *
- * `Vary: Origin` est indispensable des lors que l'en-tete depend de la
- * requete : sans lui, un cache pourrait servir la reponse d'une origine
- * autorisee a une autre.
- */
-function cors(request: Request): Record<string, string> {
-  const origine = request.headers.get('Origin');
-  const base: Record<string, string> = {
-    'Access-Control-Allow-Headers':
-      'authorization, x-client-info, apikey, content-type',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    Vary: 'Origin',
-  };
-
-  // Sans en-tete `Origin`, la requete ne vient pas d'un navigateur :
-  // curl, un script, un client mobile. Il n'y a rien a autoriser.
-  if (origine && ORIGINES.has(origine)) {
-    base['Access-Control-Allow-Origin'] = origine;
-  }
-
-  return base;
-}
+import { cors } from '../_shared/cors.ts';
 
 /**
  * Codes rendus au client.

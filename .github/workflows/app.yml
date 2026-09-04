@@ -110,16 +110,12 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          APP_URL: ${{ vars.APP_URL || 'https://app.wousson.com' }}
         run: |
           {
             echo "APP_ENV=production"
             echo "SUPABASE_URL=${SUPABASE_URL}"
             echo "SUPABASE_PUBLISHABLE_KEY=${SUPABASE_PUBLISHABLE_KEY}"
             echo "SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}"
-            # Sans cette ligne, Supabase retombe sur l URL du site et depose
-            # l utilisateur sur la racine, pas sur l ecran de mot de passe.
-            echo "PASSWORD_RESET_REDIRECT=${APP_URL}/reset-password"
           } > .env
 
       # UN BUILD SANS BACKEND SE COMPILE SANS BRONCHER, et s installe chez

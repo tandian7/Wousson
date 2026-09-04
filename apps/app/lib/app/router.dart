@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth/auth_link_failure.dart';
+import '../core/auth/recovery_link.dart';
 import '../core/permissions/access_control.dart';
 import '../features/auth/presentation/new_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
@@ -169,9 +170,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       // encore de perimetre.
       GoRoute(
         path: AppRoutes.resetPassword,
-        builder: (context, state) => NewPasswordScreen(
-          tokenHash: state.uri.queryParameters['token_hash'],
-        ),
+        builder: (context, state) =>
+            NewPasswordScreen(tokenHash: recoveryTokenIn(state.uri)),
       ),
       GoRoute(
         path: AppRoutes.acceptInvitation,

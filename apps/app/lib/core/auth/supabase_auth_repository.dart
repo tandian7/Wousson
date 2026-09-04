@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
-import '../config/app_config.dart';
 import '../errors/user_message.dart';
 import 'auth_repository.dart';
 
@@ -66,34 +65,29 @@ class SupabaseAuthRepository implements AuthRepository {
     }
   }
 
+  /// Demande le courriel par l'Edge Function, JAMAIS par le SDK.
+  ///
+  /// Le SDK Dart est en flux PKCE : `resetPasswordForEmail` range un jeton
+  /// prefixe `pkce_`, que seul le navigateur ayant fait la demande peut
+  /// verifier -- il detient le `code_verifier`. Un serveur ne le peut pas,
+  /// et c'est justement ce que `reset-password` doit faire pour n'ouvrir
+  /// aucune session. La demande passe donc par le serveur, dont le client
+  /// JS est en flux implicite et range un condensat nu.
+  ///
+  /// SEULE L'ADRESSE SORT D'ICI. Ni mot de passe, ni jeton, ni cle.
   @override
   Future<PasswordResetResult> requestPasswordReset(String email) async {
     try {
-      await _client.auth.resetPasswordForEmail(
-        email.trim().toLowerCase(),
-        // Vide : Supabase retombe sur l'URL du site configuree dans le
-        // tableau de bord. Passer une chaine vide la ferait refuser.
-        redirectTo: AppConfig.passwordResetRedirect.isEmpty
-            ? null
-            : AppConfig.passwordResetRedirect,
+      final response = await _client.functions.invoke(
+        'request-password-reset',
+        body: <String, String>{'email': email.trim().toLowerCase()},
       );
-      return const PasswordResetRequested();
-    } on supabase.AuthApiException catch (error) {
-      // 422 et 400 couvrent l'adresse mal formee et l'adresse inconnue.
-      // On repond « demande transmise » quand meme : distinguer les deux
-      // ferait de cet ecran un moyen de savoir quels comptes existent.
-      //
-      // Le quota d'envoi (429), lui, se dit : l'utilisateur doit savoir
-      // qu'il n'aura pas de courriel avant un moment.
-      final status = int.tryParse(error.statusCode ?? '') ?? 0;
-      if (status == 429) {
-        return const PasswordResetUnavailable(
-          'Trop de demandes en peu de temps. Reessayez dans une heure.',
-        );
-      }
-      return const PasswordResetRequested();
-    } on supabase.AuthRetryableFetchException catch (error) {
-      return PasswordResetUnavailable(error.message);
+
+      if (response.status == 200) return const PasswordResetRequested();
+      return _demandeRefusee(response.data);
+    } on supabase.FunctionException catch (error) {
+      // Le SDK jette des que le statut sort de 2xx. Meme classement.
+      return _demandeRefusee(error.details);
     } on Object catch (error) {
       // Coupure reseau, delai depasse. On ne pretend pas que c'est parti.
       //
@@ -106,6 +100,30 @@ class SupabaseAuthRepository implements AuthRepository {
         ).message,
       );
     }
+  }
+
+  /// Classement d'une reponse non-200 de `request-password-reset`.
+  ///
+  /// AUCUN CAS « ADRESSE INCONNUE », et il n'en existe pas cote serveur non
+  /// plus : la fonction repond `ok` a une adresse sans compte. Distinguer
+  /// les deux ferait de l'ecran un annuaire.
+  ///
+  /// Les messages sont ecrits ici, pas recopies de la reponse : ce qui
+  /// s'affiche ne doit dependre que de nous.
+  static PasswordResetResult _demandeRefusee(Object? data) {
+    final code = data is Map ? data['code'] as String? : null;
+
+    return switch (code) {
+      'rate_limited' => const PasswordResetUnavailable(
+        'Trop de demandes en peu de temps. Reessayez dans une heure.',
+      ),
+      'invalid_request' => const PasswordResetUnavailable(
+        'Cette adresse ne semble pas valide.',
+      ),
+      _ => const PasswordResetUnavailable(
+        'La demande n a pas pu etre transmise. Reessayez dans un moment.',
+      ),
+    };
   }
 
   @override

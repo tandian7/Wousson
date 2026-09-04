@@ -121,11 +121,11 @@ base locale est protégée :
 **Les redirections sont une liste fermée.** Une URL absente fait refuser le
 lien par Supabase, et la personne reste dehors sans comprendre pourquoi.
 
-L'application demande explicitement `https://app.wousson.com/reset-password`
-comme retour de réinitialisation (`PASSWORD_RESET_REDIRECT`, posé par la CI
-depuis la variable `APP_URL`). Sans cette valeur, Supabase retombe sur la
-Site URL, c'est-à-dire la racine, et le lien ne mène pas à l'écran de
-choix du mot de passe.
+**La Site URL construit le lien de réinitialisation à elle seule.**
+L'application ne demande plus de redirection : le modèle de courriel écrit
+l'adresse à partir de `{{ .SiteURL }}` et de `{{ .TokenHash }}`. Une Site URL
+qui ne serait pas `https://app.wousson.com` produirait donc un lien menant
+ailleurs, et personne ne pourrait choisir son mot de passe.
 
 ### Le modèle « Reset Password » ne doit pas porter de lien de connexion
 
@@ -204,13 +204,22 @@ Elles ne partent **pas** avec la CI : ADR-013 ne lui confie que les deux
 surfaces statiques. Chaque fonction se déploie délibérément.
 
 ```bash
+supabase functions deploy request-password-reset
 supabase functions deploy reset-password
 ```
 
+**Les deux vont ensemble.** `request-password-reset` demande le courriel,
+`reset-password` change le mot de passe. Déployer la seconde sans la
+première laisse l'application demander le courriel par son SDK, qui est en
+flux PKCE : le jeton reçu porte alors le préfixe `pkce_` et aucun serveur ne
+peut le vérifier, faute de `code_verifier`. Le lien mène à l'écran, l'écran
+envoie le jeton, et le jeton est refusé.
+
 `verify_jwt = false` est déclaré dans `supabase/config.toml` : la CLI le lit
-de là, il n'y a pas de drapeau à ne pas oublier sur la ligne de commande.
-C'est la seule fonction du projet ouverte sans jeton, et l'[ADR-014](architecture/ADR-014-reinitialisation-sans-session.md)
-dit à quelles conditions.
+de là, il n'y a pas de drapeau à ne pas oublier sur la ligne de commande. Ce
+sont les deux seules fonctions du projet ouvertes sans jeton, et
+l'[ADR-014](architecture/ADR-014-reinitialisation-sans-session.md) dit à
+quelles conditions.
 
 ## 7. Déployer
 

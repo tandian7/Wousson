@@ -31,7 +31,6 @@ dans un client. « Obscurcie » ne veut pas dire « secrete ».
 | `APP_ENV` | publique | `local`, `staging` ou `production` |
 | `APP_VERSION` | publique | Derivee de `pubspec.yaml` par la CI |
 | `PUBLIC_SITE_URL` | publique | Racine du site public, ouvert depuis l'application |
-| `PASSWORD_RESET_REDIRECT` | publique | Ou revient un lien de reinitialisation. Vide, Supabase depose sur la racine |
 | `SENTRY_DSN` | publique | Ecriture d'evenements seulement, aucune lecture |
 | `POSTHOG_API_KEY` | publique | Cle **projet**, pas la cle personnelle PostHog |
 | `POSTHOG_HOST` | publique | Instance PostHog |
