@@ -237,29 +237,46 @@ sont les deux seules fonctions du projet ouvertes sans jeton, et
 l'[ADR-014](architecture/ADR-014-reinitialisation-sans-session.md) dit à
 quelles conditions.
 
-### `APP_URL` ne décide plus quelles origines sont acceptées
+### `APP_URL` ne décide plus rien à lui seul
 
-Les trois fonctions lisaient ce seul secret pour composer leur liste
-d'origines autorisées. Le 4 septembre 2026, **aucune des trois** ne
-répondait d'`Access-Control-Allow-Origin` à `https://app.wousson.com` : le
-secret avait dérivé. Le navigateur bloquait donc toutes les réponses —
-invitation, demande de réinitialisation, changement de mot de passe — sans
-qu'aucune fonction soit en faute, et sans que rien dans le dépôt ne puisse
-le signaler.
+Le secret valait `http://localhost:8080` le 4 septembre 2026, et il a cassé
+**deux** choses d'un coup, chacune sans le moindre message d'erreur.
 
-Les origines du produit vivent maintenant dans
-`supabase/functions/_shared/cors.ts`, versionnées. Une adresse qu'on lit
-dans une barre de navigateur n'est pas un secret.
+**Le CORS.** Les trois fonctions composaient leur liste d'origines à partir
+de ce seul secret. Aucune ne répondait d'`Access-Control-Allow-Origin` à
+`https://app.wousson.com` : le navigateur bloquait toutes les réponses.
 
-**`APP_URL` reste lu pour une autre chose**, et celle-là n'a pas de
-solution dans le code : `invite-user` en compose le lien d'acceptation
-(`${APP_URL}/accept-invitation?token=...`). Un secret absent fait retomber
-ce lien sur `http://localhost:8080`. Vérifier :
+**Le lien d'invitation.** `invite-user` en composait l'adresse
+d'atterrissage. GoTrue n'honore qu'une redirection figurant dans sa liste :
+`http://localhost:8080/accept-invitation` n'y étant pas, il déposait
+l'invité sur la Site URL, c'est-à-dire l'accueil. Celui-ci y lisait
+« Aucun accès », son invitation jamais acceptée.
+
+Les deux vivent maintenant dans `supabase/functions/_shared/origins.ts`,
+versionnées. Une adresse qu'on lit dans une barre de navigateur n'est pas un
+secret, et un lien de courriel ne peut pas pointer sur `localhost` : son
+destinataire l'ouvre sur son téléphone, où rien n'écoute. Une adresse locale
+n'est retenue que si le backend est local lui aussi.
+
+Le secret reste accepté comme surcharge délibérée. Le poser correctement
+reste propre, mais plus rien ne casse s'il dérive :
 
 ```bash
 supabase secrets list          # affiche les noms, jamais les valeurs
 supabase secrets set APP_URL=https://app.wousson.com
 ```
+
+### Vérifier qu'une redirection est bien honorée
+
+GoTrue **retombe en silence** sur la Site URL quand l'adresse demandée n'est
+pas dans sa liste. Un jeton invalide suffit à le lire, sans rien envoyer :
+
+```bash
+curl -s -o /dev/null -D -   "$SUPABASE_URL/auth/v1/verify?token=invalide&type=invite&redirect_to=https://app.wousson.com/accept-invitation"   -H "apikey: $SUPABASE_ANON_KEY" | grep -i '^location:'
+```
+
+Si l'en-tête `Location` reprend l'adresse demandée, elle est autorisée. S'il
+renvoie la racine, elle ne l'est pas.
 
 ## 7. Déployer
 

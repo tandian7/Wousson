@@ -26,7 +26,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-import { cors } from '../_shared/cors.ts';
+import { cors } from '../_shared/origins.ts';
 
 const Code = {
   invalidRequest: 'invalid_request',

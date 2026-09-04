@@ -28,7 +28,7 @@
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-import { cors } from '../_shared/cors.ts';
+import { APP_ORIGIN, cors } from '../_shared/origins.ts';
 
 /**
  * Codes rendus au client.
@@ -78,9 +78,6 @@ function keyFrom(dictName: string, legacyName: string): string | undefined {
 // l'emportent des qu'ils existent, sans rien a poser a la main.
 const CLIENT_KEY = keyFrom('SUPABASE_PUBLISHABLE_KEYS', 'SUPABASE_ANON_KEY');
 const SERVER_KEY = keyFrom('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY');
-
-/** Ou l'invite atterrit apres avoir clique. */
-const APP_URL = Deno.env.get('APP_URL') ?? 'http://localhost:8080';
 
 /**
  * Adresse plausible. On ne valide pas plus loin : la seule preuve qu'une
@@ -270,7 +267,10 @@ Deno.serve(async (request) => {
     : created) as Record<string, unknown>;
 
   const token = invitation.token as string;
-  const acceptUrl = `${APP_URL}/accept-invitation?token=${token}`;
+  // OU L'INVITE ATTERRIT. `APP_ORIGIN` refuse une adresse locale sur un
+  // backend heberge : GoTrue n'aurait pas honore la redirection, et
+  // l'invite serait tombe sur l'accueil sans jamais voir son formulaire.
+  const acceptUrl = `${APP_ORIGIN}/accept-invitation?token=${token}`;
 
   // --- 2. Envoi, avec la cle serveur -------------------------------------
 

@@ -1,4 +1,5 @@
-// Origines autorisees a invoquer les Edge Functions, et en-tetes CORS.
+// Ou vit le produit : qui peut appeler les fonctions, et ou menent les
+// liens qu'elles font envoyer.
 //
 // POURQUOI CE FICHIER EXISTE. Les trois fonctions construisaient la meme
 // liste, chacune de son cote, a partir du seul secret `APP_URL`. Ce secret
@@ -18,14 +19,20 @@
 // supposait un jeton deja vole -- mais rien ne justifiait d'ouvrir
 // l'invocation a n'importe quelle origine.
 
+/** L'application, en production. C'est la que menent les liens envoyes. */
+const APPLICATION = 'https://app.wousson.com';
+
 /** Adresses du produit. Publiques par nature. */
 const ORIGINES_PRODUIT = [
-  'https://app.wousson.com',
+  APPLICATION,
   'https://wousson.com',
   // Poste de developpement : l'application sur 8080, le site sur 3000.
   'http://localhost:8080',
   'http://localhost:3000',
 ];
+
+/** Une adresse qui ne designe que la machine qui la lit. */
+const LOCALE = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 
 function origineDe(valeur: string): string | null {
   try {
@@ -76,3 +83,29 @@ export function cors(request: Request): Record<string, string> {
 
   return base;
 }
+
+/**
+ * Racine ou mene un lien envoye par courriel.
+ *
+ * UN LIEN DE COURRIEL NE PEUT PAS POINTER SUR LOCALHOST. Son destinataire
+ * l'ouvre sur son telephone, ou `http://localhost:8080` designe son propre
+ * appareil -- et rien n'y ecoute.
+ *
+ * C'est pourtant ce que `APP_URL` valait le 4 septembre 2026. GoTrue
+ * n'honore qu'une redirection de sa liste : il deposait donc l'invite sur
+ * la Site URL, c'est-a-dire l'accueil, ou il lisait « Aucun acces » -- son
+ * invitation jamais acceptee, et rien nulle part pour dire pourquoi.
+ *
+ * Une adresse locale n'est retenue que si le BACKEND est local lui aussi.
+ * Sur un projet heberge, elle ne peut designer personne.
+ */
+const BACKEND_LOCAL = /(?:localhost|127\.0\.0\.1)/.test(
+  Deno.env.get('SUPABASE_URL') ?? '',
+);
+
+export const APP_ORIGIN: string = (() => {
+  const declaree = origineDe(Deno.env.get('APP_URL') ?? '');
+  if (!declaree) return APPLICATION;
+  if (LOCALE.test(declaree) && !BACKEND_LOCAL) return APPLICATION;
+  return declaree;
+})();
