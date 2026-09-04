@@ -207,7 +207,25 @@ parking.
 | `PLATFORM_ADMIN_EMAIL`, `PLATFORM_ADMIN_PASSWORD` | tests de bout en bout |
 | `WOUSSON_DEMO_PASSWORD` | tests de bout en bout |
 
-Variables (non secrètes) : `SITE_URL`, `APP_URL`.
+### Les deux variables non secrètes sont facultatives
+
+`SITE_URL` et `APP_URL` nomment les deux surfaces : `https://wousson.com` et
+`https://app.wousson.com`. **Aucune des deux n'a besoin d'être posée.**
+Chaque endroit qui les lit porte un repli sur l'adresse de production :
+
+```yaml
+APP_URL: ${{ vars.APP_URL || 'https://app.wousson.com' }}
+```
+
+Absentes, elles donnent donc exactement le bon résultat.
+
+**Une variable présente mais fausse est pire qu'absente.** Elle remplace
+silencieusement un défaut correct, dans le build Flutter et dans les trois
+étapes du site à la fois. C'est ce qui est arrivé au secret Supabase du même
+nom le 4 septembre 2026, avec deux pannes muettes à la clé : voir
+« `APP_URL` ne décide plus rien à lui seul », plus bas.
+
+Ne les poser que pour un déploiement qui ne serait pas celui-ci.
 
 Le jeton Cloudflare ne doit **pas** porter de permission DNS. Publier une
 page et modifier une zone sont deux pouvoirs différents ; les réunir dans un
