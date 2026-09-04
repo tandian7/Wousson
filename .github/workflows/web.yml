@@ -61,6 +61,20 @@ jobs:
               || { echo "::error::src/app/$asset manquant"; exit 1; }
           done
 
+      # `trailingSlash: true` gouverne les balises canoniques, pas les URL
+      # que sitemap.ts construit. Une divergence ne casse rien de visible :
+      # elle envoie chaque robot sur une 308 vers une adresse que le plan
+      # du site ne nommait pas.
+      - name: Le plan du site annonce-t-il les adresses canoniques ?
+        run: |
+          fautives=$(grep -oE '<loc>[^<]*</loc>' out/sitemap.xml \
+            | grep -vE '/</loc>$' || true)
+          if [ -n "$fautives" ]; then
+            echo "::error::Plan du site : adresses sans slash final."
+            echo "$fautives"
+            exit 1
+          fi
+
   # Deploiement. Voir docs/architecture/ADR-013-deploiement-cloudflare.md
   #
   # `needs: verify` est le garde-fou : format, lint, types et build doivent

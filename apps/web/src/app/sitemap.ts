@@ -11,6 +11,19 @@ import { SITE_URL } from '@/content/site';
 export const dynamic = 'force-static';
 
 /**
+ * L'adresse canonique d'un chemin.
+ *
+ * LE SLASH FINAL VIENT DE `trailingSlash: true`. Next l'applique aux
+ * balises canoniques, jamais à `new URL()`. Sans lui, le plan du site
+ * annonce `/tarifs`, le serveur répond 308, et le robot atterrit sur une
+ * adresse que le document ne nommait pas.
+ */
+function canonicalUrl(path: string): string {
+  const withSlash = path.endsWith('/') ? path : `${path}/`;
+  return new URL(withSlash, SITE_URL).toString();
+}
+
+/**
  * Plan du site.
  *
  * IL SE DÉDUIT DU CONTENU. Ajouter une rubrique d'aide ou un parcours de
@@ -36,31 +49,31 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...staticPaths.map(({ path, priority }) => ({
-      url: new URL(path, SITE_URL).toString(),
+      url: canonicalUrl(path),
       lastModified: now,
       changeFrequency: 'monthly' as const,
       priority,
     })),
     ...FEATURE_PAGES.map((group) => ({
-      url: new URL(`/fonctionnalites/${group.slug}`, SITE_URL).toString(),
+      url: canonicalUrl(`/fonctionnalites/${group.slug}`),
       lastModified: now,
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),
     ...LEGAL_DOCUMENTS.map((doc) => ({
-      url: new URL(`/informations-legales/${doc.slug}`, SITE_URL).toString(),
+      url: canonicalUrl(`/informations-legales/${doc.slug}`),
       lastModified: now,
       changeFrequency: 'yearly' as const,
       priority: 0.2,
     })),
     ...HELP_CATEGORIES.map((category) => ({
-      url: new URL(`/centre-aide/${category.slug}`, SITE_URL).toString(),
+      url: canonicalUrl(`/centre-aide/${category.slug}`),
       lastModified: now,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
     })),
     ...GUIDE_JOURNEYS.map((journey) => ({
-      url: new URL(`/guide/${journey.slug}`, SITE_URL).toString(),
+      url: canonicalUrl(`/guide/${journey.slug}`),
       lastModified: now,
       changeFrequency: 'monthly' as const,
       priority: 0.6,
