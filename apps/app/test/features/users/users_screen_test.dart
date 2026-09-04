@@ -47,6 +47,14 @@ class FakeUsersRepository implements UsersRepository {
     revoked.add(invitationId);
   }
 
+  @override
+  Future<AcceptedInvitation> acceptInvitation(String token) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<InvitationPreview> previewInvitation(String token) async =>
+      throw UnimplementedError();
+
   /// Membres retires, dans l ordre.
   final List<String> removed = <String>[];
 

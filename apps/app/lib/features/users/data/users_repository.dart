@@ -26,6 +26,25 @@ abstract interface class UsersRepository {
 
   Future<void> revokeInvitation(String invitationId);
 
+  /// Decrit l'invitation portant ce jeton, SANS l'accepter.
+  ///
+  /// De quoi composer le formulaire de premiere inscription : l'adresse
+  /// invitee, ce qu'on lui propose de rejoindre, et si son compte porte
+  /// deja un nom. Leve [InvitationNotAccepted] avec les memes raisons que
+  /// l'acceptation.
+  Future<InvitationPreview> previewInvitation(String token);
+
+  /// Accepte l'invitation portant ce jeton, et rattache l'appelant.
+  ///
+  /// TOUT SE DECIDE COTE SERVEUR. `accept_invitation` verifie le jeton,
+  /// l'etat de l'invitation et l'adresse du compte connecte, puis ecrit
+  /// l'appartenance et le rattachement a la ferme. Modifier le jeton ou
+  /// l'adresse dans le navigateur ne change donc ni l'organisation, ni la
+  /// ferme, ni le role obtenus.
+  ///
+  /// Leve [InvitationNotAccepted], jamais l'exception brute de la base.
+  Future<AcceptedInvitation> acceptInvitation(String token);
+
   /// Retire un membre de l'organisation.
   ///
   /// SON PROFIL RESTE, donc ses saisies gardent son nom. Le serveur refuse
@@ -334,6 +353,50 @@ class SupabaseUsersRepository implements UsersRepository {
   Future<int> purgeClosedInvitations() async {
     final removed = await _client.rpc<Object?>('purge_closed_invitations');
     return (removed as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<InvitationPreview> previewInvitation(String token) async {
+    try {
+      final payload = await _client.rpc<Map<String, dynamic>>(
+        'invitation_preview',
+        params: <String, Object?>{'p_token': token},
+      );
+      return InvitationPreview.fromRow(Map<String, Object?>.from(payload));
+    } on supabase.PostgrestException catch (error) {
+      throw InvitationNotAccepted(_refusalFor(error.code));
+    } on Object {
+      throw const InvitationNotAccepted(InvitationRefusal.unavailable);
+    }
+  }
+
+  /// Les codes viennent de `invitation_preview` et `accept_invitation`,
+  /// qui les documentent et les tiennent identiques.
+  ///
+  /// Une exception inconnue ne se traduit pas en refus metier : elle dit
+  /// « indisponible », ce qui invite a reessayer plutot qu'a redemander
+  /// une invitation qui est peut-etre encore bonne.
+  static InvitationRefusal _refusalFor(String? code) => switch (code) {
+    '42501' => InvitationRefusal.unknownOrOtherAccount,
+    '22023' => InvitationRefusal.expired,
+    '55000' => InvitationRefusal.alreadyUsed,
+    '23505' => InvitationRefusal.otherOrganization,
+    _ => InvitationRefusal.unavailable,
+  };
+
+  @override
+  Future<AcceptedInvitation> acceptInvitation(String token) async {
+    try {
+      final payload = await _client.rpc<Map<String, dynamic>>(
+        'accept_invitation',
+        params: <String, Object?>{'p_token': token},
+      );
+      return AcceptedInvitation.fromRow(Map<String, Object?>.from(payload));
+    } on supabase.PostgrestException catch (error) {
+      throw InvitationNotAccepted(_refusalFor(error.code));
+    } on Object {
+      throw const InvitationNotAccepted(InvitationRefusal.unavailable);
+    }
   }
 
   @override

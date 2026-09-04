@@ -556,6 +556,428 @@ export async function run(client) {
   });
 
   // ===================================================================
+  group('Le parcours complet, de l invitation au perimetre');
+  // ===================================================================
+  //
+  // CE GROUPE REJOUE CE QUE VIT L INVITE, et il existe parce que le
+  // symptome etait toujours le meme -- « Aucun acces » -- quelle que soit
+  // l etape qui avait manque. Chaque parcours va donc jusqu au CONTEXTE :
+  // c est lui que le routeur lit pour choisir un ecran d accueil, et un
+  // contexte sans organisation est exactement ce qui produit cet ecran.
+
+  /// Cree un compte confirme, comme le fait GoTrue au clic du lien.
+  async function nouveauCompte(email) {
+    const created = await client.query(
+      `insert into auth.users
+         (id, instance_id, aud, role, email, email_confirmed_at)
+       values (gen_random_uuid(), '00000000-0000-0000-0000-000000000000',
+               'authenticated', 'authenticated', $1, now())
+       returning id`,
+      [email],
+    );
+    return created.rows[0].id;
+  }
+
+  // --- Parcours 1 : la plateforme ouvre un client -----------------------
+  {
+    let ouverture;
+    await asUser(client, ids.platform, async () => {
+      const created = await client.query(
+        `select public.provision_organization(
+           'Ferme Kankan SA', 'responsable.kankan@test.invalid', 'Ferme Kankan'
+         ) as r`,
+      );
+      ouverture = created.rows[0].r;
+    });
+
+    check(
+      'l ouverture cree l organisation, sa ferme et l invitation',
+      !!ouverture.organization_id &&
+        !!ouverture.farm_id &&
+        !!ouverture.invitation?.token,
+      JSON.stringify(ouverture).slice(0, 160),
+    );
+
+    // Le responsable arbitre ENTRE ses fermes : son invitation ne porte
+    // aucun rattachement, et `invitations_scope_guard` l exige.
+    const invitation = await client.query(
+      'select role, farm_id from public.invitations where id = $1',
+      [ouverture.invitation.invitation_id],
+    );
+    expectEqual(
+      'le responsable est invite comme farm_manager',
+      invitation.rows[0].role,
+      'farm_manager',
+    );
+    expectEqual('sans ferme de rattachement', invitation.rows[0].farm_id, null);
+
+    const responsable = await nouveauCompte('responsable.kankan@test.invalid');
+
+    await asUser(client, responsable, async () => {
+      const accepted = await callOrCode(
+        client,
+        'select public.accept_invitation($1) as r',
+        [ouverture.invitation.token],
+      );
+      check(
+        'le responsable accepte son invitation',
+        accepted.ok,
+        `${accepted.code} ${accepted.message}`,
+      );
+      expectEqual(
+        'et le serveur nomme l organisation rejointe',
+        accepted.value?.r?.organization_name,
+        'Ferme Kankan SA',
+      );
+
+      const context = await contextOf(client);
+
+      // LA VERIFICATION QUI COMPTE. Un contexte sans organisation est ce
+      // que le routeur traduit par « Aucun acces ».
+      expectEqual(
+        'son contexte porte l organisation ouverte pour lui',
+        context.organization_id,
+        ouverture.organization_id,
+      );
+      expectEqual('avec le role responsable', context.role, 'farm_manager');
+      expectEqual('et une appartenance active', context.status, 'active');
+      check(
+        'la ferme creee avec l organisation est dans son perimetre',
+        context.farm_ids.includes(ouverture.farm_id),
+        `perimetre : ${JSON.stringify(context.farm_ids)}`,
+      );
+    });
+
+    const appartenances = await client.query(
+      `select count(*)::int as n from public.organization_members
+       where user_id = $1`,
+      [responsable],
+    );
+    expectEqual('une seule appartenance creee', appartenances.rows[0].n, 1);
+  }
+
+  // --- Parcours 2 : le responsable constitue son equipe -----------------
+  //
+  // Les deux roles de terrain, parce qu ils different sur le point qui
+  // decide de tout : le rattachement a une ferme.
+  for (const [role, libelle] of [
+    ['field_agent', 'agent de terrain'],
+    ['farm_operator', 'gestionnaire de ferme'],
+  ]) {
+    const email = `${role}.recrue@test.invalid`;
+    let token;
+
+    await asUser(client, ids.aManager, async () => {
+      const created = await client.query(
+        'select public.create_invitation($1, $2, $3) as r',
+        [email, role, ids.farmA1],
+      );
+      token = created.rows[0].r.token;
+    });
+
+    const recrue = await nouveauCompte(email);
+
+    await asUser(client, recrue, async () => {
+      // LIRE D ABORD. L ecran compose son formulaire de premiere
+      // inscription avec ce que rend cette lecture, et n ecrit qu a la
+      // validation : une invitation ne doit pas etre consommee par
+      // quelqu un qui referme l onglet.
+      const preview = await callOrCode(
+        client,
+        'select public.invitation_preview($1) as r',
+        [token],
+      );
+      check(
+        `la lecture decrit l invitation d un ${libelle}`,
+        preview.ok,
+        `${preview.code} ${preview.message}`,
+      );
+      expectEqual(
+        'elle porte l adresse invitee',
+        preview.value?.r?.email,
+        email,
+      );
+      expectEqual('le role propose', preview.value?.r?.role, role);
+      expectEqual(
+        'et la ferme de rattachement',
+        preview.value?.r?.farm_name,
+        'Ferme Conakry',
+      );
+      expectEqual(
+        'le compte neuf n a pas encore de nom',
+        preview.value?.r?.profile_complete,
+        false,
+      );
+
+    });
+
+    // HORS IMPERSONATION : `invitations` est reservee au responsable, un
+    // agent qui la lirait n obtiendrait aucune ligne -- pas parce que la
+    // lecture aurait consomme l invitation, mais parce que RLS la lui
+    // cache. On la relit donc avec le role de session.
+    const encorePending = await client.query(
+      `select status from public.invitations
+       where token_hash = encode(extensions.digest($1, 'sha256'), 'hex')`,
+      [token],
+    );
+    expectEqual(
+      'et la lecture ne consomme pas l invitation',
+      encorePending.rows[0].status,
+      'pending',
+    );
+
+    await asUser(client, recrue, async () => {
+      const accepted = await callOrCode(
+        client,
+        'select public.accept_invitation($1) as r',
+        [token],
+      );
+      check(
+        `un ${libelle} accepte son invitation`,
+        accepted.ok,
+        `${accepted.code} ${accepted.message}`,
+      );
+
+      const context = await contextOf(client);
+      expectEqual(
+        `le ${libelle} rejoint l organisation de son responsable`,
+        context.organization_id,
+        ids.orgA,
+      );
+      expectEqual(`avec le role ${role}`, context.role, role);
+      expectEqual(
+        'et la seule ferme ou on l a rattache',
+        JSON.stringify(context.farm_ids),
+        JSON.stringify([ids.farmA1]),
+      );
+    });
+
+    const rattachements = await client.query(
+      'select count(*)::int as n from public.farm_members where user_id = $1',
+      [recrue],
+    );
+    expectEqual(
+      `un seul rattachement pour le ${libelle}`,
+      rattachements.rows[0].n,
+      1,
+    );
+  }
+
+  // ===================================================================
+  group('Une invitation qui ne peut plus servir le dit');
+  // ===================================================================
+  //
+  // QUATRE REFUS, QUATRE CONDUITES. Une invitation expiree se redemande ;
+  // une invitation deja acceptee veut dire qu on est deja membre et qu il
+  // suffit de se connecter ; un jeton inconnu n a rien a offrir. Un code
+  // unique obligeait l ecran a dire « expiree ou deja utilisee », donc a ne
+  // rien dire du tout.
+
+  {
+    const email = 'expire@test.invalid';
+    let token;
+    let invitationId;
+
+    await asUser(client, ids.aManager, async () => {
+      const created = await client.query(
+        'select public.create_invitation($1, $2, $3) as r',
+        [email, 'field_agent', ids.farmA1],
+      );
+      token = created.rows[0].r.token;
+      invitationId = created.rows[0].r.invitation_id;
+    });
+
+    // Vieillie a la main : la contrainte `invitations_expiry_after_creation`
+    // interdit de naitre deja expiree.
+    await client.query(
+      `update public.invitations
+       set created_at = now() - interval '30 days',
+           expires_at = now() - interval '1 day'
+       where id = $1`,
+      [invitationId],
+    );
+
+    const retardataire = await nouveauCompte(email);
+
+    await asUser(client, retardataire, async () => {
+      const refus = await callOrCode(
+        client,
+        'select public.accept_invitation($1) as r',
+        [token],
+      );
+      expectEqual('une invitation expiree est refusee', refus.code, '22023');
+
+      const context = await contextOf(client);
+      expectEqual(
+        'et le retardataire ne rejoint rien',
+        context.organization_id,
+        null,
+      );
+    });
+
+    // LE STATUT NE BASCULE PAS, ET C EST ASSUME : une levee annule
+    // l ecriture qui la precede. C est la purge qui emporte l invitation,
+    // sur sa DATE et non sur son statut.
+    await asUser(client, ids.aManager, async () => {
+      await client.query('select public.purge_closed_invitations()');
+    });
+    const restante = await client.query(
+      'select count(*)::int as n from public.invitations where id = $1',
+      [invitationId],
+    );
+    expectEqual(
+      'la purge emporte une invitation dont la date est passee',
+      restante.rows[0].n,
+      0,
+    );
+  }
+
+  {
+    const email = 'deux.fois@test.invalid';
+    let token;
+
+    await asUser(client, ids.aManager, async () => {
+      const created = await client.query(
+        'select public.create_invitation($1, $2, $3) as r',
+        [email, 'field_agent', ids.farmA1],
+      );
+      token = created.rows[0].r.token;
+    });
+
+    const membre = await nouveauCompte(email);
+
+    await asUser(client, membre, async () => {
+      await client.query('select public.accept_invitation($1)', [token]);
+
+      const rejeu = await callOrCode(
+        client,
+        'select public.accept_invitation($1) as r',
+        [token],
+      );
+      expectEqual(
+        'une invitation deja acceptee se distingue d une expiree',
+        rejeu.code,
+        '55000',
+      );
+
+      // LE REFUS NE COUTE PAS L ACCES. Celui qui rouvre son lien est deja
+      // membre : son contexte doit rester entier.
+      const context = await contextOf(client);
+      expectEqual(
+        'celui qui rouvre son lien reste membre',
+        context.organization_id,
+        ids.orgA,
+      );
+    });
+
+    const lignes = await client.query(
+      `select
+         (select count(*)::int from public.organization_members
+          where user_id = $1) as membres,
+         (select count(*)::int from public.farm_members
+          where user_id = $1) as fermes`,
+      [membre],
+    );
+    expectEqual('aucune appartenance en double', lignes.rows[0].membres, 1);
+    expectEqual('aucun rattachement en double', lignes.rows[0].fermes, 1);
+  }
+
+  {
+    const email = 'revoque@test.invalid';
+    let token;
+
+    await asUser(client, ids.aManager, async () => {
+      const created = await client.query(
+        'select public.create_invitation($1, $2, $3) as r',
+        [email, 'field_agent', ids.farmA1],
+      );
+      token = created.rows[0].r.token;
+      await client.query(
+        `update public.invitations set status = 'revoked' where id = $1`,
+        [created.rows[0].r.invitation_id],
+      );
+    });
+
+    const ecarte = await nouveauCompte(email);
+    await asUser(client, ecarte, async () => {
+      const refus = await callOrCode(
+        client,
+        'select public.accept_invitation($1) as r',
+        [token],
+      );
+      expectEqual('une invitation revoquee est refusee', refus.code, '55000');
+    });
+  }
+
+  {
+    // Le jeton prouve qu on a recu le courriel. Il ne prouve pas qu on est
+    // titulaire de l adresse.
+    let token;
+    await asUser(client, ids.aManager, async () => {
+      const created = await client.query(
+        'select public.create_invitation($1, $2, $3) as r',
+        ['jamais.confirme@test.invalid', 'field_agent', ids.farmA1],
+      );
+      token = created.rows[0].r.token;
+    });
+
+    await asUser(client, ids.unconfirmed, async () => {
+      const refus = await callOrCode(
+        client,
+        'select public.accept_invitation($1) as r',
+        [token],
+      );
+      expectEqual(
+        'un compte dont l adresse n est pas confirmee est refuse',
+        refus.code,
+        DENIED,
+      );
+    });
+  }
+
+  {
+    // `current_user_context()` ne retient qu UNE appartenance active. Une
+    // seconde ligne ne serait donc jamais lue : l invite verrait son
+    // ancienne organisation, et le responsable qui l a invite le croirait
+    // entre.
+    let token;
+    await asUser(client, ids.aManager, async () => {
+      const created = await client.query(
+        'select public.create_invitation($1, $2, $3) as r',
+        ['manager.b@test.invalid', 'field_agent', ids.farmA1],
+      );
+      token = created.rows[0].r.token;
+    });
+
+    await asUser(client, ids.bManager, async () => {
+      const refus = await callOrCode(
+        client,
+        'select public.accept_invitation($1) as r',
+        [token],
+      );
+      expectEqual(
+        'un compte deja actif ailleurs ne rejoint pas une seconde organisation',
+        refus.code,
+        '23505',
+      );
+
+      const context = await contextOf(client);
+      expectEqual(
+        'et son organisation d origine ne bouge pas',
+        context.organization_id,
+        ids.orgB,
+      );
+    });
+
+    const doublon = await client.query(
+      `select count(*)::int as n from public.organization_members
+       where user_id = $1`,
+      [ids.bManager],
+    );
+    expectEqual('aucune seconde appartenance creee', doublon.rows[0].n, 1);
+  }
+
+  // ===================================================================
   group('Invitations : ce qu un client ne peut pas faire');
   // ===================================================================
 

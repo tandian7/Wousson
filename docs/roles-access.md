@@ -240,13 +240,40 @@ décision avec une politique de rétention.
 
 ```
 Responsable ou admin plateforme
-  -> créer invitation
-    -> email / lien
-      -> acceptation
-        -> compte Supabase Auth
-          -> association à l'organisation
-            -> attribution du rôle
+  -> créer invitation            create_invitation / provision_organization
+    -> courriel                  invite-user, puis GoTrue
+      -> clic sur le lien        session ouverte, adresse confirmée
+        -> lecture               invitation_preview  -- n'écrit rien
+          -> première inscription  prénom, nom, mot de passe
+            -> acceptation       accept_invitation
+              -> appartenance à l'organisation, rattachement à la ferme,
+                 rôle, invitation `accepted`
+                -> tableau de bord du rôle
 ```
+
+**Une invitation valide n'est pas un compte utilisable.** Un compte créé par
+invitation n'a ni nom ni mot de passe : la session que le lien ouvre est la
+seule chose qui l'ouvre, et elle expire. Le mener droit au tableau de bord le
+laisserait dehors quelques heures plus tard, et l'écran Paramètres — qui exige
+le mot de passe **actuel** — ne pourrait rien pour lui. D'où le formulaire de
+première inscription, obligatoire tant que le profil ne porte pas de nom.
+
+**L'acceptation vient en dernier.** L'écran lisait puis acceptait aussitôt :
+quiconque fermait l'onglet à ce moment-là était membre avec un profil vide et
+sans mot de passe, son invitation consommée. Tant que `accept_invitation` n'a
+pas répondu, l'invitation reste `pending` et le lien reste bon.
+
+Quatre refus, quatre conduites, et l'écran les distingue :
+
+| SQLSTATE | Cas | Ce que l'invité doit faire |
+| --- | --- | --- |
+| `42501` | jeton inconnu, jeton d'autrui, adresse non confirmée | vérifier qu'il est connecté avec l'adresse invitée |
+| `22023` | expirée | en redemander une |
+| `55000` | déjà acceptée ou révoquée | se connecter, il est déjà membre |
+| `23505` | déjà actif dans une autre organisation | s'en faire retirer, ou changer d'adresse |
+
+Les deux premiers cas sont volontairement confondus : répondre « ce jeton
+existe mais n'est pas le vôtre » ferait de la fonction un oracle à jetons.
 
 Champs : `invitation_id`, `organization_id`, `email`, `role`, `farm_id`, `status`, `expires_at`, `created_at`.
 

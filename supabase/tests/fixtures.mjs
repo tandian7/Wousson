@@ -36,6 +36,9 @@ export const ids = {
   // equipe plateforme. Cas D des exigences d'isolation.
   orphan: 'e0000000-0000-4000-8000-00000000ee01',
 
+  // Compte dont l'adresse n'a jamais ete confirmee.
+  unconfirmed: 'e0000000-0000-4000-8000-00000000ee02',
+
   // Ressources metier. Un UUID n'accepte que des caracteres
   // hexadecimaux : pas de `s` pour sale.
   //
@@ -56,11 +59,18 @@ for (const [key, value] of Object.entries(ids)) {
   }
 }
 
-async function createUser(client, id, email) {
+// L'ADRESSE EST CONFIRMEE, comme celle de n'importe quel compte reel :
+// `enable_signup = false` ferme l'inscription libre, et le seul chemin de
+// creation -- l'invitation GoTrue -- confirme l'adresse au clic du lien.
+// `accept_invitation` l'exige ; un jeu de test non confirme testerait un
+// compte qui n'existe pas en production.
+async function createUser(client, id, email, { confirmed = true } = {}) {
   await client.query(
-    `insert into auth.users (id, instance_id, aud, role, email)
-     values ($1, $2, 'authenticated', 'authenticated', $3)`,
-    [id, INSTANCE, email],
+    `insert into auth.users
+       (id, instance_id, aud, role, email, email_confirmed_at)
+     values ($1, $2, 'authenticated', 'authenticated', $3,
+             case when $4 then now() else null end)`,
+    [id, INSTANCE, email, confirmed],
   );
 }
 
@@ -84,6 +94,12 @@ export async function seed(client) {
   await createUser(client, ids.bManager, 'manager.b@test.invalid');
   await createUser(client, ids.platform, 'platform@test.invalid');
   await createUser(client, ids.orphan, 'orphelin@test.invalid');
+  // Adresse jamais confirmee. Aucune appartenance : il n'entre dans aucun
+  // decompte de membre, et ne sert qu'a verifier qu'un jeton ne suffit pas
+  // a prouver qu'on est titulaire de l'adresse invitee.
+  await createUser(client, ids.unconfirmed, 'jamais.confirme@test.invalid', {
+    confirmed: false,
+  });
 
   await client.query('insert into app.platform_admins (user_id) values ($1)', [
     ids.platform,

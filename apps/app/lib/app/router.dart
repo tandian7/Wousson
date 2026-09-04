@@ -34,6 +34,23 @@ abstract final class AppRoutes {
 /// connexion.
 const String _linkFailureParameter = 'lien';
 
+/// Parametre qui transporte un jeton d'invitation A TRAVERS la connexion.
+///
+/// UNE INVITATION SURVIT A SON LIEN. Le lien de courriel ne vaut qu'une
+/// fois -- un antivirus de messagerie l'ouvre parfois avant son
+/// destinataire, et Supabase renvoie alors `otp_expired`. L'invitation,
+/// elle, reste valable une semaine ou deux. Sans ce parametre, le jeton
+/// disparaissait au premier detour par l'ecran de connexion, et il ne
+/// restait plus qu'a en redemander une.
+const String _invitationParameter = 'invitation';
+
+/// Adresse de connexion qui ramene a l'invitation une fois la session
+/// ouverte.
+String signInWithInvitation(String token) => Uri(
+  path: AppRoutes.signIn,
+  queryParameters: <String, String>{_invitationParameter: token},
+).toString();
+
 /// Routeur de l'application.
 ///
 /// Il porte les redirections liees a la session et aux permissions. Ce
@@ -68,9 +85,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       // attendre laisserait l'exception a l'ecran le temps du chargement.
       final failure = authLinkFailure(state.uri);
       if (failure != null) {
+        // Le jeton d'invitation voyage avec la raison de l'echec : le lien
+        // est mort, l'invitation ne l'est pas.
+        final carried = state.uri.queryParameters['token'];
         return Uri(
           path: AppRoutes.signIn,
-          queryParameters: <String, String>{_linkFailureParameter: failure},
+          queryParameters: <String, String>{
+            _linkFailureParameter: failure,
+            if (carried != null && carried.isNotEmpty)
+              _invitationParameter: carried,
+          },
         ).toString();
       }
 
@@ -111,6 +135,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       final signedIn = session.value != null;
       if (!signedIn) {
         return path == AppRoutes.signIn ? null : AppRoutes.signIn;
+      }
+
+      // Connecte, avec une invitation en attente : on la termine AVANT
+      // toute autre chose. Le perimetre n'est pas encore consulte, et
+      // c'est voulu -- l'invite n'en a justement pas, et le renvoyer vers
+      // « Aucun acces » lui retirerait la cle qu'il tient en main.
+      final pending = state.uri.queryParameters[_invitationParameter];
+      if (path == AppRoutes.signIn && pending != null && pending.isNotEmpty) {
+        return Uri(
+          path: AppRoutes.acceptInvitation,
+          queryParameters: <String, String>{'token': pending},
+        ).toString();
       }
 
       // Connecte, mais le perimetre n'est pas encore charge.

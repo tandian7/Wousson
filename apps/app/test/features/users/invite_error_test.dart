@@ -48,6 +48,14 @@ class _DepotQuiEchoue implements UsersRepository {
   Future<void> revokeInvitation(String invitationId) async {}
 
   @override
+  Future<AcceptedInvitation> acceptInvitation(String token) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<InvitationPreview> previewInvitation(String token) async =>
+      throw UnimplementedError();
+
+  @override
   Future<void> removeMember(String userId) async {}
 
   @override

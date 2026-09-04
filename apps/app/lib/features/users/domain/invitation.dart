@@ -220,3 +220,111 @@ class InvitationFailure implements Exception {
   @override
   String toString() => message;
 }
+
+/// Ce qu'une invitation propose, avant d'etre acceptee.
+///
+/// L'ACCEPTATION EST LA DERNIERE ETAPE. L'ecran lit d'abord, compose son
+/// formulaire de premiere inscription, et n'ecrit qu'a la validation.
+/// Accepter des l'ouverture du lien consommait l'invitation de quelqu'un
+/// qui n'avait encore ni nom ni mot de passe.
+///
+/// CES VALEURS SONT D'AFFICHAGE. L'acceptation ne recoit que le jeton et
+/// relit tout depuis l'invitation : le navigateur ne peut donc pas
+/// negocier son organisation, sa ferme ni son role en modifiant ce qu'il
+/// vient de lire.
+class InvitationPreview {
+  const InvitationPreview({
+    required this.email,
+    required this.profileComplete,
+    this.organizationName,
+    this.role,
+    this.farmName,
+  });
+
+  factory InvitationPreview.fromRow(Map<String, Object?> row) {
+    return InvitationPreview(
+      email: row['email']! as String,
+      profileComplete: row['profile_complete'] == true,
+      organizationName: row['organization_name'] as String?,
+      role: OrgRole.tryParse(row['role'] as String?),
+      farmName: row['farm_name'] as String?,
+    );
+  }
+
+  /// Adresse invitee. Elle vient de l'invitation, pas de la saisie : le
+  /// formulaire l'affiche sans la rendre modifiable.
+  final String email;
+
+  /// Le compte porte-t-il deja un nom ?
+  ///
+  /// Faux pour un compte cree par l'invitation : il lui faut le parcours
+  /// complet, mot de passe compris. Vrai pour quelqu'un qui a deja un
+  /// compte Wousson : il n'a qu'a confirmer.
+  final bool profileComplete;
+
+  final String? organizationName;
+  final OrgRole? role;
+
+  /// Ferme de rattachement, ou `null` pour un responsable.
+  final String? farmName;
+}
+
+/// Ce qu'une invitation acceptee vient d'ouvrir.
+///
+/// Le nom de l'organisation vient du SERVEUR, pas du contexte recharge
+/// ensuite : l'ecran de bienvenue affichait l'identifiant technique quand
+/// le contexte n'etait pas encore revenu.
+class AcceptedInvitation {
+  const AcceptedInvitation({
+    required this.organizationId,
+    this.organizationName,
+    this.role,
+    this.farmId,
+  });
+
+  factory AcceptedInvitation.fromRow(Map<String, Object?> row) {
+    return AcceptedInvitation(
+      organizationId: row['organization_id']! as String,
+      organizationName: row['organization_name'] as String?,
+      role: OrgRole.tryParse(row['role'] as String?),
+      farmId: row['farm_id'] as String?,
+    );
+  }
+
+  final String organizationId;
+  final String? organizationName;
+  final OrgRole? role;
+
+  /// Ferme de rattachement, ou `null` pour un responsable : il arbitre
+  /// entre ses fermes plutot que d'en occuper une.
+  final String? farmId;
+}
+
+/// Pourquoi une invitation n'a pas pu etre acceptee.
+///
+/// QUATRE REFUS, QUATRE CONDUITES. Une invitation expiree se redemande au
+/// responsable ; une invitation deja utilisee veut dire qu'on est deja
+/// membre et qu'il suffit de se connecter ; un compte deja engage ailleurs
+/// se libere d'abord. Un message unique -- « expiree ou deja utilisee » --
+/// laissait l'invite sans rien a tenter.
+///
+/// [unknownOrOtherAccount] confond volontairement le jeton inconnu et le
+/// jeton d'autrui : distinguer les deux dirait a qui essaie des jetons
+/// lesquels existent.
+enum InvitationRefusal {
+  unknownOrOtherAccount,
+  expired,
+  alreadyUsed,
+  otherOrganization,
+  unavailable,
+}
+
+/// L'invitation n'a pas ete acceptee. Rien n'a change cote serveur.
+class InvitationNotAccepted implements Exception {
+  const InvitationNotAccepted(this.reason);
+
+  final InvitationRefusal reason;
+
+  @override
+  String toString() => 'InvitationNotAccepted(${reason.name})';
+}
