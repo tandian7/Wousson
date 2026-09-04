@@ -1,7 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../core/config/app_config.dart';
-import '../../../core/permissions/roles.dart';
 import '../../users/domain/invitation.dart';
 import '../domain/platform_organization.dart';
 
@@ -43,13 +42,6 @@ abstract interface class PlatformRepository {
   Future<void> createFarm({
     required String organizationId,
     required String name,
-  });
-
-  /// Invite un membre dans une organisation designee.
-  Future<String> inviteToOrganization({
-    required String organizationId,
-    required String email,
-    required OrgRole role,
   });
 
   /// Abonnements des organisations clientes, plan compris.
@@ -400,23 +392,6 @@ class SupabasePlatformRepository implements PlatformRepository {
         .update(<String, Object?>{'status': status})
         .eq('user_id', userId)
         .eq('organization_id', organizationId);
-  }
-
-  @override
-  Future<String> inviteToOrganization({
-    required String organizationId,
-    required String email,
-    required OrgRole role,
-  }) async {
-    final response = await _client.rpc<Map<String, Object?>>(
-      'create_invitation',
-      params: <String, Object?>{
-        'p_email': email,
-        'p_role': role.wireName,
-        'p_organization_id': organizationId,
-      },
-    );
-    return response['token']! as String;
   }
 }
 
