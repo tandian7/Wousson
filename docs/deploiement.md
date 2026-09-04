@@ -120,6 +120,12 @@ base locale est protégée :
 **Les redirections sont une liste fermée.** Une URL absente fait refuser le
 lien par Supabase, et la personne reste dehors sans comprendre pourquoi.
 
+L'application demande explicitement `https://app.wousson.com/reset-password`
+comme retour de réinitialisation (`PASSWORD_RESET_REDIRECT`, posé par la CI
+depuis la variable `APP_URL`). Sans cette valeur, Supabase retombe sur la
+Site URL, c'est-à-dire la racine, et le lien ne mène pas à l'écran de
+choix du mot de passe.
+
 `enable_signup = false` : l'inscription libre est fermée. Les organisations
 s'ouvrent depuis la console plateforme, par un compte `platform_admin`.
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/auth/auth_link_failure.dart';
 import '../core/permissions/access_control.dart';
 import '../features/auth/presentation/new_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
@@ -16,11 +17,21 @@ import 'shell/shell_routes.dart';
 abstract final class AppRoutes {
   const AppRoutes._();
 
+  /// Racine du site.
+  ///
+  /// C'est la ou Supabase depose l'utilisateur quand aucune redirection
+  /// n'est demandee, et c'est ce qu'on tape dans un navigateur.
+  static const String root = '/';
+
   static const String signIn = '/sign-in';
   static const String noAccess = '/no-access';
   static const String acceptInvitation = '/accept-invitation';
   static const String resetPassword = '/reset-password';
 }
+
+/// Parametre qui transporte la raison d'un lien refuse jusqu'a l'ecran de
+/// connexion.
+const String _linkFailureParameter = 'lien';
 
 /// Routeur de l'application.
 ///
@@ -45,6 +56,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       final session = ref.read(authUserProvider);
       final scopeAsync = ref.read(accessScopeProvider);
       final path = state.uri.path;
+
+      // UN LIEN REFUSE SE LIT AVANT TOUT LE RESTE. Supabase ramene
+      // l'utilisateur sur la racine avec sa raison en parametres, et cette
+      // adresse ne correspond a aucune route : sans ce detour, il lisait
+      // « no routes for location » suivi de l'adresse brute.
+      //
+      // Avant meme la session : la raison ne depend pas d'elle, et
+      // attendre laisserait l'exception a l'ecran le temps du chargement.
+      final failure = authLinkFailure(state.uri);
+      if (failure != null) {
+        return Uri(
+          path: AppRoutes.signIn,
+          queryParameters: <String, String>{_linkFailureParameter: failure},
+        ).toString();
+      }
 
       // Session pas encore etablie : on laisse l'ecran courant, le splash
       // natif est encore affiche.
@@ -91,7 +117,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (path == AppRoutes.signIn || path == AppRoutes.noAccess) return home;
-      if (path == '/') return home;
+      if (path == AppRoutes.root) return home;
 
       // Une route dont la permission manque renvoie a l'accueil plutot que
       // d'afficher un ecran vide sans explication.
@@ -105,10 +131,21 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       return null;
     },
+    // Une adresse inconnue est une chose qui arrive : lien tronque par une
+    // messagerie, favori d'une version precedente. Ce qui ne doit pas
+    // arriver, c'est que l'utilisateur lise le nom d'une exception.
+    errorBuilder: (context, state) => const _UnknownLocationScreen(),
     routes: <RouteBase>[
+      // La racine ne s'affiche qu'entre deux redirections, le temps que la
+      // session se prononce. Sans route, cet instant est une exception.
+      GoRoute(
+        path: AppRoutes.root,
+        builder: (context, state) => const _StartingScreen(),
+      ),
       GoRoute(
         path: AppRoutes.signIn,
-        builder: (context, state) => const SignInScreen(),
+        builder: (context, state) =>
+            SignInScreen(notice: _noticeFrom(state.uri)),
       ),
       GoRoute(
         path: AppRoutes.noAccess,
@@ -140,6 +177,42 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// Message a poser sur l'ecran de connexion, ou `null`.
+String? _noticeFrom(Uri uri) {
+  final failure = uri.queryParameters[_linkFailureParameter];
+  return failure == null ? null : authLinkFailureMessage(failure);
+}
+
+/// Racine, le temps que la session se prononce.
+class _StartingScreen extends StatelessWidget {
+  const _StartingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+  }
+}
+
+/// Adresse qui ne correspond a aucune route.
+class _UnknownLocationScreen extends StatelessWidget {
+  const _UnknownLocationScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: WoussonEmptyState(
+        icon: Icons.link_off,
+        title: 'Adresse inconnue',
+        description:
+            'Cette adresse ne correspond a aucune page de Wousson. Le lien '
+            'est peut-etre incomplet.',
+        actionLabel: 'Aller a la connexion',
+        onAction: () => context.go(AppRoutes.signIn),
+      ),
+    );
+  }
+}
 
 /// Compte valide, mais sans acces.
 ///
