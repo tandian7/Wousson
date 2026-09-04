@@ -132,6 +132,7 @@ base locale est protégée :
 | Authentication → Sign In / Providers → Email | Secure email change | **désactivé** |
 | Authentication → SMTP Settings | hôte, port, utilisateur, clé Brevo | expéditeur `noreply@wousson.com`, nom `Wousson` |
 | Authentication → Emails → Reset Password | corps du message | doit porter `{{ .TokenHash }}`, voir ci-dessous |
+| Authentication → Emails → Invite user | corps du message | doit porter `{{ .ConfirmationURL }}`, voir ci-dessous |
 
 **Les redirections sont une liste fermée.** Une URL absente fait refuser le
 lien par Supabase, et la personne reste dehors sans comprendre pourquoi.
@@ -141,6 +142,30 @@ L'application ne demande plus de redirection : le modèle de courriel écrit
 l'adresse à partir de `{{ .SiteURL }}` et de `{{ .TokenHash }}`. Une Site URL
 qui ne serait pas `https://app.wousson.com` produirait donc un lien menant
 ailleurs, et personne ne pourrait choisir son mot de passe.
+
+### Le modèle « Invite user » doit porter `{{ .ConfirmationURL }}`
+
+C'est **l'inverse** de la règle du modèle précédent, et la différence est
+entière : un invité n'a pas encore de compte, donc la session que ce lien
+ouvre est le but, pas un accident. Quelqu'un qui a oublié son mot de passe,
+lui, en a déjà un.
+
+```html
+<a href="{{ .ConfirmationURL }}">Accepter l'invitation</a>
+```
+
+**Cette adresse est la seule qui transporte la redirection.**
+`invite-user` demande à GoTrue d'atterrir sur
+`https://app.wousson.com/accept-invitation?token=...`, et GoTrue ne place
+cette destination que dans `{{ .ConfirmationURL }}`. Un modèle qui
+construirait son lien à la main — par exemple
+`{{ .SiteURL }}/auth/v1/verify?token={{ .TokenHash }}&type=invite` — vérifie
+le jeton, **ouvre bien la session**, puis dépose l'invité sur la Site URL
+faute de redirection. Il y lit « Aucun accès », son invitation jamais
+acceptée, et rien ne dit pourquoi.
+
+Le symptôme est reconnaissable : le compte passe confirmé en base, une
+session existe, et `organization_members` reste vide.
 
 ### Le modèle « Reset Password » ne doit pas porter de lien de connexion
 
