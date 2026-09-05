@@ -132,12 +132,13 @@ Deux caches se cumulaient :
 * le **CDN**, qui servait `main.dart.js` avec `max-age=14400` — quatre heures
   pendant lesquelles un navigateur déjà venu n'a rien à demander à personne.
 
-Deux réglages ferment les deux, et ils vivent dans le dépôt :
+Trois réglages ferment les deux, et ils vivent dans le dépôt :
 
 | Où | Quoi |
 | --- | --- |
 | `.github/workflows/app.yml` | `flutter build web --pwa-strategy=none`, puis la remise en place de `web/flutter_service_worker.js` |
-| `apps/app/web/_headers` | `Cache-Control: no-cache` sur `index.html`, `flutter_bootstrap.js`, `main.dart.js`, `version.json` et le désinstalleur |
+| `.github/workflows/app.yml` | l'étape « Horodater les points d'entrée » |
+| `apps/app/web/_headers` | des règles `no-cache` — **sans effet sur Pages**, voir plus bas |
 
 `--pwa-strategy=none` écrase `flutter_service_worker.js` par un fichier
 **vide**, et un fichier vide ne suffit pas : il cesse bien d'intercepter, mais
@@ -145,6 +146,20 @@ il laisse la registration et les caches en place, et il ne recharge pas
 l'onglet ouvert. Celui du dépôt vide les caches, se désenregistre et renvoie
 les onglets à leur propre adresse. La CI échoue si ce fichier arrive vide dans
 le build.
+
+**`_headers` ne coupe pas le cache du CDN, et c'est vérifié.** Le fichier est
+bien consommé par Pages — `/_headers` ne se télécharge pas, la bascule SPA
+répond à sa place — mais `main.dart.js` continue de sortir en
+`max-age=14400` : Pages garde la main sur le `Cache-Control` de ses assets.
+Le fichier reste en place pour documenter la limite et porter une sonde
+(`X-Wousson-Cache`), qui dira le jour où ce comportement change.
+
+**Ce qui coupe réellement le cache, c'est l'adresse.** `index.html` est le seul
+fichier revalidé à chaque chargement. La CI y remplace `__BUILD_STAMP__` par
+l'empreinte du commit, et fait pointer le bootstrap vers `main.dart.js?v=<sha>` :
+une publication change donc ces deux adresses, et le navigateur va chercher le
+nouveau code au chargement suivant plutôt que quatre heures plus tard. La CI
+échoue si l'un des deux remplacements n'a pas eu lieu.
 
 L'application ne sait rien faire hors ligne (ADR-008) : ce worker n'apportait
 qu'un démarrage plus rapide, payé du risque de livrer du code périmé sans que

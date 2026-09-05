@@ -178,6 +178,35 @@ jobs:
             exit 1
           fi
 
+      # L EMPREINTE DU BUILD DANS L ADRESSE DES POINTS D ENTREE.
+      #
+      # Cloudflare Pages sert `flutter_bootstrap.js` et `main.dart.js` avec
+      # quatre heures de cache et garde la main dessus : une regle
+      # `Cache-Control` dans `_headers` ne les couvre pas -- verifie en
+      # production le 5 septembre 2026. Seul `index.html` est revalide a
+      # chaque chargement.
+      #
+      # Faire changer l adresse est donc le seul levier qui tienne sans
+      # reglage de tableau de bord. `index.html` pointe vers un bootstrap
+      # horodate, qui pointe vers un bundle horodate : une publication est
+      # visible au chargement suivant, pas quatre heures plus tard.
+      - name: Horodater les points d entree
+        run: |
+          stamp="${GITHUB_SHA:0:12}"
+          sed -i "s/__BUILD_STAMP__/$stamp/g" build/web/index.html
+          sed -i "s|\"main.dart.js\"|\"main.dart.js?v=$stamp\"|g" build/web/flutter_bootstrap.js
+
+          # Un remplacement muet ne doit pas passer : ce serait le retour
+          # silencieux du bug qu on ferme ici.
+          if ! grep -q "flutter_bootstrap.js?v=$stamp" build/web/index.html; then
+            echo "::error::index.html n a pas ete horodate."
+            exit 1
+          fi
+          if ! grep -q "main.dart.js?v=$stamp" build/web/flutter_bootstrap.js; then
+            echo "::error::flutter_bootstrap.js n a pas ete horodate."
+            exit 1
+          fi
+
       - name: Build Android
         run: flutter build apk --debug --dart-define-from-file=.env
 

@@ -68,7 +68,22 @@
     <img src="icons/splash-mark.png" alt="Wousson" width="80" height="100">
   </div>
 
-  <script src="flutter_bootstrap.js" async></script>
+  <!--
+    L'EMPREINTE DU BUILD EST DANS L'ADRESSE, et c'est ce qui garantit qu'une
+    correction publiee est celle qu'on execute.
+
+    Cloudflare Pages sert `flutter_bootstrap.js` et `main.dart.js` avec
+    quatre heures de cache, et garde la main dessus : une regle
+    `Cache-Control` dans `_headers` ne les couvre pas. Seul `index.html`
+    est revalide a chaque chargement -- il est donc le seul endroit d'ou
+    l'on peut faire changer une adresse.
+
+    La CI remplace ce jeton par l'empreinte du commit, et echoue si le
+    remplacement n'a pas eu lieu. Hors CI il reste tel quel : le serveur
+    ignore un parametre qu'il ne connait pas, et le build local fonctionne
+    comme avant.
+  -->
+  <script src="flutter_bootstrap.js?v=__BUILD_STAMP__" async></script>
   <script>
     // Le splash disparait lorsque Flutter a rendu sa premiere image.
     window.addEventListener('flutter-first-frame', function () {

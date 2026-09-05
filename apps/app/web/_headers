@@ -1,20 +1,25 @@
 # En-tetes Cloudflare Pages.
 #
-# UNE CORRECTION PUBLIEE DOIT ETRE CELLE QU'ON EXECUTE. Par defaut, Pages
-# sert `main.dart.js` avec `max-age=14400` : quatre heures pendant
-# lesquelles un navigateur deja venu peut continuer a executer l'ancien
-# code sans rien demander a personne. Le 5 septembre 2026, un correctif
-# verifie sur le CDN restait invisible cote client pour cette raison.
+# CE FICHIER NE SUFFIT PAS, ET C'EST VERIFIE. Pose le 5 septembre 2026
+# pour couper les quatre heures de cache que Pages applique a
+# `main.dart.js`, il a ete consomme par Pages -- `/_headers` ne se
+# telecharge pas, la bascule SPA repond a sa place -- mais l'en-tete servi
+# est reste `max-age=14400`. Pages garde la main sur le `Cache-Control` de
+# ses propres assets.
 #
-# `no-cache` NE VEUT PAS DIRE « ne pas garder ». Le fichier reste dans le
-# cache du navigateur ; il est simplement revalide a chaque chargement.
-# L'ETag rend cette revalidation gratuite : un 304 de quelques octets, pas
-# les quatre megaoctets du bundle. Le cout est un aller-retour, ce qui est
-# le prix juste pour ne jamais executer du code perime.
+# CE QUI MARCHE VRAIMENT est ailleurs : la CI horodate l'adresse de
+# `flutter_bootstrap.js` dans `index.html`, et celle de `main.dart.js`
+# dans le bootstrap. Comme `index.html` est le seul fichier revalide a
+# chaque chargement, une nouvelle publication change ces adresses et le
+# navigateur va chercher le nouveau code. Voir `.github/workflows/app.yml`,
+# etape « Horodater les points d entree ».
 #
-# Seuls les points d'entree sont concernes. Les polices, les icones et les
-# images portent un nom stable et un contenu stable : elles gardent le
-# cache long de Pages.
+# CE FICHIER RESTE pour deux raisons. Il documente la limite la ou on la
+# rencontre, et il porte une sonde : si `X-Wousson-Cache` apparait un jour
+# dans la reponse, c'est que Pages honore desormais ce fichier, et les
+# regles ci-dessous prendront effet d'elles-memes.
+#
+#   curl -sI https://app.wousson.com/main.dart.js | grep -i x-wousson-cache
 
 /index.html
   Cache-Control: no-cache
@@ -24,11 +29,12 @@
 
 /main.dart.js
   Cache-Control: no-cache
+  X-Wousson-Cache: sonde
 
 /version.json
   Cache-Control: no-cache
 
-# Le desinstalleur du service worker. Il doit etre relu a chaque passage,
+# Le desinstalleur de service worker. Il doit etre relu a chaque passage,
 # sinon les navigateurs qui portent encore l'ancien worker ne recevront
 # jamais l'ordre de le retirer.
 /flutter_service_worker.js
