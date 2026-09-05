@@ -176,6 +176,37 @@ curl -s https://app.wousson.com/main.dart.js | grep -c "Creer votre compte"
 comporte comme avant signifie que c'est le navigateur qui garde le sien : un
 rechargement forcé le prouve en dix secondes.
 
+## 2 ter. Les deux surfaces refusent l'encadrement
+
+Un audit (M-1) a relevé qu'un site piégé pouvait superposer l'application
+d'un leurre et faire déclencher un geste destructeur — « Retirer de
+l'organisation » — à un responsable connecté. Quatre en-têtes ferment cela,
+sur chaque surface :
+
+| Surface | Fichier |
+| --- | --- |
+| `wousson.com` | `apps/web/public/_headers`, copié dans `out/` par `next build` |
+| `app.wousson.com` | `apps/app/web/_headers`, copié dans `build/web` par `flutter build web` |
+
+**Aucune des deux surfaces ne peut les émettre autrement.** Un export
+statique Next n'a pas de `headers()`, et Flutter Web encore moins. `_headers`
+est le seul endroit où les poser.
+
+**Ils prennent effet, contrairement au `Cache-Control` ci-dessus.** Pages ne
+se réserve que le cache de ses propres assets ; il sert les autres en-têtes
+tels quels. À vérifier après chaque publication :
+
+```bash
+curl -sI https://wousson.com/     | grep -iE 'x-frame-options|frame-ancestors'
+curl -sI https://app.wousson.com/ | grep -iE 'x-frame-options|frame-ancestors'
+```
+
+Une réponse vide sur l'une des deux adresses rouvre M-1.
+
+**La CSP s'arrête à `frame-ancestors`.** Une politique complète demanderait
+`wasm-unsafe-eval` pour le moteur Flutter et une revue de chaque ressource ;
+la poser à moitié casserait l'application sans rien protéger de plus.
+
 ## 3. Réglages du tableau de bord Supabase
 
 `supabase/config.toml` **ne pilote que le poste de développement**. Ces trois

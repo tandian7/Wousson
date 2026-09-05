@@ -21,6 +21,28 @@
 #
 #   curl -sI https://app.wousson.com/main.dart.js | grep -i x-wousson-cache
 
+# CETTE APPLICATION NE S ENCADRE PAS. Un audit l a releve (M-1) : un site
+# piege pouvait la superposer d un leurre et faire declencher
+# « Retirer de l organisation » a un responsable connecte. C est elle
+# qui porte les gestes destructeurs.
+#
+# Contrairement au `Cache-Control` ci-dessous, ces en-tetes ne sont pas
+# des valeurs que Pages se reserve : il les sert. A verifier apres
+# publication --
+#
+#   curl -sI https://app.wousson.com/ | grep -i x-frame-options
+#
+# La CSP s arrete a `frame-ancestors`. Une politique complete demanderait
+# `wasm-unsafe-eval` pour le moteur Flutter et une revue de chaque
+# ressource ; la poser a moitie casserait l application sans rien
+# proteger de plus.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+
 /index.html
   Cache-Control: no-cache
 

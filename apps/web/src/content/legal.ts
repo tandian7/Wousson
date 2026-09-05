@@ -75,7 +75,13 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
       {
         title: 'Hébergement',
         blocks: [
-          { kind: 'text', text: 'Le site public est hébergé par Netlify.' },
+          {
+            kind: 'text',
+            text:
+              "Le site public et l'application sont hébergés par Cloudflare " +
+              'Pages, service de Cloudflare, Inc., 101 Townsend Street, San ' +
+              'Francisco, CA 94107, États-Unis.',
+          },
           {
             kind: 'text',
             text:
