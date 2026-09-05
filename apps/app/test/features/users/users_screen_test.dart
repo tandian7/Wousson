@@ -33,6 +33,7 @@ class FakeUsersRepository implements UsersRepository {
     required String email,
     required OrgRole role,
     String? farmId,
+    String? organizationId,
   }) async {
     return IssuedInvitation(
       invitationId: 'inv-1',

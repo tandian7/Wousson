@@ -20,6 +20,7 @@ import 'legal_identity_sheet.dart';
 import 'organizations_screen.dart'
     show platformOrganizationsProvider, platformRepositoryProvider;
 import 'permanent_delete_sheet.dart';
+import 'reinvite_manager_sheet.dart';
 
 /// Fiche d'une organisation cliente.
 ///
@@ -437,14 +438,41 @@ class _ManagersCard extends ConsumerWidget {
         children: <Widget>[
           // SANS RESPONSABLE ACTIF, L'ORGANISATION EST BLOQUEE : personne
           // ne peut plus inviter. C'est l'anomalie la plus couteuse de la
-          // plateforme, et elle doit se voir en rouge.
-          if (managers.where((m) => m.status == MemberStatus.active).isEmpty)
+          // plateforme, et elle doit se voir en rouge -- ET SE CORRIGER
+          // D'ICI. Le constat seul laissait la console sans issue : ouvrir
+          // un second client etait le seul geste possible.
+          if (managers
+              .where((m) => m.status == MemberStatus.active)
+              .isEmpty) ...<Widget>[
             const WoussonNotification(
               tone: WoussonNotificationTone.error,
               message:
                   'Aucun responsable actif. Personne ne peut inviter ni '
                   'piloter cette organisation.',
             ),
+            const SizedBox(height: WoussonSpacing.sm),
+            WoussonButton.primary(
+              label: 'Reinviter le responsable',
+              icon: Icons.mail_outline,
+              expanded: true,
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => ReinviteManagerSheet(
+                  organizationId: organization.id,
+                  organizationName: organization.name,
+                  // L'adresse d'un responsable ecarte est deja connue ;
+                  // celle d'une invitation jamais acceptee ne l'est pas,
+                  // faute de ligne de membre a lire.
+                  initialEmail: managers
+                      .map((m) => m.email)
+                      .whereType<String>()
+                      .firstOrNull,
+                ),
+              ),
+            ),
+            const SizedBox(height: WoussonSpacing.md),
+          ],
 
           for (final manager in managers)
             _ManagerRow(manager: manager, organizationId: organization.id),

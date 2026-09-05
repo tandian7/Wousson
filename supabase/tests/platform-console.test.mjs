@@ -178,6 +178,106 @@ export async function run(client) {
   });
 
   // ===================================================================
+  group('Reinvitation du responsable d un client');
+  // ===================================================================
+  //
+  // UN CLIENT SANS RESPONSABLE ACTIF EST UN CUL-DE-SAC : seul un
+  // responsable invite, donc plus personne ne peut rien. La plateforme
+  // n'appartenant a aucune organisation, elle doit pouvoir DESIGNER
+  // celle qu'elle vise -- sans quoi le seul geste possible etait
+  // d'ouvrir un second client, doublon compris.
+
+  await asUser(client, ids.platform, async () => {
+    await client.query('savepoint reinvite');
+
+    const first = await client.query(
+      `select public.create_invitation(
+         'responsable.repris@test.invalid', 'farm_manager'::public.org_role,
+         null, interval '14 days', $1
+       ) as v`,
+      [ids.orgA],
+    );
+    expectEqual(
+      "l'invitation vise l'organisation designee",
+      first.rows[0].v.organization_id,
+      ids.orgA,
+    );
+    expectEqual(
+      'et porte le role de responsable',
+      first.rows[0].v.role,
+      'farm_manager',
+    );
+
+    // Reinviter la meme adresse : l'ancienne cesse de valoir, et une
+    // seule invitation reste ouverte. Sans cela, deux liens vivants
+    // meneraient a la meme place et le premier ne serait jamais ferme.
+    const second = await client.query(
+      `select public.create_invitation(
+         'responsable.repris@test.invalid', 'farm_manager'::public.org_role,
+         null, interval '14 days', $1
+       ) as v`,
+      [ids.orgA],
+    );
+
+    const etats = await client.query(
+      `select status, count(*)::int as n from public.invitations
+       where organization_id = $1 and email = 'responsable.repris@test.invalid'
+       group by status order by status`,
+      [ids.orgA],
+    );
+    const parStatut = Object.fromEntries(
+      etats.rows.map((r) => [r.status, r.n]),
+    );
+    expectEqual('la reinvitation revoque la precedente', parStatut.revoked, 1);
+    expectEqual('et n en laisse qu une seule ouverte', parStatut.pending, 1);
+    check(
+      'le nouveau jeton n est pas l ancien',
+      second.rows[0].v.token !== first.rows[0].v.token,
+    );
+
+    await client.query('rollback to savepoint reinvite');
+    await client.query('release savepoint reinvite');
+  });
+
+  await asUser(client, ids.aManager, async () => {
+    await client.query('savepoint designation');
+
+    // LE PARAMETRE N'EST PAS UNE FAILLE : il est ignore pour qui n'est
+    // pas de la plateforme, au profit de sa propre organisation.
+    const forcee = await client.query(
+      `select public.create_invitation(
+         'tentative@test.invalid', 'field_agent'::public.org_role,
+         $1, interval '7 days', $2
+       ) as v`,
+      [ids.farmA1, ids.orgB],
+    );
+    expectEqual(
+      "un responsable ne peut pas inviter dans l'organisation d'un autre",
+      forcee.rows[0].v.organization_id,
+      ids.orgA,
+    );
+
+    await client.query('rollback to savepoint designation');
+    await client.query('release savepoint designation');
+  });
+
+  await asUser(client, ids.aAgent, async () => {
+    const denied = await callOrCode(
+      client,
+      `select public.create_invitation(
+         'agent.tente@test.invalid', 'farm_manager'::public.org_role,
+         null, interval '14 days', $1
+       ) as v`,
+      [ids.orgA],
+    );
+    expectEqual(
+      'un agent ne reinvite personne, meme en designant une organisation',
+      denied.code,
+      DENIED,
+    );
+  });
+
+  // ===================================================================
   group('Creation de fermes par la plateforme');
   // ===================================================================
 

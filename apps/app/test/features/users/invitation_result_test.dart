@@ -63,6 +63,86 @@ void main() {
     });
   });
 
+  group('Chaque cause d echec se corrige ailleurs', () {
+    // `email_not_sent` couvrait tout ce qui n etait pas un quota. Trois
+    // pannes qui se reglent a trois endroits differents -- SMTP du projet,
+    // cle serveur, liste de redirections -- portaient le meme mot, et
+    // aucune ne se distinguait de l autre a l ecran.
+    test('le serveur nomme la cause, et le client la traduit', () {
+      expect(
+        InvitationError.fromCode('email_provider_refused'),
+        InvitationError.emailProviderRefused,
+      );
+      expect(
+        InvitationError.fromCode('email_key_rejected'),
+        InvitationError.emailKeyRejected,
+      );
+      expect(
+        InvitationError.fromCode('email_link_refused'),
+        InvitationError.emailLinkRefused,
+      );
+    });
+
+    test('un code inconnu reste une erreur serveur, jamais un succes', () {
+      expect(
+        InvitationError.fromCode('quelque_chose_de_neuf'),
+        InvitationError.serverError,
+      );
+      expect(InvitationError.fromCode(null), isNull);
+    });
+
+    test('un relais refusant le message renvoie au SMTP et au modele', () {
+      final message = deliveryFailureMessage(
+        InvitationError.emailProviderRefused,
+        'responsable@example.com',
+      );
+
+      expect(message, contains('SMTP'));
+      expect(message, contains('Invite user'));
+      expect(message, contains('responsable@example.com'));
+    });
+
+    test('une cle refusee ne se confond pas avec un quota', () {
+      final cle = deliveryFailureMessage(
+        InvitationError.emailKeyRejected,
+        'responsable@example.com',
+      );
+      final quota = deliveryFailureMessage(
+        InvitationError.emailRateLimited,
+        'responsable@example.com',
+      );
+
+      expect(cle, contains('cle serveur'));
+      expect(cle, isNot(equals(quota)));
+    });
+
+    test('une redirection refusee le dit', () {
+      expect(
+        deliveryFailureMessage(
+          InvitationError.emailLinkRefused,
+          'responsable@example.com',
+        ),
+        contains('adresse d arrivee'),
+      );
+    });
+
+    test('les cinq causes d envoi produisent cinq messages distincts', () {
+      const causes = <InvitationError>[
+        InvitationError.emailRateLimited,
+        InvitationError.emailNotSent,
+        InvitationError.emailProviderRefused,
+        InvitationError.emailKeyRejected,
+        InvitationError.emailLinkRefused,
+      ];
+
+      final messages = causes
+          .map((c) => deliveryFailureMessage(c, 'x@example.com'))
+          .toSet();
+
+      expect(messages.length, causes.length);
+    });
+  });
+
   group('Ce que porte une invitation issue', () {
     test('un envoi reussi ne porte aucun probleme de livraison', () {
       final issued = IssuedInvitation(

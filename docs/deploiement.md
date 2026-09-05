@@ -222,6 +222,7 @@ base locale est protégée :
 | Authentication → SMTP Settings | hôte, port, utilisateur, clé Brevo | expéditeur `noreply@wousson.com`, nom `Wousson` |
 | Authentication → Emails → Reset Password | corps du message | doit porter `{{ .TokenHash }}`, voir ci-dessous |
 | Authentication → Emails → Invite user | corps du message | doit porter `{{ .ConfirmationURL }}`, voir ci-dessous |
+| Authentication → Emails → Magic Link | corps du message | doit porter `{{ .ConfirmationURL }}`, voir ci-dessous |
 
 **Les redirections sont une liste fermée.** Une URL absente fait refuser le
 lien par Supabase, et la personne reste dehors sans comprendre pourquoi.
@@ -255,6 +256,40 @@ acceptée, et rien ne dit pourquoi.
 
 Le symptôme est reconnaissable : le compte passe confirmé en base, une
 session existe, et `organization_members` reste vide.
+
+### Le modèle « Magic Link » sert aux réinvitations
+
+`inviteUserByEmail` **crée** le compte : elle refuse donc de servir deux
+fois la même adresse, avec « User already registered ». Réinviter quelqu'un
+qui a reçu un lien sans jamais s'en servir passe donc par un lien de
+connexion, envoyé au même point d'arrivée — `invite-user` s'en charge seule,
+et l'invitation en base est déjà là. Ce modèle doit donc porter, lui aussi :
+
+```html
+<a href="{{ .ConfirmationURL }}">Se connecter</a>
+```
+
+Le modèle par défaut le contient. Le vider ou le remplacer par une adresse
+écrite à la main casserait la réinvitation exactement comme pour
+« Invite user ».
+
+### Quand un envoi échoue, la réponse dit où regarder
+
+`invite-user` classe le refus de GoTrue plutôt que de tout appeler
+« courriel non parti ». Le message brut reste au journal de la fonction ;
+c'est la **catégorie** qui remonte à l'écran :
+
+| Code rendu | Ce qu'il faut ouvrir |
+| --- | --- |
+| `email_rate_limited` | rien : le quota se vide tout seul, réessayer plus tard |
+| `email_provider_refused` | Authentication → SMTP Settings, et le modèle « Invite user » |
+| `email_key_rejected` | Settings → API Keys : la clé serveur de la fonction |
+| `email_link_refused` | Authentication → URL Configuration → Redirect URLs |
+| `email_not_sent` | cause inconnue : lire le journal de la fonction |
+
+Aucun de ces codes ne dit si l'adresse a déjà un compte : la réponse d'un
+envoi réussi est la même qu'il s'agisse d'une invitation ou d'un lien de
+connexion. C'est ce que l'audit API-1 demande.
 
 ### Le modèle « Reset Password » ne doit pas porter de lien de connexion
 
@@ -397,6 +432,35 @@ reste propre, mais plus rien ne casse s'il dérive :
 supabase secrets list          # affiche les noms, jamais les valeurs
 supabase secrets set APP_URL=https://app.wousson.com
 ```
+
+**Le mieux est qu'il n'existe pas.** Le 5 septembre 2026, il valait encore
+`https://wousson-app.netlify.app`, posé le 31 août — avant Cloudflare.
+Chaque invitation de responsable portait donc un lien vers un hébergeur
+abandonné, qui répondait 404 ; et cette adresse n'étant pas dans la liste de
+redirections, GoTrue déposait de toute façon l'invité sur la Site URL. Rien
+dans le dépôt ne pouvait le dire : l'ancien domaine n'y figurait nulle part.
+
+```bash
+supabase secrets unset APP_URL   # `origins.ts` porte l'adresse, versionnée
+```
+
+Une adresse qui change d'hébergeur change dans un fichier relu à chaque
+revue, pas dans une valeur de tableau de bord que personne ne rouvre. Le
+test `apps/app/test/core/config/production_urls_test.dart` refuse désormais
+tout ancien hébergeur dans `lib/` et dans `supabase/functions/`.
+
+**Vérifier que le retrait a pris.** La liste d'origines CORS est construite
+à partir du même secret : si l'ancien domaine n'y est plus, `APP_ORIGIN` non
+plus.
+
+```bash
+curl -s -o /dev/null -D - -X OPTIONS "$SUPABASE_URL/functions/v1/invite-user" \
+  -H "Origin: https://wousson-app.netlify.app" \
+  -H "Access-Control-Request-Method: POST" | grep -i '^access-control-allow-origin'
+```
+
+Aucune ligne : l'origine est refusée, le worker a bien relu son
+environnement.
 
 ### Vérifier qu'une redirection est bien honorée
 

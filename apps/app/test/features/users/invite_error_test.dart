@@ -35,6 +35,7 @@ class _DepotQuiEchoue implements UsersRepository {
     required String email,
     required OrgRole role,
     String? farmId,
+    String? organizationId,
   }) async => throw panne;
 
   @override

@@ -171,6 +171,20 @@ enum InvitationError {
   /// fonction indisponible.
   emailNotSent('email_not_sent'),
 
+  /// Le relais a refuse le message : SMTP du projet absent ou mal regle,
+  /// ou modele « Invite user » que le moteur ne sait pas rendre.
+  ///
+  /// SE CORRIGE DANS LE TABLEAU DE BORD, pas dans l'application. Le dire
+  /// evite de chercher la panne du cote de l'invitation, qui est bien
+  /// creee.
+  emailProviderRefused('email_provider_refused'),
+
+  /// La cle serveur a ete refusee par le service d'authentification.
+  emailKeyRejected('email_key_rejected'),
+
+  /// L'adresse d'arrivee du lien n'est pas dans la liste du projet.
+  emailLinkRefused('email_link_refused'),
+
   /// Un secret serveur manque. Rien que l'utilisateur puisse corriger.
   misconfigured('misconfigured'),
 

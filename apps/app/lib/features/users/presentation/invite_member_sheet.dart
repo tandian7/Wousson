@@ -147,6 +147,17 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           'tard, ou transmettez le lien a la main.',
     InvitationError.emailNotSent =>
       'Le courriel n a pas pu partir. Transmettez le lien a la main.',
+    // LES TROIS CAUSES SE CORRIGENT CHEZ WOUSSON, pas chez le client. Le
+    // dire evite qu il cherche la faute dans sa saisie.
+    InvitationError.emailProviderRefused =>
+      'Le service d envoi a refuse le message. Transmettez le lien a la '
+          'main, et prevenez Wousson : le SMTP du projet est en cause.',
+    InvitationError.emailKeyRejected =>
+      'Le service d envoi a refuse notre cle. Transmettez le lien a la '
+          'main, et prevenez Wousson.',
+    InvitationError.emailLinkRefused =>
+      'L adresse d arrivee du lien n est pas autorisee. Transmettez le lien '
+          'a la main, et prevenez Wousson.',
     InvitationError.misconfigured =>
       "Le service d'invitation n'est pas configure. Prevenez Wousson : ce "
           "n'est pas quelque chose que vous pouvez corriger.",
@@ -336,11 +347,26 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
 }
 
 /// Ce qu'on dit quand le courriel n'est pas parti.
+/// CHAQUE CAUSE SE CORRIGE AILLEURS. Un quota s attend, un relais absent se
+/// regle dans le tableau de bord, une cle refusee se repose. Un message
+/// unique laissait chercher la panne du cote de l invitation, qui est
+/// pourtant bien creee dans les quatre cas.
 String deliveryFailureMessage(InvitationError? problem, String email) =>
     switch (problem) {
       InvitationError.emailRateLimited =>
         'Le quota de courriels est atteint : rien n a ete envoye a $email. '
             'L invitation existe, transmettez le lien ci-dessous.',
+      InvitationError.emailProviderRefused =>
+        'Le service d envoi a refuse le message : rien n est parti vers '
+            '$email. Verifiez le SMTP du projet et le modele « Invite user ». '
+            'L invitation existe, transmettez le lien ci-dessous.',
+      InvitationError.emailKeyRejected =>
+        'La cle serveur a ete refusee : rien n a ete envoye a $email. '
+            'L invitation existe, transmettez le lien ci-dessous.',
+      InvitationError.emailLinkRefused =>
+        'L adresse d arrivee du lien n est pas autorisee par le projet : '
+            'rien n a ete envoye a $email. L invitation existe, transmettez '
+            'le lien ci-dessous.',
       InvitationError.misconfigured =>
         'L envoi de courriels n est pas configure : rien n a ete envoye a '
             '$email. L invitation existe, transmettez le lien ci-dessous.',

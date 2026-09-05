@@ -48,7 +48,92 @@ const Code = {
   emailNotSent: 'email_not_sent',
   misconfigured: 'misconfigured',
   serverError: 'server_error',
+
+  // --- Pourquoi l'envoi a manque -----------------------------------------
+  //
+  // `email_not_sent` couvrait TOUT ce qui n'etait pas un quota, et c'est
+  // ce qui a coute une matinee de diagnostic : un relais SMTP absent, une
+  // cle serveur refusee et un modele de courriel casse produisaient le
+  // meme mot. Aucun des trois ne se corrige au meme endroit.
+  //
+  // Ces codes disent OU regarder, jamais ce que le service a repondu :
+  // le message brut reste au journal.
+
+  /** GoTrue a refuse la cle serveur : 401 ou 403 sur l'API d'administration. */
+  emailKeyRejected: 'email_key_rejected',
+
+  /** Le relais a refuse le message : SMTP absent, ou modele illisible. */
+  emailProviderRefused: 'email_provider_refused',
+
+  /** L'adresse d'atterrissage n'est pas dans la liste du projet. */
+  emailLinkRefused: 'email_link_refused',
 } as const;
+
+/**
+ * Ce que GoTrue vient de refuser, et ou le regler.
+ *
+ * ON NE RENVOIE JAMAIS SON TEXTE. Il nomme des adresses (« User already
+ * registered »), parfois des reglages ; l'audit API-1 l'a retire de la
+ * reponse. Ce qui sort ici est une CATEGORIE, choisie sur le statut HTTP
+ * et sur le code de GoTrue -- assez pour savoir quoi corriger, jamais
+ * assez pour apprendre qui a un compte.
+ */
+function classerEchecEnvoi(
+  status: number | undefined,
+  code: string | undefined,
+  message: string,
+): { code: string; note: string } {
+  const texte = message.toLowerCase();
+
+  if (status === 429 || code === 'over_email_send_rate_limit' ||
+      texte.includes('rate limit')) {
+    return {
+      code: Code.emailRateLimited,
+      note: "Le quota d'envoi est atteint. Reessayez plus tard.",
+    };
+  }
+
+  if (status === 401 || status === 403) {
+    return {
+      code: Code.emailKeyRejected,
+      note: "La cle serveur a ete refusee par le service d'authentification.",
+    };
+  }
+
+  // GoTrue repond 400/422 `validation_failed` quand l'adresse d'arrivee
+  // n'est pas dans sa liste de redirections.
+  if (texte.includes('redirect')) {
+    return {
+      code: Code.emailLinkRefused,
+      note: "L'adresse d'arrivee du lien n'est pas autorisee par le projet.",
+    };
+  }
+
+  // « Error sending invite email » : GoTrue a bien cree la demande, c'est
+  // l'expedition qui a echoue. SMTP absent ou mal regle, ou modele de
+  // courriel que le moteur ne sait pas rendre.
+  if ((status !== undefined && status >= 500) ||
+      texte.includes('error sending') || texte.includes('smtp') ||
+      texte.includes('mailer')) {
+    return {
+      code: Code.emailProviderRefused,
+      note: "Le service d'envoi a refuse le message : verifiez le SMTP du " +
+        'projet et le modele « Invite user ».',
+    };
+  }
+
+  return {
+    code: Code.emailNotSent,
+    note: "Le courriel n'a pas pu etre envoye.",
+  };
+}
+
+/** L'adresse a deja un compte : ce n'est pas une panne, c'est un autre envoi. */
+function dejaInscrit(status: number | undefined, code: string | undefined,
+  message: string): boolean {
+  return code === 'email_exists' || code === 'user_already_exists' ||
+    (status === 422 && message.toLowerCase().includes('already registered'));
+}
 
 /** Injectees par la plateforme. Voir `functions/.env.example`. */
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
@@ -65,8 +150,29 @@ function keyFrom(dictName: string, legacyName: string): string | undefined {
   const raw = Deno.env.get(dictName);
   if (raw) {
     try {
-      const parsed = JSON.parse(raw) as Record<string, string>;
-      if (parsed.default) return parsed.default;
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const candidate = parsed?.default;
+
+      // UNE CLE EST UNE CHAINE, ET RIEN D'AUTRE. `if (parsed.default)` a
+      // laissait passer un objet : le client posait alors
+      // `apikey: [object Object]`, et GoTrue repondait « Invalid API key »
+      // -- une panne qui ne se voit qu'a l'envoi, et qui ressemble a tout
+      // sauf a un probleme de configuration. Le dictionnaire peut aussi
+      // envelopper la valeur : on lit les deux formes, et on retombe sur
+      // l'ancienne cle pour le reste.
+      if (typeof candidate === 'string' && candidate.trim() !== '') {
+        return candidate;
+      }
+      if (candidate && typeof candidate === 'object') {
+        const enveloppee = (candidate as { api_key?: unknown }).api_key;
+        if (typeof enveloppee === 'string' && enveloppee.trim() !== '') {
+          return enveloppee;
+        }
+      }
+      console.error(
+        `${dictName} ne porte pas de cle 'default' exploitable ; ` +
+          `repli sur ${legacyName}.`,
+      );
     } catch {
       console.error(`${dictName} illisible ; repli sur ${legacyName}.`);
     }
@@ -148,6 +254,17 @@ Deno.serve(async (request) => {
     name?: string;
     manager_email?: string;
     farm_name?: string;
+    /**
+     * Organisation visee, pour l'equipe plateforme seule.
+     *
+     * ELLE NE DONNE AUCUN DROIT. `create_invitation` n'honore ce parametre
+     * que si l'appelant est `platform_admin` ; pour tout le monde d'autre,
+     * la valeur est ignoree au profit de sa propre organisation. Sans lui,
+     * la plateforme ne pouvait REINVITER personne : elle n'a pas
+     * d'organisation, et la fonction refusait donc « aucune organisation
+     * active ». Le seul geste possible etait d'ouvrir un nouveau client.
+     */
+    organization_id?: string;
   };
   try {
     payload = await request.json();
@@ -217,6 +334,12 @@ Deno.serve(async (request) => {
       p_email: email,
       p_role: payload.role,
       p_farm_id: payload.farm_id ?? null,
+      p_organization_id: payload.organization_id ?? null,
+      // MEME DUREE QU'A L'OUVERTURE DU CLIENT quand c'est la plateforme
+      // qui pose l'invitation : reinviter un responsable est le meme
+      // geste que l'inviter la premiere fois, et lui laisser deux
+      // semaines de moins n'aurait aucune raison d'etre.
+      p_valid_for: payload.organization_id ? '14 days' : '7 days',
     });
 
   if (createError) {
@@ -291,32 +414,61 @@ Deno.serve(async (request) => {
     delivered = true;
   } else {
     const raw = inviteError.message ?? '';
-    const lowered = raw.toLowerCase();
+    const status = inviteError.status;
+    const gotrueCode = (inviteError as { code?: string }).code;
 
-    // `email rate limit exceeded` vient de GoTrue, pas de Brevo. Le quota
-    // par defaut est bas ; il se releve en configurant un SMTP de projet.
-    // Le distinguer compte : l'invitation EXISTE, seul l'envoi a manque,
-    // et le lien reste transmissible a la main.
-    if (lowered.includes('rate limit')) {
-      deliveryCode = Code.emailRateLimited;
-    } else {
-      deliveryCode = Code.emailNotSent;
-    }
-
-    // ON NE PRETEND PAS AVOIR ENVOYE. Le repli precedent appelait
-    // `generateLink`, qui FABRIQUE un lien sans envoyer le moindre
-    // courriel, et marquait pourtant l'invitation comme delivree. Le
-    // responsable attendait un message qui ne partait jamais.
+    // --- L'ADRESSE A DEJA UN COMPTE ---------------------------------------
     //
-    // MAIS LE MESSAGE DE GOTRUE NE SORT PLUS. Il disait notamment
-    // « User already registered » : un responsable pouvait donc, en
-    // invitant une adresse quelconque, apprendre si elle avait deja un
-    // compte Wousson -- une enumeration rendue possible par la seule cle
-    // serveur. Un audit l'a releve (API-1). Le detail reste au journal.
-    deliveryNote = deliveryCode === Code.emailRateLimited
-      ? "Le quota d'envoi est atteint. Reessayez plus tard."
-      : "Le courriel n'a pas pu etre envoye.";
-    console.error(`Envoi impossible (${deliveryCode}) : ${raw}`);
+    // `inviteUserByEmail` CREE le compte : elle refuse donc de servir deux
+    // fois. C'etait un cul-de-sac -- toute reinvitation d'une adresse deja
+    // invitee echouait, et la seule issue etait de recopier un lien que le
+    // destinataire ne pouvait de toute facon pas ouvrir : sans mot de
+    // passe et sans inscription libre, il n'avait aucun moyen d'ouvrir la
+    // session que `accept_invitation` exige.
+    //
+    // Un lien de connexion regle exactement cela. C'est le meme GoTrue, le
+    // meme atterrissage, et l'invitation en base est deja la : le
+    // destinataire arrive connecte sur son formulaire d'acceptation.
+    //
+    // LE RESULTAT NE DIT PAS LEQUEL DES DEUX ENVOIS A EU LIEU. Repondre
+    // « cette adresse avait deja un compte » rendrait a l'appelant
+    // l'enumeration que l'audit API-1 lui a retiree.
+    if (dejaInscrit(status, gotrueCode, raw)) {
+      const { error: linkError } = await asAdmin.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: acceptUrl, shouldCreateUser: false },
+      });
+
+      if (!linkError) {
+        delivered = true;
+        console.info('Adresse deja inscrite : lien de connexion envoye.');
+      } else {
+        const classe = classerEchecEnvoi(
+          linkError.status,
+          (linkError as { code?: string }).code,
+          linkError.message ?? '',
+        );
+        deliveryCode = classe.code;
+        deliveryNote = classe.note;
+        console.error(
+          `Lien de connexion impossible (${classe.code}) : ${linkError.message}`,
+        );
+      }
+    } else {
+      // ON NE PRETEND PAS AVOIR ENVOYE. Le repli precedent appelait
+      // `generateLink`, qui FABRIQUE un lien sans envoyer le moindre
+      // courriel, et marquait pourtant l'invitation comme delivree. Le
+      // responsable attendait un message qui ne partait jamais.
+      //
+      // MAIS LE MESSAGE DE GOTRUE NE SORT PLUS : voir `classerEchecEnvoi`.
+      // Ce qui sort est la categorie ; le texte reste au journal.
+      const classe = classerEchecEnvoi(status, gotrueCode, raw);
+      deliveryCode = classe.code;
+      deliveryNote = classe.note;
+      console.error(
+        `Envoi impossible (${classe.code}, statut ${status ?? '?'}) : ${raw}`,
+      );
+    }
   }
 
   // L'invitation EXISTE meme si l'envoi a echoue. Le lien est renvoye,

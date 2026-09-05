@@ -18,10 +18,19 @@ abstract interface class UsersRepository {
 
   Future<List<Invitation>> invitations();
 
+  /// Invite [email] avec [role], et fait partir le courriel.
+  ///
+  /// [organizationId] N'EST HONORE QUE POUR L'EQUIPE PLATEFORME, et le
+  /// serveur en juge seul : `create_invitation` ignore ce parametre pour
+  /// tout autre appelant, au profit de sa propre organisation. Il sert a
+  /// reinviter le responsable d'un client depuis la console -- la
+  /// plateforme n'appartenant a aucune organisation, sans lui la fonction
+  /// refusait « aucune organisation active ».
   Future<IssuedInvitation> invite({
     required String email,
     required OrgRole role,
     String? farmId,
+    String? organizationId,
   });
 
   Future<void> revokeInvitation(String invitationId);
@@ -191,6 +200,7 @@ class SupabaseUsersRepository implements UsersRepository {
     required String email,
     required OrgRole role,
     String? farmId,
+    String? organizationId,
   }) async {
     // DEUX CHEMINS, ET LE SECOND N'EST PAS UN PIS-ALLER.
     //
@@ -198,10 +208,11 @@ class SupabaseUsersRepository implements UsersRepository {
     // tente l'envoi du courriel avec la cle serveur. L'autorisation reste
     // celle de l'utilisateur, jamais celle de la fonction.
     //
-    // Mais elle peut ne pas etre deployee -- et elle ne l'est pas encore.
-    // Sans repli, inviter quelqu'un echouait purement et simplement : le
-    // responsable ne pouvait constituer aucune equipe, alors que
-    // PostgreSQL, lui, etait pret a enregistrer l'invitation.
+    // Elle est deployee. Mais un deploiement n'est pas une garantie : une
+    // fonction se supprime, un projet se recree, et le repli couvre aussi
+    // le reseau coupe. Sans lui, inviter quelqu'un echouerait purement et
+    // simplement -- le responsable ne pourrait constituer aucune equipe,
+    // alors que PostgreSQL, lui, est pret a enregistrer l'invitation.
     //
     // Le repli appelle donc `create_invitation` directement. C'est la MEME
     // fonction que celle employee par l'Edge Function, avec les memes
@@ -234,13 +245,19 @@ class SupabaseUsersRepository implements UsersRepository {
           'email': email,
           'role': role.wireName,
           'farm_id': ?farmId,
+          'organization_id': ?organizationId,
         },
       );
     } on supabase.FunctionException catch (error) {
       // RIEN N'A ETE CREE : on enregistre l'invitation nous-memes, la creer
       // est le geste utile et l'envoyer un confort.
       if (nothingWasCreated(error.status)) {
-        return _inviteWithoutEmail(email: email, role: role, farmId: farmId);
+        return _inviteWithoutEmail(
+          email: email,
+          role: role,
+          farmId: farmId,
+          organizationId: organizationId,
+        );
       }
 
       // LA FONCTION A TOURNE, ET ELLE A REFUSE. Adresse deja membre, role
@@ -257,7 +274,12 @@ class SupabaseUsersRepository implements UsersRepository {
       );
     } on Object {
       // Aucune reponse exploitable, et pas meme un statut a lire.
-      return _inviteWithoutEmail(email: email, role: role, farmId: farmId);
+      return _inviteWithoutEmail(
+        email: email,
+        role: role,
+        farmId: farmId,
+        organizationId: organizationId,
+      );
     }
 
     // A PARTIR D'ICI LA FONCTION A REPONDU 2xx. On ne rejoue plus rien :
@@ -307,6 +329,7 @@ class SupabaseUsersRepository implements UsersRepository {
     required String email,
     required OrgRole role,
     String? farmId,
+    String? organizationId,
   }) async {
     final payload = await _client.rpc<Map<String, dynamic>>(
       'create_invitation',
@@ -314,6 +337,10 @@ class SupabaseUsersRepository implements UsersRepository {
         'p_email': email,
         'p_role': role.wireName,
         'p_farm_id': farmId,
+        'p_organization_id': organizationId,
+        // Meme duree qu'a l'ouverture du client quand c'est la plateforme
+        // qui pose l'invitation. Voir `invite-user`.
+        'p_valid_for': organizationId == null ? '7 days' : '14 days',
       },
     );
 
