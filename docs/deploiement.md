@@ -118,6 +118,49 @@ conclut qu'ils ne sont jamais partis.
 c'est une adresse d'émission. Les réponses éventuelles retomberont chez
 OVH, ce qui est le comportement voulu.
 
+## 2 bis. Le navigateur doit exécuter le code publié
+
+**Une correction publiée n'est pas une correction livrée.** Le 5 septembre
+2026, un correctif vérifié octet par octet sur le CDN restait invisible côté
+client. Le diagnostic a coûté une soirée, parce que tout le reste semblait
+juste — jeton, redirection, RLS, routage — sauf le code réellement exécuté.
+
+Deux caches se cumulaient :
+
+* le **service worker** de Flutter, installé par la stratégie PWA par défaut,
+  qui sert son `main.dart.js` en cache tant qu'il ne s'est pas mis à jour ;
+* le **CDN**, qui servait `main.dart.js` avec `max-age=14400` — quatre heures
+  pendant lesquelles un navigateur déjà venu n'a rien à demander à personne.
+
+Deux réglages ferment les deux, et ils vivent dans le dépôt :
+
+| Où | Quoi |
+| --- | --- |
+| `.github/workflows/app.yml` | `flutter build web --pwa-strategy=none`, puis la remise en place de `web/flutter_service_worker.js` |
+| `apps/app/web/_headers` | `Cache-Control: no-cache` sur `index.html`, `flutter_bootstrap.js`, `main.dart.js`, `version.json` et le désinstalleur |
+
+`--pwa-strategy=none` écrase `flutter_service_worker.js` par un fichier
+**vide**, et un fichier vide ne suffit pas : il cesse bien d'intercepter, mais
+il laisse la registration et les caches en place, et il ne recharge pas
+l'onglet ouvert. Celui du dépôt vide les caches, se désenregistre et renvoie
+les onglets à leur propre adresse. La CI échoue si ce fichier arrive vide dans
+le build.
+
+L'application ne sait rien faire hors ligne (ADR-008) : ce worker n'apportait
+qu'un démarrage plus rapide, payé du risque de livrer du code périmé sans que
+rien ne le dise.
+
+**En cas de doute sur ce qui est réellement en ligne**, chercher dans le bundle
+servi un texte que seul le nouveau code contient :
+
+```bash
+curl -s https://app.wousson.com/main.dart.js | grep -c "Creer votre compte"
+```
+
+`0` signifie que le CDN sert encore l'ancien build. `1` avec un écran qui se
+comporte comme avant signifie que c'est le navigateur qui garde le sien : un
+rechargement forcé le prouve en dix secondes.
+
 ## 3. Réglages du tableau de bord Supabase
 
 `supabase/config.toml` **ne pilote que le poste de développement**. Ces trois

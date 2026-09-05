@@ -1,0 +1,35 @@
+# En-tetes Cloudflare Pages.
+#
+# UNE CORRECTION PUBLIEE DOIT ETRE CELLE QU'ON EXECUTE. Par defaut, Pages
+# sert `main.dart.js` avec `max-age=14400` : quatre heures pendant
+# lesquelles un navigateur deja venu peut continuer a executer l'ancien
+# code sans rien demander a personne. Le 5 septembre 2026, un correctif
+# verifie sur le CDN restait invisible cote client pour cette raison.
+#
+# `no-cache` NE VEUT PAS DIRE « ne pas garder ». Le fichier reste dans le
+# cache du navigateur ; il est simplement revalide a chaque chargement.
+# L'ETag rend cette revalidation gratuite : un 304 de quelques octets, pas
+# les quatre megaoctets du bundle. Le cout est un aller-retour, ce qui est
+# le prix juste pour ne jamais executer du code perime.
+#
+# Seuls les points d'entree sont concernes. Les polices, les icones et les
+# images portent un nom stable et un contenu stable : elles gardent le
+# cache long de Pages.
+
+/index.html
+  Cache-Control: no-cache
+
+/flutter_bootstrap.js
+  Cache-Control: no-cache
+
+/main.dart.js
+  Cache-Control: no-cache
+
+/version.json
+  Cache-Control: no-cache
+
+# Le desinstalleur du service worker. Il doit etre relu a chaque passage,
+# sinon les navigateurs qui portent encore l'ancien worker ne recevront
+# jamais l'ordre de le retirer.
+/flutter_service_worker.js
+  Cache-Control: no-cache

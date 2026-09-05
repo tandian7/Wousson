@@ -144,8 +144,39 @@ jobs:
             exit 1
           fi
 
+      # `--pwa-strategy=none` : AUCUN SERVICE WORKER.
+      #
+      # La strategie par defaut en installe un et met le bundle en cache.
+      # Le 5 septembre 2026, une correction publiee et verifiee sur le CDN
+      # n atteignait pas le navigateur -- il servait l ancien
+      # `main.dart.js` depuis ce cache. Le diagnostic a demande une
+      # soiree : tout semblait juste, sauf le code reellement execute.
+      #
+      # L application ne sait rien faire hors ligne (ADR-008) : ce worker
+      # n apportait donc qu un demarrage plus rapide, paye du risque de
+      # livrer du code perime sans que rien ne le dise.
+      #
+      # `web/flutter_service_worker.js` prend sa place : il desinstalle
+      # ceux qui sont deja enregistres chez les visiteurs precedents.
       - name: Build Web
-        run: flutter build web --release --dart-define-from-file=.env
+        run: flutter build web --release --pwa-strategy=none --dart-define-from-file=.env
+
+      # `--pwa-strategy=none` ECRASE ce fichier par un fichier vide, et un
+      # fichier vide ne suffit pas : il cesse bien d intercepter, mais il
+      # laisse la registration et les caches en place, et il ne recharge
+      # pas l onglet ouvert. Le visiteur resterait donc sur l ancien code
+      # jusqu a ce qu il recharge lui-meme -- le piege qu on ferme ici.
+      #
+      # Le notre vide les caches, se desenregistre, et renvoie les onglets
+      # a leur propre adresse.
+      - name: Remettre le desinstalleur de service worker
+        run: |
+          cp web/flutter_service_worker.js build/web/flutter_service_worker.js
+          if [ ! -s build/web/flutter_service_worker.js ]; then
+            echo "::error::Le desinstalleur de service worker est vide."
+            echo "::error::Les navigateurs deja venus garderaient leur cache."
+            exit 1
+          fi
 
       - name: Build Android
         run: flutter build apk --debug --dart-define-from-file=.env
