@@ -107,14 +107,9 @@ export async function seed(client) {
 
   // --- Organisations et fermes ---------------------------------------
   await client.query(
-    // FENETRE DE SAISIE GRANDE OUVERTE. Le jeu de test porte des dates
-    // reparties sur plusieurs annees -- un arrivage de 2025, une facture
-    // de l'exercice precedent. Avec la fenetre par defaut, ces lignes
-    // seraient refusees par `enforce_backfill_window`, et on testerait le
-    // declencheur au lieu de ce que chaque suite vise.
-    `insert into public.organizations (id, name, slug, backfill_days) values
-       ($1, 'Organisation Alpha', 'test-alpha', 3650),
-       ($2, 'Organisation Beta',  'test-beta',  3650)`,
+    `insert into public.organizations (id, name, slug) values
+       ($1, 'Organisation Alpha', 'test-alpha'),
+       ($2, 'Organisation Beta',  'test-beta')`,
     [ids.orgA, ids.orgB],
   );
 

@@ -113,11 +113,11 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
-      // LA FENETRE DE L'ORGANISATION, comme toute saisie datee. Elle
-      // portait deux ans en dur : une ferme qui reprenait plus loin
-      // enregistrait sa production sans pouvoir declarer le cheptel qui
-      // l'avait pondue.
-      firstDate: backfillEarliestDay(ref.watch(backfillDaysProvider)),
+      // AUCUNE LIMITE VERS LE PASSE. Une ferme qui reprend son cahier
+      // declare le cheptel avant la production qu'il a pondue ; borner ce
+      // calendrier plus haut que les autres rendait la mise en place
+      // impossible a dater.
+      firstDate: woussonCalendarFloor,
       lastDate: DateTime.now(),
     );
     if (picked != null) onPicked(productionDay(picked));

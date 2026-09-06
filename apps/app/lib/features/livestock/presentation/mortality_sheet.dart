@@ -136,7 +136,6 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
               label: 'Jour de la mortalite',
               value: _occurredOn,
               enabled: !_submitting,
-              earliest: backfillEarliestDay(ref.watch(backfillDaysProvider)),
               onPicked: (day) => setState(() => _occurredOn = day),
             ),
             const SizedBox(height: WoussonSpacing.lg),

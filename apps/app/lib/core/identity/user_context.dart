@@ -20,7 +20,6 @@ class UserContext {
     this.organizationId,
     this.organizationName,
     this.organizationCurrency,
-    this.backfillDays = 92,
     this.receivableDueDays = 30,
     this.role,
     this.status,
@@ -37,7 +36,6 @@ class UserContext {
       organizationId = null,
       organizationName = null,
       organizationCurrency = null,
-      backfillDays = 92,
       receivableDueDays = 30,
       role = null,
       status = null,
@@ -60,7 +58,6 @@ class UserContext {
       organizationId: json['organization_id'] as String?,
       organizationName: json['organization_name'] as String?,
       organizationCurrency: json['organization_currency'] as String?,
-      backfillDays: (json['backfill_days'] as num?)?.toInt() ?? 92,
       receivableDueDays: (json['receivable_due_days'] as num?)?.toInt() ?? 30,
       role: OrgRole.tryParse(json['role'] as String?),
       status: MemberStatus.tryParse(json['status'] as String?),
@@ -84,23 +81,6 @@ class UserContext {
   final String? organizationId;
   final String? organizationName;
   final String? organizationCurrency;
-
-  /// Jusqu'ou une saisie peut remonter, en jours, aujourd'hui compris.
-  ///
-  /// UNE SEULE FENETRE POUR TOUTE ECRITURE DATEE : collecte, cheptel,
-  /// stock, depense, vente, encaissement. Trois fenetres coexistaient,
-  /// dont deux ecrites en dur ; une ferme qui reprenait deux ans de
-  /// cahier saisissait sa production sans pouvoir saisir ce qu'elle
-  /// avait coute.
-  ///
-  /// REGLAGE D'ORGANISATION, pas constante de produit. Une ferme qui
-  /// arrive avec dix ans de cahier n'a pas le meme besoin qu'une ferme
-  /// en regime de croisiere, ou une fenetre large devient une
-  /// invitation a saisir de memoire.
-  ///
-  /// Le defaut vaut pour un contexte incomplet : mieux vaut la valeur
-  /// du serveur qu'un zero qui interdirait toute saisie.
-  final int backfillDays;
 
   /// Au bout de combien de jours un impaye est signale en retard.
   ///

@@ -8,7 +8,8 @@ import 'package:wousson/shared/widgets/wousson_date_field.dart';
 /// DEUX BESOINS DISTINCTS. Rattraper une journee manquee se fait dans la
 /// semaine. Saisir l'historique d'une ferme qui arrive sur Wousson, c'est
 /// remonter des mois de cahier : ce n'est pas de la reconstitution de
-/// memoire, c'est une reprise de donnees.
+/// memoire, c'est une reprise de donnees. Le second n'a plus de borne
+/// (ADR-015) ; c'est le serveur qui refuse l'autre bout, demain.
 void main() {
   group('Un mois designe toujours la meme requete', () {
     test('deux jours du meme mois ne font qu une cle', () {
@@ -94,125 +95,69 @@ void main() {
     });
   });
 
-  group('La fenetre de rattrapage', () {
-    // LA VRAIE FONCTION, PAS SA COPIE. Ces cas reecrivaient la formule ;
-    // ils passaient donc meme si l'application calculait autre chose.
-    // `backfillEarliestDay` est celle que la collecte, la mortalite et la
-    // sortie d'aliment appellent toutes les trois.
-    DateTime premierJourSaisissable(DateTime today, int backfillDays) =>
-        backfillEarliestDay(backfillDays, from: today);
-
-    test('sept jours ouvrent la semaine, pas huit dates', () {
-      final today = DateTime(2026, 8, 31);
-      final premier = premierJourSaisissable(today, 7);
-
-      expect(premier, DateTime(2026, 8, 25));
-      expect(today.difference(premier).inDays, 6);
+  group('Le calendrier de saisie', () {
+    // AUCUNE LIMITE VERS LE PASSE. Le plancher n'est pas une regle metier
+    // -- le serveur n'en tient plus -- mais la premiere date que
+    // `showDatePicker` exige. Il doit preceder tout cahier qu'une ferme
+    // puisse apporter.
+    test('le plancher precede tout cahier de ferme', () {
+      expect(woussonCalendarFloor, DateTime(2000));
+      expect(woussonCalendarFloor.isBefore(DateTime(2018)), isTrue);
     });
 
-    test('le defaut de quatre-vingt-douze jours couvre trois mois', () {
-      final today = DateTime(2026, 8, 31);
-
-      expect(premierJourSaisissable(today, 92), DateTime(2026, 6, 1));
-    });
-
-    test('la fenetre traverse le changement d annee', () {
-      final today = DateTime(2026, 2, 15);
-
-      expect(premierJourSaisissable(today, 92), DateTime(2025, 11, 16));
-    });
-
-    test('la borne haute du serveur ouvre deux ans', () {
-      final today = DateTime(2026, 8, 31);
-      final premier = premierJourSaisissable(today, 730);
-
-      expect(today.difference(premier).inDays, 729);
-      expect(premier.year, 2024);
-    });
-
-    test('un reglage etroit reste utilisable', () {
-      // SEPT EST LE MINIMUM SERVEUR. En dessous, un oubli du lundi ne se
-      // rattraperait plus le lundi suivant.
-      final today = DateTime(2026, 8, 31);
+    test('il ouvre bien au-dela de l ancienne fenetre de trois mois', () {
+      final ancienneFenetre = DateTime(
+        2026,
+        8,
+        31,
+      ).difference(woussonCalendarFloor).inDays;
 
       expect(
-        premierJourSaisissable(today, 7).isBefore(today),
-        isTrue,
-        reason: 'la fenetre la plus etroite doit encore ouvrir des jours',
-      );
-    });
-
-    test('elle depasse largement l ancienne semaine figee', () {
-      final today = DateTime(2026, 8, 31);
-      final ancienneLimite = today.subtract(const Duration(days: 7));
-
-      expect(
-        premierJourSaisissable(today, 92).isBefore(ancienneLimite),
-        isTrue,
+        ancienneFenetre,
+        greaterThan(3650),
         reason:
-            'sept jours suffisaient a rattraper un oubli, pas a reprendre '
-            'le cahier d une ferme',
+            'dix ans etait le plafond du reglage supprime ; le calendrier '
+            'doit ouvrir plus loin que ce que ce reglage permettait',
       );
-    });
-
-    // TOUTES LES SAISIES DATEES PARTAGENT LA MEME FENETRE. Il pouvait
-    // rattraper la collecte du 28 sans pouvoir dater la mortalite du 28 :
-    // le taux de mortalite du 28 restait faux pour toujours. Et la depense
-    // d aliment vivait sous une troisieme fenetre, ecrite en dur.
-    test('une seule fonction borne toutes les feuilles de saisie', () {
-      final today = DateTime(2026, 8, 31);
-
-      expect(backfillEarliestDay(92, from: today), DateTime(2026, 6, 1));
-      expect(backfillEarliestDay(30, from: today).isBefore(today), isTrue);
-    });
-
-    // LE PLAFOND DU SERVEUR OUVRE DIX ANS. Deux ans suffisaient a une
-    // reprise recente ; ils ne suffisent pas a une exploitation qui tient
-    // un cahier depuis 2018 et veut le porter en entier.
-    test('la borne haute du serveur ouvre dix ans', () {
-      final today = DateTime(2026, 8, 31);
-      final premier = backfillEarliestDay(3650, from: today);
-
-      expect(today.difference(premier).inDays, 3649);
-      expect(premier.year, 2016);
     });
   });
 
-  group('Le contexte porte le reglage', () {
-    test('un contexte sans organisation retombe sur le defaut', () {
-      // MIEUX VAUT LA VALEUR DU SERVEUR QU UN ZERO qui interdirait toute
-      // saisie. Le defaut vaut pour un contexte incomplet, pas pour un
-      // choix de produit.
+  group('Le contexte utilisateur', () {
+    test('un contexte sans organisation retombe sur le delai par defaut', () {
       const vide = UserContext.signedOut();
 
-      expect(vide.backfillDays, 92);
+      expect(vide.receivableDueDays, 30);
     });
 
-    test('le serveur peut resserrer la fenetre', () {
+    test('le serveur decide du delai avant retard', () {
       final context = UserContext.fromJson(<String, Object?>{
         'authenticated': true,
         'user_id': 'u1',
         'organization_id': 'org-1',
         'role': 'field_agent',
         'status': 'active',
-        'backfill_days': 30,
+        'receivable_due_days': 15,
         'farm_ids': <String>['farm-1'],
       });
 
-      expect(context.backfillDays, 30);
+      expect(context.receivableDueDays, 15);
     });
 
-    test('une valeur absente ne vaut pas zero', () {
+    // UN SERVEUR PLUS ANCIEN RENVOIE ENCORE `backfill_days`. Le champ n'a
+    // plus de destinataire ; il ne doit pas empecher la lecture du reste.
+    test('un champ inconnu n empeche pas de lire le contexte', () {
       final context = UserContext.fromJson(<String, Object?>{
         'authenticated': true,
         'user_id': 'u1',
         'organization_id': 'org-1',
         'role': 'field_agent',
         'status': 'active',
+        'backfill_days': 92,
         'farm_ids': <String>['farm-1'],
       });
 
-      expect(context.backfillDays, 92);
+      expect(context.organizationId, 'org-1');
+      expect(context.receivableDueDays, 30);
     });
   });
 }

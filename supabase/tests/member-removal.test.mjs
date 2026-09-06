@@ -1,4 +1,4 @@
-// Retirer un membre, purger les invitations closes, borner la saisie.
+// Retirer un membre, purger les invitations closes, regler l exploitation.
 //
 // RETIRER N'EST PAS SUPPRIMER UNE PERSONNE. Seule l'appartenance part :
 // `profiles` reste, et « collecte saisie par Mamadou » demeure lisible.
@@ -26,64 +26,6 @@ async function callOrCode(client, sql, params = []) {
 }
 
 export async function run(client) {
-  // ===================================================================
-  group('La fenetre de saisie est un reglage, pas une constante');
-  // ===================================================================
-
-  // LE JEU DE TEST OUVRE LA FENETRE EN GRAND (`fixtures.mjs`) : on ne peut
-  // donc pas lire le defaut sur `orgA`. Une organisation neuve le porte.
-  const defaut = await client.query(
-    `insert into public.organizations (name, slug)
-     values ('Organisation Defaut', 'test-defaut-fenetre')
-     returning backfill_days as d`,
-  );
-  expectEqual(
-    'quatre-vingt-douze jours par defaut',
-    Number(defaut.rows[0].d),
-    92,
-  );
-
-  for (const [label, value, accepte] of [
-    ['une semaine', 7, true],
-    ['deux ans', 730, true],
-    ['dix ans', 3650, true],
-    ['six jours', 6, false],
-    ['plus de dix ans', 3651, false],
-    ['zero', 0, false],
-  ]) {
-    const result = await callOrCode(
-      client,
-      'update public.organizations set backfill_days = $2 where id = $1',
-      [ids.orgA, value],
-    );
-    check(
-      `${label} : ${accepte ? 'accepte' : 'refuse'}`,
-      result.ok === accepte,
-      `attendu ${accepte ? 'accepte' : 'refuse'}, obtenu ${result.code ?? 'succes'}`,
-    );
-  }
-
-  // Le contexte le porte : sans cela l'application interrogerait
-  // `organizations` a chaque ouverture de la feuille de collecte.
-  await asUser(client, ids.aAgent, async () => {
-    const context = await client.query(
-      'select public.current_user_context() as v',
-    );
-    check(
-      'le contexte utilisateur porte la fenetre',
-      Number(context.rows[0].v.backfill_days) > 0,
-      'un agent ne saurait pas jusqu ou sa saisie peut remonter',
-    );
-  });
-
-  // LA FENETRE REVIENT GRANDE OUVERTE. Les suites qui suivent ecrivent des
-  // lignes datees de plusieurs mois ; les laisser derriere une fenetre de
-  // sept jours ferait echouer des tests qui ne parlent pas de la fenetre.
-  await client.query(
-    'update public.organizations set backfill_days = 3650 where id = $1',
-    [ids.orgA],
-  );
-
   // ===================================================================
   group('Retirer un membre : reserve au responsable');
   // ===================================================================
@@ -326,59 +268,45 @@ export async function run(client) {
   // reservee a la plateforme, parce que la table porte aussi le nom, la
   // devise et le fuseau -- qui engagent la facturation et tous les montants
   // deja enregistres. Ouvrir `update` pour deux colonnes en ouvrirait six.
-  const reglagesDe = async (org) =>
-    (
-      await client.query(
-        `select backfill_days as b, receivable_due_days as d
-           from public.organizations where id = $1`,
-        [org],
-      )
-    ).rows[0];
+  const delaiDe = async (org) =>
+    Number(
+      (
+        await client.query(
+          'select receivable_due_days as d from public.organizations where id = $1',
+          [org],
+        )
+      ).rows[0].d,
+    );
 
-  const reglagesAvant = await reglagesDe(ids.orgA);
-  expectEqual('trente jours avant retard par defaut', Number(reglagesAvant.d), 30);
+  expectEqual('trente jours avant retard par defaut', await delaiDe(ids.orgA), 30);
 
   const parLeResponsable = await asUser(client, ids.aManager, () =>
-    callOrCode(
-      client,
-      'select public.set_operational_settings($1, $2) as v',
-      [45, 15],
-    ),
+    callOrCode(client, 'select public.set_operational_settings($1) as v', [15]),
   );
   check(
-    'le responsable enregistre les deux reglages',
+    'le responsable enregistre le delai',
     parLeResponsable.ok,
     parLeResponsable.code ?? '',
   );
+  expectEqual('le delai de creance a suivi', await delaiDe(ids.orgA), 15);
 
-  const reglagesApres = await reglagesDe(ids.orgA);
-  expectEqual('la fenetre de saisie a suivi', Number(reglagesApres.b), 45);
-  expectEqual('le delai de creance a suivi', Number(reglagesApres.d), 15);
-
-  // UN ARGUMENT OMIS LAISSE LA VALEUR EN PLACE. Regler une fenetre ne doit
-  // pas remettre l'autre a son defaut sans que personne l'ait demande.
+  // UN ARGUMENT OMIS LAISSE LA VALEUR EN PLACE. Un appel sans valeur ne
+  // doit pas remettre le reglage a son defaut sans que personne l'ait
+  // demande.
   await asUser(client, ids.aManager, () =>
-    client.query('select public.set_operational_settings($1, null)', [60]),
+    client.query('select public.set_operational_settings(null)'),
   );
-  const partiel = await reglagesDe(ids.orgA);
-  expectEqual('la fenetre change seule', Number(partiel.b), 60);
-  expectEqual('le delai n a pas bouge', Number(partiel.d), 15);
+  expectEqual('un appel vide ne change rien', await delaiDe(ids.orgA), 15);
 
   // LES BORNES SONT CELLES DE LA COLONNE, pas de la fonction : une seule
   // source, et c'est PostgreSQL qui refuse.
-  for (const [libelle, backfill, due, accepte] of [
-    ['six jours de saisie', 6, null, false],
-    ['plus de dix ans', 3651, null, false],
-    ['zero jour avant retard', null, 0, false],
-    ['plus d un an avant retard', null, 366, false],
-    ['une annee pleine', null, 365, true],
+  for (const [libelle, due, accepte] of [
+    ['zero jour avant retard', 0, false],
+    ['plus d un an avant retard', 366, false],
+    ['une annee pleine', 365, true],
   ]) {
     const essai = await asUser(client, ids.aManager, () =>
-      callOrCode(
-        client,
-        'select public.set_operational_settings($1, $2)',
-        [backfill, due],
-      ),
+      callOrCode(client, 'select public.set_operational_settings($1)', [due]),
     );
     check(
       `${libelle} : ${accepte ? 'accepte' : 'refuse'}`,
@@ -396,7 +324,7 @@ export async function run(client) {
     ["l equipe plateforme", ids.platform],
   ]) {
     const refuse = await asUser(client, userId, () =>
-      callOrCode(client, 'select public.set_operational_settings(92, 30)'),
+      callOrCode(client, 'select public.set_operational_settings(30)'),
     );
     check(
       `${libelle} ne regle rien`,
@@ -407,10 +335,9 @@ export async function run(client) {
 
   // ET JAMAIS CHEZ LE VOISIN. La fonction ne prend aucun identifiant
   // d'organisation : il n'y a rien a falsifier, et ce test le constate.
-  const voisineReglages = await reglagesDe(ids.orgB);
   expectEqual(
-    'l organisation voisine garde ses reglages',
-    Number(voisineReglages.d),
+    'l organisation voisine garde son reglage',
+    await delaiDe(ids.orgB),
     30,
   );
 }

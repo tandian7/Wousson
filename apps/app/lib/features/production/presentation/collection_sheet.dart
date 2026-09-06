@@ -8,6 +8,7 @@ import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_counter.dart';
+import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../data/collections_repository.dart';
@@ -159,7 +160,6 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
             _DayPicker(
               day: _day,
               enabled: !_submitting,
-              backfillDays: ref.watch(backfillDaysProvider),
               onPicked: (day) => setState(() {
                 _day = day;
                 _error = null;
@@ -323,28 +323,18 @@ class _LayingRate extends ConsumerWidget {
 /// deplacement ou de telephone decharge. Sans lui, ce trou dans le taux de
 /// ponte restait definitif.
 ///
-/// PAS DE DATE FUTURE : on ne ramasse pas les oeufs de demain. La borne
-/// haute est aujourd'hui, et une semaine en arriere suffit au rattrapage --
-/// au-dela, c'est une reconstitution de memoire, pas un comptage.
+/// PAS DE DATE FUTURE : on ne ramasse pas les oeufs de demain. C'est la
+/// seule borne, et elle est haute : vers le passe, le calendrier est ouvert
+/// (ADR-015).
 class _DayPicker extends StatelessWidget {
   const _DayPicker({
     required this.day,
     required this.enabled,
-    required this.backfillDays,
     required this.onPicked,
   });
 
   final DateTime day;
   final bool enabled;
-
-  /// Jusqu'ou la saisie peut remonter, en jours.
-  ///
-  /// REGLAGE D'ORGANISATION, pas constante de produit. Une ferme qui
-  /// arrive avec un an de cahier n'a pas le meme besoin qu'une ferme en
-  /// regime de croisiere, ou une fenetre large devient une invitation a
-  /// saisir de memoire. Le serveur le borne entre 7 et 730.
-  final int backfillDays;
-
   final ValueChanged<DateTime> onPicked;
 
   @override
@@ -409,9 +399,7 @@ class _DayPicker extends StatelessWidget {
     final picked = await showDatePicker(
       context: context,
       initialDate: day,
-      // `- 1` : la fenetre COMPTE aujourd'hui. Sept jours signifie « cette
-      // journee et les six precedentes », pas huit dates ouvertes.
-      firstDate: today.subtract(Duration(days: backfillDays - 1)),
+      firstDate: woussonCalendarFloor,
       lastDate: today,
     );
     if (picked != null) onPicked(productionDay(picked));

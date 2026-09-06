@@ -58,15 +58,19 @@ Toutes en `security invoker` : elles lisent avec les droits de l'appelant, donc 
 
 Les détails du suivi par période sont dans [`docs/indicateurs.md`](indicateurs.md) et l'[ADR-010](architecture/ADR-010-suivi-par-periode.md).
 
-## Fenêtre de saisie
+## La date d'une écriture
 
-Une écriture porte la date de ce qu'elle décrit, pas celle du moment où on la tape : une vente du samedi enregistrée le lundi reste une vente du samedi. Jusqu'où cette date peut remonter est un réglage d'organisation, `organizations.backfill_days` — 92 jours par défaut, borné entre 7 jours et 10 ans, modifiable par le responsable dans *Réglages → Exploitation*.
+Une écriture porte la date de ce qu'elle décrit, pas celle du moment où on la tape : une vente du samedi enregistrée le lundi reste une vente du samedi.
 
-Une seule fenêtre gouverne **toutes** les tables datées : `egg_collections`, `livestock_events`, `inventory_movements`, `expenses`, `sales`, `payments`. Elle compte aujourd'hui — sept jours signifient « cette journée et les six précédentes ».
+**Aucune date passée n'est refusée. Une date future l'est.** La règle vaut pour les six tables datées : `egg_collections`, `livestock_events`, `inventory_movements`, `expenses`, `sales`, `payments`.
 
-`app.enforce_backfill_window` la tient, en `before insert or update`, sur les six tables. Ce n'est pas une politesse d'interface : sans déclencheur, un appel direct à l'API posait une vente en 2016, et l'année 2016 restait pour toujours dans le sélecteur de période. Une mise à jour qui ne touche pas la date reste acceptée, sinon une créance sortie de la fenêtre deviendrait impossible à solder.
+Le passé est ouvert parce qu'une base ne sait pas distinguer une donnée reconstituée d'une donnée relevée : elle ne voit qu'une date. Une fenêtre de rattrapage — 92 jours par défaut, réglable jusqu'à dix ans — a existé jusqu'à l'[ADR-015](architecture/ADR-015-saisie-sans-limite-vers-le-passe.md) ; elle refusait le cahier véritable d'une ferme qui arrive aussi sûrement que le souvenir approximatif, et c'est le premier qu'un client apporte le jour où il s'installe.
 
-L'écran borne le calendrier avec la même règle (`backfillEarliestDay`), pour ne jamais proposer une date que le serveur refusera.
+Demain reste fermé parce qu'on enregistre ce qui a eu lieu. Une vente datée de demain fait apparaître dans le sélecteur de période un mois qui n'a pas commencé, et une collecte datée de demain fausse le taux de ponte de deux journées à la fois.
+
+`app.enforce_not_in_future` tient la règle, en `before insert or update`, la colonne de date passée en argument du déclencheur. Ce n'est pas une politesse d'interface : la borne ne vivait que dans le calendrier, et un appel direct à l'API posait une collecte en 2030. Une mise à jour qui ne touche pas la date reste acceptée, sinon une créance ancienne deviendrait impossible à solder.
+
+L'écran ferme demain lui aussi, pour l'annoncer plus tôt. Son plancher (`woussonCalendarFloor`, 1<sup>er</sup> janvier 2000) n'est pas une règle métier : `showDatePicker` exige une première date, et le serveur, lui, n'en a plus.
 
 ## Audit
 

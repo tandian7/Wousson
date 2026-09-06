@@ -7,6 +7,7 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
+import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../farms/domain/farm.dart';
@@ -389,7 +390,7 @@ class _DateField extends StatelessWidget {
     final picked = await showDatePicker(
       context: context,
       initialDate: value,
-      firstDate: DateTime(today.year - 2),
+      firstDate: woussonCalendarFloor,
       lastDate: today,
     );
     if (picked != null) onPicked(productionDay(picked));

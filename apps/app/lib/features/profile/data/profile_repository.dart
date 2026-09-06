@@ -232,25 +232,18 @@ class OperationalSettingsRepository {
 
   /// Enregistre les reglages. Un argument omis laisse la valeur en place.
   ///
-  /// Retourne les deux valeurs telles que le serveur les a retenues :
-  /// c'est lui qui borne, et c'est donc lui qui dit le resultat.
-  Future<({int backfillDays, int dueDays})> save({
-    int? backfillDays,
-    int? receivableDueDays,
-  }) async {
+  /// Retourne la valeur telle que le serveur l'a retenue : c'est lui qui
+  /// borne, et c'est donc lui qui dit le resultat.
+  Future<int> save({int? receivableDueDays}) async {
     final row =
         await _client.rpc<dynamic>(
               'set_operational_settings',
               params: <String, dynamic>{
-                'p_backfill_days': backfillDays,
                 'p_receivable_due_days': receivableDueDays,
               },
             )
             as Map<String, dynamic>;
 
-    return (
-      backfillDays: (row['backfill_days'] as num).toInt(),
-      dueDays: (row['receivable_due_days'] as num).toInt(),
-    );
+    return (row['receivable_due_days'] as num).toInt();
   }
 }

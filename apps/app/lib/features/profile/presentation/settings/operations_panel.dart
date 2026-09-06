@@ -11,11 +11,14 @@ import 'settings_shared.dart';
 
 /// Comment l'organisation travaille.
 ///
-/// DEUX DECISIONS D'EXPLOITATION, pas deux constantes de produit. Une
-/// ferme qui arrive avec un an de cahier n'a pas le meme besoin qu'une
-/// ferme en regime de croisiere, ou une fenetre large devient une
-/// invitation a saisir de memoire. Un marche paye a huit jours, un
-/// grossiste a soixante.
+/// UNE DECISION D'EXPLOITATION, pas une constante de produit. Un marche
+/// paye a huit jours, un grossiste a soixante : aucune valeur ne convient
+/// aux deux, et le responsable est le seul a savoir laquelle est la
+/// sienne.
+///
+/// LA FENETRE DE SAISIE ETAIT ICI, et n'y est plus : la saisie remonte
+/// desormais sans limite (ADR-015). Il ne restait a regler qu'un obstacle
+/// a la reprise d'un cahier.
 ///
 /// LES BORNES SONT CELLES DU SERVEUR. Elles sont repetees ici pour que le
 /// curseur ne propose pas ce qui sera refuse -- pas pour valider : c'est
@@ -29,32 +32,12 @@ class OperationsPanel extends ConsumerStatefulWidget {
 }
 
 class _OperationsPanelState extends ConsumerState<OperationsPanel> {
-  static const int _backfillMin = 7;
-  static const int _backfillMax = 3650;
-
-  /// Les fenetres qu'on choisit vraiment : une semaine, un mois, un
-  /// trimestre... jusqu'a dix ans. Entre deux paliers, l'ecart n'a jamais
-  /// change une decision d'exploitation.
-  static const List<int> _backfillSteps = <int>[
-    7,
-    14,
-    30,
-    60,
-    92,
-    183,
-    365,
-    730,
-    1095,
-    1825,
-    3650,
-  ];
   static const int _dueMin = 1;
   static const int _dueMax = 365;
 
-  int? _backfill;
   int? _due;
 
-  /// L'organisation deja chargee dans les curseurs. Sans elle, un
+  /// L'organisation deja chargee dans le curseur. Sans elle, un
   /// rechargement du contexte ecraserait un reglage en cours de choix.
   String? _loadedFor;
 
@@ -69,11 +52,9 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
     if (userContext?.organizationId != null &&
         _loadedFor != userContext!.organizationId) {
       _loadedFor = userContext.organizationId;
-      _backfill = userContext.backfillDays;
       _due = userContext.receivableDueDays;
     }
 
-    final backfill = _backfill ?? 92;
     final due = _due ?? 30;
 
     return Column(
@@ -81,21 +62,6 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
       children: <Widget>[
         const PanelHeader(title: 'Exploitation'),
 
-        const PanelSection(label: 'Fenetre de saisie'),
-        _DaySlider(
-          value: backfill,
-          minimum: _backfillMin,
-          maximum: _backfillMax,
-          steps: _backfillSteps,
-          enabled: !_saving,
-          summary: _months(backfill),
-          onChanged: (value) => setState(() {
-            _backfill = value;
-            _saved = false;
-          }),
-        ),
-
-        const SizedBox(height: WoussonSpacing.xl),
         const PanelSection(label: 'Delai avant retard'),
         _DaySlider(
           value: due,
@@ -135,9 +101,6 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
   }
 
   /// Un nombre de jours parle mal ; sa duree parle.
-  ///
-  /// AU-DELA D'UN AN, ON COMPTE EN ANNEES. La fenetre monte a dix ans, et
-  /// « 3650 jours, environ 120 mois » ne dit plus rien a personne.
   String _months(int days) {
     if (days < 31) return '$days jours';
 
@@ -146,8 +109,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
       return '$days jours, environ ${months == 1 ? 'un mois' : '$months mois'}';
     }
 
-    final years = (days / 365.25).round();
-    return '$days jours, environ ${years == 1 ? 'un an' : '$years ans'}';
+    return '$days jours, environ un an';
   }
 
   Future<void> _save() async {
@@ -160,11 +122,11 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
     try {
       await ref
           .read(operationalSettingsRepositoryProvider)
-          .save(backfillDays: _backfill, receivableDueDays: _due);
+          .save(receivableDueDays: _due);
 
-      // LE CONTEXTE PORTE CES DEUX VALEURS : sans cette relecture, la
-      // feuille de collecte garderait l'ancienne fenetre jusqu'au
-      // prochain demarrage.
+      // LE CONTEXTE PORTE CETTE VALEUR : sans cette relecture, la liste
+      // des creances garderait l'ancien delai jusqu'au prochain
+      // demarrage.
       ref.invalidate(userContextProvider);
 
       if (!mounted) return;
@@ -187,10 +149,10 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
 
 /// Un nombre de jours, choisi au doigt.
 ///
-/// UN CURSEUR ET NON UN CLAVIER. Ces deux reglages se choisissent par
-/// ordre de grandeur -- « environ trois mois » -- pas au jour pres. Un
-/// champ de texte aurait demande un clavier numerique et une validation,
-/// pour une precision dont personne n'a besoin.
+/// UN CURSEUR ET NON UN CLAVIER. Ce reglage se choisit par ordre de
+/// grandeur -- « environ un mois » -- pas au jour pres. Un champ de texte
+/// aurait demande un clavier numerique et une validation, pour une
+/// precision dont personne n'a besoin.
 class _DaySlider extends StatelessWidget {
   const _DaySlider({
     required this.value,
@@ -199,7 +161,6 @@ class _DaySlider extends StatelessWidget {
     required this.enabled,
     required this.summary,
     required this.onChanged,
-    this.steps,
   });
 
   final int value;
@@ -208,23 +169,6 @@ class _DaySlider extends StatelessWidget {
   final bool enabled;
   final String summary;
   final ValueChanged<int> onChanged;
-
-  /// Paliers proposes, quand l'etendue est trop large pour un curseur
-  /// continu.
-  ///
-  /// DIX ANS SUR TROIS CENTS PIXELS, c'est douze jours par pixel : viser
-  /// « trois mois » devient impossible. Une valeur hors paliers -- reglee
-  /// par l'API -- reste affichee telle quelle ; seule la poignee s'aligne
-  /// sur le palier le plus proche.
-  final List<int>? steps;
-
-  int get _nearestStep {
-    var best = 0;
-    for (var i = 1; i < steps!.length; i++) {
-      if ((steps![i] - value).abs() < (steps![best] - value).abs()) best = i;
-    }
-    return best;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -239,20 +183,12 @@ class _DaySlider extends StatelessWidget {
             color: WoussonColors.bluePrimary,
           ),
         ),
-        if (steps == null)
-          Slider(
-            value: value.clamp(minimum, maximum).toDouble(),
-            min: minimum.toDouble(),
-            max: maximum.toDouble(),
-            onChanged: enabled ? (v) => onChanged(v.round()) : null,
-          )
-        else
-          Slider(
-            value: _nearestStep.toDouble(),
-            max: (steps!.length - 1).toDouble(),
-            divisions: steps!.length - 1,
-            onChanged: enabled ? (v) => onChanged(steps![v.round()]) : null,
-          ),
+        Slider(
+          value: value.clamp(minimum, maximum).toDouble(),
+          min: minimum.toDouble(),
+          max: maximum.toDouble(),
+          onChanged: enabled ? (v) => onChanged(v.round()) : null,
+        ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[

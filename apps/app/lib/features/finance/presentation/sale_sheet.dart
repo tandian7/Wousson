@@ -379,7 +379,6 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               label: 'Date de la vente',
               value: _occurredOn,
               enabled: !_submitting,
-              earliest: backfillEarliestDay(ref.watch(backfillDaysProvider)),
               onPicked: (d) => setState(() => _occurredOn = d),
             ),
 

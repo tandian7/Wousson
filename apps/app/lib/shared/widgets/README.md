@@ -21,7 +21,7 @@ Un ecran choisit un composant et un etat. Il ne restyle jamais.
 | `WoussonEmptyState` | rien a afficher | avec ou sans action |
 | `WoussonErrorState` | echec pleine page | general, `.offline` |
 | `WoussonCounter` | saisie de terrain sans clavier | cibles de 56 px, bornes |
-| `WoussonDateField` | le jour de ce qu on saisit | fenetre de rattrapage passee en parametre |
+| `WoussonDateField` | le jour de ce qu on saisit | passe ouvert, jamais demain |
 | `WoussonUnitField` | choisir une unite de mesure | liste proposee, valeur hors liste conservee |
 | `WoussonSiteLink` | ouvrir une page du site public | normal, en cours, echec |
 | `WoussonLogo` | la marque | voir `brand/` |

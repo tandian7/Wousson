@@ -20,6 +20,10 @@ depart le jour ou la question se rouvre.
 | [ADR-009](ADR-009-la-ferme-porte-le-cheptel.md) | La ferme porte le cheptel : ni lot, ni batiment | accepte |
 | [ADR-010](ADR-010-suivi-par-periode.md) | Suivi par periode : jour, semaine, mois, annee | accepte |
 | [ADR-011](ADR-011-le-responsable-saisit-la-collecte.md) | Le responsable saisit la collecte, il ne la corrige pas | **abandonne** |
+| [ADR-012](ADR-012-alertes-calculees-a-la-demande.md) | Les alertes se calculent a la demande, pour une seule personne | accepte |
+| [ADR-013](ADR-013-deploiement-cloudflare.md) | Deux surfaces statiques sur Cloudflare, un seul backend | accepte |
+| [ADR-014](ADR-014-reinitialisation-sans-session.md) | Le mot de passe se change sans ouvrir de session | accepte |
+| [ADR-015](ADR-015-saisie-sans-limite-vers-le-passe.md) | La saisie remonte sans limite ; seul demain est ferme | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 

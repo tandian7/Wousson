@@ -131,6 +131,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-012](docs/architecture/ADR-012-alertes-calculees-a-la-demande.md) | Alertes produites par le client, pour lui seul. Un seul canal : l'application |
 | [ADR-013](docs/architecture/ADR-013-deploiement-cloudflare.md) | Deux surfaces statiques sur Cloudflare Pages, publiées par la CI. Supabase reste le seul backend |
 | [ADR-014](docs/architecture/ADR-014-reinitialisation-sans-session.md) | Le mot de passe se change côté serveur. Un lien de courriel n'ouvre plus de session |
+| [ADR-015](docs/architecture/ADR-015-saisie-sans-limite-vers-le-passe.md) | La saisie remonte sans limite vers le passé. Seule une date future est refusée |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -138,8 +139,8 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 40 migrations : 21 tables, 4 vues calculées, 49 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 560 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
+| `supabase/migrations/` | 42 migrations : 21 tables, 4 vues calculées, 49 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 607 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |

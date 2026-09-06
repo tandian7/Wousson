@@ -62,7 +62,7 @@ function buildProbes() {
     // Dart refuse.
     'organizations.settings': {
       kind: 'write',
-      sql: 'select public.set_operational_settings(92, 30)',
+      sql: 'select public.set_operational_settings(30)',
       params: [],
     },
     'farms.read': {

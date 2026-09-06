@@ -214,7 +214,6 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               label: 'Date de la depense',
               value: _incurredOn,
               enabled: !_submitting,
-              earliest: backfillEarliestDay(ref.watch(backfillDaysProvider)),
               onPicked: (d) => setState(() => _incurredOn = d),
             ),
 
