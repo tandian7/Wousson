@@ -75,6 +75,16 @@ class FakeAuthRepository implements AuthRepository {
   }) async => passwords.add(password);
 
   @override
+  Future<EmailChangeRequestResult> requestEmailChange({
+    required String email,
+    required String currentPassword,
+  }) async => EmailChangeRequested(email);
+
+  @override
+  Future<EmailChangeConfirmResult> confirmEmailChange(String tokenHash) async =>
+      const EmailChangeConfirmed(null);
+
+  @override
   Future<void> signOutOtherSessions() async {}
 
   @override
@@ -187,9 +197,6 @@ class FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<bool> verifyPassword(String password) async => true;
-
-  @override
-  Future<void> updateEmail(String email) async {}
 
   @override
   Future<String> uploadAvatar({

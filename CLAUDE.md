@@ -133,6 +133,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-014](docs/architecture/ADR-014-reinitialisation-sans-session.md) | Le mot de passe se change côté serveur. Un lien de courriel n'ouvre plus de session |
 | [ADR-015](docs/architecture/ADR-015-saisie-sans-limite-vers-le-passe.md) | La saisie remonte sans limite vers le passé. Seule une date future est refusée |
 | [ADR-016](docs/architecture/ADR-016-cloture-mensuelle.md) | La clôture mensuelle fige la période, pas le statut. Aucune réouverture |
+| [ADR-017](docs/architecture/ADR-017-changement-d-adresse-sans-session.md) | Le changement d'adresse se confirme côté serveur. Un lien de courriel n'ouvre plus de session |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -141,7 +142,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 | Emplacement | Rôle |
 | --- | --- |
 | `supabase/migrations/` | 43 migrations : 22 tables, 4 vues calculées, 50 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 644 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle |
+| `supabase/tests/` | 644 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |

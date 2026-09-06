@@ -36,6 +36,31 @@ npm run test:pending    # applique d'abord les migrations locales non
 npm run test:mutations  # verifie que la suite est capable d'echouer
 ```
 
+## `test:email-change`, la seule suite qui ecrit
+
+```bash
+npm run test:email-change
+```
+
+**Elle sort de la propriete centrale, et il n'y avait pas moyen de faire
+autrement.** GoTrue ne participe pas aux transactions de PostgreSQL, et le
+parcours consiste justement a regarder ce qu'il ecrit. La suite cree donc un
+compte d'essai sur un domaine `.invalid` — reserve par le RFC 2606, aucun
+message ne peut y partir — et le supprime dans un `finally`.
+
+Ce qu'elle prouve, et que rien d'autre ne peut prouver : le jeton range par
+GoTrue n'est pas prefixe `pkce_`, la confirmation ne rend aucune session,
+l'adresse bascule sur le meme compte, aucun compte n'est cree, et la session
+ouverte avant la demande survit. Voir
+[ADR-017](../../docs/architecture/ADR-017-changement-d-adresse-sans-session.md).
+
+**Elle exige les deux fonctions deployees.** Sans elles, tout repond 404 :
+
+```bash
+supabase functions deploy request-email-change
+supabase functions deploy confirm-email-change
+```
+
 Le mot de passe vient de `supabase/.env`, jamais du code ni de la ligne
 de commande.
 
@@ -118,6 +143,7 @@ sonde ni exemption fait echouer le controle.
 | `run.mjs` | Lanceur |
 | `mutation-check.mjs` | Verification de la suite elle-meme |
 | `e2e.mjs` | Authentification HTTP reelle, puis PostgREST |
+| `email-change.mjs` | Changement d'adresse de bout en bout : GoTrue, les deux Edge Functions, la base |
 
 *`sync-contract.mjs` a ete retire : il comparait le vocabulaire de la file
 locale aux types PostgreSQL, et les deux cotes qu'il rapprochait n'existent

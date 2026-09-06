@@ -1,0 +1,32 @@
+<!--
+  Changement d'adresse de connexion.
+
+  CE MODELE NE PORTE PAS `{{ .ConfirmationURL }}`, ET C'EST TOUT SON OBJET.
+  Cette adresse fait verifier le jeton par le navigateur, qui repart avec
+  une SESSION : l'utilisateur clique sur une confirmation et obtient une
+  connexion. Voir ADR-017.
+
+  `{{ .TokenHash }}` vaut, dans chaque courriel, le jeton de SON
+  destinataire. Le meme modele sert donc les deux messages quand « Secure
+  email change » est actif, et les deux liens menent a la meme page.
+
+  CE FICHIER NE PILOTE QUE LE LOCAL. Le meme corps doit etre pose dans le
+  tableau de bord du projet heberge (Authentication > Emails > Change Email
+  Address). Voir docs/deploiement.md.
+-->
+<h2>Confirmez votre nouvelle adresse e-mail</h2>
+
+<p>Vous avez demandé à modifier l’adresse e-mail associée à votre compte Wousson.</p>
+
+<p>Pour confirmer <strong>{{ .NewEmail }}</strong> comme votre nouvelle adresse e-mail, cliquez sur le bouton ci-dessous :</p>
+
+<p>
+  <a href="{{ .SiteURL }}/confirm-email?token_hash={{ .TokenHash }}&type=email_change">Confirmer ma nouvelle adresse e-mail</a>
+</p>
+
+<p>Ce lien ne vous connecte pas : il ne fait que valider le changement.</p>
+
+<p>Si vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet e-mail en toute sécurité.</p>
+
+<p>À bientôt,<br>
+L’équipe Wousson</p>

@@ -72,6 +72,16 @@ class ControllableAuthRepository implements AuthRepository {
   /// AUTH-1 : compte par defaut, la portee locale. Les doubles n'ont rien
   /// a simuler de plus tant qu'ils ne testent pas la reprise de controle.
   @override
+  Future<EmailChangeRequestResult> requestEmailChange({
+    required String email,
+    required String currentPassword,
+  }) async => EmailChangeRequested(email);
+
+  @override
+  Future<EmailChangeConfirmResult> confirmEmailChange(String tokenHash) async =>
+      const EmailChangeConfirmed(null);
+
+  @override
   Future<void> signOutOtherSessions() async {}
 
   @override

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers.dart';
 import '../../../../app/theme/wousson_theme.dart';
+import '../../../../core/auth/auth_repository.dart';
 import '../../../../core/errors/user_message.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
@@ -20,12 +21,10 @@ import 'settings_shared.dart';
 /// l'ancienne. C'est ce qui empeche de se verrouiller dehors avec une
 /// faute de frappe.
 ///
-/// DEUX PREUVES, DANS CET ORDRE : le mot de passe d'abord -- [_run]
-/// re-authentifie avant d'envoyer quoi que ce soit -- puis l'acces a la
-/// nouvelle boite. `secure_email_change_enabled` est donc a `false` : le
-/// second courriel, vers l'ancienne adresse, ferait une troisieme preuve
-/// dont personne n'a besoin, et c'est lui qui bloquait les changements a
-/// une confirmation sur deux.
+/// DEUX PREUVES, DANS CET ORDRE : le mot de passe d'abord, puis l'acces a
+/// la nouvelle boite. Pour l'adresse, c'est le SERVEUR qui verifie le mot
+/// de passe -- `request-email-change` le fait sans ouvrir de session, la ou
+/// [_run] en ouvrait une a chaque tentative. Voir ADR-017.
 ///
 /// L'ATTENTE SE VOIT. Une demande envoyee et pas encore confirmee
 /// n'apparaissait nulle part : le formulaire redevenait vide, comme avant
@@ -69,10 +68,10 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
 
   /// Verifie le mot de passe actuel, puis execute.
   ///
-  /// LA VERIFICATION D'ABORD, ET SEPAREMENT. `updateUser` de GoTrue ne
-  /// demande pas l'ancien mot de passe : sans ce controle explicite, un
-  /// poste laisse deverrouille suffirait a changer l'adresse de connexion
-  /// et a prendre le compte.
+  /// UN SEUL APPELANT DESORMAIS : le changement de mot de passe. Le
+  /// changement d'adresse passe par [_changeEmail], ou c'est le serveur qui
+  /// verifie -- cette methode-ci OUVRE une session pour verifier, et
+  /// remplacait donc les jetons de l'appareil a chaque tentative.
   Future<void> _run(Future<void> Function() action, String done) async {
     setState(() {
       _busy = true;
@@ -113,6 +112,47 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
     }
   }
 
+  /// Demande le changement d'adresse.
+  ///
+  /// NE PASSE PAS PAR [_run], et c'est deliberé : la re-authentification y
+  /// est faite par le serveur, dans le meme appel. Verifier ici en plus
+  /// ouvrirait une session pour rien.
+  Future<void> _changeEmail() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _done = null;
+    });
+
+    final result = await ref
+        .read(authRepositoryProvider)
+        .requestEmailChange(
+          email: _email.text.trim(),
+          currentPassword: _current.text,
+        );
+
+    if (!mounted) return;
+
+    setState(() {
+      _busy = false;
+      switch (result) {
+        case EmailChangeRequested(:final pendingEmail):
+          _done =
+              'Un message de confirmation est parti vers $pendingEmail. '
+              'Ouvrez son lien pour terminer. Jusque-la, vous vous '
+              'connectez avec votre adresse actuelle.';
+          _current.clear();
+          _email.clear();
+        case EmailChangePasswordRefused():
+          _error = 'Le mot de passe actuel ne correspond pas.';
+        case EmailChangeAddressRefused(:final reason):
+          _error = reason;
+        case EmailChangeRequestUnavailable(:final reason):
+          _error = reason;
+      }
+    });
+  }
+
   /// Le refus le plus frequent merite sa phrase.
   String _explain(Object error) {
     final text = '$error'.toLowerCase();
@@ -128,11 +168,8 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
 
   @override
   Widget build(BuildContext context) {
-    final repository = ref.read(profileRepositoryProvider);
-
     // L'identite vient du jeton courant. `pendingEmail` y apparait des que
-    // le changement est demande, et disparait quand les deux confirmations
-    // sont faites.
+    // le changement est demande, et disparait quand la bascule a eu lieu.
     final user = ref.watch(authUserProvider).value;
     final current = user?.email;
     final pending = user?.pendingEmail;
@@ -234,14 +271,7 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         WoussonButton.secondary(
           label: 'Changer l adresse',
           loading: _busy,
-          onPressed: _canChangeEmail && !_busy
-              ? () => _run(
-                  () => repository.updateEmail(_email.text.trim()),
-                  'Un message de confirmation est parti vers la nouvelle '
-                  'adresse. Ouvrez son lien pour terminer. Jusque-la, vous '
-                  'vous connectez avec votre adresse actuelle.',
-                )
-              : null,
+          onPressed: _canChangeEmail && !_busy ? _changeEmail : null,
         ),
 
         if (_error != null) ...<Widget>[

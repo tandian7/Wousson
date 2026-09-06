@@ -106,9 +106,6 @@ class _ProfilMuet implements ProfileRepository {
   Future<void> updateIdentity({String? fullName, String? phone}) async {}
 
   @override
-  Future<void> updateEmail(String email) async {}
-
-  @override
   Future<String> uploadAvatar({
     required Uint8List bytes,
     required String extension,

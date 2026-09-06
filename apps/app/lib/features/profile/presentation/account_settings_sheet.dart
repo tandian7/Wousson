@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/auth/auth_repository.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import 'settings_screen.dart';
 
@@ -17,10 +18,15 @@ import 'settings_screen.dart';
 /// table pendant dix minutes suffirait a prendre le compte -- et en Guinee,
 /// l'appareil est souvent partage.
 ///
-/// LE CHANGEMENT D'ADRESSE N'EST PAS IMMEDIAT, et l'ecran le dit. Supabase
-/// envoie un message de confirmation a la NOUVELLE adresse ; tant qu'il
-/// n'est pas ouvert, la connexion se fait toujours avec l'ancienne. Taire
-/// ce delai laisserait l'utilisateur se croire enferme dehors.
+/// LE CHANGEMENT D'ADRESSE N'EST PAS IMMEDIAT, et l'ecran le dit. Un
+/// message de confirmation part vers la NOUVELLE adresse ; tant qu'il n'est
+/// pas ouvert, la connexion se fait toujours avec l'ancienne. Taire ce
+/// delai laisserait l'utilisateur se croire enferme dehors.
+///
+/// PERSONNE N'OUVRE CETTE FEUILLE. `SecurityPanel` porte les deux memes
+/// operations dans l'ecran Parametres, et c'est lui qui est cable. Ce
+/// fichier reste au meme niveau que lui -- une copie laissee en arriere
+/// reviendrait un jour avec le defaut qu'on vient de corriger.
 ///
 /// UNE OPERATION A LA FOIS. Changer l'adresse ET le mot de passe dans le
 /// meme envoi rend l'echec illisible : lequel des deux a echoue, et dans
@@ -101,12 +107,28 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
 
       switch (_operation) {
         case _Operation.email:
-          await repository.updateEmail(_email.text.trim());
+          // Le mot de passe repart avec la demande : c'est le SERVEUR qui
+          // le verifie, sans ouvrir de session. Voir ADR-017.
+          final result = await ref
+              .read(authRepositoryProvider)
+              .requestEmailChange(
+                email: _email.text.trim(),
+                currentPassword: _current.text,
+              );
           setState(() {
-            _done =
-                'Un message de confirmation a ete envoye a '
-                '${_email.text.trim()}. Votre adresse actuelle reste valable '
-                'tant que vous ne l avez pas ouvert.';
+            switch (result) {
+              case EmailChangeRequested(:final pendingEmail):
+                _done =
+                    'Un message de confirmation a ete envoye a '
+                    '$pendingEmail. Votre adresse actuelle reste valable '
+                    'tant que vous ne l avez pas ouvert.';
+              case EmailChangePasswordRefused():
+                _error = 'Mot de passe actuel incorrect.';
+              case EmailChangeAddressRefused(:final reason):
+                _error = reason;
+              case EmailChangeRequestUnavailable(:final reason):
+                _error = reason;
+            }
           });
         case _Operation.password:
           await ref

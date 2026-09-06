@@ -89,6 +89,27 @@ enable_confirmations = true
 # confirmation.
 secure_email_change_enabled = false
 
+# LES MODELES DE COURRIEL VIVENT DANS LE DEPOT, pour le poste de
+# developpement.
+#
+# SANS EUX, `supabase start` sert les modeles par defaut de GoTrue, qui
+# portent `{{ .ConfirmationURL }}` -- l'adresse qui fait VERIFIER le jeton
+# par le navigateur, et lui ouvre une session. Le parcours local ne
+# ressemblait donc pas au parcours de production, et la divergence ne se
+# voyait qu'en cliquant.
+#
+# CE FICHIER NE PILOTE QUE LE LOCAL. Les memes corps doivent etre poses
+# dans le tableau de bord du projet heberge : docs/deploiement.md les
+# donne, avec l'ecran ou les coller.
+
+[auth.email.template.email_change]
+subject = "Confirmez votre nouvelle adresse Wousson"
+content_path = "./templates/email_change.html"
+
+[auth.email.template.recovery]
+subject = "Choisissez un nouveau mot de passe Wousson"
+content_path = "./templates/recovery.html"
+
 # SMTP LOCAL. En production, ces valeurs se saisissent dans le Dashboard
 # (Authentication > SMTP Settings) : ce fichier ne sert qu'au poste de
 # developpement.
@@ -140,3 +161,16 @@ verify_jwt = false
 # Change le mot de passe. Le jeton du courriel est la seule autorisation.
 [functions.reset-password]
 verify_jwt = false
+
+# TROISIEME FONCTION OUVERTE SANS JETON, meme motif que les deux
+# precedentes : le lien de confirmation s'ouvre dans la boite de la
+# NOUVELLE adresse, souvent sur un autre appareil que celui de la demande.
+# Exiger une session y interdirait le seul geste attendu.
+#
+# Ce que l'ouverture coute, et pourquoi elle tient :
+# docs/architecture/ADR-017-changement-d-adresse-sans-session.md
+[functions.confirm-email-change]
+verify_jwt = false
+
+# `request-email-change` garde le defaut, `verify_jwt = true` : celui qui
+# demande le changement est connecte, par definition. Rien a declarer ici.

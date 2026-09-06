@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/auth/auth_link_failure.dart';
+import '../core/auth/email_change_link.dart';
 import '../core/auth/recovery_link.dart';
 import '../core/permissions/access_control.dart';
+import '../features/auth/presentation/confirm_email_screen.dart';
 import '../features/auth/presentation/new_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/users/presentation/accept_invitation_screen.dart';
@@ -28,6 +30,9 @@ abstract final class AppRoutes {
   static const String noAccess = '/no-access';
   static const String acceptInvitation = '/accept-invitation';
   static const String resetPassword = '/reset-password';
+
+  /// Confirmation d'un changement d'adresse de connexion. Voir ADR-017.
+  static const String confirmEmail = '/confirm-email';
 }
 
 /// Parametre qui transporte la raison d'un lien refuse jusqu'a l'ecran de
@@ -123,6 +128,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       // lui-meme le cas ou la session n'est pas etablie.
       if (path == AppRoutes.acceptInvitation) return null;
 
+      // La confirmation d'un changement d'adresse echappe a toutes les
+      // redirections, connecte ou non.
+      //
+      // Le lien s'ouvre dans la NOUVELLE boite, souvent sur un appareil qui
+      // n'a aucune session : sans exemption, le routeur enverrait son
+      // porteur a l'ecran de connexion et le jeton serait perdu. Et avec
+      // session, il l'enverrait a son accueil sans que rien ne confirme.
+      if (path == AppRoutes.confirmEmail) return null;
+
       // Le choix d'un nouveau mot de passe echappe lui aussi aux
       // redirections.
       //
@@ -208,6 +222,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.resetPassword,
         builder: (context, state) =>
             NewPasswordScreen(tokenHash: recoveryTokenIn(state.uri)),
+      ),
+      GoRoute(
+        path: AppRoutes.confirmEmail,
+        builder: (context, state) =>
+            ConfirmEmailScreen(tokenHash: emailChangeTokenIn(state.uri)),
       ),
       GoRoute(
         path: AppRoutes.acceptInvitation,

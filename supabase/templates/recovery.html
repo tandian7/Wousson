@@ -1,0 +1,26 @@
+<!--
+  Choix d'un nouveau mot de passe.
+
+  CE MODELE NE PORTE PAS `{{ .ConfirmationURL }}` : cette adresse ouvre une
+  session au porteur du courriel, ce que l'ADR-014 supprime.
+
+  CE FICHIER NE PILOTE QUE LE LOCAL. Le meme corps doit etre pose dans le
+  tableau de bord du projet heberge (Authentication > Emails > Reset
+  Password). Voir docs/deploiement.md.
+-->
+<h2>Choisissez un nouveau mot de passe</h2>
+
+<p>
+  Une réinitialisation a été demandée pour le compte {{ .Email }}.
+</p>
+
+<p>
+  <a href="{{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}&type=recovery">
+    Choisir un nouveau mot de passe
+  </a>
+</p>
+
+<p>
+  Si vous n'êtes à l'origine d'aucune demande, ignorez ce message — votre
+  mot de passe reste inchangé.
+</p>

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../errors/user_message.dart';
 import 'auth_repository.dart';
+import 'auth_trace.dart';
 
 /// Implementation adossee a Supabase Auth.
 ///
@@ -195,6 +196,172 @@ class SupabaseAuthRepository implements AuthRepository {
     );
   }
 
+  /// Demande le changement par l'Edge Function, JAMAIS par le SDK.
+  ///
+  /// `updateUser(UserAttributes(email:))` joint un `code_challenge` : GoTrue
+  /// range alors des jetons prefixes `pkce_`, verifiables par le seul
+  /// navigateur ayant fait la demande. Le lien arrive dans une autre boite,
+  /// souvent sur un autre appareil, et aucun serveur ne peut les verifier.
+  /// Voir ADR-017.
+  @override
+  Future<EmailChangeRequestResult> requestEmailChange({
+    required String email,
+    required String currentPassword,
+  }) async {
+    final demandee = email.trim().toLowerCase();
+    traceAuth('changement-adresse', '1. demande', detail: maskEmail(demandee));
+
+    try {
+      // `invoke` porte le jeton de la session courante : c'est lui qui
+      // designe le compte a modifier. Aucune adresse actuelle ne sort d'ici.
+      final response = await _client.functions.invoke(
+        'request-email-change',
+        body: <String, String>{'email': demandee, 'password': currentPassword},
+      );
+
+      if (response.status == 200) {
+        final data = response.data;
+        final pending = data is Map ? data['pending_email'] as String? : null;
+        traceAuth(
+          'changement-adresse',
+          '2. courriel demande',
+          detail: maskEmail(pending ?? demandee),
+        );
+        return EmailChangeRequested(pending ?? demandee);
+      }
+
+      return _demandeAdresseRefusee(response.data);
+    } on supabase.FunctionException catch (error) {
+      // Le SDK jette au lieu de rendre des que le statut sort de 2xx,
+      // selon les versions. Les deux chemins menent au meme classement.
+      return _demandeAdresseRefusee(error.details);
+    } on Object catch (error) {
+      traceAuth('changement-adresse', 'demande impossible', detail: '$error');
+      return EmailChangeRequestUnavailable(
+        describeFailure(
+          error,
+          action: 'La demande n a pas pu etre transmise.',
+        ).message,
+      );
+    }
+  }
+
+  /// Classement d'une reponse non-200 de `request-email-change`.
+  ///
+  /// Les messages sont ecrits ici, pas recopies de la reponse : ce qui
+  /// s'affiche ne doit dependre que de nous. Deux exceptions, `email_taken`
+  /// et `same_email`, ou le serveur est seul a savoir ce qu'il a vu.
+  static EmailChangeRequestResult _demandeAdresseRefusee(Object? data) {
+    final code = data is Map ? data['code'] as String? : null;
+    final message = data is Map ? data['error'] as String? : null;
+    traceAuth('changement-adresse', 'demande refusee', detail: code ?? '?');
+
+    return switch (code) {
+      'invalid_password' => const EmailChangePasswordRefused(),
+      'invalid_email' => const EmailChangeAddressRefused(
+        'Cette adresse n est pas une adresse de courriel valide.',
+      ),
+      'same_email' => const EmailChangeAddressRefused(
+        'C est deja votre adresse de connexion.',
+      ),
+      'email_taken' => const EmailChangeAddressRefused(
+        'Cette adresse est deja utilisee par un autre compte.',
+      ),
+      'email_rate_limited' => const EmailChangeRequestUnavailable(
+        'Trop d envois en peu de temps. Reessayez dans une heure.',
+      ),
+      'rate_limited' => const EmailChangeRequestUnavailable(
+        'Trop de tentatives en peu de temps. Reessayez dans un moment.',
+      ),
+      'unauthenticated' => const EmailChangeRequestUnavailable(
+        'Votre session a expire. Reconnectez-vous, puis recommencez.',
+      ),
+      _ => EmailChangeRequestUnavailable(
+        message ?? 'La demande n a pas pu etre transmise. Reessayez.',
+      ),
+    };
+  }
+
+  @override
+  Future<EmailChangeConfirmResult> confirmEmailChange(String tokenHash) async {
+    traceAuth('changement-adresse', '3. lien ouvert');
+
+    try {
+      // Pas de session requise : la fonction est declaree
+      // `verify_jwt = false` dans `supabase/config.toml`. Le lien s'ouvre
+      // dans la nouvelle boite, souvent sur un autre appareil.
+      final response = await _client.functions.invoke(
+        'confirm-email-change',
+        body: <String, String>{'token_hash': tokenHash},
+      );
+
+      if (response.status == 200) {
+        final data = response.data;
+        final email = data is Map ? data['email'] as String? : null;
+        traceAuth(
+          'changement-adresse',
+          '4. adresse remplacee',
+          detail: maskEmail(email),
+        );
+        await _rafraichirIdentite();
+        return EmailChangeConfirmed(email);
+      }
+
+      return _confirmationRefusee(response.data);
+    } on supabase.FunctionException catch (error) {
+      return _confirmationRefusee(error.details);
+    } on Object catch (error) {
+      traceAuth(
+        'changement-adresse',
+        'confirmation impossible',
+        detail: '$error',
+      );
+      return EmailChangeConfirmUnavailable(
+        describeFailure(
+          error,
+          action: 'Le changement n a pas pu etre confirme.',
+        ).message,
+      );
+    }
+  }
+
+  /// Relit l'identite portee par la session locale, s'il y en a une.
+  ///
+  /// LE JETON EN COURS PORTE ENCORE L'ANCIENNE ADRESSE. La bascule a eu
+  /// lieu cote serveur ; sans ce rafraichissement, l'ecran Compte
+  /// continuerait d'afficher l'ancienne jusqu'a la prochaine rotation du
+  /// jeton, et l'utilisateur croirait le changement manque.
+  ///
+  /// UN ECHEC ICI N'EN EST PAS UN. L'adresse EST changee : la personne qui
+  /// ouvre le lien depuis un autre appareil n'a meme pas de session a
+  /// rafraichir.
+  Future<void> _rafraichirIdentite() async {
+    if (_client.auth.currentSession == null) return;
+    try {
+      await _client.auth.refreshSession();
+    } on Object catch (error) {
+      traceAuth('changement-adresse', 'session non relue', detail: '$error');
+    }
+  }
+
+  static EmailChangeConfirmResult _confirmationRefusee(Object? data) {
+    final code = data is Map ? data['code'] as String? : null;
+    final message = data is Map ? data['error'] as String? : null;
+    traceAuth(
+      'changement-adresse',
+      'confirmation refusee',
+      detail: code ?? '?',
+    );
+
+    return switch (code) {
+      'pending_other_confirmation' => const EmailChangeAwaitingOther(),
+      'invalid_token' || 'invalid_request' => const EmailChangeTokenRefused(),
+      _ => EmailChangeConfirmUnavailable(
+        message ?? 'Le changement n a pas pu etre confirme. Reessayez.',
+      ),
+    };
+  }
+
   @override
   Future<void> signOut() => _client.auth.signOut();
 
@@ -207,7 +374,7 @@ class SupabaseAuthRepository implements AuthRepository {
     return AuthUser(
       id: user.id,
       email: user.email,
-      // `new_email` est vide des que les deux confirmations sont faites.
+      // `new_email` est vide des que la bascule a eu lieu.
       pendingEmail: (user.newEmail?.isEmpty ?? true) ? null : user.newEmail,
     );
   }

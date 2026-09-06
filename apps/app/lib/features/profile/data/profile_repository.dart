@@ -160,20 +160,16 @@ class ProfileRepository {
     _ => 'image/jpeg',
   };
 
-  /// Change l'adresse de connexion.
+  /// L'adresse de connexion ne se change pas ici.
   ///
   /// PASSE PAR AUTH, PAS PAR `profiles`. La colonne `email` de la table est
   /// un reflet tenu par le trigger `app.sync_profile_email` ; l'ecrire
   /// directement la ferait diverger de l'adresse qui authentifie
   /// reellement.
   ///
-  /// Supabase envoie un message de confirmation a la NOUVELLE adresse :
-  /// tant qu'il n'est pas ouvert, la connexion se fait toujours avec
-  /// l'ancienne. L'ecran doit le dire, sinon l'utilisateur se croit
-  /// enferme dehors.
-  Future<void> updateEmail(String email) async {
-    await _client.auth.updateUser(supabase.UserAttributes(email: email));
-  }
+  /// Le parcours entier vit dans `AuthRepository.requestEmailChange` et
+  /// `confirmEmailChange` : le SDK y est proscrit, il joint un defi PKCE
+  /// que rien ne peut ensuite verifier. Voir ADR-017.
 
   /// Verifie le mot de passe actuel.
   ///

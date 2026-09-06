@@ -71,6 +71,16 @@ class _AuthEspion implements AuthRepository {
   }) async => const PasswordChanged();
 
   @override
+  Future<EmailChangeRequestResult> requestEmailChange({
+    required String email,
+    required String currentPassword,
+  }) async => EmailChangeRequested(email);
+
+  @override
+  Future<EmailChangeConfirmResult> confirmEmailChange(String tokenHash) async =>
+      const EmailChangeConfirmed(null);
+
+  @override
   Future<void> signOutOtherSessions() async {
     autresSessionsFermees += 1;
     ordre.add('autres sessions');
@@ -92,9 +102,6 @@ class _ProfilAcceptant implements ProfileRepository {
 
   @override
   Future<void> updateIdentity({String? fullName, String? phone}) async {}
-
-  @override
-  Future<void> updateEmail(String email) async {}
 
   @override
   Future<String> uploadAvatar({

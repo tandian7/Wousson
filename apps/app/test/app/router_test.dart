@@ -11,6 +11,7 @@ import 'package:wousson/app/shell/web_sidebar.dart';
 import 'package:wousson/core/auth/auth_repository.dart';
 import 'package:wousson/core/permissions/access_scope.dart';
 import 'package:wousson/core/permissions/roles.dart';
+import 'package:wousson/features/auth/presentation/confirm_email_screen.dart';
 import 'package:wousson/features/auth/presentation/new_password_screen.dart';
 import 'package:wousson/features/auth/presentation/sign_in_screen.dart';
 import 'package:wousson/features/livestock/domain/farm_population.dart';
@@ -59,6 +60,16 @@ class FakeAuthRepository implements AuthRepository {
     required String tokenHash,
     required String password,
   }) async => const PasswordChanged();
+
+  @override
+  Future<EmailChangeRequestResult> requestEmailChange({
+    required String email,
+    required String currentPassword,
+  }) async => EmailChangeRequested(email);
+
+  @override
+  Future<EmailChangeConfirmResult> confirmEmailChange(String tokenHash) async =>
+      const EmailChangeConfirmed(null);
 
   /// AUTH-1 : les doubles n'ont rien a simuler de plus tant qu'ils ne
   /// testent pas la reprise de controle.
@@ -624,6 +635,92 @@ void main() {
       // L application est restee deconnectee : ni coquille, ni navigation.
       expect(find.byType(AppShell), findsNothing);
       expect(find.byType(NewPasswordScreen), findsOneWidget);
+    });
+  });
+
+  group('Lien de confirmation d un changement d adresse', () {
+    /// Ouvre l'adresse du courriel, avec ou sans session.
+    ///
+    /// LE LIEN ARRIVE DANS LA NOUVELLE BOITE, souvent sur un appareil qui
+    /// n'a jamais vu ce compte. Les deux cas doivent mener au meme ecran.
+    Future<ConfirmEmailScreen?> ouvrir(
+      WidgetTester tester,
+      String adresse, {
+      AuthUser? user,
+      AccessScope? scope,
+    }) async {
+      await pumpApp(tester, user: user, scope: scope, size: railSize);
+      await tester.pumpAndSettle();
+
+      final depart = user == null
+          ? find.byType(SignInScreen)
+          : find.byType(AppShell);
+      GoRouter.of(tester.element(depart)).go(adresse);
+      await tester.pumpAndSettle();
+
+      final ecran = find.byType(ConfirmEmailScreen);
+      return ecran.evaluate().isEmpty
+          ? null
+          : tester.widget<ConfirmEmailScreen>(ecran);
+    }
+
+    testWidgets('le lien complet ouvre la confirmation, sans session', (
+      tester,
+    ) async {
+      final ecran = await ouvrir(
+        tester,
+        '/confirm-email?token_hash=condensat-abc&type=email_change',
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(ecran, isNotNull);
+      expect(ecran!.tokenHash, 'condensat-abc');
+
+      // L'application est restee deconnectee : ni coquille, ni navigation.
+      expect(find.byType(AppShell), findsNothing);
+    });
+
+    testWidgets('une session en cours ne detourne pas vers l accueil', (
+      tester,
+    ) async {
+      final ecran = await ouvrir(
+        tester,
+        '/confirm-email?token_hash=condensat-abc&type=email_change',
+        user: _user,
+        scope: stubScopeFor(OrgRole.farmManager),
+      );
+
+      // Sans exemption, le routeur renvoyait le connecte a son accueil et
+      // rien ne confirmait jamais.
+      expect(ecran, isNotNull);
+      expect(ecran!.tokenHash, 'condensat-abc');
+    });
+
+    testWidgets('un type autre que email_change ne porte aucun jeton', (
+      tester,
+    ) async {
+      final ecran = await ouvrir(
+        tester,
+        '/confirm-email?token_hash=condensat-abc&type=recovery',
+      );
+
+      expect(ecran, isNotNull);
+      expect(
+        ecran!.tokenHash,
+        isNull,
+        reason:
+            'un condensat dont on ignore ce qu il ouvre ne doit pas etre '
+            'envoye comme jeton de changement d adresse',
+      );
+      expect(find.textContaining('Lien invalide'), findsOneWidget);
+    });
+
+    testWidgets('un lien sans jeton annonce un lien invalide', (tester) async {
+      final ecran = await ouvrir(tester, '/confirm-email');
+
+      expect(ecran, isNotNull);
+      expect(ecran!.tokenHash, isNull);
+      expect(find.textContaining('Lien invalide'), findsOneWidget);
     });
   });
 }

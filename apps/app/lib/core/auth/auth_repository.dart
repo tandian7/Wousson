@@ -15,10 +15,9 @@ class AuthUser {
 
   /// Adresse demandee, pas encore effective.
   ///
-  /// GoTrue exige DEUX confirmations quand « secure email change » est
-  /// actif : une depuis l'ancienne adresse, une depuis la nouvelle. Tant
-  /// que les deux ne sont pas ouvertes, [email] reste l'ancienne et c'est
-  /// avec elle qu'on se connecte.
+  /// Tant que le lien de confirmation n'est pas ouvert, [email] reste
+  /// l'ancienne et c'est avec elle qu'on se connecte. GoTrue en exige meme
+  /// DEUX quand « secure email change » est actif : une par boite.
   ///
   /// Sans ce champ, l'ecran ne pouvait pas dire a quelqu'un pourquoi sa
   /// nouvelle adresse ne fonctionne pas : il lui annonçait un changement
@@ -127,6 +126,76 @@ class PasswordChangeUnavailable extends PasswordChangeResult {
   final String reason;
 }
 
+/// Issue d'une demande de changement d'adresse de connexion.
+sealed class EmailChangeRequestResult {
+  const EmailChangeRequestResult();
+}
+
+/// La demande est enregistree, le courriel demande a GoTrue.
+///
+/// L'adresse N'A PAS CHANGE. [pendingEmail] est celle qui attend sa
+/// confirmation ; la connexion se fait toujours avec l'ancienne.
+class EmailChangeRequested extends EmailChangeRequestResult {
+  const EmailChangeRequested(this.pendingEmail);
+
+  final String pendingEmail;
+}
+
+/// Mot de passe actuel refuse.
+///
+/// Le seul refus que l'utilisateur corrige en retapant.
+class EmailChangePasswordRefused extends EmailChangeRequestResult {
+  const EmailChangePasswordRefused();
+}
+
+/// L'adresse demandee ne convient pas : invalide, deja prise, ou identique.
+class EmailChangeAddressRefused extends EmailChangeRequestResult {
+  const EmailChangeAddressRefused(this.reason);
+
+  final String reason;
+}
+
+/// Serveur injoignable, quota d'envoi atteint, ou echec inattendu.
+class EmailChangeRequestUnavailable extends EmailChangeRequestResult {
+  const EmailChangeRequestUnavailable(this.reason);
+
+  final String reason;
+}
+
+/// Issue d'une confirmation de changement d'adresse.
+sealed class EmailChangeConfirmResult {
+  const EmailChangeConfirmResult();
+}
+
+/// L'adresse de connexion du compte est desormais [email].
+class EmailChangeConfirmed extends EmailChangeConfirmResult {
+  const EmailChangeConfirmed(this.email);
+
+  /// L'adresse effective apres bascule. Nulle si GoTrue ne l'a pas rendue.
+  final String? email;
+}
+
+/// Une confirmation sur deux.
+///
+/// « Secure email change » exige un lien par boite. Celui-ci est valide, il
+/// en reste un dans l'autre boite. Sans ce cas distinct, l'ecran annoncerait
+/// un changement fait alors qu'il est a moitie fait.
+class EmailChangeAwaitingOther extends EmailChangeConfirmResult {
+  const EmailChangeAwaitingOther();
+}
+
+/// Jeton expire, deja consomme, ou inexistant.
+class EmailChangeTokenRefused extends EmailChangeConfirmResult {
+  const EmailChangeTokenRefused();
+}
+
+/// Serveur injoignable ou en echec. Reessayer a du sens.
+class EmailChangeConfirmUnavailable extends EmailChangeConfirmResult {
+  const EmailChangeConfirmUnavailable(this.reason);
+
+  final String reason;
+}
+
 abstract interface class AuthRepository {
   /// Utilisateur courant, ou `null`.
   AuthUser? get currentUser;
@@ -184,6 +253,34 @@ abstract interface class AuthRepository {
   /// l'invitation : le compte n'a pas encore de mot de passe, il n'y a donc
   /// rien a confirmer.
   Future<void> updatePassword(String password, {String? currentPassword});
+
+  /// Demande le changement de l'adresse de connexion.
+  ///
+  /// N'OUVRE ET NE REMPLACE AUCUNE SESSION. La demande part vers l'Edge
+  /// Function `request-email-change`, qui verifie [currentPassword] cote
+  /// serveur puis demande le changement a GoTrue SANS defi PKCE. Le jeton
+  /// range est donc un condensat nu, que [confirmEmailChange] peut
+  /// verifier depuis n'importe quel appareil. Voir ADR-017.
+  ///
+  /// L'ADRESSE NE CHANGE PAS ICI. Un courriel part vers la nouvelle boite ;
+  /// tant que son lien n'est pas ouvert, la connexion se fait avec
+  /// l'ancienne. C'est ce qui empeche de se verrouiller dehors avec une
+  /// faute de frappe.
+  Future<EmailChangeRequestResult> requestEmailChange({
+    required String email,
+    required String currentPassword,
+  });
+
+  /// Confirme le changement a partir du jeton recu par courriel.
+  ///
+  /// N'OUVRE AUCUNE SESSION. Le jeton part vers l'Edge Function
+  /// `confirm-email-change`, qui le verifie cote serveur ; la session que
+  /// la verification produit y reste et y est revoquee. Le navigateur ne
+  /// recoit jamais de jeton d'acces.
+  ///
+  /// L'utilisateur reste connecte la ou il l'etait : ce n'est pas une
+  /// reprise en main, c'est un changement d'adresse.
+  Future<EmailChangeConfirmResult> confirmEmailChange(String tokenHash);
 
   /// Ferme toutes les sessions SAUF celle-ci.
   ///

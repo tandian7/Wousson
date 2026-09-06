@@ -84,6 +84,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           "Le changement n'est pas immédiat. Un message de confirmation " +
             "part vers la NOUVELLE adresse ; tant qu'il n'est pas ouvert, " +
             "la connexion se fait toujours avec l'ancienne.",
+          'Le lien reçu ne vous connecte pas : il ne fait que valider le ' +
+            'changement. Vos données, votre rôle et vos accès restent les ' +
+            "mêmes ; seule l'adresse de connexion change.",
         ],
       },
       {

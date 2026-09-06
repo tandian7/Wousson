@@ -218,9 +218,10 @@ base locale est protégée :
 | Authentication → URL Configuration | Site URL | `https://app.wousson.com` |
 | Authentication → URL Configuration | Redirect URLs | `https://app.wousson.com/**`, `https://wousson.com/**` |
 | Authentication → Sign In / Providers → Email | Minimum password length | `8` |
-| Authentication → Sign In / Providers → Email | Secure email change | **désactivé** |
+| Authentication → Sign In / Providers → Email | Secure email change | **désactivé** (voir plus bas : le produit tient dans les deux cas) |
 | Authentication → SMTP Settings | hôte, port, utilisateur, clé Brevo | expéditeur `noreply@wousson.com`, nom `Wousson` |
 | Authentication → Emails → Reset Password | corps du message | doit porter `{{ .TokenHash }}`, voir ci-dessous |
+| Authentication → Emails → Change Email Address | corps du message | doit porter `{{ .TokenHash }}`, voir ci-dessous |
 | Authentication → Emails → Invite user | corps du message | doit porter `{{ .ConfirmationURL }}`, voir ci-dessous |
 | Authentication → Emails → Magic Link | corps du message | doit porter `{{ .ConfirmationURL }}`, voir ci-dessous |
 
@@ -312,6 +313,55 @@ Tant que ce modèle porte `{{ .ConfirmationURL }}`, le dépôt ne peut rien y
 faire : l'application retombe alors sur son ancien chemin, celui qui
 s'appuie sur la session ouverte par le lien.
 
+### Le modèle « Change Email Address » non plus
+
+**Même règle, et elle a coûté un bogue en production.** Le 6 septembre 2026,
+un utilisateur cliquait sur son lien de confirmation, l'application lui
+ouvrait une session, et son adresse de connexion ne changeait pas. L'état en
+base disait pourquoi :
+
+```
+email                       lansana6c@gmail.com
+email_change                etudiantguineen98@gmail.com
+email_change_confirm_status 1
+email_change_token_current  'pkce_...'
+```
+
+Le corps doit mener à la page de confirmation en portant le jeton, sans le
+faire vérifier par le navigateur :
+
+```html
+<a href="{{ .SiteURL }}/confirm-email?token_hash={{ .TokenHash }}&type=email_change">
+  Confirmer le changement d'adresse
+</a>
+```
+
+`supabase/templates/email_change.html` porte le même corps pour le poste de
+développement : c'est ce fichier qu'on copie ici.
+
+**`{{ .TokenHash }}` vaut le jeton du destinataire du message**, pas celui du
+compte. Le même corps sert donc les deux courriels quand « Secure email
+change » est actif, et les deux liens mènent à la même page.
+
+### « Secure email change » : le vérifier, pas seulement le demander
+
+Le réglage était demandé dans ce fichier depuis toujours et n'avait jamais
+été posé. Rien dans le dépôt ne pouvait le voir. Depuis
+l'[ADR-017](architecture/ADR-017-changement-d-adresse-sans-session.md), le
+produit fonctionne dans les deux cas — activé, l'écran annonce le second
+lien au lieu de se taire — mais une confirmation vaut mieux que deux.
+
+Ce qu'on lit en base pour savoir dans quel cas on est :
+
+```sql
+select email, email_change, email_change_confirm_status
+from auth.users
+where email_change <> '';
+```
+
+`email_change_confirm_status = 1` sur une ligne en attente : le réglage est
+actif, et il en faut deux.
+
 `enable_signup = false` : l'inscription libre est fermée. Les organisations
 s'ouvrent depuis la console plateforme, par un compte `platform_admin`.
 
@@ -388,15 +438,18 @@ surfaces statiques. Chaque fonction se déploie délibérément.
 ```bash
 supabase functions deploy request-password-reset
 supabase functions deploy reset-password
+supabase functions deploy request-email-change
+supabase functions deploy confirm-email-change
 supabase functions deploy invite-user
 ```
 
-**Les deux vont ensemble.** `request-password-reset` demande le courriel,
-`reset-password` change le mot de passe. Déployer la seconde sans la
-première laisse l'application demander le courriel par son SDK, qui est en
-flux PKCE : le jeton reçu porte alors le préfixe `pkce_` et aucun serveur ne
-peut le vérifier, faute de `code_verifier`. Le lien mène à l'écran, l'écran
-envoie le jeton, et le jeton est refusé.
+**Elles vont par paires.** `request-password-reset` demande le courriel,
+`reset-password` change le mot de passe ; `request-email-change` demande le
+courriel, `confirm-email-change` bascule l'adresse. Déployer la seconde
+d'une paire sans la première laisse l'application demander le courriel par
+son SDK, qui est en flux PKCE : le jeton reçu porte alors le préfixe
+`pkce_` et aucun serveur ne peut le vérifier, faute de `code_verifier`. Le
+lien mène à l'écran, l'écran envoie le jeton, et le jeton est refusé.
 
 `verify_jwt = false` est déclaré dans `supabase/config.toml` : la CLI le lit
 de là, il n'y a pas de drapeau à ne pas oublier sur la ligne de commande. Ce
