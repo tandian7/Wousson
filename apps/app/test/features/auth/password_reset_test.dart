@@ -51,7 +51,10 @@ class RecordingAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> updatePassword(String password) async => passwords.add(password);
+  Future<void> updatePassword(
+    String password, {
+    String? currentPassword,
+  }) async => passwords.add(password);
 
   @override
   Future<PasswordChangeResult> changePasswordWithToken({

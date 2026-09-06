@@ -171,7 +171,19 @@ abstract interface class AuthRepository {
   ///
   /// Suppose une session ouverte : soit l'utilisateur est connecte, soit il
   /// arrive d'un lien de reinitialisation, qui en ouvre une.
-  Future<void> updatePassword(String password);
+  ///
+  /// [currentPassword] EST EXIGE DU COMPTE QUI EN A DEJA UN. GoTrue refuse
+  /// l'ecriture sans lui -- « Current password required when setting new
+  /// password » -- des que
+  /// `GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD` est actif,
+  /// et il l'est sur le projet heberge. Le verifier cote client ne dispense
+  /// pas de le transmettre : le serveur le reclame dans le meme appel.
+  ///
+  /// Il reste nul sur les deux chemins ou il n'existe pas. La session ouverte
+  /// par un lien de reinitialisation : GoTrue dispense du controle. Et
+  /// l'invitation : le compte n'a pas encore de mot de passe, il n'y a donc
+  /// rien a confirmer.
+  Future<void> updatePassword(String password, {String? currentPassword});
 
   /// Ferme toutes les sessions SAUF celle-ci.
   ///

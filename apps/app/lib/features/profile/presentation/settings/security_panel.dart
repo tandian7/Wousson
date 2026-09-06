@@ -116,7 +116,11 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
   /// Le refus le plus frequent merite sa phrase.
   String _explain(Object error) {
     final text = '$error'.toLowerCase();
-    if (text.contains('invalid') || text.contains('credentials')) {
+    // GoTrue repond en anglais, et la meme phrase couvre l'absence et
+    // l'erreur : dans les deux cas, c'est l'ancien mot de passe qui bloque.
+    if (text.contains('current password') ||
+        text.contains('invalid') ||
+        text.contains('credentials')) {
       return 'Le mot de passe actuel ne correspond pas.';
     }
     return describeFailure(error, action: 'L operation a echoue.').message;
@@ -177,7 +181,15 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
               ? () => _run(
                   () async {
                     final auth = ref.read(authRepositoryProvider);
-                    await auth.updatePassword(_password.text);
+
+                    // LE SERVEUR REVEUT L'ANCIEN, MEME APRES [_run]. La
+                    // verification faite ici ne vaut que pour nous ; GoTrue
+                    // exige `current_password` dans l'appel lui-meme, et
+                    // refusait l'ecriture en anglais dans le cas contraire.
+                    await auth.updatePassword(
+                      _password.text,
+                      currentPassword: _current.text,
+                    );
 
                     // CHANGER SON MOT DE PASSE, C'EST REPRENDRE LA MAIN.
                     // GoTrue ne ferme pas les autres sessions de lui-meme :

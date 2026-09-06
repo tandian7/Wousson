@@ -183,8 +183,16 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> updatePassword(String password) async {
-    await _client.auth.updateUser(supabase.UserAttributes(password: password));
+  Future<void> updatePassword(
+    String password, {
+    String? currentPassword,
+  }) async {
+    await _client.auth.updateUser(
+      supabase.UserAttributes(
+        password: password,
+        currentPassword: currentPassword,
+      ),
+    );
   }
 
   @override

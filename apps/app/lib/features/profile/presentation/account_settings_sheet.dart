@@ -109,7 +109,9 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
                 'tant que vous ne l avez pas ouvert.';
           });
         case _Operation.password:
-          await ref.read(authRepositoryProvider).updatePassword(_password.text);
+          await ref
+              .read(authRepositoryProvider)
+              .updatePassword(_password.text, currentPassword: _current.text);
           setState(() => _done = 'Mot de passe modifie.');
       }
 

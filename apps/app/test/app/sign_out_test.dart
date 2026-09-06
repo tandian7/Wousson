@@ -58,7 +58,10 @@ class ControllableAuthRepository implements AuthRepository {
       const PasswordResetRequested();
 
   @override
-  Future<void> updatePassword(String password) async {}
+  Future<void> updatePassword(
+    String password, {
+    String? currentPassword,
+  }) async {}
 
   @override
   Future<PasswordChangeResult> changePasswordWithToken({

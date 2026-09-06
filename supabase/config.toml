@@ -54,6 +54,17 @@ enable_signup = false
 # developpement est protegee.
 minimum_password_length = 8
 
+# L'ANCIEN MOT DE PASSE EST EXIGE PAR LE SERVEUR, ET CE FICHIER NE PEUT PAS
+# LE DIRE. `GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD` est
+# actif sur le projet heberge (Authentication > Providers > Email) ; la CLI
+# n'expose aucune cle equivalente, donc `supabase start` tourne sans.
+#
+# LA DIVERGENCE A COUTE UN BOGUE. `SecurityPanel` verifiait l'ancien mot de
+# passe puis ne l'envoyait pas : en local le changement passait, sur le
+# projet heberge GoTrue refusait avec « Current password required when
+# setting new password ». `AuthRepository.updatePassword` le transmet
+# desormais dans l'appel lui-meme.
+
 [auth.email]
 enable_signup = false
 enable_confirmations = true

@@ -28,6 +28,9 @@ class _AuthEspion implements AuthRepository {
   int autresSessionsFermees = 0;
   int deconnexionsLocales = 0;
 
+  /// Ce que l'ecran a transmis comme ancien mot de passe.
+  String? ancienTransmis;
+
   /// Ordre des appels : le mot de passe doit changer AVANT la revocation.
   final List<String> ordre = <String>[];
 
@@ -52,8 +55,12 @@ class _AuthEspion implements AuthRepository {
       const PasswordResetRequested();
 
   @override
-  Future<void> updatePassword(String password) async {
+  Future<void> updatePassword(
+    String password, {
+    String? currentPassword,
+  }) async {
     motsDePasseChanges += 1;
+    ancienTransmis = currentPassword;
     ordre.add('mot de passe');
   }
 
@@ -171,6 +178,30 @@ void main() {
     // deconnecter lui aussi transformerait une mesure de securite en
     // punition, et il hesiterait a s'en servir.
     expect(auth.deconnexionsLocales, 0);
+  });
+
+  testWidgets('l ancien mot de passe part avec le nouveau', (tester) async {
+    await monter(tester);
+
+    // CE QUI CASSAIT LE CHANGEMENT DEPUIS LES PARAMETRES. L'ecran verifiait
+    // l'ancien mot de passe puis ne l'envoyait pas : GoTrue, qui le reclame
+    // dans l'appel lui-meme, refusait l'ecriture en repondant « Current
+    // password required when setting new password ». La verification cote
+    // client ne remplace pas la transmission.
+    await saisir(tester, 'Mot de passe actuel', 'ancien-mot-de-passe');
+    await saisir(tester, 'Nouveau mot de passe', 'nouveau-mot-de-passe');
+    await saisir(
+      tester,
+      'Confirmer le nouveau mot de passe',
+      'nouveau-mot-de-passe',
+    );
+
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Changer le mot de passe'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(auth.ancienTransmis, 'ancien-mot-de-passe');
   });
 
   testWidgets('sans le mot de passe actuel, rien ne part', (tester) async {
