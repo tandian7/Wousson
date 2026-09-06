@@ -24,6 +24,7 @@ depart le jour ou la question se rouvre.
 | [ADR-013](ADR-013-deploiement-cloudflare.md) | Deux surfaces statiques sur Cloudflare, un seul backend | accepte |
 | [ADR-014](ADR-014-reinitialisation-sans-session.md) | Le mot de passe se change sans ouvrir de session | accepte |
 | [ADR-015](ADR-015-saisie-sans-limite-vers-le-passe.md) | La saisie remonte sans limite ; seul demain est ferme | accepte |
+| [ADR-016](ADR-016-cloture-mensuelle.md) | La cloture mensuelle fige la periode, pas le statut | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 

@@ -10,6 +10,10 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+// La cloture est prononcee depuis les finances, mais elle ferme les six
+// tables datees (ADR-016) : la collecte en fait partie.
+import '../../finance/domain/period_closure.dart';
+import '../../finance/presentation/finance_providers.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../data/collections_repository.dart';
 import '../domain/egg_collection.dart';
@@ -141,6 +145,9 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
     final existing = ref
         .watch(collectionOnDayProvider(CollectionDay(widget.farmId, _day)))
         .value;
+    final monthClosed = ref
+        .watch(closureCalendarProvider(widget.farmId))
+        .isClosed(_day);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -167,10 +174,16 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
+            // LE MOIS CLOS PASSE AVANT LE RESTE. L'agent n'accede a aucune
+            // finance, mais la cloture ferme aussi sa collecte (ADR-016) :
+            // le lui dire ici lui evite de compter pour rien, puis de
+            // recevoir un refus qu'il prendrait pour une panne.
+            if (monthClosed)
+              _MonthClosed(day: _day)
             // Le jour est deja enregistre : on ne propose pas de recompter.
             // Une seconde saisie serait refusee par la contrainte « une par
             // ferme et par jour », et l'agent aurait compte pour rien.
-            if (existing != null)
+            else if (existing != null)
               _AlreadyRecorded(collection: existing)
             else
               ..._form(),
@@ -407,6 +420,28 @@ class _DayPicker extends StatelessWidget {
 }
 
 /// Le jour choisi est deja enregistre.
+/// Le mois est arrete : la journee choisie n'accepte plus rien.
+///
+/// ON NE DIT PAS « ERREUR ». Rien n'est casse et l'agent n'a rien fait de
+/// mal : un mois a ete arrete, et c'est une decision, pas une panne. La
+/// phrase indique donc aussi ce qui reste possible -- changer de date --
+/// et a qui s'adresser.
+class _MonthClosed extends StatelessWidget {
+  const _MonthClosed({required this.day});
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    return WoussonNotification(
+      title: '${formatMonth(day)} est cloture',
+      message:
+          'Ce mois a ete arrete par votre responsable : plus aucune collecte '
+          'n y entre. Choisissez une autre date, ou signalez-lui l oubli.',
+    );
+  }
+}
+
 class _AlreadyRecorded extends StatelessWidget {
   const _AlreadyRecorded({required this.collection});
 

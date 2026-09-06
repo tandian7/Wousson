@@ -120,8 +120,11 @@ class FakeFinanceRepository implements FinanceRepository {
   }) async => outstanding;
 
   @override
-  Future<List<Sale>> sales(String farmId, {int limit = 100}) async =>
-      const <Sale>[];
+  Future<List<Sale>> sales(
+    String farmId, {
+    int limit = 100,
+    DateTime? month,
+  }) async => const <Sale>[];
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

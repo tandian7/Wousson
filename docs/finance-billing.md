@@ -15,6 +15,25 @@ reversed
 
 Une correction se fait par contre-écriture (`reversed`), pas par suppression.
 
+### Ce qui fige une écriture
+
+**La clôture de sa période, pas son statut** ([ADR-016](architecture/ADR-016-cloture-mensuelle.md)).
+Tant que le mois est ouvert, le gestionnaire corrige et annule ses écritures,
+confirmées comprises ; une fois le mois clôturé par le responsable, plus rien
+n'y entre. La clôture couvre les six tables datées de la ferme, et pas
+seulement les trois financières : le coût par alvéole d'un mois arrêté
+dépend aussi de sa production.
+
+Une seule ligne reste immuable dans un mois ouvert : celle qui porte
+`reversed`, dont une contrepartie dépend.
+
+`draft` n'immobilise donc plus rien. Il ne dit que ce qu'il dit : une
+écriture en préparation, qui ne compte dans aucun total tant qu'elle n'est
+pas confirmée.
+
+Il n'y a pas de réouverture. Une erreur découverte après clôture se répare
+par une écriture d'ajustement datée du mois courant.
+
 Périmètre : dépenses catégorisées (aliment, santé, énergie, personnel) avec justificatifs, ventes d'œufs et de poules de réforme, facturation, paiements, créances clients et états de paiement.
 
 ## Abonnements

@@ -86,6 +86,10 @@ abstract final class Permissions {
   /// Confirmer une ecriture, la faire passer de brouillon a confirmee.
   static const String financeApprove = 'finance.approve';
 
+  /// Arreter un mois revolu. Ce qu'il contient devient immuable, pour
+  /// tous les roles et sans reouverture (ADR-016).
+  static const String financeClose = 'finance.close';
+
   // --- Pilotage ----------------------------------------------------------
   static const String dashboardRead = 'dashboard.read';
   static const String reportsRead = 'reports.read';
@@ -130,6 +134,7 @@ abstract final class Permissions {
     financeRead,
     financeCreate,
     financeApprove,
+    financeClose,
     dashboardRead,
     reportsRead,
     billingRead,
@@ -215,7 +220,12 @@ abstract final class PermissionMatrix {
     Permissions.inventoryRead,
 
     // Finances : lecture seule egalement. Le gestionnaire enregistre.
+    //
+    // Sauf la cloture, qui est son geste et le sien seul : arreter un mois
+    // rend immuable ce que le gestionnaire y a saisi. Donner le verrou a
+    // celui qui ecrit reviendrait a n'en pas avoir (ADR-016).
     Permissions.financeRead,
+    Permissions.financeClose,
 
     // `reports.read` et NON `dashboard.read`. Les deux se ressemblaient
     // au point que « Accueil » et « Activite » apparaissaient chez les deux

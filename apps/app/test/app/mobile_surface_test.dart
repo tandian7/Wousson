@@ -48,12 +48,16 @@ void main() {
       // relancer un client est un geste qu'on va chercher, pas un chiffre
       // qu'on croise sur l'ecran Finances.
       //
+      // Bilan mensuel y figure par la meme exception : arreter un mois se
+      // fait une fois par mois, a une date qu'on decide (ADR-016).
+      //
       // Fermes et Utilisateurs sont des ecrans de structure : aucun onglet
       // ne les porte, ils restent ici.
       expect(extras, <String>{
         '/arrivals',
         '/movements',
         '/receivables',
+        '/bilan',
         '/farms',
         '/users',
       });

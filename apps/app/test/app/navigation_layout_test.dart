@@ -170,7 +170,7 @@ void main() {
       '/users', // l equipe d une organisation
       '/farms', // les fermes d UN client
       '/livestock', '/production', '/finance', '/collection', '/inventory',
-      '/sales', '/expenses', '/receivables', '/margins',
+      '/sales', '/expenses', '/receivables', '/margins', '/bilan',
     ];
 
     test('aucun ecran client ne lui est propose', () {
@@ -412,7 +412,7 @@ void main() {
           // « Accueil » (/dashboard, avec son ecran), « Indicateurs »
           // (/reports) et « Reformes » (/culling).
           '/arrivals', '/movements',
-          '/receivables', '/margins', '/farms', '/users',
+          '/receivables', '/margins', '/bilan', '/farms', '/users',
           // Atteints depuis leur onglet, pas depuis la fiche Compte :
           // Finances mene aux ventes et aux depenses, Production mene a
           // l historique.

@@ -238,6 +238,21 @@ abstract final class NavigationGroups {
           selectedIcon: Icons.trending_up,
           permission: Permissions.reportsRead,
         ),
+        AppTab(
+          path: '/bilan',
+          label: 'Bilan mensuel',
+          icon: Icons.event_available_outlined,
+          selectedIcon: Icons.event_available,
+          // `finance.close` : l'entree de menu designe le GESTE d'arreter
+          // un mois, comme « Ventes » designe celui de vendre. Un role qui
+          // lirait le bilan sans pouvoir le clore atteindrait quand meme
+          // l'ecran -- la route, elle, ne demande que `reports.read`.
+          permission: Permissions.financeClose,
+          // Cloturer se va chercher une fois par mois, a une date qu'on
+          // decide : ce n'est pas un chiffre qu'on croise en passant, donc
+          // l'entree doit exister meme quand l'onglet parent est deja la.
+          alwaysInExtras: true,
+        ),
       ],
     ),
 

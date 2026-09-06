@@ -92,6 +92,7 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 | Dépenses, ventes, paiements | support | consultation | **oui** | non |
 | Créances | support | consultation | **oui** | non |
 | Marges, rapports | support | **oui** | non | non |
+| Clôture mensuelle | non | **oui** | non | non |
 | Abonnement | oui | consultation | consultation | non |
 
 `support` signifie intervention dans le cadre des fonctions d'administration et de support prévues, jamais un accès illimité non audité.
@@ -174,7 +175,7 @@ access.can('finance.read');
 access.can('users.manage');
 ```
 
-Permissions type : `production.read|create|update|delete`, `inventory.read|create|update`, `finance.read|create|approve`, `users.manage`, `billing.manage`.
+Permissions type : `production.read|create|update|delete`, `inventory.read|create|update`, `finance.read|create|approve|close`, `users.manage`, `billing.manage`.
 
 L'UI utilise ces permissions pour afficher ou masquer. Ce n'est pas la sécurité finale.
 
@@ -295,7 +296,7 @@ fiche Compte :
 | Rôle | Autres fonctionnalités |
 | --- | --- |
 | platform_admin | Fermes · Utilisateurs et invitations |
-| farm_manager | Arrivages · Mouvements · Collectes · Créances · Marges · Fermes · Utilisateurs et invitations |
+| farm_manager | Arrivages · Mouvements · Créances · Bilan mensuel · Fermes · Utilisateurs et invitations |
 | farm_operator | Créances · Cheptel |
 | field_agent | Déclarer une mortalité · Cheptel |
 

@@ -4,8 +4,11 @@
 // Ces verifications portent sur les cinq ecrans qui viennent d'etre
 // construits, et sur les deux regles qui les encadrent :
 //
-//   1. UNE ECRITURE CONFIRMEE EST FIGEE. Les policies `*_update` exigent
-//      `status = 'draft'`. Sans cela, une marge changerait apres coup.
+//   1. UNE ECRITURE SE CORRIGE TANT QUE SON MOIS EST OUVERT (ADR-016).
+//      Les policies `*_update` exigeaient `status = 'draft'` : le
+//      gestionnaire se retirait le droit de se corriger d'un geste qu'il
+//      faisait seul. C'est la cloture du mois qui fige desormais, et elle
+//      est verifiee dans `cloture-mensuelle.test.mjs`.
 //
 //   2. UN MOUVEMENT DE STOCK NE SE MODIFIE PAS. Il n'a aucune policy de
 //      mise a jour : on le contre-passe.
@@ -127,7 +130,7 @@ export async function run(client) {
   });
 
   // ===================================================================
-  group('Ecran Depenses : brouillon reprenable, confirme fige');
+  group('Ecran Depenses : reprenable tant que le mois est ouvert');
   // ===================================================================
 
   await asUser(client, ids.aOperator, async () => {
@@ -149,9 +152,9 @@ export async function run(client) {
       [ids.expenseConfirmed],
     );
     expectEqual(
-      'une depense confirmee ne se modifie plus',
+      'une depense confirmee se reprend aussi, le mois etant ouvert',
       confirmed.rowCount,
-      0,
+      1,
     );
 
     const removal = await attempt(

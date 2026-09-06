@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../data/finance_repository.dart';
 import '../domain/finance.dart';
+import '../domain/period_closure.dart';
 
 /// Depenses d'une ferme.
 final expensesProvider = FutureProvider.family<List<Expense>, String>((
@@ -49,6 +51,97 @@ final paymentsProvider = FutureProvider.family<List<Payment>, String>((
   saleId,
 ) {
   return ref.watch(financeRepositoryProvider).paymentsFor(saleId);
+});
+
+/// Mois arretes pour cette ferme (ADR-016).
+///
+/// LU PAR TOUS LES ROLES, agent terrain compris. Il n'accede a aucune
+/// finance, mais la cloture ferme aussi sa collecte : son ecran doit
+/// pouvoir le lui dire au lieu de laisser partir une saisie qui reviendra
+/// refusee.
+final periodClosuresProvider = FutureProvider.family<ClosureCalendar, String>((
+  ref,
+  farmId,
+) {
+  return ref.watch(financeRepositoryProvider).closures(farmId);
+});
+
+/// Le calendrier des cloture, ou un calendrier vide tant qu'il se charge.
+///
+/// UNE LECTURE QUI N'A PAS ABOUTI N'INTERDIT RIEN. Bloquer une saisie
+/// parce qu'on ignore l'etat du mois ferait passer une panne de reseau pour
+/// une cloture. Le verrou est serveur : au pire, le refus arrive une
+/// seconde plus tard, avec sa raison.
+final closureCalendarProvider = Provider.family<ClosureCalendar, String>((
+  ref,
+  farmId,
+) {
+  return ref.watch(periodClosuresProvider(farmId)).value ??
+      ClosureCalendar.open;
+});
+
+/// Une ferme et un mois : l'argument du bilan mensuel.
+///
+/// Le mois est NORMALISE des la construction : deux ecrans qui demandent
+/// « septembre » par deux dates differentes doivent partager le meme cache,
+/// sans quoi la ferme relit la meme chose a chaque jour du mois.
+@immutable
+class MonthQuery {
+  MonthQuery(this.farmId, DateTime day) : month = ClosureCalendar.monthOf(day);
+
+  final String farmId;
+  final DateTime month;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MonthQuery && other.farmId == farmId && other.month == month;
+
+  @override
+  int get hashCode => Object.hash(farmId, month);
+}
+
+/// Mois affiche par le bilan.
+///
+/// LE MOIS ECOULE PAR DEFAUT, pas le mois en cours. Le bilan sert a
+/// arreter un mois, et un mois qu'on n'a pas fini de vivre ne s'arrete pas.
+/// L'ouvrir sur septembre le 3 octobre, c'est ouvrir sur la question qu'on
+/// vient poser.
+class SelectedReportMonth extends Notifier<DateTime> {
+  @override
+  DateTime build() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month - 1);
+  }
+
+  void select(DateTime month) => state = ClosureCalendar.monthOf(month);
+
+  void shift(int months) => state = DateTime(state.year, state.month + months);
+}
+
+final selectedReportMonthProvider =
+    NotifierProvider<SelectedReportMonth, DateTime>(SelectedReportMonth.new);
+
+/// Depenses du mois affiche, tous statuts.
+///
+/// TOUS STATUTS, et c'est le point : le bilan doit montrer les brouillons
+/// qui ne comptent pas encore. Clore un mois les fige hors des totaux pour
+/// toujours, et le responsable doit le voir avant de prononcer.
+final monthExpensesProvider = FutureProvider.family<List<Expense>, MonthQuery>((
+  ref,
+  query,
+) {
+  return ref
+      .watch(financeRepositoryProvider)
+      .expenses(query.farmId, month: query.month);
+});
+
+final monthSalesProvider = FutureProvider.family<List<Sale>, MonthQuery>((
+  ref,
+  query,
+) {
+  return ref
+      .watch(financeRepositoryProvider)
+      .sales(query.farmId, month: query.month);
 });
 
 /// Justificatifs d'une depense, avec leurs URL signees.

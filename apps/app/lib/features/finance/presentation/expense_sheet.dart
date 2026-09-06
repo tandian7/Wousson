@@ -11,14 +11,20 @@ import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../data/finance_repository.dart';
 import '../domain/finance.dart';
+import '../domain/period_closure.dart';
 import 'finance_providers.dart';
 
 /// Saisie ou reprise d'une depense.
 ///
 /// BROUILLON D'ABORD, CONFIRMATION ENSUITE. Une depense confirmee entre dans
-/// la marge et le cout par alveole, et PostgreSQL la fige : la policy
-/// `expenses_update` exige `status = 'draft'`. Le gestionnaire a donc un
-/// moment pour relire avant que le chiffre ne compte.
+/// la marge et le cout par alveole ; le gestionnaire a donc un moment pour
+/// relire avant que le chiffre ne compte.
+///
+/// CONFIRMER NE FIGE PLUS (ADR-016). C'est la cloture du mois qui fige, et
+/// elle appartient au responsable. Une depense confirmee reste donc
+/// reprenable ici tant que son mois est ouvert -- et la feuille refuse
+/// d'envoyer vers un mois clos, plutot que de laisser le serveur le dire
+/// apres coup.
 ///
 /// La meme feuille sert a creer et a corriger. Un ecran separe pour la
 /// reprise dupliquerait les memes champs et les memes controles, avec une
@@ -143,6 +149,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     final theme = Theme.of(context);
     final currency = ref.watch(workingCurrencyProvider);
 
+    // Dit avant l'envoi, pas apres. Le serveur refusera de toute facon ;
+    // l'annoncer ici evite de saisir une depense entiere pour apprendre
+    // ensuite qu'elle n'a nulle part ou aller.
+    final closedMonth = ref
+        .watch(closureCalendarProvider(widget.farmId))
+        .isClosed(_incurredOn);
+    final blocked = _submitting || (_amount ?? 0) <= 0 || closedMonth;
+
     return Padding(
       padding: EdgeInsets.only(
         left: WoussonSpacing.lg,
@@ -217,6 +231,15 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               onPicked: (d) => setState(() => _incurredOn = d),
             ),
 
+            if (closedMonth) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonNotification(
+                message:
+                    '${formatMonth(_incurredOn)} est cloture : aucune '
+                    'ecriture n y entre plus. Choisissez une autre date.',
+              ),
+            ],
+
             if (_error != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               WoussonNotification.error(
@@ -227,26 +250,22 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
 
-            // DEUX SORTIES, et la difference compte. « Enregistrer » laisse
-            // un brouillon reprenable ; « Confirmer » le fige et le fait
-            // entrer dans la marge. Un seul bouton obligerait a choisir
-            // entre figer trop tot et ne jamais figer.
+            // DEUX SORTIES, et la difference compte. « Brouillon » laisse
+            // une ligne qui ne compte nulle part ; « Confirmer » la fait
+            // entrer dans la marge et le cout par alveole. Aucune des deux
+            // ne fige : c'est la cloture du mois qui fige (ADR-016).
             WoussonButton.primary(
               label: 'Enregistrer en brouillon',
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting || (_amount ?? 0) <= 0
-                  ? null
-                  : () => _submit(confirm: false),
+              onPressed: blocked ? null : () => _submit(confirm: false),
             ),
             const SizedBox(height: WoussonSpacing.sm),
             WoussonButton.action(
               label: 'Enregistrer et confirmer',
-              icon: Icons.lock_outline,
+              icon: Icons.check,
               expanded: true,
-              onPressed: _submitting || (_amount ?? 0) <= 0
-                  ? null
-                  : () => _submit(confirm: true),
+              onPressed: blocked ? null : () => _submit(confirm: true),
             ),
           ],
         ),

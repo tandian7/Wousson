@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../livestock/domain/livestock_event.dart' show asDate, productionDay;
 import '../domain/finance.dart';
+import '../domain/period_closure.dart';
 
 /// Bucket prive des justificatifs. Aucune URL permanente : l'acces passe
 /// par une URL signee et temporaire.
@@ -14,10 +15,17 @@ const String justificatifsBucket = 'justificatifs';
 /// AUCUN filtre `organization_id` : RLS filtre deja. Le `farm_id` transmis
 /// borne le volume, il ne garde aucun secret.
 ///
-/// CE QUI EST CONFIRME EST FIGE. Les policies `expenses_update`,
-/// `sales_update` et `payments_update` exigent `status = 'draft'` : une
-/// ecriture confirmee ne se modifie plus, on la contre-passe. Le depot
-/// n'essaie donc jamais de mettre a jour une ligne confirmee -- il le dit.
+/// CE QUI FIGE UNE ECRITURE EST LA CLOTURE DE SON MOIS (ADR-016), pas son
+/// statut. Tant que le mois est ouvert, une depense ou une vente se corrige
+/// et s'annule, confirmee comprise. Une fois le mois clos, le declencheur
+/// `*_period_closed` refuse, et son message est deja lisible : le depot ne
+/// le reformule pas.
+///
+/// Le depot ne connait pas les mois clos et ne cherche pas a les deviner :
+/// [ClosureCalendar] les porte, l'ecran s'en sert pour ne pas proposer un
+/// geste qui echouerait. Ce que le depot garde, c'est la seule condition
+/// qu'il peut lire sur la ligne elle-meme : une contre-passee ne se
+/// modifie pas.
 class FinanceRepository {
   const FinanceRepository(this._client, {Uuid uuid = const Uuid()})
     : _uuid = uuid;
@@ -34,16 +42,41 @@ class FinanceRepository {
   /// La jointure imbriquee `attachments(id)` sert a savoir s'il y a un
   /// justificatif SANS charger les pieces : une liste de depenses n'a
   /// besoin que du compte.
-  Future<List<Expense>> expenses(String farmId, {int limit = 100}) async {
-    final rows = await _client
+  /// [month] borne la lecture a un mois : c'est ce dont le bilan mensuel a
+  /// besoin, et une liste plafonnee a cent lignes ne repond pas de la meme
+  /// facon selon l'activite de la ferme.
+  Future<List<Expense>> expenses(
+    String farmId, {
+    int limit = 100,
+    DateTime? month,
+  }) async {
+    var query = _client
         .from('expenses')
         .select('*, attachments(id)')
-        .eq('farm_id', farmId)
+        .eq('farm_id', farmId);
+
+    if (month != null) {
+      final bounds = _monthBounds(month);
+      query = query.gte('incurred_on', bounds.$1).lte('incurred_on', bounds.$2);
+    }
+
+    final rows = await query
         .order('incurred_on', ascending: false)
         .order('created_at', ascending: false)
-        .limit(limit);
+        .limit(month == null ? limit : 1000);
 
     return rows.map(Expense.fromRow).toList(growable: false);
+  }
+
+  /// Premier et dernier jour du mois, au format attendu par PostgreSQL.
+  ///
+  /// Le dernier jour se calcule comme « jour 0 du mois suivant » : ecrire
+  /// une table des longueurs de mois donnerait un fevrier faux une annee
+  /// sur quatre.
+  static (String, String) _monthBounds(DateTime month) {
+    final first = DateTime(month.year, month.month);
+    final last = DateTime(month.year, month.month + 1, 0);
+    return (asDate(first), asDate(last));
   }
 
   Future<Expense> createExpense({
@@ -90,11 +123,11 @@ class FinanceRepository {
     return Expense.fromRow(created);
   }
 
-  /// Modifie une depense EN BROUILLON.
+  /// Corrige une depense.
   ///
-  /// PostgreSQL refuse la mise a jour d'une depense confirmee -- la policy
-  /// exige `status = 'draft'`. On le verifie ici d'abord, pour dire
-  /// pourquoi plutot que de rendre « zero ligne modifiee », qui ne
+  /// Possible tant que le mois de la depense est ouvert. Une contre-passee
+  /// fait exception : sa contrepartie en depend, et la policy la refuse.
+  /// On le dit ici plutot que de rendre « zero ligne modifiee », qui ne
   /// s'explique pas.
   Future<Expense> updateExpense(
     Expense expense, {
@@ -106,8 +139,8 @@ class FinanceRepository {
   }) async {
     if (!expense.isEditable) {
       throw const FinanceEntryLocked(
-        'Cette depense est confirmee. Elle ne se modifie plus : '
-        'enregistrez une contre-ecriture.',
+        'Cette depense a ete contre-passee. Elle ne se modifie plus : '
+        'la contre-ecriture qui la corrige en depend.',
       );
     }
 
@@ -128,13 +161,37 @@ class FinanceRepository {
     return Expense.fromRow(updated);
   }
 
-  /// Fige une depense. Elle entre alors dans les marges et le cout par
-  /// alveole, et devient immuable.
-  Future<Expense> confirmExpense(Expense expense) async {
+  /// Arrete une depense : elle entre dans les marges et le cout par
+  /// alveole. Elle reste corrigeable jusqu'a la cloture de son mois.
+  Future<Expense> confirmExpense(Expense expense) =>
+      _setExpenseStatus(expense.id, FinancialStatus.confirmed);
+
+  /// Sort une depense des comptes SANS l'effacer.
+  ///
+  /// C'EST LE « SUPPRIMER » DE CE PRODUIT, et la difference est assumee :
+  /// `docs/finance-billing.md` interdit la suppression physique d'une
+  /// transaction, et aucune des trois tables n'a de policy `delete`. La
+  /// ligne quitte tous les totaux, elle reste au journal avec son auteur.
+  Future<Expense> cancelExpense(Expense expense) =>
+      _setExpenseStatus(expense.id, FinancialStatus.cancelled);
+
+  /// Remet une depense annulee dans les comptes.
+  ///
+  /// Une annulation se rattrape : sans cela, un clic de trop couterait une
+  /// ressaisie complete. Elle revient CONFIRMEE -- on ne sait pas si elle
+  /// etait brouillon avant, et la remettre en brouillon la sortirait des
+  /// totaux sans le dire.
+  Future<Expense> restoreExpense(Expense expense) =>
+      _setExpenseStatus(expense.id, FinancialStatus.confirmed);
+
+  Future<Expense> _setExpenseStatus(
+    String expenseId,
+    FinancialStatus status,
+  ) async {
     final updated = await _client
         .from('expenses')
-        .update(<String, Object?>{'status': FinancialStatus.confirmed.wireName})
-        .eq('id', expense.id)
+        .update(<String, Object?>{'status': status.wireName})
+        .eq('id', expenseId)
         .select('*, attachments(id)')
         .single();
 
@@ -223,14 +280,22 @@ class FinanceRepository {
   // Ventes
   // -------------------------------------------------------------------
 
-  Future<List<Sale>> sales(String farmId, {int limit = 100}) async {
-    final rows = await _client
-        .from('sales')
-        .select()
-        .eq('farm_id', farmId)
+  Future<List<Sale>> sales(
+    String farmId, {
+    int limit = 100,
+    DateTime? month,
+  }) async {
+    var query = _client.from('sales').select().eq('farm_id', farmId);
+
+    if (month != null) {
+      final bounds = _monthBounds(month);
+      query = query.gte('occurred_on', bounds.$1).lte('occurred_on', bounds.$2);
+    }
+
+    final rows = await query
         .order('occurred_on', ascending: false)
         .order('created_at', ascending: false)
-        .limit(limit);
+        .limit(month == null ? limit : 1000);
 
     return rows.map(Sale.fromRow).toList(growable: false);
   }
@@ -299,6 +364,134 @@ class FinanceRepository {
         .single();
 
     return Sale.fromRow(created);
+  }
+
+  /// Corrige une vente.
+  ///
+  /// LE SERVEUR PEUT REFUSER MEME DANS UN MOIS OUVERT :
+  /// `app.guard_sale_covers_payments` interdit de faire descendre une vente
+  /// sous ce qui a deja ete encaisse. Son message nomme les deux montants,
+  /// et `describeFailure` le laisse passer tel quel.
+  Future<Sale> updateSale(
+    Sale sale, {
+    SaleType? type,
+    double? quantity,
+    String? unit,
+    double? unitPrice,
+    DateTime? occurredOn,
+    String? customerName,
+    String? customerPhone,
+    String? notes,
+  }) async {
+    if (!sale.isEditable) {
+      throw const FinanceEntryLocked(
+        'Cette vente a ete contre-passee. Elle ne se modifie plus : '
+        'la contre-ecriture qui la corrige en depend.',
+      );
+    }
+    if (quantity != null && quantity <= 0) {
+      throw ArgumentError.value(
+        quantity,
+        'quantity',
+        'une vente porte une quantite strictement positive',
+      );
+    }
+    if (unitPrice != null && unitPrice < 0) {
+      throw ArgumentError.value(
+        unitPrice,
+        'unitPrice',
+        'un prix unitaire n est jamais negatif',
+      );
+    }
+
+    final updated = await _client
+        .from('sales')
+        .update(<String, Object?>{
+          if (type != null) 'sale_type': type.wireName,
+          'quantity': ?quantity,
+          'unit': ?unit,
+          'unit_price': ?unitPrice,
+          if (occurredOn != null)
+            'occurred_on': asDate(productionDay(occurredOn)),
+          'customer_name': ?customerName,
+          'customer_phone': ?customerPhone,
+          'notes': ?notes,
+        })
+        .eq('id', sale.id)
+        .select()
+        .single();
+
+    return Sale.fromRow(updated);
+  }
+
+  /// Sort une vente des comptes sans l'effacer. Voir [cancelExpense].
+  ///
+  /// Une vente deja encaissee est refusee par le serveur : l'argent recu
+  /// se retrouverait rattache a une vente que plus aucun total ne compte.
+  /// Il faut contre-passer les reglements d'abord.
+  Future<Sale> cancelSale(Sale sale) =>
+      _setSaleStatus(sale.id, FinancialStatus.cancelled);
+
+  Future<Sale> restoreSale(Sale sale) =>
+      _setSaleStatus(sale.id, FinancialStatus.confirmed);
+
+  Future<Sale> _setSaleStatus(String saleId, FinancialStatus status) async {
+    final updated = await _client
+        .from('sales')
+        .update(<String, Object?>{'status': status.wireName})
+        .eq('id', saleId)
+        .select()
+        .single();
+
+    return Sale.fromRow(updated);
+  }
+
+  // -------------------------------------------------------------------
+  // Cloture mensuelle
+  // -------------------------------------------------------------------
+
+  /// Mois deja arretes pour cette ferme.
+  ///
+  /// Lu par TOUS LES ROLES, agent terrain compris : c'est ce qui permet a
+  /// son ecran de dire « septembre est cloture » avant qu'une saisie ne
+  /// parte se faire refuser.
+  Future<ClosureCalendar> closures(String farmId) async {
+    final rows = await _client
+        .from('period_closures')
+        .select()
+        .eq('farm_id', farmId)
+        .order('period_month', ascending: false);
+
+    return ClosureCalendar.of(rows.map(PeriodClosure.fromRow));
+  }
+
+  /// Arrete un mois revolu. Reserve au responsable, sans reouverture.
+  ///
+  /// IDEMPOTENTE. Deux appareils qui cloturent le meme mois obtiennent la
+  /// meme reponse ; [ClosureOutcome.alreadyClosed] distingue celui qui a
+  /// prononce de celui qui a retrouve une cloture faite.
+  Future<ClosureOutcome> closePeriod({
+    required String farmId,
+    required DateTime month,
+    String? note,
+  }) async {
+    final trimmed = note?.trim();
+
+    final result = await _client.rpc<Map<String, dynamic>>(
+      'close_period',
+      params: <String, Object?>{
+        'p_farm_id': farmId,
+        'p_month': asDate(ClosureCalendar.monthOf(month)),
+        'p_note': trimmed == null || trimmed.isEmpty ? null : trimmed,
+      },
+    );
+
+    return ClosureOutcome(
+      month: DateTime.parse(result['period_month'] as String),
+      closedAt: DateTime.parse(result['closed_at'] as String),
+      closedBy: result['closed_by'] as String?,
+      alreadyClosed: result['already_closed'] as bool? ?? false,
+    );
   }
 
   // -------------------------------------------------------------------
@@ -378,11 +571,36 @@ class FinanceRepository {
   }
 }
 
-/// Levee quand on tente de modifier une ecriture figee.
+/// Ce que la cloture a produit.
 ///
-/// Ce n'est pas une erreur technique mais une regle : ce qui est confirme
-/// entre dans une marge, et une marge qui change apres coup n'est plus une
-/// marge.
+/// [alreadyClosed] n'est pas un detail : « Septembre est cloture » et
+/// « Septembre etait deja cloture par Mariama le 3 octobre » ne se disent
+/// pas de la meme facon, et la seconde phrase evite au responsable de
+/// croire qu'il vient de faire quelque chose.
+@immutable
+class ClosureOutcome {
+  const ClosureOutcome({
+    required this.month,
+    required this.closedAt,
+    required this.alreadyClosed,
+    this.closedBy,
+  });
+
+  final DateTime month;
+  final DateTime closedAt;
+  final String? closedBy;
+  final bool alreadyClosed;
+}
+
+/// Levee quand on tente de modifier une ecriture figee par son statut.
+///
+/// Ce n'est pas une erreur technique mais une regle : une contre-passee a
+/// une contrepartie qui la designe, et la modifier laisserait les deux
+/// moities d'une correction se contredire.
+///
+/// UN MOIS CLOS NE PASSE PAS PAR ICI. Le depot ne connait pas les mois
+/// arretes ; c'est le declencheur serveur qui refuse, et son message est
+/// deja redige pour l'exploitant.
 class FinanceEntryLocked implements Exception {
   const FinanceEntryLocked(this.message);
 

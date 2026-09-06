@@ -13,6 +13,7 @@ import '../../../shared/widgets/wousson_text_field.dart';
 import '../../../shared/widgets/wousson_unit_field.dart';
 import '../domain/amount_entry.dart';
 import '../domain/finance.dart';
+import '../domain/period_closure.dart';
 import 'finance_providers.dart';
 
 /// Enregistrement d'une vente.
@@ -26,30 +27,54 @@ import 'finance_providers.dart';
 /// qui le decide : zero fait une creance, le total fait une vente payee, et
 /// entre les deux un reglement partiel -- le cas le plus frequent sur un
 /// marche. Un statut stocke mentirait des le premier versement.
+///
+/// UNE CORRECTION NE TOUCHE PAS AUX REGLEMENTS. En reprise, la section
+/// « Reglement » disparait : elle sert a encaisser au moment de la vente,
+/// et la rejouer creerait un second encaissement au lieu de corriger le
+/// premier. Les reglements se tiennent depuis la feuille dediee.
 class SaleSheet extends ConsumerStatefulWidget {
-  const SaleSheet({required this.farmId, super.key});
+  const SaleSheet({required this.farmId, this.existing, super.key});
 
   final String farmId;
+
+  /// Vente a corriger. `null` pour une nouvelle saisie.
+  final Sale? existing;
 
   @override
   ConsumerState<SaleSheet> createState() => _SaleSheetState();
 }
 
 class _SaleSheetState extends ConsumerState<SaleSheet> {
-  final _quantityController = TextEditingController();
-  final _priceController = TextEditingController();
-  final _totalController = TextEditingController();
-  final _customerNameController = TextEditingController();
-  final _customerPhoneController = TextEditingController();
+  late final _quantityController = _prefill(widget.existing?.quantity);
+  late final _priceController = _prefill(widget.existing?.unitPrice);
+  late final _totalController = _prefill(widget.existing?.totalAmount);
+  late final _customerNameController = TextEditingController(
+    text: widget.existing?.customerName ?? '',
+  );
+  late final _customerPhoneController = TextEditingController(
+    text: widget.existing?.customerPhone ?? '',
+  );
   final _paidController = TextEditingController();
 
-  SaleType _type = SaleType.eggs;
-  late String _unit = _type.defaultUnit;
-  DateTime _occurredOn = DateTime.now();
+  late SaleType _type = widget.existing?.type ?? SaleType.eggs;
+  late String _unit = widget.existing?.unit ?? _type.defaultUnit;
+  late DateTime _occurredOn = widget.existing?.occurredOn ?? DateTime.now();
   PaymentMethod _method = PaymentMethod.cash;
 
   bool _submitting = false;
   String? _error;
+
+  bool get _isEditing => widget.existing != null;
+
+  static TextEditingController _prefill(double? value) {
+    if (value == null) return TextEditingController();
+    final rounded = AmountEntry.round2(value);
+    return TextEditingController(
+      text: rounded == rounded.roundToDouble()
+          ? rounded.toStringAsFixed(0)
+          : rounded.toStringAsFixed(2),
+    );
+  }
 
   @override
   void dispose() {
@@ -147,32 +172,47 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
     final phone = _customerPhoneController.text.trim();
 
     try {
-      final sale = await repository.createSale(
-        organizationId: organizationId,
-        farmId: widget.farmId,
-        type: _type,
-        quantity: _quantity,
-        unit: _unit,
-        unitPrice: _unitPrice,
-        currency: currency,
-        occurredOn: _occurredOn,
-        customerName: name.isEmpty ? null : name,
-        customerPhone: phone.isEmpty ? null : phone,
-      );
+      final existing = widget.existing;
 
-      // Le reglement est facultatif : une vente a credit n'en a pas. Le
-      // saisir ici evite au gestionnaire de rouvrir la vente juste apres
-      // l'avoir enregistree, pour le cas le plus courant -- payee au
-      // comptant.
-      if (_paid > 0) {
-        await repository.recordPayment(
-          organizationId: organizationId,
-          saleId: sale.id,
-          amount: _paid,
-          currency: currency,
-          method: _method,
-          paidOn: _occurredOn,
+      if (existing != null) {
+        await repository.updateSale(
+          existing,
+          type: _type,
+          quantity: _quantity,
+          unit: _unit,
+          unitPrice: _unitPrice,
+          occurredOn: _occurredOn,
+          customerName: name.isEmpty ? null : name,
+          customerPhone: phone.isEmpty ? null : phone,
         );
+      } else {
+        final sale = await repository.createSale(
+          organizationId: organizationId,
+          farmId: widget.farmId,
+          type: _type,
+          quantity: _quantity,
+          unit: _unit,
+          unitPrice: _unitPrice,
+          currency: currency,
+          occurredOn: _occurredOn,
+          customerName: name.isEmpty ? null : name,
+          customerPhone: phone.isEmpty ? null : phone,
+        );
+
+        // Le reglement est facultatif : une vente a credit n'en a pas. Le
+        // saisir ici evite au gestionnaire de rouvrir la vente juste apres
+        // l'avoir enregistree, pour le cas le plus courant -- payee au
+        // comptant.
+        if (_paid > 0) {
+          await repository.recordPayment(
+            organizationId: organizationId,
+            saleId: sale.id,
+            amount: _paid,
+            currency: currency,
+            method: _method,
+            paidOn: _occurredOn,
+          );
+        }
       }
 
       ref
@@ -188,7 +228,9 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La vente n a pas pu etre enregistree.',
+          action: _isEditing
+              ? 'La vente n a pas pu etre corrigee.'
+              : 'La vente n a pas pu etre enregistree.',
         ).message;
       });
     }
@@ -199,6 +241,13 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
     final theme = Theme.of(context);
     final currency = ref.watch(workingCurrencyProvider);
     final outstanding = _storedTotal - _paid;
+
+    // LE MOIS CLOS SE DIT AVANT L'ENVOI. Le serveur refusera de toute
+    // facon ; le dire ici evite au gestionnaire de saisir une vente
+    // entiere pour apprendre ensuite qu'elle n'a nulle part ou aller.
+    final closedMonth = ref
+        .watch(closureCalendarProvider(widget.farmId))
+        .isClosed(_occurredOn);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -212,7 +261,10 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text('Nouvelle vente', style: theme.textTheme.titleMedium),
+            Text(
+              _isEditing ? 'Corriger la vente' : 'Nouvelle vente',
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: WoussonSpacing.lg),
 
             _Label(text: 'PRODUIT'),
@@ -334,44 +386,46 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            _Label(text: 'REGLEMENT'),
-            const SizedBox(height: WoussonSpacing.sm),
-            WoussonTextField.number(
-              label: 'Montant deja regle ($currency)',
-              helper: 'Laissez a zero pour une vente entierement a credit.',
-              controller: _paidController,
-              decimal: true,
-              enabled: !_submitting,
-              onChanged: (_) => setState(() {}),
-            ),
-            const SizedBox(height: WoussonSpacing.sm),
-            Wrap(
-              spacing: WoussonSpacing.sm,
-              children: <Widget>[
-                for (final method in PaymentMethod.values)
-                  ChoiceChip(
-                    label: Text(method.label),
-                    selected: _method == method,
-                    onSelected: _submitting || _paid <= 0
-                        ? null
-                        : (_) => setState(() => _method = method),
-                  ),
-              ],
-            ),
-
-            if (_storedTotal > 0) ...<Widget>[
-              const SizedBox(height: WoussonSpacing.md),
-              Text(
-                outstanding <= 0
-                    ? 'Vente entierement reglee.'
-                    : 'Reste du : ${outstanding.round()} $currency',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: outstanding <= 0
-                      ? WoussonColors.bluePrimary
-                      : WoussonColors.redAccent,
-                ),
+            if (!_isEditing) ...<Widget>[
+              _Label(text: 'REGLEMENT'),
+              const SizedBox(height: WoussonSpacing.sm),
+              WoussonTextField.number(
+                label: 'Montant deja regle ($currency)',
+                helper: 'Laissez a zero pour une vente entierement a credit.',
+                controller: _paidController,
+                decimal: true,
+                enabled: !_submitting,
+                onChanged: (_) => setState(() {}),
               ),
+              const SizedBox(height: WoussonSpacing.sm),
+              Wrap(
+                spacing: WoussonSpacing.sm,
+                children: <Widget>[
+                  for (final method in PaymentMethod.values)
+                    ChoiceChip(
+                      label: Text(method.label),
+                      selected: _method == method,
+                      onSelected: _submitting || _paid <= 0
+                          ? null
+                          : (_) => setState(() => _method = method),
+                    ),
+                ],
+              ),
+
+              if (_storedTotal > 0) ...<Widget>[
+                const SizedBox(height: WoussonSpacing.md),
+                Text(
+                  outstanding <= 0
+                      ? 'Vente entierement reglee.'
+                      : 'Reste du : ${outstanding.round()} $currency',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: outstanding <= 0
+                        ? WoussonColors.bluePrimary
+                        : WoussonColors.redAccent,
+                  ),
+                ),
+              ],
             ],
 
             const SizedBox(height: WoussonSpacing.md),
@@ -381,6 +435,15 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               enabled: !_submitting,
               onPicked: (d) => setState(() => _occurredOn = d),
             ),
+
+            if (closedMonth) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonNotification(
+                message:
+                    '${formatMonth(_occurredOn)} est cloture : aucune '
+                    'ecriture n y entre plus. Choisissez une autre date.',
+              ),
+            ],
 
             if (_error != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
@@ -392,11 +455,15 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.action(
-              label: 'Enregistrer la vente',
+              label: _isEditing
+                  ? 'Enregistrer la correction'
+                  : 'Enregistrer la vente',
               icon: Icons.check,
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting || _quantity <= 0 ? null : _submit,
+              onPressed: _submitting || _quantity <= 0 || closedMonth
+                  ? null
+                  : _submit,
             ),
           ],
         ),

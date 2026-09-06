@@ -5,6 +5,7 @@ import '../../features/farms/presentation/farms_screen.dart';
 import '../../features/finance/presentation/expenses_screen.dart';
 import '../../features/finance/presentation/finance_screen.dart';
 import '../../features/finance/presentation/margins_screen.dart';
+import '../../features/finance/presentation/monthly_report_screen.dart';
 import '../../features/finance/presentation/receivables_screen.dart';
 import '../../features/finance/presentation/sales_screen.dart';
 import '../../features/inventory/presentation/feed_screen.dart';
@@ -291,6 +292,18 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: 'Marges',
     permission: Permissions.reportsRead,
     builder: MarginsScreen.new,
+    parentTab: '/finance',
+  ),
+  // `reports.read` et NON `finance.close` : le bilan se LIT sans pouvoir
+  // etre arrete. Le gestionnaire n'a ni l'un ni l'autre -- il a Ventes et
+  // Depenses, qui sont ses gestes -- mais le jour ou un role lirait les
+  // resultats sans prononcer la cloture, l'ecran doit tenir sans lui. Le
+  // bouton, lui, est gouverne a l'interieur sur `finance.close`.
+  ShellRouteSpec(
+    path: '/bilan',
+    title: 'Bilan mensuel',
+    permission: Permissions.reportsRead,
+    builder: MonthlyReportScreen.new,
     parentTab: '/finance',
   ),
   // --- Compte, identique pour tous les profils ---------------------------

@@ -197,6 +197,15 @@ function buildProbes() {
       sql: `update public.expenses set status = 'confirmed' where id = $1`,
       params: [ids.expenseA1],
     },
+    // La fonction EST la sonde : `period_closures` n'a aucune policy
+    // d'ecriture, `close_period` est le seul chemin. Un mois de 2019 est
+    // choisi a dessein -- il precede toute donnee des fixtures, donc la
+    // regle d'ordre ne s'y oppose pas, et la sonde ne mesure que le role.
+    'finance.close': {
+      kind: 'write',
+      sql: `select public.close_period($1, date '2019-01-01')`,
+      params: [ids.farmA1],
+    },
     'billing.read': {
       kind: 'read',
       sql: 'select 1 from public.subscriptions where organization_id = $1',

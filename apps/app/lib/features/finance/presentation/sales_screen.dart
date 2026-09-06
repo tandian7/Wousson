@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -17,6 +18,7 @@ import '../../documents/presentation/document_action.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../domain/finance.dart';
+import '../domain/period_closure.dart';
 import 'finance_providers.dart';
 import 'payment_sheet.dart';
 import 'sale_sheet.dart';
@@ -47,6 +49,7 @@ class _SalesBody extends ConsumerWidget {
     final sales = ref.watch(salesProvider(farmId));
     final balances = ref.watch(saleBalancesProvider(farmId)).value;
     final canWrite = ref.watch(accessProvider).can(Permissions.financeCreate);
+    final closures = ref.watch(closureCalendarProvider(farmId));
 
     return Scaffold(
       body: sales.when(
@@ -89,6 +92,7 @@ class _SalesBody extends ConsumerWidget {
                   balance: balances?[sale.id],
                   farmId: farmId,
                   canWrite: canWrite,
+                  monthClosed: closures.isClosed(sale.occurredOn),
                 );
               },
             ),
@@ -120,6 +124,7 @@ class _SaleCard extends StatelessWidget {
     required this.balance,
     required this.farmId,
     required this.canWrite,
+    required this.monthClosed,
   });
 
   final Sale sale;
@@ -127,14 +132,17 @@ class _SaleCard extends StatelessWidget {
   final String farmId;
   final bool canWrite;
 
+  /// Le mois de la vente a ete arrete par le responsable (ADR-016).
+  final bool monthClosed;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     // Toucher une vente ouvre ses reglements : pour encaisser ce qui reste
     // du, et -- une fois soldee -- pour retrouver le recu d'un reglement
-    // que le client conteste. Une vente confirmee ne se modifie toujours
-    // pas ; la feuille n'en propose pas le moyen.
+    // que le client conteste. La correction de la vente elle-meme passe par
+    // le menu, parce qu'elle est plus rare et plus lourde de consequences.
     final owing = balance != null && !balance!.isSettled;
 
     return Padding(
@@ -215,8 +223,33 @@ class _SaleCard extends StatelessWidget {
                       balance: balance,
                     ),
                   ),
+
+                if (canWrite && sale.isEditable && !monthClosed)
+                  _SaleMenu(sale: sale, farmId: farmId),
               ],
             ),
+
+            // LE MOIS CLOS SE DIT. Sans cette ligne, l'absence de menu
+            // passerait pour un droit manquant.
+            if (monthClosed) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.xs),
+              Row(
+                children: <Widget>[
+                  const Icon(
+                    Icons.lock_outline,
+                    size: 14,
+                    color: WoussonColors.blueLight,
+                  ),
+                  const SizedBox(width: WoussonSpacing.xs),
+                  Text(
+                    '${formatMonth(sale.occurredOn)} est cloture',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: WoussonColors.blueLight,
+                    ),
+                  ),
+                ],
+              ),
+            ],
             if (owing) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
@@ -237,6 +270,137 @@ class _SaleCard extends StatelessWidget {
       '${date.day.toString().padLeft(2, '0')}/'
       '${date.month.toString().padLeft(2, '0')}/${date.year}';
 }
+
+/// Corriger une vente, ou la sortir des comptes.
+///
+/// SORTIR UNE VENTE DEJA ENCAISSEE EST REFUSE PAR LE SERVEUR
+/// (`app.guard_sale_covers_payments`) : l'argent recu se retrouverait
+/// rattache a une vente que plus aucun total ne compte. Le message le dit,
+/// et l'ecran le laisse passer tel quel plutot que de le reformuler ici --
+/// deux redactions de la meme regle finissent par diverger.
+class _SaleMenu extends ConsumerStatefulWidget {
+  const _SaleMenu({required this.sale, required this.farmId});
+
+  final Sale sale;
+  final String farmId;
+
+  @override
+  ConsumerState<_SaleMenu> createState() => _SaleMenuState();
+}
+
+class _SaleMenuState extends ConsumerState<_SaleMenu> {
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_busy) {
+      return const Padding(
+        padding: EdgeInsets.all(WoussonSpacing.sm),
+        child: SizedBox(
+          width: 16,
+          height: 16,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+
+    final cancelled = widget.sale.status == FinancialStatus.cancelled;
+
+    return PopupMenuButton<_SaleAction>(
+      tooltip: 'Actions',
+      icon: const Icon(
+        Icons.more_vert,
+        size: 20,
+        color: WoussonColors.blueLight,
+      ),
+      onSelected: _run,
+      itemBuilder: (context) => <PopupMenuEntry<_SaleAction>>[
+        const PopupMenuItem<_SaleAction>(
+          value: _SaleAction.edit,
+          child: Text('Corriger'),
+        ),
+        if (cancelled)
+          const PopupMenuItem<_SaleAction>(
+            value: _SaleAction.restore,
+            child: Text('Retablir'),
+          )
+        else
+          const PopupMenuItem<_SaleAction>(
+            value: _SaleAction.cancel,
+            child: Text('Annuler la vente'),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _run(_SaleAction action) async {
+    if (action == _SaleAction.edit) {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => SaleSheet(farmId: widget.farmId, existing: widget.sale),
+      );
+      return;
+    }
+
+    if (action == _SaleAction.cancel) {
+      final accepted = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Annuler cette vente ?'),
+          content: const Text(
+            'Elle sortira du chiffre d affaires et des creances. Elle '
+            'restera visible dans la liste : une vente ne s efface pas, et '
+            'son numero de facture reste emis.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Revenir'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Annuler la vente'),
+            ),
+          ],
+        ),
+      );
+      if (accepted != true) return;
+    }
+
+    if (!mounted) return;
+    setState(() => _busy = true);
+
+    final repository = ref.read(financeRepositoryProvider);
+
+    try {
+      await switch (action) {
+        _SaleAction.cancel => repository.cancelSale(widget.sale),
+        _SaleAction.restore => repository.restoreSale(widget.sale),
+        _SaleAction.edit => Future<void>.value(),
+      };
+      ref
+        ..invalidate(salesProvider(widget.farmId))
+        ..invalidate(saleBalancesProvider(widget.farmId))
+        ..invalidate(receivablesProvider(widget.farmId));
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            describeFailure(
+              error,
+              action: 'La vente n a pas pu etre modifiee.',
+            ).message,
+          ),
+        ),
+      );
+    }
+  }
+}
+
+enum _SaleAction { edit, cancel, restore }
 
 /// Payee, partielle, ou a credit.
 ///

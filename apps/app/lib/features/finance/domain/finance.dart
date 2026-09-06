@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../livestock/domain/livestock_event.dart' show asDate;
+import 'period_closure.dart' show ClosureCalendar;
 
 /// Etat d'une ecriture financiere.
 ///
@@ -9,6 +10,10 @@ import '../../livestock/domain/livestock_event.dart' show asDate;
 /// SEUL `confirmed` COMPTE dans les totaux, les marges et le cout par
 /// alveole. Un brouillon qui entrerait dans une marge donnerait un resultat
 /// qui change quand quelqu'un ouvre un formulaire.
+///
+/// LE STATUT NE FIGE PLUS (ADR-016). C'est la cloture du mois qui fige, et
+/// elle vit dans [ClosureCalendar] : ces deux conditions se combinent a
+/// l'ecran, elles ne se remplacent pas.
 enum FinancialStatus {
   draft('draft', 'Brouillon'),
   confirmed('confirmed', 'Confirme'),
@@ -20,9 +25,16 @@ enum FinancialStatus {
   final String wireName;
   final String label;
 
-  /// Une ecriture confirmee est FIGEE : les policies `*_update` exigent
-  /// `status = 'draft'`. On corrige par contre-ecriture, jamais en place.
-  bool get isEditable => this == FinancialStatus.draft;
+  /// Une contre-passee reste immuable, et c'est la seule.
+  ///
+  /// Sa contrepartie la designe par `reverses_expense_id` /
+  /// `reverses_sale_id` : en changer le montant laisserait les deux moities
+  /// d'une correction se contredire. Les policies `*_update` portent
+  /// exactement cette condition.
+  bool get isEditable => this != FinancialStatus.reversed;
+
+  /// Entre dans les totaux, les marges et le cout par alveole.
+  bool get countsInTotals => this == FinancialStatus.confirmed;
 
   static FinancialStatus fromWire(String value) => values.firstWhere(
     (s) => s.wireName == value,

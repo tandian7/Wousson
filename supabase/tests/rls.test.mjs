@@ -356,8 +356,8 @@ export async function run(client) {
 
   // Sous l'identite du GESTIONNAIRE : depuis la separation des roles, lui
   // seul tient les ecritures financieres. Ce groupe verifie l'immuabilite
-  // -- un evenement ne se corrige pas, une depense confirmee se fige -- et
-  // il lui faut donc une identite qui aurait le droit d'ecrire. Le tester
+  // -- un evenement ne se corrige pas, une contre-passee non plus -- et il
+  // lui faut donc une identite qui aurait le droit d'ecrire. Le tester
   // avec un role qui n'a de toute facon pas ce droit ne prouverait rien.
   await asUser(client, ids.aOperator, async () => {
     const eventUpdate = await client.query(
@@ -380,15 +380,22 @@ export async function run(client) {
       0,
     );
 
+    // LA CONFIRMATION NE FIGE PLUS (ADR-016). C'est la cloture du mois qui
+    // fige, et aucun mois de la ferme A1 n'est clos. Le detail de la
+    // nouvelle regle vit dans `cloture-mensuelle.test.mjs` ; ce qui compte
+    // ici est que l'ancienne immuabilite ait bien disparu.
+    await client.query('savepoint confirmed_update');
     const confirmed = await client.query(
       `update public.expenses set amount = 1 where id = $1`,
       [ids.expenseConfirmed],
     );
     expectEqual(
-      'une depense confirmee ne peut plus etre modifiee',
+      'une depense confirmee se corrige tant que son mois est ouvert',
       confirmed.rowCount,
-      0,
+      1,
     );
+    await client.query('rollback to savepoint confirmed_update');
+    await client.query('release savepoint confirmed_update');
 
     await client.query('savepoint draft_update');
     const draft = await client.query(
