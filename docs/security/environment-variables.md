@@ -79,15 +79,30 @@ A fournir, tous secrets :
 
 | Variable | Utilisee par |
 | --- | --- |
-| `STRIPE_SECRET_KEY` | `stripe-webhook/` |
+| `ORANGE_CLIENT_ID` | `payments-checkout/` |
+| `ORANGE_CLIENT_SECRET` | `payments-checkout/` |
+| `ORANGE_MERCHANT_KEY` | `payments-checkout/` |
+| `ORANGE_WEBHOOK_SECRET` | `orange-money-webhook/` |
+| `PAYPAL_CLIENT_ID` | `payments-checkout/`, `paypal-webhook/` |
+| `PAYPAL_CLIENT_SECRET` | `payments-checkout/`, `paypal-webhook/` |
+| `PAYPAL_WEBHOOK_ID` | `paypal-webhook/` |
+| `STRIPE_SECRET_KEY` | `payments-checkout/` |
 | `STRIPE_WEBHOOK_SECRET` | `stripe-webhook/` |
-| `MOBILE_MONEY_API_KEY` | `mobile-money-webhook/` |
-| `MOBILE_MONEY_API_SECRET` | `mobile-money-webhook/` |
-| `MOBILE_MONEY_WEBHOOK_SECRET` | `mobile-money-webhook/` |
+
+Un fournisseur s'ajoute par une ligne dans `payment_providers`, un adaptateur
+et un jeu de secrets a lui
+([ADR-019](../architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md)).
+Aucune de ces variables n'est partagee entre deux fournisseurs.
 
 Les secrets de webhook servent a verifier la signature de chaque appel entrant.
 Sans cette verification, n'importe qui peut appeler l'URL du webhook et
-declarer un abonnement comme paye.
+declarer un abonnement comme paye. **Un secret absent produit un 503**, jamais
+un passage : le jour d'une erreur de deploiement, une fonction ouverte
+prolongerait un abonnement gratuitement.
+
+Les trois premieres variables Orange sont facultatives. Sans elles, le rail
+fonctionne toujours : le client repart avec sa reference et la compose
+lui-meme. `ORANGE_WEBHOOK_SECRET`, lui, ne l'est pas.
 
 `SUPABASE_SERVICE_ROLE_KEY` contourne RLS. Une Edge Function ne l'utilise que
 lorsqu'elle agit hors du contexte d'un utilisateur : webhook de paiement, tache
@@ -152,8 +167,8 @@ pas masquee. Ne jamais afficher un secret, meme partiellement.
 
 `apps/app/test/core/config/no_server_secrets_test.dart` echoue si un build
 Flutter recoit `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`,
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MOBILE_MONEY_API_SECRET` ou
-`MOBILE_MONEY_WEBHOOK_SECRET`.
+`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAYPAL_CLIENT_SECRET`,
+`ORANGE_CLIENT_SECRET`, `ORANGE_MERCHANT_KEY` ou `ORANGE_WEBHOOK_SECRET`.
 
 Le test ne rapporte que le **nom** de la variable fautive. Une valeur secrete
 n'atteint jamais un log, un rapport de test ou un message d'erreur.

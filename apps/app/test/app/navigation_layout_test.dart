@@ -333,6 +333,12 @@ void main() {
         // donc sur chaque ecran et aux deux dispositions : les alertes ne
         // sont pas orphelines, elles sont atteignables de partout.
         '/notifications',
+
+        // LE PANNEAU FACTURATION EN EST UNE CINQUIEME. Le bouton
+        // « Regler l abonnement » y est gate sur `billing.pay`, donc
+        // invisible a qui ne l'a pas -- c'est ce que `AccountSections`,
+        // qui ne filtre rien, ne saurait pas faire.
+        '/subscription',
       };
 
       // UNE FICHE DE DETAIL N'EST PAS UN ORPHELIN. `/organizations/:id`

@@ -138,8 +138,13 @@ abstract final class AppConfig {
     'SUPABASE_DB_URL',
     'STRIPE_SECRET_KEY',
     'STRIPE_WEBHOOK_SECRET',
-    'MOBILE_MONEY_API_SECRET',
-    'MOBILE_MONEY_WEBHOOK_SECRET',
+    // Un jeu de secrets par fournisseur (ADR-019). `MOBILE_MONEY_*` a
+    // disparu avec le webhook generique qu'il servait : Orange Money a son
+    // propre adaptateur, et les deux autres n'ont jamais partage de cle.
+    'PAYPAL_CLIENT_SECRET',
+    'ORANGE_CLIENT_SECRET',
+    'ORANGE_MERCHANT_KEY',
+    'ORANGE_WEBHOOK_SECRET',
     // Cle SMTP Brevo. GoTrue l'emploie cote serveur pour envoyer les
     // courriels d'authentification ; le client n'a aucune raison de la
     // connaitre, et l'embarquer permettrait d'envoyer du courrier au nom
@@ -162,8 +167,10 @@ abstract final class AppConfig {
     'SUPABASE_DB_URL': _dbUrl,
     'STRIPE_SECRET_KEY': _stripeSecretKey,
     'STRIPE_WEBHOOK_SECRET': _stripeWebhookSecret,
-    'MOBILE_MONEY_API_SECRET': _mobileMoneyApiSecret,
-    'MOBILE_MONEY_WEBHOOK_SECRET': _mobileMoneyWebhookSecret,
+    'PAYPAL_CLIENT_SECRET': _paypalClientSecret,
+    'ORANGE_CLIENT_SECRET': _orangeClientSecret,
+    'ORANGE_MERCHANT_KEY': _orangeMerchantKey,
+    'ORANGE_WEBHOOK_SECRET': _orangeWebhookSecret,
     'BREVO_SMTP_KEY': _brevoSmtpKey,
   };
 
@@ -217,11 +224,17 @@ abstract final class AppConfig {
   static const String _stripeWebhookSecret = String.fromEnvironment(
     'STRIPE_WEBHOOK_SECRET',
   );
-  static const String _mobileMoneyApiSecret = String.fromEnvironment(
-    'MOBILE_MONEY_API_SECRET',
+  static const String _paypalClientSecret = String.fromEnvironment(
+    'PAYPAL_CLIENT_SECRET',
   );
-  static const String _mobileMoneyWebhookSecret = String.fromEnvironment(
-    'MOBILE_MONEY_WEBHOOK_SECRET',
+  static const String _orangeClientSecret = String.fromEnvironment(
+    'ORANGE_CLIENT_SECRET',
+  );
+  static const String _orangeMerchantKey = String.fromEnvironment(
+    'ORANGE_MERCHANT_KEY',
+  );
+  static const String _orangeWebhookSecret = String.fromEnvironment(
+    'ORANGE_WEBHOOK_SECRET',
   );
 
   /// Cle SMTP Brevo. Elle n'etait pas lue, donc pas detectable : c'est la

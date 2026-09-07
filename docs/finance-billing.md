@@ -41,11 +41,17 @@ Périmètre : dépenses catégorisées (aliment, santé, énergie, personnel) av
 Produit payant. Les informations d'abonnement vivent en base :
 
 ```
-subscriptions
-plans
-subscription_events
-payments
+plans                    l'offre commerciale
+plan_prices              ce qui est réellement débité, par devise
+subscriptions            l'abonnement courant d'une organisation
+subscription_payments    les règlements, de l'intention au dénouement
+subscription_events      le journal, et la clé d'idempotence des webhooks
+payment_providers        les moyens de paiement connus
 ```
+
+`subscription_payments` et non `payments` : ce dernier nom est pris depuis
+l'origine par les encaissements de ventes d'œufs de la ferme. Deux questions
+différentes, deux tables.
 
 Le frontend n'est jamais la source de vérité du statut d'abonnement. Le backend détermine :
 
@@ -59,20 +65,58 @@ expired
 
 Les limites de plan sont contrôlées côté serveur, pas seulement masquées dans l'UI.
 
+`subscriptions` n'a **aucune policy d'écriture**, et `subscription_payments`
+non plus. Les deux ne sont écrites que par des fonctions `security definer` :
+un abonnement change parce qu'un paiement a eu lieu, jamais parce que
+quelqu'un a touché un bouton.
+
+### Ce qui ouvre l'accès
+
+Un règlement confirmé côté serveur, et rien d'autre. Jamais une redirection
+vers une `success_url` : le client peut l'ouvrir lui-même.
+
+`settle_subscription_payment` étend la période depuis
+`greatest(now(), current_period_end)` — payer en avance ne perd pas les
+jours restants, payer en retard ne les rattrape pas.
+
 ## Paiements
 
-Abstraction obligatoire :
+Abstraction obligatoire, posée par
+[ADR-019](architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md) :
 
 ```
-PaymentProvider
-├── Stripe
-├── LocalMobileMoney
-└── FutureProvider
+PaymentProvider                     supabase/functions/_shared/payments/
+├── OrangeMoneyProvider             orange_money.ts
+├── PayPalProvider                  paypal.ts
+└── StripeProvider                  stripe.ts
 ```
 
-Le domaine métier ne dépend jamais directement des APIs Stripe. Prévoir dès le départ les moyens de paiement locaux d'Afrique de l'Ouest (mobile money).
+Le domaine métier ne dépend jamais directement des APIs Stripe. Le cœur — des
+fonctions PostgreSQL — ne reçoit que cinq valeurs neutres : fournisseur,
+identifiant d'événement, référence, montant, devise.
 
-Les webhooks de paiement sont authentifiés, idempotents, journalisés et rejouables.
+**Un fournisseur s'ajoute par une ligne dans `payment_providers`, un fichier
+d'adaptateur et un dossier `<code>-webhook`.** Ni le SQL, ni Flutter, ni
+l'API interne ne changent.
+
+Les webhooks de paiement sont authentifiés, idempotents, journalisés et
+rejouables :
+
+* un point d'entrée par fournisseur — un point unique aurait dû deviner de
+  qui vient la requête avant d'avoir vérifié quoi que ce soit ;
+* **secret absent : 503**, jamais un passage ;
+* l'idempotence est portée par l'index unique
+  `subscription_events (provider, provider_event_id)`, donc par PostgreSQL et
+  non par une lecture suivie d'une écriture ;
+* 200 même sur un refus métier — montant insuffisant, référence inconnue —
+  sans quoi le fournisseur rejoue indéfiniment le même refus.
+
+### Le montant ne vient jamais du client
+
+Il est lu dans `plan_prices`, et la devise déduite de l'intersection entre
+ce que le fournisseur débite et ce que le plan publie. L'API interne
+n'accepte que `{provider, plan_code}` : il n'y a aucun champ montant à
+falsifier.
 
 ## Storage
 
@@ -86,3 +130,41 @@ Supabase Storage pour les justificatifs, factures, photos et documents.
 ## Multi-devise
 
 Le modèle doit supporter plusieurs devises et plusieurs pays. Stocker montant et devise ensemble, jamais un montant nu. Marché initial : GNF (Guinée), unité de vente l'alvéole de 30 œufs.
+
+Ce n'est pas une précaution théorique côté abonnement : **ni Stripe ni PayPal
+ne facturent en GNF.** PayPal ne connaît pas la devise, et Stripe ne
+l'accepte que d'un compte hors zone.
+
+### L'offre a deux prix, parce qu'elle a deux publics
+
+| Devise | Montant mensuel | Réglé par |
+| --- | --- | --- |
+| GNF | 150 000 | Orange Money |
+| EUR | 17 | PayPal, carte bancaire |
+
+Le propriétaire d'une ferme guinéenne vit souvent en Europe : il paie
+l'abonnement, sa famille ou son gérant tient l'exploitation. Sans tarif en
+euros, ce client n'avait aucun moyen de payer.
+
+**Ce n'est pas une conversion.** Aucun taux n'est appliqué nulle part : ce
+sont deux prix publiés, chacun rond dans sa monnaie, révisés à la main. Un
+prix qui suivrait le change se mettrait à bouger tout seul, et un client
+ayant payé 17 EUR le mois dernier en paierait 18 ce mois-ci sans que
+personne ne l'ait décidé. L'écart avec le cours du jour est assumé : deux
+marchés, deux pouvoirs d'achat.
+
+`plans.price_amount` reste à 150 000 GNF — le prix de référence, celui du
+marché principal, celui que la page tarifs annonce en premier.
+
+Un fournisseur sans tarif dans une devise qu'il accepte est refusé **avant**
+que le client ne parte, avec un message qui le dit — et non sur la page du
+fournisseur, où personne ne saurait pourquoi. L'écran éteint d'ailleurs son
+bouton et affiche le montant à côté de chaque moyen de paiement : on ne
+redirige personne sans lui avoir dit ce qu'il allait payer.
+
+Publier une troisième devise est une ligne :
+
+```sql
+insert into public.plan_prices (plan_id, currency, billing_interval, amount)
+select id, 'USD', 'month', 19 from public.plans where code = 'standard';
+```

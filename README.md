@@ -107,9 +107,15 @@ corrige apres coup contredirait tout ce qui est sorti avant.
 
 ### Ce qui reste a ecrire
 
-Le paiement des abonnements : la table `plans` ne porte aucune offre
-publiee, et les Edge Functions `stripe-webhook` et `mobile-money-webhook`
-sont des dossiers vides. Rien n'encaisse encore.
+Les comptes marchands. Le rail de paiement existe -- reference, adaptateurs,
+webhooks signes, trois fournisseurs interchangeables ([ADR-019](docs/architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md))
+-- mais aucun contrat n'est ouvert et aucun secret n'est pose. Orange Money
+encaisse des la premiere notification signee ; PayPal et Stripe aussi,
+depuis qu'un tarif en euros est publie -- ni l'un ni l'autre ne facture en
+francs guineens.
+
+La relance avant echeance : personne n'est prevenu que sa periode finit
+dans cinq jours.
 
 La comparaison de periodes -- « ce mois contre le mois dernier » -- et le
 journal d'activite cote client, dont la permission `audit.read` existe deja

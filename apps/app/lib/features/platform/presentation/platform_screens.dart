@@ -34,10 +34,11 @@ final _auditProvider = FutureProvider<List<AuditEntry>>((ref) {
 /// ici sert a savoir ou en est un client, jamais a decider qu'une
 /// fonctionnalite s'ouvre.
 ///
-/// TODO(PRODUCTION): la chaine d'encaissement. `stripe-webhook` et
-/// `mobile-money-webhook` ne sont pas ecrites, donc aucun abonnement ne
-/// changera de statut tout seul. Le decouplage du coeur metier vis-a-vis
-/// de Stripe demande un ADR avant toute ligne de code.
+/// LA CHAINE D'ENCAISSEMENT EXISTE DESORMAIS (ADR-019) : le client ouvre
+/// une intention depuis `/subscription`, et un webhook signe prolonge sa
+/// periode. Cet ecran-ci n'en devient pas ecrivant pour autant --
+/// `set_subscription` reste le chemin de l'equipe Wousson, pour un
+/// reglement recu autrement qu'a travers un rail branche.
 class SubscriptionsScreen extends ConsumerWidget {
   const SubscriptionsScreen({super.key});
 

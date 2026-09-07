@@ -31,6 +31,19 @@ export type PricingPlan = {
   readonly description: string;
   readonly priceAmount: number;
   readonly currency: string;
+
+  /**
+   * Les autres devises dans lesquelles l'offre se règle.
+   *
+   * PAS UNE CONVERSION. Chaque montant est un prix publié, rond dans sa
+   * monnaie, et révisé à la main. Un prix qui suivrait le change bougerait
+   * tout seul entre deux visites.
+   */
+  readonly alternativePrices?: readonly {
+    readonly amount: number;
+    readonly currency: string;
+  }[];
+
   readonly billingInterval: BillingInterval;
   readonly trialDays: number;
   readonly maxFarms: number | null;
@@ -60,6 +73,10 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       "d'utilisateurs.",
     priceAmount: 150000,
     currency: 'GNF',
+    // Le propriétaire d'une ferme guinéenne vit souvent en Europe : il
+    // paie l'abonnement, sa famille ou son gérant tient l'exploitation.
+    // Ni PayPal ni Stripe ne facturent en GNF, d'où ce second prix.
+    alternativePrices: [{ amount: 17, currency: 'EUR' }],
     billingInterval: 'month',
     trialDays: 14,
     maxFarms: null,

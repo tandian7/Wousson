@@ -173,6 +173,19 @@ class BillingPanel extends ConsumerWidget {
         // LIRE, jamais a decider qu'une fonctionnalite s'ouvre.
         const ReadOnlyField(label: 'Etat', value: null),
 
+        // DEUX ECRANS, DEUX PUBLICS. `billing.pay` mene a l'abonnement de
+        // SON organisation, avec de quoi le regler ; `billing.manage` a la
+        // console Wousson, qui liste ceux de tous les clients. Les deux
+        // permissions ne se croisent chez personne.
+        if (access.can(Permissions.billingPay)) ...<Widget>[
+          const SizedBox(height: WoussonSpacing.lg),
+          WoussonButton.secondary(
+            label: 'Regler l abonnement',
+            icon: Icons.credit_card_outlined,
+            onPressed: () => context.go('/subscription'),
+          ),
+        ],
+
         if (access.can(Permissions.billingManage)) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.secondary(

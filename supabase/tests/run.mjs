@@ -38,6 +38,7 @@ import { run as runAvatarTests } from './avatars.test.mjs';
 import { run as runNotificationTests } from './notifications.test.mjs';
 import { run as runTransferTests } from './transfers.test.mjs';
 import { run as runSubscriptionGateTests } from './subscription-gate.test.mjs';
+import { run as runSubscriptionPaymentTests } from './subscription-payments.test.mjs';
 import { run as runOverpaymentTests } from './payment-overpayment.test.mjs';
 import { run as runDocumentTests } from './document-numbering.test.mjs';
 import { run as runDatedWriteTests } from './saisie-datee.test.mjs';
@@ -98,6 +99,7 @@ try {
   await runNotificationTests(client);
   await runTransferTests(client);
   await runSubscriptionGateTests(client);
+  await runSubscriptionPaymentTests(client);
   await runOverpaymentTests(client);
   await runDocumentTests(client);
   await runDatedWriteTests(client);

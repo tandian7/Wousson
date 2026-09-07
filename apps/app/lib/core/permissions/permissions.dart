@@ -98,6 +98,16 @@ abstract final class Permissions {
   static const String billingRead = 'billing.read';
   static const String billingManage = 'billing.manage';
 
+  /// Regler l'abonnement de son organisation (ADR-019).
+  ///
+  /// DISTINCTE DE [billingManage], qui reste a l'equipe Wousson : celle-ci
+  /// ouvre une intention de reglement et rend une reference, elle n'ecrit
+  /// aucun abonnement. C'est un webhook signe qui prolonge la periode.
+  ///
+  /// LE SEUL RESPONSABLE. Le gestionnaire tient les comptes de la ferme,
+  /// pas l'abonnement de l'organisation ; l'agent n'a jamais vu cet ecran.
+  static const String billingPay = 'billing.pay';
+
   /// Son propre profil. Accessible a tout compte authentifie, y compris a
   /// l'equipe plateforme, qui n'appartient a aucune organisation.
   static const String profileRead = 'profile.read';
@@ -139,6 +149,7 @@ abstract final class Permissions {
     reportsRead,
     billingRead,
     billingManage,
+    billingPay,
     auditRead,
     profileRead,
   };
@@ -239,6 +250,7 @@ abstract final class PermissionMatrix {
     Permissions.reportsRead,
 
     Permissions.billingRead,
+    Permissions.billingPay,
     Permissions.auditRead,
     Permissions.profileRead,
   };

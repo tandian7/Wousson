@@ -79,6 +79,18 @@ export default function PricingPage() {
                     {INTERVAL_LABEL[plan.billingInterval]}
                   </span>
                 </p>
+                {/* Le second prix se lit sous le premier, jamais à sa
+                    place : le marché principal est la Guinée. */}
+                {plan.alternativePrices?.map((price) => (
+                  <p
+                    key={price.currency}
+                    className="mt-1 text-sm text-blue-primary/70"
+                  >
+                    ou {formatPrice(price.amount, price.currency)}{' '}
+                    {INTERVAL_LABEL[plan.billingInterval]}, par carte bancaire
+                    ou PayPal
+                  </p>
+                ))}
                 <p className="mt-3 leading-relaxed text-blue-primary/75">
                   {plan.description}
                 </p>

@@ -211,6 +211,17 @@ function buildProbes() {
       sql: 'select 1 from public.subscriptions where organization_id = $1',
       params: [ids.orgA],
     },
+    // LA FONCTION EST LA SONDE, comme pour `organizations.settings` :
+    // `subscription_payments` n'a aucune policy d'ecriture, donc il n'y a
+    // pas de policy a interroger. Ce qui compte est qu'elle refuse
+    // exactement les roles que la matrice Dart refuse -- le gestionnaire
+    // compris, qui tient les comptes de la ferme mais pas l'abonnement de
+    // l'organisation.
+    'billing.pay': {
+      kind: 'write',
+      sql: `select public.start_subscription_checkout('standard', 'orange_money')`,
+      params: [],
+    },
     'audit.read': {
       kind: 'read',
       sql: 'select 1 from public.audit_log where organization_id = $1',

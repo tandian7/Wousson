@@ -174,3 +174,30 @@ verify_jwt = false
 
 # `request-email-change` garde le defaut, `verify_jwt = true` : celui qui
 # demande le changement est connecte, par definition. Rien a declarer ici.
+
+
+# =====================================================================
+# Webhooks de paiement (ADR-018, ADR-019)
+#
+# LES TROIS SONT OUVERTS SANS JETON, et ils n'ont pas le choix : un
+# operateur telecom, Stripe et PayPal n'ont pas de session Supabase. La
+# SIGNATURE est donc la seule autorisation.
+#
+# C'est pourquoi aucun des trois n'accepte une requete non signee, SECRET
+# ABSENT COMPRIS : dans ce cas ils repondent 503 plutot que d'ouvrir une
+# porte le jour d'une erreur de deploiement. Qui pourrait poster sur
+# `orange-money-webhook` se prolongerait un abonnement gratuitement.
+# =====================================================================
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.paypal-webhook]
+verify_jwt = false
+
+[functions.orange-money-webhook]
+verify_jwt = false
+
+# `payments-checkout` garde le defaut, `verify_jwt = true` : c'est le
+# client connecte qui demande a payer, et la fonction rappelle la base
+# AVEC SON JETON -- donc sous RLS et sous le controle de role.

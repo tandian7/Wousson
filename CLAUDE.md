@@ -134,6 +134,8 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-015](docs/architecture/ADR-015-saisie-sans-limite-vers-le-passe.md) | La saisie remonte sans limite vers le passé. Seule une date future est refusée |
 | [ADR-016](docs/architecture/ADR-016-cloture-mensuelle.md) | La clôture mensuelle fige la période, pas le statut. Aucune réouverture |
 | [ADR-017](docs/architecture/ADR-017-changement-d-adresse-sans-session.md) | Le changement d'adresse se confirme côté serveur. Un lien de courriel n'ouvre plus de session |
+| [ADR-018](docs/architecture/ADR-018-reglement-d-abonnement.md) | Le client demande une référence, la fait voyager avec son argent, et seul un webhook signé prolonge l'abonnement |
+| [ADR-019](docs/architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md) | Un fournisseur de paiement s'ajoute par un adaptateur et une ligne. Le cœur n'en connaît aucun |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -141,11 +143,13 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 43 migrations : 22 tables, 4 vues calculées, 50 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 644 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
+| `supabase/migrations/` | 45 migrations : 25 tables, 4 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 694 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |
+| `apps/app/lib/features/billing/` | Abonnement du client : référence de règlement, moyens de paiement, historique (ADR-019) |
+| `supabase/functions/_shared/payments/` | Le contrat `PaymentProvider` et ses trois adaptateurs. Le seul code qui nomme Stripe, PayPal ou Orange Money |
 | `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |
 | `apps/app/lib/app/shell/` | Registre des routes, onglets par rôle, groupes métier, sidebar Web |
 | `apps/app/lib/app/theme/` | Tokens : couleurs, espacements, rayons, seuils |

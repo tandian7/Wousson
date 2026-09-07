@@ -341,9 +341,13 @@ export async function run(client) {
       [ids.orgA],
     ),
   );
+  // `23503` ET NON `23514` DEPUIS L'ADR-019 : la liste etait une contrainte
+  // de verification dupliquee sur deux tables, elle est devenue une cle
+  // etrangere vers `payment_providers`. La propriete testee ne bouge pas --
+  // la liste reste fermee -- seul le mecanisme qui la ferme a change.
   check(
     'un fournisseur inconnu est refuse',
-    !inconnu.ok && inconnu.code === '23514',
+    !inconnu.ok && inconnu.code === '23503',
     inconnu.code ?? 'accepte',
   );
 
