@@ -26,7 +26,7 @@ final livestockEventsProvider =
       return ref.watch(livestockRepositoryProvider).events(farmId);
     });
 
-/// Causes de mortalite proposees a l'agent.
+/// Causes de mortalite proposees a la saisie.
 ///
 /// Elles vivaient en dur dans `MortalityScreen`. Elles viennent de la base,
 /// par organisation : une ferme peut en ajouter ou en retirer sans qu'on

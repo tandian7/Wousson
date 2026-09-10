@@ -50,9 +50,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'Je me connecte, mais je ne vois aucune donnée',
         answer: [
           "Le plus souvent, le compte n'est rattaché à aucune ferme. Un " +
-            'agent et un gestionnaire travaillent DANS une ferme : leur ' +
-            'périmètre est cette ferme, et sans rattachement le serveur ne ' +
-            'leur accorde aucune ligne.',
+            'gestionnaire travaille DANS une ferme : son périmètre est ' +
+            'cette ferme, et sans rattachement le serveur ne lui accorde ' +
+            'aucune ligne.',
           'Le responsable de votre organisation peut le corriger depuis ' +
             "l'écran Utilisateurs.",
         ],
@@ -190,10 +190,10 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'qui-corrige',
         question: 'Qui peut corriger une collecte',
         answer: [
-          "L'agent terrain qui l'a saisie, et lui seul. Ni le gestionnaire " +
-            'ni le responsable ne peuvent réécrire ses chiffres.',
-          "C'est ce qui permet à la question « qui a compté ces œufs » " +
-            "d'avoir une réponse.",
+          'Un gestionnaire de la ferme. Le responsable lit la collecte, il ' +
+            'ne peut pas réécrire ses chiffres.',
+          'Chaque collecte garde le nom de celui qui l’a saisie : la ' +
+            'question « qui a compté ces œufs » a toujours une réponse.',
         ],
       },
     ],
@@ -295,8 +295,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'piece-introuvable',
         question: 'Je ne vois pas le bouton d’impression',
         answer: [
-          'L’émission est réservée au gestionnaire, y compris sur un ' +
-            'mouvement saisi par l’agent.',
+          'L’émission est réservée au gestionnaire. Le responsable lit les ' +
+            'écritures, il n’en émet pas les pièces.',
           'Sur une vente, vérifiez aussi qu’elle est confirmée : un ' +
             'brouillon n’a pas de pièce.',
         ],
@@ -312,8 +312,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'invitation-refusee',
         question: 'Mon invitation est refusée',
         answer: [
-          'Un agent et un gestionnaire doivent être rattachés à une ferme ; ' +
-            "un responsable ne doit pas l'être.",
+          'Un gestionnaire doit être rattaché à une ferme ; un responsable ' +
+            "ne doit pas l'être.",
           'Une adresse déjà membre de votre organisation ne peut pas être ' +
             'invitée une seconde fois.',
         ],

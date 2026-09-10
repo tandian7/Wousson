@@ -55,10 +55,9 @@ final paymentsProvider = FutureProvider.family<List<Payment>, String>((
 
 /// Mois arretes pour cette ferme (ADR-016).
 ///
-/// LU PAR TOUS LES ROLES, agent terrain compris. Il n'accede a aucune
-/// finance, mais la cloture ferme aussi sa collecte : son ecran doit
-/// pouvoir le lui dire au lieu de laisser partir une saisie qui reviendra
-/// refusee.
+/// LU PAR TOUS LES ROLES. La cloture ferme aussi la collecte : l'ecran de
+/// saisie doit pouvoir le dire au lieu de laisser partir une saisie qui
+/// reviendra refusee.
 final periodClosuresProvider = FutureProvider.family<ClosureCalendar, String>((
   ref,
   farmId,

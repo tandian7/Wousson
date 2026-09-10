@@ -37,10 +37,10 @@ creation.
 | --- | --- | --- |
 | Connexion, mot de passe oublie | tous | Supabase Auth, lien de reinitialisation |
 | Cheptel | responsable | mise en place, effectif et age calcules depuis les evenements, historique des mouvements |
-| Mortalite | agent terrain | declare, met a jour l'effectif immediatement, plafonne a l'effectif reel |
-| Collecte | agent terrain | alveoles et unites, casses et sales, taux de ponte immediat, une par ferme et par jour |
+| Mortalite | gestionnaire | declare, met a jour l'effectif immediatement, plafonne a l'effectif reel |
+| Collecte | gestionnaire | alveoles et unites, casses et sales, taux de ponte immediat, une par ferme et par jour |
 | Accueil, Production, Finances | responsable | suivi par jour, semaine, mois, annee sur les quatre dimensions |
-| Stocks, Aliment | gestionnaire, agent terrain | entrees, sorties, historique par article avec l'auteur de chaque saisie |
+| Stocks, Aliment | gestionnaire | entrees, sorties, historique par article avec l'auteur de chaque saisie |
 | Ventes, Depenses, Creances, Marges | gestionnaire, responsable | ecritures par devise, encaissements, restes dus |
 | Pieces | gestionnaire | facture, recu, bon d'entree, bon de sortie -- numerotes par le serveur, imprimes en PDF |
 | Arrivages, Mouvements, Historique | responsable | evenements du cheptel, transferts entre fermes en une seule ecriture |
@@ -107,9 +107,15 @@ corrige apres coup contredirait tout ce qui est sorti avant.
 
 ### Ce qui reste a ecrire
 
-Le paiement des abonnements : la table `plans` ne porte aucune offre
-publiee, et les Edge Functions `stripe-webhook` et `mobile-money-webhook`
-sont des dossiers vides. Rien n'encaisse encore.
+Les comptes marchands. Le rail de paiement existe -- reference, adaptateurs,
+webhooks signes, trois fournisseurs interchangeables ([ADR-019](docs/architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md))
+-- mais aucun contrat n'est ouvert et aucun secret n'est pose. Orange Money
+encaisse des la premiere notification signee ; PayPal et Stripe aussi,
+depuis qu'un tarif en euros est publie -- ni l'un ni l'autre ne facture en
+francs guineens.
+
+La relance avant echeance : personne n'est prevenu que sa periode finit
+dans cinq jours.
 
 La comparaison de periodes -- « ce mois contre le mois dernier » -- et le
 journal d'activite cote client, dont la permission `audit.read` existe deja
@@ -118,7 +124,7 @@ sans ecran pour elle.
 ### Aucune donnee metier dans le code
 
 Tout ce que l'application affiche vient de PostgreSQL. Les causes de
-mortalite proposees a l'agent -- les dernieres a vivre en dur, dans un
+mortalite proposees a la saisie -- les dernieres a vivre en dur, dans un
 widget -- descendent desormais de la base, par organisation.
 
 Un test E2E le fige : il verifie que la premiere cause proposee est bien
@@ -275,8 +281,8 @@ node supabase/tools/drop-demo.mjs     # suppression complete
 
 | Compte | Role | Ce qu'il ouvre |
 | --- | --- | --- |
-| `fatoumata.camara@demo.invalid` | agent terrain | Collecte, sur une ferme de ~730 poules |
-| `ibrahima.bah@demo.invalid` | gestionnaire | Activite, stocks, ventes, depenses |
+| `fatoumata.camara@demo.invalid` | gestionnaire | Collecte, stocks, ventes, depenses, sur une ferme de ~730 poules |
+| `ibrahima.bah@demo.invalid` | gestionnaire | la meme ferme : deux gestionnaires qui ne se confondent pas |
 | `mariama.diallo@demo.invalid` | responsable | Accueil, cheptel, finances, utilisateurs |
 | `ousmane.sow@demo.invalid` | **admin Wousson** | Clients, paiement, support |
 
@@ -437,7 +443,7 @@ de progression, notification, loader, etat vide, etat d'erreur, lien vers le
 site public. La marque vit dans `brand/`.
 
 Le compteur merite un mot : cibles de 56 px, bien au-dela des 44 px
-minimum. `docs/roles-access.md` demande pour l'agent terrain « aucun clavier
+minimum. `docs/roles-access.md` demande pour les ecrans de saisie « aucun clavier
 obligatoire quand c'est evitable », et la raison est concrete -- on saisit
 debout dans un poulailler, parfois sous la pluie.
 
@@ -486,7 +492,7 @@ Douze decisions structurantes, chacune ecrite AVANT son implementation :
 | [008](docs/architecture/ADR-008-supabase-source-unique.md) | Supabase est la seule source de donnees |
 | [009](docs/architecture/ADR-009-la-ferme-porte-le-cheptel.md) | La ferme porte le cheptel : ni lot, ni batiment |
 | [010](docs/architecture/ADR-010-suivi-par-periode.md) | Suivi par periode, agregats calcules et jamais stockes |
-| ~~[011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte reste le geste du seul agent |
+| ~~[011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte n'est pas partagee avec le responsable |
 | [012](docs/architecture/ADR-012-alertes-calculees-a-la-demande.md) | Alertes produites par le client, pour lui seul. Un seul canal : l'application |
 
 Une ADR remplacee n'est pas supprimee : son raisonnement reste le meilleur

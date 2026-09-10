@@ -114,7 +114,7 @@ export async function run(client) {
   expectEqual('aucune fonction app sans ACL explicite', implicites.rows[0].n, 0);
 
   // Les deux fonctions relevees par l'audit ne repondent plus.
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     for (const [libelle, sql, p] of [
       ['la preference d un autre utilisateur',
        `select app.notification_enabled($1,$2,'inventory_low','in_app','farm_manager')`,
@@ -151,7 +151,7 @@ export async function run(client) {
 
   // CHAINE REPRODUITE PAR L'AUDIT : un responsable invitait l'adresse
   // d'un administrateur plateforme ; celui-ci acceptait ; son contexte
-  // passait a `organization_id=<attaquant>` et `role=field_agent`.
+  // passait a `organization_id=<attaquant>` et `role=farm_operator`.
   //
   // Deux gardes ferment la chaine, a deux endroits, et ce fichier les
   // verifie separement -- une invitation emise avant la migration
@@ -166,7 +166,7 @@ export async function run(client) {
   await asUser(client, ids.aManager, async () => {
     const creation = await tenter(
       client,
-      `select public.create_invitation($1,'field_agent',$2::uuid) v`,
+      `select public.create_invitation($1,'farm_operator',$2::uuid) v`,
       [cible, ids.farmA1],
     );
     check(
@@ -191,7 +191,7 @@ export async function run(client) {
   const direct = await tenter(
     client,
     `insert into public.organization_members (organization_id, user_id, role, status)
-     values ($1, $2, 'field_agent', 'active')`,
+     values ($1, $2, 'farm_operator', 'active')`,
     [ids.orgA, ids.platform],
   );
   check(
@@ -206,7 +206,7 @@ export async function run(client) {
   await asUser(client, ids.aManager, async () => {
     const normale = await tenter(
       client,
-      `select public.create_invitation('nouvelle.recrue@demo.invalid','field_agent',$1::uuid) v`,
+      `select public.create_invitation('nouvelle.recrue@demo.invalid','farm_operator',$1::uuid) v`,
       [ids.farmA1],
     );
     check('une invitation ordinaire passe toujours', normale.ok, normale.code ?? '');
@@ -218,9 +218,9 @@ export async function run(client) {
 
   // `created_by` est devenu une trace affichee : l'historique d'un article
   // nomme l'auteur de chaque saisie. Un defaut `auth.uid()` ne couvre que
-  // la colonne absente -- fournie, elle passait, et l'agent signait au nom
-  // du gestionnaire.
-  await asUser(client, ids.aAgent, async () => {
+  // la colonne absente -- fournie, elle passait, et un membre signait au nom
+  // d'un autre.
+  await asUser(client, ids.aOperator2, async () => {
     const usurpation = await tenter(
       client,
       `insert into public.inventory_movements
@@ -256,7 +256,7 @@ export async function run(client) {
     expectEqual(
       'et la base y inscrit l auteur reel',
       ordinaire.ok ? ordinaire.rows[0].created_by : null,
-      ids.aAgent,
+      ids.aOperator2,
     );
 
     // Signer de son propre nom reste possible : le contrat porte sur la
@@ -268,7 +268,7 @@ export async function run(client) {
           occurred_on, operation_id, created_by)
        values ($1, $2, $3, 'consumption', 1, current_date,
                gen_random_uuid(), $4)`,
-      [ids.orgA, ids.farmA1, ids.itemA1, ids.aAgent],
+      [ids.orgA, ids.farmA1, ids.itemA1, ids.aOperator2],
     );
     check(
       'signer de son propre nom reste accepte',

@@ -102,19 +102,13 @@ export default function AboutPage() {
           title="Pour qui"
           lead="Le produit est pensé pour une exploitation où plusieurs personnes travaillent, avec des responsabilités différentes."
         />
-        <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          <Card>
-            <h3 className="font-bold">L&apos;agent de terrain</h3>
-            <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-              Il compte, il saisit, il ne consulte pas les finances. Ses écrans
-              tiennent en quelques gestes, debout, dans un poulailler.
-            </p>
-          </Card>
+        <div className="mt-10 grid gap-6 sm:grid-cols-2">
           <Card>
             <h3 className="font-bold">Le gestionnaire</h3>
             <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-              Il suit une ferme : la production, les stocks, les ventes et les
-              dépenses, et il corrige ce qui doit l&apos;être.
+              Il fait tourner une ferme : il compte les œufs et les mortalités,
+              tient les stocks, les ventes et les dépenses. Ses écrans de saisie
+              tiennent en quelques gestes, debout, dans un poulailler.
             </p>
           </Card>
           <Card>

@@ -21,12 +21,10 @@ enum OrgRole {
   /// Responsable ferme. Comprend la performance et decide.
   farmManager('farm_manager'),
 
-  /// Gestionnaire ferme. Enregistre les mouvements, suit stocks et finances.
-  farmOperator('farm_operator'),
-
-  /// Agent terrain. Saisit la donnee de base : collecte, mortalite,
-  /// sortie d'aliment.
-  fieldAgent('field_agent');
+  /// Gestionnaire ferme. Fait tourner la ferme : il produit la donnee de
+  /// base -- collecte, mortalite, sortie d'aliment -- et tient les stocks
+  /// et les comptes.
+  farmOperator('farm_operator');
 
   const OrgRole(this.wireName);
 
@@ -37,7 +35,9 @@ enum OrgRole {
   ///
   /// Retourne `null` sur une valeur inconnue plutot que de deviner : un
   /// role non reconnu doit se traduire par une absence de droits, jamais
-  /// par un repli permissif.
+  /// par un repli permissif. C'est ce que recoit un `field_agent`, role
+  /// retire par l'ADR-020 : la valeur survit dans le type PostgreSQL pour
+  /// le journal d'audit, elle n'ouvre plus rien.
   static OrgRole? tryParse(String? value) {
     if (value == null) return null;
     for (final role in OrgRole.values) {
@@ -48,10 +48,10 @@ enum OrgRole {
 
   /// Ce role exige-t-il un rattachement a une ferme ?
   ///
-  /// UN AGENT ET UN GESTIONNAIRE TRAVAILLENT DANS UNE FERME. Leur perimetre
-  /// EST une ferme : sans rattachement, `app.current_user_farm_ids()` rend
-  /// une liste vide, RLS ne leur accorde aucune ligne, et ils ouvrent un
-  /// produit vide sans savoir pourquoi.
+  /// LE GESTIONNAIRE TRAVAILLE DANS UNE FERME. Son perimetre EST une ferme :
+  /// sans rattachement, `app.current_user_farm_ids()` rend une liste vide,
+  /// RLS ne lui accorde aucune ligne, et il ouvre un produit vide sans
+  /// savoir pourquoi.
   ///
   /// LE RESPONSABLE, LUI, EST AU NIVEAU DE L'ORGANISATION. Il arbitre entre
   /// ses fermes, en ouvre, y affecte ses equipes -- l'enfermer dans une

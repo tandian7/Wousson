@@ -21,7 +21,11 @@ export const ids = {
   // Organisation A
   aManager: 'a0000000-0000-4000-8000-00000000aa01',
   aOperator: 'a0000000-0000-4000-8000-00000000aa02',
-  aAgent: 'a0000000-0000-4000-8000-00000000aa03',
+
+  // Second gestionnaire de la meme ferme. Il etait l'agent terrain
+  // jusqu'a l'ADR-020 ; il garde son role de temoin -- deux membres d'une
+  // meme ferme qui ne doivent pas se confondre.
+  aOperator2: 'a0000000-0000-4000-8000-00000000aa03',
   aSuspended: 'a0000000-0000-4000-8000-00000000aa04',
   aDisabled: 'a0000000-0000-4000-8000-00000000aa05',
   aInvited: 'a0000000-0000-4000-8000-00000000aa06',
@@ -87,7 +91,7 @@ export async function seed(client) {
   // --- Comptes -------------------------------------------------------
   await createUser(client, ids.aManager, 'manager.a@test.invalid');
   await createUser(client, ids.aOperator, 'operator.a@test.invalid');
-  await createUser(client, ids.aAgent, 'agent.a@test.invalid');
+  await createUser(client, ids.aOperator2, 'operator2.a@test.invalid');
   await createUser(client, ids.aSuspended, 'suspended.a@test.invalid');
   await createUser(client, ids.aDisabled, 'disabled.a@test.invalid');
   await createUser(client, ids.aInvited, 'invited.a@test.invalid');
@@ -124,16 +128,16 @@ export async function seed(client) {
   // --- Appartenances --------------------------------------------------
   await addMember(client, ids.orgA, ids.aManager, 'farm_manager', 'active');
   await addMember(client, ids.orgA, ids.aOperator, 'farm_operator', 'active');
-  await addMember(client, ids.orgA, ids.aAgent, 'field_agent', 'active');
+  await addMember(client, ids.orgA, ids.aOperator2, 'farm_operator', 'active');
   await addMember(client, ids.orgA, ids.aSuspended, 'farm_operator', 'suspended');
   await addMember(client, ids.orgA, ids.aDisabled, 'farm_manager', 'disabled');
-  await addMember(client, ids.orgA, ids.aInvited, 'field_agent', 'invited');
+  await addMember(client, ids.orgA, ids.aInvited, 'farm_operator', 'invited');
   await addMember(client, ids.orgB, ids.bManager, 'farm_manager', 'active');
 
-  // Scope ferme : l'operateur, l'agent et le suspendu ne sont rattaches
+  // Scope ferme : les deux gestionnaires et le suspendu ne sont rattaches
   // qu'a la ferme A1. Le farm_manager n'a pas besoin de rattachement, il
   // voit toute son organisation.
-  for (const userId of [ids.aOperator, ids.aAgent, ids.aSuspended]) {
+  for (const userId of [ids.aOperator, ids.aOperator2, ids.aSuspended]) {
     await client.query(
       `insert into public.farm_members (organization_id, farm_id, user_id)
        values ($1, $2, $3)`,
@@ -145,7 +149,7 @@ export async function seed(client) {
   await client.query(
     `insert into public.invitations
        (organization_id, farm_id, email, role, token_hash, expires_at)
-     values ($1, $2, 'nouvelle@test.invalid', 'field_agent',
+     values ($1, $2, 'nouvelle@test.invalid', 'farm_operator',
              'empreinte-test-a', now() + interval '7 days')`,
     [ids.orgA, ids.farmA1],
   );
@@ -248,6 +252,16 @@ export async function seed(client) {
     `insert into public.plans
        (id, code, name, price_amount, currency, billing_interval, max_farms)
      values ($1, 'test_free', 'Offre de test', 0, 'GNF', 'month', 1)`,
+    [ids.planFree],
+  );
+
+  // LE TARIF EST UNE LIGNE A PART DEPUIS L'ADR-019. `plans.price_amount`
+  // reste le prix de reference affiche ; ce qui est reellement debite se
+  // lit dans `plan_prices`, par devise -- parce que ni Stripe ni PayPal ne
+  // facturent en GNF. Une offre sans ligne ici n'est payable par personne.
+  await client.query(
+    `insert into public.plan_prices (plan_id, currency, billing_interval, amount)
+     values ($1, 'GNF', 'month', 0)`,
     [ids.planFree],
   );
 
@@ -359,7 +373,7 @@ async function seedMirrorForOrgB(client) {
   await client.query(
     `insert into public.invitations
        (organization_id, farm_id, email, role, token_hash, expires_at)
-     values ($1, $2, 'nouvelle@beta.invalid', 'field_agent',
+     values ($1, $2, 'nouvelle@beta.invalid', 'farm_operator',
              'empreinte-test-b', now() + interval '7 days')`,
     [ids.orgB, ids.farmB1],
   );

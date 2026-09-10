@@ -13,9 +13,9 @@ import 'collection_providers.dart';
 
 /// Correction d'une collecte deja enregistree.
 ///
-/// LES COMPTEURS PARTENT DE LA VALEUR SAISIE, pas de zero. L'agent corrige
-/// une erreur de comptage -- 14 alveoles au lieu de 15 -- il ne resaisit pas
-/// sa journee. Repartir de zero l'obligerait a tout recompter de tete et
+/// LES COMPTEURS PARTENT DE LA VALEUR SAISIE, pas de zero. On corrige une
+/// erreur de comptage -- 14 alveoles au lieu de 15 -- on ne resaisit pas
+/// la journee. Repartir de zero l'obligerait a tout recompter de tete et
 /// produirait une seconde erreur pour en corriger une premiere.
 ///
 /// AUCUN BOUTON DE SUPPRESSION, et ce n'est pas un oubli. Une collecte ne

@@ -109,9 +109,9 @@ class LivestockRepository {
 
   /// Enregistre un mouvement de cheptel : mortalite, reforme, arrivage.
   ///
-  /// Retourne l'effectif APRES la saisie. C'est la confirmation que l'agent
-  /// attend : il vient de declarer trois mortalites, il veut voir
-  /// l'effectif baisser de trois.
+  /// Retourne l'effectif APRES la saisie. C'est la confirmation attendue :
+  /// on vient de declarer trois mortalites, on veut voir l'effectif baisser
+  /// de trois.
   Future<FarmPopulation> recordEvent({
     required String organizationId,
     required String farmId,

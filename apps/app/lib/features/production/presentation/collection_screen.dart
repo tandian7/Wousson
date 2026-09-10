@@ -14,22 +14,21 @@ import 'collection_sheet.dart';
 ///
 /// L'ECRAN SE LIT, LA SAISIE S'OUVRE. Meme forme que l'onglet Aliment, et
 /// pour la meme raison : le formulaire occupait l'ecran entier, si bien que
-/// l'agent arrivait sur des compteurs a zero sans voir ce qu'il avait
-/// compte les jours precedents. Or c'est ce voisinage qui lui dit si sa
-/// journee est normale.
+/// le gestionnaire arrivait sur des compteurs a zero sans voir ce qu'il
+/// avait compte les jours precedents. Or c'est ce voisinage qui lui dit si
+/// sa journee est normale.
 ///
 /// Le bouton « Collecte » ouvre le formulaire par-dessus. Le choix de la
 /// journee, le rattrapage, le taux de ponte en direct et le refus d'une
 /// seconde saisie vivent dans la feuille, ou ils ont un sens.
 ///
 /// UNE PAR FERME ET PAR JOUR (ADR-009), sans contrainte d'horaire :
-/// l'agent ramasse quand il ramasse. La regle est tenue par la contrainte
+/// on ramasse quand on ramasse. La regle est tenue par la contrainte
 /// `egg_collections_one_per_day`, pas par cet ecran.
 ///
-/// QUI SAISIT : l'agent terrain, et lui seul. `production.create` avait ete
-/// ouvert au responsable le temps d'une ADR, puis repris -- compter les
-/// oeufs est le geste de l'agent, et le partager rendait indiscernable qui
-/// avait reellement compte. Voir l'ADR-011, abandonnee.
+/// QUI SAISIT : le gestionnaire, et lui seul. `production.create` avait ete
+/// ouvert au responsable le temps d'une ADR, puis repris : partager le
+/// geste rendait indiscernable qui avait reellement compte.
 ///
 /// LIT SUPABASE (ADR-008). Sans reseau, l'ecran ne montre rien et le dit.
 class CollectionScreen extends ConsumerStatefulWidget {
@@ -100,7 +99,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
 ///
 /// LE DETAIL EST LA, pas seulement le total. « 907 oeufs » ne dit pas si la
 /// journee a ete bonne ; « 30 alveoles et 7 oeufs, 4 casses » se compare a
-/// ce que l'agent a dans les mains.
+/// ce qu'on a dans les mains.
 class _RecentCollections extends ConsumerWidget {
   const _RecentCollections({required this.farmId});
 

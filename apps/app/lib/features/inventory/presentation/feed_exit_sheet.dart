@@ -15,11 +15,9 @@ import 'inventory_providers.dart';
 
 /// Nouvelle sortie d'aliment.
 ///
-/// C'EST UNE SORTIE, JAMAIS UNE ENTREE. L'agent distribue l'aliment aux
-/// poules ; l'acheter et le receptionner sont des gestes de gestionnaire.
-/// Il n'y a donc aucun choix de sens a faire : PostgreSQL n'autorise a
-/// l'agent que `consumption` et `loss`, et cette feuille n'ecrit que
-/// `consumption`.
+/// C'EST UNE SORTIE, JAMAIS UNE ENTREE. On distribue l'aliment aux poules ;
+/// l'achat et la reception passent par `MovementSheet`. Il n'y a donc
+/// aucun choix de sens a faire : cette feuille n'ecrit que `consumption`.
 ///
 /// LE TYPE D'ALIMENT EST OBLIGATOIRE, meme s'il n'y en a qu'un. Preselec-
 /// tionner le premier article ferait sortir du mauvais le jour ou la ferme
@@ -27,12 +25,12 @@ import 'inventory_providers.dart';
 /// deux stocks seraient faux en meme temps.
 ///
 /// LE STOCK SUIT LE CHOIX. Il s'affiche des qu'un aliment est selectionne,
-/// avant la saisie de la quantite : l'agent doit savoir ce qu'il reste
-/// avant de decider ce qu'il sort, pas apres.
+/// avant la saisie de la quantite : il faut savoir ce qu'il reste avant de
+/// decider ce qu'on sort, pas apres.
 ///
-/// UN COMPTEUR, PAS UN CLAVIER. `docs/roles-access.md` : l'agent saisit
-/// debout, parfois avec des gants. Le gestionnaire, lui, a `MovementSheet`
-/// et son champ de texte -- il est assis, et saisit des decimales.
+/// UN COMPTEUR, PAS UN CLAVIER. Dans le poulailler on saisit debout,
+/// parfois avec des gants. `MovementSheet` garde son champ de texte : on
+/// y saisit assis, avec des decimales.
 ///
 /// EXIGE LE RESEAU (ADR-008). Le bouton attend la reponse de PostgreSQL.
 /// Ce qu'il confirme est acquis, jamais « en attente d'envoi ».
@@ -96,7 +94,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
       // Le stock ET l'historique sont relus. `feedMovementsProvider` depend
       // de `feedStockProvider`, mais on invalide les deux explicitement :
       // l'ecran d'appel doit montrer le nouveau niveau et la nouvelle ligne
-      // sans que l'agent ait a tirer vers le bas.
+      // sans qu'il faille tirer vers le bas.
       ref
         ..invalidate(feedStockProvider(widget.farmId))
         ..invalidate(stockProvider(widget.farmId))
@@ -196,8 +194,8 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
               // toute la ferme.
               //
               // Stock INCONNU : on ne plafonne pas. Bloquer la saisie parce
-              // qu'une lecture a echoue empecherait l'agent de travailler
-              // pour une raison qui ne le concerne pas.
+              // qu'une lecture a echoue empecherait de travailler pour une
+              // raison qui ne concerne pas la saisie.
               maximum: remaining == null ? 9999 : remaining.floor(),
               enabled: !_submitting && selected != null,
               onChanged: (value) => setState(() => _quantity = value),

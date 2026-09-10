@@ -72,8 +72,7 @@ abstract final class WoussonTheme {
   const WoussonTheme._();
 
   /// Cible tactile minimale sur mobile, imposee par
-  /// `docs/design-system.md`. L'agent terrain saisit debout, parfois avec
-  /// des gants.
+  /// `docs/design-system.md`. On saisit debout, parfois avec des gants.
   static const double minimumTouchTarget = 44;
 
   static ThemeData get light {

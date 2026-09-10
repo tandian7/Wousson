@@ -5,7 +5,7 @@ import '../../app/theme/wousson_theme.dart';
 
 /// Compteur a gros boutons, pour la saisie de terrain.
 ///
-/// `docs/roles-access.md` demande pour l'agent terrain : « gros boutons,
+/// `docs/roles-access.md` demande pour les ecrans de saisie : « gros boutons,
 /// aucun clavier obligatoire quand c'est evitable ». La raison est
 /// concrete -- on saisit debout dans un poulailler, parfois sous la pluie,
 /// avec des mains sales.

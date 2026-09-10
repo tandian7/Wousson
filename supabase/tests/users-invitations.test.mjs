@@ -106,7 +106,7 @@ export async function run(client) {
   group('Le role decide du rattachement');
   // ===================================================================
   //
-  // Un agent et un gestionnaire travaillent DANS une ferme : leur perimetre
+  // Un gestionnaire travaille DANS une ferme : son perimetre
   // EST une ferme, et `app.current_user_farm_ids()` le lit dans
   // `farm_members`. Sans rattachement, cette liste est vide, RLS ne leur
   // accorde aucune ligne, et ils ouvrent un produit entierement vide sans
@@ -123,10 +123,10 @@ export async function run(client) {
     const sansFerme = await probe(
       client,
       `select public.create_invitation('sans.ferme@test.invalid',
-                                       'field_agent')`,
+                                       'farm_operator')`,
     );
     expectEqual(
-      'un agent sans ferme est refuse',
+      'un gestionnaire sans ferme est refuse',
       sansFerme,
       '23514',
     );
@@ -206,7 +206,7 @@ export async function run(client) {
     // Sans organisation active, il ne peut pas inviter.
     const invite = await callOrCode(
       client,
-      `select public.create_invitation('x@test.invalid', 'field_agent', $1) as r`,
+      `select public.create_invitation('x@test.invalid', 'farm_operator', $1) as r`,
       [ids.farmA1],
     );
     expectEqual(
@@ -324,7 +324,7 @@ export async function run(client) {
 
     const invite = await callOrCode(
       client,
-      `select public.create_invitation('x@test.invalid', 'field_agent', $1) as r`,
+      `select public.create_invitation('x@test.invalid', 'farm_operator', $1) as r`,
       [ids.farmA1],
     );
     expectEqual(
@@ -334,13 +334,13 @@ export async function run(client) {
     );
   });
 
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     const invite = await callOrCode(
       client,
-      `select public.create_invitation('x@test.invalid', 'field_agent', $1) as r`,
+      `select public.create_invitation('x@test.invalid', 'farm_operator', $1) as r`,
       [ids.farmA1],
     );
-    expectEqual('un agent terrain ne peut pas inviter', invite.code, DENIED);
+    expectEqual('un second gestionnaire ne peut pas inviter', invite.code, DENIED);
   });
 
   // ===================================================================
@@ -393,7 +393,7 @@ export async function run(client) {
 
     const invite = await expectDenied(
       client,
-      `select public.create_invitation('x@test.invalid', 'field_agent', $1)`,
+      `select public.create_invitation('x@test.invalid', 'farm_operator', $1)`,
       [ids.farmA1],
     );
     expectEqual('anon ne peut pas inviter', invite, DENIED);
@@ -448,7 +448,7 @@ export async function run(client) {
     // Inviter une adresse deja membre n'a pas de sens.
     const duplicate = await callOrCode(
       client,
-      `select public.create_invitation('operator.a@test.invalid', 'field_agent', $1) as r`,
+      `select public.create_invitation('operator.a@test.invalid', 'farm_operator', $1) as r`,
       [ids.farmA1],
     );
     expectEqual(
@@ -461,7 +461,7 @@ export async function run(client) {
     // que de heurter l'index unique partiel.
     const again = await client.query(
       `select public.create_invitation(
-         'nouveau.collegue@test.invalid', 'field_agent', $1
+         'nouveau.collegue@test.invalid', 'farm_operator', $1
        ) as r`,
       [ids.farmA1],
     );
@@ -489,7 +489,7 @@ export async function run(client) {
 
   await asUser(client, ids.aManager, async () => {
     const created = await client.query(
-      `select public.create_invitation('orphelin@test.invalid', 'field_agent', $1) as r`,
+      `select public.create_invitation('orphelin@test.invalid', 'farm_operator', $1) as r`,
       [ids.farmA1],
     );
     issuedToken = created.rows[0].r.token;
@@ -497,7 +497,7 @@ export async function run(client) {
 
   // Un jeton valide ne vaut que pour l'adresse invitee. Sans ce controle,
   // quiconque met la main sur un jeton rejoint l'organisation.
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     const wrongPerson = await callOrCode(
       client,
       'select public.accept_invitation($1) as r',
@@ -535,7 +535,7 @@ export async function run(client) {
       context.organization_id,
       ids.orgA,
     );
-    expectEqual('avec le role invite', context.role, 'field_agent');
+    expectEqual('avec le role invite', context.role, 'farm_operator');
     expectEqual(
       'et le perimetre ferme prevu par l invitation',
       context.farm_ids.length,
@@ -658,10 +658,9 @@ export async function run(client) {
 
   // --- Parcours 2 : le responsable constitue son equipe -----------------
   //
-  // Les deux roles de terrain, parce qu ils different sur le point qui
-  // decide de tout : le rattachement a une ferme.
+  // Le seul role de terrain depuis l'ADR-020, et le seul qui se rattache
+  // a une ferme -- le point qui decide de tout dans ce parcours.
   for (const [role, libelle] of [
-    ['field_agent', 'agent de terrain'],
     ['farm_operator', 'gestionnaire de ferme'],
   ]) {
     const email = `${role}.recrue@test.invalid`;
@@ -712,7 +711,7 @@ export async function run(client) {
     });
 
     // HORS IMPERSONATION : `invitations` est reservee au responsable, un
-    // agent qui la lirait n obtiendrait aucune ligne -- pas parce que la
+    // gestionnaire qui la lirait n obtiendrait aucune ligne -- pas parce que la
     // lecture aurait consomme l invitation, mais parce que RLS la lui
     // cache. On la relit donc avec le role de session.
     const encorePending = await client.query(
@@ -781,7 +780,7 @@ export async function run(client) {
     await asUser(client, ids.aManager, async () => {
       const created = await client.query(
         'select public.create_invitation($1, $2, $3) as r',
-        [email, 'field_agent', ids.farmA1],
+        [email, 'farm_operator', ids.farmA1],
       );
       token = created.rows[0].r.token;
       invitationId = created.rows[0].r.invitation_id;
@@ -839,7 +838,7 @@ export async function run(client) {
     await asUser(client, ids.aManager, async () => {
       const created = await client.query(
         'select public.create_invitation($1, $2, $3) as r',
-        [email, 'field_agent', ids.farmA1],
+        [email, 'farm_operator', ids.farmA1],
       );
       token = created.rows[0].r.token;
     });
@@ -889,7 +888,7 @@ export async function run(client) {
     await asUser(client, ids.aManager, async () => {
       const created = await client.query(
         'select public.create_invitation($1, $2, $3) as r',
-        [email, 'field_agent', ids.farmA1],
+        [email, 'farm_operator', ids.farmA1],
       );
       token = created.rows[0].r.token;
       await client.query(
@@ -916,7 +915,7 @@ export async function run(client) {
     await asUser(client, ids.aManager, async () => {
       const created = await client.query(
         'select public.create_invitation($1, $2, $3) as r',
-        ['jamais.confirme@test.invalid', 'field_agent', ids.farmA1],
+        ['jamais.confirme@test.invalid', 'farm_operator', ids.farmA1],
       );
       token = created.rows[0].r.token;
     });
@@ -944,7 +943,7 @@ export async function run(client) {
     await asUser(client, ids.aManager, async () => {
       const created = await client.query(
         'select public.create_invitation($1, $2, $3) as r',
-        ['manager.b@test.invalid', 'field_agent', ids.farmA1],
+        ['manager.b@test.invalid', 'farm_operator', ids.farmA1],
       );
       token = created.rows[0].r.token;
     });

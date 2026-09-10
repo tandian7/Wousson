@@ -13,9 +13,9 @@ final stockProvider = FutureProvider.family<List<StockLine>, String>((
 
 /// Aliment seulement.
 ///
-/// L'agent terrain ne sort que de l'aliment. Lui montrer le materiel et les
-/// produits veterinaires allongerait sa liste sans rien lui apporter -- et
-/// il saisit debout, dans un poulailler.
+/// L'ecran Aliment ne sort que de l'aliment. Y montrer le materiel et les
+/// produits veterinaires allongerait la liste sans rien apporter -- et on
+/// saisit debout, dans un poulailler.
 final feedStockProvider = FutureProvider.family<List<StockLine>, String>((
   ref,
   farmId,
@@ -33,7 +33,7 @@ final movementsProvider =
 
 /// Sorties d'aliment, du plus recent au plus ancien.
 ///
-/// L'HISTORIQUE DE L'AGENT, ET RIEN D'AUTRE. Deux filtres, chacun a sa
+/// LES SORTIES D'ALIMENT, ET RIEN D'AUTRE. Deux filtres, chacun a sa
 /// place :
 ///
 ///   les ARTICLES d'aliment  cote serveur, avant la limite de cinquante,

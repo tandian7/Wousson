@@ -144,7 +144,8 @@ final accessibleFarmsProvider = FutureProvider<List<Farm>>((ref) async {
 ///
 /// EN MEMOIRE SEULEMENT. L'application ne stocke plus rien sur l'appareil
 /// (ADR-008) : le choix est donc redemande a chaque lancement. Sans effet
-/// pour qui n'a qu'une ferme, ce qui est le cas des agents de terrain.
+/// pour qui n'a qu'une ferme, ce qui est le cas de la plupart des
+/// gestionnaires.
 ///
 /// Par defaut, la premiere ferme du perimetre resolu par le serveur. Un
 /// choix hors perimetre n'ouvrirait rien de toute facon : RLS refuserait

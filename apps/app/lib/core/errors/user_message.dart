@@ -81,6 +81,28 @@ Failure describeFailure(Object error, {required String action}) {
     );
   }
 
+  // UNE EDGE FUNCTION DE CE PROJET ECRIT POUR ETRE LUE. « PayPal ne regle
+  // pas en GNF. Aucun tarif n'est publie dans une devise qu'il accepte. »
+  // Le remplacer par « Reessayez » priverait le responsable de la seule
+  // information qui lui permette d'agir. Meme regle que pour les messages
+  // ecrits par nos fonctions PostgreSQL : voir [_ecritParPostgres].
+  if (error is supabase.FunctionException) {
+    final details = error.details;
+    final message = details is Map ? details['error'] : details;
+
+    return Failure(
+      kind: error.status == 403
+          ? FailureKind.forbidden
+          : error.status >= 500
+          ? FailureKind.server
+          : FailureKind.businessRule,
+      message: message is String && message.isNotEmpty
+          ? message
+          : '$action Le service n a pas repondu.',
+      technical: technical,
+    );
+  }
+
   if (error is supabase.StorageException) {
     return Failure(
       kind: FailureKind.server,
@@ -91,8 +113,8 @@ Failure describeFailure(Object error, {required String action}) {
 
   // LE RESEAU EST LE CAS LE PLUS FREQUENT SUR LE TERRAIN, et le seul ou
   // reessayer a un sens immediat. Le dire vaut mieux que « erreur
-  // inattendue » : l'agent sait alors qu'il doit chercher du reseau, pas un
-  // responsable.
+  // inattendue » : l'utilisateur sait alors qu'il doit chercher du reseau,
+  // pas un responsable.
   if (error is supabase.AuthRetryableFetchException || _reseau(technical)) {
     return Failure(
       kind: FailureKind.network,

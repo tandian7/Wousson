@@ -10,7 +10,7 @@
 /// une permission, pas un role.
 ///
 /// RAPPEL. Cette couche sert a afficher ou masquer. Elle n'est pas la
-/// securite. Un `field_agent` qui contournerait l'interface et appellerait
+/// securite. Un gestionnaire qui contournerait l'interface et appellerait
 /// l'API directement serait refuse par les politiques RLS de PostgreSQL,
 /// et c'est la que se joue la protection reelle.
 library;

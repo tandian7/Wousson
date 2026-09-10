@@ -362,6 +362,5 @@ class _LinkRow extends StatelessWidget {
 String roleLabel(OrgRole? role) => switch (role) {
   OrgRole.farmManager => 'Responsable ferme',
   OrgRole.farmOperator => 'Gestionnaire ferme',
-  OrgRole.fieldAgent => 'Agent terrain',
   null => 'Sans role',
 };

@@ -194,7 +194,7 @@ void main() {
 
     test('le reseau se nomme, parce qu il se rattrape', () {
       // LE CAS LE PLUS FREQUENT SUR LE TERRAIN. « Erreur inattendue »
-      // enverrait l agent chercher un responsable ; « verifiez votre
+      // enverrait l utilisateur chercher un responsable ; « verifiez votre
       // connexion » l envoie chercher du reseau.
       final failure = describeFailure(
         const SocketException('Failed host lookup: xyz.supabase.co'),

@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { check, connect, expectEqual, group, report } from './harness.mjs';
 import { readEnv } from './connect.mjs';
 import {
+  DEMO_ACCOUNTS,
   DEMO_ORG,
   DEMO_PASSWORD,
   PLATFORM_ADMIN,
@@ -100,7 +101,11 @@ const rpc = (name, token, args = {}) =>
 async function main() {
   const manager = accountFor(DEMO_ORG.id, 'farm_manager');
   const operator = accountFor(DEMO_ORG.id, 'farm_operator');
-  const agent = accountFor(DEMO_ORG.id, 'field_agent');
+  // Le second gestionnaire de la ferme, ancien agent terrain (ADR-020). Un
+  // compte distinct du premier : c'est lui qui tente de voler un jeton.
+  const secondOperator = DEMO_ACCOUNTS.filter(
+    (a) => a.organizationId === DEMO_ORG.id && a.role === 'farm_operator',
+  )[1];
 
   // =================================================================
   group('Chaine complete : login vers permissions');
@@ -289,7 +294,7 @@ async function main() {
 
   const operatorInvite = await rpc('create_invitation', operatorToken, {
     p_email: 'refuse@demo.wousson.local',
-    p_role: 'field_agent',
+    p_role: 'farm_operator',
   });
   expectEqual(
     'un gestionnaire ne peut pas inviter',
@@ -297,18 +302,18 @@ async function main() {
     '42501',
   );
 
-  const agentToken = await signIn(agent.email);
-  const agentFinance = await api('expenses?select=id', agentToken);
-  expectEqual(
-    "un agent terrain ne lit pas les finances",
-    agentFinance.body.length,
-    0,
+  const secondToken = await signIn(secondOperator.email);
+  const secondFinance = await api('expenses?select=id', secondToken);
+  check(
+    'le second gestionnaire lit les depenses de sa ferme',
+    Array.isArray(secondFinance.body) && secondFinance.body.length > 0,
+    JSON.stringify(secondFinance.body).slice(0, 160),
   );
 
-  const agentContext = await rpc('current_user_context', agentToken);
+  const secondContext = await rpc('current_user_context', secondToken);
   expectEqual(
-    'un agent terrain resout tout de meme son organisation',
-    agentContext.body.organization_id,
+    'le second gestionnaire resout son organisation',
+    secondContext.body.organization_id,
     DEMO_ORG.id,
   );
 
@@ -363,7 +368,7 @@ async function main() {
   const invitee = `invite.e2e${Date.now()}@demo.wousson.local`;
   const created = await rpc('create_invitation', managerToken, {
     p_email: invitee,
-    p_role: 'field_agent',
+    p_role: 'farm_operator',
   });
 
   check(
@@ -389,7 +394,7 @@ async function main() {
     );
 
     // Un autre compte ne peut pas s'en servir.
-    const stolen = await rpc('accept_invitation', agentToken, {
+    const stolen = await rpc('accept_invitation', secondToken, {
       p_token: created.body.token,
     });
     expectEqual(
@@ -398,12 +403,12 @@ async function main() {
       '42501',
     );
 
-    // L'agent, membre de la MEME organisation, ne lit pourtant aucune
-    // invitation : la separation ne joue pas qu'entre locataires.
-    const agentInvitations = await api('invitations?select=id', agentToken);
+    // Le gestionnaire, membre de la MEME organisation, ne lit pourtant
+    // aucune invitation : la separation ne joue pas qu'entre locataires.
+    const secondInvitations = await api('invitations?select=id', secondToken);
     expectEqual(
-      "un agent terrain ne lit aucune invitation, meme chez lui",
-      agentInvitations.body.length,
+      'un gestionnaire ne lit aucune invitation, meme chez lui',
+      secondInvitations.body.length,
       0,
     );
 

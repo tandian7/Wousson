@@ -31,7 +31,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
 
-  OrgRole _role = OrgRole.fieldAgent;
+  OrgRole _role = OrgRole.farmOperator;
 
   /// Ferme de rattachement. Obligatoire sauf pour le responsable.
   String? _farmId;
@@ -52,12 +52,9 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   /// ressemblent au point qu'on invite l'un pour l'autre, et l'erreur ne se
   /// voit qu'au premier ecran refuse. La phrase dit le geste, pas le rang.
   static String _roleDescription(OrgRole role) => switch (role) {
-    OrgRole.fieldAgent =>
-      'Compte les oeufs, declare les mortalites, sort l aliment. Ne voit '
-          'aucun montant.',
     OrgRole.farmOperator =>
-      'Tient les stocks, les ventes et les depenses d une ferme. Ne touche '
-          'pas au cheptel.',
+      'Compte les oeufs, tient les stocks, les ventes et les depenses d une '
+          'ferme.',
     OrgRole.farmManager =>
       'Lit les indicateurs de toutes les fermes, gere le cheptel et invite '
           'les membres.',
@@ -66,7 +63,8 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    // UN AGENT SANS FERME N'A RIEN A OUVRIR. Son perimetre est une ferme :
+    // UN GESTIONNAIRE SANS FERME N'A RIEN A OUVRIR. Son perimetre est une
+    // ferme :
     // sans rattachement, il se connecte et RLS ne lui rend aucune ligne --
     // il voit un produit vide sans savoir pourquoi.
     if (_role.needsFarm && _farmId == null) {
@@ -210,14 +208,10 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           const SizedBox(height: WoussonSpacing.md),
           Text('Role', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: WoussonSpacing.xs),
-          // UNE LISTE, PAS TROIS SEGMENTS. « Responsable », « Gestionnaire »
-          // et « Agent terrain » font onze a treize caracteres : dans un
-          // `SegmentedButton` sur telephone, ils se tronquaient en
-          // « Respons… », et le role choisi devenait illisible -- sur le
-          // champ qui decide de ce que la personne pourra faire.
-          //
-          // La liste deroulante donne au libelle toute la largeur, et lui
-          // laisse la place de dire ce que le role fait.
+          // UNE LISTE, PAS DES SEGMENTS. Dans un `SegmentedButton` sur
+          // telephone, « Responsable » se tronquait en « Respons… ». La
+          // liste donne au libelle toute la largeur, et la place de dire ce
+          // que le role fait.
           DropdownButtonFormField<OrgRole>(
             initialValue: _role,
             isExpanded: true,
@@ -252,10 +246,9 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
           ),
 
-          // LE RATTACHEMENT SUIT LE ROLE. Un agent et un gestionnaire
-          // travaillent DANS une ferme ; le responsable arbitre ENTRE ses
-          // fermes. Le selecteur n'apparait donc que pour les deux
-          // premiers, et il est obligatoire.
+          // LE RATTACHEMENT SUIT LE ROLE. Le gestionnaire travaille DANS une
+          // ferme ; le responsable arbitre ENTRE ses fermes. Le selecteur
+          // n'apparait donc que pour le premier, et il est obligatoire.
           if (_role.needsFarm) ...<Widget>[
             const SizedBox(height: WoussonSpacing.lg),
             _FarmPicker(
@@ -506,7 +499,7 @@ class _FarmPicker extends ConsumerWidget {
         if (list.isEmpty) {
           return Text(
             'Aucune ferme a proposer. Ouvrez-en une avant d inviter un '
-            'agent ou un gestionnaire.',
+            'gestionnaire.',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.redAccent),

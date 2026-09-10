@@ -59,38 +59,6 @@ void main() {
     });
   });
 
-  group('Agent terrain', () {
-    late AccessControl access;
-    setUp(() => access = _member(OrgRole.fieldAgent));
-
-    test('saisit la production et les mortalites', () {
-      expect(access.can(Permissions.productionCreate), isTrue);
-      expect(access.can(Permissions.livestockMortalityCreate), isTrue);
-      expect(access.can(Permissions.inventoryConsume), isTrue);
-    });
-
-    test('n accede pas aux finances, meme en lecture', () {
-      expect(access.can(Permissions.financeRead), isFalse);
-      expect(access.can(Permissions.financeCreate), isFalse);
-      expect(access.can(Permissions.financeApprove), isFalse);
-    });
-
-    test(
-      'ne gere ni les fermes, ni les entrees de stock, ni les utilisateurs',
-      () {
-        expect(access.can(Permissions.farmsCreate), isFalse);
-        expect(access.can(Permissions.inventoryCreate), isFalse);
-        expect(access.can(Permissions.usersManage), isFalse);
-        expect(access.can(Permissions.livestockMovementCreate), isFalse);
-      },
-    );
-
-    test('ne voit ni le tableau de bord ni les rapports', () {
-      expect(access.can(Permissions.dashboardRead), isFalse);
-      expect(access.can(Permissions.reportsRead), isFalse);
-    });
-  });
-
   group('Gestionnaire ferme', () {
     late AccessControl access;
     setUp(() => access = _member(OrgRole.farmOperator));
@@ -99,6 +67,16 @@ void main() {
       expect(access.can(Permissions.financeRead), isTrue);
       expect(access.can(Permissions.financeCreate), isTrue);
       expect(access.can(Permissions.inventoryCreate), isTrue);
+    });
+
+    // LES QUATRE DROITS REPRIS A L'AGENT TERRAIN (ADR-020). Ils ne sont
+    // pas un supplement de confort : sans eux, une ferme sans agent ne
+    // pouvait enregistrer ni sa collecte du soir ni ses mortalites.
+    test('produit la donnee de base : collecte, mortalite, aliment', () {
+      expect(access.can(Permissions.productionCreate), isTrue);
+      expect(access.can(Permissions.productionUpdate), isTrue);
+      expect(access.can(Permissions.livestockMortalityCreate), isTrue);
+      expect(access.can(Permissions.inventoryConsume), isTrue);
     });
 
     test('ne cree pas de ferme et ne gere pas les utilisateurs', () {
@@ -179,11 +157,11 @@ void main() {
 
     test('un perimetre large ne cree pas de permission absente', () {
       final access = _member(
-        OrgRole.fieldAgent,
+        OrgRole.farmOperator,
         farms: <String>{_farmA, _farmB},
       );
-      expect(access.canInFarm(Permissions.financeRead, _farmA), isFalse);
-      expect(access.canInFarm(Permissions.financeRead, _farmB), isFalse);
+      expect(access.canInFarm(Permissions.reportsRead, _farmA), isFalse);
+      expect(access.canInFarm(Permissions.reportsRead, _farmB), isFalse);
     });
 
     test('l organisation d un tiers reste hors de portee', () {
@@ -203,7 +181,7 @@ void main() {
     });
 
     test('canAll et canAny', () {
-      final access = _member(OrgRole.fieldAgent);
+      final access = _member(OrgRole.farmOperator);
       expect(
         access.canAll(<String>[
           Permissions.productionCreate,
@@ -214,13 +192,13 @@ void main() {
       expect(
         access.canAll(<String>[
           Permissions.productionCreate,
-          Permissions.financeRead,
+          Permissions.reportsRead,
         ]),
         isFalse,
       );
       expect(
         access.canAny(<String>[
-          Permissions.financeRead,
+          Permissions.reportsRead,
           Permissions.productionCreate,
         ]),
         isTrue,
@@ -230,6 +208,9 @@ void main() {
     test('un role inconnu venu de l API ne devient jamais un acces', () {
       expect(OrgRole.tryParse('platform_admin'), isNull);
       expect(OrgRole.tryParse('super_admin'), isNull);
+      // Le role retire par l'ADR-020. La valeur survit dans le type
+      // PostgreSQL pour le journal d'audit ; ici elle ne vaut aucun droit.
+      expect(OrgRole.tryParse('field_agent'), isNull);
       expect(OrgRole.tryParse(null), isNull);
       expect(MemberStatus.tryParse('actif'), isNull);
     });
@@ -237,9 +218,9 @@ void main() {
     test('les noms transmis correspondent aux types PostgreSQL', () {
       expect(
         OrgRole.values.map((r) => r.wireName),
-        containsAll(<String>['farm_manager', 'farm_operator', 'field_agent']),
+        containsAll(<String>['farm_manager', 'farm_operator']),
       );
-      expect(OrgRole.values, hasLength(3));
+      expect(OrgRole.values, hasLength(2));
       expect(
         MemberStatus.values.map((s) => s.wireName),
         containsAll(<String>['invited', 'active', 'suspended', 'disabled']),
@@ -285,12 +266,13 @@ void main() {
     // sens, pour qu'un elargissement « pratique » ne la defasse pas en
     // silence.
 
-    test('la donnee de base appartient a l agent terrain', () {
-      final agentOnly = <String>{
+    test('la donnee de base appartient au seul gestionnaire', () {
+      final operatorOnly = <String>{
         // `production.create` a quitte cette liste un temps, puis y est
         // revenu : la saisie de la collecte avait ete ouverte au
         // responsable, et cette ouverture a ete reprise. Voir l'ADR-011,
-        // abandonnee.
+        // abandonnee. L'ADR-020 la lui a rendue une seconde fois, en
+        // faisant disparaitre celui qui la detenait.
         Permissions.productionCreate,
         Permissions.productionUpdate,
         Permissions.livestockMortalityCreate,
@@ -298,20 +280,19 @@ void main() {
       };
 
       expect(
-        PermissionMatrix.forOrgRole(OrgRole.fieldAgent),
-        containsAll(agentOnly),
+        PermissionMatrix.forOrgRole(OrgRole.farmOperator),
+        containsAll(operatorOnly),
       );
 
-      for (final role in <OrgRole>[OrgRole.farmManager, OrgRole.farmOperator]) {
-        final granted = PermissionMatrix.forOrgRole(role);
-        expect(
-          granted.intersection(agentOnly),
-          isEmpty,
-          reason:
-              '${role.wireName} ne doit pas pouvoir produire la donnee de '
-              'base : c est le geste de l agent, et lui seul',
-        );
-      }
+      expect(
+        PermissionMatrix.forOrgRole(
+          OrgRole.farmManager,
+        ).intersection(operatorOnly),
+        isEmpty,
+        reason:
+            'le responsable ne doit pas pouvoir produire la donnee de base : '
+            'c est le geste du gestionnaire, et lui seul',
+      );
     });
 
     test('le responsable ne produit aucune donnee de terrain', () {
@@ -321,17 +302,15 @@ void main() {
       // « qui a compte ces oeufs » cesserait d'avoir une reponse.
       //
       // `production.create` lui a ete accorde un temps (ADR-011) puis
-      // repris. Ce test existe pour que la reprise tienne.
+      // repris. Ce test existe pour que la reprise tienne, y compris apres
+      // l'ADR-020 : le geste a change de main, il n'a pas ete partage.
       final manager = PermissionMatrix.forOrgRole(OrgRole.farmManager);
 
       expect(manager, contains(Permissions.productionRead));
       expect(manager, isNot(contains(Permissions.productionCreate)));
       expect(manager, isNot(contains(Permissions.productionUpdate)));
-
-      // Le gestionnaire non plus : il tient les comptes, pas le poulailler.
-      final operator = PermissionMatrix.forOrgRole(OrgRole.farmOperator);
-      expect(operator, isNot(contains(Permissions.productionCreate)));
-      expect(operator, isNot(contains(Permissions.productionUpdate)));
+      expect(manager, isNot(contains(Permissions.livestockMortalityCreate)));
+      expect(manager, isNot(contains(Permissions.inventoryConsume)));
     });
 
     test('la structure et le pilotage restent au seul responsable', () {
@@ -353,28 +332,35 @@ void main() {
         containsAll(managerOnly),
       );
 
-      for (final role in <OrgRole>[OrgRole.farmOperator, OrgRole.fieldAgent]) {
-        expect(
-          PermissionMatrix.forOrgRole(role).intersection(managerOnly),
-          isEmpty,
-          reason: 'ouvrir une ferme ou nommer quelqu un est une decision',
-        );
-      }
+      expect(
+        PermissionMatrix.forOrgRole(
+          OrgRole.farmOperator,
+        ).intersection(managerOnly),
+        isEmpty,
+        reason: 'ouvrir une ferme ou nommer quelqu un est une decision',
+      );
     });
 
     test('le mouvement de cheptel se partage, la mortalite jamais', () {
-      // LA MORTALITE RESTE A L'AGENT, SEUL, et c'est ce qui rend l'origine
-      // d'une saisie certaine. Le mouvement, lui, est une ecriture
-      // administrative : elle accompagne une facture ou une vente.
+      // LA MORTALITE RESTE HORS DE PORTEE DU RESPONSABLE : constater une
+      // mort est un geste de terrain, et c'est le gestionnaire qui est sur
+      // le terrain. Le mouvement, lui, est une ecriture administrative --
+      // elle accompagne une facture ou une vente -- et les deux l'ont.
       for (final role in <OrgRole>[OrgRole.farmManager, OrgRole.farmOperator]) {
-        final matrix = PermissionMatrix.forOrgRole(role);
-        expect(matrix, contains(Permissions.livestockMovementCreate));
-        expect(matrix, isNot(contains(Permissions.livestockMortalityCreate)));
+        expect(
+          PermissionMatrix.forOrgRole(role),
+          contains(Permissions.livestockMovementCreate),
+        );
       }
 
-      final agent = PermissionMatrix.forOrgRole(OrgRole.fieldAgent);
-      expect(agent, contains(Permissions.livestockMortalityCreate));
-      expect(agent, isNot(contains(Permissions.livestockMovementCreate)));
+      expect(
+        PermissionMatrix.forOrgRole(OrgRole.farmOperator),
+        contains(Permissions.livestockMortalityCreate),
+      );
+      expect(
+        PermissionMatrix.forOrgRole(OrgRole.farmManager),
+        isNot(contains(Permissions.livestockMortalityCreate)),
+      );
     });
 
     test('les stocks et les ecritures appartiennent au seul gestionnaire', () {
@@ -390,18 +376,20 @@ void main() {
         containsAll(operatorOnly),
       );
 
-      for (final role in <OrgRole>[OrgRole.farmManager, OrgRole.fieldAgent]) {
-        expect(
-          PermissionMatrix.forOrgRole(role).intersection(operatorOnly),
-          isEmpty,
-          reason: 'le responsable lit les comptes, il ne les tient pas',
-        );
-      }
+      expect(
+        PermissionMatrix.forOrgRole(
+          OrgRole.farmManager,
+        ).intersection(operatorOnly),
+        isEmpty,
+        reason: 'le responsable lit les comptes, il ne les tient pas',
+      );
     });
 
     test('aucun role client ne contient un autre', () {
       // La propriete generale, qui rattraperait un elargissement qu'aucun
-      // des trois tests ci-dessus ne vise nommement.
+      // des tests ci-dessus ne vise nommement. Elle vaut surtout depuis
+      // qu'ils ne sont que deux : un role entierement contenu dans l'autre
+      // ne serait plus un role, seulement une version diminuee.
       for (final a in OrgRole.values) {
         for (final b in OrgRole.values) {
           if (a == b) continue;

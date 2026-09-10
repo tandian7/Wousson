@@ -6,10 +6,9 @@ import '../../app/theme/wousson_theme.dart';
 
 /// Champ de saisie.
 ///
-/// L'agent de terrain saisit debout, parfois avec des gants, souvent au
-/// crepuscule. D'ou une cible tactile confortable, un libelle toujours
-/// visible et un message d'erreur explicite plutot qu'une bordure rouge
-/// muette.
+/// On saisit debout, parfois avec des gants, souvent au crepuscule. D'ou
+/// une cible tactile confortable, un libelle toujours visible et un message
+/// d'erreur explicite plutot qu'une bordure rouge muette.
 class WoussonTextField extends StatelessWidget {
   const WoussonTextField({
     required this.label,

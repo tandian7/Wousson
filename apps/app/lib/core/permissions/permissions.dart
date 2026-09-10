@@ -57,10 +57,10 @@ abstract final class Permissions {
   // n'y a plus ni batiment ni lot. Voir ADR-009.
   static const String livestockRead = 'livestock.read';
 
-  /// Enregistrer une mortalite. Ouvert a l'agent terrain.
+  /// Enregistrer une mortalite. Au gestionnaire, et a lui seul (ADR-020).
   static const String livestockMortalityCreate = 'livestock.mortality.create';
 
-  /// Reforme et transfert. Reserve au gestionnaire et au responsable.
+  /// Reforme et transfert. Au gestionnaire et au responsable.
   static const String livestockMovementCreate = 'livestock.movement.create';
 
   // --- Production --------------------------------------------------------
@@ -74,7 +74,7 @@ abstract final class Permissions {
   /// Entree de stock : achat, correction a la hausse.
   static const String inventoryCreate = 'inventory.create';
 
-  /// Sortie de stock : consommation, perte. Ouvert a l'agent terrain.
+  /// Sortie de stock : consommation, perte.
   static const String inventoryConsume = 'inventory.consume';
 
   static const String inventoryUpdate = 'inventory.update';
@@ -97,6 +97,16 @@ abstract final class Permissions {
   // --- Abonnement --------------------------------------------------------
   static const String billingRead = 'billing.read';
   static const String billingManage = 'billing.manage';
+
+  /// Regler l'abonnement de son organisation (ADR-019).
+  ///
+  /// DISTINCTE DE [billingManage], qui reste a l'equipe Wousson : celle-ci
+  /// ouvre une intention de reglement et rend une reference, elle n'ecrit
+  /// aucun abonnement. C'est un webhook signe qui prolonge la periode.
+  ///
+  /// LE SEUL RESPONSABLE. Le gestionnaire tient les comptes de la ferme,
+  /// pas l'abonnement de l'organisation.
+  static const String billingPay = 'billing.pay';
 
   /// Son propre profil. Accessible a tout compte authentifie, y compris a
   /// l'equipe plateforme, qui n'appartient a aucune organisation.
@@ -139,6 +149,7 @@ abstract final class Permissions {
     reportsRead,
     billingRead,
     billingManage,
+    billingPay,
     auditRead,
     profileRead,
   };
@@ -159,12 +170,14 @@ abstract final class PermissionMatrix {
   // La repartition suit QUI FAIT LE GESTE, pas qui est le plus haut
   // place :
   //
-  //   agent terrain    produit la donnee de base   (collecte, mortalite,
-  //                                                 sortie d'aliment)
-  //   gestionnaire     tient les comptes           (stocks, ventes,
-  //                                                 depenses)
-  //   responsable      decide et lit les resultats (arrivages, reformes,
-  //                                                 structure, indicateurs)
+  //   gestionnaire   fait tourner la ferme       (collecte, mortalite,
+  //                                               stocks, ventes, depenses)
+  //   responsable    decide et lit les resultats (arrivages, reformes,
+  //                                               structure, indicateurs)
+  //
+  // Ils etaient trois. L'agent terrain a disparu et le gestionnaire a
+  // repris ses quatre droits (ADR-020) : la regle n'a pas ete levee, elle
+  // s'applique a une equipe qui a un membre de moins.
   //
   // Un role qui a besoin de VOIR obtient `.read`. Il n'obtient `.create`
   // que s'il execute reellement le geste. Donner l'ecriture « au cas ou »
@@ -214,7 +227,7 @@ abstract final class PermissionMatrix {
     // et l'etat des stocks, il ne saisit ni collecte ni mouvement.
     //
     // `production.create` lui a ete accorde un temps, puis repris : la
-    // saisie de la collecte est le geste de l'agent, et le partager rendait
+    // collecte est le geste du gestionnaire, et la partager rendait
     // indiscernable qui avait reellement compte. Voir l'ADR-011, abandonnee.
     Permissions.productionRead,
     Permissions.inventoryRead,
@@ -239,42 +252,46 @@ abstract final class PermissionMatrix {
     Permissions.reportsRead,
 
     Permissions.billingRead,
+    Permissions.billingPay,
     Permissions.auditRead,
     Permissions.profileRead,
   };
 
   /// Permissions du gestionnaire ferme.
   ///
-  /// Le bras administratif : il tient les stocks et les comptes. Il ne
-  /// touche pas au cheptel -- enregistrer un arrivage ou decider d'une
-  /// reforme sont des actes de responsable -- et il ne saisit pas la
-  /// collecte, qui est le geste de l'agent.
+  /// IL FAIT TOURNER LA FERME. Il produit la donnee de base -- collecte,
+  /// mortalite, sortie d'aliment -- et il tient les stocks et les comptes.
+  /// C'est le role le plus charge du produit, parce que c'est la seule
+  /// personne que la ferme emploie reellement pour tout cela (ADR-020).
   ///
-  /// Il consulte la production et le cheptel parce qu'il en a besoin pour
-  /// ses ecritures : une vente de poules suppose de savoir combien il y en
-  /// a.
+  /// Ce qu'il n'a pas releve de la DECISION : la mise en place du cheptel,
+  /// la structure de l'organisation, la cloture d'un mois. Ce sont les
+  /// gestes du responsable.
   static const Set<String> _farmOperator = <String>{
     Permissions.organizationsRead,
     Permissions.farmsRead,
     Permissions.usersRead,
 
-    // Le cheptel : il l'enregistre, il ne le compte pas. Arrivages,
-    // reformes, transferts, sorties -- `docs/roles-access.md` le lui
-    // donnait deja, la policy ne suivait pas.
-    //
-    // PAS `livestock.mortality.create` : compter les poules mortes est le
-    // geste de l'agent, et de lui seul. C'est ce qui rend l'origine d'une
-    // mortalite certaine.
+    // Le cheptel : arrivages, reformes, transferts, sorties, et la
+    // mortalite depuis l'ADR-020. Le responsable garde tout le reste du
+    // cheptel mais jamais la mortalite : constater une mort est un geste
+    // de terrain, et c'est lui qui est sur le terrain.
     Permissions.livestockRead,
     Permissions.livestockMovementCreate,
+    Permissions.livestockMortalityCreate,
 
+    // La collecte du soir, et sa correction. Celui qui a compte est celui
+    // qui corrige : le lui retirer laisserait une saisie erronee sans
+    // personne pour la reprendre.
     Permissions.productionRead,
+    Permissions.productionCreate,
+    Permissions.productionUpdate,
 
-    // Les stocks sont son domaine : livraisons, inventaires, ajustements.
-    // Pas `inventory.consume` : sortir l'aliment pour les poules est un
-    // geste de terrain.
+    // Les stocks : livraisons, inventaires, ajustements, et la sortie
+    // d'aliment pour les poules.
     Permissions.inventoryRead,
     Permissions.inventoryCreate,
+    Permissions.inventoryConsume,
     Permissions.inventoryUpdate,
 
     // Les finances aussi : depenses, ventes, paiements, creances.
@@ -284,35 +301,6 @@ abstract final class PermissionMatrix {
 
     Permissions.dashboardRead,
     Permissions.billingRead,
-    Permissions.profileRead,
-  };
-
-  /// Permissions de l'agent terrain.
-  ///
-  /// « Saisir rapidement les donnees de terrain. » Aucun acces aux
-  /// finances, meme en lecture. Il lit le cheptel parce qu'il doit voir
-  /// l'effectif sur lequel il saisit.
-  ///
-  /// IL EST LE SEUL A PRODUIRE LA DONNEE DE BASE : collecte, mortalite,
-  /// sortie d'aliment. Personne d'autre n'a ces trois droits, et c'est ce
-  /// qui rend l'origine d'une saisie certaine.
-  ///
-  /// `production.update` lui appartient aussi : celui qui a compte est
-  /// celui qui corrige. Le lui retirer laisserait une saisie erronee sans
-  /// personne pour la reprendre.
-  static const Set<String> _fieldAgent = <String>{
-    Permissions.organizationsRead,
-    Permissions.farmsRead,
-    Permissions.usersRead,
-    Permissions.livestockRead,
-
-    Permissions.livestockMortalityCreate,
-    Permissions.productionRead,
-    Permissions.productionCreate,
-    Permissions.productionUpdate,
-    Permissions.inventoryRead,
-    Permissions.inventoryConsume,
-
     Permissions.profileRead,
   };
 
@@ -347,7 +335,6 @@ abstract final class PermissionMatrix {
   static Set<String> forOrgRole(OrgRole role) => switch (role) {
     OrgRole.farmManager => _farmManager,
     OrgRole.farmOperator => _farmOperator,
-    OrgRole.fieldAgent => _fieldAgent,
   };
 
   /// Permissions accordees a l'equipe plateforme.

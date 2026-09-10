@@ -38,8 +38,8 @@ Future<void> main() async {
     // nouveau format `sb_publishable_...` le jour d'une rotation.
     publishableKey: AppConfig.supabaseClientKey,
     authOptions: const FlutterAuthClientOptions(
-      // La session survit au redemarrage : un agent de terrain ne doit pas
-      // ressaisir son mot de passe chaque matin, surtout hors reseau.
+      // La session survit au redemarrage : on ne ressaisit pas son mot de
+      // passe chaque matin dans un poulailler, surtout hors reseau.
       autoRefreshToken: true,
     ),
   );

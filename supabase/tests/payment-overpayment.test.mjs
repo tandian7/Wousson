@@ -261,15 +261,15 @@ export async function run(client) {
   // ===================================================================
 
   // La regle est un declencheur, pas une policy : elle ne remplace aucun
-  // controle d'acces. Un agent terrain n'encaisse toujours rien.
+  // controle d'acces. Le responsable lit les finances et n'encaisse rien.
   const v9 = await venteDe(client, 1000);
-  const parLAgent = await asUser(client, ids.aAgent, () =>
+  const parLeResponsable = await asUser(client, ids.aManager, () =>
     regler(client, v9, 100),
   );
   check(
-    'un agent terrain n encaisse pas, regle ou non',
-    !parLAgent.ok && parLAgent.code === '42501',
-    parLAgent.code ?? 'ACCEPTE',
+    'un responsable n encaisse pas, regle ou non',
+    !parLeResponsable.ok && parLeResponsable.code === '42501',
+    parLeResponsable.code ?? 'ACCEPTE',
   );
 
   // Le gestionnaire, lui, encaisse -- et reste borne.

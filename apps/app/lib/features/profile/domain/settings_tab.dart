@@ -51,9 +51,7 @@ enum SettingsTab {
 
   /// `null` quand la rubrique s'ouvre a tout le monde.
   ///
-  /// SEULE LA FACTURATION EN PORTE UNE. Un agent de terrain n'a rien a
-  /// faire dans l'abonnement de son organisation, et le lui montrer en
-  /// lecture seule ne l'informerait de rien d'utile.
+  /// SEULE LA FACTURATION EN PORTE UNE : `billing.read`.
   final String? permission;
 
   /// Vraie pour la seule rubrique Profil.

@@ -28,10 +28,19 @@ const MUTATIONS = [
        and om.user_id = (select auth.uid()) $f$;`],
   ['TRUNCATE rendu a authenticated',
    `grant truncate on all tables in schema public to authenticated;`],
-  ['divergence interface / base : l agent terrain lit les depenses',
-   `drop policy expenses_select on public.expenses;
-    create policy expenses_select on public.expenses
-      for select to authenticated using (app.has_farm_access(farm_id));`],
+  // Cette faille ouvrait les depenses a l'agent terrain. Depuis l'ADR-020,
+  // tout role client actif les lit : elle ne changeait plus rien. Celle-ci
+  // viole la regle qui a survecu au retrait -- les gestes repris a l'agent
+  // appartiennent au seul gestionnaire.
+  ['divergence interface / base : le responsable declare une mortalite',
+   `drop policy livestock_events_insert on public.livestock_events;
+    create policy livestock_events_insert on public.livestock_events
+      for insert to authenticated
+      with check (
+        app.has_farm_access(farm_id)
+        and app.has_org_role(
+          organization_id,
+          array['farm_manager', 'farm_operator']::public.org_role[]));`],
   ['divergence interface / base : le responsable perd la creation de ferme',
    `drop policy farms_insert on public.farms;`],
   // Depuis ADR-008, l'idempotence ne repose plus que sur cette contrainte :

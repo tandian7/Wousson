@@ -23,9 +23,8 @@ import 'livestock_providers.dart';
 ///
 /// PREMIER ONGLET DU RESPONSABLE. C'est la question qui precede toutes les
 /// autres : un cheptel qui fond invalide le taux de ponte comme la marge.
-/// L'ecran sert aussi de fiche « Cheptel » a l'agent et au gestionnaire,
-/// qui l'atteignent depuis leur fiche Compte -- un seul ecran, trois
-/// chemins, aucun duplicata.
+/// L'ecran sert aussi au gestionnaire, qui l'atteint depuis sa fiche
+/// Compte -- un seul ecran, deux chemins, aucun duplicata.
 ///
 /// DEUX CHOSES, ET RIEN D'AUTRE : l'effectif du moment, et le taux de
 /// mortalite. L'ecran ne renvoie vers aucun autre ; Arrivages et

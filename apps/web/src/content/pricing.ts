@@ -31,6 +31,19 @@ export type PricingPlan = {
   readonly description: string;
   readonly priceAmount: number;
   readonly currency: string;
+
+  /**
+   * Les autres devises dans lesquelles l'offre se règle.
+   *
+   * PAS UNE CONVERSION. Chaque montant est un prix publié, rond dans sa
+   * monnaie, et révisé à la main. Un prix qui suivrait le change bougerait
+   * tout seul entre deux visites.
+   */
+  readonly alternativePrices?: readonly {
+    readonly amount: number;
+    readonly currency: string;
+  }[];
+
   readonly billingInterval: BillingInterval;
   readonly trialDays: number;
   readonly maxFarms: number | null;
@@ -60,6 +73,10 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       "d'utilisateurs.",
     priceAmount: 150000,
     currency: 'GNF',
+    // Le propriétaire d'une ferme guinéenne vit souvent en Europe : il
+    // paie l'abonnement, sa famille ou son gérant tient l'exploitation.
+    // Ni PayPal ni Stripe ne facturent en GNF, d'où ce second prix.
+    alternativePrices: [{ amount: 17, currency: 'EUR' }],
     billingInterval: 'month',
     trialDays: 14,
     maxFarms: null,
@@ -92,8 +109,7 @@ export const PRICING_DIMENSIONS: readonly PricingDimension[] = [
   {
     title: 'Le nombre de membres',
     body:
-      'Agents de terrain, gestionnaires et responsables comptent tous comme ' +
-      'des membres. Un membre désactivé ne compte plus : il garde son ' +
+      'Gestionnaires et responsables comptent tous comme des membres. Un membre désactivé ne compte plus : il garde son ' +
       'historique sans occuper une place.',
   },
   {
@@ -129,7 +145,7 @@ export const PRICING_INCLUDED: readonly string[] = [
   'Les dépenses avec justificatifs',
   'Les marges et le coût de production par alvéole',
   'Le suivi par jour, par mois et par année',
-  'Les quatre rôles et leurs permissions',
+  'Les rôles et leurs permissions',
   "L'isolation des données, tenue par la base et non par l'interface",
   'Le téléphone, la tablette et le navigateur, sans supplément',
 ];

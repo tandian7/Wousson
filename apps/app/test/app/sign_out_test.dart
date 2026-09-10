@@ -100,16 +100,16 @@ class ControllableAuthRepository implements AuthRepository {
   void dispose() => _controller.close();
 }
 
-const _user = AuthUser(id: 'user-1', email: 'agent@test.invalid');
+const _user = AuthUser(id: 'user-1', email: 'gestionnaire@test.invalid');
 
 UserContext _memberContext() => const UserContext(
   userId: 'user-1',
   isPlatformAdmin: false,
-  email: 'agent@test.invalid',
+  email: 'gestionnaire@test.invalid',
   fullName: 'Fatoumata Camara',
   organizationId: 'org-a',
   organizationName: 'Ferme Demo',
-  role: OrgRole.fieldAgent,
+  role: OrgRole.farmOperator,
   status: MemberStatus.active,
   // Sans ferme, volontairement. Ce fichier verifie la deconnexion, pas la
   // collecte : donner un perimetre lancerait les requetes Supabase de
@@ -171,7 +171,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('un agent connecte atteint son ecran Compte', (tester) async {
+  testWidgets('un gestionnaire connecte atteint son ecran Compte', (
+    tester,
+  ) async {
     await pumpApp(tester);
 
     expect(find.byType(SignInScreen), findsNothing);
@@ -197,7 +199,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Fatoumata Camara'), findsOneWidget);
-    expect(find.text('Agent terrain'), findsOneWidget);
+    expect(find.text('Gestionnaire ferme'), findsOneWidget);
 
     expect(find.text('Enregistrer les modifications'), findsNothing);
     expect(find.text('Nom'), findsNothing);
@@ -253,7 +255,7 @@ void main() {
   testWidgets('un serveur injoignable n empeche pas de se deconnecter', (
     tester,
   ) async {
-    // Cas de l'agent de terrain hors zone. La session locale est deja
+    // Cas du gestionnaire hors zone. La session locale est deja
     // effacee : le rester connecte parce que le serveur ne repond pas
     // serait le pire resultat, il croirait avoir quitte l'application.
     auth.failAfterLocalClear = 'reseau injoignable';

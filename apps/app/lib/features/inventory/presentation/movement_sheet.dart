@@ -328,7 +328,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
             unit: _unit,
             reorderThreshold: _parse(_thresholdController),
             // La ration ne vaut que pour l'aliment : c'est elle qui donne
-            // l'autonomie en jours a l'agent terrain.
+            // l'autonomie en jours.
             dailyRationPerHen: _category == InventoryCategory.feed
                 ? _parse(_rationController)
                 : null,

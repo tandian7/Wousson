@@ -62,11 +62,10 @@ export async function run(client) {
       `code ${purchase.code}`,
     );
 
-    // SORTIR L'ALIMENT EST UN GESTE DE TERRAIN. L'ecran Stocks du
-    // gestionnaire ne propose que perte, correction et transfert : si un
-    // jour il proposait `consumption`, ce test tomberait avant que le
-    // bouton n'atteigne un client.
-    const consumption = await expectDenied(
+    // Sortir l'aliment etait le geste de l'agent terrain. Il est passe au
+    // gestionnaire avec l'ADR-020 : celui qui recoit le sac est celui qui
+    // le verse.
+    const consumption = await attempt(
       client,
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
@@ -75,10 +74,10 @@ export async function run(client) {
                gen_random_uuid())`,
       [ids.orgA, ids.farmA1, ids.itemA1],
     );
-    expectEqual(
-      'un gestionnaire ne distribue pas l aliment aux poules',
-      consumption,
-      DENIED,
+    check(
+      'un gestionnaire distribue l aliment aux poules',
+      consumption.ok,
+      `code ${consumption.code}`,
     );
   });
 
@@ -333,13 +332,14 @@ export async function run(client) {
   });
 
   // ===================================================================
-  group('Le responsable ne compte pas les oeufs');
+  group('Le responsable ne fait aucun geste de terrain');
   // ===================================================================
   //
   // La saisie de la collecte lui a ete ouverte le temps d'une ADR, puis
   // reprise avant toute migration (ADR-011, abandonnee). Ce groupe existe
-  // pour que la reprise tienne : compter les oeufs est le geste de
-  // l'agent, et le partager rendrait indiscernable qui a reellement compte.
+  // pour que la reprise tienne, y compris apres l'ADR-020 : le geste est
+  // passe de l'agent au gestionnaire sans jamais etre partage, sans quoi
+  // « qui a compte ces oeufs » cesserait d'avoir une reponse.
 
   await asUser(client, ids.aManager, async () => {
     const entry = await attempt(
@@ -366,19 +366,56 @@ export async function run(client) {
       rewrite.rowCount,
       0,
     );
+
+    // Les deux autres gestes repris a l'agent. L'ADR-020 les donne au
+    // gestionnaire seul : le responsable n'en gagne aucun.
+    const mortality = await attempt(
+      client,
+      `insert into public.livestock_events
+         (organization_id, farm_id, event_type, quantity, occurred_on,
+          operation_id)
+       values ($1, $2, 'mortality', 2, date '2026-05-17', gen_random_uuid())`,
+      [ids.orgA, ids.farmA1],
+    );
+    expectEqual(
+      'un responsable ne declare pas une mortalite',
+      mortality.code,
+      DENIED,
+    );
+
+    const consumption = await attempt(
+      client,
+      `insert into public.inventory_movements
+         (organization_id, farm_id, item_id, movement_type, quantity,
+          occurred_on, operation_id)
+       values ($1, $2, $3, 'consumption', 24, current_date,
+               gen_random_uuid())`,
+      [ids.orgA, ids.farmA1, ids.itemA1],
+    );
+    expectEqual(
+      'un responsable ne distribue pas l aliment',
+      consumption.code,
+      DENIED,
+    );
   });
 
   // ===================================================================
-  group('L agent terrain reste hors des finances');
+  group('Un membre suspendu ne lit aucune ecriture');
   // ===================================================================
+  //
+  // Ce groupe opposait l'agent terrain aux finances : il n'y avait acces
+  // sous aucun angle. L'ADR-020 l'a retire, et le gestionnaire qui herite
+  // de ses gestes tient justement les comptes -- la separation qui reste
+  // n'est plus celle des roles, c'est celle des STATUTS. Un gestionnaire
+  // suspendu garde son role et ne lit plus rien.
 
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aSuspended, async () => {
     for (const table of ['expenses', 'sales', 'payments', 'attachments']) {
       const rows = await client.query(
         `select count(*)::int as n from public.${table}`,
       );
       expectEqual(
-        `un agent ne lit meme pas ${table}`,
+        `un membre suspendu ne lit meme pas ${table}`,
         rows.rows[0].n,
         0,
       );

@@ -79,6 +79,18 @@ export default function PricingPage() {
                     {INTERVAL_LABEL[plan.billingInterval]}
                   </span>
                 </p>
+                {/* Le second prix se lit sous le premier, jamais à sa
+                    place : le marché principal est la Guinée. */}
+                {plan.alternativePrices?.map((price) => (
+                  <p
+                    key={price.currency}
+                    className="mt-1 text-sm text-blue-primary/70"
+                  >
+                    ou {formatPrice(price.amount, price.currency)}{' '}
+                    {INTERVAL_LABEL[plan.billingInterval]}, par carte bancaire
+                    ou PayPal
+                  </p>
+                ))}
                 <p className="mt-3 leading-relaxed text-blue-primary/75">
                   {plan.description}
                 </p>
@@ -167,9 +179,9 @@ export default function PricingPage() {
           <div className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80">
             <p>
               Nous ouvrons votre organisation et votre première ferme, puis vous
-              invitez votre équipe. Un agent et un gestionnaire se rattachent à
-              une ferme, un responsable couvre l&apos;organisation : ce
-              rattachement décide de ce que chacun voit.
+              invitez votre équipe. Un gestionnaire se rattache à une ferme, un
+              responsable couvre l&apos;organisation : ce rattachement décide de
+              ce que chacun voit.
             </p>
             <p>
               Il n&apos;y a pas d&apos;inscription en libre-service

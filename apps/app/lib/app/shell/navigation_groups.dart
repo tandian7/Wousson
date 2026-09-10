@@ -57,7 +57,7 @@ class NavigationGroup {
 ///
 /// Declaree une seule fois, pour TOUS les roles : c'est la carte du
 /// produit, pas celle d'un metier. Le filtrage par permission fait le reste
-/// -- un agent terrain n'y verra ni finances ni utilisateurs, sans qu'aucun
+/// -- un gestionnaire n'y verra ni marges ni utilisateurs, sans qu'aucun
 /// role ne soit nomme ici.
 ///
 /// Chaque entree pointe vers une route de `shell_routes.dart` et reprend sa
@@ -122,9 +122,9 @@ abstract final class NavigationGroups {
           // `reports.read` alors que la ROUTE `/production` exige
           // `production.read`, plus large. L'entree est donc plus stricte
           // que sa route, ce qui est permis et voulu : sur `production.read`
-          // seul, « Ponte » apparaitrait aussi chez l'agent terrain -- qui a
-          // son « Historique », montrant ses propres saisies -- et chez le
-          // gestionnaire, qui n'a que faire d'une courbe de ponte.
+          // seul, « Ponte » apparaitrait aussi chez le gestionnaire, qui a
+          // son « Historique » pour ses propres saisies et n'a que faire
+          // d'une courbe de ponte.
           //
           // L'implication tient : qui possede `reports.read` possede aussi
           // `production.read`. Personne ne clique pour rebondir.
@@ -177,8 +177,7 @@ abstract final class NavigationGroups {
           selectedIcon: Icons.inventory_2,
           // `inventory.create` et non `inventory.read` : tenir l'inventaire
           // est le metier du gestionnaire. Sur la lecture seule, l'ecran
-          // apparaissait aussi chez l'agent -- qui a « Aliment » pour son
-          // geste quotidien -- et chez le responsable, qui ne tient pas le
+          // apparaissait aussi chez le responsable, qui ne tient pas le
           // magasin.
           permission: Permissions.inventoryCreate,
         ),
@@ -344,9 +343,9 @@ abstract final class NavigationGroups {
 /// Groupes reellement affiches : declaration âˆ© permissions.
 ///
 /// Un groupe dont aucune entree n'est autorisee DISPARAIT entierement.
-/// Afficher le titre « FINANCES » suivi de rien renseignerait l'agent
-/// terrain sur ce qu'il n'a pas le droit de voir, et occuperait une place
-/// que rien ne justifie.
+/// Afficher un titre de groupe suivi de rien renseignerait l'utilisateur
+/// sur ce qu'il n'a pas le droit de voir, et occuperait une place que rien
+/// ne justifie.
 List<NavigationGroup> groupsFor(AccessControl access) {
   final visible = <NavigationGroup>[];
 
@@ -386,9 +385,9 @@ List<NavigationGroup> groupsFor(AccessControl access) {
 /// sidebar l'est aussi depuis un telephone -- en deux touches au lieu
 /// d'une, mais il l'est.
 ///
-/// Une liste ecrite a la main a ete essayee puis abandonnee : elle laissait
-/// l'agent terrain voir « Inventaire » sur grand ecran et pas sur
-/// telephone, pour la meme permission. Deux sources, donc derive garantie.
+/// Une liste ecrite a la main a ete essayee puis abandonnee : elle montrait
+/// « Inventaire » sur grand ecran et pas sur telephone, pour la meme
+/// permission. Deux sources, donc derive garantie.
 ///
 /// L'ordre suit celui des groupes, qui est un ordre de lecture.
 List<AppTab> extrasFor(AccessControl access) {

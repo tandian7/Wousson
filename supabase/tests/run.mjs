@@ -31,13 +31,14 @@ import { run as runGuardTests } from './membership-guards.test.mjs';
 import { run as runAuditTests } from './audit.test.mjs';
 import { run as runMortalityCausesTests } from './mortality-causes.test.mjs';
 import { run as runPeriodTests } from './period-tracking.test.mjs';
-import { run as runAgentWriteTests } from './agent-writes.test.mjs';
+import { run as runTerrainWriteTests } from './terrain-writes.test.mjs';
 import { run as runOperatorWriteTests } from './operator-writes.test.mjs';
 import { run as runStorageTests } from './storage.test.mjs';
 import { run as runAvatarTests } from './avatars.test.mjs';
 import { run as runNotificationTests } from './notifications.test.mjs';
 import { run as runTransferTests } from './transfers.test.mjs';
 import { run as runSubscriptionGateTests } from './subscription-gate.test.mjs';
+import { run as runSubscriptionPaymentTests } from './subscription-payments.test.mjs';
 import { run as runOverpaymentTests } from './payment-overpayment.test.mjs';
 import { run as runDocumentTests } from './document-numbering.test.mjs';
 import { run as runDatedWriteTests } from './saisie-datee.test.mjs';
@@ -91,21 +92,23 @@ try {
   await runAuditTests(client);
   await runMortalityCausesTests(client);
   await runPeriodTests(client);
-  await runAgentWriteTests(client);
+  await runTerrainWriteTests(client);
   await runOperatorWriteTests(client);
   await runStorageTests(client);
   await runAvatarTests(client);
   await runNotificationTests(client);
   await runTransferTests(client);
   await runSubscriptionGateTests(client);
+  await runSubscriptionPaymentTests(client);
   await runOverpaymentTests(client);
   await runDocumentTests(client);
   await runDatedWriteTests(client);
   await runClosureTests(client);
   await runHardeningTests(client);
 
-  // APRES LES NOTIFICATIONS, jamais avant : cette suite retire l agent de
-  // son organisation, et un compte sans appartenance ne recoit plus rien.
+  // APRES LES NOTIFICATIONS, jamais avant : cette suite retire le second
+  // gestionnaire de son organisation, et un compte sans appartenance ne
+  // recoit plus rien.
   await runMemberRemovalTests(client);
 
   // EN DERNIER, et ce n est pas negociable : ces tests suppriment des

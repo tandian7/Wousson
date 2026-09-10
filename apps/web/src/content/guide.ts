@@ -5,17 +5,16 @@
  * guide apprend un geste. On ne les mélange pas : celui qui débute veut une
  * suite d'étapes, celui qui bloque veut une réponse immédiate.
  *
- * ORGANISÉ EN PARCOURS, chacun écrit pour le rôle qui l'accomplit. Un agent
- * terrain n'a que faire de la procédure d'invitation, et un responsable n'a
- * jamais compté d'œufs.
+ * ORGANISÉ EN PARCOURS, chacun écrit pour le rôle qui l'accomplit. Un
+ * gestionnaire n'a que faire de la procédure d'invitation, et un responsable
+ * n'a jamais compté d'œufs.
  *
  * Même architecture que le Centre d'aide : des données typées, versionnées.
  * Ajouter un parcours, c'est ajouter un objet.
  */
 
 /** À qui ce parcours s'adresse. Sert d'étiquette, pas de filtre. */
-export type GuideAudience =
-  'Agent terrain' | 'Gestionnaire' | 'Responsable' | 'Tous';
+export type GuideAudience = 'Gestionnaire' | 'Responsable' | 'Tous';
 
 export type GuideStep = {
   readonly title: string;
@@ -50,11 +49,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Reconnaître votre rôle',
         body: [
-          'Wousson distingue quatre rôles, et chacun voit un produit ' +
+          'Une ferme connaît deux rôles, et chacun voit un produit ' +
             "différent. Ce n'est pas une hiérarchie : c'est une " +
             'répartition des gestes.',
-          "L'agent terrain produit la donnée de base. Le gestionnaire tient " +
-            'les comptes. Le responsable décide et lit les résultats.',
+          'Le gestionnaire fait tourner la ferme : il compte les œufs, ' +
+            'déclare les mortalités, tient les stocks et les comptes. Le ' +
+            'responsable décide et lit les résultats.',
         ],
       },
       {
@@ -76,19 +76,13 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     audience: 'Tous',
     steps: [
       {
-        title: 'Agent terrain',
-        body: [
-          'Collecte, Aliment, Historique, Compte.',
-          "L'onglet Collecte ouvre sur ce que vous avez compté ces derniers " +
-            'jours : ce voisinage vous dit si la journée est normale.',
-        ],
-      },
-      {
         title: 'Gestionnaire',
         body: [
-          'Activité, Stocks, Ventes, Dépenses, Compte.',
-          "L'onglet Activité ne montre que ce qui cloche. Ce n'est pas un " +
-            "tableau de bord : c'est une liste de choses à régler.",
+          'Collecte, Stocks, Ventes, Dépenses, Compte.',
+          "L'onglet Collecte ouvre sur ce que vous avez compté ces derniers " +
+            'jours : ce voisinage vous dit si la journée est normale.',
+          'Mortalités, Aliment et Historique se trouvent sur la fiche ' +
+            'Compte, dans « Autres fonctionnalités ».',
         ],
       },
       {
@@ -132,13 +126,14 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'enregistrer-les-mortalites',
     title: 'Enregistrer les mortalités',
     summary: 'Le geste quotidien, et pourquoi la cause compte.',
-    audience: 'Agent terrain',
+    audience: 'Gestionnaire',
     steps: [
       {
         title: 'Déclarer',
         body: [
-          "Onglet Mortalités, bouton en bas à droite. L'effectif présent " +
-            'est rappelé avant la saisie.',
+          'Écran Mortalités, depuis « Autres fonctionnalités » sur la fiche ' +
+            "Compte. Bouton en bas à droite. L'effectif présent est rappelé " +
+            'avant la saisie.',
           'La cause présumée est facultative : une poule morte se constate, ' +
             'savoir pourquoi vient parfois plus tard.',
         ],
@@ -157,7 +152,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'enregistrer-les-collectes',
     title: 'Enregistrer les collectes',
     summary: 'Une par jour, en alvéoles, rattrapable.',
-    audience: 'Agent terrain',
+    audience: 'Gestionnaire',
     steps: [
       {
         title: 'Compter',
@@ -221,11 +216,11 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: "Sortir de l'aliment",
         body: [
-          "Onglet Aliment côté agent. Le stock du type choisi s'affiche " +
-            "avant la saisie de la quantité : on décide en sachant ce qu'il " +
-            'reste.',
-          "L'agent sort de l'aliment, il n'en fait pas entrer. Une " +
-            'livraison est enregistrée par le gestionnaire.',
+          'Écran Aliment, côté gestionnaire. Le stock du type choisi ' +
+            "s'affiche avant la saisie de la quantité : on décide en sachant " +
+            "ce qu'il reste.",
+          "Cet écran ne sert qu'à sortir. Une livraison s'enregistre depuis " +
+            "l'onglet Stocks.",
         ],
       },
       {
@@ -388,8 +383,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Compte, puis Utilisateurs. Choisissez le rôle, ' +
             'puis la ferme de rattachement.',
-          'Un agent et un gestionnaire se rattachent à UNE ferme : sans ce ' +
-            'rattachement, ils ouvriraient un produit vide.',
+          'Un gestionnaire se rattache à UNE ferme : sans ce rattachement, ' +
+            'il ouvrirait un produit vide.',
           "Un responsable couvre toute l'organisation. On ne lui donne pas " +
             'de ferme, cela le limiterait à celle-là.',
         ],

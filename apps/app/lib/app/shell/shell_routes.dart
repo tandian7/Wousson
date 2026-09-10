@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../core/permissions/permissions.dart';
+import '../../features/billing/presentation/subscription_screen.dart';
 import '../../features/farms/presentation/farms_screen.dart';
 import '../../features/finance/presentation/expenses_screen.dart';
 import '../../features/finance/presentation/finance_screen.dart';
@@ -125,6 +126,19 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     permission: Permissions.billingManage,
     builder: SubscriptionsScreen.new,
   ),
+
+  // --- Client ------------------------------------------------------------
+  //
+  // `/subscription` AU SINGULIER, ET CE N'EST PAS UNE COQUILLE. Le pluriel
+  // au-dessus est la console Wousson, qui liste les abonnements de tous les
+  // clients ; celui-ci est l'abonnement du responsable, le sien seul. Deux
+  // publics, deux permissions, deux ecrans.
+  ShellRouteSpec(
+    path: '/subscription',
+    title: 'Abonnement',
+    permission: Permissions.billingPay,
+    builder: SubscriptionScreen.new,
+  ),
   // `organizations.manage` et non `audit.read` : le responsable client
   // possede lui aussi `audit.read`, pour lire le journal de SA ferme. Cet
   // ecran-ci est la console de support de la plateforme. Les gater sur la
@@ -226,7 +240,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     parentTab: '/finance',
   ),
 
-  // --- Agent terrain -----------------------------------------------------
+  // --- Gestes de terrain ---------------------------------------------------
   ShellRouteSpec(
     path: '/collection',
     title: 'Collecte',

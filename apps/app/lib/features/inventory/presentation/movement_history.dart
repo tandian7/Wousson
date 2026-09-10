@@ -158,9 +158,8 @@ class _MovementLineState extends ConsumerState<MovementLine> {
           // LE BON SUIT LE MOUVEMENT, y compris celui d'une annulation :
           // une contre-ecriture circule aussi, et elle a son propre numero.
           //
-          // RESERVE AU GESTIONNAIRE, meme quand l'agent terrain est
-          // l'auteur du mouvement (une sortie d'aliment, par exemple) :
-          // c'est le gestionnaire qui tient les pieces, pas qui les saisit.
+          // RESERVE AU GESTIONNAIRE : c'est lui qui tient les pieces. Le
+          // responsable lit le mouvement, il n'en emet pas le bon.
           if (widget.canWrite && item != null && m.voucherNumber != null)
             DocumentAction(
               farmId: widget.farmId,

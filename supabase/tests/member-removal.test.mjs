@@ -32,13 +32,13 @@ export async function run(client) {
 
   for (const [label, userId] of [
     ['un gestionnaire', ids.aOperator],
-    ['un agent terrain', ids.aAgent],
+    ['un second gestionnaire', ids.aOperator2],
   ]) {
     await asUser(client, userId, async () => {
       const result = await callOrCode(
         client,
         'select public.remove_member($1) as v',
-        [ids.aAgent],
+        [ids.aOperator2],
       );
       check(
         `${label} ne retire personne`,
@@ -54,7 +54,7 @@ export async function run(client) {
     const result = await callOrCode(
       client,
       'select public.remove_member($1) as v',
-      [ids.aAgent],
+      [ids.aOperator2],
     );
     // LE CODE A CHANGE, ET C'EST LE CORRECTIF. Cette verification
     // attendait `42501` : la fonction cherchait le membre AVANT de
@@ -83,7 +83,7 @@ export async function run(client) {
 
   for (const [libelle, qui] of [
     ['un gestionnaire', ids.aOperator],
-    ['un agent terrain', ids.aAgent],
+    ['un second gestionnaire', ids.aOperator2],
   ]) {
     const reponses = await asUser(client, qui, async () => {
       const sur = [];
@@ -159,10 +159,10 @@ export async function run(client) {
        (select count(*) from public.farm_members
          where user_id = $1)                                as fermes,
        (select count(*) from public.profiles where id = $1) as profil`,
-    [ids.aAgent],
+    [ids.aOperator2],
   );
   check(
-    'l agent est bien membre avant le retrait',
+    'le second gestionnaire est bien membre avant le retrait',
     Number(avant.rows[0].membre) === 1,
     'sans appartenance, ce test ne prouverait rien',
   );
@@ -171,9 +171,9 @@ export async function run(client) {
     const result = await callOrCode(
       client,
       'select public.remove_member($1) as v',
-      [ids.aAgent],
+      [ids.aOperator2],
     );
-    check('le responsable retire son agent', result.ok, result.message ?? '');
+    check('le responsable retire un gestionnaire', result.ok, result.message ?? '');
   });
 
   const apres = await client.query(
@@ -183,7 +183,7 @@ export async function run(client) {
        (select count(*) from public.farm_members
          where user_id = $1)                                as fermes,
        (select count(*) from public.profiles where id = $1) as profil`,
-    [ids.aAgent],
+    [ids.aOperator2],
   );
 
   expectEqual('plus d appartenance', Number(apres.rows[0].membre), 0);
@@ -198,7 +198,7 @@ export async function run(client) {
        from public.audit_log
       where entity_type = 'organization_member' and entity_id = $1
       order by id desc limit 1`,
-    [ids.aAgent],
+    [ids.aOperator2],
   );
   check(
     'le retrait est journalise',
@@ -320,7 +320,7 @@ export async function run(client) {
   // memoire des journees que personne ne pourrait plus verifier.
   for (const [libelle, userId] of [
     ['un gestionnaire', ids.aOperator],
-    ['un agent terrain', ids.aAgent],
+    ['un second gestionnaire', ids.aOperator2],
     ["l equipe plateforme", ids.platform],
   ]) {
     const refuse = await asUser(client, userId, () =>

@@ -23,10 +23,10 @@ import 'collection_providers.dart';
 ///
 /// LA SAISIE LA PLUS IMPORTANTE DU PRODUIT. C'est ici que naissent les
 /// donnees dont tout le reste depend : le taux de ponte, le cout par
-/// alveole, la marge -- tout remonte a ce que l'agent compte.
+/// alveole, la marge -- tout remonte a ce que le gestionnaire compte.
 ///
-/// UNE PAR FERME ET PAR JOUR (ADR-009). Pas d'heure imposee : l'agent
-/// ramasse quand il ramasse. La seule regle est qu'il n'y en a qu'une, et
+/// UNE PAR FERME ET PAR JOUR (ADR-009). Pas d'heure imposee : on ramasse
+/// quand on ramasse. La seule regle est qu'il n'y en a qu'une, et
 /// c'est la contrainte `egg_collections_one_per_day` qui la tient -- pas
 /// cette feuille, qui se contente de le dire avant et apres.
 ///
@@ -63,10 +63,10 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
 
   /// Journee saisie. Aujourd'hui par defaut, mais RATTRAPABLE.
   ///
-  /// L'ecran imposait la date du jour. Un agent qui manquait une journee --
-  /// maladie, deplacement, telephone decharge -- ne pouvait plus jamais
-  /// l'enregistrer, et le taux de ponte gardait un trou definitif que
-  /// personne ne savait expliquer.
+  /// L'ecran imposait la date du jour. Une journee manquee -- maladie,
+  /// deplacement, telephone decharge -- ne s'enregistrait plus jamais, et
+  /// le taux de ponte gardait un trou definitif que personne ne savait
+  /// expliquer.
   DateTime _day = productionDay(DateTime.now());
 
   int get _total => _trays * 30 + _units;
@@ -174,15 +174,14 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            // LE MOIS CLOS PASSE AVANT LE RESTE. L'agent n'accede a aucune
-            // finance, mais la cloture ferme aussi sa collecte (ADR-016) :
-            // le lui dire ici lui evite de compter pour rien, puis de
-            // recevoir un refus qu'il prendrait pour une panne.
+            // LE MOIS CLOS PASSE AVANT LE RESTE. La cloture ferme aussi la
+            // collecte (ADR-016) : le dire ici evite de compter pour rien,
+            // puis de recevoir un refus pris pour une panne.
             if (monthClosed)
               _MonthClosed(day: _day)
             // Le jour est deja enregistre : on ne propose pas de recompter.
             // Une seconde saisie serait refusee par la contrainte « une par
-            // ferme et par jour », et l'agent aurait compte pour rien.
+            // ferme et par jour », et on aurait compte pour rien.
             else if (existing != null)
               _AlreadyRecorded(collection: existing)
             else
@@ -209,8 +208,8 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
         label: 'Oeufs a l unite',
         value: _units,
         // Au-dela de 29, c'est une alveole de plus. Le plafond evite une
-        // saisie qui, une fois totalisee, ne correspondrait plus a ce que
-        // l'agent a devant lui.
+        // saisie qui, une fois totalisee, ne correspondrait plus a ce qu'on
+        // a devant soi.
         maximum: 29,
         enabled: !_submitting,
         onChanged: (value) => setState(() => _units = value),
@@ -240,7 +239,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
               ],
             ),
             // Le taux de ponte, tout de suite. C'est le seul chiffre qui
-            // dise a l'agent si sa journee est normale -- 907 oeufs ne veut
+            // dise si la journee est normale -- 907 oeufs ne veut
             // rien dire, 85 % si.
             _LayingRate(farmId: widget.farmId, eggs: _total),
           ],
@@ -366,8 +365,8 @@ class _DayPicker extends StatelessWidget {
         padding: const EdgeInsets.all(WoussonSpacing.md),
         decoration: BoxDecoration(
           // Un fond distinct quand la date n'est pas celle du jour : c'est
-          // le seul moment ou l'agent doit remarquer qu'il ne saisit pas
-          // pour aujourd'hui.
+          // le seul moment ou il faut remarquer qu'on ne saisit pas pour
+          // aujourd'hui.
           color: isToday
               ? WoussonColors.blueLightest
               : WoussonColors.redAccent.withValues(alpha: 0.08),
@@ -422,7 +421,7 @@ class _DayPicker extends StatelessWidget {
 /// Le jour choisi est deja enregistre.
 /// Le mois est arrete : la journee choisie n'accepte plus rien.
 ///
-/// ON NE DIT PAS « ERREUR ». Rien n'est casse et l'agent n'a rien fait de
+/// ON NE DIT PAS « ERREUR ». Rien n'est casse et personne n'a rien fait de
 /// mal : un mois a ete arrete, et c'est une decision, pas une panne. La
 /// phrase indique donc aussi ce qui reste possible -- changer de date --
 /// et a qui s'adresser.

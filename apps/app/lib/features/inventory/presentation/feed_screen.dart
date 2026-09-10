@@ -20,8 +20,8 @@ import 'inventory_providers.dart';
 /// par-dessus.
 ///
 /// LE STOCK N'EST PAS ICI, IL EST DANS LA SAISIE. Il y figurait en
-/// permanence ; il en a ete retire. Un niveau de stock ne sert a l'agent
-/// qu'au moment ou il decide d'une quantite, et c'est exactement la que la
+/// permanence ; il en a ete retire. Un niveau de stock ne sert qu'au
+/// moment ou l'on decide d'une quantite, et c'est exactement la que la
 /// feuille l'affiche -- pour l'aliment choisi, avant le compteur. Le
 /// montrer aussi sur l'ecran d'accueil de l'onglet le repetait sans
 /// l'eclairer, et occupait la place de l'historique.
@@ -30,12 +30,10 @@ import 'inventory_providers.dart';
 /// existent, et l'historique en tire les noms et les unites -- mais il
 /// n'est plus AFFICHE.
 ///
-/// C'EST UNE SORTIE, JAMAIS UNE ENTREE. L'agent distribue l'aliment aux
-/// poules ; l'acheter et le receptionner sont des gestes de gestionnaire.
-/// PostgreSQL le tient : `inventory_movements_insert` n'autorise a l'agent
-/// que `consumption` et `loss`. L'historique ne montre donc que des
-/// sorties -- il repond a « qu'ai-je distribue », pas a « qu'est-il arrive
-/// au magasin ».
+/// C'EST UNE SORTIE, JAMAIS UNE ENTREE. Cet ecran distribue l'aliment aux
+/// poules ; l'achat et la reception se saisissent depuis Stocks.
+/// L'historique ne montre donc que des sorties -- il repond a « qu'ai-je
+/// distribue », pas a « qu'est-il arrive au magasin ».
 ///
 /// LIT SUPABASE (ADR-008). Sans reseau, l'ecran ne montre rien et le dit.
 class FeedScreen extends ConsumerStatefulWidget {

@@ -10,10 +10,8 @@ import '../domain/inventory.dart';
 /// Ajouter un filtre client laisserait croire que c'est lui qui protege, et
 /// masquerait une faille de policy au lieu de la reveler.
 ///
-/// QUI ECRIT QUOI, porte par PostgreSQL et rappele ici pour le lecteur :
-///
-///   achat, correction, perte, transfert   gestionnaire
-///   consommation                          agent terrain
+/// QUI ECRIT, porte par PostgreSQL : le gestionnaire, pour tous les types
+/// de mouvement. Le responsable lit.
 ///
 /// L'application ne teste pas ces roles -- elle demande une permission pour
 /// afficher un bouton, et PostgreSQL tranche.

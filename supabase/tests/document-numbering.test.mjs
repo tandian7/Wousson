@@ -218,11 +218,11 @@ export async function run(client) {
 
   // SORTIR L'ALIMENT EST UN GESTE DE TERRAIN, corriger un inventaire est
   // celui du gestionnaire. Les bons suivent les roles reels.
-  const sortie = await asUser(client, ids.aAgent, () =>
+  const sortie = await asUser(client, ids.aOperator2, () =>
     insertMovement(client, {
       type: 'consumption',
       on: '2026-03-09',
-      by: ids.aAgent,
+      by: ids.aOperator2,
     }),
   );
   check(

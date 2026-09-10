@@ -11,8 +11,8 @@
 //
 //   1. Un client portant le JWT DE L'APPELANT cree l'invitation. Toute
 //      l'autorisation reste donc celle de l'utilisateur : un gestionnaire
-//      ou un agent est refuse par `create_invitation`, exactement comme
-//      s'il appelait le RPC directement.
+//      est refuse par `create_invitation`, exactement comme s'il appelait
+//      le RPC directement.
 //
 //   2. Un client a cle serveur envoie le courriel. Cette cle n'est
 //      utilisee que pour cela, et ne quitte jamais le serveur.
@@ -359,8 +359,8 @@ Deno.serve(async (request) => {
           409,
         );
       case '23514':
-        // `invitations_scope_guard` : un agent et un gestionnaire doivent
-        // etre rattaches a une ferme, un responsable ne doit pas l'etre.
+        // `invitations_scope_guard` : un gestionnaire doit etre rattache a
+        // une ferme, un responsable ne doit pas l'etre.
         // Ce message-la est ECRIT POUR L'UTILISATEUR dans la contrainte
         // elle-meme, et lui dire « rattachez une ferme » est exactement
         // ce dont il a besoin.

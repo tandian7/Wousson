@@ -14,7 +14,7 @@ import '../domain/farm.dart';
 ///
 /// NE S'AFFICHE PAS quand il n'y a qu'une ferme : un selecteur a une seule
 /// option n'est pas un choix, c'est un encombrement. La grande majorite des
-/// agents terrain sont dans ce cas.
+/// gestionnaires sont dans ce cas.
 ///
 /// Ce widget ne decide d'aucun acces. Le perimetre vient du serveur, et RLS
 /// refuserait les donnees d'une ferme hors perimetre meme si son

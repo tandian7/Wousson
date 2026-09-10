@@ -74,7 +74,7 @@ class CollectionDay {
 /// Collecte deja enregistree ce jour-la pour cette ferme, s'il y en a une.
 ///
 /// C'est ce qui permet a l'ecran de le dire AVANT la saisie plutot que de
-/// laisser l'agent compter pour rien.
+/// laisser compter pour rien.
 final collectionOnDayProvider =
     FutureProvider.family<EggCollection?, CollectionDay>((ref, query) {
       // Depend des collectes recentes pour se recalculer apres une saisie :

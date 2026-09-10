@@ -143,32 +143,31 @@ export async function run(client) {
   });
 
   // ===================================================================
-  group('Role limite : agent de terrain');
+  group('Les gestes de terrain : ce que le gestionnaire produit');
   // ===================================================================
+  //
+  // Collecte, mortalite, sortie de stock. Ces trois droits etaient ceux de
+  // l'agent terrain, role retire par l'ADR-020. Ils sont verifies ici sur
+  // le SECOND gestionnaire de la ferme : un role ne se prouve pas sur un
+  // seul compte, et deux membres d'une meme ferme doivent y arriver tous
+  // les deux.
 
-  await asUser(client, ids.aAgent, async () => {
-    const financeTables = ['expenses', 'sales', 'payments', 'attachments'];
-    for (const table of financeTables) {
-      const n = await countFor(client, table, ids.orgA);
-      expectEqual(`un agent de terrain ne lit pas ${table}`, n, 0);
-    }
-
+  await asUser(client, ids.aOperator2, async () => {
     const collections = await countFor(client, 'egg_collections', ids.orgA);
     check(
-      'un agent de terrain lit les collectes de sa ferme',
+      'un gestionnaire lit les collectes de sa ferme',
       collections > 0,
       collections > 0 ? '' : 'aucune collecte visible',
     );
 
     const events = await countFor(client, 'livestock_events', ids.orgA);
     check(
-      'un agent de terrain lit le cheptel de sa ferme',
+      'un gestionnaire lit le cheptel de sa ferme',
       events > 0,
       events > 0 ? '' : 'aucun evenement visible',
     );
 
-    // Ecritures autorisees
-    await client.query('savepoint agent_writes');
+    await client.query('savepoint terrain_writes');
     await client.query(
       `insert into public.egg_collections
          (organization_id, farm_id, collection_date, trays, units,
@@ -176,7 +175,7 @@ export async function run(client) {
        values ($1, $2, date '2026-03-02', 28, 5, gen_random_uuid())`,
       [ids.orgA, ids.farmA1],
     );
-    check('un agent de terrain enregistre une collecte', true);
+    check('un gestionnaire enregistre une collecte', true);
 
     await client.query(
       `insert into public.livestock_events
@@ -186,57 +185,8 @@ export async function run(client) {
                gen_random_uuid())`,
       [ids.orgA, ids.farmA1],
     );
-    check('un agent de terrain enregistre une mortalite', true);
-    await client.query('rollback to savepoint agent_writes');
-    await client.query('release savepoint agent_writes');
+    check('un gestionnaire enregistre une mortalite', true);
 
-    // Ecritures refusees
-    const culling = await expectDenied(
-      client,
-      `insert into public.livestock_events
-         (organization_id, farm_id, event_type, quantity,
-          occurred_on, operation_id)
-       values ($1, $2, 'culling', 20, date '2026-03-02',
-               gen_random_uuid())`,
-      [ids.orgA, ids.farmA1],
-    );
-    expectEqual(
-      'un agent de terrain ne peut pas enregistrer une reforme',
-      culling,
-      RLS_DENIED,
-    );
-
-    const expense = await expectDenied(
-      client,
-      `insert into public.expenses
-         (organization_id, farm_id, category, amount, currency, incurred_on,
-          operation_id)
-       values ($1, $2, 'feed', 100000, 'GNF', date '2026-03-02',
-               gen_random_uuid())`,
-      [ids.orgA, ids.farmA1],
-    );
-    expectEqual(
-      'un agent de terrain ne peut pas creer une depense',
-      expense,
-      RLS_DENIED,
-    );
-
-    const purchase = await expectDenied(
-      client,
-      `insert into public.inventory_movements
-         (organization_id, farm_id, item_id, movement_type, quantity,
-          occurred_on, operation_id)
-       values ($1, $2, $3, 'purchase', 100, date '2026-03-02',
-               gen_random_uuid())`,
-      [ids.orgA, ids.farmA1, ids.itemA1],
-    );
-    expectEqual(
-      'un agent de terrain ne peut pas enregistrer une entree de stock',
-      purchase,
-      RLS_DENIED,
-    );
-
-    await client.query('savepoint agent_out');
     await client.query(
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
@@ -245,9 +195,9 @@ export async function run(client) {
                gen_random_uuid())`,
       [ids.orgA, ids.farmA1, ids.itemA1],
     );
-    check('un agent de terrain enregistre une sortie de stock', true);
-    await client.query('rollback to savepoint agent_out');
-    await client.query('release savepoint agent_out');
+    check('un gestionnaire enregistre une sortie de stock', true);
+    await client.query('rollback to savepoint terrain_writes');
+    await client.query('release savepoint terrain_writes');
 
     const member = await expectDenied(
       client,
@@ -257,7 +207,7 @@ export async function run(client) {
       [ids.orgA, ids.platform],
     );
     expectEqual(
-      'un agent de terrain ne peut pas s ajouter de collegue',
+      'un gestionnaire ne peut pas s ajouter de collegue',
       member,
       RLS_DENIED,
     );
@@ -291,7 +241,7 @@ export async function run(client) {
       client,
       `insert into public.invitations
          (organization_id, farm_id, email, role, token_hash, expires_at)
-       values ($1, $2, 'x@test.invalid', 'field_agent', 'h-test',
+       values ($1, $2, 'x@test.invalid', 'farm_operator', 'h-test',
                now() + interval '7 days')`,
       [ids.orgA, ids.farmA1],
     );
@@ -555,11 +505,11 @@ export async function run(client) {
   group('Contraintes metier de l etape 2');
   // ===================================================================
 
-  // Sous l'identite de l'AGENT : depuis la separation des roles, lui seul
+  // Sous l'identite d'un GESTIONNAIRE : depuis l'ADR-020, lui seul
   // enregistre une collecte. Ces tests portent sur les contraintes metier
   // -- une par jour, idempotence, cle etrangere -- pas sur les droits ; il
   // leur faut simplement une identite autorisee a ecrire.
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     // Une collecte par jour et par ferme.
     const duplicate = await expectDenied(
       client,
@@ -666,13 +616,19 @@ export async function run(client) {
     );
   });
 
-  await asUser(client, ids.aAgent, async () => {
-    const balances = await client.query(
-      `select count(*)::int as n from public.sale_balances`,
+  // LA CREANCE SE LIT DEPUIS LA FERME, PAS DEPUIS L'ORGANISATION. Un
+  // gestionnaire rattache a A1 voit les creances de A1 ; celles d'une
+  // ferme ou il n'est pas restent hors de portee, et l'organisation
+  // voisine aussi.
+  await asUser(client, ids.aOperator2, async () => {
+    const etrangeres = await client.query(
+      `select count(*)::int as n from public.sale_balances
+        where organization_id = $1`,
+      [ids.orgB],
     );
     expectEqual(
-      'un agent de terrain ne voit aucune creance',
-      balances.rows[0].n,
+      'un gestionnaire ne voit aucune creance de l organisation voisine',
+      etrangeres.rows[0].n,
       0,
     );
   });

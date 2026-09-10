@@ -79,14 +79,17 @@ export async function run(client) {
     );
   });
 
-  await asUser(client, ids.aAgent, async () => {
+  // L'agent terrain etait le temoin de refus : aucun acces aux finances.
+  // Il n'existe plus (ADR-020) ; ce qui ferme encore la porte a un membre
+  // de l'organisation est son statut, pas son role.
+  await asUser(client, ids.aSuspended, async () => {
     const result = await client.query(
       `select count(*)::int as n from storage.objects
        where bucket_id = $1 and name = $2`,
       [bucket, ownPath],
     );
     expectEqual(
-      'l agent terrain ne lit aucun justificatif financier',
+      'un membre suspendu ne lit aucun justificatif financier',
       result.rows[0].n,
       0,
     );

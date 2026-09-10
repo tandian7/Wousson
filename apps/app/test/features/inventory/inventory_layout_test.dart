@@ -167,7 +167,7 @@ void main() {
     await pumpAt(tester, const Size(1400, 900), stock: many);
 
     // LE PAS DE LA LISTE, separateur compris. Il ne descend pas sous la
-    // cible tactile -- l'agent saisit debout -- et il ne monte pas au-dessus
+    // cible tactile -- on saisit debout -- et il ne monte pas au-dessus
     // de 64 : c'est ce plafond qui separe une liste dense d'une pile de
     // cartes.
     final pitch =
