@@ -10,7 +10,7 @@ import { asUser, check, expectEqual, group } from './harness.mjs';
 import { ids } from './fixtures.mjs';
 
 const bucket = 'avatars';
-const mine = `${ids.aAgent}/11111111-1111-4111-8111-111111111111.jpg`;
+const mine = `${ids.aOperator2}/11111111-1111-4111-8111-111111111111.jpg`;
 const colleague = `${ids.aManager}/22222222-2222-4222-8222-222222222222.jpg`;
 const stranger = `${ids.bManager}/33333333-3333-4333-8333-333333333333.jpg`;
 
@@ -51,13 +51,13 @@ export async function run(client) {
     `${config.rows[0].file_size_limit}`,
   );
 
-  await asUser(client, ids.aAgent, async () => {
-    const sien = await put(client, mine, ids.aAgent);
+  await asUser(client, ids.aOperator2, async () => {
+    const sien = await put(client, mine, ids.aOperator2);
     check('on depose sous son propre identifiant', sien.ok, `${sien.code}`);
 
     // LE PREMIER SEGMENT PORTE L'AUTORISATION. Sans ce refus, n'importe
     // qui remplacerait le portrait de n'importe qui d'autre.
-    const usurpation = await put(client, colleague, ids.aAgent);
+    const usurpation = await put(client, colleague, ids.aOperator2);
     check(
       'on ne depose pas sous celui d un collegue',
       !usurpation.ok,
@@ -89,7 +89,7 @@ export async function run(client) {
   // photo.
   expectEqual(
     'un collegue de la meme organisation la voit',
-    await visiblePour(ids.aAgent, colleague),
+    await visiblePour(ids.aOperator2, colleague),
     1,
   );
 
@@ -102,7 +102,7 @@ export async function run(client) {
   );
   expectEqual(
     'et reciproquement',
-    await visiblePour(ids.aAgent, stranger),
+    await visiblePour(ids.aOperator2, stranger),
     0,
   );
 

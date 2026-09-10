@@ -246,7 +246,7 @@ export async function run(client) {
     // pas de la plateforme, au profit de sa propre organisation.
     const forcee = await client.query(
       `select public.create_invitation(
-         'tentative@test.invalid', 'field_agent'::public.org_role,
+         'tentative@test.invalid', 'farm_operator'::public.org_role,
          $1, interval '7 days', $2
        ) as v`,
       [ids.farmA1, ids.orgB],
@@ -261,17 +261,17 @@ export async function run(client) {
     await client.query('release savepoint designation');
   });
 
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     const denied = await callOrCode(
       client,
       `select public.create_invitation(
-         'agent.tente@test.invalid', 'farm_manager'::public.org_role,
+         'gestionnaire.tente@test.invalid', 'farm_manager'::public.org_role,
          null, interval '14 days', $1
        ) as v`,
       [ids.orgA],
     );
     expectEqual(
-      'un agent ne reinvite personne, meme en designant une organisation',
+      'un gestionnaire ne reinvite personne, meme en designant une organisation',
       denied.code,
       DENIED,
     );
@@ -362,7 +362,7 @@ export async function run(client) {
     await client.query('savepoint scoped');
     const created = await client.query(
       `select public.create_invitation(
-         'tentative@test.invalid', 'field_agent', $2,
+         'tentative@test.invalid', 'farm_operator', $2,
          interval '7 days', $1
        ) as v`,
       [ids.orgB, ids.farmA1],

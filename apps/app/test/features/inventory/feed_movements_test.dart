@@ -13,8 +13,8 @@ import 'package:wousson/features/inventory/presentation/inventory_providers.dart
 ///      rien a faire dans « qu'ai-je distribue » ;
 ///   2. il ne demande QUE les articles d'aliment, et il les demande au
 ///      serveur -- filtrer apres coup laisserait la limite de cinquante
-///      tomber sur du materiel, et l'agent verrait une liste vide alors
-///      qu'il a sorti de l'aliment ce matin.
+///      tomber sur du materiel, et l'ecran montrerait une liste vide alors
+///      que de l'aliment est sorti ce matin.
 void main() {
   const farmId = 'farm-1';
   const orgId = 'org-1';
@@ -76,7 +76,7 @@ void main() {
     expect(
       rows.map((m) => m.id),
       <String>['m1', 'm3'],
-      reason: 'seules les sorties composent l historique de l agent',
+      reason: 'seules les sorties composent l historique de l aliment',
     );
   });
 

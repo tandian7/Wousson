@@ -1,15 +1,19 @@
 # Rôles et contrôle d'accès
 
-Modèle volontairement simple. Quatre rôles seulement au lancement. Ne pas créer `accountant`, `supervisor`, `regional_manager`, `auditor`, `stock_manager` ou `production_manager` sans besoin commercial réel.
+Modèle volontairement simple. Trois rôles seulement. Ne pas créer `accountant`, `supervisor`, `regional_manager`, `auditor`, `stock_manager` ou `production_manager` sans besoin commercial réel.
 
-## Les quatre rôles
+## Les trois rôles
 
 | Rôle | Libellé | Niveau |
 | --- | --- | --- |
 | `platform_admin` | Admin Wousson | Plateforme |
 | `farm_manager` | Responsable ferme | Client |
 | `farm_operator` | Gestionnaire ferme | Client |
-| `field_agent` | Agent terrain | Client |
+
+L'agent terrain (`field_agent`) a été retiré par
+l'[ADR-020](architecture/ADR-020-le-gestionnaire-absorbe-l-agent.md) : le
+gestionnaire a repris ses gestes. La valeur reste dans le type PostgreSQL pour
+le journal d'audit, et un trigger refuse toute nouvelle attribution.
 
 ## Séparation plateforme / client
 
@@ -19,8 +23,7 @@ Wousson
 
 Organisation cliente
 ├── farm_manager
-├── farm_operator
-└── field_agent
+└── farm_operator
 ```
 
 Un utilisateur client n'obtient jamais `platform_admin`. Les accès administratifs de la plateforme sont séparés des accès métier des fermes.
@@ -43,7 +46,13 @@ Ne peut pas accéder à une autre organisation, modifier les paramètres globaux
 
 ## farm_operator (Gestionnaire ferme)
 
-Mission : enregistrer les mouvements de la ferme et assurer le suivi des stocks et des finances.
+Mission : faire tourner la ferme — enregistrer ce qui s'y passe, tenir les stocks et les comptes.
+
+**Terrain** : enregistre la collecte d'œufs et la corrige, déclare les mortalités, sort l'aliment. Consulte ses saisies récentes. Seul rôle à détenir ces gestes : le responsable ne les a pas.
+
+**Il lui faut du réseau.** L'offline a été retiré ([ADR-008](architecture/ADR-008-supabase-source-unique.md)) : c'est un recul assumé, et c'est la saisie de terrain qui le paie. En contrepartie, ce qu'il lit après une saisie est vrai — l'effectif confirmé est celui que PostgreSQL a calculé. Un échec d'enregistrement le lui dit et garde sa saisie à l'écran : il réessaie sans recompter.
+
+Écrans de saisie volontairement simples : gros boutons, aucun clavier obligatoire quand c'est évitable.
 
 **Finance** : créer et modifier des dépenses selon les règles définies, joindre des justificatifs, enregistrer ventes et paiements, suivre les créances, consulter factures et rapports financiers.
 
@@ -53,19 +62,7 @@ Mission : enregistrer les mouvements de la ferme et assurer le suivi des stocks 
 
 **Cheptel** : ventes, réformes, transferts, sorties autorisées et autres mouvements prévus.
 
-Ne peut pas gérer les comptes Wousson, accéder à une autre organisation, modifier les paramètres globaux ni les permissions de l'admin plateforme.
-
-## field_agent (Agent terrain)
-
-Mission : saisir rapidement les données de terrain.
-
-Enregistre les collectes d'œufs, les mortalités, la consommation d'aliment lorsque la fonctionnalité est activée. Consulte ses saisies récentes.
-
-**Il lui faut du réseau.** L'offline a été retiré ([ADR-008](architecture/ADR-008-supabase-source-unique.md)) : c'est un recul assumé, et c'est ce rôle qui le paie. En contrepartie, ce qu'il lit après une saisie est vrai — l'effectif confirmé est celui que PostgreSQL a calculé, non un total local qui pouvait encore être refusé. Un échec d'enregistrement le lui dit et garde sa saisie à l'écran : il réessaie sans recompter.
-
-Interface volontairement simple : gros boutons, aucun clavier obligatoire quand c'est évitable.
-
-Ne peut pas accéder aux finances, modifier les dépenses, enregistrer des paiements, gérer les utilisateurs, modifier les paramètres de la ferme, gérer les abonnements ni accéder aux données d'autres fermes.
+Ne peut pas gérer les utilisateurs ni les comptes Wousson, clôturer un mois, accéder à une autre organisation, modifier les paramètres globaux ni les permissions de l'admin plateforme.
 
 ## Matrice des accès
 
@@ -73,27 +70,27 @@ Ne peut pas accéder aux finances, modifier les dépenses, enregistrer des paiem
 geste, pas qui est le plus haut placé. Un rôle qui a besoin de *voir* obtient
 la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 
-| Fonction | platform_admin | farm_manager | farm_operator | field_agent |
-| --- | :-: | :-: | :-: | :-: |
-| Administrer Wousson | oui | non | non | non |
-| Organisations | oui | non | non | non |
-| Fermes | oui | **oui** | consultation | non |
-| Utilisateurs | oui | **oui** | non | non |
-| Indicateurs de la ferme | non | **oui** | non | non |
-| Activité du jour | non | non | **oui** | non |
-| Cheptel (effectif de la ferme) | support | **oui** | consultation | consultation |
-| Arrivages, réformes, transferts | support | **oui** | non | non |
-| Mortalités | support | non | non | **oui** |
-| Statistiques de ponte | support | **oui** | non | non |
-| Collectes | support | non | non | **oui** |
-| Historique de ses saisies | non | non | non | **oui** |
-| Stocks, inventaires | support | consultation | **oui** | non |
-| Sortie d'aliment | support | non | non | **oui** |
-| Dépenses, ventes, paiements | support | consultation | **oui** | non |
-| Créances | support | consultation | **oui** | non |
-| Marges, rapports | support | **oui** | non | non |
-| Clôture mensuelle | non | **oui** | non | non |
-| Abonnement | oui | consultation | consultation | non |
+| Fonction | platform_admin | farm_manager | farm_operator |
+| --- | :-: | :-: | :-: |
+| Administrer Wousson | oui | non | non |
+| Organisations | oui | non | non |
+| Fermes | oui | **oui** | consultation |
+| Utilisateurs | oui | **oui** | non |
+| Indicateurs de la ferme | non | **oui** | non |
+| Activité du jour | non | non | **oui** |
+| Cheptel (effectif de la ferme) | support | **oui** | consultation |
+| Arrivages, réformes, transferts | support | **oui** | **oui** |
+| Mortalités | support | non | **oui** |
+| Statistiques de ponte | support | **oui** | non |
+| Collectes | support | non | **oui** |
+| Historique de ses saisies | non | non | **oui** |
+| Stocks, inventaires | support | consultation | **oui** |
+| Sortie d'aliment | support | non | **oui** |
+| Dépenses, ventes, paiements | support | consultation | **oui** |
+| Créances | support | consultation | **oui** |
+| Marges, rapports | support | **oui** | non |
+| Clôture mensuelle | non | **oui** | non |
+| Abonnement | oui | consultation | consultation |
 
 `support` signifie intervention dans le cadre des fonctions d'administration et de support prévues, jamais un accès illimité non audité.
 
@@ -104,12 +101,15 @@ ses équipes, plus le reste » : il ne saisit ni collecte, ni mortalité, ni
 mouvement de stock, ni dépense. Ce sont les gestes de ses équipes, et les lui donner
 rendrait indiscernable qui a réellement fait quoi.
 
-Trois droits sont **exclusifs à l'agent terrain** : enregistrer une collecte,
-déclarer une mortalité, sortir de l'aliment. C'est ce qui rend l'origine
-d'une saisie certaine.
+Trois gestes de terrain sont **exclusifs au gestionnaire** : enregistrer une
+collecte, déclarer une mortalité, sortir de l'aliment. Ils appartenaient à
+l'agent terrain jusqu'à
+l'[ADR-020](architecture/ADR-020-le-gestionnaire-absorbe-l-agent.md). Une
+ferme a toujours un gestionnaire : la collecte du jour n'est plus jamais
+orpheline.
 
-Conséquence assumée : si l'agent est absent, personne ne peut enregistrer la
-collecte du jour.
+Le rôle ne dit plus *qui* a compté quand une ferme a plusieurs gestionnaires.
+La trace est portée par la personne : `created_by` sur chaque saisie.
 
 *La collecte a failli être ouverte au responsable —
 [ADR-011](architecture/ADR-011-le-responsable-saisit-la-collecte.md), écrite
@@ -142,8 +142,7 @@ Exemple : Mamadou, `farm_manager`, ferme Conakry. Il gère la ferme Conakry et n
 Organization
 └── Farms
     ├── farm_manager
-    ├── farm_operator
-    └── field_agents
+    └── farm_operators
 ```
 
 Par défaut, une association claire à une seule ferme pour simplifier l'expérience. Le multi-ferme par utilisateur reste possible et doit être supporté par le modèle, mais activé explicitement.
@@ -191,7 +190,7 @@ Flutter
          └── règles de rôle
 ```
 
-Même si un bouton Finance est masqué pour un `field_agent`, un appel direct à l'API doit être refusé par RLS.
+Même si l'écran Utilisateurs est masqué pour un `farm_operator`, un appel direct à l'API doit être refusé par RLS.
 
 ## Comptes et statuts
 
@@ -287,8 +286,7 @@ d'ouverture, le dernier est toujours Compte.
 | --- | --- | --- | --- | --- | --- |
 | platform_admin | Clients | Paiement | Support | Compte | |
 | farm_manager | Effectif | Finances | Production | Compte | |
-| farm_operator | Activité | Stocks | Ventes | Dépenses | Compte |
-| field_agent | Collecte | Aliment | Historique | Compte | |
+| farm_operator | Collecte | Stocks | Ventes | Dépenses | Compte |
 
 Ce qui ne tient pas dans la barre vit dans « Autres fonctionnalités », sur la
 fiche Compte :
@@ -297,13 +295,12 @@ fiche Compte :
 | --- | --- |
 | platform_admin | Fermes · Utilisateurs et invitations |
 | farm_manager | Arrivages · Mouvements · Créances · Bilan mensuel · Fermes · Utilisateurs et invitations |
-| farm_operator | Créances · Cheptel |
-| field_agent | Déclarer une mortalité · Cheptel |
+| farm_operator | Effectif · Arrivages · Mouvements · Historique · Mortalités · Aliment · Créances |
 
-Chez l'agent terrain, déclarer une mortalité et consulter le cheptel sont deux
-écrans distincts, tous deux hors de la barre. **La déclaration de mortalité est
-pourtant un geste quotidien**, au même moment que la collecte : sa place hors
-barre est à reconsidérer, probablement par fusion dans l'écran Collecte.
+**La déclaration de mortalité est un geste quotidien**, au même moment que la
+collecte, et elle vit hors de la barre : celle du gestionnaire est pleine à
+cinq. Sa place est à reconsidérer, probablement par fusion dans l'écran
+Collecte.
 
 Le dernier onglet est **toujours le compte** : c'est le seul repère commun
 entre un ouvrier et un propriétaire. Il n'y a aucun menu de compte dans la
@@ -316,8 +313,9 @@ Retirer un écran d'une barre **ne retire aucun droit**. `farms.create`,
 PostgreSQL autorise toujours ces opérations. C'est une décision de navigation,
 jamais un retrait d'accès — un test le vérifie écran par écran.
 
-L'agent terrain ouvre sur **Collecte**, pas sur un tableau de bord : à 18 h il
-a une seule chose à faire.
+Le gestionnaire ouvre sur **Collecte** : c'est le seul geste de sa journée qui
+a une heure. Manquer le soir est définitif, un achat d'aliment se note le
+lendemain.
 
 Ces jeux d'onglets ne sont pas des sous-ensembles d'une liste commune.
 « Finances » est un onglet unique chez le responsable, qui lit des résultats,
@@ -327,9 +325,9 @@ déclarée par rôle dans `apps/app/lib/app/shell/navigation_layout.dart`, et
 filtrée par les permissions : une disposition ne peut jamais accorder plus que
 la matrice. Voir [ADR-005](architecture/ADR-005-navigation-par-role.md).
 
-Un compteur n'apparaît que sur deux onglets dans tout le produit : **Compte**
-chez l'agent terrain pour les saisies en attente, **Activité** chez le
-gestionnaire pour les alertes. Un badge partout ne signale plus rien.
+Aucun onglet ne porte de compteur. Les alertes se comptent sur la cloche de la
+barre haute, la même à toutes les largeurs. Un badge partout ne signale plus
+rien.
 
 Ne pas afficher les fonctionnalités inaccessibles à l'utilisateur. Une
 fonctionnalité interdite n'est pas grisée : elle n'apparaît pas.

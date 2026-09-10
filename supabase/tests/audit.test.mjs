@@ -137,7 +137,7 @@ export async function run(client) {
     await client.query(
       `update public.organization_members set status = 'suspended'
        where user_id = $1`,
-      [ids.aAgent],
+      [ids.aOperator2],
     );
   });
 
@@ -204,7 +204,7 @@ export async function run(client) {
 
   await asUser(client, ids.aManager, async () => {
     await client.query(
-      `select public.create_invitation('trace@test.invalid', 'field_agent', $1)`,
+      `select public.create_invitation('trace@test.invalid', 'farm_operator', $1)`,
       [ids.farmA1],
     );
   });

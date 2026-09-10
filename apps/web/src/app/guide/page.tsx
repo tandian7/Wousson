@@ -15,20 +15,19 @@ export const metadata: Metadata = {
  * L'ordre de lecture.
  *
  * PAR RÔLE, ET DANS CET ORDRE. On commence par ce que tout le monde fait,
- * puis on descend vers ce qui est réservé. Un agent trouve sa section sans
- * traverser des écrans auxquels il n'a pas accès.
+ * puis on descend vers ce qui est réservé. Un gestionnaire trouve sa section
+ * sans traverser des écrans auxquels il n'a pas accès.
  */
 const AUDIENCE_ORDER: readonly GuideAudience[] = [
   'Tous',
-  'Agent terrain',
   'Gestionnaire',
   'Responsable',
 ];
 
 const AUDIENCE_INTRO: Record<GuideAudience, string> = {
   Tous: 'À lire en premier, quel que soit votre rôle.',
-  'Agent terrain': 'La saisie quotidienne, sur le terrain.',
-  Gestionnaire: 'Le suivi d’une ferme : stocks, ventes et dépenses.',
+  Gestionnaire:
+    'La journée d’une ferme : collecte, mortalités, stocks, ventes et dépenses.',
   Responsable: "Le pilotage de l'organisation et de ses fermes.",
 };
 

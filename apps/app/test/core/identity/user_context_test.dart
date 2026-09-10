@@ -120,13 +120,33 @@ void main() {
       final context = UserContext.fromJson(
         contextJson(
           organizationId: 'org-a',
-          role: 'field_agent',
+          role: 'farm_operator',
           status: 'active',
         ),
       );
       expect(context.isSignedOut, isFalse);
       expect(context.hasNoOrganization, isFalse);
       expect(context.isOrganizationMember, isTrue);
+    });
+
+    // LE ROLE RETIRE PAR L'ADR-020. La valeur survit dans le type
+    // PostgreSQL pour le journal d'audit, et un garde-fou refuse de
+    // l'attribuer -- mais si elle revenait par l'API, elle ne doit ouvrir
+    // aucun droit plutot que de tomber sur un repli permissif.
+    test('un role retire ne fait pas un membre', () {
+      final context = UserContext.fromJson(
+        contextJson(
+          organizationId: 'org-a',
+          role: 'field_agent',
+          status: 'active',
+        ),
+      );
+      expect(context.role, isNull);
+      expect(context.isOrganizationMember, isFalse);
+      expect(
+        AccessControl(AccessScope.fromContext(context)).grantedPermissions,
+        isEmpty,
+      );
     });
 
     test("l'administrateur plateforme est connecte sans organisation", () {
@@ -152,12 +172,12 @@ void main() {
       );
     });
 
-    test('un agent terrain saisit mais ne lit pas les finances', () {
+    test('un gestionnaire saisit la collecte et tient les comptes', () {
       final scope = AccessScope.fromContext(
         UserContext.fromJson(
           contextJson(
             organizationId: 'org-a',
-            role: 'field_agent',
+            role: 'farm_operator',
             status: 'active',
             farmIds: <String>['farm-1'],
           ),
@@ -166,7 +186,8 @@ void main() {
       final access = AccessControl(scope);
 
       expect(access.can(Permissions.productionCreate), isTrue);
-      expect(access.can(Permissions.financeRead), isFalse);
+      expect(access.can(Permissions.financeRead), isTrue);
+      expect(access.can(Permissions.reportsRead), isFalse);
       expect(access.canInFarm(Permissions.productionCreate, 'farm-1'), isTrue);
       expect(
         access.canInFarm(Permissions.productionCreate, 'farm-2'),

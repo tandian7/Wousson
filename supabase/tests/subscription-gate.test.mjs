@@ -79,7 +79,7 @@ export async function run(client) {
   );
   expectEqual('aucun abonnement', sansRien.rows[0].n, 0);
 
-  const libre = await asUser(client, ids.aAgent, () =>
+  const libre = await asUser(client, ids.aOperator2, () =>
     saisir(client, '2026-03-01'),
   );
   check(
@@ -93,14 +93,14 @@ export async function run(client) {
   // ===================================================================
 
   await poser(client, 'active', 30);
-  const enCours = await asUser(client, ids.aAgent, () =>
+  const enCours = await asUser(client, ids.aOperator2, () =>
     saisir(client, '2026-03-02'),
   );
   check('la saisie passe', enCours.ok, `${enCours.code}`);
 
   // Une periode d'essai est un abonnement en cours comme un autre.
   await poser(client, 'trialing', 7);
-  const essai = await asUser(client, ids.aAgent, () =>
+  const essai = await asUser(client, ids.aOperator2, () =>
     saisir(client, '2026-03-03'),
   );
   check('un essai en cours passe aussi', essai.ok, `${essai.code}`);
@@ -121,7 +121,7 @@ export async function run(client) {
 
   for (const [libelle, statut, fin] of echeances) {
     await poser(client, statut, fin);
-    const bloque = await asUser(client, ids.aAgent, () =>
+    const bloque = await asUser(client, ids.aOperator2, () =>
       saisir(client, '2026-03-10'),
     );
     check(
@@ -146,7 +146,7 @@ export async function run(client) {
   // payer.
   await poser(client, 'expired', -1);
 
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     const collectes = await client.query(
       'select count(*)::int as n from public.egg_collections where organization_id = $1',
       [ids.orgA],
@@ -173,11 +173,11 @@ export async function run(client) {
   // LE PROFIL RESTE MODIFIABLE : on corrige son nom meme impaye, et
   // l'equipe d'une organisation se gere pendant une suspension. Bloquer
   // cela serait une prise d otage de plus.
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     const profil = await callOrCode(
       client,
       'update public.profiles set phone = $2 where id = $1',
-      [ids.aAgent, '620000000'],
+      [ids.aOperator2, '620000000'],
     );
     check('son profil se modifie encore', profil.ok, `${profil.code}`);
   });
@@ -269,7 +269,7 @@ export async function run(client) {
   for (const [libelle, userId] of [
     ['un responsable', ids.aManager],
     ['un gestionnaire', ids.aOperator],
-    ['un agent', ids.aAgent],
+    ['un second gestionnaire', ids.aOperator2],
   ]) {
     const refuse = await asUser(client, userId, () =>
       callOrCode(

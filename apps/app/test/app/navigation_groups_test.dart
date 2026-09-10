@@ -79,12 +79,12 @@ void main() {
   });
 
   group('Un groupe vide ne s affiche pas', () {
-    test('l agent terrain n a ni finances ni plateforme', () {
+    test('le gestionnaire n a pas de groupe Plateforme', () {
       final labels = groupsFor(
-        accessFor(OrgRole.fieldAgent),
+        accessFor(OrgRole.farmOperator),
       ).map((g) => g.label).toList();
 
-      expect(labels, isNot(contains('Finances')));
+      expect(labels, contains('Finances'));
       expect(labels, isNot(contains('Plateforme')));
     });
 
@@ -134,18 +134,16 @@ void main() {
       });
     }
 
-    test('un agent terrain n atteint aucun ecran financier', () {
+    test('un gestionnaire n atteint ni la structure ni les syntheses', () {
       final paths = <String>[
-        for (final group in groupsFor(accessFor(OrgRole.fieldAgent)))
+        for (final group in groupsFor(accessFor(OrgRole.farmOperator)))
           for (final item in group.entries) item.path,
       ];
 
       for (final forbidden in <String>[
-        '/expenses',
-        '/sales',
-        '/receivables',
         '/margins',
-        '/users',
+        '/bilan',
+        '/farms',
         '/organizations',
       ]) {
         expect(paths, isNot(contains(forbidden)));
@@ -242,8 +240,8 @@ void main() {
         // PAS UN ONGLET, ET PAS UNE LIGNE DU MENU COMPTE. Un onglet
         // prendrait une des quatre places de l'ADR-005 pour un geste qui
         // revient une fois par mois ; et `AccountSections` n'est pas
-        // filtre par permission -- l'entree apparaitrait a un agent
-        // terrain, qui n'a pas `billing.pay` et tomberait sur un refus.
+        // filtre par permission -- l'entree apparaitrait au gestionnaire,
+        // qui n'a pas `billing.pay` et tomberait sur un refus.
         '/subscription',
       };
 

@@ -72,8 +72,8 @@ class CollectionsRepository {
 
   /// Collecte deja enregistree pour cette ferme ce jour-la, s'il y en a une.
   ///
-  /// Sert a prevenir AVANT la saisie, pas a dedoublonner apres : l'agent
-  /// l'apprend pendant qu'il a encore ses alveoles sous les yeux.
+  /// Sert a prevenir AVANT la saisie, pas a dedoublonner apres : on
+  /// l'apprend pendant qu'on a encore ses alveoles sous les yeux.
   Future<EggCollection?> collectionOn(String farmId, DateTime day) async {
     final row = await _client
         .from('egg_collections')
@@ -154,13 +154,13 @@ class CollectionsRepository {
 
   /// Corrige une collecte deja enregistree.
   ///
-  /// CORRIGER, PAS SUPPRIMER. L'agent a compte 14 alveoles au lieu de 15 :
-  /// il reprend son chiffre. La ligne reste, avec son `operation_id`, sa
-  /// date et son auteur ; seules les quantites bougent.
+  /// CORRIGER, PAS SUPPRIMER. 14 alveoles comptees au lieu de 15 : on
+  /// reprend le chiffre. La ligne reste, avec son `operation_id`, sa date
+  /// et son auteur ; seules les quantites bougent.
   ///
-  /// C'est `production.update`, accordee au SEUL agent terrain : celui qui
-  /// a compte est celui qui corrige. Le responsable qui reprendrait la
-  /// saisie effacerait la seule trace de ce que l'agent a reellement vu.
+  /// C'est `production.update`, accordee au SEUL gestionnaire : ce role
+  /// compte, ce role corrige. Le responsable qui reprendrait la saisie
+  /// effacerait la trace de ce qui a reellement ete vu.
   ///
   /// Aucune suppression n'est possible, ici ni ailleurs : `egg_collections`
   /// n'a pas de policy `delete`.

@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
-/// Les causes de mortalite proposees a l'agent.
+/// Les causes de mortalite proposees a la saisie.
 ///
 /// LECTURE SEULE. Ces lignes ne naissent pas dans l'application : chaque
 /// organisation recoit son jeu a l'ouverture, et definir le vocabulaire

@@ -211,11 +211,11 @@ class FakeProfileRepository implements ProfileRepository {
   Future<String?> avatarUrl(String? path) async => null;
 }
 
-const _invitationAsAgent = InvitationPreview(
+const _invitationAsOperator = InvitationPreview(
   email: 'recrue@test.invalid',
   profileComplete: false,
   organizationName: 'Ferme Kankan SA',
-  role: OrgRole.fieldAgent,
+  role: OrgRole.farmOperator,
   farmName: 'Ferme Conakry',
 );
 
@@ -295,7 +295,7 @@ void main() {
     testWidgets(
       'la session du lien est attendue, pas constatee au premier rendu',
       (tester) async {
-        final users = FakeUsersRepository(preview: _invitationAsAgent);
+        final users = FakeUsersRepository(preview: _invitationAsOperator);
         await pumpAccept(tester, users: users);
 
         // LA REGRESSION. Avant correction, l'ecran affichait « Connexion
@@ -311,11 +311,11 @@ void main() {
     testWidgets('le formulaire montre ce qu on rejoint', (tester) async {
       await pumpAccept(
         tester,
-        users: FakeUsersRepository(preview: _invitationAsAgent),
+        users: FakeUsersRepository(preview: _invitationAsOperator),
       );
 
       expect(
-        find.text('Ferme Kankan SA - Agent terrain - Ferme Conakry'),
+        find.text('Ferme Kankan SA - Gestionnaire - Ferme Conakry'),
         findsOneWidget,
       );
       // L'adresse vient de l'invitation : elle s'affiche, elle ne se
@@ -331,7 +331,7 @@ void main() {
     testWidgets('rien n est ecrit tant que le formulaire n est pas valide', (
       tester,
     ) async {
-      final users = FakeUsersRepository(preview: _invitationAsAgent);
+      final users = FakeUsersRepository(preview: _invitationAsOperator);
       final auth = FakeAuthRepository(_user);
       final profiles = FakeProfileRepository();
       await pumpAccept(tester, users: users, auth: auth, profiles: profiles);
@@ -363,7 +363,7 @@ void main() {
     testWidgets('mot de passe, puis identite, puis acceptation', (
       tester,
     ) async {
-      final users = FakeUsersRepository(preview: _invitationAsAgent);
+      final users = FakeUsersRepository(preview: _invitationAsOperator);
       final auth = FakeAuthRepository(_user);
       final profiles = FakeProfileRepository();
       await pumpAccept(tester, users: users, auth: auth, profiles: profiles);
@@ -412,7 +412,7 @@ void main() {
     testWidgets('l invite est renvoye a la connexion, jeton en main', (
       tester,
     ) async {
-      final users = FakeUsersRepository(preview: _invitationAsAgent);
+      final users = FakeUsersRepository(preview: _invitationAsOperator);
       final router = await pumpAccept(tester, users: users, user: null);
 
       expect(find.text('Connexion requise'), findsOneWidget);

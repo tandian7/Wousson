@@ -46,7 +46,7 @@ export async function run(client) {
   const clients = [
     ['un responsable', ids.aManager],
     ['un gestionnaire', ids.aOperator],
-    ['un agent terrain', ids.aAgent],
+    ['un second gestionnaire', ids.aOperator2],
   ];
 
   for (const [label, userId] of clients) {
@@ -280,7 +280,7 @@ export async function run(client) {
       'select public.delete_organization($1, $2)',
       [ids.orgA, 'x'],
     ],
-    ['remove_member', 'select public.remove_member($1)', [ids.aAgent]],
+    ['remove_member', 'select public.remove_member($1)', [ids.aOperator2]],
     ['purge_closed_invitations', 'select public.purge_closed_invitations()', []],
   ];
 

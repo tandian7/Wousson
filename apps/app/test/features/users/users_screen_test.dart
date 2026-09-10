@@ -271,7 +271,7 @@ void main() {
             Invitation(
               id: 'inv-1',
               email: 'nouveau@demo.invalid',
-              role: OrgRole.fieldAgent,
+              role: OrgRole.farmOperator,
               status: InvitationStatus.pending,
               createdAt: DateTime.utc(2026, 2),
               expiresAt: DateTime.utc(2026, 12),
@@ -288,7 +288,7 @@ void main() {
     Invitation invitation(String id, InvitationStatus status) => Invitation(
       id: id,
       email: '$id@demo.invalid',
-      role: OrgRole.fieldAgent,
+      role: OrgRole.farmOperator,
       status: status,
       createdAt: DateTime.utc(2026, 2),
       expiresAt: DateTime.utc(2026, 12),
@@ -395,7 +395,7 @@ void main() {
         final invitation = Invitation(
           id: 'inv-1',
           email: 'x@demo.invalid',
-          role: OrgRole.fieldAgent,
+          role: OrgRole.farmOperator,
           status: InvitationStatus.pending,
           createdAt: DateTime.utc(2026),
           expiresAt: DateTime.utc(2026, 2),

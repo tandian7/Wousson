@@ -113,8 +113,8 @@ Failure describeFailure(Object error, {required String action}) {
 
   // LE RESEAU EST LE CAS LE PLUS FREQUENT SUR LE TERRAIN, et le seul ou
   // reessayer a un sens immediat. Le dire vaut mieux que « erreur
-  // inattendue » : l'agent sait alors qu'il doit chercher du reseau, pas un
-  // responsable.
+  // inattendue » : l'utilisateur sait alors qu'il doit chercher du reseau,
+  // pas un responsable.
   if (error is supabase.AuthRetryableFetchException || _reseau(technical)) {
     return Failure(
       kind: FailureKind.network,

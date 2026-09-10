@@ -22,7 +22,7 @@ void main() {
   );
 
   final manager = accessFor(OrgRole.farmManager);
-  final agent = accessFor(OrgRole.fieldAgent);
+  final gestionnaire = accessFor(OrgRole.farmOperator);
 
   test('chaque slug est unique et tient dans une URL', () {
     final slugs = SettingsTab.values.map((tab) => tab.slug).toList();
@@ -66,58 +66,60 @@ void main() {
   // avant retard : le gestionnaire les applique, il ne les fixe pas.
   test('l exploitation est reservee au responsable', () {
     expect(manager.can(Permissions.organizationsSettings), isTrue);
-    expect(agent.can(Permissions.organizationsSettings), isFalse);
+    expect(gestionnaire.can(Permissions.organizationsSettings), isFalse);
 
     expect(
       SettingsTab.visibleTo(manager, withSidebar: true),
       contains(SettingsTab.operations),
     );
     expect(
-      SettingsTab.visibleTo(agent, withSidebar: true),
+      SettingsTab.visibleTo(gestionnaire, withSidebar: true),
       isNot(contains(SettingsTab.operations)),
     );
   });
 
-  // ELLE NE SE CONTOURNE PAS PAR L'URL, comme la facturation. Le serveur
-  // refuserait, mais l'ecran ne doit pas ouvrir un panneau qui repondra
-  // par une erreur.
-  test('un agent ne l ouvre pas en tapant son adresse', () {
+  // LE FILTRE NE SE CONTOURNE PAS PAR L'URL. Sans ce controle,
+  // `/parametres?tab=exploitation` ouvrirait au gestionnaire une rubrique
+  // que sa colonne ne lui propose pas. Le serveur refuserait, mais l'ecran
+  // ne doit pas ouvrir un panneau qui repondra par une erreur.
+  test('un slug interdit ne s ouvre pas parce qu il est tape', () {
     expect(
       SettingsTab.resolve(
         SettingsTab.operations.slug,
-        agent,
+        gestionnaire,
         withSidebar: true,
       ),
       isNot(SettingsTab.operations),
     );
-  });
-
-  test('la facturation demande billing.read', () {
-    expect(manager.can(Permissions.billingRead), isTrue);
-    expect(agent.can(Permissions.billingRead), isFalse);
-
     expect(
-      SettingsTab.visibleTo(manager, withSidebar: true),
-      contains(SettingsTab.billing),
-    );
-    expect(
-      SettingsTab.visibleTo(agent, withSidebar: true),
-      isNot(contains(SettingsTab.billing)),
-    );
-  });
-
-  // LE FILTRE NE SE CONTOURNE PAS PAR L'URL. Sans ce controle,
-  // `/parametres?tab=facturation` ouvrirait a un agent de terrain une
-  // rubrique que sa colonne ne lui propose pas.
-  test('un slug interdit ne s ouvre pas parce qu il est tape', () {
-    expect(
-      SettingsTab.resolve(SettingsTab.billing.slug, agent, withSidebar: true),
-      isNot(SettingsTab.billing),
-    );
-    expect(
-      SettingsTab.resolve(SettingsTab.billing.slug, agent, withSidebar: true),
+      SettingsTab.resolve(
+        SettingsTab.operations.slug,
+        gestionnaire,
+        withSidebar: true,
+      ),
       SettingsTab.security,
     );
+  });
+
+  // LA FACTURATION SUIT `billing.read`, QUE LES DEUX ROLES CLIENTS ONT.
+  // Le responsable regle l'abonnement (`billing.pay`), le gestionnaire le
+  // consulte seulement -- c'est le panneau qui distingue les deux, pas sa
+  // presence dans la colonne.
+  //
+  // Ce test avait un role sans `billing.read` a lui opposer : l'agent
+  // terrain, retire par l'ADR-020. C'est `operations`, ci-dessus, qui porte
+  // desormais la preuve qu'une rubrique sans permission disparait.
+  test('la facturation demande billing.read', () {
+    for (final access in <AccessControl>[manager, gestionnaire]) {
+      expect(access.can(Permissions.billingRead), isTrue);
+      expect(
+        SettingsTab.visibleTo(access, withSidebar: true),
+        contains(SettingsTab.billing),
+      );
+    }
+
+    expect(manager.can(Permissions.billingPay), isTrue);
+    expect(gestionnaire.can(Permissions.billingPay), isFalse);
   });
 
   // ===================================================================

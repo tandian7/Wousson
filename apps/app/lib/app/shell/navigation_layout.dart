@@ -59,7 +59,7 @@ class AppTab {
 abstract final class NavigationLayouts {
   const NavigationLayouts._();
 
-  /// Onglet commun aux trois roles clients, toujours en cinquieme position.
+  /// Onglet commun a tous les roles, toujours en derniere position.
   ///
   /// Meme place pour un ouvrier et pour un proprietaire : c'est le seul
   /// repere partage de tout le produit.
@@ -71,46 +71,7 @@ abstract final class NavigationLayouts {
     permission: Permissions.profileRead,
   );
 
-  /// Agent terrain : saisir, sans reflechir a la navigation.
-  ///
-  /// Ouvre sur Collecte, pas sur un tableau de bord : sa journee a une
-  /// seule chose a produire.
-  ///
-  /// La declaration de mortalite n'occupe plus la barre : elle est passee
-  /// dans « Autres fonctionnalites ». Voir la note de `RoleExtras` : c'est
-  /// un geste quotidien, et sa place hors de la barre est a reconsiderer.
-  static const List<AppTab> fieldAgent = <AppTab>[
-    AppTab(
-      path: '/collection',
-      label: 'Collecte',
-      icon: Icons.egg_outlined,
-      selectedIcon: Icons.egg,
-      permission: Permissions.productionCreate,
-    ),
-    AppTab(
-      path: '/feed',
-      label: 'Aliment',
-      icon: Icons.grain_outlined,
-      selectedIcon: Icons.grain,
-      permission: Permissions.inventoryConsume,
-    ),
-    AppTab(
-      path: '/history',
-      label: 'Historique',
-      icon: Icons.history_outlined,
-      selectedIcon: Icons.history,
-      permission: Permissions.productionRead,
-    ),
-    AppTab(
-      path: '/account',
-      label: 'Compte',
-      icon: Icons.person_outline,
-      selectedIcon: Icons.person,
-      permission: Permissions.profileRead,
-    ),
-  ];
-
-  /// Gestionnaire ferme : le bras administratif.
+  /// Gestionnaire ferme : il fait tourner la ferme.
   ///
   /// Ventes et Depenses restent separes malgre la tentation de les fondre
   /// en « Finances » : ce sont deux gestes differents, a deux moments
@@ -121,9 +82,26 @@ abstract final class NavigationLayouts {
   /// notifications signalent -- collecte manquante, stock sous le seuil,
   /// creance en retard -- et sa cloche d'onglet ne se distinguait pas de
   /// celle de la barre haute. Deux ecrans pour le meme contenu obligeaient
-  /// a choisir entre deux portes identiques. Le gestionnaire arrive donc
-  /// desormais sur Stocks, son premier geste de la journee.
+  /// a choisir entre deux portes identiques.
+  ///
+  /// IL OUVRE SUR COLLECTE depuis l'ADR-020, qui lui a transfere les gestes
+  /// de l'agent terrain. C'est le seul de sa journee qui a une heure :
+  /// manquer le soir est definitif, alors qu'un achat d'aliment se note le
+  /// lendemain sans que rien ne soit perdu.
+  ///
+  /// Aliment, Historique et Mortalites n'ont pas trouve de place : la barre
+  /// est pleine a cinq, et ils vivent dans « Autres fonctionnalites ». La
+  /// mortalite est un geste QUOTIDIEN hors de la barre, ce qui reste le
+  /// defaut connu du produit -- sa fusion dans l'ecran Collecte est la
+  /// piste, pas une entree de plus.
   static const List<AppTab> farmOperator = <AppTab>[
+    AppTab(
+      path: '/collection',
+      label: 'Collecte',
+      icon: Icons.egg_outlined,
+      selectedIcon: Icons.egg,
+      permission: Permissions.productionCreate,
+    ),
     AppTab(
       path: '/inventory',
       label: 'Stocks',
@@ -262,7 +240,6 @@ abstract final class NavigationLayouts {
   ///
   /// Sert aux tests, qui verifient chaque disposition contre la matrice.
   static const Map<String, List<AppTab>> byRole = <String, List<AppTab>>{
-    'field_agent': fieldAgent,
     'farm_operator': farmOperator,
     'farm_manager': farmManager,
     'platform_admin': platformAdmin,
@@ -271,8 +248,8 @@ abstract final class NavigationLayouts {
 
 /// Sections de l'ecran Compte communes a TOUS les profils.
 ///
-/// Un agent terrain et un administrateur Wousson y trouvent la meme chose,
-/// au meme endroit. Seule la liste des autres fonctionnalites change.
+/// Un gestionnaire de ferme et un administrateur Wousson y trouvent la meme
+/// chose, au meme endroit. Seule la liste des autres fonctionnalites change.
 abstract final class AccountSections {
   const AccountSections._();
 
@@ -381,7 +358,6 @@ List<AppTab> layoutFor(AccessControl access) {
   if (!scope.isActiveMember) return const <AppTab>[];
 
   return switch (scope.role!) {
-    OrgRole.fieldAgent => NavigationLayouts.fieldAgent,
     OrgRole.farmOperator => NavigationLayouts.farmOperator,
     OrgRole.farmManager => NavigationLayouts.farmManager,
   };
@@ -391,8 +367,8 @@ List<AppTab> layoutFor(AccessControl access) {
 ///
 /// Le filtrage n'est pas decoratif. C'est lui qui garantit qu'une
 /// disposition ne peut jamais promettre un ecran auquel l'utilisateur n'a
-/// pas droit : si quelqu'un ajoutait Finances a l'agent terrain, l'onglet
-/// disparaitrait faute de `finance.read` au lieu de mener a un ecran vide.
+/// pas droit : si quelqu'un ajoutait Marges au gestionnaire, l'onglet
+/// disparaitrait faute de `reports.read` au lieu de mener a un ecran vide.
 List<AppTab> tabsFor(AccessControl access) =>
     layoutFor(access).where((tab) => access.can(tab.permission)).toList();
 

@@ -130,7 +130,7 @@ void main() {
           accessScopeProvider.overrideWith(
             (ref) async => scope ?? const AccessScope.signedOut(),
           ),
-          // L'ecran d'accueil de l'agent est la Collecte, qui lit Supabase :
+          // L'accueil du gestionnaire est la Collecte, qui lit Supabase :
           // des appels reseau reels, que `pumpAndSettle` attendrait
           // indefiniment. Ce fichier teste la NAVIGATION, pas le contenu
           // des ecrans.
@@ -204,14 +204,9 @@ void main() {
     // Le tableau de l'ADR-005, verifie a l'ecran et non sur le papier.
     final layouts = <(String, AccessScope, List<String>)>[
       (
-        'Agent terrain',
-        stubScopeFor(OrgRole.fieldAgent),
-        <String>['Collecte', 'Aliment', 'Historique', 'Compte'],
-      ),
-      (
         'Gestionnaire ferme',
         stubScopeFor(OrgRole.farmOperator),
-        <String>['Stocks', 'Ventes', 'Depenses', 'Compte'],
+        <String>['Collecte', 'Stocks', 'Ventes', 'Depenses', 'Compte'],
       ),
       (
         'Responsable ferme',
@@ -251,10 +246,9 @@ void main() {
     final entries = <(String, AccessScope, String)>[
       ('Admin Wousson', _stubPlatformScope, 'Clients'),
       ('Responsable ferme', stubScopeFor(OrgRole.farmManager), 'Effectif'),
-      // Stocks depuis que « Activite » a ete retire : cet ecran repetait ce
-      // que la cloche des notifications signale deja.
-      ('Gestionnaire ferme', stubScopeFor(OrgRole.farmOperator), 'Stocks'),
-      ('Agent terrain', stubScopeFor(OrgRole.fieldAgent), 'Collecte'),
+      // Collecte depuis l'ADR-020 : c'est le seul geste de sa journee qui
+      // a une heure, et le manquer est definitif.
+      ('Gestionnaire ferme', stubScopeFor(OrgRole.farmOperator), 'Collecte'),
     ];
 
     for (final (label, scope, entryScreen) in entries) {
@@ -270,46 +264,29 @@ void main() {
       });
     }
 
-    testWidgets('l agent terrain n ouvre pas sur un tableau de bord', (
-      tester,
-    ) async {
-      await pumpApp(
-        tester,
-        user: _user,
-        scope: stubScopeFor(OrgRole.fieldAgent),
-        size: const Size(1000, 900),
-      );
+    testWidgets('personne n ouvre sur un tableau de bord', (tester) async {
+      for (final scope in <AccessScope>[
+        stubScopeFor(OrgRole.farmOperator),
+        stubScopeFor(OrgRole.farmManager),
+      ]) {
+        await pumpApp(
+          tester,
+          user: _user,
+          scope: scope,
+          size: const Size(1000, 900),
+        );
 
-      expect(
-        find.text('Accueil'),
-        findsNothing,
-        reason: 'sa journee a une seule chose a produire',
-      );
+        expect(
+          find.text('Accueil'),
+          findsNothing,
+          reason:
+              'un ecran d ouverture repond a une question, il ne les empile pas',
+        );
+      }
     });
   });
 
   group('Ce qu un role ne voit pas', () {
-    testWidgets('un agent terrain n a aucune entree financiere', (
-      tester,
-    ) async {
-      await pumpApp(
-        tester,
-        user: _user,
-        scope: stubScopeFor(OrgRole.fieldAgent),
-        size: const Size(1000, 900),
-      );
-
-      for (final absent in <String>[
-        'Finances',
-        'Ventes',
-        'Depenses',
-        'Utilisateurs',
-        'Clients',
-      ]) {
-        expect(find.text(absent), findsNothing, reason: 'interdit a l agent');
-      }
-    });
-
     testWidgets('un gestionnaire ne gere pas les utilisateurs', (tester) async {
       await pumpApp(
         tester,
@@ -420,20 +397,20 @@ void main() {
       }
     });
 
-    testWidgets('un agent terrain n a pas de groupe Finances', (tester) async {
+    testWidgets('un gestionnaire n a pas de groupe Plateforme', (tester) async {
       // Meme filtrage que sur telephone : `access.can(...)`, et rien
       // d'autre. Il n'y a pas de permissions propres au Web.
       await pumpApp(
         tester,
         user: _user,
-        scope: stubScopeFor(OrgRole.fieldAgent),
+        scope: stubScopeFor(OrgRole.farmOperator),
         size: const Size(1400, 900),
       );
 
       expect(find.byType(WebSidebar), findsOneWidget);
-      expect(find.text('FINANCES'), findsNothing);
       expect(find.text('PLATEFORME'), findsNothing);
       expect(find.text('PRODUCTION'), findsOneWidget);
+      expect(find.text('FINANCES'), findsOneWidget);
     });
 
     testWidgets('la barre d onglets ne change pas avec la taille', (
@@ -465,7 +442,7 @@ void main() {
             'seule la presentation change avec la taille, jamais le metier. '
             'Onglets comptes : $counts',
       );
-      expect(counts.first, 4);
+      expect(counts.first, 5);
     });
   });
   group('Liens de courriel', () {

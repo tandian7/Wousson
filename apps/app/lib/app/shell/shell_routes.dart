@@ -240,7 +240,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     parentTab: '/finance',
   ),
 
-  // --- Agent terrain -----------------------------------------------------
+  // --- Gestes de terrain ---------------------------------------------------
   ShellRouteSpec(
     path: '/collection',
     title: 'Collecte',

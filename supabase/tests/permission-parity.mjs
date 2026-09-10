@@ -99,11 +99,11 @@ function buildProbes() {
     },
     'invitations.manage': {
       kind: 'write',
-      // La ferme est obligatoire pour un agent : le role decide du
+      // La ferme est obligatoire pour un gestionnaire : le role decide du
       // rattachement, et le trigger `invitations_scope_guard` le tient.
       sql: `insert into public.invitations
               (organization_id, farm_id, email, role, token_hash, expires_at)
-            values ($1, $2, 'sonde@test.invalid', 'field_agent',
+            values ($1, $2, 'sonde@test.invalid', 'farm_operator',
                     'sonde-' || gen_random_uuid(), now() + interval '7 days')`,
       params: [ids.orgA, ids.farmA1],
     },
@@ -245,7 +245,6 @@ function buildProbes() {
 const USER_FOR_ROLE = {
   farm_manager: () => ids.aManager,
   farm_operator: () => ids.aOperator,
-  field_agent: () => ids.aAgent,
   platform_admin: () => ids.platform,
 };
 

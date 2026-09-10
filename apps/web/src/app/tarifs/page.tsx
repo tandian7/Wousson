@@ -179,9 +179,9 @@ export default function PricingPage() {
           <div className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80">
             <p>
               Nous ouvrons votre organisation et votre première ferme, puis vous
-              invitez votre équipe. Un agent et un gestionnaire se rattachent à
-              une ferme, un responsable couvre l&apos;organisation : ce
-              rattachement décide de ce que chacun voit.
+              invitez votre équipe. Un gestionnaire se rattache à une ferme, un
+              responsable couvre l&apos;organisation : ce rattachement décide de
+              ce que chacun voit.
             </p>
             <p>
               Il n&apos;y a pas d&apos;inscription en libre-service

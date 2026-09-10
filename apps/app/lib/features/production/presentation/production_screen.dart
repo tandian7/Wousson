@@ -18,7 +18,7 @@ import 'collection_providers.dart';
 /// Production d'oeufs : ce qui sort de la ferme, et ce qui reste a saisir.
 ///
 /// AUCUNE SAISIE ICI. Le responsable lit la production, il ne la produit
-/// pas : compter les oeufs est le geste de l'agent, et le partager rendait
+/// pas : compter les oeufs est le geste du gestionnaire, et le partager rendait
 /// indiscernable qui avait reellement compte. L'ecran a porte un bouton de
 /// saisie un temps ; il a ete retire avec `production.create`.
 ///
@@ -118,7 +118,7 @@ class _TodayEntry extends ConsumerWidget {
 
     // Tant que la lecture n'a pas abouti, on n'affirme RIEN sur la journee.
     // Annoncer « aucune collecte » avant d'avoir la reponse ferait croire a
-    // un oubli de l'agent qui n'a pas eu lieu.
+    // un oubli qui n'a pas eu lieu.
     return today.when(
       loading: () => const WoussonCard(
         title: 'Aujourd hui',

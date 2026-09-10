@@ -16,20 +16,21 @@ import '../domain/egg_collection.dart';
 import 'collection_providers.dart';
 import 'correct_collection_sheet.dart';
 
-/// Les saisies de l'agent, et le seul endroit ou il peut les corriger.
+/// Les saisies du gestionnaire, et le seul endroit ou il peut les corriger.
 ///
 /// L'ECRAN COLLECTE Y RENVOYAIT SANS QU'IL EXISTE. « Corrigez celle-ci
 /// depuis Historique » pointait vers une page vide : l'application promettait
 /// une porte qui n'etait pas la.
 ///
-/// CORRIGER N'EST PAS SUPPRIMER. Une collecte se reprend -- l'agent a compte
-/// 14 alveoles au lieu de 15 -- mais rien ne s'efface : `production.update`
-/// modifie la ligne, et l'agent n'a aucun droit de suppression. C'est ce que
+/// CORRIGER N'EST PAS SUPPRIMER. Une collecte se reprend -- 14 alveoles
+/// comptees au lieu de 15 -- mais rien ne s'efface : `production.update`
+/// modifie la ligne, et personne n'a de droit de suppression. C'est ce que
 /// PostgreSQL applique, pas seulement l'interface.
 ///
 /// UNE MORTALITE, ELLE, NE SE CORRIGE PAS DU TOUT. `livestock_events` n'a
 /// aucune policy de mise a jour : l'ADR-003 impose la contre-passation, et
-/// c'est un geste de responsable. L'agent la voit, il ne la reprend pas.
+/// c'est un geste de responsable. Le gestionnaire la voit, il ne la reprend
+/// pas.
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
 
@@ -273,7 +274,7 @@ class _CollectionRow extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
       child: WoussonCard(
         // Toucher la carte ouvre la correction. Un bouton par ligne
-        // encombrerait une liste que l'agent parcourt surtout pour lire.
+        // encombrerait une liste qu'on parcourt surtout pour lire.
         onTap: canCorrect ? () => _correct(context) : null,
         child: Row(
           children: <Widget>[

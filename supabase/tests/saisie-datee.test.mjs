@@ -60,7 +60,7 @@ export async function run(client) {
          (organization_id, farm_id, collection_date, trays, units,
           operation_id, created_by)
        values ($1, $2, ${ilYA(jours)}, 10, 0, gen_random_uuid(), $3)`,
-      [ids.orgA, ids.farmA1, ids.aAgent],
+      [ids.orgA, ids.farmA1, ids.aOperator2],
     );
     check(`${libelle} : acceptee`, code === null, `obtenu ${code}`);
   }
@@ -74,7 +74,7 @@ export async function run(client) {
        (organization_id, farm_id, collection_date, trays, units,
         operation_id, created_by)
      values ($1, $2, ${ilYA(200)}, 10, 0, gen_random_uuid(), $3)`,
-    [ids.orgA, ids.farmA2, ids.aAgent],
+    [ids.orgA, ids.farmA2, ids.aOperator2],
   );
   check(
     'une reprise de cahier ne bute plus sur trois mois',
@@ -92,7 +92,7 @@ export async function run(client) {
   const ecritures = [
     [
       'une collecte',
-      [ids.orgA, ids.farmA2, ids.aAgent],
+      [ids.orgA, ids.farmA2, ids.aOperator2],
       `insert into public.egg_collections
          (organization_id, farm_id, collection_date, trays, units,
           operation_id, created_by)
@@ -100,7 +100,7 @@ export async function run(client) {
     ],
     [
       'une depense',
-      [ids.orgA, ids.farmA1, ids.aAgent],
+      [ids.orgA, ids.farmA1, ids.aOperator2],
       `insert into public.expenses
          (organization_id, farm_id, category, amount, currency, incurred_on,
           operation_id, created_by)
@@ -118,7 +118,7 @@ export async function run(client) {
     ],
     [
       'un mouvement de stock',
-      [ids.orgA, ids.farmA1, ids.aAgent, ids.itemA1],
+      [ids.orgA, ids.farmA1, ids.aOperator2, ids.itemA1],
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
           occurred_on, operation_id, created_by)
@@ -127,7 +127,7 @@ export async function run(client) {
     ],
     [
       'un evenement de cheptel',
-      [ids.orgA, ids.farmA1, ids.aAgent],
+      [ids.orgA, ids.farmA1, ids.aOperator2],
       `insert into public.livestock_events
          (organization_id, farm_id, event_type, quantity, occurred_on,
           operation_id, created_by)
@@ -277,36 +277,36 @@ export async function run(client) {
   );
 
   // LE VRAI CHEMIN DU CLIENT. Les insertions precedentes passent par le
-  // role de la suite ; celle-ci passe par l'agent, avec ses policies.
-  const parLAgent = await asUser(client, ids.aAgent, () =>
+  // role de la suite ; celle-ci passe par un gestionnaire, avec ses policies.
+  const parLeGestionnaire = await asUser(client, ids.aOperator2, () =>
     tenter(
       client,
       `insert into public.egg_collections
          (organization_id, farm_id, collection_date, trays, units,
           operation_id, created_by)
        values ($1, $2, ${dans(2)}, 10, 0, gen_random_uuid(), $3)`,
-      [ids.orgA, ids.farmA1, ids.aAgent],
+      [ids.orgA, ids.farmA1, ids.aOperator2],
     ),
   );
   check(
-    'un agent ne date pas de demain, meme en appelant l API',
-    parLAgent === DATE_FUTURE,
-    `obtenu ${parLAgent ?? 'accepte'}`,
+    'un gestionnaire ne date pas de demain, meme en appelant l API',
+    parLeGestionnaire === DATE_FUTURE,
+    `obtenu ${parLeGestionnaire ?? 'accepte'}`,
   );
 
-  const rattrapageParLAgent = await asUser(client, ids.aAgent, () =>
+  const rattrapageParLeGestionnaire = await asUser(client, ids.aOperator2, () =>
     tenter(
       client,
       `insert into public.egg_collections
          (organization_id, farm_id, collection_date, trays, units,
           operation_id, created_by)
        values ($1, $2, ${ilYA(900)}, 10, 0, gen_random_uuid(), $3)`,
-      [ids.orgA, ids.farmA1, ids.aAgent],
+      [ids.orgA, ids.farmA1, ids.aOperator2],
     ),
   );
   check(
-    'un agent reprend un cahier de plus de deux ans',
-    rattrapageParLAgent === null,
-    `obtenu ${rattrapageParLAgent}`,
+    'un gestionnaire reprend un cahier de plus de deux ans',
+    rattrapageParLeGestionnaire === null,
+    `obtenu ${rattrapageParLeGestionnaire}`,
   );
 }

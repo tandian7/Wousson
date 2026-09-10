@@ -30,8 +30,7 @@ void main() {
     // Quatre ou cinq, selon ce que le travail quotidien du role exige. Ce
     // qu'il fait rarement descend dans « Autres fonctionnalites ».
     const expected = <String, int>{
-      'field_agent': 4,
-      'farm_operator': 4,
+      'farm_operator': 5,
       'farm_manager': 4,
       'platform_admin': 5,
     };
@@ -134,16 +133,26 @@ void main() {
         Permissions.farmsUpdate,
       ),
       (
-        'field_agent',
-        accessFor(OrgRole.fieldAgent),
+        'farm_operator',
+        accessFor(OrgRole.farmOperator),
         '/livestock',
         Permissions.livestockRead,
       ),
       (
-        'field_agent',
-        accessFor(OrgRole.fieldAgent),
+        'farm_operator',
+        accessFor(OrgRole.farmOperator),
+        // LE CAS LE PLUS COUTEUX DE CETTE LISTE. Declarer une mortalite est
+        // un geste QUOTIDIEN, et sa barre est pleine a cinq. L'ADR-020 le
+        // laisse hors barre en connaissance de cause ; la piste reste sa
+        // fusion dans l'ecran Collecte, pas une sixieme entree.
         '/mortality',
         Permissions.livestockMortalityCreate,
+      ),
+      (
+        'farm_operator',
+        accessFor(OrgRole.farmOperator),
+        '/feed',
+        Permissions.inventoryConsume,
       ),
     ];
 
@@ -380,27 +389,19 @@ void main() {
     const common = <String>['/parametres'];
 
     final surfaces = <String, (AccessControl, List<String>)>{
-      // UN GESTE, UN ROLE. Ces trois listes ne doivent presque pas se
-      // recouper : ce qui s'y repete est de la consultation, jamais une
-      // action. Voir la matrice de `permissions.dart`.
-      'field_agent': (
-        accessFor(OrgRole.fieldAgent),
-        <String>[
-          // Onglets : ses gestes quotidiens.
-          '/collection', '/feed', '/history', '/account',
-          // Hors onglets : declarer une mortalite, et consulter le cheptel
-          // sur lequel il saisit.
-          '/mortality', '/livestock',
-        ],
-      ),
+      // UN GESTE, UN ROLE. Ces listes ne doivent presque pas se recouper :
+      // ce qui s'y repete est de la consultation, jamais une action. Voir
+      // la matrice de `permissions.dart`.
       'farm_operator': (
         accessFor(OrgRole.farmOperator),
         <String>[
-          // Onglets : les stocks, les deux ecritures.
-          '/inventory', '/sales', '/expenses', '/account',
-          // Hors onglets : les creances qu'il relance, le cheptel qu'il
-          // consulte, et les mouvements qu'il enregistre -- arrivages,
-          // reformes, transferts.
+          // Onglets : la collecte du soir, les stocks, les deux ecritures.
+          '/collection', '/inventory', '/sales', '/expenses', '/account',
+          // Hors onglets : les gestes de terrain qui n'ont pas trouve de
+          // place -- sortir l'aliment, relire ses saisies, declarer une
+          // mortalite --, les creances qu'il relance, le cheptel qu'il
+          // consulte, et les mouvements qu'il enregistre.
+          '/feed', '/history', '/mortality',
           '/receivables', '/livestock', '/arrivals', '/movements',
         ],
       ),

@@ -131,7 +131,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Le role par defaut est agent terrain : il exige une ferme, et la
+    // Le role par defaut est gestionnaire : il exige une ferme, et la
     // feuille refuserait l'envoi sans elle.
     await tester.tap(find.byType(DropdownButtonFormField<String>));
     await tester.pumpAndSettle();
@@ -156,7 +156,7 @@ void main() {
         code: '23514',
         details:
             'Failing row contains (7c1e, org-a, farm-1, '
-            'nouvelle@demo.invalid, field_agent).',
+            'nouvelle@demo.invalid, farm_operator).',
       ),
     );
     await envoyer(tester);

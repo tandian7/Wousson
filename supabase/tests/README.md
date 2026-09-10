@@ -82,7 +82,7 @@ volontairement sept failles et exige que la suite les detecte :
 | `egg_collections` lisible par tous | fuite inter-organisations |
 | Le statut du membre n'est plus verifie | suspension sans effet |
 | `TRUNCATE` rendu a `authenticated` | destruction possible hors RLS |
-| L'agent terrain peut lire les depenses | la base autorise ce que l'interface masque |
+| Le responsable peut declarer une mortalite | la base autorise ce que l'interface masque |
 | Le responsable perd la creation de ferme | l'interface autorise ce que la base refuse |
 | La contrainte de rejeu disparait | un reessai cree un doublon de collecte |
 | Un agregat passe en `security definer` | tunnel multi-tenant en lecture |

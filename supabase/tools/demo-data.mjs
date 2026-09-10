@@ -207,7 +207,9 @@ export const DEMO_ORG = {
       id: '11111111-1111-4111-8111-00000000aa03',
       email: `fatoumata.camara${DEMO_DOMAIN}`,
       fullName: 'Fatoumata Camara',
-      role: 'field_agent',
+      // Agent terrain jusqu'a l'ADR-020, qui a retire le role. Second
+      // gestionnaire de la ferme : `field_agent` serait refuse en base.
+      role: 'farm_operator',
       farms: ['11111111-1111-4111-8111-0000000000f1'],
     },
   ],

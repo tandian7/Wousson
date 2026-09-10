@@ -61,10 +61,12 @@ export async function run(client) {
 
   // LA PROPRIETE CENTRALE. `user_id = auth.uid()` est la seule regle de
   // lecture : ni le responsable ni personne ne lit la boite d'un autre.
-  const vuesParLAgent = await asUser(client, ids.aAgent, () => inboxOf(client));
+  const vuesParLeGestionnaire = await asUser(client, ids.aOperator2, () =>
+    inboxOf(client),
+  );
   expectEqual(
-    'l agent ne voit rien de la boite du responsable',
-    vuesParLAgent.length,
+    'un gestionnaire ne voit rien de la boite du responsable',
+    vuesParLeGestionnaire.length,
     0,
   );
 
@@ -141,43 +143,58 @@ export async function run(client) {
   group('Chaque role ne recoit que ce qui le regarde');
   // ===================================================================
 
-  await asUser(client, ids.aAgent, () => refresh(client));
-  const boiteAgent = await asUser(client, ids.aAgent, () => inboxOf(client));
+  // Depuis l'ADR-020, les trois alertes concernent les deux roles : le
+  // gestionnaire ramasse les oeufs ET tient les creances. La separation
+  // qui tenait ici etait celle de l'agent terrain, sans acces aux finances.
+  for (const [libelle, userId] of [
+    ['le gestionnaire', ids.aOperator],
+    ['le second gestionnaire', ids.aOperator2],
+  ]) {
+    await asUser(client, userId, () => refresh(client));
+    const boite = await asUser(client, userId, () => inboxOf(client));
+    const recues = boite.map((n) => n.kind).join(', ');
 
-  // L'AGENT NE SAIT RIEN DES CREANCES. Le titre d'une alerte de creance
-  // porte le nom d'un client et un montant : la lui montrer ouvrirait une
-  // donnee financiere a un role qui n'y a aucun acces par ailleurs.
-  expectEqual(
-    'aucune creance chez l agent',
-    boiteAgent.filter((n) => n.kind === 'receivable_overdue').length,
-    0,
-  );
-  check(
-    'mais bien les collectes manquantes',
-    boiteAgent.some((n) => n.kind === 'collection_missing'),
-    boiteAgent.map((n) => n.kind).join(', '),
-  );
-
-  await asUser(client, ids.aOperator, () => refresh(client));
-  const boiteGestionnaire = await asUser(client, ids.aOperator, () =>
-    inboxOf(client),
-  );
-  check(
-    'le gestionnaire recoit les creances',
-    boiteGestionnaire.some((n) => n.kind === 'receivable_overdue'),
-    boiteGestionnaire.map((n) => n.kind).join(', '),
-  );
-  expectEqual(
-    'et pas les collectes manquantes, qu il ne ramasse pas',
-    boiteGestionnaire.filter((n) => n.kind === 'collection_missing').length,
-    0,
-  );
+    check(
+      `${libelle} recoit les creances`,
+      boite.some((n) => n.kind === 'receivable_overdue'),
+      recues,
+    );
+    check(
+      `${libelle} recoit les collectes manquantes, qu il ramasse`,
+      boite.some((n) => n.kind === 'collection_missing'),
+      recues,
+    );
+  }
 
   // ===================================================================
   group('Un role ne s abonne pas a ce qui ne le regarde pas');
   // ===================================================================
+  //
+  // Plus aucune alerte n'echappe a un role client : le garde-fou de
+  // `set_notification_preference` ne se declenche donc plus avec l'audience
+  // reelle. Il reste le seul rempart le jour ou elle se resserrera, et se
+  // verifie sur une audience retrecie le temps de ce groupe.
 
-  const abonnementInterdit = await asUser(client, ids.aAgent, () =>
+  await client.query('savepoint audience_retrecie');
+  await client.query(
+    `create or replace function app.notification_audience(
+       p_kind public.notification_kind
+     )
+     returns public.org_role[]
+     language sql
+     immutable
+     set search_path = ''
+     as $fn$
+       select case p_kind
+         when 'receivable_overdue' then
+           array['farm_manager']::public.org_role[]
+         else
+           array['farm_manager', 'farm_operator']::public.org_role[]
+       end;
+     $fn$`,
+  );
+
+  const abonnementInterdit = await asUser(client, ids.aOperator2, () =>
     callOrCode(
       client,
       `select public.set_notification_preference(
@@ -185,12 +202,12 @@ export async function run(client) {
     ),
   );
   check(
-    'un agent ne peut pas s abonner aux creances',
+    'hors de l audience, l abonnement est refuse',
     !abonnementInterdit.ok && abonnementInterdit.code === DENIED,
     abonnementInterdit.code ?? 'accepte',
   );
 
-  const abonnementPermis = await asUser(client, ids.aAgent, () =>
+  const abonnementPermis = await asUser(client, ids.aOperator2, () =>
     callOrCode(
       client,
       `select public.set_notification_preference(
@@ -198,9 +215,25 @@ export async function run(client) {
     ),
   );
   check(
-    'mais bien aux collectes manquantes',
+    'dans l audience, il passe',
     abonnementPermis.ok,
     abonnementPermis.code ?? '',
+  );
+
+  await client.query('rollback to savepoint audience_retrecie');
+  await client.query('release savepoint audience_retrecie');
+
+  const abonnementReel = await asUser(client, ids.aOperator2, () =>
+    callOrCode(
+      client,
+      `select public.set_notification_preference(
+                'receivable_overdue', 'in_app', true)`,
+    ),
+  );
+  check(
+    'avec l audience reelle, le gestionnaire s abonne aux creances',
+    abonnementReel.ok,
+    abonnementReel.code ?? '',
   );
 
   // ===================================================================
@@ -242,7 +275,7 @@ export async function run(client) {
 
   // L'article des fixtures porte 500 kg et aucun seuil : `null` signifie
   // explicitement « ne me previens pas pour celui-la ».
-  const sansSeuil = await asUser(client, ids.aAgent, () =>
+  const sansSeuil = await asUser(client, ids.aOperator2, () =>
     inboxOf(client, 'inventory_low'),
   );
   expectEqual('sans seuil, aucune alerte', sansSeuil.length, 0);
@@ -252,10 +285,10 @@ export async function run(client) {
     [ids.itemA1],
   );
 
-  await asUser(client, ids.aAgent, () => refresh(client));
+  await asUser(client, ids.aOperator2, () => refresh(client));
   expectEqual(
     'un stock au-dessus du seuil n alerte pas',
-    (await asUser(client, ids.aAgent, () => inboxOf(client, 'inventory_low')))
+    (await asUser(client, ids.aOperator2, () => inboxOf(client, 'inventory_low')))
       .length,
     0,
   );
@@ -265,8 +298,8 @@ export async function run(client) {
     [ids.itemA1],
   );
 
-  await asUser(client, ids.aAgent, () => refresh(client));
-  const sousLeSeuil = await asUser(client, ids.aAgent, () =>
+  await asUser(client, ids.aOperator2, () => refresh(client));
+  const sousLeSeuil = await asUser(client, ids.aOperator2, () =>
     inboxOf(client, 'inventory_low'),
   );
   expectEqual('sous le seuil, une alerte', sousLeSeuil.length, 1);
@@ -283,12 +316,12 @@ export async function run(client) {
   await client.query(
     `update public.notifications set occurred_on = occurred_on - 1
       where user_id = $1 and kind = 'inventory_low'`,
-    [ids.aAgent],
+    [ids.aOperator2],
   );
-  await asUser(client, ids.aAgent, () => refresh(client));
+  await asUser(client, ids.aOperator2, () => refresh(client));
   expectEqual(
     'non lue, elle ne se dedouble pas le lendemain',
-    (await asUser(client, ids.aAgent, () => inboxOf(client, 'inventory_low')))
+    (await asUser(client, ids.aOperator2, () => inboxOf(client, 'inventory_low')))
       .length,
     1,
   );
@@ -302,14 +335,14 @@ export async function run(client) {
       where o.id = notifications.organization_id
         and notifications.user_id = $1
         and notifications.kind = 'inventory_low'`,
-    [ids.aAgent],
+    [ids.aOperator2],
   );
 
   // ===================================================================
   group('Les collectes manquantes sont bornees');
   // ===================================================================
 
-  const manquantes = await asUser(client, ids.aAgent, () =>
+  const manquantes = await asUser(client, ids.aOperator2, () =>
     inboxOf(client, 'collection_missing'),
   );
 
@@ -323,7 +356,7 @@ export async function run(client) {
     )
   ).rows[0].j;
 
-  // LE JOUR EN COURS EST EXCLU : la collecte se fait quand l'agent
+  // LE JOUR EN COURS EST EXCLU : la collecte se fait quand on
   // ramasse, sans contrainte d'horaire. Reprocher a onze heures du matin
   // une collecte qui se fera a dix-sept serait un faux reproche.
   check(
@@ -345,14 +378,14 @@ export async function run(client) {
   group('Marquer comme lu');
   // ===================================================================
 
-  const marquees = await asUser(client, ids.aAgent, () =>
+  const marquees = await asUser(client, ids.aOperator2, () =>
     client
       .query('select public.mark_notifications_read() as n')
       .then((r) => Number(r.rows[0].n)),
   );
   check('tout se marque en un appel', marquees > 0, `${marquees}`);
 
-  const restantes = await asUser(client, ids.aAgent, () =>
+  const restantes = await asUser(client, ids.aOperator2, () =>
     client
       .query(
         'select count(*)::int as n from public.notifications where read_at is null',
@@ -361,7 +394,7 @@ export async function run(client) {
   );
   expectEqual('plus aucune non lue', restantes, 0);
 
-  const secondMarquage = await asUser(client, ids.aAgent, () =>
+  const secondMarquage = await asUser(client, ids.aOperator2, () =>
     client
       .query('select public.mark_notifications_read() as n')
       .then((r) => Number(r.rows[0].n)),
@@ -370,10 +403,10 @@ export async function run(client) {
 
   // LUE, MAIS PAS OUBLIEE. La contrainte d'unicite tient au-dela du
   // marquage : la meme journee ne produit pas une seconde ligne.
-  await asUser(client, ids.aAgent, () => refresh(client));
+  await asUser(client, ids.aOperator2, () => refresh(client));
   expectEqual(
     'le meme jour ne recree rien apres lecture',
-    await asUser(client, ids.aAgent, () =>
+    await asUser(client, ids.aOperator2, () =>
       client
         .query(
           'select count(*)::int as n from public.notifications where read_at is null',
@@ -387,7 +420,7 @@ export async function run(client) {
   group('Les reglages affiches disent ce qui concerne le role');
   // ===================================================================
 
-  const reglages = await asUser(client, ids.aAgent, () =>
+  const reglages = await asUser(client, ids.aOperator2, () =>
     client.query('select * from public.my_notification_preferences()'),
   );
   expectEqual(
@@ -400,9 +433,8 @@ export async function run(client) {
     .filter((r) => r.concerned)
     .map((r) => r.kind);
   check(
-    'un agent est concerne par le stock et la collecte, pas la creance',
-    new Set(concernes).size === 2 &&
-      !concernes.includes('receivable_overdue'),
+    'un gestionnaire est concerne par les trois alertes',
+    new Set(concernes).size === 3,
     [...new Set(concernes)].join(', '),
   );
 

@@ -1,37 +1,36 @@
-// Ce que l'agent terrain peut ecrire, et surtout ce qu'il ne peut pas.
+// Les gestes de terrain du gestionnaire, et surtout ce qu'il ne peut pas
+// en faire. Ils etaient ceux de l'agent terrain jusqu'a l'ADR-020.
 //
 // Ces verifications portent sur les DEUX ecrans qui viennent d'etre
 // construits -- Aliment et Historique -- et sur la regle produit qui les
-// encadre : l'agent corrige, il ne supprime ni n'annule jamais.
+// encadre : le gestionnaire corrige, il ne supprime ni n'annule jamais.
 //
 // Elles existent parce que masquer un bouton n'est pas une securite. Si
 // l'interface se trompait, PostgreSQL doit refuser.
 
-import { asUser, check, expectDenied, expectEqual, group } from './harness.mjs';
+import { asUser, check, expectEqual, group } from './harness.mjs';
 import { ids } from './fixtures.mjs';
 
-const DENIED = '42501';
-
 async function attempt(client, sql, params = []) {
-  await client.query('savepoint agent_try');
+  await client.query('savepoint terrain_try');
   try {
     const result = await client.query(sql, params);
-    await client.query('rollback to savepoint agent_try');
-    await client.query('release savepoint agent_try');
+    await client.query('rollback to savepoint terrain_try');
+    await client.query('release savepoint terrain_try');
     return { ok: true, rowCount: result.rowCount };
   } catch (error) {
-    await client.query('rollback to savepoint agent_try');
-    await client.query('release savepoint agent_try');
+    await client.query('rollback to savepoint terrain_try');
+    await client.query('release savepoint terrain_try');
     return { ok: false, rowCount: 0, code: error.code };
   }
 }
 
 export async function run(client) {
   // ===================================================================
-  group('Ecran Aliment : l agent sort du stock, il n en fait pas entrer');
+  group('Ecran Aliment : le gestionnaire fait entrer et sortir le stock');
   // ===================================================================
 
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     const consumption = await attempt(
       client,
       `insert into public.inventory_movements
@@ -42,7 +41,7 @@ export async function run(client) {
       [ids.orgA, ids.farmA1, ids.itemA1],
     );
     check(
-      'un agent enregistre une sortie d aliment',
+      'un gestionnaire enregistre une sortie d aliment',
       consumption.ok,
       `refuse avec ${consumption.code}`,
     );
@@ -56,15 +55,15 @@ export async function run(client) {
       [ids.orgA, ids.farmA1, ids.itemA1],
     );
     check(
-      'un agent declare une perte -- un sac creve se constate sur place',
+      'un gestionnaire declare une perte -- un sac creve se constate sur place',
       loss.ok,
       `refuse avec ${loss.code}`,
     );
 
-    // L'ACHAT EST UN GESTE DE GESTIONNAIRE. L'ecran Aliment de l'agent
-    // n'offre que la sortie ; si un jour il offrait l'entree, cette
-    // verification tomberait avant que le defaut n'atteigne un client.
-    const purchase = await expectDenied(
+    // L'entree et la sortie etaient partagees entre deux roles. Depuis
+    // l'ADR-020, le meme gestionnaire fait les deux : il n'existe plus de
+    // stock que l'on alimente sans pouvoir le distribuer.
+    const purchase = await attempt(
       client,
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
@@ -73,30 +72,34 @@ export async function run(client) {
                gen_random_uuid())`,
       [ids.orgA, ids.farmA1, ids.itemA1],
     );
-    expectEqual(
-      'un agent ne receptionne pas une livraison',
-      purchase,
-      DENIED,
+    check(
+      'le meme gestionnaire receptionne une livraison',
+      purchase.ok,
+      `refuse avec ${purchase.code}`,
     );
 
-    const item = await expectDenied(
+    const item = await attempt(
       client,
       `insert into public.inventory_items
          (organization_id, farm_id, name, category, unit)
-       values ($1, $2, 'Sonde agent', 'feed', 'kg')`,
+       values ($1, $2, 'Sonde gestionnaire', 'feed', 'kg')`,
       [ids.orgA, ids.farmA1],
     );
-    expectEqual('un agent ne cree pas un article de stock', item, DENIED);
+    check(
+      'et cree un article de stock',
+      item.ok,
+      `refuse avec ${item.code}`,
+    );
   });
 
   // ===================================================================
-  group('Ecran Historique : l agent corrige, il ne supprime jamais');
+  group('Ecran Historique : le gestionnaire corrige, il ne supprime jamais');
   // ===================================================================
 
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     // LA CORRECTION EST SON DROIT. Celui qui a compte est celui qui
     // reprend : le responsable qui corrigerait effacerait la seule trace
-    // de ce que l'agent a reellement vu.
+    // de ce que le gestionnaire a reellement vu.
     const correction = await attempt(
       client,
       `update public.egg_collections
@@ -105,7 +108,7 @@ export async function run(client) {
       [ids.collectionA1],
     );
     check(
-      'un agent corrige sa propre collecte',
+      'un gestionnaire corrige sa propre collecte',
       correction.ok && correction.rowCount === 1,
       `ok=${correction.ok} lignes=${correction.rowCount} code=${correction.code}`,
     );
@@ -119,7 +122,7 @@ export async function run(client) {
       [ids.collectionA1],
     );
     expectEqual(
-      'un agent ne supprime aucune collecte',
+      'un gestionnaire ne supprime aucune collecte',
       removal.rowCount,
       0,
     );
@@ -133,7 +136,7 @@ export async function run(client) {
       [ids.collectionA1],
     );
     expectEqual(
-      'un agent n annule pas une collecte en la vidant',
+      'un gestionnaire n annule pas une collecte en la vidant',
       emptied.code,
       '23514',
     );
@@ -143,7 +146,7 @@ export async function run(client) {
   group('Une mortalite declaree ne se reprend pas');
   // ===================================================================
 
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     // `livestock_events` n'a aucune policy de mise a jour ni de
     // suppression : l'ADR-003 impose la contre-passation. L'ecran
     // Historique montre donc les mortalites en lecture seule.
@@ -153,7 +156,7 @@ export async function run(client) {
       [ids.eventA1],
     );
     expectEqual(
-      'un agent ne modifie pas une mortalite declaree',
+      'un gestionnaire ne modifie pas une mortalite declaree',
       update.rowCount,
       0,
     );
@@ -164,7 +167,7 @@ export async function run(client) {
       [ids.eventA1],
     );
     expectEqual(
-      'un agent ne supprime pas une mortalite declaree',
+      'un gestionnaire ne supprime pas une mortalite declaree',
       removal.rowCount,
       0,
     );
@@ -174,14 +177,14 @@ export async function run(client) {
   group('Le stock lu par l ecran Aliment respecte le perimetre');
   // ===================================================================
 
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     const own = await client.query(
       `select count(*)::int as n from public.inventory_levels
         where farm_id = $1`,
       [ids.farmA1],
     );
     check(
-      'un agent lit le niveau de stock de sa ferme',
+      'un gestionnaire lit le niveau de stock de sa ferme',
       own.rows[0].n >= 0,
       `${own.rows[0].n}`,
     );

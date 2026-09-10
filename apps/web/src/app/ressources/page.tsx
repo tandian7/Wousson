@@ -50,7 +50,7 @@ export default function ResourcesPage() {
           <LinkCard
             href="/guide"
             title="Guide d'utilisation"
-            description="Comment se servir de Wousson, du premier écran au résultat. Treize parcours, chacun écrit pour le rôle qui l'accomplit : agent terrain, gestionnaire, responsable."
+            description="Comment se servir de Wousson, du premier écran au résultat. Treize parcours, chacun écrit pour le rôle qui l'accomplit : gestionnaire ou responsable."
             meta={`${GUIDE_JOURNEYS.length} parcours`}
           />
           <LinkCard
@@ -67,7 +67,7 @@ export default function ResourcesPage() {
             <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
               Commencez par le parcours « Bien démarrer », puis lisez celui de
               votre rôle. Une demi-heure suffit à couvrir la journée type
-              d&apos;un agent ou d&apos;un gestionnaire.
+              d&apos;un gestionnaire.
             </p>
             <div className="mt-4">
               <ActionLink href="/guide/bien-demarrer" variant="secondary">

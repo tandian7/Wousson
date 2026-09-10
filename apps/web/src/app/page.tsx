@@ -71,7 +71,7 @@ const CONTEXT = [
   {
     title: 'On saisit debout',
     body:
-      'L’agent compte à 18 h dans un poulailler, parfois avec des gants. ' +
+      'On compte à 18 h dans un poulailler, parfois avec des gants. ' +
       'Les écrans de saisie emploient de grands boutons plutôt qu’un ' +
       'clavier, et tiennent en quelques gestes.',
   },

@@ -40,7 +40,7 @@ const _demoOrgName = 'Ferme avicole de Coyah';
 // arriver, meme declenche par erreur. Ces identites sont synthetiques.
 const _manager = 'mariama.diallo@demo.invalid';
 const _operator = 'ibrahima.bah@demo.invalid';
-const _agent = 'fatoumata.camara@demo.invalid';
+const _formerAgent = 'fatoumata.camara@demo.invalid';
 
 void main() {
   // Sans configuration, le test se saute proprement : `flutter test` doit
@@ -74,12 +74,6 @@ void main() {
   tearDownAll(() async {
     await client.dispose();
   });
-
-  Future<AccessControl> signInAndResolve(String email) async {
-    await client.auth.signInWithPassword(email: email, password: _password);
-    final context = await repository.resolve();
-    return AccessControl(AccessScope.fromContext(context));
-  }
 
   group('Chaine reelle : login vers permissions', () {
     test('un responsable resout son organisation et ses droits', () async {
@@ -122,13 +116,25 @@ void main() {
       expect(access.can(Permissions.invitationsRead), isFalse);
     });
 
-    test('un agent terrain saisit sans acceder aux finances', () async {
-      final access = await signInAndResolve(_agent);
+    // Ce compte etait l'agent terrain de la demonstration. La migration de
+    // l'ADR-020 l'a fait gestionnaire : il garde ses gestes de terrain et
+    // n'obtient rien de ce qui releve du responsable.
+    test('l ancien agent terrain resout en gestionnaire', () async {
+      await client.auth.signInWithPassword(
+        email: _formerAgent,
+        password: _password,
+      );
+      final context = await repository.resolve();
 
+      expect(context.role, OrgRole.farmOperator);
+
+      final access = AccessControl(AccessScope.fromContext(context));
       expect(access.can(Permissions.productionCreate), isTrue);
       expect(access.can(Permissions.livestockMortalityCreate), isTrue);
-      expect(access.can(Permissions.financeRead), isFalse);
-      expect(access.can(Permissions.dashboardRead), isFalse);
+      expect(access.can(Permissions.inventoryConsume), isTrue);
+      expect(access.can(Permissions.financeRead), isTrue);
+      expect(access.can(Permissions.usersManage), isFalse);
+      expect(access.can(Permissions.financeClose), isFalse);
     });
   });
 

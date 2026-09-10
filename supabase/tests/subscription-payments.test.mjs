@@ -125,7 +125,7 @@ export async function run(client) {
 
   for (const [nom, utilisateur] of [
     ['le gestionnaire', ids.aOperator],
-    ['l agent', ids.aAgent],
+    ['l agent', ids.aOperator2],
   ]) {
     const essai = await asUser(client, utilisateur, () => ouvrir(client));
     check(
@@ -477,7 +477,7 @@ export async function run(client) {
   const aAbandonner = await asUser(client, ids.aManager, () => ouvrir(client));
   const refAbandon = aAbandonner.value.r.reference;
 
-  const abandonAgent = await asUser(client, ids.aAgent, () =>
+  const abandonAgent = await asUser(client, ids.aOperator2, () =>
     tenter(client, 'select public.cancel_subscription_checkout($1)', [refAbandon]),
   );
   check(

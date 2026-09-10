@@ -23,8 +23,8 @@ final organizationMembersProvider = FutureProvider<List<OrganizationMember>>((
 
 /// Invitations de l'organisation courante.
 ///
-/// RLS les reserve deja au responsable : un gestionnaire ou un agent
-/// obtient une liste vide, sans que l'ecran ait a le verifier.
+/// RLS les reserve deja au responsable : un gestionnaire obtient une liste
+/// vide, sans que l'ecran ait a le verifier.
 final organizationInvitationsProvider = FutureProvider<List<Invitation>>((
   ref,
 ) async {
@@ -37,8 +37,8 @@ final organizationInvitationsProvider = FutureProvider<List<Invitation>>((
 ///
 /// UN RESPONSABLE N'APPARAIT PAS FORCEMENT ICI, et ce n'est pas un oubli :
 /// il voit toute son organisation sans rattachement explicite. Le
-/// rattachement sert a BORNER -- un gestionnaire ou un agent ne voit que
-/// les fermes ou il figure.
+/// rattachement sert a BORNER -- un gestionnaire ne voit que les fermes ou
+/// il figure.
 final farmAssignmentsProvider = FutureProvider<Map<String, Set<String>>>((
   ref,
 ) async {

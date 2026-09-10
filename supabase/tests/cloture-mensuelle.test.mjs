@@ -81,10 +81,10 @@ async function preparer(client) {
     [FARM, FARM_ORDRE, ids.orgA],
   );
 
-  // Le gestionnaire et l'agent voient toute ferme a laquelle ils sont
+  // Les gestionnaires voient toute ferme a laquelle ils sont
   // rattaches ; le responsable voit toute son organisation sans cela.
   for (const farm of [FARM, FARM_ORDRE]) {
-    for (const userId of [ids.aOperator, ids.aAgent]) {
+    for (const userId of [ids.aOperator, ids.aOperator2]) {
       await client.query(
         `insert into public.farm_members (organization_id, farm_id, user_id)
          values ($1, $2, $3)`,
@@ -249,7 +249,7 @@ export async function run(client) {
 
   for (const [role, userId] of [
     ['le gestionnaire', ids.aOperator],
-    ['l agent terrain', ids.aAgent],
+    ['le second gestionnaire', ids.aOperator2],
   ]) {
     const refus = await asUser(client, userId, () =>
       cloturer(client, FARM, CIBLE),
@@ -555,9 +555,9 @@ export async function run(client) {
   for (const [role, userId] of [
     ['le responsable', ids.aManager],
     ['le gestionnaire', ids.aOperator],
-    // L'agent est concerne par le verrou : son ecran doit pouvoir le lui
+    // Le second gestionnaire est concerne par le verrou : son ecran doit le lui
     // dire avant que le serveur ne refuse.
-    ['l agent terrain', ids.aAgent],
+    ['le second gestionnaire', ids.aOperator2],
   ]) {
     const lecture = await asUser(client, userId, () =>
       essai(

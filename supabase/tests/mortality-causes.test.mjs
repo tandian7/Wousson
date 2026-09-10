@@ -64,14 +64,14 @@ export async function run(client) {
   group('Qui lit, qui ecrit');
   // ===================================================================
 
-  // L'agent en a besoin pour saisir : sans lecture, son ecran de
+  // Le gestionnaire en a besoin pour saisir : sans lecture, son ecran de
   // declaration n'aurait rien a proposer.
-  await asUser(client, ids.aAgent, async () => {
+  await asUser(client, ids.aOperator2, async () => {
     const visible = await client.query(
       'select count(*)::int as n from public.mortality_causes',
     );
     check(
-      'un agent terrain lit les causes, pour pouvoir declarer',
+      'un gestionnaire lit les causes, pour pouvoir declarer',
       visible.rows[0].n === 5,
       `${visible.rows[0].n} cause(s) visible(s)`,
     );
@@ -79,11 +79,11 @@ export async function run(client) {
     const added = await attempt(
       client,
       `insert into public.mortality_causes (organization_id, label)
-       values ($1, 'Invente par l agent')`,
+       values ($1, 'Invente par le gestionnaire')`,
       [ids.orgA],
     );
     expectEqual(
-      "un agent terrain ne definit pas le vocabulaire",
+      "un gestionnaire ne definit pas le vocabulaire",
       added.code,
       DENIED,
     );

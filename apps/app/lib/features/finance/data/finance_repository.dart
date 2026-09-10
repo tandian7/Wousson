@@ -452,9 +452,9 @@ class FinanceRepository {
 
   /// Mois deja arretes pour cette ferme.
   ///
-  /// Lu par TOUS LES ROLES, agent terrain compris : c'est ce qui permet a
-  /// son ecran de dire « septembre est cloture » avant qu'une saisie ne
-  /// parte se faire refuser.
+  /// Lu par TOUS LES ROLES : c'est ce qui permet a un ecran de saisie de
+  /// dire « septembre est cloture » avant qu'une saisie ne parte se faire
+  /// refuser.
   Future<ClosureCalendar> closures(String farmId) async {
     final rows = await _client
         .from('period_closures')

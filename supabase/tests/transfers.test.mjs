@@ -155,8 +155,9 @@ export async function run(client) {
   group('Qui peut transferer');
   // ===================================================================
 
-  // Le gestionnaire enregistre les mouvements du cheptel, l'agent non :
-  // il compte les poules mortes, il ne decide pas d'un envoi.
+  // Le gestionnaire enregistre les mouvements du cheptel. Le temoin de
+  // refus etait l'agent terrain, retire par l'ADR-020 : c'est desormais
+  // un gestionnaire suspendu, qui garde son role et perd ses droits.
   const parLeGestionnaire = await asUser(client, ids.aOperator, () =>
     transfer(client, ids.farmA1, ids.farmA2, 5, crypto.randomUUID()),
   );
@@ -166,13 +167,13 @@ export async function run(client) {
     parLeGestionnaire.code ?? '',
   );
 
-  const parLAgent = await asUser(client, ids.aAgent, () =>
+  const parLeSuspendu = await asUser(client, ids.aSuspended, () =>
     transfer(client, ids.farmA1, ids.farmA2, 5, crypto.randomUUID()),
   );
   check(
-    'l agent terrain ne transfere pas',
-    !parLAgent.ok && parLAgent.code === DENIED,
-    parLAgent.code ?? 'accepte',
+    'un gestionnaire suspendu ne transfere pas',
+    !parLeSuspendu.ok && parLeSuspendu.code === DENIED,
+    parLeSuspendu.code ?? 'accepte',
   );
 
   const parLAutreOrg = await asUser(client, ids.bManager, () =>

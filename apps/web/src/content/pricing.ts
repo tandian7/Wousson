@@ -109,8 +109,7 @@ export const PRICING_DIMENSIONS: readonly PricingDimension[] = [
   {
     title: 'Le nombre de membres',
     body:
-      'Agents de terrain, gestionnaires et responsables comptent tous comme ' +
-      'des membres. Un membre désactivé ne compte plus : il garde son ' +
+      'Gestionnaires et responsables comptent tous comme des membres. Un membre désactivé ne compte plus : il garde son ' +
       'historique sans occuper une place.',
   },
   {
@@ -146,7 +145,7 @@ export const PRICING_INCLUDED: readonly string[] = [
   'Les dépenses avec justificatifs',
   'Les marges et le coût de production par alvéole',
   'Le suivi par jour, par mois et par année',
-  'Les quatre rôles et leurs permissions',
+  'Les rôles et leurs permissions',
   "L'isolation des données, tenue par la base et non par l'interface",
   'Le téléphone, la tablette et le navigateur, sans supplément',
 ];

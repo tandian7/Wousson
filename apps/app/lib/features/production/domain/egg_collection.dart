@@ -12,7 +12,7 @@ export '../../livestock/domain/livestock_event.dart' show productionDay;
 /// concurrents -- donc un desaccord, qui doit remonter a l'utilisateur au
 /// lieu d'etre tranche en silence.
 ///
-/// Aucune contrainte d'HEURE. L'agent ramasse quand il ramasse ; ce qui
+/// Aucune contrainte d'HEURE. On ramasse quand on ramasse ; ce qui
 /// compte est la journee de production, et qu'il n'y en ait qu'une.
 @immutable
 class EggCollection {
@@ -66,7 +66,7 @@ class EggCollection {
   ///
   /// L'unite de terrain vient EN PREMIER, avant l'oeuf a l'unite :
   /// `CLAUDE.md` en fait une regle de saisie, parce que c'est ainsi que
-  /// l'agent compte reellement dans le poulailler.
+  /// l'on compte reellement dans le poulailler.
   final int trays;
 
   /// Oeufs restants, hors alveole complete.

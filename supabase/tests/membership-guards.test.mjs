@@ -6,7 +6,8 @@
 // sur la ligne :
 //
 //   - nul ne reduit son propre acces ;
-//   - une organisation garde toujours un responsable actif.
+//   - une organisation garde toujours un responsable actif ;
+//   - le role retire par l'ADR-020 ne s'attribue plus.
 //
 // Le second protege d'un etat irreparable : une organisation sans
 // responsable actif ne peut plus inviter, ni gerer ses comptes, ni
@@ -75,7 +76,7 @@ export async function run(client) {
 
     const selfDemote = await probe(client, setRole, [
       ids.aManager,
-      'field_agent',
+      'farm_operator',
     ]);
     expectEqual(
       'un responsable ne peut pas modifier son propre role',
@@ -96,7 +97,7 @@ export async function run(client) {
     );
 
     const suspendOther = await probe(client, setStatus, [
-      ids.aAgent,
+      ids.aOperator2,
       'suspended',
     ]);
     check(
@@ -227,6 +228,45 @@ export async function run(client) {
       'un membre existant ne peut pas etre reinvite',
       reinvite.code,
       '23505',
+    );
+  });
+
+  // ===================================================================
+  group('Garde-fou : le role agent terrain ne s attribue plus');
+  // ===================================================================
+  //
+  // `public.org_role` contient toujours `field_agent` : `audit_log`
+  // porte des lignes qui le nomment, et un journal n'efface pas ce qui
+  // etait vrai. La valeur reste donc ACCEPTEE PAR LE TYPE, ce qui rend ce
+  // garde-fou necessaire -- sans lui, un appel direct recreerait un compte
+  // qu'aucune policy ne reconnait, donc un produit vide sans message.
+  //
+  // Le refus doit valoir sur les deux chemins : l'appartenance et
+  // l'invitation, `security definer` comprise.
+
+  const RETIRE = '22023';
+
+  await asUser(client, ids.aManager, async () => {
+    const retrograde = await probe(client, setRole, [
+      ids.aOperator,
+      'field_agent',
+    ]);
+    expectEqual(
+      'un responsable ne retrograde personne en agent terrain',
+      retrograde.code,
+      RETIRE,
+    );
+
+    const invite = await probe(
+      client,
+      `select public.create_invitation('recrue.agent@test.invalid',
+                                       'field_agent', $1)`,
+      [ids.farmA1],
+    );
+    expectEqual(
+      'on n invite plus personne comme agent terrain',
+      invite.code,
+      RETIRE,
     );
   });
 }

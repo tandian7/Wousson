@@ -137,8 +137,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         slug: 'mortalite',
         title: 'Déclaration de mortalité',
         summary:
-          "Le geste quotidien de l'agent, avec la cause présumée quand elle " +
-          'est connue.',
+          'Le geste quotidien du gestionnaire, avec la cause présumée quand ' +
+          'elle est connue.',
         status: 'available',
         details: [
           'Compteurs à grands boutons : on saisit debout, dans un poulailler.',
@@ -155,7 +155,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     title: "Production d'œufs",
     intro:
       "Une collecte par ferme et par jour, sans contrainte d'horaire : " +
-      "l'agent ramasse quand il ramasse.",
+      'on ramasse quand on ramasse.',
     page: {
       lead:
         'La saisie suit le geste réel : des alvéoles de 30 œufs, puis les ' +
@@ -223,8 +223,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
             'disparaît pas.',
           'Le taux de ponte se rapporte aux poules-jours, jamais à une ' +
             'moyenne de taux.',
-          "Seul l'agent qui a saisi une collecte peut la corriger. C'est ce " +
-            'qui donne une réponse à « qui a compté ces œufs ».',
+          'Seul le gestionnaire saisit et corrige une collecte ; le ' +
+            'responsable la lit. Chaque saisie garde le nom de son auteur.',
         ],
       },
     ],
@@ -269,9 +269,9 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         {
           title: 'Le stock se voit au moment de décider',
           body:
-            "L'agent voit ce qui reste du type choisi avant de saisir sa " +
-            'quantité, et pas ailleurs. Un tableau de stocks permanent ' +
-            "n'est pas son travail ; savoir ce qu'il distribue, si.",
+            'Le gestionnaire voit ce qui reste du type choisi avant de ' +
+            'saisir sa quantité : on décide de ce qu’on distribue en ' +
+            'sachant ce qu’il reste.',
         },
       ],
     },
@@ -280,15 +280,15 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         slug: 'sorties',
         title: "Sorties d'aliment",
         summary:
-          "Ce que l'agent distribue, avec le stock restant affiché avant la " +
-          'saisie.',
+          'Ce que le gestionnaire distribue, avec le stock restant affiché ' +
+          'avant la saisie.',
         status: 'available',
         details: [
           "L'unité est celle de l'article : on ne sort pas des sacs d'un " +
             'stock tenu en kilos.',
           'Historique des sorties, du plus récent au plus ancien.',
-          "L'agent sort de l'aliment ; les réceptions sont enregistrées par " +
-            'le gestionnaire.',
+          "L'écran de sortie ne fait que sortir ; les réceptions " +
+            "s'enregistrent depuis les stocks.",
         ],
       },
       {
@@ -499,10 +499,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         {
           title: 'C’est le gestionnaire qui émet',
           body:
-            'Y compris sur un mouvement saisi par l’agent. Celui qui tient ' +
-            'les pièces n’est pas celui qui a compté : ouvrir le bouton à ' +
-            'tous mélangerait qui a enregistré la vente et qui en sort la ' +
-            'facture.',
+            'Le responsable lit les mêmes écritures mais n’émet aucune ' +
+            'pièce : ce n’est pas lui qui les a enregistrées.',
         },
       ],
     },
@@ -641,8 +639,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'non saisie.',
         status: 'available',
         details: [
-          'Chacun ne reçoit que ce qui le concerne : un agent de terrain ' +
-            "n'est pas prévenu d'un impayé.",
+          'Une alerte n’atteint que son destinataire : personne ne lit la ' +
+            'boîte d’un autre.',
           'Vous choisissez ce dont vous voulez être prévenu, et le réglage ' +
             "coupe l'alerte à la source.",
           "Dans l'application pour l'instant : le courriel reste à " +
@@ -662,15 +660,14 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     features: [
       {
         slug: 'roles',
-        title: 'Quatre rôles, quatre métiers',
-        summary:
-          "Agent terrain, gestionnaire, responsable, et l'équipe Wousson.",
+        title: 'Trois rôles, trois métiers',
+        summary: "Gestionnaire, responsable, et l'équipe Wousson.",
         status: 'available',
         details: [
-          "Un geste appartient à un seul rôle : l'agent compte, le " +
-            'gestionnaire tient les comptes, le responsable décide.',
-          'Un agent et un gestionnaire sont rattachés à une ferme ; le ' +
-            "responsable couvre l'organisation.",
+          'Un geste appartient à un seul rôle : le gestionnaire compte et ' +
+            'tient les comptes, le responsable décide.',
+          'Un gestionnaire est rattaché à une ferme ; le responsable ' +
+            "couvre l'organisation.",
           'Personne ne se supprime : un membre qui part est désactivé, ses ' +
             'saisies gardent son nom.',
         ],

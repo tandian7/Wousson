@@ -58,8 +58,8 @@ class ProductionMetrics {
   /// Nombre de jours effectivement saisis dans la periode.
   ///
   /// Distingue « aucune ponte » de « personne n'a compte ». Sans lui, un
-  /// mois a zero oeuf serait indiscernable d'un mois ou l'agent etait
-  /// absent -- et les deux appellent des reactions opposees.
+  /// mois a zero oeuf serait indiscernable d'un mois ou personne n'a saisi
+  /// -- et les deux appellent des reactions opposees.
   final int collectionDays;
 
   /// Null quand l'effectif de la periode est nul : un taux n'existe pas

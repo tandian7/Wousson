@@ -78,7 +78,7 @@ Ne pas réécrire une partie importante du projet sans nécessité. Ne pas ajout
 | Fichier | Contenu |
 | --- | --- |
 | `docs/architecture.md` | Vue d'ensemble, stack complète, structure Flutter, responsive |
-| `docs/roles-access.md` | Les 4 rôles, matrice d'accès, scope, permissions dans le code |
+| `docs/roles-access.md` | Les 3 rôles, matrice d'accès, scope, permissions dans le code |
 | `docs/database.md` | Modèle multi-tenant, RLS, audit, événements, performance |
 | `docs/indicateurs.md` | Suivi par période : jour, mois, année |
 | `docs/offline-sync.md` | **Historique.** Ce qui existait avant l'ADR-008, et ce qu'un retour de l'offline devra traiter |
@@ -100,7 +100,7 @@ Cheptel, arrivages, mortalités, réformes, production d'œufs, collectes quotid
 
 Règles métier fondatrices :
 
-* Une collecte d'œufs par jour et par ferme. Aucune contrainte d'horaire : l'agent ramasse quand il ramasse. Saisie en alvéoles de 30 œufs plus les œufs à l'unité.
+* Une collecte d'œufs par jour et par ferme. Aucune contrainte d'horaire : le gestionnaire ramasse quand il ramasse. Saisie en alvéoles de 30 œufs plus les œufs à l'unité.
 * Taux de ponte = œufs produits / poules présentes x 100.
 * Effectif actuel = effectif initial + arrivages - mortalités - réformes. Calculé depuis les événements, jamais stocké comme source de vérité.
 * Consommation d'aliment déductible automatiquement d'un ratio (par exemple 120 g/jour/poule).
@@ -127,7 +127,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-008](docs/architecture/ADR-008-supabase-source-unique.md) | L'application ne parle qu'à Supabase. Ni base locale, ni file |
 | [ADR-009](docs/architecture/ADR-009-la-ferme-porte-le-cheptel.md) | La ferme porte l'effectif et la production. Ni lot, ni bâtiment |
 | [ADR-010](docs/architecture/ADR-010-suivi-par-periode.md) | Jour, mois, année. Agrégats calculés, jamais stockés |
-| ~~[ADR-011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte reste le geste du seul agent |
+| ~~[ADR-011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte n'est pas partagee avec le responsable |
 | [ADR-012](docs/architecture/ADR-012-alertes-calculees-a-la-demande.md) | Alertes produites par le client, pour lui seul. Un seul canal : l'application |
 | [ADR-013](docs/architecture/ADR-013-deploiement-cloudflare.md) | Deux surfaces statiques sur Cloudflare Pages, publiées par la CI. Supabase reste le seul backend |
 | [ADR-014](docs/architecture/ADR-014-reinitialisation-sans-session.md) | Le mot de passe se change côté serveur. Un lien de courriel n'ouvre plus de session |
@@ -136,6 +136,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-017](docs/architecture/ADR-017-changement-d-adresse-sans-session.md) | Le changement d'adresse se confirme côté serveur. Un lien de courriel n'ouvre plus de session |
 | [ADR-018](docs/architecture/ADR-018-reglement-d-abonnement.md) | Le client demande une référence, la fait voyager avec son argent, et seul un webhook signé prolonge l'abonnement |
 | [ADR-019](docs/architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md) | Un fournisseur de paiement s'ajoute par un adaptateur et une ligne. Le cœur n'en connaît aucun |
+| [ADR-020](docs/architecture/ADR-020-le-gestionnaire-absorbe-l-agent.md) | L'agent terrain disparaît. Le gestionnaire reprend collecte, mortalité et sortie d'aliment |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -143,7 +144,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 45 migrations : 25 tables, 4 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
+| `supabase/migrations/` | 46 migrations : 25 tables, 4 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
 | `supabase/tests/` | 694 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |

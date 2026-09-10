@@ -18,7 +18,7 @@ import 'mortality_sheet.dart';
 /// declarer.
 ///
 /// MEME FORME QUE COLLECTE ET ALIMENT. L'ecran portait le formulaire en
-/// plein : l'agent arrivait sur un compteur a un, sans voir ce qu'il avait
+/// plein : on arrivait sur un compteur a un, sans voir ce qui avait ete
 /// declare les jours precedents. Or c'est ce voisinage qui dit si la
 /// journee est anormale -- trois poules un mardi n'a pas le meme sens
 /// apres une semaine a zero qu'apres une semaine a trente.
@@ -169,8 +169,8 @@ class _PopulationCard extends StatelessWidget {
 /// Les dernieres declarations, de la plus recente a la plus ancienne.
 ///
 /// CET ECRAN NE MONTRE QUE LES MORTALITES. Arrivages et transferts vivent
-/// dans Effectif : melanges ici, ils diraient a l'agent des choses qui ne
-/// sont pas son geste.
+/// dans Effectif : melanges ici, ils brouilleraient la lecture d'une
+/// journee de mortalite.
 class _MortalityHistory extends ConsumerWidget {
   const _MortalityHistory({required this.farmId});
 

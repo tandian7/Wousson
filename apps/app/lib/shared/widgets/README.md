@@ -33,7 +33,7 @@ Un ecran choisit un composant et un etat. Il ne restyle jamais.
 test verifie qu'un seul des trois types de bouton a un fond rouge.
 
 **Cible tactile de 44 px.** Imposee par le theme, pas repetee ecran par
-ecran. L'agent de terrain saisit debout, parfois avec des gants.
+ecran. On saisit debout dans le poulailler, parfois avec des gants.
 
 **Aucune marque dans un etat vide, un loader ou une notification.**
 `wousson-logo/README.md` reserve le logo aux emplacements ou il a un role.

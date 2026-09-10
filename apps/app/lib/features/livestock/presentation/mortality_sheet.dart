@@ -14,13 +14,13 @@ import 'livestock_providers.dart';
 
 /// Declaration de mortalite.
 ///
-/// GESTE D'AGENT TERRAIN : gros boutons, pas de clavier obligatoire, une
+/// GESTE DE TERRAIN : gros boutons, pas de clavier obligatoire, une
 /// seule action principale. `docs/roles-access.md` le demande nommement, et
 /// la raison est concrete -- on saisit debout, dans un poulailler, parfois
 /// sous la pluie.
 ///
-/// PLUS DE CHOIX DE LOT (ADR-009). La ferme porte le cheptel : l'agent
-/// compte ses poules mortes et declare, sans designer quoi que ce soit.
+/// PLUS DE CHOIX DE LOT (ADR-009). La ferme porte le cheptel : on compte
+/// les poules mortes et on declare, sans designer quoi que ce soit.
 ///
 /// ON NE PERD PAS PLUS DE POULES QU'IL N'Y EN A. Le compteur est plafonne
 /// par l'effectif : le serveur laisserait passer, et l'effectif deviendrait
@@ -28,7 +28,7 @@ import 'livestock_providers.dart';
 ///
 /// EXIGE LE RESEAU (ADR-008). La declaration part directement dans
 /// PostgreSQL, et l'effectif confirme est celui que le serveur renvoie. En
-/// echange, ce que l'agent lit apres sa saisie est vrai.
+/// echange, ce qu'on lit apres la saisie est vrai.
 class MortalitySheet extends ConsumerStatefulWidget {
   const MortalitySheet({required this.farmId, super.key});
 
@@ -44,10 +44,10 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
 
   /// Le jour de la mortalite, pas celui de la saisie.
   ///
-  /// UN AGENT QUI REVIENT DE TROIS JOURS DE BROUSSE doit pouvoir declarer
-  /// ce qu'il a constate lundi. Sa collecte se rattrape deja ; sans cette
-  /// date, ses mortalites tombaient toutes au jour du retour, et le taux
-  /// du lundi restait faux pour toujours.
+  /// QUI REVIENT DE TROIS JOURS DE BROUSSE doit pouvoir declarer ce qu'il
+  /// a constate lundi. La collecte se rattrape deja ; sans cette date, les
+  /// mortalites tombaient toutes au jour du retour, et le taux du lundi
+  /// restait faux pour toujours.
   DateTime _occurredOn = productionDay(DateTime.now());
 
   bool _submitting = false;

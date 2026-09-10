@@ -126,7 +126,7 @@ void main() {
         <String, Object?>{
           'invitation_id': 'inv-1',
           'email': 'agent@demo.invalid',
-          'role': 'field_agent',
+          'role': 'farm_operator',
           'expires_at': '2026-09-11T00:00:00Z',
           'delivered_by_email': true,
           'delivery_code': null,
@@ -136,7 +136,7 @@ void main() {
 
       final issued = await SupabaseUsersRepository(
         client,
-      ).invite(email: 'agent@demo.invalid', role: OrgRole.fieldAgent);
+      ).invite(email: 'agent@demo.invalid', role: OrgRole.farmOperator);
 
       expect(issued.deliveredByEmail, isTrue);
       expect(issued.token, isNull, reason: 'le serveur ne le renvoie pas');
@@ -167,7 +167,7 @@ void main() {
 
       final issued = await SupabaseUsersRepository(
         client,
-      ).invite(email: 'agent@demo.invalid', role: OrgRole.fieldAgent);
+      ).invite(email: 'agent@demo.invalid', role: OrgRole.farmOperator);
 
       expect(issued.deliveredByEmail, isFalse);
       expect(issued.deliveryProblem, InvitationError.emailRateLimited);
@@ -189,7 +189,7 @@ void main() {
 
       final issued = await SupabaseUsersRepository(
         client,
-      ).invite(email: 'agent@demo.invalid', role: OrgRole.fieldAgent);
+      ).invite(email: 'agent@demo.invalid', role: OrgRole.farmOperator);
 
       expect(
         issued.acceptUrl,
@@ -210,7 +210,7 @@ void main() {
       await expectLater(
         SupabaseUsersRepository(
           client,
-        ).invite(email: 'agent@demo.invalid', role: OrgRole.fieldAgent),
+        ).invite(email: 'agent@demo.invalid', role: OrgRole.farmOperator),
         throwsA(
           isA<InvitationFailure>().having(
             (e) => e.reason,
@@ -243,7 +243,7 @@ void main() {
 
       final issued = await SupabaseUsersRepository(
         client,
-      ).invite(email: 'agent@demo.invalid', role: OrgRole.fieldAgent);
+      ).invite(email: 'agent@demo.invalid', role: OrgRole.farmOperator);
 
       expect(issued.deliveredByEmail, isFalse);
       expect(issued.deliveryProblem, InvitationError.emailNotSent);
@@ -267,7 +267,7 @@ void main() {
 
       final issued = await SupabaseUsersRepository(
         client,
-      ).invite(email: 'agent@demo.invalid', role: OrgRole.fieldAgent);
+      ).invite(email: 'agent@demo.invalid', role: OrgRole.farmOperator);
 
       expect(issued.acceptUrl, '${_racine}jeton-de-repli');
     });
@@ -280,7 +280,7 @@ void main() {
       await expectLater(
         SupabaseUsersRepository(
           client,
-        ).invite(email: 'agent@demo.invalid', role: OrgRole.fieldAgent),
+        ).invite(email: 'agent@demo.invalid', role: OrgRole.farmOperator),
         throwsA(isA<InvitationFailure>()),
       );
 
