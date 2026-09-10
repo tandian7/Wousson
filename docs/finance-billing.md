@@ -111,6 +111,19 @@ rejouables :
 * 200 même sur un refus métier — montant insuffisant, référence inconnue —
   sans quoi le fournisseur rejoue indéfiniment le même refus.
 
+### Approuvé n'est pas encaissé
+
+PayPal est le seul des trois à demander un geste entre l'accord de l'acheteur
+et le mouvement d'argent : un ordre approuvé n'est capturé que par le
+marchand, et un ordre jamais capturé expire en silence — le client croit
+avoir payé, rien n'a bougé.
+
+La capture part **du webhook**, sur `CHECKOUT.ORDER.APPROVED`, jamais du
+retour du navigateur : un acheteur qui ferme son onglet après avoir approuvé
+doit être encaissé quand même. Elle ne prolonge rien — c'est
+`PAYMENT.CAPTURE.COMPLETED` qui règle, comme chez les autres, et le rail
+garde un seul chemin de règlement.
+
 ### Le montant ne vient jamais du client
 
 Il est lu dans `plan_prices`, et la devise déduite de l'intersection entre

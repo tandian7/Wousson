@@ -81,6 +81,28 @@ export async function handleWebhook(
     return json({ ok: true, ignored: true });
   }
 
+  // --- 2 bis. Le geste que le fournisseur attend de nous --------------
+  //
+  // PAYPAL EST LE SEUL DES TROIS A EN DEMANDER UN : un ordre approuve
+  // n'encaisse rien tant que le marchand ne le capture pas. Le faire ici
+  // plutot qu'au retour du navigateur est delibere : l'acheteur qui ferme
+  // son onglet apres avoir approuve doit etre encaisse quand meme.
+  //
+  // ELLE NE PROLONGE TOUJOURS RIEN. Elle rend l'evenement tel qu'il faut
+  // le consigner, et le reglement reste le fait de l'evenement
+  // d'encaissement -- un seul chemin, un seul index unique.
+  if (provider.finalize) {
+    try {
+      evenement = await provider.finalize(evenement);
+    } catch (error) {
+      // 503 : LE FOURNISSEUR DOIT REESSAYER. Un ordre approuve dont la
+      // capture a echoue sur un incident reseau ne doit pas rester en
+      // plan ; PayPal rejoue, et la capture est idempotente.
+      console.error(`[${provider.code}] finalisation impossible : ${error}`);
+      return json({ error: 'finalisation impossible' }, 503);
+    }
+  }
+
   if (!evenement.reference) {
     // SIGNE MAIS SANS REFERENCE. Rien ne designe l'organisation : on
     // repond 200 pour que le fournisseur cesse de reessayer, et la trace

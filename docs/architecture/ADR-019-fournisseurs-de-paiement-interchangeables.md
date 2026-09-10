@@ -102,6 +102,26 @@ téléphone — rend `null` : le client voit alors la référence et le numéro
 à composer. Le rail fonctionne sans intégration, et l'intégration ne
 change rien au reste.
 
+**Une troisième fonction, facultative, s'est ajoutée le 7 septembre 2026** :
+
+```ts
+finaliser(événement) -> événement
+```
+
+PayPal l'a imposée, et rien d'autre ne l'exigeait. Un ordre approuvé
+n'est pas un ordre encaissé : après l'accord de l'acheteur, **seul le
+marchand peut capturer**, et un ordre approuvé jamais capturé expire en
+silence. Le client croit avoir payé, l'argent n'a jamais bougé, et
+l'abonnement ne se prolonge pas. Stripe encaisse seul, Orange Money
+notifie un mouvement déjà fait : ni l'un ni l'autre ne l'implémente.
+
+Elle ne prolonge rien, et c'est ce qui la garde inoffensive. Elle rend
+l'événement tel qu'il faut le consigner ; le règlement reste le fait du
+seul événement d'encaissement, donc d'un seul chemin et d'un seul index
+unique. La capture part **du webhook**, jamais du retour du navigateur :
+un acheteur qui ferme son onglet après avoir approuvé doit être encaissé
+quand même.
+
 ### 6. Les webhooks restent un par fournisseur
 
 `stripe-webhook`, `paypal-webhook`, `orange-money-webhook`. Un point

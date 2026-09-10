@@ -6,6 +6,14 @@
 // USD, et tant qu'aucun tarif n'est publie dans l'une des deux,
 // `start_subscription_checkout` refuse avant que le client ne parte.
 //
+// UN ORDRE APPROUVE N'EST PAS UN ORDRE ENCAISSE. PayPal cree l'ordre,
+// l'acheteur l'approuve, et l'argent ne bouge que si LE MARCHAND capture.
+// Personne d'autre ne peut le faire, et un ordre approuve mais jamais
+// capture expire en silence -- le client aurait paye pour rien. C'est ce
+// que fait [finalize], depuis le webhook et non depuis le retour du
+// navigateur : un acheteur qui ferme son onglet apres avoir approuve doit
+// etre encaisse quand meme.
+//
 // LA SIGNATURE SE VERIFIE PAR APPEL SORTANT. PayPal ne pose pas de HMAC :
 // il faut lui repasser les en-tetes et le corps recus. C'est plus lent
 // qu'un HMAC local, et c'est le seul moyen offert.
@@ -46,6 +54,12 @@ async function accessToken(): Promise<string> {
   const { access_token } = await response.json() as { access_token: string };
   return access_token;
 }
+
+/**
+ * Le motif que [read] pose sur un ordre approuve, et que [finalize] relit
+ * pour savoir qu'il lui reste un geste a faire.
+ */
+const ORDRE_APPROUVE = 'ordre approuve';
 
 export const paypalProvider: PaymentProvider = {
   code: 'paypal',
@@ -184,7 +198,7 @@ export const paypalProvider: PaymentProvider = {
       case 'CHECKOUT.ORDER.APPROVED':
         // APPROUVE N'EST PAS ENCAISSE. L'acheteur a valide, la capture
         // reste a faire ; prolonger ici donnerait un mois sans argent.
-        return { ...base, outcome: 'processing', reason: 'ordre approuve' };
+        return { ...base, outcome: 'processing', reason: ORDRE_APPROUVE };
 
       case 'PAYMENT.CAPTURE.DENIED':
       case 'PAYMENT.CAPTURE.DECLINED':
@@ -200,5 +214,64 @@ export const paypalProvider: PaymentProvider = {
       default:
         return { ...base, outcome: 'ignored', reason: event.event_type };
     }
+  },
+
+  async finalize(event: WebhookEvent): Promise<WebhookEvent> {
+    // Seul l'ordre approuve demande un geste. Une capture deja aboutie, un
+    // refus, un remboursement : il n'y a rien de plus a faire.
+    if (event.reason !== ORDRE_APPROUVE || !event.providerPaymentId) {
+      return event;
+    }
+
+    const response = await fetch(
+      `${apiBase()}/v2/checkout/orders/${event.providerPaymentId}/capture`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${await accessToken()}`,
+          'Content-Type': 'application/json',
+          // Un webhook rejoue ne capture pas deux fois. L'identifiant de
+          // l'ordre est stable : c'est ce qui rend le rejeu inoffensif.
+          'PayPal-Request-Id': `capture-${event.providerPaymentId}`,
+        },
+        // L'API exige un corps, meme vide.
+        body: '{}',
+      },
+    );
+
+    if (response.ok) {
+      // ENCAISSE, MAIS PAS ENCORE PROLONGE. C'est
+      // `PAYMENT.CAPTURE.COMPLETED` qui etend la periode, comme pour
+      // n'importe quel autre fournisseur : un seul chemin de reglement, et
+      // un seul index unique pour le garder.
+      return { ...event, reason: 'capture demandee' };
+    }
+
+    // 5xx OU JETON REFUSE : ON LEVE. Le webhook repond 503 et PayPal
+    // rejoue. Consigner un echec ici laisserait un ordre approuve sans
+    // capture, donc un client debite de rien qui se croit abonne.
+    if (response.status >= 500 || response.status === 401) {
+      throw new Error(`PayPal n a pas capture (${response.status})`);
+    }
+
+    const detail = await response.text();
+
+    // DEJA CAPTURE N'EST PAS UN ECHEC : c'est le rejeu du meme evenement,
+    // ou notre propre reprise apres une reponse perdue.
+    if (detail.includes('ORDER_ALREADY_CAPTURED')) {
+      return { ...event, reason: 'deja capture' };
+    }
+
+    // Tout autre refus est definitif -- moyen decline, ordre expire. Le
+    // consigner arrete les rejeux et le dit a l'ecran, au lieu de laisser
+    // « en attente » devant un paiement qui n'arrivera jamais.
+    console.error(`[paypal] capture refusee (${response.status}) : ${detail}`);
+    return {
+      ...event,
+      outcome: 'failed',
+      reason: detail.includes('INSTRUMENT_DECLINED')
+        ? 'moyen de paiement refuse'
+        : 'capture refusee par PayPal',
+    };
   },
 };

@@ -540,6 +540,64 @@ export async function run(client) {
   );
 
   // ===================================================================
+  group('Approuve n est pas encaisse');
+  // ===================================================================
+
+  // LA SEQUENCE QUE PAYPAL IMPOSE, ET QU AUCUN AUTRE N IMPOSAIT : l ordre
+  // approuve arrive d abord, la capture ensuite. Deux evenements pour un
+  // seul paiement.
+  //
+  // Le premier ne doit rien prolonger -- un acheteur qui approuve puis
+  // abandonne obtiendrait un mois gratuit -- et le second doit prolonger
+  // MALGRE le premier : c est la que se joue le passage par `processing`,
+  // un statut que le rail ne traversait pas avant PayPal.
+  const enDeuxTemps = await asUser(client, ids.aManager, () => ouvrir(client));
+  const refDeuxTemps = enDeuxTemps.value.r.reference;
+  const avantApprobation = await abonnement(client);
+
+  const approuve = await client.query(
+    `select public.fail_subscription_payment(
+              'orange_money', 'evt-approuve-1', $1, 'processing',
+              'ordre approuve', '{}'::jsonb) as r`,
+    [refDeuxTemps],
+  );
+  expectEqual('l approbation est consignee', approuve.rows[0].r.applied, true);
+
+  const apresApprobation = await abonnement(client);
+  expectEqual(
+    'et elle ne prolonge rien',
+    apresApprobation.current_period_end.getTime(),
+    avantApprobation.current_period_end.getTime(),
+  );
+
+  const capture = await regler(client, [
+    'orange_money',
+    'evt-capture-1',
+    refDeuxTemps,
+    'txn-capture-1',
+    150000,
+    'GNF',
+  ]);
+  expectEqual('la capture, elle, regle', capture.rows[0].r.applied, true);
+
+  const apresCapture = await abonnement(client);
+  check(
+    'un paiement passe par processing prolonge quand meme',
+    apresCapture.current_period_end > apresApprobation.current_period_end,
+    `${apresCapture.current_period_end}`,
+  );
+
+  const { rows: apresDeuxTemps } = await client.query(
+    'select status from public.subscription_payments where reference = $1',
+    [refDeuxTemps],
+  );
+  expectEqual(
+    'et le paiement finit reussi',
+    apresDeuxTemps[0].status,
+    'succeeded',
+  );
+
+  // ===================================================================
   group('La reference perimee ne bloque pas la suivante');
   // ===================================================================
 
