@@ -21,7 +21,7 @@ import 'package:wousson/core/errors/user_message.dart';
 /// Les messages PostgreSQL cites ici sont recopies de sa sortie reelle, pas
 /// inventes : un test ecrit sur une phrase approximative ne prouverait rien.
 void main() {
-  group('Ce que PostgreSQL ecrit ne sort jamais', () {
+  group('Ce que PostgreSQL écrit ne sort jamais', () {
     /// Chaque cas : le message brut, et le nom d'objet qui ne doit pas
     /// suivre jusqu'a l'ecran.
     const fuites = <(String, String, String)>[
@@ -72,13 +72,13 @@ void main() {
       test('$code ne laisse pas passer « $objet »', () {
         final failure = describeFailure(
           PostgrestException(message: brut, code: code),
-          action: 'La saisie a echoue.',
+          action: 'La saisie a échoué.',
         );
 
         expect(
           failure.message,
           isNot(contains(objet)),
-          reason: 'le nom d objet ne doit pas atteindre l ecran',
+          reason: 'le nom d’objet ne doit pas atteindre l’écran',
         );
         expect(failure.message, isNot(contains(brut)));
         expect(failure.message, isNotEmpty);
@@ -89,7 +89,7 @@ void main() {
       });
     }
 
-    test('la ligne refusee ne fuit pas par le champ details', () {
+    test('la ligne refusée ne fuit pas par le champ détails', () {
       // PostgreSQL recopie la ligne entiere dans `details`. Une seule
       // interpolation de l'exception suffisait a afficher un montant, un
       // effectif et un identifiant de ferme.
@@ -101,7 +101,7 @@ void main() {
           code: '42501',
           details: 'Failing row contains (a1b2, 1500000, Aliment, ferme-3).',
         ),
-        action: 'La depense n a pas pu etre enregistree.',
+        action: 'La dépense n’a pas pu être enregistrée.',
       );
 
       expect(failure.message, isNot(contains('1500000')));
@@ -116,18 +116,18 @@ void main() {
     const dites = <(String, String, FailureKind)>[
       (
         '42501',
-        'abonnement echu : la saisie est suspendue, vos donnees restent '
+        'abonnement echu : la saisie est suspendue, vos données restent '
             'consultables',
         FailureKind.forbidden,
       ),
       (
         '42501',
-        'vous ne pouvez pas modifier votre propre role',
+        'vous ne pouvez pas modifier votre propre rôle',
         FailureKind.forbidden,
       ),
       (
         '42501',
-        'reserve au responsable de l organisation',
+        'réserve au responsable de l’organisation',
         FailureKind.forbidden,
       ),
       (
@@ -135,10 +135,10 @@ void main() {
         'dernier responsable actif : nommez-en un autre avant de le retirer',
         FailureKind.validation,
       ),
-      ('22023', 'invitation expiree', FailureKind.validation),
+      ('22023', 'invitation expirée', FailureKind.validation),
       (
         '23514',
-        'ce reglement porterait le total encaisse au-dela du montant de la '
+        'ce règlement porterait le total encaisse au-delà du montant de la '
             'vente',
         FailureKind.businessRule,
       ),
@@ -148,7 +148,7 @@ void main() {
       test('« ${message.split(':').first.trim()} » atteint l ecran', () {
         final failure = describeFailure(
           PostgrestException(message: message, code: code),
-          action: 'L operation a echoue.',
+          action: 'L’opération a échoué.',
         );
 
         expect(failure.message, message);
@@ -158,7 +158,7 @@ void main() {
   });
 
   group('Classification', () {
-    test('un refus RLS se distingue d une saisie invalide', () {
+    test('un refus RLS se distingue d’une saisie invalide', () {
       final refus = describeFailure(
         const PostgrestException(
           message: 'permission denied for table farms',
@@ -179,26 +179,26 @@ void main() {
       expect(refus.message, isNot(saisie.message));
     });
 
-    test('PGRST116 : la ligne attendue n existe pas', () {
+    test('PGRST116 : la ligne attendue n’existe pas', () {
       final failure = describeFailure(
         const PostgrestException(
           message: 'JSON object requested, multiple (or no) rows returned',
           code: 'PGRST116',
         ),
-        action: 'La lecture a echoue.',
+        action: 'La lecture a échoué.',
       );
 
       expect(failure.kind, FailureKind.missing);
       expect(failure.message, isNot(contains('JSON')));
     });
 
-    test('le reseau se nomme, parce qu il se rattrape', () {
+    test('le réseau se nomme, parce qu’il se rattrape', () {
       // LE CAS LE PLUS FREQUENT SUR LE TERRAIN. « Erreur inattendue »
       // enverrait l utilisateur chercher un responsable ; « verifiez votre
       // connexion » l envoie chercher du reseau.
       final failure = describeFailure(
         const SocketException('Failed host lookup: xyz.supabase.co'),
-        action: 'La collecte n a pas pu etre enregistree.',
+        action: 'La collecte n’a pas pu être enregistrée.',
       );
 
       expect(failure.kind, FailureKind.network);
@@ -209,27 +209,27 @@ void main() {
     test('une exception quelconque ne montre pas sa trace', () {
       final failure = describeFailure(
         StateError('Bad state: _collectionId was null at line 412'),
-        action: 'La collecte n a pas pu etre enregistree.',
+        action: 'La collecte n’a pas pu être enregistrée.',
       );
 
       expect(failure.kind, FailureKind.server);
       expect(failure.message, isNot(contains('_collectionId')));
       expect(failure.message, isNot(contains('412')));
-      expect(failure.message, startsWith('La collecte n a pas pu etre'));
+      expect(failure.message, startsWith('La collecte n’a pas pu être'));
       expect(failure.technical, contains('_collectionId'));
     });
 
-    test('le fichier refuse par le stockage ne cite pas le bucket', () {
+    test('le fichier refusé par le stockage ne cite pas le bucket', () {
       final failure = describeFailure(
         const StorageException(
           'The object exceeded the maximum allowed size',
           statusCode: '413',
         ),
-        action: 'La photo n a pas pu etre enregistree.',
+        action: 'La photo n’a pas pu être enregistrée.',
       );
 
       expect(failure.kind, FailureKind.server);
-      expect(failure.message, startsWith('La photo n a pas pu etre'));
+      expect(failure.message, startsWith('La photo n’a pas pu être'));
     });
   });
 
@@ -253,7 +253,7 @@ void main() {
       expect(
         failure.message,
         isNot(contains(entree.toString())),
-        reason: 'l exception brute ne doit jamais etre le message',
+        reason: 'l’exception brute ne doit jamais être le message',
       );
       expect(failure.message.contains('Exception('), isFalse);
       expect(failure.message.contains('Error('), isFalse);

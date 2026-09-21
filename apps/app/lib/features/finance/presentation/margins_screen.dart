@@ -74,8 +74,8 @@ class _MarginsBody extends ConsumerWidget {
             error: (error, _) => WoussonErrorState(
               title: 'Marge indisponible',
               description:
-                  'Le calcul n a pas pu etre lu. Verifiez votre connexion, '
-                  'puis reessayez.',
+                  'Le calcul n’a pas pu être lu. Vérifiez votre connexion, '
+                  'puis réessayez.',
               details: '$error',
               onRetry: () => ref.invalidate(financeMetricsProvider(query)),
             ),
@@ -126,7 +126,7 @@ class _MarginBreakdown extends StatelessWidget {
             amount: formatAmount(latest.sales, latest.currency),
           ),
           _Line(
-            label: 'Depenses',
+            label: 'Dépenses',
             amount: '− ${formatAmount(latest.expenses, latest.currency)}',
             tone: WoussonColors.redAccent,
           ),
@@ -143,12 +143,12 @@ class _MarginBreakdown extends StatelessWidget {
           // question suivante. Une vente comptee non encore payee est un
           // revenu ; c'est la creance qui porte le decalage.
           _Line(
-            label: 'Dont deja encaisse',
+            label: 'Dont déjà encaisse',
             amount: formatAmount(latest.collected, latest.currency),
             secondary: true,
           ),
           _Line(
-            label: 'Reste a encaisser sur la periode',
+            label: 'Reste à encaisser sur la période',
             amount: formatAmount(
               latest.sales - latest.collected,
               latest.currency,
@@ -172,21 +172,21 @@ class _CostPerTray extends ConsumerWidget {
     final cost = ref.watch(productionCostProvider(query));
 
     return WoussonCard(
-      title: 'Cout de production',
+      title: 'Coût de production',
       // « Par alveole de 30 oeufs » reste : c'est l'UNITE du chiffre, pas
       // une note de periode. Sans elle, « 4 200 GNF » ne veut rien dire.
-      subtitle: 'Par alveole de 30 oeufs',
+      subtitle: 'Par alvéole de 30 œufs',
       child: cost.when(
         loading: () => const WoussonLoader.inline(),
         error: (error, _) => Text(
-          'Le cout par alveole n a pas pu etre lu.',
+          'Le coût par alvéole n’a pas pu être lu.',
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
         ),
         data: (rows) {
           if (rows.isEmpty) {
-            return const MetricTile(label: 'Cout par alveole', value: null);
+            return const MetricTile(label: 'Coût par alvéole', value: null);
           }
 
           final latest = rows.last;
@@ -199,7 +199,7 @@ class _CostPerTray extends ConsumerWidget {
           return MetricGrid(
             tiles: <Widget>[
               MetricTile(
-                label: 'Cout par alveole',
+                label: 'Coût par alvéole',
                 // Null et non zero quand rien n'a ete produit : un cout de
                 // zero laisserait croire a une production gratuite.
                 value: latest.costPerTray == null
@@ -207,7 +207,7 @@ class _CostPerTray extends ConsumerWidget {
                     : formatAmount(latest.costPerTray!, latest.currency),
               ),
               MetricTile(
-                label: 'Alveoles produites',
+                label: 'Alvéoles produites',
                 value: latest.traysProduced.toStringAsFixed(0),
               ),
             ],
@@ -243,7 +243,7 @@ class _MarginTrend extends StatelessWidget {
 
     return WoussonCard(
       title: 'Evolution',
-      subtitle: 'Marge par periode, en $currency',
+      subtitle: 'Marge par période, en $currency',
       child: Column(
         children: <Widget>[
           for (final row in series.reversed)
@@ -333,10 +333,10 @@ class _NoMargin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Aucune marge a calculer',
-      subtitle: 'Ni vente ni depense sur cette ferme',
+      title: 'Aucune marge à calculer',
+      subtitle: 'Ni vente ni dépense sur cette ferme',
       child: Text(
-        'La marge apparaitra des la premiere ecriture.',
+        'La marge apparaîtra dès la première écriture.',
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

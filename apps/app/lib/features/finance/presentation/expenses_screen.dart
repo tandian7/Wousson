@@ -53,12 +53,12 @@ class _ExpensesBody extends ConsumerWidget {
 
     return Scaffold(
       body: expenses.when(
-        loading: () => const WoussonLoader(message: 'Chargement des depenses'),
+        loading: () => const WoussonLoader(message: 'Chargement des dépenses'),
         error: (error, _) => WoussonErrorState(
-          title: 'Depenses indisponibles',
+          title: 'Dépenses indisponibles',
           description:
-              'Les depenses n ont pas pu etre lues. Verifiez votre connexion, '
-              'puis reessayez.',
+              'Les dépenses n’ont pas pu être lues. Vérifiez votre connexion, '
+              'puis réessayez.',
           details: '$error',
           onRetry: () => ref.invalidate(expensesProvider(farmId)),
         ),
@@ -66,11 +66,11 @@ class _ExpensesBody extends ConsumerWidget {
           if (list.isEmpty) {
             return WoussonEmptyState(
               icon: Icons.payments_outlined,
-              title: 'Aucune depense',
+              title: 'Aucune dépense',
               description:
-                  'Aliment, sante animale, personnel : ce que la ferme paie. '
-                  'C est ce qui donne le cout de production par alveole.',
-              actionLabel: canWrite ? 'Enregistrer une depense' : null,
+                  'Aliment, santé animale, personnel : ce que la ferme paie. '
+                  'C’est ce qui donne le coût de production par alvéole.',
+              actionLabel: canWrite ? 'Enregistrer une dépense' : null,
               onAction: canWrite ? () => _open(context, farmId) : null,
             );
           }
@@ -100,7 +100,7 @@ class _ExpensesBody extends ConsumerWidget {
           ? FloatingActionButton.extended(
               onPressed: () => _open(context, farmId),
               icon: const Icon(Icons.add),
-              label: const Text('Depense'),
+              label: const Text('Dépense'),
             )
           : null,
     );
@@ -223,7 +223,7 @@ class _ExpenseCard extends ConsumerWidget {
                   ),
                   const SizedBox(width: WoussonSpacing.xs),
                   Text(
-                    '${formatMonth(expense.incurredOn)} est cloture',
+                    '${formatMonth(expense.incurredOn)} est clôturé',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: WoussonColors.blueLight,
                     ),
@@ -304,12 +304,12 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
         if (cancelled)
           const PopupMenuItem<_ExpenseAction>(
             value: _ExpenseAction.restore,
-            child: Text('Retablir'),
+            child: Text('Rétablir'),
           )
         else
           const PopupMenuItem<_ExpenseAction>(
             value: _ExpenseAction.cancel,
-            child: Text('Annuler la depense'),
+            child: Text('Annuler la dépense'),
           ),
       ],
     );
@@ -325,10 +325,10 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
       final accepted = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Annuler cette depense ?'),
+          title: const Text('Annuler cette dépense ?'),
           content: const Text(
-            'Elle sortira de la marge et du cout par alveole. Elle restera '
-            'visible dans la liste, barree : une depense ne s efface pas.',
+            'Elle sortira de la marge et du coût par alvéole. Elle restera '
+            'visible dans la liste, barrée : une dépense ne s’efface pas.',
           ),
           actions: <Widget>[
             TextButton(
@@ -337,7 +337,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Annuler la depense'),
+              child: const Text('Annuler la dépense'),
             ),
           ],
         ),
@@ -365,7 +365,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
           content: Text(
             describeFailure(
               error,
-              action: 'La depense n a pas pu etre modifiee.',
+              action: 'La dépense n’a pas pu être modifiée.',
             ).message,
           ),
         ),

@@ -122,7 +122,7 @@ class SupabaseBillingRepository implements BillingRepository {
     if (data is! Map) {
       throw supabase.FunctionException(
         status: response.status,
-        details: 'reponse inattendue du service de paiement',
+        details: 'réponse inattendue du service de paiement',
       );
     }
 
@@ -135,7 +135,7 @@ class SupabaseBillingRepository implements BillingRepository {
     if (response.status >= 400) {
       throw supabase.FunctionException(
         status: response.status,
-        details: json['error'] ?? 'Le paiement n a pas pu etre prepare.',
+        details: json['error'] ?? 'Le paiement n’a pas pu être préparé.',
       );
     }
 

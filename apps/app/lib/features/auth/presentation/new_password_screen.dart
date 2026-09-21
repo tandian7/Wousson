@@ -92,7 +92,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
         _error = describeFailure(
           error,
           action:
-              'Le mot de passe n a pas pu etre change. Le lien a peut-etre '
+              'Le mot de passe n’a pas pu être changé. Le lien a peut-être '
               'expire : demandez-en un nouveau.',
         ).message;
       });
@@ -119,8 +119,8 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
       _error = switch (result) {
         PasswordChanged() => null,
         PasswordChangeTokenRefused() =>
-          'Ce lien a expire ou a deja servi. Demandez-en un nouveau depuis '
-              'l ecran de connexion.',
+          'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau depuis '
+              'l’écran de connexion.',
         PasswordChangeRejected(:final reason) => reason,
         PasswordChangeUnavailable(:final reason) => reason,
       };
@@ -169,12 +169,12 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
     const WoussonNotification.error(
       title: 'Lien invalide',
       message:
-          'Ce lien a expire ou a deja servi. Demandez-en un nouveau depuis '
-          'l ecran de connexion.',
+          'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau depuis '
+          'l’écran de connexion.',
     ),
     const SizedBox(height: WoussonSpacing.lg),
     WoussonButton.primary(
-      label: 'Retour a la connexion',
+      label: 'Retour à la connexion',
       expanded: true,
       onPressed: () => context.go('/sign-in'),
     ),
@@ -189,7 +189,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
       WoussonNotification.success(
         title: 'Mot de passe change',
         message: byToken
-            ? 'Toutes les sessions du compte ont ete fermees. '
+            ? 'Toutes les sessions du compte ont été fermées. '
                   'Connectez-vous avec votre nouveau mot de passe.'
             : 'Vous pouvez desormais vous connecter avec.',
       ),
@@ -219,7 +219,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
             ),
             const SizedBox(height: WoussonSpacing.xs),
             Text(
-              'Choisissez un mot de passe d au moins $_minimumLength '
+              'Choisissez un mot de passe d’au moins $_minimumLength '
               'caracteres.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -249,7 +249,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
               validator: (value) {
                 final text = value ?? '';
                 if (text.length < _minimumLength) {
-                  return '$_minimumLength caracteres au minimum.';
+                  return '$_minimumLength caractères au minimum.';
                 }
                 return null;
               },

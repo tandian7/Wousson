@@ -78,8 +78,8 @@ class _ProductionBody extends ConsumerWidget {
             error: (error, _) => WoussonErrorState(
               title: 'Production indisponible',
               description:
-                  'Les chiffres n ont pas pu etre lus. Verifiez votre '
-                  'connexion, puis reessayez.',
+                  'Les chiffres n’ont pas pu être lus. Vérifiez votre '
+                  'connexion, puis réessayez.',
               details: '$error',
               onRetry: () => ref.invalidate(productionMetricsProvider(query)),
             ),
@@ -121,14 +121,14 @@ class _TodayEntry extends ConsumerWidget {
     // un oubli qui n'a pas eu lieu.
     return today.when(
       loading: () => const WoussonCard(
-        title: 'Aujourd hui',
+        title: 'Aujourd’hui',
         child: WoussonLoader.inline(),
       ),
       error: (error, _) => WoussonCard(
-        title: 'Aujourd hui',
+        title: 'Aujourd’hui',
         child: Text(
-          'La collecte du jour n a pas pu etre lue. Sans elle, impossible de '
-          'dire si elle a deja ete saisie.',
+          'La collecte du jour n’a pas pu être lue. Sans elle, impossible de '
+          'dire si elle a déjà été saisie.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -137,8 +137,8 @@ class _TodayEntry extends ConsumerWidget {
       data: (collection) {
         if (collection != null) {
           return WoussonCard(
-            title: 'Aujourd hui',
-            subtitle: 'Collecte deja enregistree',
+            title: 'Aujourd’hui',
+            subtitle: 'Collecte déjà enregistrée',
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
@@ -152,7 +152,7 @@ class _TodayEntry extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
                   child: Text(
-                    'oeufs ramasses',
+                    'œufs ramassés',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: WoussonColors.blueLight,
                     ),
@@ -164,8 +164,8 @@ class _TodayEntry extends ConsumerWidget {
         }
 
         return WoussonCard(
-          title: 'Aujourd hui',
-          subtitle: 'Aucune collecte enregistree',
+          title: 'Aujourd’hui',
+          subtitle: 'Aucune collecte enregistrée',
           child: const SizedBox.shrink(),
         );
       },
@@ -191,9 +191,9 @@ class _ProductionFigures extends StatelessWidget {
         children: <Widget>[
           MetricGrid(
             tiles: <Widget>[
-              MetricTile(label: 'Oeufs produits', value: '${latest.totalEggs}'),
+              MetricTile(label: 'Œufs produits', value: '${latest.totalEggs}'),
               MetricTile(
-                label: 'Alveoles',
+                label: 'Alvéoles',
                 // Equivalent, pas un comptage : voir le commentaire de
                 // `ProductionScreen`. Meme regle que `trays_produced` cote
                 // PostgreSQL, qui divise aussi par trente.
@@ -205,7 +205,7 @@ class _ProductionFigures extends StatelessWidget {
                 unit: '%',
               ),
               MetricTile(
-                label: 'Oeufs casses',
+                label: 'Œufs cassés',
                 value: '${latest.broken}',
                 // Un oeuf casse EST produit : il compte dans le taux de
                 // ponte, mais pas dans ce qui se vend.
@@ -230,7 +230,7 @@ class _ProductionTrend extends StatelessWidget {
   Widget build(BuildContext context) {
     return WoussonCard(
       title: 'Evolution',
-      subtitle: 'Oeufs par periode',
+      subtitle: 'Œufs par période',
       onTap: () => context.go('/history'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -249,7 +249,7 @@ class _ProductionTrend extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'Voir le detail jour par jour',
+                  'Voir le détail jour par jour',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -270,10 +270,10 @@ class _NoProduction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Aucune donnee sur cette periode',
+      title: 'Aucune donnée sur cette période',
       child: Text(
-        'Aucune collecte n a ete enregistree. Une periode sans donnee vaut '
-        'zero, elle ne disparait pas du tableau.',
+        'Aucune collecte n’a été enregistrée. Une période sans donnée vaut '
+        'zéro, elle ne disparait pas du tableau.',
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

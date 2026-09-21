@@ -30,7 +30,7 @@ void main() {
     'platform_admin': platformAccess,
   };
 
-  group('Chaque entree pointe vers une route declaree', () {
+  group('Chaque entrée pointe vers une route déclarée', () {
     test('aucun lien mort dans la sidebar', () {
       // Un lien vers une route inconnue renverrait a l'accueil sans un mot.
       for (final group in NavigationGroups.all) {
@@ -38,13 +38,13 @@ void main() {
           expect(
             routeForPath(entry.path),
             isNotNull,
-            reason: '${entry.label} mene a ${entry.path}, route inconnue',
+            reason: '${entry.label} mène à ${entry.path}, route inconnue',
           );
         }
       }
     });
 
-    test('une entree visible mene toujours a une route autorisee', () {
+    test('une entrée visible mène toujours à une route autorisée', () {
       // IMPLICATION, PAS EGALITE. Voir le meme controle dans
       // `navigation_layout_test.dart` : l'entree qui s'affiche puis rebondit
       // n'existe que si elle est PLUS PERMISSIVE que sa route. Une entree
@@ -61,14 +61,14 @@ void main() {
               isTrue,
               reason:
                   '${role.wireName} voit ${entry.label} mais la route '
-                  '${entry.path} lui serait refusee',
+                  '${entry.path} lui serait refusée',
             );
           }
         }
       }
     });
 
-    test('aucune entree n apparait deux fois', () {
+    test('aucune entrée n’apparaît deux fois', () {
       final paths = <String>[
         for (final group in NavigationGroups.all)
           for (final entry in group.entries) entry.path,
@@ -78,8 +78,8 @@ void main() {
     });
   });
 
-  group('Un groupe vide ne s affiche pas', () {
-    test('le gestionnaire n a pas de groupe Plateforme', () {
+  group('Un groupe vide ne s’affiche pas', () {
+    test('le gestionnaire n’a pas de groupe Plateforme', () {
       final labels = groupsFor(
         accessFor(OrgRole.farmOperator),
       ).map((g) => g.label).toList();
@@ -98,7 +98,7 @@ void main() {
       }
     });
 
-    test('la plateforme ne voit aucun groupe d exploitation', () {
+    test('la plateforme ne voit aucun groupe d’exploitation', () {
       // ADR-004 : creer des organisations n'ouvre aucune donnee metier.
       final labels = groupsFor(platformAccess).map((g) => g.label).toList();
 
@@ -108,7 +108,7 @@ void main() {
       expect(labels, contains('Plateforme'));
     });
 
-    test('aucun groupe affiche n est vide', () {
+    test('aucun groupe affiche n’est vide', () {
       for (final access in roles.values) {
         for (final group in groupsFor(access)) {
           expect(group.entries, isNotEmpty);
@@ -117,11 +117,11 @@ void main() {
     });
   });
 
-  group('La sidebar n accorde rien de plus que la matrice', () {
+  group('La sidebar n’accorde rien de plus que la matrice', () {
     // LA PROPRIETE QUI COMPTE. Sans elle, la navigation large deviendrait
     // un second systeme de permissions, avec ses propres oublis.
     for (final entry in roles.entries) {
-      test('${entry.key} : chaque entree visible est autorisee', () {
+      test('${entry.key} : chaque entrée visible est autorisée', () {
         final access = entry.value;
 
         final unauthorized = <String>[
@@ -134,7 +134,7 @@ void main() {
       });
     }
 
-    test('un gestionnaire n atteint ni la structure ni les syntheses', () {
+    test('un gestionnaire n’atteint ni la structure ni les synthèses', () {
       final paths = <String>[
         for (final group in groupsFor(accessFor(OrgRole.farmOperator)))
           for (final item in group.entries) item.path,
@@ -150,7 +150,7 @@ void main() {
       }
     });
 
-    test('le gestionnaire ne gere pas les utilisateurs', () {
+    test('le gestionnaire ne gère pas les utilisateurs', () {
       final paths = <String>[
         for (final group in groupsFor(accessFor(OrgRole.farmOperator)))
           for (final item in group.entries) item.path,
@@ -161,7 +161,7 @@ void main() {
     });
   });
 
-  group('Le compte n est pas une fonctionnalite metier', () {
+  group('Le compte n’est pas une fonctionnalité métier', () {
     // « Parametres » et « Compte » figuraient parmi les domaines metier,
     // dans le groupe Pilotage. Ils apparaissaient donc dans « Autres
     // fonctionnalites » de chaque role, en doublon des sections que la
@@ -169,7 +169,7 @@ void main() {
     //
     // Un reglage n'appartient a aucun metier : il vit dans le Compte, une
     // fois, et nulle part ailleurs.
-    test('ni Compte ni Parametres ne sont declares comme domaine', () {
+    test('ni Compte ni Paramètres ne sont déclarés comme domaine', () {
       final paths = <String>[
         for (final group in NavigationGroups.all)
           for (final item in group.entries) item.path,
@@ -179,20 +179,20 @@ void main() {
       expect(paths, isNot(contains('/parametres')));
     });
 
-    test('le compte reste pourtant atteignable par tout role', () {
+    test('le compte reste pourtant atteignable par tout rôle', () {
       // Il vit dans la barre d'onglets, en derniere position, et dans les
       // sections communes de la fiche.
       for (final entry in roles.entries) {
         expect(
           tabsFor(entry.value).map((tab) => tab.path),
           contains('/account'),
-          reason: '${entry.key} doit pouvoir se deconnecter',
+          reason: '${entry.key} doit pouvoir se déconnecter',
         );
       }
     });
   });
 
-  group('Aucun acces, aucune navigation', () {
+  group('Aucun accès, aucune navigation', () {
     test('utilisateur non connecte', () {
       expect(groupsFor(const AccessControl.signedOut()), isEmpty);
     });
@@ -213,7 +213,7 @@ void main() {
   });
 
   group('Coherence avec le reste du registre', () {
-    test('toute route metier figure dans un groupe', () {
+    test('toute route métier figure dans un groupe', () {
       // La sidebar est l'inventaire du produit : un ecran qui n'y figure
       // pas est atteignable seulement par URL, donc invisible.
       //

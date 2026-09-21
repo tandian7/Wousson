@@ -18,7 +18,7 @@ void main() {
     legalForm: 'SARL',
     taxId: '123456789',
     tradeRegister: 'GN.KND.2026.B.00123',
-    taxRegime: 'Regime reel simplifie',
+    taxRegime: 'Régime réel simplifie',
     address: 'Route de Mamou, Kindia',
     phone: '+224620000000',
     contactEmail: 'contact@ferme-kindia.gn',
@@ -40,7 +40,7 @@ void main() {
     counterpartyName: counterparty,
     lines: <DocumentLine>[
       DocumentLine(
-        designation: 'Oeufs',
+        designation: 'Œufs',
         quantity: 120,
         unit: 'alveole',
         unitPrice: currency == null ? null : 32000,
@@ -67,7 +67,7 @@ void main() {
     });
   }
 
-  test('une piece sans destinataire ni montant se rend quand meme', () async {
+  test('une pièce sans destinataire ni montant se rend quand même', () async {
     final bytes = await buildDocumentPdf(
       document(
         kind: DocumentKind.exitVoucher,
@@ -83,7 +83,7 @@ void main() {
   // LE NOM DU CLIENT EST DU TEXTE LIBRE, et il porte des accents : « Conde »
   // s'ecrit Condé. Le reste du produit ecrit sans accent par convention ;
   // cette donnee-la doit en avoir, sans quoi le test ne teste rien.
-  test('un nom de client accentue sort quand meme', () async {
+  test('un nom de client accentué sort quand même', () async {
     final bytes = await buildDocumentPdf(
       document(kind: DocumentKind.invoice, counterparty: 'Aïssatou Condé'),
     );
@@ -96,9 +96,9 @@ void main() {
       document(
         kind: DocumentKind.receipt,
         fields: const <DocumentField>[
-          DocumentField('Mode de reglement', 'Mobile money'),
-          DocumentField('Reference', 'OM-8891'),
-          DocumentField('Reste du', '1 840 000 GNF'),
+          DocumentField('Mode de règlement', 'Mobile money'),
+          DocumentField('Référence', 'OM-8891'),
+          DocumentField('Reste dû', '1 840 000 GNF'),
         ],
       ),
     );
@@ -107,23 +107,23 @@ void main() {
   });
 
   group('Mise en forme', () {
-    test('les montants se groupent par trois, sans decimale', () {
+    test('les montants se groupent par trois, sans décimale', () {
       expect(formatDocumentAmount(3840000, 'GNF'), '3 840 000 GNF');
       expect(formatDocumentAmount(500, 'GNF'), '500 GNF');
     });
 
     // Le signe ne doit pas casser le groupement : « -1 200 », et non
     // « - 1200 » ni « -1 200 » decale d'un cran.
-    test('un montant negatif garde son groupement', () {
+    test('un montant négatif garde son groupement', () {
       expect(formatDocumentAmount(-1200, 'GNF'), '-1 200 GNF');
     });
 
-    test('une quantite entiere ne traine pas de decimale', () {
+    test('une quantité entière ne traîne pas de décimale', () {
       expect(formatDocumentQuantity(120), '120');
       expect(formatDocumentQuantity(12.5), '12.5');
     });
 
-    test('la date se lit jour, mois, annee', () {
+    test('la date se lit jour, mois, année', () {
       expect(formatDocumentDate(DateTime(2026, 9, 3)), '03/09/2026');
     });
   });

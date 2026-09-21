@@ -71,7 +71,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
           children: <Widget>[
             if (_confirmation != null) ...<Widget>[
               WoussonNotification.success(
-                title: 'Collecte enregistree',
+                title: 'Collecte enregistrée',
                 message: _confirmation!,
                 onDismiss: () => setState(() => _confirmation = null),
               ),
@@ -112,11 +112,11 @@ class _RecentCollections extends ConsumerWidget {
 
     return WoussonCard(
       title: 'Collectes',
-      subtitle: 'De la plus recente a la plus ancienne',
+      subtitle: 'De la plus récente à la plus ancienne',
       child: recent.when(
         loading: () => const WoussonLoader.inline(),
         error: (error, _) => Text(
-          'L historique n a pas pu etre lu. Vous pouvez tout de meme '
+          'L’historique n’a pas pu être lu. Vous pouvez tout de même '
           'enregistrer une collecte.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
@@ -125,7 +125,7 @@ class _RecentCollections extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return Text(
-              'Aucune collecte enregistree pour le moment.',
+              'Aucune collecte enregistrée pour le moment.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -155,12 +155,12 @@ class _RecentCollections extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Text(
-                              '${collection.totalEggs} oeufs',
+                              '${collection.totalEggs} œufs',
                               style: theme.textTheme.bodyMedium,
                             ),
                             Text(
-                              '${collection.trays} alveoles et '
-                              '${collection.units} oeufs',
+                              '${collection.trays} alvéoles et '
+                              '${collection.units} œufs',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: WoussonColors.blueLight,
                               ),

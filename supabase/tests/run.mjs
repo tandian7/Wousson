@@ -46,6 +46,7 @@ import { run as runClosureTests } from './cloture-mensuelle.test.mjs';
 import { run as runHardeningTests } from './hardening.test.mjs';
 import { run as runMemberRemovalTests } from './member-removal.test.mjs';
 import { run as runDeletionTests } from './platform-deletion.test.mjs';
+import { run as runUnicodeTests } from './unicode-francais.test.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, '..', 'migrations');
@@ -115,6 +116,7 @@ try {
   // fixtures que les suites precedentes lisent. Tout est annule a la fin,
   // mais pas entre deux suites.
   await runDeletionTests(client);
+  await runUnicodeTests(client);
   failures = report();
 } catch (error) {
   console.error('\nErreur pendant les tests :');

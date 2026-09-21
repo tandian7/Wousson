@@ -277,7 +277,7 @@ Future<void> fillForm(
   String password = 'un-mot-de-passe',
   String? confirmation,
 }) async {
-  await tester.enterText(find.widgetWithText(TextField, 'Prenom'), 'Lamine');
+  await tester.enterText(find.widgetWithText(TextField, 'Prénom'), 'Lamine');
   await tester.enterText(find.widgetWithText(TextField, 'Nom'), 'CISSE');
   await tester.enterText(
     find.widgetWithText(TextField, 'Mot de passe'),
@@ -291,7 +291,7 @@ Future<void> fillForm(
 }
 
 void main() {
-  group('Une invitation valide ouvre la premiere inscription', () {
+  group('Une invitation valide ouvre la première inscription', () {
     testWidgets(
       'la session du lien est attendue, pas constatee au premier rendu',
       (tester) async {
@@ -304,11 +304,11 @@ void main() {
           'jeton-valide',
         ], reason: 'le jeton doit atteindre le serveur');
         expect(find.text('Connexion requise'), findsNothing);
-        expect(find.text('Creer votre compte'), findsOneWidget);
+        expect(find.text('Créer votre compte'), findsOneWidget);
       },
     );
 
-    testWidgets('le formulaire montre ce qu on rejoint', (tester) async {
+    testWidgets('le formulaire montre ce qu’on rejoint', (tester) async {
       await pumpAccept(
         tester,
         users: FakeUsersRepository(preview: _invitationAsOperator),
@@ -324,11 +324,11 @@ void main() {
       expect(
         find.widgetWithText(TextField, 'Adresse'),
         findsNothing,
-        reason: 'la changer ferait de l invitation celle de quelqu un d autre',
+        reason: 'la changer ferait de l’invitation celle de quelqu’un d’autre',
       );
     });
 
-    testWidgets('rien n est ecrit tant que le formulaire n est pas valide', (
+    testWidgets('rien n’est écrit tant que le formulaire n’est pas validé', (
       tester,
     ) async {
       final users = FakeUsersRepository(preview: _invitationAsOperator);
@@ -336,7 +336,7 @@ void main() {
       final profiles = FakeProfileRepository();
       await pumpAccept(tester, users: users, auth: auth, profiles: profiles);
 
-      final bouton = find.widgetWithText(FilledButton, 'Creer mon compte');
+      final bouton = find.widgetWithText(FilledButton, 'Créer mon compte');
       expect(tester.widget<FilledButton>(bouton).onPressed, isNull);
 
       // Deux saisies differentes : une faute de frappe fermerait le compte
@@ -353,14 +353,14 @@ void main() {
         users.accepted,
         isEmpty,
         reason:
-            'une invitation refusee par le formulaire doit rester pending : '
+            'une invitation refusée par le formulaire doit rester pending : '
             'le lien doit encore servir',
       );
       expect(auth.passwords, isEmpty);
       expect(profiles.identities, isEmpty);
     });
 
-    testWidgets('mot de passe, puis identite, puis acceptation', (
+    testWidgets('mot de passe, puis identité, puis acceptation', (
       tester,
     ) async {
       final users = FakeUsersRepository(preview: _invitationAsOperator);
@@ -371,7 +371,7 @@ void main() {
       await fillForm(tester);
       // Le formulaire depasse la hauteur de l ecran de test : sans ce
       // defilement, le geste tombe a cote du bouton.
-      final valider = find.widgetWithText(FilledButton, 'Creer mon compte');
+      final valider = find.widgetWithText(FilledButton, 'Créer mon compte');
       await tester.ensureVisible(valider);
       await tester.pumpAndSettle();
       await tester.tap(valider);
@@ -382,14 +382,14 @@ void main() {
       expect(
         users.accepted,
         <String>['jeton-valide'],
-        reason: 'l acceptation vient EN DERNIER, une fois le compte constitue',
+        reason: 'l’acceptation vient EN DERNIER, une fois le compte constitue',
       );
 
       // Et surtout : pas « Aucun acces ».
       expect(find.text('Ouvrir mon espace'), findsOneWidget);
     });
 
-    testWidgets('un compte deja constitue n a qu a rejoindre', (tester) async {
+    testWidgets('un compte déjà constitue n’a qu’à rejoindre', (tester) async {
       final users = FakeUsersRepository(
         preview: const InvitationPreview(
           email: 'recrue@test.invalid',
@@ -400,7 +400,7 @@ void main() {
       );
       await pumpAccept(tester, users: users);
 
-      expect(find.text('Creer votre compte'), findsNothing);
+      expect(find.text('Créer votre compte'), findsNothing);
       await tester.tap(find.widgetWithText(FilledButton, 'Rejoindre'));
       await tester.pumpAndSettle();
 
@@ -408,15 +408,15 @@ void main() {
     });
   });
 
-  group('Un lien qui n ouvre pas de session ne perd pas l invitation', () {
-    testWidgets('l invite est renvoye a la connexion, jeton en main', (
+  group('Un lien qui n’ouvre pas de session ne perd pas l’invitation', () {
+    testWidgets('l’invite est renvoyé à la connexion, jeton en main', (
       tester,
     ) async {
       final users = FakeUsersRepository(preview: _invitationAsOperator);
       final router = await pumpAccept(tester, users: users, user: null);
 
       expect(find.text('Connexion requise'), findsOneWidget);
-      expect(users.read, isEmpty, reason: 'sans session, rien a lire');
+      expect(users.read, isEmpty, reason: 'sans session, rien à lire');
 
       await tester.tap(find.widgetWithText(FilledButton, 'Se connecter'));
       await tester.pumpAndSettle();
@@ -432,8 +432,8 @@ void main() {
     // QUATRE REFUS, QUATRE CONDUITES. Un message unique -- « expiree ou
     // deja utilisee » -- laissait l'invite sans rien a tenter.
     final cas = <(InvitationRefusal, String)>[
-      (InvitationRefusal.expired, 'Cette invitation a expire.'),
-      (InvitationRefusal.alreadyUsed, 'deja ete utilisee'),
+      (InvitationRefusal.expired, 'Cette invitation a expiré.'),
+      (InvitationRefusal.alreadyUsed, 'déjà été utilisée'),
       (InvitationRefusal.otherOrganization, 'une autre organisation'),
       (InvitationRefusal.unknownOrOtherAccount, 'ne concerne pas ce compte'),
       (InvitationRefusal.unavailable, 'Serveur injoignable'),
@@ -444,12 +444,12 @@ void main() {
         final users = FakeUsersRepository(refusal: reason);
         await pumpAccept(tester, users: users);
 
-        expect(find.text('Invitation non acceptee'), findsOneWidget);
+        expect(find.text('Invitation non acceptée'), findsOneWidget);
         expect(find.textContaining(extrait), findsOneWidget);
         expect(
           users.accepted,
           isEmpty,
-          reason: 'un refus n ecrit rien, et ne consomme pas l invitation',
+          reason: 'un refus n’écrit rien, et ne consomme pas l’invitation',
         );
       });
     }

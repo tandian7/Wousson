@@ -9,20 +9,20 @@ import 'package:wousson/shared/models/measurement_unit.dart';
 /// dessus ne se solde jamais tout a fait.
 void main() {
   group('Deux champs suffisent, le troisieme se deduit', () {
-    test('quantite et prix unitaire donnent le total', () {
+    test('quantité et prix unitaire donnent le total', () {
       const entry = AmountEntry(quantity: 12, unitPrice: 20000, total: null);
 
       expect(entry.derive(AmountField.quantity).total, 240000);
       expect(entry.derive(AmountField.unitPrice).total, 240000);
     });
 
-    test('quantite et total donnent le prix unitaire', () {
+    test('quantité et total donnent le prix unitaire', () {
       const entry = AmountEntry(quantity: 12, unitPrice: null, total: 240000);
 
       expect(entry.derive(AmountField.total).unitPrice, 20000);
     });
 
-    test('prix unitaire et total donnent la quantite', () {
+    test('prix unitaire et total donnent la quantité', () {
       const entry = AmountEntry(
         quantity: null,
         unitPrice: 20000,
@@ -32,14 +32,14 @@ void main() {
       expect(entry.derive(AmountField.total).quantity, 12);
     });
 
-    test('le champ modifie n est jamais reecrit', () {
+    test('le champ modifie n’est jamais réécrit', () {
       // Sinon la saisie devient impossible : taper « 1 » puis « 2 » pour
       // faire douze verrait le premier chiffre remplace avant le second.
       const entry = AmountEntry(quantity: 12, unitPrice: 20000, total: 999);
 
       final after = entry.derive(AmountField.total);
       expect(after.total, 999, reason: 'le total tape reste tel quel');
-      expect(after.unitPrice, isNot(20000), reason: 'c est le prix qui plie');
+      expect(after.unitPrice, isNot(20000), reason: 'c’est le prix qui plié');
     });
 
     test('un champ vide ne declenche aucun calcul', () {
@@ -49,7 +49,7 @@ void main() {
       expect(entry.derive(AmountField.total), entry);
     });
 
-    test('quand tout est connu, c est le PRIX qui plie, pas la quantite', () {
+    test('quand tout est connu, c’est le PRIX qui plié, pas la quantité', () {
       // La quantite est un fait compte sur le terrain ; le prix est une
       // negociation. Recalculer la quantite depuis un montant inventerait
       // des alveoles que personne n'a comptees.
@@ -61,8 +61,8 @@ void main() {
     });
   });
 
-  group('Le total enregistre n est pas toujours le total saisi', () {
-    test('une division qui ne tombe pas juste laisse un ecart', () {
+  group('Le total enregistre n’est pas toujours le total saisi', () {
+    test('une division qui ne tombe pas juste laisse un écart', () {
       // 100 000 pour 3 sacs : 33 333,33 l'unite, donc 99 999,99 au total.
       // `sales.total_amount` est GENEREE, PostgreSQL recalculera ce
       // produit-la, pas le montant tape.
@@ -75,7 +75,7 @@ void main() {
       expect(derived.drift, closeTo(0.01, 0.001));
     });
 
-    test('une division juste ne signale aucun ecart', () {
+    test('une division juste ne signale aucun écart', () {
       const typed = AmountEntry(quantity: 12, unitPrice: null, total: 240000);
       final derived = typed.derive(AmountField.total);
 
@@ -83,7 +83,7 @@ void main() {
       expect(derived.storedTotal, 240000);
     });
 
-    test('sans quantite ni prix, aucun total n est invente', () {
+    test('sans quantité ni prix, aucun total n’est invente', () {
       // Zero laisserait croire a une vente gratuite.
       const entry = AmountEntry(quantity: null, unitPrice: 500, total: null);
 
@@ -92,34 +92,34 @@ void main() {
     });
   });
 
-  group('Une quantite se lit avec son unite, et rien de plus', () {
-    test('les alveoles ne se traduisent pas en oeufs', () {
+  group('Une quantité se lit avec son unité, et rien de plus', () {
+    test('les alvéoles ne se traduisent pas en œufs', () {
       // La ferme vend des alveoles et les compte en alveoles. Ajouter
       // « soit 360 oeufs » obligerait le lecteur a choisir lequel des deux
       // nombres est celui qu'on lui demande.
-      expect(MeasurementUnit.describe(12, 'alveole'), '12 alveoles');
+      expect(MeasurementUnit.describe(12, 'alveole'), '12 alvéoles');
       expect(MeasurementUnit.describe(12, 'alveole'), isNot(contains('oeuf')));
     });
 
     test('le singulier est respecte', () {
-      expect(MeasurementUnit.describe(1, 'alveole'), '1 alveole');
+      expect(MeasurementUnit.describe(1, 'alveole'), '1 alvéole');
       expect(MeasurementUnit.describe(1, 'poule'), '1 poule');
     });
 
-    test('une unite inconnue s affiche telle quelle', () {
+    test('une unité inconnue s’affiche telle quelle', () {
       // Un article cree avant cette liste peut porter « cartons ». Il doit
       // rester lisible, pas etre remplace en silence.
       expect(MeasurementUnit.describe(4, 'cartons'), '4 cartons');
     });
 
-    test('une unite inconnue reste selectionnable', () {
+    test('une unité inconnue reste sélectionnable', () {
       final options = MeasurementUnit.optionsWith('cartons');
 
       expect(options.first, 'cartons');
       expect(options, contains(MeasurementUnit.kilogram.wireName));
     });
 
-    test('une unite connue n est pas dupliquee dans la liste', () {
+    test('une unité connue n’est pas dupliquée dans la liste', () {
       final options = MeasurementUnit.optionsWith('kg');
 
       expect(options.where((o) => o == 'kg').length, 1);

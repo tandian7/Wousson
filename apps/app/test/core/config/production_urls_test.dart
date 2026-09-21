@@ -26,11 +26,11 @@ void main() {
   /// dans une constante est un lien mort en production.
   const anciens = <String>['netlify.app', 'vercel.app', 'ngrok'];
 
-  test('l application vise son propre domaine', () {
+  test('l’application visé son propre domaine', () {
     expect(AppConfig.appUrl, production);
   });
 
-  test('le lien d acceptation porte le jeton sur ce domaine', () {
+  test('le lien d’acceptation porte le jeton sur ce domaine', () {
     final lien = AppConfig.acceptInvitationUrl('abc123');
 
     expect(lien, startsWith('$production/accept-invitation'));

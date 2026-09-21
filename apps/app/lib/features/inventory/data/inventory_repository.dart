@@ -193,7 +193,7 @@ class InventoryRepository {
       throw ArgumentError.value(
         quantity,
         'quantity',
-        'le sens vient du type, jamais du signe : la quantite est positive',
+        'le sens vient du type, jamais du signe : la quantité est positive',
       );
     }
     if ((unitCost == null) != (currency == null)) {

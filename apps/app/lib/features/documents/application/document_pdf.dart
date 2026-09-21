@@ -148,7 +148,7 @@ List<String> _issuerLines(LegalIdentity issuer) => <String>[
     ].join('  -  '),
   if (issuer.taxId != null) 'NIF : ${issuer.taxId}',
   if (issuer.tradeRegister != null) 'RCCM : ${issuer.tradeRegister}',
-  if (issuer.taxRegime != null) 'Regime fiscal : ${issuer.taxRegime}',
+  if (issuer.taxRegime != null) 'Régime fiscal : ${issuer.taxRegime}',
 ];
 
 pw.Widget _parties(BusinessDocument document) {
@@ -207,7 +207,7 @@ pw.Widget _lines(BusinessDocument document) {
         decoration: const pw.BoxDecoration(color: _wash),
         children: <pw.Widget>[
           _cell('Designation', header: true),
-          _cell(quantified ? 'Quantite' : '', header: true, right: true),
+          _cell(quantified ? 'Quantité' : '', header: true, right: true),
           _cell(priced ? 'Prix unitaire' : '', header: true, right: true),
           _cell('Montant', header: true, right: true),
         ],

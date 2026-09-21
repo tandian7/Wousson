@@ -56,7 +56,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
   Future<void> _submit() async {
     final organizationId = ref.read(userContextProvider).value?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
       return;
     }
 
@@ -93,7 +93,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La declaration n a pas pu etre enregistree.',
+          action: 'La déclaration n’a pas pu être enregistrée.',
         ).message;
       });
     }
@@ -120,7 +120,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Declarer une mortalite', style: theme.textTheme.titleMedium),
+            Text('Déclarer une mortalité', style: theme.textTheme.titleMedium),
             if (population != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
@@ -133,7 +133,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonDateField(
-              label: 'Jour de la mortalite',
+              label: 'Jour de la mortalité',
               value: _occurredOn,
               enabled: !_submitting,
               onPicked: (day) => setState(() => _occurredOn = day),
@@ -157,7 +157,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
             if (causes.isNotEmpty) ...<Widget>[
               const SizedBox(height: WoussonSpacing.lg),
               Text(
-                'CAUSE PRESUMEE',
+                'CAUSE PRÉSUMÉE',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: WoussonColors.blueLight,
                   letterSpacing: 0.8,
@@ -191,7 +191,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.action(
-              label: 'Declarer',
+              label: 'Déclarer',
               icon: Icons.check,
               expanded: true,
               loading: _submitting,

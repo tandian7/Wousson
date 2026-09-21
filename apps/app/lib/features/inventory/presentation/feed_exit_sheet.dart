@@ -70,7 +70,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
 
     final organizationId = ref.read(userContextProvider).value?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
       return;
     }
 
@@ -112,7 +112,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La sortie n a pas pu etre enregistree.',
+          action: 'La sortie n’a pas pu être enregistrée.',
         ).message;
       });
     }
@@ -143,10 +143,10 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
               initialValue: _itemId,
               isExpanded: true,
               decoration: const InputDecoration(
-                labelText: 'Type d aliment',
+                labelText: 'Type d’aliment',
                 border: OutlineInputBorder(),
               ),
-              hint: const Text('Choisir l aliment'),
+              hint: const Text('Choisir l’aliment'),
               items: <DropdownMenuItem<String>>[
                 for (final line in widget.lines)
                   DropdownMenuItem<String>(
@@ -182,8 +182,8 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
 
             WoussonCounter(
               label: selected == null
-                  ? 'Quantite sortie'
-                  : 'Quantite sortie (${selected.item.unit})',
+                  ? 'Quantité sortie'
+                  : 'Quantité sortie (${selected.item.unit})',
               value: _quantity,
               // Le pas de 1 conviendrait a des sacs, pas a des kilos. Dix
               // est le compromis : un sac pese 25 ou 50 kg, et atteindre 50
@@ -239,7 +239,7 @@ class _AvailableStock extends StatelessWidget {
 
     if (current == null) {
       return Text(
-        'Choisissez l aliment pour voir le stock disponible.',
+        'Choisissez l’aliment pour voir le stock disponible.',
         style: theme.textTheme.bodySmall?.copyWith(
           color: WoussonColors.blueLight,
         ),
@@ -289,7 +289,7 @@ class _AvailableStock extends StatelessWidget {
         if (low) ...<Widget>[
           const SizedBox(height: WoussonSpacing.xs),
           Text(
-            'Sous le seuil d alerte.',
+            'Sous le seuil d’alerte.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.redAccent,
             ),

@@ -36,7 +36,7 @@ final documentFarmNameProvider = FutureProvider.family<String, String>((
   // qu'un nom invente, on echoue : la piece porterait une ferme qu'il ne
   // peut pas lire.
   if (farm == null) {
-    throw StateError('Ferme inconnue dans le perimetre courant.');
+    throw StateError('Ferme inconnue dans le périmètre courant.');
   }
 
   return farm.name;

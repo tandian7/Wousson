@@ -84,7 +84,7 @@ class _CorrectCollectionSheetState
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La correction n a pas pu etre enregistree.',
+          action: 'La correction n’a pas pu être enregistrée.',
         ).message;
       });
     }
@@ -115,8 +115,8 @@ class _CorrectCollectionSheetState
             ),
             const SizedBox(height: WoussonSpacing.xs),
             Text(
-              'Saisie a ${widget.collection.totalEggs} oeufs. Ajustez ce qui '
-              'ne correspond pas ; la saisie n est jamais supprimee.',
+              'Saisie à ${widget.collection.totalEggs} œufs. Ajustez ce qui '
+              'ne correspond pas ; la saisie n’est jamais supprimée.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -124,14 +124,14 @@ class _CorrectCollectionSheetState
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonCounter(
-              label: 'Alveoles de 30 oeufs',
+              label: 'Alvéoles de 30 œufs',
               value: _trays,
               enabled: !_submitting,
               onChanged: (v) => setState(() => _trays = v),
             ),
             const SizedBox(height: WoussonSpacing.lg),
             WoussonCounter(
-              label: 'Oeufs a l unite',
+              label: 'Œufs à l’unité',
               value: _units,
               maximum: 29,
               enabled: !_submitting,
@@ -144,7 +144,7 @@ class _CorrectCollectionSheetState
               children: <Widget>[
                 Expanded(
                   child: WoussonCounter(
-                    label: 'Casses',
+                    label: 'Cassés',
                     value: _broken,
                     size: WoussonCounterSize.compact,
                     maximum: _total,
@@ -168,7 +168,7 @@ class _CorrectCollectionSheetState
 
             const SizedBox(height: WoussonSpacing.md),
             Text(
-              'Nouveau total : $_total oeufs',
+              'Nouveau total : $_total œufs',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: WoussonColors.bluePrimary,

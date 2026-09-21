@@ -46,7 +46,7 @@ class NotificationsPanel extends ConsumerWidget {
           error: (error, _) => WoussonNotification.error(
             message: describeFailure(
               error,
-              action: 'Vos reglages n ont pas pu etre lus.',
+              action: 'Vos réglages n’ont pas pu être lus.',
             ).message,
             onDismiss: () => ref.invalidate(notificationPreferencesProvider),
           ),
@@ -95,7 +95,7 @@ class _MatrixState extends ConsumerState<_Matrix> {
       setState(
         () => _error = describeFailure(
           error,
-          action: 'Le reglage n a pas pu etre enregistre.',
+          action: 'Le réglage n’a pas pu être enregistré.',
         ).message,
       );
     } finally {
@@ -115,7 +115,7 @@ class _MatrixState extends ConsumerState<_Matrix> {
 
     if (mine.isEmpty) {
       return Text(
-        'Aucune alerte ne concerne votre role pour le moment.',
+        'Aucune alerte ne concerne votre rôle pour le moment.',
         style: theme.textTheme.bodySmall?.copyWith(
           color: WoussonColors.blueLight,
         ),
@@ -169,7 +169,7 @@ class BillingPanel extends ConsumerWidget {
         // LE FRONTEND N'EST JAMAIS SOURCE DE VERITE D'UN ABONNEMENT.
         // `CLAUDE.md` l'interdit nommement : ce qui s'affiche ici sert a
         // LIRE, jamais a decider qu'une fonctionnalite s'ouvre.
-        const ReadOnlyField(label: 'Etat', value: null),
+        const ReadOnlyField(label: 'État', value: null),
 
         // DEUX ECRANS, DEUX PUBLICS. `billing.pay` mene a l'abonnement de
         // SON organisation, avec de quoi le regler ; `billing.manage` a la
@@ -178,7 +178,7 @@ class BillingPanel extends ConsumerWidget {
         if (access.can(Permissions.billingPay)) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.secondary(
-            label: 'Regler l abonnement',
+            label: 'Régler l’abonnement',
             icon: Icons.credit_card_outlined,
             onPressed: () => context.go('/subscription'),
           ),

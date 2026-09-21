@@ -41,7 +41,7 @@ class SupabaseAuthRepository implements AuthRepository {
       );
       final user = _toUser(response.user);
       return user == null
-          ? const SignInFailed('session absente de la reponse')
+          ? const SignInFailed('session absente de la réponse')
           : SignInSucceeded(user);
     } on supabase.AuthApiException catch (error) {
       // 400 et 401 couvrent les identifiants refuses et le compte non
@@ -61,7 +61,7 @@ class SupabaseAuthRepository implements AuthRepository {
       // pas un jour, et y ranger `toString()` serait y ranger une fuite
       // en attente.
       return SignInUnavailable(
-        describeFailure(error, action: 'La connexion a echoue.').message,
+        describeFailure(error, action: 'La connexion a échoué.').message,
       );
     }
   }
@@ -97,7 +97,7 @@ class SupabaseAuthRepository implements AuthRepository {
       return PasswordResetUnavailable(
         describeFailure(
           error,
-          action: 'La demande n a pas pu etre transmise.',
+          action: 'La demande n’a pas pu être transmise.',
         ).message,
       );
     }
@@ -116,13 +116,13 @@ class SupabaseAuthRepository implements AuthRepository {
 
     return switch (code) {
       'rate_limited' => const PasswordResetUnavailable(
-        'Trop de demandes en peu de temps. Reessayez dans une heure.',
+        'Trop de demandes en peu de temps. Réessayez dans une heure.',
       ),
       'invalid_request' => const PasswordResetUnavailable(
         'Cette adresse ne semble pas valide.',
       ),
       _ => const PasswordResetUnavailable(
-        'La demande n a pas pu etre transmise. Reessayez dans un moment.',
+        'La demande n’a pas pu être transmise. Réessayez dans un moment.',
       ),
     };
   }
@@ -150,10 +150,10 @@ class SupabaseAuthRepository implements AuthRepository {
         'invalid_token' ||
         'invalid_request' => const PasswordChangeTokenRefused(),
         'weak_password' => PasswordChangeRejected(
-          message ?? 'Ce mot de passe est refuse. Choisissez-en un autre.',
+          message ?? 'Ce mot de passe est refusé. Choisissez-en un autre.',
         ),
         _ => PasswordChangeUnavailable(
-          message ?? 'Le mot de passe n a pas pu etre change. Reessayez.',
+          message ?? 'Le mot de passe n’a pas pu être changé. Réessayez.',
         ),
       };
     } on supabase.FunctionException catch (error) {
@@ -167,17 +167,17 @@ class SupabaseAuthRepository implements AuthRepository {
         'invalid_token' ||
         'invalid_request' => const PasswordChangeTokenRefused(),
         'weak_password' => PasswordChangeRejected(
-          message ?? 'Ce mot de passe est refuse. Choisissez-en un autre.',
+          message ?? 'Ce mot de passe est refusé. Choisissez-en un autre.',
         ),
         _ => PasswordChangeUnavailable(
-          message ?? 'Le mot de passe n a pas pu etre change. Reessayez.',
+          message ?? 'Le mot de passe n’a pas pu être changé. Réessayez.',
         ),
       };
     } on Object catch (error) {
       return PasswordChangeUnavailable(
         describeFailure(
           error,
-          action: 'Le mot de passe n a pas pu etre change.',
+          action: 'Le mot de passe n’a pas pu être changé.',
         ).message,
       );
     }
@@ -240,7 +240,7 @@ class SupabaseAuthRepository implements AuthRepository {
       return EmailChangeRequestUnavailable(
         describeFailure(
           error,
-          action: 'La demande n a pas pu etre transmise.',
+          action: 'La demande n’a pas pu être transmise.',
         ).message,
       );
     }
@@ -254,30 +254,30 @@ class SupabaseAuthRepository implements AuthRepository {
   static EmailChangeRequestResult _demandeAdresseRefusee(Object? data) {
     final code = data is Map ? data['code'] as String? : null;
     final message = data is Map ? data['error'] as String? : null;
-    traceAuth('changement-adresse', 'demande refusee', detail: code ?? '?');
+    traceAuth('changement-adresse', 'demande refusée', detail: code ?? '?');
 
     return switch (code) {
       'invalid_password' => const EmailChangePasswordRefused(),
       'invalid_email' => const EmailChangeAddressRefused(
-        'Cette adresse n est pas une adresse de courriel valide.',
+        'Cette adresse n’est pas une adresse de courriel valide.',
       ),
       'same_email' => const EmailChangeAddressRefused(
-        'C est deja votre adresse de connexion.',
+        'C’est déjà votre adresse de connexion.',
       ),
       'email_taken' => const EmailChangeAddressRefused(
-        'Cette adresse est deja utilisee par un autre compte.',
+        'Cette adresse est déjà utilisée par un autre compte.',
       ),
       'email_rate_limited' => const EmailChangeRequestUnavailable(
-        'Trop d envois en peu de temps. Reessayez dans une heure.',
+        'Trop d’envois en peu de temps. Réessayez dans une heure.',
       ),
       'rate_limited' => const EmailChangeRequestUnavailable(
-        'Trop de tentatives en peu de temps. Reessayez dans un moment.',
+        'Trop de tentatives en peu de temps. Réessayez dans un moment.',
       ),
       'unauthenticated' => const EmailChangeRequestUnavailable(
-        'Votre session a expire. Reconnectez-vous, puis recommencez.',
+        'Votre session a expiré. Reconnectez-vous, puis recommencez.',
       ),
       _ => EmailChangeRequestUnavailable(
-        message ?? 'La demande n a pas pu etre transmise. Reessayez.',
+        message ?? 'La demande n’a pas pu être transmise. Réessayez.',
       ),
     };
   }
@@ -300,7 +300,7 @@ class SupabaseAuthRepository implements AuthRepository {
         final email = data is Map ? data['email'] as String? : null;
         traceAuth(
           'changement-adresse',
-          '4. adresse remplacee',
+          '4. adresse remplacée',
           detail: maskEmail(email),
         );
         await _rafraichirIdentite();
@@ -319,7 +319,7 @@ class SupabaseAuthRepository implements AuthRepository {
       return EmailChangeConfirmUnavailable(
         describeFailure(
           error,
-          action: 'Le changement n a pas pu etre confirme.',
+          action: 'Le changement n’a pas pu être confirmé.',
         ).message,
       );
     }
@@ -349,7 +349,7 @@ class SupabaseAuthRepository implements AuthRepository {
     final message = data is Map ? data['error'] as String? : null;
     traceAuth(
       'changement-adresse',
-      'confirmation refusee',
+      'confirmation refusée',
       detail: code ?? '?',
     );
 
@@ -357,7 +357,7 @@ class SupabaseAuthRepository implements AuthRepository {
       'pending_other_confirmation' => const EmailChangeAwaitingOther(),
       'invalid_token' || 'invalid_request' => const EmailChangeTokenRefused(),
       _ => EmailChangeConfirmUnavailable(
-        message ?? 'Le changement n a pas pu etre confirme. Reessayez.',
+        message ?? 'Le changement n’a pas pu être confirmé. Réessayez.',
       ),
     };
   }

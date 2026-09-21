@@ -82,7 +82,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         // les comptes existants.
         SignInRejected() => 'Adresse ou mot de passe incorrect.',
         SignInUnavailable() =>
-          'Serveur injoignable. Verifiez votre connexion et reessayez.',
+          'Serveur injoignable. Vérifiez votre connexion et réessayez.',
         SignInFailed(:final reason) => 'Connexion impossible. $reason',
       };
     });
@@ -187,13 +187,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     Center(
                       child: TextButton(
                         onPressed: _submitting ? null : _openPasswordReset,
-                        child: const Text('Mot de passe oublie ?'),
+                        child: const Text('Mot de passe oublié ?'),
                       ),
                     ),
 
                     const SizedBox(height: WoussonSpacing.sm),
                     Text(
-                      'L acces a Wousson se fait par invitation. '
+                      'L’accès’à Wousson se fait par invitation. '
                       'Contactez le responsable de votre ferme.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(

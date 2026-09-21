@@ -19,7 +19,7 @@ void main() {
       );
     });
 
-    test('l ordre des parametres est indifferent', () {
+    test('l’ordre des paramètres est indifferent', () {
       expect(
         emailChangeTokenIn(
           Uri.parse('/confirm-email?type=email_change&token_hash=abc123'),
@@ -28,21 +28,21 @@ void main() {
       );
     });
 
-    test('un jeton sans type est refuse', () {
+    test('un jeton sans type est refusé', () {
       expect(
         emailChangeTokenIn(Uri.parse('/confirm-email?token_hash=abc123')),
         isNull,
       );
     });
 
-    test('un type autre que email_change est refuse', () {
+    test('un type autre que email_change est refusé', () {
       for (final type in <String>['recovery', 'invite', 'signup', '']) {
         expect(
           emailChangeTokenIn(
             Uri.parse('/confirm-email?token_hash=abc123&type=$type'),
           ),
           isNull,
-          reason: 'type=$type n ouvre pas un changement d adresse',
+          reason: 'type=$type n’ouvre pas un changement d’adresse',
         );
       }
     });
@@ -66,7 +66,7 @@ void main() {
       expect(emailChangeTokenIn(Uri.parse('/confirm-email')), isNull);
     });
 
-    test('un jeton dans le fragment n est pas lu', () {
+    test('un jeton dans le fragment n’est pas lu', () {
       // Le fragment est ce que le flux implicite de GoTrue utilise pour
       // deposer une SESSION. Le lire ici reviendrait a accepter ce que
       // l'ADR-017 supprime.
@@ -79,7 +79,7 @@ void main() {
     });
   });
 
-  group('Le lien n ouvre aucune session', () {
+  group('Le lien n’ouvre aucune session', () {
     /// Ce qui declenche `getSessionFromUrl` dans `supabase_flutter`.
     ///
     /// Le SDK observe les liens entrants et ouvre une session des qu'il
@@ -94,7 +94,7 @@ void main() {
       'error_description',
     ];
 
-    test('l adresse du courriel ne porte aucun declencheur de session', () {
+    test('l’adresse du courriel ne porte aucun déclencheur de session', () {
       final lien = Uri.parse(
         'https://app.wousson.com/confirm-email'
         '?token_hash=condensat-abc&type=email_change',
@@ -106,12 +106,12 @@ void main() {
           isFalse,
           reason:
               '« $parametre » ferait ouvrir une session au porteur du '
-              'courriel, ce que l ADR-017 supprime',
+              'courriel, ce que l’ADR-017 supprime',
         );
       }
     });
 
-    test('les deux seuls parametres du lien sont connus', () {
+    test('les deux seuls paramètres du lien sont connus', () {
       final lien = Uri.parse(
         'https://app.wousson.com/confirm-email'
         '?token_hash=condensat-abc&type=email_change',

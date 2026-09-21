@@ -95,10 +95,10 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('Mot de passe oublie', style: theme.textTheme.titleMedium),
+          Text('Mot de passe oublié', style: theme.textTheme.titleMedium),
           const SizedBox(height: WoussonSpacing.xs),
           Text(
-            'Saisissez l adresse de votre compte. Vous recevrez un lien pour '
+            'Saisissez l’adresse de votre compte. Vous recevrez un lien pour '
             'choisir un nouveau mot de passe.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
@@ -159,18 +159,18 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text('Verifiez vos courriels', style: theme.textTheme.titleMedium),
+        Text('Vérifiez vos courriels', style: theme.textTheme.titleMedium),
         const SizedBox(height: WoussonSpacing.md),
         WoussonNotification(
           // Formulation conditionnelle, et c'est le point : elle ne confirme
           // pas que le compte existe.
           message:
               'Si un compte existe pour ${_controller.text.trim()}, un lien '
-              'vient d y etre envoye. Il expire au bout d une heure.',
+              'vient d’y être envoyé. Il expire au bout d’une heure.',
         ),
         const SizedBox(height: WoussonSpacing.md),
         Text(
-          'Le courriel peut mettre quelques minutes a arriver, et finir dans '
+          'Le courriel peut mettre quelques minutes à arriver, et finir dans '
           'les indesirables.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,

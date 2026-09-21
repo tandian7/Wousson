@@ -12,7 +12,7 @@ import 'package:wousson/features/insights/domain/period.dart';
 /// une valeur d'un enum PostgreSQL est lourd, et l'application se contente
 /// de ne plus l'envoyer.
 void main() {
-  test('trois mailles, dans l ordre de lecture', () {
+  test('trois mailles, dans l’ordre de lecture', () {
     expect(PeriodGrain.values.map((g) => g.wireName), <String>[
       'day',
       'month',
@@ -20,17 +20,17 @@ void main() {
     ]);
   });
 
-  test('la semaine n est plus proposee', () {
+  test('la semaine n’est plus proposée', () {
     expect(
       PeriodGrain.values.map((g) => g.wireName),
       isNot(contains('week')),
       reason:
-          'la maille semaine a ete retiree du selecteur ; la remettre '
-          'demande de reprendre aussi le libelle des barres',
+          'la maille semaine a été retirée du sélecteur ; la remettre '
+          'demande de reprendre aussi le libellé des barres',
     );
   });
 
-  test('chaque maille ouvre une fenetre qui raconte quelque chose', () {
+  test('chaque maille ouvre une fenêtre qui raconte quelque chose', () {
     // Trente jours montrent la regularite d'une ponte, douze mois montrent
     // une saison. Une fenetre unique donnerait soit un graphique illisible
     // en maille jour, soit une seule barre en maille annee.
@@ -39,7 +39,7 @@ void main() {
     expect(PeriodGrain.year.defaultSpan, 5);
   });
 
-  test('la fenetre par defaut se termine aujourd hui', () {
+  test('la fenêtre par défaut se termine aujourd’hui', () {
     final today = DateTime(2026, 8, 30);
 
     for (final grain in PeriodGrain.values) {
@@ -49,7 +49,7 @@ void main() {
       expect(
         window.from.isBefore(today),
         isTrue,
-        reason: '${grain.wireName} : la fenetre remonte dans le passe',
+        reason: '${grain.wireName} : la fenêtre remonte dans le passe',
       );
     }
   });

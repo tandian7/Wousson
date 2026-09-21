@@ -66,15 +66,15 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final stock = ref.watch(feedStockProvider(farmId));
 
     return stock.when(
-      loading: () => const WoussonLoader(message: 'Chargement de l aliment'),
+      loading: () => const WoussonLoader(message: 'Chargement de l’aliment'),
       // L'ECHEC EST PLEINE PAGE, et c'est voulu. Sans la liste des articles
       // d'aliment, il n'y a ni nom a mettre sur l'historique ni choix a
       // proposer dans la saisie : l'onglet n'a plus rien a offrir.
       error: (error, _) => WoussonErrorState(
         title: 'Aliment indisponible',
         description:
-            'La liste des aliments n a pas pu etre lue. Verifiez votre '
-            'connexion, puis reessayez.',
+            'La liste des aliments n’a pas pu être lue. Vérifiez votre '
+            'connexion, puis réessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(feedStockProvider(farmId)),
       ),
@@ -84,8 +84,8 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             icon: Icons.grain_outlined,
             title: 'Aucun aliment en stock',
             description:
-                'Le gestionnaire n a pas encore declare d article d aliment. '
-                'Il n y a donc rien a sortir.',
+                'Le gestionnaire n’a pas encore declare d’article d’aliment. '
+                'Il n’y a donc rien à sortir.',
           );
         }
 
@@ -154,12 +154,12 @@ class _ExitHistory extends ConsumerWidget {
     };
 
     return WoussonCard(
-      title: 'Sorties d aliment',
-      subtitle: 'De la plus recente a la plus ancienne',
+      title: 'Sorties d’aliment',
+      subtitle: 'De la plus récente à la plus ancienne',
       child: movements.when(
         loading: () => const WoussonLoader.inline(),
         error: (error, _) => Text(
-          'L historique n a pas pu etre lu. Vous pouvez tout de meme '
+          'L’historique n’a pas pu être lu. Vous pouvez tout de même '
           'enregistrer une sortie.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
@@ -168,7 +168,7 @@ class _ExitHistory extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return Text(
-              'Aucune sortie enregistree pour le moment.',
+              'Aucune sortie enregistrée pour le moment.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),

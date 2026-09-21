@@ -9,8 +9,8 @@ import 'package:wousson/features/users/presentation/invite_member_sheet.dart';
 /// n'existe que comme recours, quand l'envoi a manque -- sans lui,
 /// l'invitation serait creee et injoignable.
 void main() {
-  group('Message d echec', () {
-    test('un quota atteint se distingue d une panne', () {
+  group('Message d’échec', () {
+    test('un quota atteint se distingue d’une panne', () {
       final message = deliveryFailureMessage(
         InvitationError.emailRateLimited,
         'mamadou@example.com',
@@ -21,7 +21,7 @@ void main() {
       expect(
         message,
         contains('existe'),
-        reason: 'l invitation est creee meme quand le courriel ne part pas',
+        reason: 'l’invitation est créée même quand le courriel ne part pas',
       );
     });
 
@@ -31,7 +31,7 @@ void main() {
         'fatou@example.com',
       );
 
-      expect(message, contains('n est pas configure'));
+      expect(message, contains('n’est pas configure'));
     });
 
     test('une cause inconnue reste exploitable', () {
@@ -41,7 +41,7 @@ void main() {
       expect(message, contains('lien'));
     });
 
-    test('aucun message d echec ne pretend que le courriel est parti', () {
+    test('aucun message d’échec ne prétend que le courriel est parti', () {
       for (final problem in <InvitationError?>[
         null,
         ...InvitationError.values,
@@ -50,20 +50,20 @@ void main() {
         // La forme affirmative est celle du succes. « rien n a ete
         // envoye » dit l'inverse, et doit rester permise.
         expect(
-          message.contains('Un courriel a ete envoye'),
+          message.contains('Un courriel a été envoyé'),
           isFalse,
-          reason: 'echec $problem',
+          reason: 'échec $problem',
         );
         expect(
           message.toLowerCase(),
           contains('lien'),
-          reason: 'echec $problem',
+          reason: 'échec $problem',
         );
       }
     });
   });
 
-  group('Chaque cause d echec se corrige ailleurs', () {
+  group('Chaque cause d’échec se corrige ailleurs', () {
     // `email_not_sent` couvrait tout ce qui n etait pas un quota. Trois
     // pannes qui se reglent a trois endroits differents -- SMTP du projet,
     // cle serveur, liste de redirections -- portaient le meme mot, et
@@ -83,7 +83,7 @@ void main() {
       );
     });
 
-    test('un code inconnu reste une erreur serveur, jamais un succes', () {
+    test('un code inconnu reste une erreur serveur, jamais un succès', () {
       expect(
         InvitationError.fromCode('quelque_chose_de_neuf'),
         InvitationError.serverError,
@@ -91,7 +91,7 @@ void main() {
       expect(InvitationError.fromCode(null), isNull);
     });
 
-    test('un relais refusant le message renvoie au SMTP et au modele', () {
+    test('un relais refusant le message renvoie au SMTP et au modèle', () {
       final message = deliveryFailureMessage(
         InvitationError.emailProviderRefused,
         'responsable@example.com',
@@ -102,7 +102,7 @@ void main() {
       expect(message, contains('responsable@example.com'));
     });
 
-    test('une cle refusee ne se confond pas avec un quota', () {
+    test('une clé refusée ne se confond pas avec un quota', () {
       final cle = deliveryFailureMessage(
         InvitationError.emailKeyRejected,
         'responsable@example.com',
@@ -112,21 +112,21 @@ void main() {
         'responsable@example.com',
       );
 
-      expect(cle, contains('cle serveur'));
+      expect(cle, contains('clé serveur'));
       expect(cle, isNot(equals(quota)));
     });
 
-    test('une redirection refusee le dit', () {
+    test('une redirection refusée le dit', () {
       expect(
         deliveryFailureMessage(
           InvitationError.emailLinkRefused,
           'responsable@example.com',
         ),
-        contains('adresse d arrivee'),
+        contains('adresse d’arrivée'),
       );
     });
 
-    test('les cinq causes d envoi produisent cinq messages distincts', () {
+    test('les cinq causes d’envoi produisent cinq messages distincts', () {
       const causes = <InvitationError>[
         InvitationError.emailRateLimited,
         InvitationError.emailNotSent,
@@ -144,7 +144,7 @@ void main() {
   });
 
   group('Ce que porte une invitation issue', () {
-    test('un envoi reussi ne porte aucun probleme de livraison', () {
+    test('un envoi réussi ne porte aucun problème de livraison', () {
       final issued = IssuedInvitation(
         invitationId: 'i1',
         email: 'mamadou@example.com',
@@ -172,7 +172,7 @@ void main() {
       expect(
         issued.acceptUrl,
         isNotNull,
-        reason: 'sans lien, l invitation serait creee et injoignable',
+        reason: 'sans lien, l’invitation serait créée et injoignable',
       );
     });
   });

@@ -100,7 +100,7 @@ void main() {
     expect(find.text('Toutes les rubriques'), findsNothing);
   });
 
-  testWidgets('le retour du telephone ramene a la liste', (tester) async {
+  testWidgets('le retour du téléphone ramène à la liste', (tester) async {
     final router = await pumpSettings(
       tester,
       location: '/parametres?tab=${SettingsTab.security.slug}',
@@ -114,7 +114,7 @@ void main() {
     expect(find.text('Notifications'), findsOneWidget);
   });
 
-  testWidgets('depuis la liste, le retour n est plus intercepte', (
+  testWidgets('depuis la liste, le retour n’est plus intercepte', (
     tester,
   ) async {
     // L'INTERCEPTION NE DOIT PAS ETRE PERMANENTE. Une fois sur la liste, le
@@ -125,7 +125,7 @@ void main() {
     expect(find.byType(PopScope<Object?>), findsNothing);
   });
 
-  testWidgets('avec la colonne des rubriques, rien n est intercepte', (
+  testWidgets('avec la colonne des rubriques, rien n’est intercepte', (
     tester,
   ) async {
     // Sur grand ecran la liste ne quitte jamais l'ecran : il n'y a nulle

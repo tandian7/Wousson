@@ -39,13 +39,13 @@ class CurrentFarmGuard extends ConsumerWidget {
 
     return scope.when(
       loading: () =>
-          const WoussonLoader(message: 'Resolution de votre perimetre'),
+          const WoussonLoader(message: 'Résolution de votre périmètre'),
 
       error: (error, stack) => WoussonErrorState(
-        title: 'Perimetre indisponible',
+        title: 'Périmètre indisponible',
         description:
-            'Vos fermes n ont pas pu etre determinees. Sans elles, aucun '
-            'ecran metier ne peut s afficher.',
+            'Vos fermes n’ont pas pu être déterminées. Sans elles, aucun '
+            'écran métier ne peut s’afficher.',
         details: '$error',
         onRetry: () => ref.invalidate(userContextProvider),
       ),
@@ -58,7 +58,7 @@ class CurrentFarmGuard extends ConsumerWidget {
                 icon: Icons.warehouse_outlined,
                 title: 'Aucune ferme',
                 description:
-                    'Votre compte n est rattache a aucune ferme. Contactez '
+                    'Votre compte n’est rattaché à aucune ferme. Contactez '
                     'le responsable de votre organisation.',
               )
             : builder(context, farmId);

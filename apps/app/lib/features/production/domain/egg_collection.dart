@@ -29,7 +29,7 @@ class EggCollection {
     this.notes,
   }) : assert(
          trays >= 0 && units >= 0,
-         'une collecte ne compte pas en negatif',
+         'une collecte ne compte pas en négatif',
        );
 
   factory EggCollection.fromRow(Map<String, dynamic> row) => EggCollection(

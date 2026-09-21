@@ -11,12 +11,12 @@ void main() {
       expect(AppEnvironment.fromName(''), AppEnvironment.local);
     });
 
-    test('un nom d environnement inconnu retombe sur local', () {
+    test('un nom d’environnement inconnu retombe sur local', () {
       expect(AppEnvironment.fromName('n-importe-quoi'), AppEnvironment.local);
     });
 
     test(
-      'signale les cles manquantes quand le backend n est pas configure',
+      'signale les clés manquantes quand le backend n’est pas configure',
       () {
         if (AppConfig.hasBackendConfig) {
           expect(AppConfig.missingKeys, isEmpty);

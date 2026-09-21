@@ -10,24 +10,24 @@ import 'package:wousson/features/profile/domain/settings_tab.dart';
 /// blocs, dans cet ordre, avec ces entrees. Ce fichier la fige pour qu'un
 /// ajout distrait ne la defasse pas.
 void main() {
-  test('trois blocs, dans l ordre demande', () {
+  test('trois blocs, dans l’ordre demande', () {
     expect(profileMenuBlocks, hasLength(3));
     expect(profileMenuBlocks[0], hasLength(2));
     expect(profileMenuBlocks[1], hasLength(4));
     expect(profileMenuBlocks[2], hasLength(1));
   });
 
-  test('le compte d abord', () {
+  test('le compte d’abord', () {
     expect(profileMenuBlocks[0].map((e) => e.label), <String>[
       'Mon profil',
-      'Parametres',
+      'Paramètres',
     ]);
   });
 
   // DEUX PORTES, PAS QUATRE. Le profil a son ecran, les reglages le leur.
   // Lister ici la securite, les notifications et l'affichage les montrait
   // deux fois, et laissait deviner lequel des deux faisait foi.
-  test('le compte mene a deux destinations distinctes', () {
+  test('le compte mène à deux destinations distinctes', () {
     final paths = profileMenuBlocks[0]
         .map((e) => e.action)
         .whereType<OpenRoute>()
@@ -39,7 +39,7 @@ void main() {
 
   // LE PROFIL N'EST PLUS UNE RUBRIQUE DES PARAMETRES : aucune entree ne
   // doit y renvoyer par un `?tab=` reste en place.
-  test('aucune entree ne vise une rubrique inconnue', () {
+  test('aucune entrée ne visé une rubrique inconnue', () {
     for (final entry in profileMenuBlocks.expand((block) => block)) {
       if (entry.action case OpenRoute(:final path)) {
         final tab = Uri.parse(path).queryParameters['tab'];
@@ -47,25 +47,25 @@ void main() {
         expect(
           SettingsTab.values.map((t) => t.slug),
           contains(tab),
-          reason: '${entry.label} vise la rubrique inconnue "$tab"',
+          reason: '${entry.label} visé la rubrique inconnue "$tab"',
         );
       }
     }
   });
 
-  test('puis l aide et le droit', () {
+  test('puis l’aide et le droit', () {
     expect(profileMenuBlocks[1].map((e) => e.label), <String>[
       'Aide et support',
       'Politique de confidentialite',
-      'Mentions legales',
-      'Conditions d utilisation',
+      'Mentions légales',
+      'Conditions d’utilisation',
     ]);
   });
 
-  test('la deconnexion ferme le menu, seule et en rouge', () {
+  test('la déconnexion ferme le menu, seule et en rouge', () {
     final last = profileMenuBlocks[2].single;
 
-    expect(last.label, 'Deconnexion');
+    expect(last.label, 'Déconnexion');
     expect(last.action, isA<SignOut>());
     expect(last.destructive, isTrue);
 
@@ -77,20 +77,20 @@ void main() {
     expect(rouges, hasLength(1));
   });
 
-  test('chaque entree mene quelque part de reel', () {
+  test('chaque entrée mène quelque part de réel', () {
     for (final entry in profileMenuBlocks.expand((block) => block)) {
       switch (entry.action) {
         case OpenRoute(:final route):
           expect(
             routeForPath(route),
             isNotNull,
-            reason: '${entry.label} mene a $route, route inconnue',
+            reason: '${entry.label} mène à $route, route inconnue',
           );
         case OpenSite(:final page):
           expect(
             PublicSitePage.values,
             contains(page),
-            reason: '${entry.label} vise une page inexistante',
+            reason: '${entry.label} visé une page inexistante',
           );
         case SignOut():
           break;

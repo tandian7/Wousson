@@ -69,7 +69,7 @@ const List<List<ProfileMenuEntry>> profileMenuBlocks = <List<ProfileMenuEntry>>[
       action: OpenRoute('/account'),
     ),
     ProfileMenuEntry(
-      label: 'Parametres',
+      label: 'Paramètres',
       icon: Icons.settings_outlined,
       action: OpenRoute('/parametres'),
     ),
@@ -88,19 +88,19 @@ const List<List<ProfileMenuEntry>> profileMenuBlocks = <List<ProfileMenuEntry>>[
       action: OpenSite(PublicSitePage.privacy),
     ),
     ProfileMenuEntry(
-      label: 'Mentions legales',
+      label: 'Mentions légales',
       icon: Icons.gavel_outlined,
       action: OpenSite(PublicSitePage.legal),
     ),
     ProfileMenuEntry(
-      label: 'Conditions d utilisation',
+      label: 'Conditions d’utilisation',
       icon: Icons.description_outlined,
       action: OpenSite(PublicSitePage.terms),
     ),
   ],
   <ProfileMenuEntry>[
     ProfileMenuEntry(
-      label: 'Deconnexion',
+      label: 'Déconnexion',
       icon: Icons.logout_outlined,
       action: SignOut(),
       destructive: true,
@@ -154,7 +154,7 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
           // Un echec de deconnexion se dit : sans message, l'utilisateur
           // repart en croyant sa session fermee.
           messenger?.showSnackBar(
-            const SnackBar(content: Text('La deconnexion a echoue.')),
+            const SnackBar(content: Text('La déconnexion a échoué.')),
           );
         } finally {
           if (mounted) setState(() => _signingOut = false);

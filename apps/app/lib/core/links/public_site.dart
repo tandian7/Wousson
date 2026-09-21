@@ -23,7 +23,7 @@ enum PublicSitePage {
   resources('/ressources', 'Aide et support'),
   about('/a-propos', 'A propos de Wousson'),
   contact('/a-propos#contact', 'Contact'),
-  legal('/informations-legales/mentions-legales', 'Mentions legales'),
+  legal('/informations-legales/mentions-legales', 'Mentions légales'),
   privacy('/informations-legales/confidentialite', 'Confidentialite'),
   terms('/informations-legales/conditions-generales', 'Conditions generales');
 
@@ -77,7 +77,7 @@ class PublicSite {
     } on Object catch (error) {
       // Une plateforme peut lever plutot que retourner faux ; pour
       // l'utilisateur les deux disent la meme chose.
-      debugPrint('PublicSite: ouverture refusee pour $uri ($error)');
+      debugPrint('PublicSite: ouverture refusée pour $uri ($error)');
       return PublicSiteFailure.notOpened;
     }
   }
@@ -91,14 +91,14 @@ class PublicSite {
 
     return switch (failure) {
       PublicSiteFailure.notConfigured =>
-        "L'adresse du site Wousson n est pas configuree dans cette "
+        "L'adresse du site Wousson n’est pas configurée dans cette "
             'installation. Signalez-le au responsable de votre '
             'organisation.',
       PublicSiteFailure.notOpened when address != null =>
-        'Le navigateur ne s est pas ouvert. La page reste accessible a '
-            'l adresse $address',
+        'Le navigateur ne s’est pas ouvert. La page reste accessible a '
+            'l’adresse $address',
       PublicSiteFailure.notOpened =>
-        'Le navigateur ne s est pas ouvert. Reessayez.',
+        'Le navigateur ne s’est pas ouvert. Réessayez.',
     };
   }
 

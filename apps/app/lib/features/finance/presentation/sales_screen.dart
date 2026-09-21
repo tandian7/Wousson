@@ -57,8 +57,8 @@ class _SalesBody extends ConsumerWidget {
         error: (error, _) => WoussonErrorState(
           title: 'Ventes indisponibles',
           description:
-              'Les ventes n ont pas pu etre lues. Verifiez votre connexion, '
-              'puis reessayez.',
+              'Les ventes n’ont pas pu être lues. Vérifiez votre connexion, '
+              'puis réessayez.',
           details: '$error',
           onRetry: () => ref.invalidate(salesProvider(farmId)),
         ),
@@ -68,7 +68,7 @@ class _SalesBody extends ConsumerWidget {
               icon: Icons.receipt_long_outlined,
               title: 'Aucune vente',
               description:
-                  'Oeufs, poules de reforme, fiente. Le client se saisit au '
+                  'Œufs, poules de réforme, fiente. Le client se saisit au '
                   'moment de la vente.',
               actionLabel: canWrite ? 'Enregistrer une vente' : null,
               onAction: canWrite ? () => _open(context, farmId) : null,
@@ -192,7 +192,7 @@ class _SaleCard extends StatelessWidget {
                 if (sale.customerName != null)
                   Expanded(
                     child: Text(
-                      ', vendu a ${sale.customerName}',
+                      ', vendu à ${sale.customerName}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
@@ -242,7 +242,7 @@ class _SaleCard extends StatelessWidget {
                   ),
                   const SizedBox(width: WoussonSpacing.xs),
                   Text(
-                    '${formatMonth(sale.occurredOn)} est cloture',
+                    '${formatMonth(sale.occurredOn)} est clôturé',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: WoussonColors.blueLight,
                     ),
@@ -253,7 +253,7 @@ class _SaleCard extends StatelessWidget {
             if (owing) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
-                'Reste du : '
+                'Reste dû : '
                 '${formatAmount(balance!.outstanding, balance!.currency)}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.redAccent,
@@ -322,7 +322,7 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
         if (cancelled)
           const PopupMenuItem<_SaleAction>(
             value: _SaleAction.restore,
-            child: Text('Retablir'),
+            child: Text('Rétablir'),
           )
         else
           const PopupMenuItem<_SaleAction>(
@@ -349,9 +349,9 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
         builder: (context) => AlertDialog(
           title: const Text('Annuler cette vente ?'),
           content: const Text(
-            'Elle sortira du chiffre d affaires et des creances. Elle '
-            'restera visible dans la liste : une vente ne s efface pas, et '
-            'son numero de facture reste emis.',
+            'Elle sortira du chiffre d’affaires et des créances. Elle '
+            'restera visible dans la liste : une vente ne s’efface pas, et '
+            'son numéro de facture reste émis.',
           ),
           actions: <Widget>[
             TextButton(
@@ -391,7 +391,7 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
           content: Text(
             describeFailure(
               error,
-              action: 'La vente n a pas pu etre modifiee.',
+              action: 'La vente n’a pas pu être modifiée.',
             ).message,
           ),
         ),
@@ -427,7 +427,7 @@ class _SettlementBadge extends StatelessWidget {
 
     if (b.isSettled) {
       return const WoussonBadge(
-        label: 'Payee',
+        label: 'Payée',
         tone: WoussonBadgeTone.positive,
       );
     }
@@ -438,7 +438,7 @@ class _SettlementBadge extends StatelessWidget {
       );
     }
     return const WoussonBadge(
-      label: 'A credit',
+      label: 'À crédit',
       tone: WoussonBadgeTone.critical,
     );
   }

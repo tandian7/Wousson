@@ -81,14 +81,14 @@ void main() {
       rows: <Expense>[expenseOn('juillet', juillet), expenseOn('aout', aout)],
     );
 
-    expect(find.textContaining('est cloture'), findsNothing);
+    expect(find.textContaining('est clôturé'), findsNothing);
 
     // Une depense CONFIRMEE porte le menu, et c'est ce que l'ADR-016
     // change : elle etait figee des sa confirmation.
     expect(find.byIcon(Icons.more_vert), findsNWidgets(2));
   });
 
-  testWidgets('un mois clos dit qu il l est, et retire le geste', (
+  testWidgets('un mois clos dit qu’il l’est, et retire le geste', (
     tester,
   ) async {
     await pump(
@@ -105,13 +105,13 @@ void main() {
 
     // LA LIGNE DE JUILLET LE DIT. Sans elle, l'absence de menu passerait
     // pour une panne, et le gestionnaire reessaierait.
-    expect(find.text('juillet 2026 est cloture'), findsOneWidget);
+    expect(find.text('juillet 2026 est clôturé'), findsOneWidget);
 
     // Aout reste ouvert : la cloture ne ferme qu'un mois a la fois.
     expect(find.byIcon(Icons.more_vert), findsOneWidget);
   });
 
-  testWidgets('une contre-passee ne se corrige pas, mois ouvert compris', (
+  testWidgets('une contre-passée ne se corrige pas, mois ouvert compris', (
     tester,
   ) async {
     await pump(
@@ -119,7 +119,7 @@ void main() {
       rows: <Expense>[expenseOn('r', aout, status: FinancialStatus.reversed)],
     );
 
-    expect(find.textContaining('est cloture'), findsNothing);
+    expect(find.textContaining('est clôturé'), findsNothing);
     expect(find.byIcon(Icons.more_vert), findsNothing);
   });
 }

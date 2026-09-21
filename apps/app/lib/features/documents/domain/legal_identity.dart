@@ -69,7 +69,7 @@ class LegalIdentity {
     if (legalName == null) 'la raison sociale',
     if (taxId == null) 'le NIF',
     if (tradeRegister == null) 'le RCCM',
-    if (address == null) 'l adresse',
+    if (address == null) 'l’adresse',
   ];
 
   bool get isComplete => missing.isEmpty;

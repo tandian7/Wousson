@@ -26,7 +26,7 @@ void main() {
 
   const platformAccess = AccessControl(AccessScope.platform(userId: 'staff'));
 
-  group('Nombre d onglets par role', () {
+  group('Nombre d’onglets par rôle', () {
     // Quatre ou cinq, selon ce que le travail quotidien du role exige. Ce
     // qu'il fait rarement descend dans « Autres fonctionnalites ».
     const expected = <String, int>{
@@ -47,14 +47,14 @@ void main() {
       expect(tabsFor(platformAccess), hasLength(5));
     });
 
-    test('jamais plus de cinq, une barre de telephone n en tient pas plus', () {
+    test('jamais plus de cinq, une barre de téléphone n’en tient pas plus', () {
       for (final tabs in NavigationLayouts.byRole.values) {
         expect(tabs.length, lessThanOrEqualTo(5));
       }
     });
   });
 
-  group('Les libelles d onglet tiennent dans une barre', () {
+  group('Les libellés d’onglet tiennent dans une barre', () {
     // Le rail compact d'une tablette est le point le plus etroit de
     // l'application : environ dix caracteres avant coupure. Au-dela, le
     // libelle deborde ou se tronque, et l'utilisateur lit « Organisat… ».
@@ -75,14 +75,14 @@ void main() {
           tooLong,
           isEmpty,
           reason:
-              'un libelle d onglet tient en un mot court. Au-dela de '
-              '$maxTabLabel caracteres, raccourcir le mot — pas elargir la '
-              'barre : c est le telephone qui commande, pas l inverse',
+              'un libellé d’onglet tient en un mot court. Au-delà de '
+              '$maxTabLabel caractères, raccourcir le mot — pas élargir la '
+              'barre : c’est le téléphone qui commande, pas l’inverse',
         );
       });
     }
 
-    test('les entrees de la fiche Compte ne sont pas contraintes', () {
+    test('les entrées de la fiche Compte ne sont pas contraintes', () {
       // Verifie que la regle ci-dessus ne s'est pas etendue par accident au
       // reste : ces libelles ont le droit d etre explicites.
       final labels = <String>[
@@ -94,7 +94,7 @@ void main() {
     });
   });
 
-  group('Retire de la barre n est pas retire des droits', () {
+  group('Retire de la barre n’est pas retire des droits', () {
     // Le point le plus important de ce fichier. Chacun de ces ecrans a
     // quitte une barre de navigation. Aucun n'a quitte la matrice de
     // permissions, et PostgreSQL continue de les autoriser.
@@ -161,7 +161,7 @@ void main() {
         expect(
           tabsFor(access).map((t) => t.path),
           isNot(contains(path)),
-          reason: 'cet ecran ne doit pas etre un onglet',
+          reason: 'cet écran ne doit pas être un onglet',
         );
         expect(access.can(permission), isTrue);
         expect(extrasFor(access).map((t) => t.path), contains(path));
@@ -170,7 +170,7 @@ void main() {
     }
   });
 
-  group('L administrateur Wousson n est pas un utilisateur de ferme', () {
+  group('L’administrateur Wousson n’est pas un utilisateur de ferme', () {
     // ADR-004 : il n'appartient a aucune organisation. Ce qui l'en separe
     // n'est pas un droit -- il possede `users.manage`, il lui faut
     // designer un responsable -- mais un PERIMETRE, declare dans
@@ -182,7 +182,7 @@ void main() {
       '/sales', '/expenses', '/receivables', '/margins', '/bilan',
     ];
 
-    test('aucun ecran client ne lui est propose', () {
+    test('aucun écran client ne lui est propose', () {
       final joignables = <String>{
         for (final tab in tabsFor(platformAccess)) tab.path,
         for (final extra in extrasFor(platformAccess)) extra.path,
@@ -193,7 +193,7 @@ void main() {
           joignables,
           isNot(contains(path)),
           reason:
-              '$path est un ecran de ferme : l administrateur Wousson ne '
+              '$path est un écran de ferme : l’administrateur Wousson ne '
               'doit pas se le voir proposer',
         );
       }
@@ -224,7 +224,7 @@ void main() {
     });
   });
 
-  group('Aucune disposition ne promet ce que la matrice refuse', () {
+  group('Aucune disposition ne promet ce que la matrice refusé', () {
     // Si un onglet exigeait une permission absente de la matrice du role,
     // il disparaitrait du filtrage : la disposition afficherait quatre
     // onglets au lieu de cinq, et le role perdrait silencieusement une
@@ -246,7 +246,7 @@ void main() {
           orphans,
           isEmpty,
           reason:
-              'ces onglets meneraient a un ecran refuse par PostgreSQL, ou '
+              'ces onglets mèneraient à un écran refusé par PostgreSQL, ou '
               'disparaitraient sans que personne le remarque',
         );
       });
@@ -263,7 +263,7 @@ void main() {
       });
     }
 
-    test("l equipe plateforme l'a aussi", () {
+    test("l’équipe plateforme l'a aussi", () {
       // Elle n'a pas d'onglet Utilisateurs, mais elle a bien un Compte :
       // c'est son seul chemin de deconnexion depuis que le menu de la
       // barre haute a ete supprime.
@@ -278,13 +278,13 @@ void main() {
           expect(
             routeForPath(tab.path),
             isNotNull,
-            reason: 'l onglet ${tab.label} mene a ${tab.path}, route inconnue',
+            reason: 'l’onglet ${tab.label} mène à ${tab.path}, route inconnue',
           );
         }
       }
     });
 
-    test('un onglet visible mene toujours a une route autorisee', () {
+    test('un onglet visible mène toujours à une route autorisée', () {
       // LA PROPRIETE EST UNE IMPLICATION, PAS UNE EGALITE.
       //
       // Le danger est qu'un onglet s'affiche et que la redirection du
@@ -309,8 +309,8 @@ void main() {
             access.can(routeForPath(tab.path)!.permission),
             isTrue,
             reason:
-                '${role.wireName} voit l onglet ${tab.label} mais la route '
-                '${tab.path} lui serait refusee',
+                '${role.wireName} voit l’onglet ${tab.label} mais la route '
+                '${tab.path} lui serait refusée',
           );
         }
       }
@@ -321,8 +321,8 @@ void main() {
           platformAccess.can(routeForPath(tab.path)!.permission),
           isTrue,
           reason:
-              'platform_admin voit l onglet ${tab.label} mais la route '
-              '${tab.path} lui serait refusee',
+              'platform_admin voit l’onglet ${tab.label} mais la route '
+              '${tab.path} lui serait refusée',
         );
       }
     });
@@ -366,7 +366,7 @@ void main() {
     });
   });
 
-  group('Surface de navigation par role', () {
+  group('Surface de navigation par rôle', () {
     // Liste explicite de tout ce qu'un role peut atteindre depuis
     // l'interface, quelle que soit la largeur d'ecran. C'est volontairement
     // du par coeur : un ecran qui disparait de la navigation disparait
@@ -462,7 +462,7 @@ void main() {
       });
     }
 
-    test('tout chemin atteignable est une route declaree', () {
+    test('tout chemin atteignable est une route déclarée', () {
       // Un lien vers une route inexistante mene a l'accueil sans un mot.
       for (final entry in surfaces.values) {
         for (final tab in <AppTab>[
@@ -473,13 +473,13 @@ void main() {
           expect(
             routeForPath(tab.path),
             isNotNull,
-            reason: '${tab.label} mene a ${tab.path}, route inconnue',
+            reason: '${tab.label} mène à ${tab.path}, route inconnue',
           );
         }
       }
     });
 
-    test('tout chemin atteignable est autorise par la matrice', () {
+    test('tout chemin atteignable est autorisé par la matrice', () {
       // La reciproque du filtrage : rien ne doit apparaitre que
       // PostgreSQL refuserait ensuite.
       for (final entry in surfaces.values) {
@@ -499,7 +499,7 @@ void main() {
     });
   });
 
-  group('Aucun acces, aucun onglet', () {
+  group('Aucun accès, aucun onglet', () {
     test('utilisateur non connecte', () {
       expect(tabsFor(const AccessControl.signedOut()), isEmpty);
       expect(homePathFor(const AccessControl.signedOut()), isNull);

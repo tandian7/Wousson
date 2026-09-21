@@ -76,14 +76,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   Future<void> _submit({required bool confirm}) async {
     final amount = _amount;
     if (amount == null || amount <= 0) {
-      setState(() => _error = 'Indiquez le montant de la depense.');
+      setState(() => _error = 'Indiquez le montant de la dépense.');
       return;
     }
 
     final userContext = ref.read(userContextProvider).value;
     final organizationId = userContext?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
       return;
     }
 
@@ -138,7 +138,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La depense n a pas pu etre enregistree.',
+          action: 'La dépense n’a pas pu être enregistrée.',
         ).message;
       });
     }
@@ -170,13 +170,13 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              _isEditing ? 'Reprendre la depense' : 'Nouvelle depense',
+              _isEditing ? 'Reprendre la dépense' : 'Nouvelle dépense',
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
             Text(
-              'CATEGORIE',
+              'CATÉGORIE',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: WoussonColors.blueLight,
                 letterSpacing: 0.8,
@@ -217,7 +217,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
             WoussonTextField(
               label: 'Description',
-              helper: 'Ce que couvre la depense.',
+              helper: 'Ce que couvre la dépense.',
               controller: _descriptionController,
               maxLines: 2,
               enabled: !_submitting,
@@ -225,7 +225,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonDateField(
-              label: 'Date de la depense',
+              label: 'Date de la dépense',
               value: _incurredOn,
               enabled: !_submitting,
               onPicked: (d) => setState(() => _incurredOn = d),
@@ -235,8 +235,8 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               const SizedBox(height: WoussonSpacing.md),
               WoussonNotification(
                 message:
-                    '${formatMonth(_incurredOn)} est cloture : aucune '
-                    'ecriture n y entre plus. Choisissez une autre date.',
+                    '${formatMonth(_incurredOn)} est clôturé : aucune '
+                    'écriture n’y entre plus. Choisissez une autre date.',
               ),
             ],
 

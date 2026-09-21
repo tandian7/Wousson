@@ -17,7 +17,7 @@ class WoussonUnitField extends StatelessWidget {
   const WoussonUnitField({
     required this.value,
     required this.onChanged,
-    this.label = 'Unite',
+    this.label = 'Unité',
     this.enabled = true,
     super.key,
   });

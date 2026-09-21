@@ -8,7 +8,7 @@ Widget _host(Widget child) => MaterialApp(
 
 void main() {
   group('WoussonLogo', () {
-    testWidgets('la forme seule n affiche pas le mot', (tester) async {
+    testWidgets('la forme seule n’affiche pas le mot', (tester) async {
       await tester.pumpWidget(_host(const WoussonLogo.mark(height: 40)));
       expect(find.byType(Image), findsOneWidget);
       expect(find.text('Wousson'), findsNothing);
@@ -35,7 +35,7 @@ void main() {
       expect(size.width, closeTo(40, 0.01));
     });
 
-    testWidgets('la zone de respect vaut une demi hauteur sur chaque cote', (
+    testWidgets('la zone de respect vaut une demi hauteur sur chaque côté', (
       tester,
     ) async {
       await tester.pumpWidget(_host(const WoussonLogo.mark(height: 40)));
@@ -50,7 +50,7 @@ void main() {
       expect(tester.takeException(), isAssertionError);
     });
 
-    testWidgets('le mot ignore la mise a l echelle du texte systeme', (
+    testWidgets('le mot ignore la mise à l’echelle du texte système', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -63,7 +63,7 @@ void main() {
       expect(word.textScaler, TextScaler.noScaling);
     });
 
-    testWidgets('l ecart marque-mot suit le README : moitie de la largeur', (
+    testWidgets('l’écart marque-mot suit le README : moitié de la largeur', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -76,12 +76,12 @@ void main() {
         gap.width,
         closeTo(40, 0.01),
         reason:
-            'largeur de la forme = 0,8 x 100 = 80. Moitie = 40. '
+            'largeur de la forme = 0,8 x 100 = 80. Moitié = 40. '
             'Voir wousson-logo/README.md',
       );
     });
 
-    testWidgets('l interlettrage du mot est negatif, jamais positif', (
+    testWidgets('l’interlettrage du mot est négatif, jamais positif', (
       tester,
     ) async {
       await tester.pumpWidget(_host(const WoussonLogo.horizontal(height: 70)));

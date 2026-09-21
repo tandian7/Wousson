@@ -28,26 +28,26 @@ void main() {
     );
   }
 
-  testWidgets('un montant long retrecit au lieu de deborder', (tester) async {
+  testWidgets('un montant long rétrécit au lieu de déborder', (tester) async {
     await pumpTile(
       tester,
-      const MetricTile(label: 'Cout par alveole', value: '4 200 000 GNF'),
+      const MetricTile(label: 'Coût par alvéole', value: '4 200 000 GNF'),
     );
 
     expect(
       tester.takeException(),
       isNull,
-      reason: 'un debordement ne se voit qu a l ecran, jamais dans un diff',
+      reason: 'un débordement ne se voit qu’à l’écran, jamais dans un diff',
     );
     expect(find.text('4 200 000 GNF'), findsOneWidget);
   });
 
-  testWidgets('le montant reste entier, il n est pas tronque', (tester) async {
+  testWidgets('le montant reste entier, il n’est pas tronqué', (tester) async {
     // ELLIPSE INTERDITE SUR UN MONTANT. « 4 200 0… » est pire que rien : on
     // croit lire un chiffre et on en lit un autre.
     await pumpTile(
       tester,
-      const MetricTile(label: 'Depenses', value: '12 345 678 GNF'),
+      const MetricTile(label: 'Dépenses', value: '12 345 678 GNF'),
       width: 90,
     );
 
@@ -57,7 +57,7 @@ void main() {
     expect(rendered.overflow, isNot(TextOverflow.ellipsis));
   });
 
-  testWidgets('une valeur avec unite ne deborde pas non plus', (tester) async {
+  testWidgets('une valeur avec unité ne déborde pas non plus', (tester) async {
     await pumpTile(
       tester,
       const MetricTile(label: 'Taux de ponte', value: '87,2', unit: '%'),
@@ -68,13 +68,13 @@ void main() {
     expect(find.text('%'), findsOneWidget);
   });
 
-  testWidgets('une donnee absente affiche un tiret, jamais un zero', (
+  testWidgets('une donnée absente affiche un tiret, jamais un zéro', (
     tester,
   ) async {
     // Une donnee absente et une valeur nulle appellent des reactions
     // opposees : commander de l'aliment, ou comprendre pourquoi la ferme
     // ne produit plus.
-    await pumpTile(tester, const MetricTile(label: 'Cout', value: null));
+    await pumpTile(tester, const MetricTile(label: 'Coût', value: null));
 
     expect(find.text('—'), findsOneWidget);
     expect(find.text('0'), findsNothing);
@@ -89,8 +89,8 @@ void main() {
             width: 360,
             child: MetricGrid(
               tiles: <Widget>[
-                MetricTile(label: 'Cout par alveole', value: '4 200 000 GNF'),
-                MetricTile(label: 'Alveoles produites', value: '61'),
+                MetricTile(label: 'Coût par alvéole', value: '4 200 000 GNF'),
+                MetricTile(label: 'Alvéoles produites', value: '61'),
               ],
             ),
           ),

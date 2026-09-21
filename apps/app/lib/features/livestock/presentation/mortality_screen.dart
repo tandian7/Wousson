@@ -63,7 +63,7 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
       error: (error, _) => WoussonErrorState(
         title: 'Cheptel indisponible',
         description:
-            'L effectif n a pas pu etre lu. Verifiez votre connexion, puis '
+            'L’effectif n’a pas pu être lu. Vérifiez votre connexion, puis '
             'reessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(farmPopulationProvider(farmId)),
@@ -76,8 +76,8 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
             icon: Icons.pets_outlined,
             title: 'Aucune poule',
             description:
-                'Il n y a rien a declarer tant que la mise en place du '
-                'cheptel n est pas enregistree.',
+                'Il n’y a rien à déclarer tant que la mise en place du '
+                'cheptel n’est pas enregistrée.',
           );
         }
 
@@ -96,7 +96,7 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
               children: <Widget>[
                 if (_confirmation != null) ...<Widget>[
                   WoussonNotification.success(
-                    title: 'Declaration enregistree',
+                    title: 'Déclaration enregistrée',
                     message: _confirmation!,
                     onDismiss: () => setState(() => _confirmation = null),
                   ),
@@ -116,7 +116,7 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _openSheet(farmId),
             icon: const Icon(Icons.add),
-            label: const Text('Mortalite'),
+            label: const Text('Mortalité'),
           ),
         );
       },
@@ -154,7 +154,7 @@ class _PopulationCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
             child: Text(
-              'poules presentes',
+              'poules présentes',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -182,13 +182,13 @@ class _MortalityHistory extends ConsumerWidget {
     final events = ref.watch(livestockEventsProvider(farmId));
 
     return WoussonCard(
-      title: 'Mortalites declarees',
-      subtitle: 'De la plus recente a la plus ancienne',
+      title: 'Mortalités déclarées',
+      subtitle: 'De la plus récente à la plus ancienne',
       child: events.when(
         loading: () => const WoussonLoader.inline(),
         error: (error, _) => Text(
-          'L historique n a pas pu etre lu. Vous pouvez tout de meme '
-          'declarer une mortalite.',
+          'L’historique n’a pas pu être lu. Vous pouvez tout de même '
+          'déclarer une mortalité.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -200,8 +200,8 @@ class _MortalityHistory extends ConsumerWidget {
 
           if (deaths.isEmpty) {
             return Text(
-              'Aucune mortalite declaree. C est la bonne nouvelle que cet '
-              'ecran peut donner.',
+              'Aucune mortalité déclarée. C’est la bonne nouvelle que cet '
+              'écran peut donner.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),

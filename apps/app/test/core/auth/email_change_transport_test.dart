@@ -85,8 +85,8 @@ void main() {
     await serveur.fermer();
   });
 
-  group('Demande de changement d adresse', () {
-    test('elle passe par l Edge Function, pas par GoTrue', () async {
+  group('Demande de changement d’adresse', () {
+    test('elle passe par l’Edge Function, pas par GoTrue', () async {
       serveur.corpsReponse = <String, dynamic>{
         'ok': true,
         'pending_email': 'nouvelle@demo.invalid',
@@ -110,11 +110,11 @@ void main() {
         '/functions/v1/request-email-change',
         reason:
             'un chemin /auth/v1/user signifierait que le SDK a repris la '
-            'main, et donc un jeton PKCE que le serveur ne peut pas verifier',
+            'main, et donc un jeton PKCE que le serveur ne peut pas vérifier',
       );
     });
 
-    test('l adresse et le mot de passe partent, normalises', () async {
+    test('l’adresse et le mot de passe partent, normalisés', () async {
       await depot.requestEmailChange(
         email: '  Nouvelle@Demo.Invalid  ',
         currentPassword: 'motdepasseactuel',
@@ -127,7 +127,7 @@ void main() {
       });
     });
 
-    test('un mot de passe refuse est classe comme tel', () async {
+    test('un mot de passe refusé est classe comme tel', () async {
       serveur
         ..statut = 403
         ..corpsReponse = <String, dynamic>{
@@ -144,12 +144,12 @@ void main() {
       );
     });
 
-    test('une adresse deja prise se dit sans se confondre', () async {
+    test('une adresse déjà prise se dit sans se confondre', () async {
       serveur
         ..statut = 409
         ..corpsReponse = <String, dynamic>{
           'code': 'email_taken',
-          'error': 'Cette adresse est deja utilisee.',
+          'error': 'Cette adresse est déjà utilisée.',
         };
 
       final resultat = await depot.requestEmailChange(
@@ -162,12 +162,12 @@ void main() {
       expect(resultat, isA<EmailChangeAddressRefused>());
     });
 
-    test('un quota atteint ne pretend pas que le courriel est parti', () async {
+    test('un quota atteint ne prétend pas que le courriel est parti', () async {
       serveur
         ..statut = 429
         ..corpsReponse = <String, dynamic>{
           'code': 'email_rate_limited',
-          'error': 'Trop d envois.',
+          'error': 'Trop d’envois.',
         };
 
       expect(
@@ -181,7 +181,7 @@ void main() {
   });
 
   group('Confirmation par jeton', () {
-    test('le jeton part a confirm-email-change, et rien d autre', () async {
+    test('le jeton part à confirm-email-change, et rien d’autre', () async {
       serveur.corpsReponse = <String, dynamic>{
         'ok': true,
         'email': 'nouvelle@demo.invalid',
@@ -197,7 +197,7 @@ void main() {
       expect(appel.corps, <String, dynamic>{'token_hash': 'condensat-abc'});
     });
 
-    test('aucun appel a GoTrue n accompagne la confirmation', () async {
+    test('aucun appel à GoTrue n’accompagne la confirmation', () async {
       await depot.confirmEmailChange('condensat-abc');
 
       // `/auth/v1/verify` serait `verifyOtp` : c'est lui qui OUVRE la
@@ -208,7 +208,7 @@ void main() {
       );
     });
 
-    test('une confirmation sur deux a son propre cas', () async {
+    test('une confirmation sur deux à son propre cas', () async {
       serveur
         ..statut = 409
         ..corpsReponse = <String, dynamic>{
@@ -224,12 +224,12 @@ void main() {
       );
     });
 
-    test('un jeton refuse est classe comme tel', () async {
+    test('un jeton refusé est classe comme tel', () async {
       serveur
         ..statut = 400
         ..corpsReponse = <String, dynamic>{
           'code': 'invalid_token',
-          'error': 'Ce lien a expire.',
+          'error': 'Ce lien a expiré.',
         };
 
       expect(
@@ -240,7 +240,7 @@ void main() {
   });
 
   group('Le SDK ne reprend pas la main', () {
-    test('aucun UserAttributes ne porte d adresse dans lib/', () {
+    test('aucun UserAttributes ne porte d’adresse dans lib/', () {
       // LE TEST DE TRANSPORT NE COUVRE QU UN APPELANT. Un second ecran qui
       // rappellerait le SDK reintroduirait le jeton PKCE sans faire rougir
       // quoi que ce soit.
@@ -269,10 +269,10 @@ void main() {
         fautifs,
         isEmpty,
         reason:
-            'Le changement d adresse passe par l Edge Function '
+            'Le changement d’adresse passe par l’Edge Function '
             'request-email-change. `updateUser` avec une adresse joint un '
             'defi PKCE : GoTrue range alors un jeton que ni le serveur ni un '
-            'autre appareil ne peuvent verifier, et le lien de confirmation '
+            'autre appareil ne peuvent vérifier, et le lien de confirmation '
             'redevient un lien de connexion.',
       );
     });

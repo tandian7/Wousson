@@ -118,7 +118,7 @@ abstract final class NavigationLayouts {
     ),
     AppTab(
       path: '/expenses',
-      label: 'Depenses',
+      label: 'Dépenses',
       icon: Icons.payments_outlined,
       selectedIcon: Icons.payments,
       permission: Permissions.financeCreate,
@@ -257,7 +257,7 @@ abstract final class AccountSections {
   static const List<AppTab> settings = <AppTab>[
     AppTab(
       path: '/parametres',
-      label: 'Parametres',
+      label: 'Paramètres',
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
       permission: Permissions.profileRead,
@@ -293,12 +293,12 @@ abstract final class SiteSections {
   static const List<SiteEntry> resources = <SiteEntry>[
     SiteEntry(
       page: PublicSitePage.help,
-      label: 'Centre d aide',
+      label: 'Centre d’aide',
       icon: Icons.help_outline,
     ),
     SiteEntry(
       page: PublicSitePage.guide,
-      label: 'Guide d utilisation',
+      label: 'Guide d’utilisation',
       icon: Icons.menu_book_outlined,
     ),
   ];
@@ -321,7 +321,7 @@ abstract final class SiteSections {
   static const List<SiteEntry> legal = <SiteEntry>[
     SiteEntry(
       page: PublicSitePage.legal,
-      label: 'Mentions legales',
+      label: 'Mentions légales',
       icon: Icons.gavel_outlined,
     ),
     SiteEntry(
@@ -363,7 +363,7 @@ List<AppTab> layoutFor(AccessControl access) {
   };
 }
 
-/// Onglets reellement affiches : disposition du role âˆ© permissions.
+/// Onglets reellement affiches : disposition du role ∩ permissions.
 ///
 /// Le filtrage n'est pas decoratif. C'est lui qui garantit qu'une
 /// disposition ne peut jamais promettre un ecran auquel l'utilisateur n'a

@@ -234,7 +234,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   ),
   ShellRouteSpec(
     path: '/expenses',
-    title: 'Depenses',
+    title: 'Dépenses',
     permission: Permissions.financeRead,
     builder: ExpensesScreen.new,
     parentTab: '/finance',
@@ -250,7 +250,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   ),
   ShellRouteSpec(
     path: '/mortality',
-    title: 'Mortalite',
+    title: 'Mortalité',
     permission: Permissions.livestockMortalityCreate,
     builder: MortalityScreen.new,
   ),
@@ -296,7 +296,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   ),
   ShellRouteSpec(
     path: '/receivables',
-    title: 'Creances',
+    title: 'Créances',
     permission: Permissions.financeRead,
     builder: ReceivablesScreen.new,
     parentTab: '/finance',
@@ -333,7 +333,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   ),
   ShellRouteSpec(
     path: '/parametres',
-    title: 'Parametres',
+    title: 'Paramètres',
     permission: Permissions.profileRead,
     builder: SettingsScreen.new,
   ),

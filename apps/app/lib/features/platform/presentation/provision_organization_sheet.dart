@@ -76,7 +76,7 @@ class _ProvisionOrganizationSheetState
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'L organisation n a pas pu etre creee.',
+          action: 'L’organisation n’a pas pu être créée.',
         ).message;
       });
     }
@@ -110,7 +110,7 @@ class _ProvisionOrganizationSheetState
           ),
           const SizedBox(height: WoussonSpacing.xs),
           Text(
-            'L organisation, sa premiere ferme et l invitation de son '
+            'L’organisation, sa première ferme et l’invitation de son '
             'responsable sont creees ensemble.',
             style: Theme.of(
               context,
@@ -118,7 +118,7 @@ class _ProvisionOrganizationSheetState
           ),
           const SizedBox(height: WoussonSpacing.lg),
           WoussonTextField(
-            label: 'Nom de l organisation',
+            label: 'Nom de l’organisation',
             controller: _nameController,
             enabled: !_submitting,
             prefixIcon: Icons.apartment_outlined,
@@ -129,11 +129,11 @@ class _ProvisionOrganizationSheetState
           ),
           const SizedBox(height: WoussonSpacing.md),
           WoussonTextField(
-            label: 'Premiere ferme',
+            label: 'Première ferme',
             controller: _farmController,
             enabled: !_submitting,
             prefixIcon: Icons.warehouse_outlined,
-            helper: 'Facultatif. Le responsable pourra en creer d autres.',
+            helper: 'Facultatif. Le responsable pourra en créer d’autres.',
           ),
           const SizedBox(height: WoussonSpacing.md),
           WoussonTextField(
@@ -142,7 +142,7 @@ class _ProvisionOrganizationSheetState
             enabled: !_submitting,
             keyboardType: TextInputType.emailAddress,
             prefixIcon: Icons.person_outline,
-            helper: 'Il recevra une invitation et gerera son equipe.',
+            helper: 'Il recevra une invitation et gérera son équipe.',
             validator: (value) {
               final text = value?.trim() ?? '';
               if (text.isEmpty) return 'Saisissez une adresse.';
@@ -194,7 +194,7 @@ class _ProvisionOrganizationSheetState
               ? WoussonNotificationTone.success
               : WoussonNotificationTone.warning,
           message: created.deliveredByEmail
-              ? 'Un courriel a ete envoye a ${created.managerEmail}. Il '
+              ? 'Un courriel a été envoyé à ${created.managerEmail}. Il '
                     'contient le lien pour rejoindre son organisation comme '
                     'responsable.'
               : deliveryFailureMessage(

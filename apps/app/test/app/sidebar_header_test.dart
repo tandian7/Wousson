@@ -61,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('replie, la marque garde une largeur utile', (tester) async {
+  testWidgets('replié, la marque garde une largeur utile', (tester) async {
     await pump(
       tester,
       collapsed: true,
@@ -77,13 +77,13 @@ void main() {
     expect(
       tester.getSize(logo).width,
       greaterThan(16),
-      reason: 'la marque s ecrasait entre la marge et le bouton',
+      reason: 'la marque s’ecrasait entre la marge et le bouton',
     );
 
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('la barre ne porte aucun selecteur de ferme', (tester) async {
+  testWidgets('la barre ne porte aucun sélecteur de ferme', (tester) async {
     // IL EST DANS LA BARRE HAUTE, POUR TOUTES LES LARGEURS. La sidebar en
     // portait un second : sur grand ecran, la meme liste apparaissait deux
     // fois a trente centimetres d'ecart.

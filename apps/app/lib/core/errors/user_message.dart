@@ -98,7 +98,7 @@ Failure describeFailure(Object error, {required String action}) {
           : FailureKind.businessRule,
       message: message is String && message.isNotEmpty
           ? message
-          : '$action Le service n a pas repondu.',
+          : '$action Le service n’a pas répondu.',
       technical: technical,
     );
   }
@@ -106,7 +106,7 @@ Failure describeFailure(Object error, {required String action}) {
   if (error is supabase.StorageException) {
     return Failure(
       kind: FailureKind.server,
-      message: '$action Le fichier n a pas pu etre traite.',
+      message: '$action Le fichier n’a pas pu être traité.',
       technical: technical,
     );
   }
@@ -119,8 +119,8 @@ Failure describeFailure(Object error, {required String action}) {
     return Failure(
       kind: FailureKind.network,
       message:
-          '$action Le serveur n est pas joignable. Verifiez votre '
-          'connexion, puis reessayez.',
+          '$action Le serveur n’est pas joignable. Vérifiez votre '
+          'connexion, puis réessayez.',
       technical: technical,
     );
   }
@@ -137,7 +137,7 @@ bool _reseau(String technical) =>
 
 Failure _inattendu(String action, String technical) => Failure(
   kind: FailureKind.server,
-  message: '$action Reessayez ; si cela se reproduit, signalez-le a Wousson.',
+  message: '$action Réessayez ; si cela se reproduit, signalez-le à Wousson.',
   technical: technical,
 );
 
@@ -203,13 +203,13 @@ Failure _depuisPostgrest(
     kind: kind,
     message: switch (kind) {
       FailureKind.forbidden =>
-        'Vous n avez pas le droit d effectuer cette operation.',
-      FailureKind.conflict => '$action Cet enregistrement existe deja.',
+        'Vous n’avez pas le droit d’effectuer cette opération.',
+      FailureKind.conflict => '$action Cet enregistrement existe déjà.',
       FailureKind.missing =>
-        '$action L element vise n existe pas, ou il est encore rattache a '
+        '$action L’élément visé n’existe pas, ou il est encore rattaché a '
             'autre chose.',
       FailureKind.validation => '$action Une valeur saisie ne convient pas.',
-      FailureKind.businessRule => '$action Une regle de gestion s y oppose.',
+      FailureKind.businessRule => '$action Une règle de gestion s’y oppose.',
       _ => _inattendu(action, technical).message,
     },
     technical: technical,

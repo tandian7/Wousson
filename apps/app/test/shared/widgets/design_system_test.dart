@@ -31,7 +31,7 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('onPressed null desactive le bouton', (tester) async {
+    testWidgets('onPressed null désactivé le bouton', (tester) async {
       await tester.pumpWidget(
         host(
           const WoussonButton.primary(label: 'Enregistrer', onPressed: null),
@@ -44,7 +44,7 @@ void main() {
       );
     });
 
-    testWidgets('en chargement, le bouton n est plus actionnable', (
+    testWidgets('en chargement, le bouton n’est plus actionnable', (
       tester,
     ) async {
       var taps = 0;
@@ -62,7 +62,7 @@ void main() {
       expect(
         find.text('Enregistrer'),
         findsNothing,
-        reason: 'le libelle cede la place au chargement',
+        reason: 'le libellé cède la place au chargement',
       );
 
       await tester.tap(find.byType(FilledButton));
@@ -70,11 +70,11 @@ void main() {
       expect(
         taps,
         0,
-        reason: 'un bouton encore cliquable pendant l envoi cree des doublons',
+        reason: 'un bouton encore cliquable pendant l’envoi créé des doublons',
       );
     });
 
-    testWidgets('seul le bouton d action emploie le rouge', (tester) async {
+    testWidgets('seul le bouton d’action emploie le rouge', (tester) async {
       await tester.pumpWidget(
         host(
           Column(
@@ -134,21 +134,21 @@ void main() {
   });
 
   group('WoussonTextField', () {
-    testWidgets('affiche libelle et erreur', (tester) async {
+    testWidgets('affiche libellé et erreur', (tester) async {
       await tester.pumpWidget(
         host(
           const WoussonTextField(
-            label: 'Alveoles',
+            label: 'Alvéoles',
             errorText: 'Valeur obligatoire',
           ),
         ),
       );
 
-      expect(find.text('Alveoles'), findsOneWidget);
+      expect(find.text('Alvéoles'), findsOneWidget);
       expect(find.text('Valeur obligatoire'), findsOneWidget);
     });
 
-    testWidgets('la recherche garde son libelle sans le faire flotter', (
+    testWidgets('la recherche garde son libellé sans le faire flotter', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
@@ -174,26 +174,26 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('l erreur prend le pas sur l aide et sur le succes', (
+    testWidgets('l’erreur prend le pas sur l’aide et sur le succès', (
       tester,
     ) async {
       await tester.pumpWidget(
         host(
           const WoussonTextField(
-            label: 'Alveoles',
-            helper: 'Alveoles de 30 oeufs',
-            successText: 'Verifie',
+            label: 'Alvéoles',
+            helper: 'Alvéoles de 30 œufs',
+            successText: 'Vérifie',
             errorText: 'Valeur obligatoire',
           ),
         ),
       );
 
       expect(find.text('Valeur obligatoire'), findsOneWidget);
-      expect(find.text('Alveoles de 30 oeufs'), findsNothing);
-      expect(find.text('Verifie'), findsNothing);
+      expect(find.text('Alvéoles de 30 œufs'), findsNothing);
+      expect(find.text('Vérifie'), findsNothing);
     });
 
-    testWidgets('un champ desactive se distingue d un champ vide', (
+    testWidgets('un champ désactivé se distingue d’un champ vide', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -207,7 +207,7 @@ void main() {
 
     testWidgets('le champ numerique ouvre le pave numerique', (tester) async {
       await tester.pumpWidget(
-        host(const WoussonTextField.number(label: 'Oeufs')),
+        host(const WoussonTextField.number(label: 'Œufs')),
       );
 
       expect(
@@ -250,7 +250,7 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('une carte non cliquable n a pas de zone tactile', (
+    testWidgets('une carte non cliquable n’a pas de zone tactile', (
       tester,
     ) async {
       await tester.pumpWidget(host(const WoussonCard(child: Text('contenu'))));
@@ -260,7 +260,7 @@ void main() {
   });
 
   group('WoussonBadge', () {
-    testWidgets('les quatre tons rendent leur libelle', (tester) async {
+    testWidgets('les quatre tons rendent leur libellé', (tester) async {
       for (final tone in WoussonBadgeTone.values) {
         await tester.pumpWidget(
           host(WoussonBadge(label: tone.name, tone: tone)),
@@ -282,14 +282,14 @@ void main() {
       expect(reds, <WoussonBadgeTone>[WoussonBadgeTone.critical]);
     });
 
-    testWidgets('un libelle trop long se coupe au lieu de deborder', (
+    testWidgets('un libellé trop long se coupe au lieu de déborder', (
       tester,
     ) async {
       await tester.pumpWidget(
         host(
           const SizedBox(
             width: 80,
-            child: WoussonBadge(label: 'Sante animale'),
+            child: WoussonBadge(label: 'Santé animale'),
           ),
         ),
       );
@@ -297,7 +297,7 @@ void main() {
       // Un badge vit dans une cellule de tableau, dont la largeur est
       // fixee par la colonne : il s'y coupe proprement.
       expect(tester.takeException(), isNull);
-      final text = tester.widget<Text>(find.text('Sante animale'));
+      final text = tester.widget<Text>(find.text('Santé animale'));
       expect(text.overflow, TextOverflow.ellipsis);
     });
   });
@@ -312,7 +312,7 @@ void main() {
       expect(find.text('Envoi'), findsOneWidget);
     });
 
-    testWidgets('sans valeur, aucun pourcentage n est invente', (tester) async {
+    testWidgets('sans valeur, aucun pourcentage n’est invente', (tester) async {
       await tester.pumpWidget(host(const WoussonProgressBar(label: 'Envoi')));
 
       expect(find.textContaining('%'), findsNothing);
@@ -326,7 +326,7 @@ void main() {
       );
     });
 
-    testWidgets('une valeur hors bornes est ramenee dans l intervalle', (
+    testWidgets('une valeur hors bornes est ramenée dans l’intervalle', (
       tester,
     ) async {
       await tester.pumpWidget(host(const WoussonProgressBar(value: 1.8)));
@@ -336,13 +336,13 @@ void main() {
   });
 
   group('WoussonNotification', () {
-    testWidgets('une erreur peut etre fermee', (tester) async {
+    testWidgets('une erreur peut être fermée', (tester) async {
       var dismissed = 0;
       await tester.pumpWidget(
         host(
           WoussonNotification.error(
             title: 'Conflit',
-            message: 'Une collecte existe deja pour aujourd hui.',
+            message: 'Une collecte existe déjà pour aujourd’hui.',
             onDismiss: () => dismissed++,
           ),
         ),
@@ -361,7 +361,7 @@ void main() {
       expect(find.byIcon(Icons.close), findsNothing);
     });
 
-    testWidgets('une notification est annoncee aux lecteurs d ecran', (
+    testWidgets('une notification est annoncée aux lecteurs d’écran', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -373,14 +373,14 @@ void main() {
         semantics.flagsCollection.isLiveRegion,
         isTrue,
         reason:
-            'un conflit de synchronisation doit etre annonce, pas seulement '
+            'un conflit de synchronisation doit être annonce, pas seulement '
             'colore',
       );
     });
   });
 
   group('WoussonLoader', () {
-    testWidgets('le message accompagne l indicateur', (tester) async {
+    testWidgets('le message accompagne l’indicateur', (tester) async {
       await tester.pumpWidget(
         host(const WoussonLoader(message: 'Envoi des saisies en attente')),
       );
@@ -389,7 +389,7 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
-    testWidgets('la version compacte se limite a l indicateur', (tester) async {
+    testWidgets('la version compacte se limite à l’indicateur', (tester) async {
       await tester.pumpWidget(host(const WoussonLoader.inline()));
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -405,13 +405,13 @@ void main() {
           WoussonEmptyState(
             title: 'Aucun lot',
             description: 'Creez un lot pour commencer le suivi.',
-            actionLabel: 'Creer un lot',
+            actionLabel: 'Créer un lot',
             onAction: () => taps++,
           ),
         ),
       );
 
-      await tester.tap(find.text('Creer un lot'));
+      await tester.tap(find.text('Créer un lot'));
       expect(taps, 1);
     });
 
@@ -420,7 +420,7 @@ void main() {
         host(
           const WoussonEmptyState(
             title: 'Aucun lot',
-            description: 'Rien a afficher.',
+            description: 'Rien à afficher.',
           ),
         ),
       );
@@ -440,45 +440,45 @@ void main() {
 
       expect(find.text('Serveur injoignable'), findsOneWidget);
       expect(find.textContaining('conservees sur cet appareil'), findsNothing);
-      expect(find.textContaining('besoin du reseau'), findsOneWidget);
+      expect(find.textContaining('besoin du réseau'), findsOneWidget);
     });
 
-    testWidgets('le detail technique est replie par defaut', (tester) async {
+    testWidgets('le détail technique est replié par défaut', (tester) async {
       await tester.pumpWidget(
         host(
           const WoussonErrorState(
-            title: 'Echec',
-            description: 'Impossible d enregistrer.',
+            title: 'Échec',
+            description: 'Impossible d’enregistrer.',
             details: 'PostgrestException 23505',
           ),
         ),
       );
 
-      expect(find.text('Detail technique'), findsOneWidget);
+      expect(find.text('Détail technique'), findsOneWidget);
       expect(
         find.text('PostgrestException 23505'),
         findsNothing,
-        reason: "l'exploitant n'a pas a lire une trace technique",
+        reason: "l'exploitant n'a pas à lire une trace technique",
       );
 
-      await tester.tap(find.text('Detail technique'));
+      await tester.tap(find.text('Détail technique'));
       await tester.pumpAndSettle();
       expect(find.text('PostgrestException 23505'), findsOneWidget);
     });
 
-    testWidgets('le bouton de reessai n apparait que si une reprise existe', (
+    testWidgets('le bouton de réessai n’apparaît que si une reprise existe', (
       tester,
     ) async {
       await tester.pumpWidget(
         host(
           const WoussonErrorState(
-            title: 'Echec',
-            description: 'Impossible d enregistrer.',
+            title: 'Échec',
+            description: 'Impossible d’enregistrer.',
           ),
         ),
       );
 
-      expect(find.text('Reessayer'), findsNothing);
+      expect(find.text('Réessayer'), findsNothing);
     });
   });
 }

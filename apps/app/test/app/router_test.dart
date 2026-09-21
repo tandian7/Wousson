@@ -175,7 +175,7 @@ void main() {
   }
 
   group('Session', () {
-    testWidgets('sans session, l ecran de connexion est affiche', (
+    testWidgets('sans session, l’écran de connexion est affiché', (
       tester,
     ) async {
       await pumpApp(tester);
@@ -183,7 +183,7 @@ void main() {
       expect(find.text('Se connecter'), findsOneWidget);
     });
 
-    testWidgets('un membre suspendu n atteint aucune fonctionnalite', (
+    testWidgets('un membre suspendu n’atteint aucune fonctionnalité', (
       tester,
     ) async {
       await pumpApp(
@@ -195,18 +195,18 @@ void main() {
         ),
       );
 
-      expect(find.text('Aucun acces'), findsOneWidget);
+      expect(find.text('Aucun accès'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
     });
   });
 
-  group('Onglets par role', () {
+  group('Onglets par rôle', () {
     // Le tableau de l'ADR-005, verifie a l'ecran et non sur le papier.
     final layouts = <(String, AccessScope, List<String>)>[
       (
         'Gestionnaire ferme',
         stubScopeFor(OrgRole.farmOperator),
-        <String>['Collecte', 'Stocks', 'Ventes', 'Depenses', 'Compte'],
+        <String>['Collecte', 'Stocks', 'Ventes', 'Dépenses', 'Compte'],
       ),
       (
         'Responsable ferme',
@@ -233,13 +233,13 @@ void main() {
         expect(
           renderedTabs(tester),
           expected,
-          reason: 'les onglets et leur ordre sont fixes par l ADR-005',
+          reason: 'les onglets et leur ordre sont fixes par l’ADR-005',
         );
       });
     }
   });
 
-  group('Ecran d entree par role', () {
+  group('Écran d’entrée par rôle', () {
     // « Ce que chaque role voit a l'ouverture. » L'accueil est le premier
     // onglet de la disposition : aucun test de role n'intervient dans ce
     // calcul, il decoule de l'ordre du tableau.
@@ -264,7 +264,7 @@ void main() {
       });
     }
 
-    testWidgets('personne n ouvre sur un tableau de bord', (tester) async {
+    testWidgets('personne n’ouvre sur un tableau de bord', (tester) async {
       for (final scope in <AccessScope>[
         stubScopeFor(OrgRole.farmOperator),
         stubScopeFor(OrgRole.farmManager),
@@ -280,14 +280,14 @@ void main() {
           find.text('Accueil'),
           findsNothing,
           reason:
-              'un ecran d ouverture repond a une question, il ne les empile pas',
+              'un écran d’ouverture répond à une question, il ne les empile pas',
         );
       }
     });
   });
 
-  group('Ce qu un role ne voit pas', () {
-    testWidgets('un gestionnaire ne gere pas les utilisateurs', (tester) async {
+  group('Ce qu’un rôle ne voit pas', () {
+    testWidgets('un gestionnaire ne gère pas les utilisateurs', (tester) async {
       await pumpApp(
         tester,
         user: _user,
@@ -299,7 +299,7 @@ void main() {
       expect(find.text('Clients'), findsNothing);
     });
 
-    testWidgets('la plateforme ne voit aucune donnee d exploitation', (
+    testWidgets('la plateforme ne voit aucune donnée d’exploitation', (
       tester,
     ) async {
       await pumpApp(
@@ -316,13 +316,13 @@ void main() {
         'Stocks',
         'Collecte',
         'Ventes',
-        'Depenses',
+        'Dépenses',
         'Finances',
       ]) {
         expect(
           find.text(absent),
           findsNothing,
-          reason: 'ADR-004 : aucune donnee d exploitation pour la plateforme',
+          reason: 'ADR-004 : aucune donnée d’exploitation pour la plateforme',
         );
       }
     });
@@ -341,7 +341,7 @@ void main() {
       expect(find.byType(NavigationRail), findsNothing);
     });
 
-    testWidgets('un telephone large reste en navigation basse', (tester) async {
+    testWidgets('un téléphone large reste en navigation basse', (tester) async {
       // 800 px : sous le seuil de 900. Une tablette en portrait n'a pas
       // assez de largeur pour un rail plus du contenu.
       await pumpApp(
@@ -369,7 +369,7 @@ void main() {
       expect(find.byType(WebSidebar), findsNothing);
     });
 
-    testWidgets('grand ecran : sidebar groupee', (tester) async {
+    testWidgets('grand écran : sidebar groupée', (tester) async {
       // 1400 px : la sidebar remplace les onglets. Ce n'est pas la meme
       // navigation, et c'est delibere -- ADR-007.
       await pumpApp(
@@ -384,7 +384,7 @@ void main() {
       expect(find.byType(NavigationRail), findsNothing);
     });
 
-    testWidgets('la sidebar montre les domaines metier', (tester) async {
+    testWidgets('la sidebar montre les domaines métier', (tester) async {
       await pumpApp(
         tester,
         user: _user,
@@ -397,7 +397,7 @@ void main() {
       }
     });
 
-    testWidgets('un gestionnaire n a pas de groupe Plateforme', (tester) async {
+    testWidgets('un gestionnaire n’a pas de groupe Plateforme', (tester) async {
       // Meme filtrage que sur telephone : `access.can(...)`, et rien
       // d'autre. Il n'y a pas de permissions propres au Web.
       await pumpApp(
@@ -413,7 +413,7 @@ void main() {
       expect(find.text('FINANCES'), findsOneWidget);
     });
 
-    testWidgets('la barre d onglets ne change pas avec la taille', (
+    testWidgets('la barre d’onglets ne change pas avec la taille', (
       tester,
     ) async {
       // On compte les onglets offerts, pas le texte rendu : en mode rail
@@ -439,7 +439,7 @@ void main() {
         counts.toSet(),
         hasLength(1),
         reason:
-            'seule la presentation change avec la taille, jamais le metier. '
+            'seule la présentation change avec la taille, jamais le métier. '
             'Onglets comptes : $counts',
       );
       expect(counts.first, 5);
@@ -462,11 +462,11 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(SignInScreen), findsOneWidget);
-      expect(find.textContaining('Ce lien a expire'), findsOneWidget);
+      expect(find.textContaining('Ce lien a expiré'), findsOneWidget);
       expect(find.textContaining('no routes for location'), findsNothing);
     });
 
-    testWidgets('la racine seule mene a la connexion', (tester) async {
+    testWidgets('la racine seule mène à la connexion', (tester) async {
       await pumpApp(tester);
 
       GoRouter.of(tester.element(find.byType(SignInScreen))).go('/');
@@ -497,11 +497,11 @@ void main() {
       expect(find.text('Adresse inconnue'), findsOneWidget);
     });
   });
-  group('Session ouverte par un lien de reinitialisation', () {
+  group('Session ouverte par un lien de réinitialisation', () {
     // Le porteur du lien ne connait pas son mot de passe. Une session
     // ordinaire le menerait a son accueil, ou le seul ecran de changement
     // exige l ancien : une impasse.
-    testWidgets('elle mene au choix du mot de passe, pas a l accueil', (
+    testWidgets('elle mène au choix du mot de passe, pas à l’accueil', (
       tester,
     ) async {
       final auth = await pumpApp(
@@ -519,7 +519,7 @@ void main() {
       expect(find.byType(NewPasswordScreen), findsOneWidget);
     });
 
-    testWidgets('aucun autre ecran ne s atteint tant qu il n a pas change', (
+    testWidgets('aucun autre écran ne s’atteint tant qu’il n’a pas changé', (
       tester,
     ) async {
       final auth = await pumpApp(
@@ -540,7 +540,7 @@ void main() {
     });
   });
 
-  group('Lien de reinitialisation, sans aucune session', () {
+  group('Lien de réinitialisation, sans aucune session', () {
     /// Ouvre l'adresse du courriel sur une application deconnectee.
     Future<NewPasswordScreen?> ouvrir(
       WidgetTester tester,
@@ -584,10 +584,10 @@ void main() {
         ecran!.tokenHash,
         isNull,
         reason:
-            'un condensat dont on ignore ce qu il ouvre ne doit pas etre '
-            'envoye comme jeton de recuperation',
+            'un condensat dont on ignore ce qu’il ouvre ne doit pas être '
+            'envoyé comme jeton de récupération',
       );
-      expect(find.textContaining('a expire'), findsOneWidget);
+      expect(find.textContaining('a expiré'), findsOneWidget);
     });
 
     testWidgets('un type autre que recovery ne porte aucun jeton', (
@@ -603,7 +603,7 @@ void main() {
       expect(find.byType(TextFormField), findsNothing);
     });
 
-    testWidgets('le clic sur le lien n ouvre aucune session', (tester) async {
+    testWidgets('le clic sur le lien n’ouvre aucune session', (tester) async {
       await ouvrir(
         tester,
         '/reset-password?token_hash=condensat-abc&type=recovery',
@@ -615,7 +615,7 @@ void main() {
     });
   });
 
-  group('Lien de confirmation d un changement d adresse', () {
+  group('Lien de confirmation d’un changement d’adresse', () {
     /// Ouvre l'adresse du courriel, avec ou sans session.
     ///
     /// LE LIEN ARRIVE DANS LA NOUVELLE BOITE, souvent sur un appareil qui
@@ -657,7 +657,7 @@ void main() {
       expect(find.byType(AppShell), findsNothing);
     });
 
-    testWidgets('une session en cours ne detourne pas vers l accueil', (
+    testWidgets('une session en cours ne détourne pas vers l’accueil', (
       tester,
     ) async {
       final ecran = await ouvrir(
@@ -686,8 +686,8 @@ void main() {
         ecran!.tokenHash,
         isNull,
         reason:
-            'un condensat dont on ignore ce qu il ouvre ne doit pas etre '
-            'envoye comme jeton de changement d adresse',
+            'un condensat dont on ignore ce qu’il ouvre ne doit pas être '
+            'envoyé comme jeton de changement d’adresse',
       );
       expect(find.textContaining('Lien invalide'), findsOneWidget);
     });

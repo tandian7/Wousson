@@ -8,7 +8,7 @@ import 'package:wousson/core/auth/recovery_link.dart';
 /// confirmation. Accepter `token_hash` seul ferait demander un mot de passe
 /// avant de decouvrir, cote serveur, que le jeton n'ouvrait pas cela.
 void main() {
-  group('Jeton porte par un lien de reinitialisation', () {
+  group('Jeton porte par un lien de réinitialisation', () {
     test('un lien complet rend son jeton', () {
       expect(
         recoveryTokenIn(
@@ -18,7 +18,7 @@ void main() {
       );
     });
 
-    test('l ordre des parametres est indifferent', () {
+    test('l’ordre des paramètres est indifferent', () {
       expect(
         recoveryTokenIn(
           Uri.parse('/reset-password?type=recovery&token_hash=abc123'),
@@ -27,21 +27,21 @@ void main() {
       );
     });
 
-    test('un jeton sans type est refuse', () {
+    test('un jeton sans type est refusé', () {
       expect(
         recoveryTokenIn(Uri.parse('/reset-password?token_hash=abc123')),
         isNull,
       );
     });
 
-    test('un type autre que recovery est refuse', () {
+    test('un type autre que recovery est refusé', () {
       for (final type in <String>['email_change', 'invite', 'signup', '']) {
         expect(
           recoveryTokenIn(
             Uri.parse('/reset-password?token_hash=abc123&type=$type'),
           ),
           isNull,
-          reason: 'type=$type n ouvre pas un changement de mot de passe',
+          reason: 'type=$type n’ouvre pas un changement de mot de passe',
         );
       }
     });
@@ -67,7 +67,7 @@ void main() {
       expect(recoveryTokenIn(Uri.parse('/reset-password')), isNull);
     });
 
-    test('un jeton dans le fragment n est pas lu', () {
+    test('un jeton dans le fragment n’est pas lu', () {
       // Le fragment est ce que le flux implicite de GoTrue utilise pour
       // deposer une SESSION. Le lire ici reviendrait a accepter ce que
       // l'ADR-014 supprime.
@@ -80,7 +80,7 @@ void main() {
     });
   });
 
-  group('Le lien n ouvre aucune session', () {
+  group('Le lien n’ouvre aucune session', () {
     /// Ce qui declenche `getSessionFromUrl` dans `supabase_flutter`.
     ///
     /// Le SDK observe les liens entrants et ouvre une session des qu'il
@@ -100,7 +100,7 @@ void main() {
       'error_description',
     ];
 
-    test('l adresse du courriel ne porte aucun declencheur de session', () {
+    test('l’adresse du courriel ne porte aucun déclencheur de session', () {
       final lien = Uri.parse(
         'https://app.wousson.com/reset-password'
         '?token_hash=condensat-abc&type=recovery',
@@ -112,12 +112,12 @@ void main() {
           isFalse,
           reason:
               '« $parametre » ferait ouvrir une session au porteur du '
-              'courriel, ce que l ADR-014 supprime',
+              'courriel, ce que l’ADR-014 supprime',
         );
       }
     });
 
-    test('les deux seuls parametres du lien sont connus', () {
+    test('les deux seuls paramètres du lien sont connus', () {
       final lien = Uri.parse(
         'https://app.wousson.com/reset-password'
         '?token_hash=condensat-abc&type=recovery',

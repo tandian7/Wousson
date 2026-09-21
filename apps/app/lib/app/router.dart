@@ -276,9 +276,9 @@ class _UnknownLocationScreen extends StatelessWidget {
         icon: Icons.link_off,
         title: 'Adresse inconnue',
         description:
-            'Cette adresse ne correspond a aucune page de Wousson. Le lien '
-            'est peut-etre incomplet.',
-        actionLabel: 'Aller a la connexion',
+            'Cette adresse ne correspond à aucune page de Wousson. Le lien '
+            'est peut-être incomplet.',
+        actionLabel: 'Aller à la connexion',
         onAction: () => context.go(AppRoutes.signIn),
       ),
     );
@@ -297,11 +297,11 @@ class _NoAccessScreen extends ConsumerWidget {
     return Scaffold(
       body: WoussonEmptyState(
         icon: Icons.lock_outline,
-        title: 'Aucun acces',
+        title: 'Aucun accès',
         description:
-            'Votre compte existe mais n est rattache a aucune ferme active. '
+            'Votre compte existe mais n’est rattaché à aucune ferme active. '
             'Contactez le responsable de votre organisation.',
-        actionLabel: 'Se deconnecter',
+        actionLabel: 'Se déconnecter',
         onAction: () => ref.read(authRepositoryProvider).signOut(),
       ),
     );

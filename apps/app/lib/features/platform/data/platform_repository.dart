@@ -175,7 +175,7 @@ class SupabasePlatformRepository implements PlatformRepository {
         InvitationError.fromCode(corps['code'] as String?) ??
             InvitationError.serverError,
         corps['error']?.toString() ??
-            'Le client n a pas pu etre ouvert. Reessayez.',
+            'Le client n’a pas pu être ouvert. Réessayez.',
       );
     } on Object {
       // Aucune reponse exploitable, et pas meme un statut a lire.
@@ -195,8 +195,8 @@ class SupabasePlatformRepository implements PlatformRepository {
     if (organizationId == null) {
       throw const InvitationFailure(
         InvitationError.serverError,
-        'Le client a peut-etre ete ouvert, mais la reponse du serveur est '
-        'illisible. Verifiez la liste des clients avant de recommencer.',
+        'Le client a peut-être été ouvert, mais la réponse du serveur est '
+        'illisible. Vérifiez la liste des clients avant de recommencer.',
       );
     }
 

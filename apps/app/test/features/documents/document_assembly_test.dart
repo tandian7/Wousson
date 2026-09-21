@@ -87,7 +87,7 @@ void main() {
   );
 
   group('Facture', () {
-    test('elle porte le numero pose par le serveur', () {
+    test('elle porte le numéro pose par le serveur', () {
       final document = invoiceFor(
         sale: sale(),
         issuer: issuer,
@@ -99,7 +99,7 @@ void main() {
       expect(document.issuedOn, DateTime(2026, 2, 11));
     });
 
-    test('le total vient de la vente, il n est pas recalcule autrement', () {
+    test('le total vient de la vente, il n’est pas recalcule autrement', () {
       final vente = sale();
       final document = invoiceFor(
         sale: vente,
@@ -125,7 +125,7 @@ void main() {
       expect(document.counterpartyName, 'Client comptant');
     });
 
-    test('un brouillon n a pas de facture, et le refus se lit', () {
+    test('un brouillon n’a pas de facture, et le refus se lit', () {
       expect(
         () => invoiceFor(
           sale: sale(number: null, status: FinancialStatus.draft),
@@ -154,18 +154,18 @@ void main() {
       );
 
       final labels = document.fields.map((f) => f.label).toList();
-      expect(labels, containsAll(<String>['Montant regle', 'Reste du']));
+      expect(labels, containsAll(<String>['Montant réglé', 'Reste dû']));
       expect(
-        document.fields.firstWhere((f) => f.label == 'Montant regle').value,
+        document.fields.firstWhere((f) => f.label == 'Montant réglé').value,
         '2 000 000 GNF',
       );
       expect(
-        document.fields.firstWhere((f) => f.label == 'Reste du').value,
+        document.fields.firstWhere((f) => f.label == 'Reste dû').value,
         '1 840 000 GNF',
       );
     });
 
-    test('une vente entierement reglee le dit en toutes lettres', () {
+    test('une vente entièrement réglée le dit en toutes lettres', () {
       final document = invoiceFor(
         sale: sale(),
         issuer: issuer,
@@ -179,11 +179,11 @@ void main() {
         ),
       );
 
-      final reste = document.fields.firstWhere((f) => f.label == 'Reste du');
+      final reste = document.fields.firstWhere((f) => f.label == 'Reste dû');
       expect(reste.value, 'Solde, plus rien du');
     });
 
-    test('sans balance connue, la facture ne pretend rien du solde', () {
+    test('sans balance connue, la facture ne prétend rien du solde', () {
       final document = invoiceFor(
         sale: sale(),
         issuer: issuer,
@@ -191,12 +191,12 @@ void main() {
       );
 
       final labels = document.fields.map((f) => f.label).toList();
-      expect(labels, isNot(contains('Reste du')));
+      expect(labels, isNot(contains('Reste dû')));
     });
   });
 
-  group('Recu', () {
-    test('il renvoie a la facture qu il regle', () {
+  group('Reçu', () {
+    test('il renvoie à la facture qu’il règle', () {
       final document = receiptFor(
         payment: payment(),
         sale: sale(),
@@ -210,7 +210,7 @@ void main() {
       expect(document.total, 2000000);
     });
 
-    test('le mode de reglement et sa reference figurent sur la piece', () {
+    test('le mode de règlement et sa référence figurent sur la pièce', () {
       final document = receiptFor(
         payment: payment(),
         sale: sale(),
@@ -219,17 +219,17 @@ void main() {
       );
 
       final labels = document.fields.map((f) => f.label).toList();
-      expect(labels, contains('Mode de reglement'));
-      expect(labels, contains('Reference'));
+      expect(labels, contains('Mode de règlement'));
+      expect(labels, contains('Référence'));
       expect(
-        document.fields.firstWhere((f) => f.label == 'Reference').value,
+        document.fields.firstWhere((f) => f.label == 'Référence').value,
         'OM-8891',
       );
     });
 
     // UN RECU QUI TAIT LE RESTE DU laisse croire au client que sa dette est
     // soldee. C'est la source de litige la plus banale sur un marche.
-    test('le reste du apres reglement est annonce', () {
+    test('le reste du après règlement est annonce', () {
       final document = receiptFor(
         payment: payment(),
         sale: sale(),
@@ -238,7 +238,7 @@ void main() {
         outstandingAfter: 1840000,
       );
 
-      final reste = document.fields.firstWhere((f) => f.label == 'Reste du');
+      final reste = document.fields.firstWhere((f) => f.label == 'Reste dû');
       expect(reste.value, '1 840 000 GNF');
     });
 
@@ -251,15 +251,15 @@ void main() {
         outstandingAfter: 0,
       );
 
-      final reste = document.fields.firstWhere((f) => f.label == 'Reste du');
+      final reste = document.fields.firstWhere((f) => f.label == 'Reste dû');
       expect(reste.value, 'Solde, plus rien du');
     });
   });
 
-  group('Bon d entree et bon de sortie', () {
+  group('Bon d’entrée et bon de sortie', () {
     // LE SENS VIENT DU TYPE, jamais du signe de la quantite -- meme regle
     // que dans la base, ou la quantite est toujours positive.
-    test('un achat produit un bon d entree', () {
+    test('un achat produit un bon d’entrée', () {
       final document = voucherFor(
         movement: movement(type: InventoryMovementType.purchase),
         item: item,
@@ -285,7 +285,7 @@ void main() {
       expect(document.number, 'BS-2026-000009');
     });
 
-    test('sans cout unitaire, le bon ne montre aucun montant', () {
+    test('sans coût’unitaire, le bon ne montre aucun montant', () {
       final document = voucherFor(
         movement: movement(type: InventoryMovementType.consumption),
         item: item,
@@ -298,7 +298,7 @@ void main() {
       expect(document.lines.single.unitPrice, isNull);
     });
 
-    test('avec un cout unitaire, la valeur du mouvement apparait', () {
+    test('avec un coût’unitaire, la valeur du mouvement apparaît', () {
       final document = voucherFor(
         movement: movement(
           type: InventoryMovementType.purchase,
@@ -314,7 +314,7 @@ void main() {
       expect(document.currency, 'GNF');
     });
 
-    test('un mouvement anterieur a la numerotation n a pas de bon', () {
+    test('un mouvement antérieur à la numérotation n’a pas de bon', () {
       expect(
         () => voucherFor(
           movement: movement(
@@ -330,8 +330,8 @@ void main() {
     });
   });
 
-  group('La nature se lit dans le numero', () {
-    test('chaque prefixe designe sa piece', () {
+  group('La nature se lit dans le numéro', () {
+    test('chaque préfixe désigne sa pièce', () {
       expect(DocumentKind.fromNumber('FA-2026-000001'), DocumentKind.invoice);
       expect(DocumentKind.fromNumber('RC-2026-000001'), DocumentKind.receipt);
       expect(
@@ -344,7 +344,7 @@ void main() {
       );
     });
 
-    test('un numero d une autre forme est refuse, pas devine', () {
+    test('un numéro d’une autre forme est refusé, pas devine', () {
       expect(
         () => DocumentKind.fromNumber('XX-2026-000001'),
         throwsA(isA<ArgumentError>()),

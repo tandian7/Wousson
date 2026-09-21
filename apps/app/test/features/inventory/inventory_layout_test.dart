@@ -118,7 +118,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('sur grand ecran, une ligne par article et des colonnes', (
+  testWidgets('sur grand écran, une ligne par article et des colonnes', (
     tester,
   ) async {
     await pumpAt(tester, const Size(1400, 900));
@@ -153,7 +153,7 @@ void main() {
     expect(find.text('Eau'), findsOneWidget);
 
     // La saisie n'est PAS sur la ligne : c'est elle qui gonflait la carte.
-    expect(find.widgetWithText(OutlinedButton, 'Entree'), findsNothing);
+    expect(find.widgetWithText(OutlinedButton, 'Entrée'), findsNothing);
     expect(find.widgetWithText(FilledButton, 'Sortie'), findsNothing);
 
     expect(tester.takeException(), isNull);
@@ -176,7 +176,7 @@ void main() {
     expect(pitch, greaterThanOrEqualTo(WoussonTheme.minimumTouchTarget));
     expect(pitch, lessThanOrEqualTo(64));
 
-    expect(find.text('Affichage de 1 a 10 sur 30 articles'), findsOneWidget);
+    expect(find.text('Affichage de 1 à 10 sur 30 articles'), findsOneWidget);
     expect(find.text('Article 09'), findsOneWidget);
     expect(find.text('Article 10'), findsNothing);
   });
@@ -195,12 +195,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('2 / 3'), findsOneWidget);
-    expect(find.text('Affichage de 11 a 20 sur 30 articles'), findsOneWidget);
+    expect(find.text('Affichage de 11 à 20 sur 30 articles'), findsOneWidget);
     expect(find.text('Article 00'), findsNothing);
     expect(find.text('Article 10'), findsOneWidget);
   });
 
-  testWidgets('le tri par stock range le plus bas en tete', (tester) async {
+  testWidgets('le tri par stock range le plus bas en tête', (tester) async {
     await pumpAt(tester, const Size(1400, 900));
 
     await tester.tap(find.text('Stock actuel'));
@@ -220,7 +220,7 @@ void main() {
     );
   });
 
-  testWidgets('sur telephone, le nom, le stock, l unite et l etat restent', (
+  testWidgets('sur téléphone, le nom, le stock, l’unité et l’état restent', (
     tester,
   ) async {
     await pumpAt(tester, const Size(360, 800));
@@ -250,7 +250,7 @@ void main() {
     expect(find.text('Eau'), findsOneWidget);
     expect(find.text('Son de ble'), findsNothing);
     expect(find.text('Mais'), findsNothing);
-    expect(find.text('Affichage de 1 a 1 sur 1 article'), findsOneWidget);
+    expect(find.text('Affichage de 1 à 1 sur 1 article'), findsOneWidget);
   });
 
   testWidgets('le commutateur ne garde que ce qui manque', (tester) async {
@@ -264,7 +264,7 @@ void main() {
     expect(find.text('Eau'), findsNothing);
   });
 
-  testWidgets('sur telephone, les filtres passent derriere un bouton', (
+  testWidgets('sur téléphone, les filtres passent derriere un bouton', (
     tester,
   ) async {
     await pumpAt(tester, const Size(360, 800));
@@ -300,14 +300,14 @@ void main() {
     );
   });
 
-  testWidgets('sur grand ecran, les filtres restent a plat', (tester) async {
+  testWidgets('sur grand écran, les filtres restent à plat', (tester) async {
     await pumpAt(tester, const Size(1400, 900));
 
     expect(find.byTooltip('Filtrer'), findsNothing);
     expect(find.byType(Switch), findsOneWidget);
   });
 
-  testWidgets('le panneau lateral porte la saisie et l historique', (
+  testWidgets('le panneau latéral porte la saisie et l’historique', (
     tester,
   ) async {
     await pumpAt(tester, const Size(1400, 900));
@@ -315,7 +315,7 @@ void main() {
     await tester.tap(find.text('Son de ble'));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(FilledButton, 'Entree'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Entrée'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Sortie'), findsOneWidget);
 
     expect(find.text('Informations'), findsOneWidget);
@@ -339,7 +339,7 @@ void main() {
 
     // L'annulation vit dans l'historique complet, pas dans l'apercu.
     expect(find.byTooltip('Annuler ce mouvement'), findsNothing);
-    await tester.tap(find.textContaining('Voir tout l historique'));
+    await tester.tap(find.textContaining('Voir tout l’historique'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Annuler ce mouvement'), findsOneWidget);
   });
@@ -369,7 +369,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Informations'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Entree'), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Entrée'), findsNothing);
     expect(find.widgetWithText(OutlinedButton, 'Sortie'), findsNothing);
   });
 }

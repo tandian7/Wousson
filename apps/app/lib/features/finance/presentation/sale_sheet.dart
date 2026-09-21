@@ -130,14 +130,14 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
   /// qu'on lui demande.
   String get _quantityLabel {
     final unit = MeasurementUnit.fromWire(_unit);
-    if (unit == null) return 'Quantite';
+    if (unit == null) return 'Quantité';
 
     return switch (unit) {
-      MeasurementUnit.tray => 'Nombre d alveoles',
+      MeasurementUnit.tray => 'Nombre d’alvéoles',
       MeasurementUnit.hen => 'Nombre de poules',
       MeasurementUnit.bag => 'Nombre de sacs',
-      MeasurementUnit.piece => 'Nombre d unites',
-      _ => 'Quantite',
+      MeasurementUnit.piece => 'Nombre d’unités',
+      _ => 'Quantité',
     };
   }
 
@@ -150,14 +150,14 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
 
   Future<void> _submit() async {
     if (_quantity <= 0) {
-      setState(() => _error = 'Indiquez la quantite vendue.');
+      setState(() => _error = 'Indiquez la quantité vendue.');
       return;
     }
 
     final userContext = ref.read(userContextProvider).value;
     final organizationId = userContext?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
       return;
     }
 
@@ -229,8 +229,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
         _error = describeFailure(
           error,
           action: _isEditing
-              ? 'La vente n a pas pu etre corrigee.'
-              : 'La vente n a pas pu etre enregistree.',
+              ? 'La vente n’a pas pu être corrigée.'
+              : 'La vente n’a pas pu être enregistrée.',
         ).message;
       });
     }
@@ -378,8 +378,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             ),
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField(
-              label: 'Telephone',
-              helper: 'Utile pour relancer une creance.',
+              label: 'Téléphone',
+              helper: 'Utile pour relancer une créance.',
               controller: _customerPhoneController,
               keyboardType: TextInputType.phone,
               enabled: !_submitting,
@@ -387,11 +387,11 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             if (!_isEditing) ...<Widget>[
-              _Label(text: 'REGLEMENT'),
+              _Label(text: 'RÈGLEMENT'),
               const SizedBox(height: WoussonSpacing.sm),
               WoussonTextField.number(
-                label: 'Montant deja regle ($currency)',
-                helper: 'Laissez a zero pour une vente entierement a credit.',
+                label: 'Montant déjà réglé ($currency)',
+                helper: 'Laissez à zéro pour une vente entièrement à crédit.',
                 controller: _paidController,
                 decimal: true,
                 enabled: !_submitting,
@@ -416,7 +416,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                 const SizedBox(height: WoussonSpacing.md),
                 Text(
                   outstanding <= 0
-                      ? 'Vente entierement reglee.'
+                      ? 'Vente entièrement réglée.'
                       : 'Reste du : ${outstanding.round()} $currency',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -440,8 +440,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               const SizedBox(height: WoussonSpacing.md),
               WoussonNotification(
                 message:
-                    '${formatMonth(_occurredOn)} est cloture : aucune '
-                    'ecriture n y entre plus. Choisissez une autre date.',
+                    '${formatMonth(_occurredOn)} est clôturé : aucune '
+                    'écriture n’y entre plus. Choisissez une autre date.',
               ),
             ],
 

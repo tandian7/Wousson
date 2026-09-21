@@ -96,7 +96,7 @@ class FinanceRepository {
       throw ArgumentError.value(
         amount,
         'amount',
-        'une depense porte un montant strictement positif',
+        'une dépense porte un montant strictement positif',
       );
     }
 
@@ -139,8 +139,8 @@ class FinanceRepository {
   }) async {
     if (!expense.isEditable) {
       throw const FinanceEntryLocked(
-        'Cette depense a ete contre-passee. Elle ne se modifie plus : '
-        'la contre-ecriture qui la corrige en depend.',
+        'Cette dépense a été contre-passée. Elle ne se modifie plus : '
+        'la contre-écriture qui la corrige en dépend.',
       );
     }
 
@@ -329,14 +329,14 @@ class FinanceRepository {
       throw ArgumentError.value(
         quantity,
         'quantity',
-        'une vente porte une quantite strictement positive',
+        'une vente porte une quantité strictement positive',
       );
     }
     if (unitPrice < 0) {
       throw ArgumentError.value(
         unitPrice,
         'unitPrice',
-        'un prix unitaire n est jamais negatif',
+        'un prix unitaire n’est jamais négatif',
       );
     }
 
@@ -385,22 +385,22 @@ class FinanceRepository {
   }) async {
     if (!sale.isEditable) {
       throw const FinanceEntryLocked(
-        'Cette vente a ete contre-passee. Elle ne se modifie plus : '
-        'la contre-ecriture qui la corrige en depend.',
+        'Cette vente a été contre-passée. Elle ne se modifie plus : '
+        'la contre-écriture qui la corrige en dépend.',
       );
     }
     if (quantity != null && quantity <= 0) {
       throw ArgumentError.value(
         quantity,
         'quantity',
-        'une vente porte une quantite strictement positive',
+        'une vente porte une quantité strictement positive',
       );
     }
     if (unitPrice != null && unitPrice < 0) {
       throw ArgumentError.value(
         unitPrice,
         'unitPrice',
-        'un prix unitaire n est jamais negatif',
+        'un prix unitaire n’est jamais négatif',
       );
     }
 
@@ -545,7 +545,7 @@ class FinanceRepository {
       throw ArgumentError.value(
         amount,
         'amount',
-        'un reglement porte un montant strictement positif',
+        'un règlement porte un montant strictement positif',
       );
     }
 

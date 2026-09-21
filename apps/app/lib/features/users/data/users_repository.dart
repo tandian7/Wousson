@@ -228,7 +228,7 @@ class SupabaseUsersRepository implements UsersRepository {
     if (_client.auth.currentSession == null) {
       throw const InvitationFailure(
         InvitationError.unauthenticated,
-        'Votre session a expire. Reconnectez-vous pour inviter.',
+        'Votre session a expiré. Reconnectez-vous pour inviter.',
       );
     }
 
@@ -270,7 +270,7 @@ class SupabaseUsersRepository implements UsersRepository {
         InvitationError.fromCode(corps['code'] as String?) ??
             InvitationError.serverError,
         corps['error']?.toString() ??
-            'L invitation n a pas pu etre creee. Reessayez.',
+            'L’invitation n’a pas pu être créée. Réessayez.',
       );
     } on Object {
       // Aucune reponse exploitable, et pas meme un statut a lire.
@@ -293,8 +293,8 @@ class SupabaseUsersRepository implements UsersRepository {
     if (invitationId == null) {
       throw const InvitationFailure(
         InvitationError.serverError,
-        'L invitation a peut-etre ete creee, mais la reponse du serveur est '
-        'illisible. Verifiez la liste avant de recommencer.',
+        'L’invitation a peut-être été créée, mais la réponse du serveur est '
+        'illisible. Vérifiez la liste avant de recommencer.',
       );
     }
 

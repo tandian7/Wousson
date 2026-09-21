@@ -51,7 +51,7 @@ class SubscriptionsScreen extends ConsumerWidget {
       error: (error, _) => WoussonErrorState(
         title: 'Abonnements indisponibles',
         description:
-            'La liste n a pas pu etre lue. Verifiez votre connexion, puis '
+            'La liste n’a pas pu être lue. Vérifiez votre connexion, puis '
             'reessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(subscriptionsProvider),
@@ -62,7 +62,7 @@ class SubscriptionsScreen extends ConsumerWidget {
             icon: Icons.credit_card_outlined,
             title: 'Aucun abonnement',
             description:
-                'Aucune organisation cliente n a encore d abonnement '
+                'Aucune organisation cliente n’à encore d’abonnement '
                 'enregistre.',
           );
         }
@@ -78,7 +78,7 @@ class SubscriptionsScreen extends ConsumerWidget {
               const WoussonNotification(
                 message:
                     'Lecture seule. Un abonnement change quand un paiement '
-                    'aboutit, jamais depuis cet ecran.',
+                    'aboutit, jamais depuis cet écran.',
               ),
               const SizedBox(height: WoussonSpacing.lg),
               for (final line in list) ...<Widget>[
@@ -137,7 +137,7 @@ class _SubscriptionCard extends StatelessWidget {
           if (line.periodEnd != null) ...<Widget>[
             const SizedBox(height: WoussonSpacing.xs),
             Text(
-              'Periode en cours jusqu au ${_date(line.periodEnd!)}',
+              'Période en cours jusqu’au ${_date(line.periodEnd!)}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -150,8 +150,8 @@ class _SubscriptionCard extends StatelessWidget {
 
   static String _statusLabel(String status) => switch (status) {
     'active' => 'Actif',
-    'trialing' => 'Periode d essai',
-    'past_due' => 'Impaye',
+    'trialing' => 'Période d’essai',
+    'past_due' => 'Impayé',
     'cancelled' || 'canceled' => 'Resilie',
     final other => other,
   };
@@ -195,8 +195,8 @@ class SupportScreen extends ConsumerWidget {
       error: (error, _) => WoussonErrorState(
         title: 'Journal indisponible',
         description:
-            'Le journal d audit n a pas pu etre lu. Verifiez votre '
-            'connexion, puis reessayez.',
+            'Le journal d’audit n’a pas pu être lu. Vérifiez votre '
+            'connexion, puis réessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(_auditProvider),
       ),
@@ -205,7 +205,7 @@ class SupportScreen extends ConsumerWidget {
           return const WoussonEmptyState(
             icon: Icons.support_agent_outlined,
             title: 'Journal vide',
-            description: 'Aucune ecriture tracee pour le moment.',
+            description: 'Aucune écriture tracée pour le moment.',
           );
         }
 
@@ -218,8 +218,8 @@ class SupportScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(WoussonSpacing.lg),
             children: <Widget>[
               WoussonCard(
-                title: 'Journal d audit',
-                subtitle: '${list.length} dernieres ecritures',
+                title: 'Journal d’audit',
+                subtitle: '${list.length} dernières écritures',
                 child: Column(
                   children: <Widget>[
                     for (final entry in list) _AuditRow(entry: entry),
