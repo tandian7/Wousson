@@ -63,8 +63,7 @@ abstract final class Permissions {
   /// Reforme et transfert. Au gestionnaire et au responsable.
   static const String livestockMovementCreate = 'livestock.movement.create';
 
-  /// Faire passer des poussins en pondeuses. Au gestionnaire seul : c'est
-  /// un constat de terrain, comme la mortalite (ADR-021).
+  /// Mise en ponte. Au gestionnaire seul, comme la mortalite.
   static const String livestockLayingStartCreate =
       'livestock.laying_start.create';
 

@@ -157,13 +157,11 @@ class Expense {
   final String organizationId;
   final String farmId;
 
-  /// NATURE de la depense : aliment, sante, energie.
+  /// Nature de la depense : aliment, sante, energie.
   final ExpenseCategory category;
 
-  /// A qui elle se rattache : poussins, pondeuses, ou `null` pour une
-  /// depense COMMUNE a la ferme -- l'electricite, le gardien. Jamais
-  /// repartie : le cout par alveole prend les pondeuses et les communes,
-  /// et les poussins sortent a part (ADR-021).
+  /// Poussins, pondeuses, ou `null` pour une depense commune, jamais
+  /// repartie.
   final LivestockCategory? livestockCategory;
 
   /// Jamais un montant nu : la devise l'accompagne toujours.
@@ -202,8 +200,6 @@ class Expense {
 }
 
 /// Filtre de la liste des depenses.
-///
-/// « Toutes » d'abord : l'eleveur lit son total avant de le decomposer.
 enum ExpenseScope {
   all('Toutes'),
   chicks('Poussins'),
@@ -214,7 +210,6 @@ enum ExpenseScope {
 
   final String label;
 
-  /// La depense entre-t-elle dans ce filtre ?
   bool admits(Expense expense) => switch (this) {
     ExpenseScope.all => true,
     ExpenseScope.chicks => expense.livestockCategory == LivestockCategory.chick,

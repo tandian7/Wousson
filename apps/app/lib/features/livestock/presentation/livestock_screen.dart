@@ -25,8 +25,7 @@ import 'livestock_providers.dart';
 /// Compte -- un seul ecran, deux chemins, aucun duplicata.
 ///
 /// DEUX CHOSES, ET RIEN D'AUTRE : l'effectif du moment, et le taux de
-/// mortalite -- l'un et l'autre PAR CATEGORIE, une carte pour les
-/// pondeuses, une pour les poussins (ADR-021). L'ecran ne renvoie vers aucun autre ; Arrivages et
+/// mortalite, par categorie. L'ecran ne renvoie vers aucun autre ; Arrivages et
 /// Mouvements ont leurs propres ecrans, atteints depuis la sidebar sur
 /// grand ecran et depuis « Autres fonctionnalites » sur telephone. Y
 /// remettre des cartes de renvoi les donnerait deux fois.
@@ -126,16 +125,14 @@ class LivestockScreen extends ConsumerWidget {
                 const SizedBox(height: WoussonSpacing.lg),
               ],
 
-              // Le total seulement quand il additionne deux chiffres : seul,
-              // il repeterait la carte du dessus.
+              // Seul, le total repeterait la carte du dessus.
               if (current.layers > 0 && current.chicks > 0) ...<Widget>[
                 _TotalLine(population: current),
                 const SizedBox(height: WoussonSpacing.lg),
               ],
 
-              // LA PREMIERE BANDE DE POUSSINS EST UNE MISE EN PLACE, pas un
-              // arrivage : c'est elle qui porte la race et l'eclosion, donc
-              // l'age de la bande. Les suivantes passent par l'arrivage.
+              // La premiere bande est une mise en place : c'est elle qui
+              // porte l'eclosion, donc l'age.
               if (!current.hasChickHistory && canMove) ...<Widget>[
                 WoussonButton.secondary(
                   label: 'Recevoir une bande de poussins',
@@ -184,7 +181,6 @@ class _TotalLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      // « Betes » et non « poules » : le total additionne des poussins.
       'Total : ${population.total} bêtes. Le taux de ponte ne compte que '
       'les pondeuses.',
       style: Theme.of(
@@ -205,8 +201,7 @@ class _EventHistory extends StatelessWidget {
 
   final AsyncValue<List<LivestockEvent>> events;
 
-  /// La ferme a connu les deux categories : chaque ligne dit la sienne,
-  /// sinon « Mortalite −12 » ne dirait pas de qui.
+  /// Vrai si la ferme a connu les deux categories.
   final bool withCategory;
 
   @override

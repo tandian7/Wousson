@@ -522,17 +522,10 @@ class _ExpenseBreakdown extends ConsumerWidget {
   }
 }
 
-/// Le meme total, decompose par ce qu'il a nourri : pondeuses, poussins,
-/// ou toute la ferme.
+/// Le total, decompose en pondeuses, poussins et communes. Confirmees
+/// seulement, pour que les trois lignes s'additionnent au total.
 ///
-/// LES TROIS LIGNES S'ADDITIONNENT AU TOTAL, pour la meme raison que les
-/// postes : confirmees seulement. Rien n'est reparti -- une depense commune
-/// reste commune, et l'eleveur voit ce qu'elle pese au lieu d'une quote-part
-/// que personne n'a decidee (ADR-021).
-///
-/// ABSENTE TANT QUE TOUT EST COMMUN. Une ferme qui ne rattache aucune
-/// depense lirait trois lignes dont une egale au total et deux a zero :
-/// une carte qui repete le chiffre du dessus sans rien apprendre.
+/// Absente tant qu'aucune depense n'est rattachee : elle repeterait le total.
 class _ExpenseByCategory extends ConsumerWidget {
   const _ExpenseByCategory({required this.query});
 

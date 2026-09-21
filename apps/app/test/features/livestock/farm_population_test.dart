@@ -57,8 +57,7 @@ void main() {
     });
 
     test('les deux catégories de la base sont couvertes', () {
-      // Miroir de `livestock_category`. Une troisieme -- la poulette -- se
-      // decidera par un ADR, et ce test forcera a la nommer ici (ADR-021).
+      // Miroir de `livestock_category`.
       expect(LivestockCategory.values.map((c) => c.wireName).toSet(), <String>{
         'chick',
         'layer',
@@ -93,9 +92,6 @@ void main() {
 
   group('Effectif lu depuis la vue', () {
     test('chaque ligne de la vue donne sa catégorie', () {
-      // On lit, on ne recalcule pas. La vue rend une ligne par categorie :
-      // les deux nombres affiches sont exactement ceux que PostgreSQL a
-      // sommes.
       final population = FarmPopulation.fromRows(
         'ferme-1',
         <Map<String, dynamic>>[
@@ -146,7 +142,6 @@ void main() {
     });
 
     test('une ferme sans événement n’a ni effectif, ni date, ni éclosion', () {
-      // Aucune ligne dans la vue : un effectif de zero, pas une erreur.
       final population = FarmPopulation.fromRows(
         'ferme-1',
         const <Map<String, dynamic>>[],
@@ -212,8 +207,7 @@ void main() {
     });
 
     test('les poussins ne sont jamais au dénominateur', () {
-      // LE DEFAUT QUE L'ADR-021 CORRIGE. 500 poussins de plus feraient
-      // tomber le taux de 85 % a 42,5 % sans qu'une pondeuse ait change.
+      // Au total, le taux tomberait a 42,5 %.
       const population = FarmPopulation(
         farmId: 'ferme-1',
         layers: 500,
@@ -224,8 +218,6 @@ void main() {
     });
 
     test('une poussinière n’a pas de taux de ponte', () {
-      // Des poussins et aucune pondeuse : pas « 0 % », qui serait une
-      // alerte, mais rien, parce qu'aucune bete n'est censee pondre.
       const population = FarmPopulation(farmId: 'ferme-1', chicks: 300);
 
       expect(population.layingRate(0), isNull);
@@ -271,8 +263,6 @@ void main() {
     });
 
     test('la catégorie part avec la saisie', () {
-      // Colonne obligatoire, sans valeur par defaut : PostgreSQL refuserait
-      // la ligne sans elle, et c'est voulu (ADR-021).
       final payload = event(
         LivestockEventType.mortality,
         3,

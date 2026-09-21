@@ -1,26 +1,9 @@
-// Efface le cheptel de fermes nommees, pour le ressaisir en deux
-// categories (ADR-021).
+// Efface `livestock_events` et `period_closures` de fermes nommees, pour
+// ressaisir leur cheptel. Rien d'autre n'est touche. Voir le README.
 //
-// POURQUOI UN SCRIPT ET NON UNE MIGRATION. Une migration qui supprime le
-// cheptel s'executerait chez chaque futur client rejouant le schema. Ici,
-// on nomme les fermes, et rien d'autre n'est touche.
-//
-// CE QUI EST EFFACE, ET SEULEMENT CELA :
-//   - `livestock_events` des fermes nommees ;
-//   - `period_closures` des memes fermes. Sans cela, la ressaisie serait
-//     refusee sur chaque mois clos, et on s'en apercevrait apres la
-//     suppression. C'est une reouverture : le declencheur d'audit la
-//     consigne dans `audit_log`, ligne par ligne.
-//
-// Les collectes, les stocks, les depenses et les ventes ne bougent pas.
-//
-// TROIS GESTES, DU PLUS SUR AU SEUL QUI ECRIVE :
 //   node purge-cheptel.mjs                          liste les fermes
 //   node purge-cheptel.mjs <ferme> [<ferme>...]     montre ce qui partirait
 //   node purge-cheptel.mjs <ferme> ... --effacer    efface, en une transaction
-//
-// Une ferme se designe par son identifiant : deux organisations peuvent
-// avoir chacune une « Ferme Kindia ».
 
 import { connect } from '../tests/harness.mjs';
 
@@ -33,8 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const client = await connect();
 
 async function purge() {
-  // LA MIGRATION D'ABORD. Purger avant elle, c'est ressaisir dans un
-  // schema qui ne connait pas la categorie : tout redeviendrait un bloc.
+  // Ressaisir sans la categorie n'aurait pas de sens.
   const {
     rows: [{ migree }],
   } = await client.query(
@@ -92,10 +74,7 @@ async function purge() {
     throw new Error(`ferme(s) inconnue(s) : ${inconnues.join(', ')}`);
   }
 
-  // UN TRANSFERT A DEUX COTES. En effacer un seul laisserait de l'autre
-  // cote des poules arrivees de nulle part, ou parties vers une ferme qui
-  // ne se souvient plus de les avoir recues. On refuse, et on dit laquelle
-  // ajouter.
+  // Effacer un seul cote d'un transfert laisserait l'autre orphelin.
   const { rows: orphelins } = await client.query(
     `select distinct f.id, f.name
        from public.livestock_events e

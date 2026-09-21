@@ -287,8 +287,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
 
   InventoryCategory _category = InventoryCategory.feed;
 
-  /// Ce que cet aliment nourrit. Obligatoire en base : un aliment sans
-  /// categorie ne serait imputable a personne (ADR-021).
+  /// Ce que nourrit l'aliment. Obligatoire en base.
   LivestockCategory _fed = LivestockCategory.layer;
   bool _submitting = false;
   String? _error;

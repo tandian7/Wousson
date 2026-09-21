@@ -59,8 +59,6 @@ class _LivestockMovementSheetState
   int _quantity = 0;
   DateTime _occurredOn = DateTime.now();
 
-  /// Une bete garde sa categorie : une reforme de pondeuses ne touche pas
-  /// aux poussins, un transfert de poussins les fait arriver poussins.
   LivestockCategory _category = LivestockCategory.layer;
   bool _submitting = false;
   String? _error;
@@ -189,8 +187,7 @@ class _LivestockMovementSheetState
         ? 99999
         : (population?.countOf(_category) ?? 99999);
 
-    // L'ARRIVAGE MONTRE TOUJOURS LE CHOIX : c'est par lui que les poussins
-    // entrent. Les sorties ne le montrent que si la ferme en compte.
+    // Toujours pour un arrivage ; pour une sortie, s'il y a des poussins.
     final showCategory =
         widget.type == LivestockEventType.arrival ||
         (population?.hasChicks ?? false);
@@ -546,8 +543,6 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
                     for (final event in shown)
                       _EventRow(
                         event: event,
-                        // Les deux categories dans la ferme : chaque ligne
-                        // dit la sienne.
                         withCategory:
                             (population?.hasLayerHistory ?? false) &&
                             (population?.hasChickHistory ?? false),

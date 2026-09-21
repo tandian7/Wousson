@@ -109,19 +109,14 @@ class LivestockMetrics {
   final int transfersIn;
   final int transfersOut;
 
-  /// Poussins passes en ponte sur la periode. Le meme nombre quelle que
-  /// soit la categorie demandee : les deux cotes portent la meme
-  /// quantite, et sans categorie on ne le compte qu'une fois.
+  /// Poussins mis en ponte, comptes une fois quelle que soit la categorie.
   final int layingStarts;
 
   /// Effectif a la fin de la periode. Un ETAT, pas un flux : additionner
   /// les effectifs de douze mois n'aurait aucun sens.
   final int closingCount;
 
-  /// Rapporte a l'effectif de debut de periode PLUS LES ENTREES de la
-  /// periode : un lot de poussins arrive le 5 du mois divisait sinon par
-  /// zero, le mois meme ou la mortalite est la plus forte (ADR-021). Null
-  /// si la ferme n'a eu aucune bete de la periode.
+  /// Morts / (effectif de debut + entrees de la periode). Null sans bete.
   final double? mortalityRatePercent;
 }
 
@@ -237,12 +232,9 @@ class ProductionCostMetrics {
   /// Toutes les depenses confirmees, elevage compris.
   final double expenses;
 
-  /// Depenses rattachees aux poussins. Hors du cout par alveole, et
-  /// toujours affichees a cote : l'alveole seule laisserait croire que
-  /// l'elevage est gratuit.
+  /// Depenses poussins, hors du cout par alveole.
   ///
-  /// TODO(PRODUCTION): non amorti. Voir ADR-021, « Le cout d'elevage
-  /// n'est pas amorti ».
+  /// TODO(PRODUCTION): non amorti sur le cycle de ponte, voir ADR-021.
   final double rearingCost;
 
   final int totalEggs;

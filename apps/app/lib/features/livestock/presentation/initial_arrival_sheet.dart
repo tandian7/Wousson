@@ -38,8 +38,7 @@ class InitialArrivalSheet extends ConsumerStatefulWidget {
 
   final String farmId;
 
-  /// Ce que l'ecran appelant propose d'abord. Le choix reste visible : une
-  /// ferme peut commencer par des poussins.
+  /// Choix propose d'abord ; il reste modifiable.
   final LivestockCategory initialCategory;
 
   @override

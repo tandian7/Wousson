@@ -47,9 +47,8 @@ class FinanceRepository {
   /// besoin, et une liste plafonnee a cent lignes ne repond pas de la meme
   /// facon selon l'activite de la ferme.
   ///
-  /// [scope] FILTRE COTE SERVEUR. Filtrer une liste deja plafonnee a cent
-  /// lignes ferait croire qu'il n'y a que trois depenses poussins, quand
-  /// les autres sont simplement plus anciennes que la centieme.
+  /// [scope] filtre cote serveur : filtrer les cent dernieres lignes en
+  /// cacherait de plus anciennes.
   Future<List<Expense>> expenses(
     String farmId, {
     int limit = 100,
@@ -101,7 +100,6 @@ class FinanceRepository {
     required DateTime incurredOn,
     String? supplier,
     String? description,
-    // `null` : depense commune a la ferme.
     LivestockCategory? livestockCategory,
     // BROUILLON PAR DEFAUT. Une depense confirmee ne se modifie plus : on
     // laisse le gestionnaire la relire avant de la figer.
@@ -146,10 +144,8 @@ class FinanceRepository {
   /// On le dit ici plutot que de rendre « zero ligne modifiee », qui ne
   /// s'explique pas.
   ///
-  /// [livestockCategory] est un enregistrement pour distinguer « ne pas y
-  /// toucher » (`null`) de « rendre la depense commune »
-  /// (`(value: null)`). Un simple `LivestockCategory?` confondrait les
-  /// deux, et une correction de montant effacerait le rattachement.
+  /// [livestockCategory] : `null` n'y touche pas, `(value: null)` rend la
+  /// depense commune.
   Future<Expense> updateExpense(
     Expense expense, {
     ExpenseCategory? category,

@@ -213,10 +213,7 @@ class _CostPerTray extends ConsumerWidget {
             ],
           );
 
-          // L'ELEVAGE SORT DE L'ALVEOLE, ET SE DIT A COTE. Une ligne plutot
-          // qu'une troisieme tuile, pour la raison donnee ci-dessus. Absente
-          // sans depense poussins : une ferme qui n'en eleve pas ne doit
-          // rien voir changer (ADR-021).
+          // Le cout d'elevage, hors alveole, en ligne plutot qu'en tuile.
           if (latest.rearingCost <= 0) return grid;
 
           return Column(

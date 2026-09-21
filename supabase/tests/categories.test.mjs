@@ -1,18 +1,8 @@
-// Le cheptel se compte en deux categories (ADR-021).
+// Le cheptel en deux categories (ADR-021), sur la ferme A1 ou l'effectif
+// poussins part de zero. Les pondeuses, touchees par les suites
+// precedentes, se lisent au lieu de se supposer.
 //
-// CE QUE CES TESTS FIGENT : trois chiffres devenaient faux le jour ou des
-// poussins entraient en base, sans que rien ne le dise. Le taux de ponte
-// les mettait au denominateur, le ratio d'aliment melangeait deux
-// rations, et le cout par alveole imputait l'elevage aux oeufs.
-//
-// Tout se joue sur la ferme A1, ou l'effectif poussins part de zero : ses
-// chiffres sont exacts, pas seulement relatifs. Les pondeuses, elles, ont
-// ete touchees par les suites precedentes -- on les lit au lieu de les
-// supposer.
-//
-// Une seule suite, dans son propre point de sauvegarde : elle ecrit des
-// mouvements, une cloture et une ferme, que les suites suivantes n'ont
-// pas a voir.
+// Dans son propre point de sauvegarde : les suites suivantes ne voient rien.
 
 import { asUser, check, expectEqual, group } from './harness.mjs';
 import { ids } from './fixtures.mjs';
@@ -99,17 +89,14 @@ export async function run(client) {
 }
 
 async function scenario(client) {
-  // ===================================================================
   group('Deux populations dans une meme ferme');
-  // ===================================================================
 
   const layersBefore = await countOf(client, ids.farmA1, 'layer');
   const totalBefore = await totalOf(client, ids.farmA1);
   expectEqual('la ferme A1 ne compte encore aucun poussin',
     await countOf(client, ids.farmA1, 'chick'), 0);
 
-  // UNE MISE EN PLACE PAR CATEGORIE. A1 a deja la sienne en pondeuses ;
-  // l'index par ferme l'aurait refusee.
+  // A1 a deja sa mise en place en pondeuses.
   const arrivee = await asUser(client, ids.aOperator, () =>
     insertEvent(client, 'chick', 'arrival', 500, '2026-06-05', {
       isInitial: true,
@@ -142,8 +129,6 @@ async function scenario(client) {
   expectEqual('le total porte les deux',
     await totalOf(client, ids.farmA1), totalBefore + 450);
 
-  // Sans categorie, la fonction d'effectif rend le total, comme avant
-  // l'ADR-021 : ses appelants existants n'ont rien a changer.
   const sansCategorie = await one(client,
     `select public.farm_population_at($1, current_date) as n`, [ids.farmA1]);
   expectEqual('farm_population_at sans categorie rend le total',
@@ -154,9 +139,7 @@ async function scenario(client) {
       where farm_id = $1 and category = 'chick'`, [ids.farmA1]);
   expectEqual('chaque categorie porte son age', age.d, '2026-06-04');
 
-  // ===================================================================
   group('Le taux de ponte ne compte que les pondeuses');
-  // ===================================================================
 
   const collecte = await asUser(client, ids.aOperator, () =>
     callOrCode(
@@ -206,13 +189,9 @@ async function scenario(client) {
     [ids.farmA1]);
   expectEqual('le taux du mois suit la meme regle', juin.taux, jour.taux);
 
-  // ===================================================================
   group('La mortalite se rapporte au debut de periode plus les entrees');
-  // ===================================================================
 
-  // LE MOIS D'ARRIVEE DES POUSSINS. Avec l'ancienne formule, l'effectif au
-  // 31 mai valait zero : pas de taux, precisement le mois ou la mortalite
-  // est la plus forte.
+  // L'effectif au 31 mai est nul : l'ancienne formule ne donnait aucun taux.
   const mortaliteJuin = await one(client,
     `select mortalities, closing_count,
             mortality_rate_percent::text as taux
@@ -224,12 +203,8 @@ async function scenario(client) {
   expectEqual('450 poussins en fin de mois',
     Number(mortaliteJuin.closing_count), 450);
 
-  // ===================================================================
   group('La mise en ponte ne s ecrit que par sa fonction');
-  // ===================================================================
 
-  // SANS CE REFUS, une entree seule fabriquerait des pondeuses a partir de
-  // rien.
   const direct = await asUser(client, ids.aOperator, () =>
     callOrCode(
       client,
@@ -244,7 +219,7 @@ async function scenario(client) {
   check('une entree en ponte inseree directement est refusee',
     !direct.ok && direct.code === DENIED, direct.code ?? 'acceptee');
 
-  // Meme sans la policy : une mise en ponte ne va que dans un sens.
+  // Superutilisateur : c'est la contrainte qui refuse.
   const aLEnvers = await callOrCode(
     client,
     `insert into public.livestock_events
@@ -259,9 +234,7 @@ async function scenario(client) {
       && aLEnvers.message.includes('livestock_events_laying_start_direction'),
     aLEnvers.message ?? 'acceptee');
 
-  // ===================================================================
   group('Qui met en ponte');
-  // ===================================================================
 
   const parLeResponsable = await asUser(client, ids.aManager, () =>
     layingStart(client, 10, '2026-07-01', crypto.randomUUID()),
@@ -284,13 +257,9 @@ async function scenario(client) {
     !parLAutreOrg.ok && parLAutreOrg.code === DENIED,
     parLAutreOrg.code ?? 'accepte');
 
-  // ===================================================================
   group('On ne met pas en ponte des poussins qui n y sont plus');
-  // ===================================================================
 
-  // LE PIEGE DE LA SAISIE DATEE. Le 15 juin, la ferme comptait bien 500
-  // poussins ; mais 50 sont morts le 20. Mettre 480 en ponte au 15
-  // laisserait l'effectif poussins a -30 a partir du 20.
+  // 500 poussins le 15, mais 50 morts le 20 : 480 au 15 donnerait -30.
   const tropTard = await asUser(client, ids.aOperator, () =>
     layingStart(client, 480, '2026-06-15', crypto.randomUUID()),
   );
@@ -307,9 +276,7 @@ async function scenario(client) {
   check('une quantite nulle est refusee',
     !nulle.ok && nulle.code === REFUSED, nulle.code ?? 'acceptee');
 
-  // ===================================================================
   group('Une mise en ponte deplace les betes sans en creer');
-  // ===================================================================
 
   const totalAvantPonte = await totalOf(client, ids.farmA1);
   const pondeusesAvantPonte = await countOf(client, ids.farmA1, 'layer');
@@ -345,7 +312,6 @@ async function scenario(client) {
   expectEqual('le total ne bouge pas', await totalOf(client, ids.farmA1),
     totalAvantPonte);
 
-  // RESEAU COUPE, BOUTON TOUCHE DEUX FOIS.
   const rejeu = await asUser(client, ids.aOperator, () =>
     layingStart(client, 400, '2026-07-01', operation),
   );
@@ -366,13 +332,9 @@ async function scenario(client) {
   expectEqual('et autant sans categorie, pas le double',
     Number((await juillet(null)).laying_starts), 400);
 
-  // ===================================================================
   group('Un transfert ne change pas une bete de categorie');
-  // ===================================================================
 
-  // LE DEFAUT QUE LA CATEGORIE CORRIGE. L'effectif lu etait le total :
-  // A1 compte des centaines de pondeuses, et on aurait pu envoyer 60
-  // poussins qu'elle n'a pas.
+  // A1 a des centaines de pondeuses, mais 50 poussins seulement.
   const tropDePoussins = await asUser(client, ids.aOperator, () =>
     callOrCode(client,
       `select public.record_farm_transfer(
@@ -396,9 +358,7 @@ async function scenario(client) {
   expectEqual('et quittent les poussins d A1',
     await countOf(client, ids.farmA1, 'chick'), 30);
 
-  // ===================================================================
   group('L aliment declare ce qu il nourrit');
-  // ===================================================================
 
   const sansCategorieAliment = await callOrCode(client,
     `insert into public.inventory_items
@@ -459,9 +419,7 @@ async function scenario(client) {
     Number(toutJuin.hen_days),
     Number(pondeusesJuin.hen_days) + Number(poussinsJuin.hen_days));
 
-  // ===================================================================
   group('L elevage sort du cout par alveole');
-  // ===================================================================
 
   const coutJuin = async () => one(client,
     `select expenses::numeric as expenses, rearing_cost::numeric as rearing,
@@ -471,8 +429,7 @@ async function scenario(client) {
       where currency = 'GNF'`,
     [ids.farmA1]);
 
-  // Une depense commune, pour que la ligne GNF de juin existe et porte un
-  // cout par alveole avant que l'elevage n'entre en jeu.
+  // Une depense commune, pour que juin ait un cout par alveole de reference.
   await client.query(
     `insert into public.expenses
        (organization_id, farm_id, category, amount, currency, status,
@@ -509,9 +466,7 @@ async function scenario(client) {
     [ids.farmA1])).n);
   expectEqual('une depense sans categorie reste commune', communes, 1);
 
-  // ===================================================================
   group('Une poussiniere n est pas relancee pour des oeufs');
-  // ===================================================================
 
   const poussiniere = 'a0000000-0000-4000-8000-0000000000f9';
   await client.query(
@@ -543,12 +498,9 @@ async function scenario(client) {
   check('A1, qui a des pondeuses, reste relancee : le test peut echouer',
     (await relances(ids.farmA1)) > 0, 'aucune relance pour A1');
 
-  // ===================================================================
   group('Les refus que la base porte deja');
-  // ===================================================================
 
-  // Ni ecrits ni reecrits par la fonction : ce sont les declencheurs de
-  // toute insertion dans le cheptel qui les portent (ADR-015, ADR-016).
+  // Portes par les declencheurs, pas par la fonction.
   const demain = await asUser(client, ids.aOperator, () =>
     callOrCode(client,
       `select public.record_laying_start($1, 1, current_date + 1,
@@ -560,7 +512,7 @@ async function scenario(client) {
       && (demain.message ?? '').includes('date future'),
     demain.message ?? 'acceptee');
 
-  // EN DERNIER : aout clos, plus rien n'y entre.
+  // En dernier : aout clos.
   await client.query(
     `insert into public.period_closures
        (organization_id, farm_id, period_month, closed_by)

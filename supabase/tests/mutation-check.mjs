@@ -59,9 +59,7 @@ const MUTATIONS = [
    `alter function public.production_by_period(uuid, public.period_grain, date, date)
       security definer;`],
 
-  // ADR-021 : le defaut que la categorie corrige. Un taux de ponte qui
-  // divise par le total tombe de moitie le jour d'un arrivage de
-  // poussins, sans qu une pondeuse ait change -- et reste plausible.
+  // ADR-021 : un taux de ponte divise par le total reste plausible a l'oeil.
   ['taux de ponte : les poussins reviennent au denominateur',
    `create or replace view public.daily_laying_rates
     with (security_invoker = true) as

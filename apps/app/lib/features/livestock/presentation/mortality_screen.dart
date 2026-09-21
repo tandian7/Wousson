@@ -104,9 +104,6 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
                   const SizedBox(height: WoussonSpacing.lg),
                 ],
 
-                // Une carte par categorie : une mortalite s'interprete a un
-                // age et dans un effectif, et ceux des poussins ne sont pas
-                // ceux des pondeuses.
                 for (final category in current.shownCategories) ...<Widget>[
                   CategoryCard(
                     farmId: farmId,
@@ -167,7 +164,7 @@ class _MortalityHistory extends ConsumerWidget {
               .where((event) => event.type == LivestockEventType.mortality)
               .toList(growable: false);
 
-          // Les deux categories dans la liste : chaque ligne dit la sienne.
+          // Deux categories dans la liste : chaque ligne dit la sienne.
           final mixed =
               deaths.any((e) => e.category == LivestockCategory.chick) &&
               deaths.any((e) => e.category == LivestockCategory.layer);

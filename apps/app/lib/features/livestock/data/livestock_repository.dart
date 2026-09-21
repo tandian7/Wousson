@@ -35,10 +35,7 @@ class LivestockRepository {
   /// les evenements. Refaire ce calcul dans l'application donnerait deux
   /// implementations de la meme regle -- et un jour, deux resultats.
   ///
-  /// UNE LIGNE PAR CATEGORIE, et non plus une par ferme : lire une seule
-  /// ligne echouerait des qu'une ferme eleve des poussins (ADR-021). Une
-  /// ferme sans aucun evenement n'en rend aucune, ce qui est un effectif de
-  /// zero, pas une erreur.
+  /// Une ligne par categorie, aucune pour une ferme sans evenement.
   Future<FarmPopulation> population(String farmId) async {
     final rows = await _client
         .from('farm_populations')
@@ -71,10 +68,7 @@ class LivestockRepository {
   /// sans arrivage a un effectif de zero, ce qui n'est pas « inconnu » mais
   /// « toutes les poules sont mortes ».
   ///
-  /// PostgreSQL n'en accepte qu'un par ferme et par categorie : l'index
-  /// `livestock_events_one_initial_per_farm_category` refuse le second.
-  /// Une ferme de pondeuses qui recoit sa premiere bande de poussins a donc
-  /// deux points de depart, tous les deux reels.
+  /// Une seule par ferme et par categorie : la base refuse la seconde.
   Future<FarmPopulation> recordInitialArrival({
     required String organizationId,
     required String farmId,
@@ -152,9 +146,7 @@ class LivestockRepository {
   /// deux fois, ou reessaye apres une coupure, le meme identifiant rend le
   /// transfert deja enregistre au lieu d'en creer un second.
   ///
-  /// UNE BETE GARDE SA CATEGORIE EN CHANGEANT DE FERME. Des poussins
-  /// envoyes arrivent poussins, et le serveur ne compte que cette categorie
-  /// pour refuser un envoi superieur a ce qui est present.
+  /// Les betes gardent leur categorie d'une ferme a l'autre.
   Future<FarmPopulation> recordTransfer({
     required String fromFarmId,
     required String toFarmId,
@@ -179,17 +171,10 @@ class LivestockRepository {
     return population(fromFarmId);
   }
 
-  /// Fait passer des poussins en pondeuses.
+  /// Fait passer des poussins en pondeuses, par `record_laying_start` : la
+  /// base refuse l'insertion directe.
   ///
-  /// UN GESTE, JAMAIS UN AGE. Seul l'eleveur sait combien de poussins ont
-  /// survecu jusqu'a la ponte. `record_laying_start` ecrit les deux cotes
-  /// ensemble -- une sortie cote poussins, une entree cote pondeuses -- et
-  /// refuse d'en mettre en ponte plus qu'il n'y en a, ce jour-la ou apres.
-  /// C'est le seul chemin : la base refuse l'insertion directe.
-  ///
-  /// [operationId] se garde d'un essai a l'autre : l'ecran le fixe a
-  /// l'ouverture, pour qu'un reessai apres coupure rende la mise en ponte
-  /// deja enregistree au lieu d'en creer une seconde.
+  /// [operationId] doit rester le meme d'un essai a l'autre.
   Future<FarmPopulation> recordLayingStart({
     required String farmId,
     required int quantity,
@@ -211,7 +196,7 @@ class LivestockRepository {
     return population(farmId);
   }
 
-  /// Une cle d'idempotence neuve, pour un ecran qui s'ouvre.
+  /// Cle d'idempotence, a fixer a l'ouverture de l'ecran.
   String newOperationId() => _uuid.v4();
 
   Future<FarmPopulation> _insert(LivestockEvent event) async {

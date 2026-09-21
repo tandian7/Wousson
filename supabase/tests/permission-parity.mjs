@@ -132,9 +132,7 @@ function buildProbes() {
                     gen_random_uuid())`,
       params: [ids.orgA, ids.farmA1],
     },
-    // La fonction EST la sonde : la policy refuse toute insertion directe
-    // d'une mise en ponte. Elle a besoin de poussins en place, que
-    // `run` pose avant la boucle des roles et retire apres.
+    // La fonction est la sonde. `run` pose les poussins dont elle a besoin.
     'livestock.laying_start.create': {
       kind: 'write',
       sql: `select public.record_laying_start(
@@ -309,10 +307,8 @@ export async function run(client) {
      where code = 'orange_money'`,
   );
 
-  // LA SONDE `livestock.laying_start.create` A BESOIN DE POUSSINS. Sans
-  // eux, le gestionnaire serait refuse pour une quantite, pas pour un
-  // droit -- et la sonde tomberait en erreur au lieu de repondre. Retires
-  // apres les sondes, comme le fournisseur ci-dessus.
+  // Sans poussins, la mise en ponte serait refusee pour la quantite, pas
+  // pour le droit. Retires apres les sondes.
   const {
     rows: [{ id: poussinsDeSonde }],
   } = await client.query(

@@ -4,14 +4,10 @@ import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../domain/livestock_category.dart';
 
-/// Choix de la categorie : poussins ou pondeuses.
+/// Choix entre poussins et pondeuses.
 ///
-/// [sharedLabel] ajoute une troisieme option qui vaut `null` -- « Commune »
-/// pour une depense qui ne se rattache a aucune categorie (ADR-021). Sans
-/// lui, une categorie est toujours choisie.
-///
-/// L'ecran decide s'il l'affiche. Une ferme qui n'eleve que des pondeuses
-/// ne doit pas payer un choix de plus a chaque mortalite saisie.
+/// [sharedLabel] ajoute une option qui vaut `null` : « Commune », pour une
+/// depense qui ne se rattache a aucune categorie.
 class CategoryChoice extends StatelessWidget {
   const CategoryChoice({
     required this.value,
@@ -48,8 +44,6 @@ class CategoryChoice extends StatelessWidget {
           spacing: WoussonSpacing.sm,
           runSpacing: WoussonSpacing.sm,
           children: <Widget>[
-            // Les pondeuses d'abord : c'est la categorie de toute ferme, les
-            // poussins ne sont la qu'une partie de l'annee.
             for (final category in const <LivestockCategory>[
               LivestockCategory.layer,
               LivestockCategory.chick,

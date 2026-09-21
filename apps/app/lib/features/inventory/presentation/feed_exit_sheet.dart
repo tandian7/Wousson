@@ -151,8 +151,6 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
                 for (final line in widget.lines)
                   DropdownMenuItem<String>(
                     value: line.item.id,
-                    // Deux sacs qui se ressemblent ne nourrissent pas les memes
-                    // betes : la categorie se lit avant de choisir (ADR-021).
                     child: Text(switch (line.item.livestockCategory) {
                       final fed? => '${line.item.name} · ${fed.label}',
                       null => line.item.name,

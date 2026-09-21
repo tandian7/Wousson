@@ -44,9 +44,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
   int _quantity = 1;
   String? _cause;
 
-  /// Pondeuses par defaut : le choix n'apparait que si la ferme compte des
-  /// poussins, et une ferme sans poussins ne paie pas un geste de plus a
-  /// chaque mortalite (ADR-021).
+  /// Le choix n'apparait que si la ferme a des poussins.
   LivestockCategory _category = LivestockCategory.layer;
 
   /// Le jour de la mortalite, pas celui de la saisie.
@@ -148,7 +146,6 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
                 enabled: !_submitting,
                 onChanged: (value) => setState(() {
                   _category = value ?? LivestockCategory.layer;
-                  // Le plafond change avec la categorie.
                   _quantity = 1;
                 }),
               ),

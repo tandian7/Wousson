@@ -58,9 +58,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       widget.existing?.category ?? ExpenseCategory.feed;
   late DateTime _incurredOn = widget.existing?.incurredOn ?? DateTime.now();
 
-  /// `null` : depense commune a la ferme. C'est le choix par defaut, parce
-  /// que c'est le seul qui ne ment jamais -- une depense rattachee a tort
-  /// deplacerait de l'argent dans le cout d'elevage ou dans l'alveole.
+  /// Commune (`null`) par defaut : c'est le seul choix jamais faux.
   late LivestockCategory? _livestock = widget.existing?.livestockCategory;
 
   bool _submitting = false;
