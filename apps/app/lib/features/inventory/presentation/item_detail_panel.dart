@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/permissions/permissions.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../livestock/presentation/livestock_providers.dart';
@@ -199,7 +200,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                 const SizedBox(height: WoussonSpacing.sm),
                 Text(
                   'Environ $autonomy jours d’autonomie pour '
-                  '${fed?.count(hensPresent) ?? '$hensPresent bêtes'}',
+                  '${fed?.count(hensPresent) ?? '${formatInteger(hensPresent)} bêtes'}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: autonomy <= 3
                         ? WoussonColors.redAccent

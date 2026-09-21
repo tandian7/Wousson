@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
@@ -191,22 +192,27 @@ class _ProductionFigures extends StatelessWidget {
         children: <Widget>[
           MetricGrid(
             tiles: <Widget>[
-              MetricTile(label: 'Œufs produits', value: '${latest.totalEggs}'),
+              MetricTile(
+                label: 'Œufs produits',
+                value: formatInteger(latest.totalEggs),
+              ),
               MetricTile(
                 label: 'Alvéoles',
                 // Equivalent, pas un comptage : voir le commentaire de
                 // `ProductionScreen`. Meme regle que `trays_produced` cote
                 // PostgreSQL, qui divise aussi par trente.
-                value: (latest.totalEggs / 30).toStringAsFixed(1),
+                value: formatDecimal(latest.totalEggs / 30, 1),
               ),
               MetricTile(
                 label: 'Taux de ponte',
-                value: latest.layingRatePercent?.toStringAsFixed(1),
+                value: latest.layingRatePercent == null
+                    ? null
+                    : formatDecimal(latest.layingRatePercent!, 1),
                 unit: '%',
               ),
               MetricTile(
                 label: 'Œufs cassés',
-                value: '${latest.broken}',
+                value: formatInteger(latest.broken),
                 // Un oeuf casse EST produit : il compte dans le taux de
                 // ponte, mais pas dans ce qui se vend.
                 tone: WoussonColors.redAccent,

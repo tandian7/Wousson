@@ -204,17 +204,17 @@ String shortPeriodLabel(PeriodBounds bounds, PeriodGrain grain) {
 
 const List<String> _months = <String>[
   'jan',
-  'fev',
+  'fév',
   'mar',
   'avr',
   'mai',
   'juin',
   'juil',
-  'aou',
+  'aoû',
   'sep',
   'oct',
   'nov',
-  'dec',
+  'déc',
 ];
 
 /// Montant avec sa devise. JAMAIS un montant nu.

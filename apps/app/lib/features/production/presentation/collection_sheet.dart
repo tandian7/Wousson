@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_counter.dart';
@@ -332,8 +333,8 @@ class _LayingRate extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: WoussonSpacing.xs),
       child: Text(
-        'Taux de ponte : ${rate.toStringAsFixed(1)} % '
-        'sur ${population!.layers} pondeuses',
+        'Taux de ponte : ${formatDecimal(rate, 1)} % '
+        'sur ${formatInteger(population!.layers)} pondeuses',
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -479,7 +480,7 @@ class _AlreadyRecorded extends StatelessWidget {
           const SizedBox(height: WoussonSpacing.xs),
           Text(
             '${collection.trays} alvéoles et ${collection.units} œufs'
-            '${collection.broken > 0 ? ', ${collection.broken} casses' : ''}'
+            '${collection.broken > 0 ? ', ${collection.broken} cassés' : ''}'
             '${collection.dirty > 0 ? ', ${collection.dirty} sales' : ''}',
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,

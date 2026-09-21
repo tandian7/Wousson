@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
@@ -208,7 +209,7 @@ class _CostPerTray extends ConsumerWidget {
               ),
               MetricTile(
                 label: 'Alvéoles produites',
-                value: latest.traysProduced.toStringAsFixed(0),
+                value: formatInteger(latest.traysProduced),
               ),
             ],
           );

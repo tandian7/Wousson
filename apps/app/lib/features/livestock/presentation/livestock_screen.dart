@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/permissions/permissions.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
@@ -181,7 +182,7 @@ class _TotalLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Total : ${population.total} bêtes. Le taux de ponte ne compte que '
+      'Total : ${formatInteger(population.total)} bêtes. Le taux de ponte ne compte que '
       'les pondeuses.',
       style: Theme.of(
         context,
@@ -307,7 +308,7 @@ class _MovementList extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${entering ? '+' : '−'}${event.quantity}',
+                  '${entering ? '+' : '−'}${formatInteger(event.quantity)}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: entering
                         ? WoussonColors.bluePrimary

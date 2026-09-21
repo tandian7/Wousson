@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
@@ -216,7 +217,7 @@ class _MortalityHistory extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        '−${event.quantity}',
+                        '−${formatInteger(event.quantity)}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: WoussonColors.redAccent,
                         ),

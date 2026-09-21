@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -647,7 +648,7 @@ class _EventRow extends StatelessWidget {
             ),
           ),
           Text(
-            '${entering ? '+' : '−'}${event.quantity}',
+            '${entering ? '+' : '−'}${formatInteger(event.quantity)}',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: entering
                   ? WoussonColors.bluePrimary
