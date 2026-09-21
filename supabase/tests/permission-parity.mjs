@@ -117,18 +117,18 @@ function buildProbes() {
     'livestock.mortality.create': {
       kind: 'write',
       sql: `insert into public.livestock_events
-              (organization_id, farm_id, event_type, quantity,
+              (organization_id, farm_id, category, event_type, quantity,
                occurred_on, operation_id)
-            values ($1, $2, 'mortality', 1, date '2026-04-01',
+            values ($1, $2, 'layer', 'mortality', 1, date '2026-04-01',
                     gen_random_uuid())`,
       params: [ids.orgA, ids.farmA1],
     },
     'livestock.movement.create': {
       kind: 'write',
       sql: `insert into public.livestock_events
-              (organization_id, farm_id, event_type, quantity,
+              (organization_id, farm_id, category, event_type, quantity,
                occurred_on, operation_id)
-            values ($1, $2, 'culling', 5, date '2026-04-01',
+            values ($1, $2, 'layer', 'culling', 5, date '2026-04-01',
                     gen_random_uuid())`,
       params: [ids.orgA, ids.farmA1],
     },

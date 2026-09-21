@@ -56,9 +56,9 @@ export async function run(client) {
     callOrCode(
       client,
       `insert into public.livestock_events
-         (organization_id, farm_id, event_type, quantity, occurred_on,
+         (organization_id, farm_id, category, event_type, quantity, occurred_on,
           operation_id)
-       values ($1, $2, 'transfer_out', 5, current_date, gen_random_uuid())`,
+       values ($1, $2, 'layer', 'transfer_out', 5, current_date, gen_random_uuid())`,
       [ids.orgA, ids.farmA1],
     ),
   );

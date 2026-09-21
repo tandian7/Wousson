@@ -98,6 +98,7 @@ async function seedFarmData(client, organizationId, farm) {
   // --- Cheptel -----------------------------------------------------------
   const events = [
     {
+      category: farm.arrival.category ?? 'layer',
       type: 'arrival',
       quantity: farm.arrival.quantity,
       on: farm.arrival.on,
@@ -107,6 +108,7 @@ async function seedFarmData(client, organizationId, farm) {
       hatchDate: farm.arrival.hatchDate,
     },
     ...(farm.mortalities ?? []).map((m) => ({
+      category: m.category ?? 'layer',
       type: 'mortality',
       quantity: m.quantity,
       on: m.on,
@@ -116,6 +118,7 @@ async function seedFarmData(client, organizationId, farm) {
       hatchDate: null,
     })),
     ...(farm.cullings ?? []).map((c) => ({
+      category: c.category ?? 'layer',
       type: 'culling',
       quantity: c.quantity,
       on: c.on,
@@ -129,14 +132,17 @@ async function seedFarmData(client, organizationId, farm) {
   for (const [index, event] of events.entries()) {
     await client.query(
       `insert into public.livestock_events
-         (organization_id, farm_id, event_type, quantity, occurred_on,
-          is_initial, notes, breed, hatch_date, operation_id, device_id)
-       values ($1, $2, $3::public.flock_event_type, $4, $5, $6, $7, $8, $9,
-               $10::uuid, 'demo-seed')
+         (organization_id, farm_id, category, event_type, quantity,
+          occurred_on, is_initial, notes, breed, hatch_date, operation_id,
+          device_id)
+       values ($1, $2, $3::public.livestock_category,
+               $4::public.flock_event_type, $5, $6, $7, $8, $9, $10,
+               $11::uuid, 'demo-seed')
        on conflict (organization_id, operation_id) do nothing`,
       [
         organizationId,
         farm.id,
+        event.category,
         event.type,
         event.quantity,
         event.on,
@@ -178,8 +184,9 @@ async function seedFarmData(client, organizationId, farm) {
     await client.query(
       `insert into public.inventory_items
          (id, organization_id, farm_id, name, category, unit,
-          reorder_threshold, daily_ration_per_hen)
-       values ($1, $2, $3, $4, $5::public.inventory_category, $6, $7, $8)
+          reorder_threshold, daily_ration_per_hen, livestock_category)
+       values ($1, $2, $3, $4, $5::public.inventory_category, $6, $7, $8,
+               $9::public.livestock_category)
        on conflict (id) do update set name = excluded.name`,
       [
         item.id,
@@ -190,6 +197,7 @@ async function seedFarmData(client, organizationId, farm) {
         item.unit,
         item.reorderThreshold,
         item.dailyRationPerHen,
+        item.category === 'feed' ? (item.livestockCategory ?? 'layer') : null,
       ],
     );
 

@@ -187,14 +187,21 @@ exactement comme aujourd'hui.
 
 C'est ce qui permet à cette décision de ne pas rouvrir les migrations déjà
 appliquées. `farm_population_at` est appelée par `daily_laying_rates`,
-`livestock_by_period`, `feed_by_period`, `production_cost_by_period` **et par
-la clôture mensuelle**. Seuls les appelants qui doivent changer changent.
+`production_by_period`, `livestock_by_period` et `feed_by_period` : seuls les
+appelants qui doivent changer changent.
 
-La vue `farm_populations` gagne une ligne par catégorie ; une vue de total la
-complète, pour qu'un écran affiche les deux sans deux allers-retours.
+La vue `farm_populations` gagne une ligne par catégorie ; `farm_totals` porte
+le total, pour qu'un écran affiche les deux sans deux allers-retours.
 
-La clôture mensuelle n'a rien à rattraper : `period_closures` ne stocke aucun
-agrégat, elle verrouille.
+Deux lectures en base perdent leur total implicite, et c'est voulu : le
+transfert entre fermes et l'alerte de collecte manquante interrogeaient
+`farm_populations` sans dire ce qu'elles comptaient. Le premier aurait laissé
+envoyer des pondeuses depuis une ferme qui n'a que des poussins ; la seconde
+aurait réclamé une collecte quotidienne à une poussinière. Toutes deux
+nomment désormais leur catégorie.
+
+La clôture mensuelle n'a rien à rattraper : elle ne lit aucun effectif et
+`period_closures` ne stocke aucun agrégat. Elle verrouille, c'est tout.
 
 ### Une permission nouvelle, et une seule
 
@@ -230,11 +237,17 @@ poussins entrent.
 
 ## Conséquences
 
-**Le cheptel existant est effacé et ressaisi.** La migration ne classe rien en
-pondeuses : un script de `supabase/tools/` supprime les `livestock_events` des
-fermes nommées en argument, et **leurs `period_closures`** — sans quoi la
-ressaisie serait refusée sur les mois clos, et on s'en apercevrait après la
-suppression. Les collectes, les dépenses et les stocks ne sont pas touchés.
+**Le cheptel existant est effacé et ressaisi.** Un script de
+`supabase/tools/` supprime les `livestock_events` des fermes nommées en
+argument, et **leurs `period_closures`** — sans quoi la ressaisie serait
+refusée sur les mois clos, et on s'en apercevrait après la suppression. Les
+collectes, les dépenses et les stocks ne sont pas touchés.
+
+La migration, elle, classe les lignes existantes en `layer`. Non parce que
+c'est la vérité, mais parce qu'une colonne `not null` exige une valeur et
+qu'il n'en existe aucune de neutre : `null` ferait disparaître ces bêtes du
+compte par catégorie. Ces lignes sont destinées à la purge ; aucun calcul ne
+s'appuie sur ce classement.
 
 C'est un choix qui n'est possible qu'aujourd'hui, parce qu'aucun client réel
 n'a encore saisi de cheptel. Il ne se représentera pas.

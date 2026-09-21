@@ -81,8 +81,9 @@ export async function run(client) {
     const item = await attempt(
       client,
       `insert into public.inventory_items
-         (organization_id, farm_id, name, category, unit)
-       values ($1, $2, 'Sonde gestionnaire', 'feed', 'kg')`,
+         (organization_id, farm_id, name, category, unit,
+          livestock_category)
+       values ($1, $2, 'Sonde gestionnaire', 'feed', 'kg', 'layer')`,
       [ids.orgA, ids.farmA1],
     );
     check(
