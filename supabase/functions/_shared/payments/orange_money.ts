@@ -8,10 +8,11 @@
 // depuis un autre. D'ou la reference (ADR-018), que le client fait voyager
 // avec son argent et qui, elle, designe l'organisation.
 //
-// IL MARCHE SANS API SORTANTE. Sans `ORANGE_MERCHANT_KEY`,
-// [createCheckout] rend `null` : l'ecran affiche la reference et le numero
-// a composer, et le webhook fait le reste. L'integration Web Payment
-// n'ajoute qu'un confort, elle n'est pas une condition d'encaissement.
+// IL MARCHE SANS API SORTANTE, PAS SANS CONTRAT MARCHAND. Sans
+// `ORANGE_MERCHANT_KEY`, [createCheckout] rend `null` : l'ecran affiche la
+// reference et le numero a composer. Mais seul un marchand recoit des
+// notifications signees : sans contrat, le webhook ne recoit rien et le
+// reglement s'inscrit a la main par `set_subscription`.
 
 import {
   type CheckoutIntent,
@@ -74,6 +75,9 @@ export const orangeMoneyProvider: PaymentProvider = {
 
     const token = await accessToken();
 
+    // TODO(PRODUCTION): `/dev/` est le chemin du bac a sable, et
+    // ORANGE_API_BASE ne le remplace pas. Le rendre configurable (segment
+    // pays du contrat marchand) avant de rouvrir Orange Money.
     const response = await fetch(`${apiBase()}/orange-money-webpay/dev/v1/webpayment`, {
       method: 'POST',
       headers: {

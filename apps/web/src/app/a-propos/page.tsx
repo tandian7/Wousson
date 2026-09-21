@@ -8,7 +8,7 @@ import {
   Section,
   SectionHeading,
 } from '@/components/ui';
-import { PUBLISHER } from '@/content/legal';
+import { PUBLISHER, WHATSAPP_DISPLAY } from '@/content/legal';
 
 export const metadata: Metadata = {
   title: 'À propos',
@@ -189,6 +189,20 @@ export default function AboutPage() {
                   Centre d&apos;aide
                 </ActionLink>
               </div>
+            </Card>
+            <Card>
+              <h3 className="font-bold">Votre abonnement</h3>
+              <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
+                Le paiement en ligne n&apos;est pas encore ouvert. Pour régler
+                ou prolonger un abonnement, écrivez sur WhatsApp au{' '}
+                <a
+                  className="underline"
+                  href={`https://wa.me/${PUBLISHER.whatsapp.replace('+', '')}`}
+                >
+                  {WHATSAPP_DISPLAY}
+                </a>
+                . La période est prolongée dès réception du règlement.
+              </p>
             </Card>
             <Card>
               <h3 className="font-bold">Vous découvrez le produit</h3>

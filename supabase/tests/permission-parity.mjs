@@ -285,6 +285,21 @@ export async function run(client) {
   const matrix = JSON.parse(readFileSync(MATRIX_PATH, 'utf8'));
   const probes = buildProbes();
 
+  // LA SONDE `billing.pay` A BESOIN D'UN FOURNISSEUR PROPOSE. Le paiement en
+  // ligne est suspendu en production (20260921100000) ; la permission, elle,
+  // reste a verifier. Remis en l'etat apres les sondes : les suites
+  // suivantes partagent la transaction et verifient l'etat de production.
+  const {
+    rows: [{ is_client_selectable: proposeAvant }],
+  } = await client.query(
+    `select is_client_selectable from public.payment_providers
+     where code = 'orange_money'`,
+  );
+  await client.query(
+    `update public.payment_providers set is_client_selectable = true
+     where code = 'orange_money'`,
+  );
+
   // Aucune permission ne doit echapper au controle.
   const covered = new Set([
     ...Object.keys(probes),
@@ -329,6 +344,12 @@ export async function run(client) {
       }
     });
   }
+
+  await client.query(
+    `update public.payment_providers set is_client_selectable = $1
+     where code = 'orange_money'`,
+    [proposeAvant],
+  );
 
   check(
     `les 4 roles concordent sur les ${Object.keys(probes).length} permissions sondees`,

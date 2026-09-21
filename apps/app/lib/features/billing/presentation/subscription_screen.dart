@@ -3,15 +3,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../app/shell/navigation_layout.dart' show SiteEntry;
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/links/public_site.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../../shared/widgets/wousson_site_link.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../domain/billing.dart';
 import 'billing_providers.dart';
@@ -55,8 +58,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
       if (!mounted) return;
 
       // UNE PAGE DE PAIEMENT S'OUVRE, UNE REFERENCE S'AFFICHE. Les deux
-      // chemins sont normaux : Orange Money sans contrat marchand rend une
-      // reference que le client compose lui-meme, et le rail fonctionne.
+      // chemins sont normaux : Orange Money sans Web Payment rend une
+      // reference que le client compose lui-meme.
       final url = intent.checkoutUrl;
       if (intent.hosted && url != null) {
         await launchUrl(
@@ -124,6 +127,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
       );
     }
 
+    final moyens = methodes.value ?? <PaymentMethodOption>[];
+
     return RefreshIndicator(
       onRefresh: () async {
         ref
@@ -150,13 +155,17 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             const SizedBox(height: WoussonSpacing.lg),
           ],
 
-          Text(
-            'Choisir un moyen de paiement',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: WoussonSpacing.sm),
+          if (moyens.isEmpty)
+            const _ReglementParContact()
+          else ...<Widget>[
+            Text(
+              'Choisir un moyen de paiement',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: WoussonSpacing.sm),
+          ],
 
-          for (final methode in methodes.value ?? <PaymentMethodOption>[])
+          for (final methode in moyens)
             Padding(
               padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
               child: _BoutonMoyen(
@@ -175,6 +184,42 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
           const _HistoriqueSection(),
         ],
       ),
+    );
+  }
+}
+
+/// Aucun moyen de paiement n'est propose : le reglement passe par l'equipe.
+///
+/// UNE LISTE VIDE NE DIT RIEN. Le responsable venu payer doit repartir en
+/// sachant a qui s'adresser, pas en croyant que l'ecran n'a pas charge.
+class _ReglementParContact extends StatelessWidget {
+  const _ReglementParContact();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        WoussonCard(
+          title: 'Regler votre abonnement',
+          child: Text(
+            'Le paiement en ligne n est pas encore ouvert. Pour regler ou '
+            'prolonger votre abonnement, contactez l equipe Wousson : la '
+            'periode est prolongee des reception du reglement.',
+          ),
+        ),
+        SizedBox(height: WoussonSpacing.sm),
+        WoussonSiteLinkGroup(
+          entries: <SiteEntry>[
+            SiteEntry(
+              page: PublicSitePage.contact,
+              label: 'Contacter Wousson',
+              icon: Icons.mail_outline,
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

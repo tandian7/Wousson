@@ -77,6 +77,27 @@ export async function run(client) {
 
   const avant = await abonnement(client);
 
+  // ===================================================================
+  group('Un fournisseur non propose ne recoit aucune intention');
+  // ===================================================================
+
+  // L'ETAT DE PRODUCTION, VERIFIE AVANT D'ETRE CONTOURNE. Tant que le
+  // paiement en ligne est suspendu, aucune reference ne part vers un
+  // fournisseur dont les fonctions ne sont pas deployees.
+  const suspendu = await asUser(client, ids.aManager, () => ouvrir(client));
+  check(
+    'le serveur refuse un fournisseur retire de l offre',
+    !suspendu.ok && /moyen de paiement indisponible/.test(suspendu.message),
+    suspendu.ok ? 'intention ouverte' : suspendu.message,
+  );
+
+  // La suite verifie le rail lui-meme : on le rouvre, dans la transaction
+  // annulee, comme le fera le jour de la relance.
+  await client.query(
+    `update public.payment_providers set is_client_selectable = true
+     where code in ('orange_money', 'paypal', 'stripe')`,
+  );
+
   const intention = await asUser(client, ids.aManager, () => ouvrir(client));
   check('le responsable obtient une reference', intention.ok, intention.message ?? '');
 

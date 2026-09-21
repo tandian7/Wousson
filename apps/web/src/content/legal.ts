@@ -858,7 +858,17 @@ export const PUBLISHER = {
   name: 'Badiar Tech',
   place: 'Koundara, République de Guinée',
   email: CONTACT,
+  /**
+   * Le canal par lequel un abonnement se règle tant que le paiement en
+   * ligne est suspendu. Format international : `wa.me` refuse un numéro
+   * national, et le client qui paie depuis l'Europe compose autrement que
+   * celui qui appelle de Guinée.
+   */
+  whatsapp: '+33766633623',
 } as const;
+
+/** Le numéro WhatsApp tel qu'il se lit, espacé par paires. */
+export const WHATSAPP_DISPLAY = '+33 7 66 63 36 23';
 
 /** Reste-t-il un fait non communiqué ? Décide de l'avertissement en tête. */
 export const LEGAL_PENDING: readonly string[] = LEGAL_DOCUMENTS.flatMap((doc) =>
