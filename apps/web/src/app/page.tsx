@@ -60,30 +60,6 @@ const PROBLEMS = [
   },
 ];
 
-/** Ce que le terrain impose, et qui a décidé de la conception. */
-const CONTEXT = [
-  {
-    title: 'On saisit debout',
-    body:
-      'On compte à 18 h dans un poulailler, parfois avec des gants. ' +
-      'Les écrans de saisie emploient de grands boutons plutôt qu’un ' +
-      'clavier, et tiennent en quelques gestes.',
-  },
-  {
-    title: 'Le réseau se dit',
-    body:
-      'Quand la connexion manque, l’application l’affiche et n’enregistre ' +
-      'rien. Elle ne fait jamais semblant d’avoir enregistré : une saisie ' +
-      'confirmée est acquise.',
-  },
-  {
-    title: 'On compte en alvéoles',
-    body:
-      'La saisie suit le geste réel : des alvéoles de 30 œufs, puis les ' +
-      'œufs à l’unité. Le produit s’adapte au métier, et non l’inverse.',
-  },
-];
-
 export default function HomePage() {
   const highlights = FEATURE_GROUPS.filter((group) =>
     HOME_HIGHLIGHTS.includes(group.slug),
@@ -188,31 +164,6 @@ export default function HomePage() {
           <ActionLink href="/fonctionnalites" variant="secondary">
             Voir toutes les fonctionnalités
           </ActionLink>
-        </div>
-      </Section>
-
-      {/* --- Le contexte ------------------------------------------------ */}
-      <Section>
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
-          <div>
-            <SectionHeading
-              title="Pensé pour la Guinée et l’Afrique de l’Ouest"
-              lead="Les contraintes du terrain ont décidé de la conception, pas l’inverse."
-            />
-            <ul className="mt-8 space-y-4" data-reveal-group="">
-              {CONTEXT.map((item) => (
-                <Card key={item.title} as="li">
-                  <h3 className="font-bold">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-                    {item.body}
-                  </p>
-                </Card>
-              ))}
-            </ul>
-          </div>
-          <div data-reveal="">
-            <PhotoFrame photo={PHOTOS.equipe} ratio="portrait" />
-          </div>
         </div>
       </Section>
 

@@ -12,7 +12,6 @@ race de basse-cour européenne.
 | --------------------- | ----------------- | ----------------------------------------- |
 | `poulailler.webp`     | Brooke Cagle      | <https://unsplash.com/photos/EenUxvVltMs> |
 | `eleveuse.webp`       | Richard Nyoni     | <https://unsplash.com/photos/UjedlgwrrnM> |
-| `equipe.webp`         | Creab ThePolymath | <https://unsplash.com/photos/e83gkmG_yW8> |
 | `pondeuses.webp`      | Brett Jordan      | <https://unsplash.com/photos/tp9Y4_w9DIA> |
 | `alveole.webp`        | Erol Ahmed        | <https://unsplash.com/photos/leOh1CzRZVQ> |
 | `grain.webp`          | Ali Mkumbwa       | <https://unsplash.com/photos/s8Kzx7C6yqo> |
