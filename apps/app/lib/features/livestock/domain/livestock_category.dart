@@ -1,3 +1,5 @@
+import '../../../shared/utils/french_number.dart';
+
 /// Poussin ou pondeuse. Miroir de l'enum PostgreSQL `livestock_category`.
 ///
 /// La poulette compte en poussin jusqu'a sa mise en ponte (ADR-021).
@@ -12,8 +14,8 @@ enum LivestockCategory {
   final String one;
   final String many;
 
-  /// « 1 poussin », « 450 pondeuses ».
-  String count(int n) => '$n ${n.abs() <= 1 ? one : many}';
+  /// « 1 poussin », « 3 183 poussins ».
+  String count(int n) => '${formatInteger(n)} ${n.abs() <= 1 ? one : many}';
 
   static LivestockCategory fromWire(String value) => values.firstWhere(
     (category) => category.wireName == value,

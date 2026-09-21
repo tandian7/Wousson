@@ -6,6 +6,7 @@ import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/permissions.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
@@ -454,7 +455,7 @@ class _CurrencySummary extends ConsumerWidget {
               ),
               MetricTile(
                 label: 'Alvéoles produites',
-                value: cost?.traysProduced.toStringAsFixed(0),
+                value: cost == null ? null : formatInteger(cost.traysProduced),
               ),
             ],
           ),

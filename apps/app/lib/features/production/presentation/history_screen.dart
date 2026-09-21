@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/permissions/permissions.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
@@ -207,14 +208,16 @@ class _MonthContent extends StatelessWidget {
       children: <Widget>[
         WoussonCard(
           title: 'Total du mois',
-          subtitle:
-              '${collections.length} journée'
-              '${collections.length > 1 ? 's' : ''} enregistree'
-              '${collections.length > 1 ? 's' : ''}',
+          subtitle: collections.length > 1
+              ? '${collections.length} journées enregistrées'
+              : '1 journée enregistrée',
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
-              Text('${eggs ~/ 30}', style: theme.textTheme.displaySmall),
+              Text(
+                formatInteger(eggs ~/ 30),
+                style: theme.textTheme.displaySmall,
+              ),
               const SizedBox(width: WoussonSpacing.sm),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
@@ -293,12 +296,12 @@ class _CollectionRow extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    '${collection.totalEggs} œufs',
+                    '${formatInteger(collection.totalEggs)} œufs',
                     style: theme.textTheme.bodyLarge,
                   ),
                   Text(
                     '${collection.trays} alvéoles et ${collection.units} œufs'
-                    '${collection.broken > 0 ? ', ${collection.broken} casses' : ''}'
+                    '${collection.broken > 0 ? ', ${collection.broken} cassés' : ''}'
                     '${collection.dirty > 0 ? ', ${collection.dirty} sales' : ''}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: WoussonColors.blueLight,

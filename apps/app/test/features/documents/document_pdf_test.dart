@@ -120,7 +120,7 @@ void main() {
 
     test('une quantité entière ne traîne pas de décimale', () {
       expect(formatDocumentQuantity(120), '120');
-      expect(formatDocumentQuantity(12.5), '12.5');
+      expect(formatDocumentQuantity(12.5), '12,5');
     });
 
     test('la date se lit jour, mois, année', () {

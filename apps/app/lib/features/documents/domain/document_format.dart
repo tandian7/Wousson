@@ -21,13 +21,14 @@ String formatDocumentAmount(double value, String currency) {
   return '${negative ? '-' : ''}$buffer $currency';
 }
 
-/// Une quantite, sans decimale inutile : « 12 », et non « 12.0 ».
+/// Une quantite, sans decimale inutile : « 12 », « 12,5 », et non « 12.0 ».
 String formatDocumentQuantity(double value) {
   if (value == value.roundToDouble()) return value.round().toString();
   return value
       .toStringAsFixed(3)
       .replaceFirst(RegExp(r'0+$'), '')
-      .replaceFirst(RegExp(r'\.$'), '');
+      .replaceFirst(RegExp(r'\.$'), '')
+      .replaceFirst('.', ',');
 }
 
 /// « 03/09/2026 ». Jour, mois, annee : l'ordre lu en Guinee.

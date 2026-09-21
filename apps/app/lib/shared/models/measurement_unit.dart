@@ -15,6 +15,8 @@
 /// rester lisible et selectionnable. C'est le role de [optionsWith].
 library;
 
+import '../utils/french_number.dart';
+
 /// Une unite proposee au choix.
 enum MeasurementUnit {
   /// Trente oeufs. L'unite de vente reelle d'une ferme de pondeuses.
@@ -55,9 +57,7 @@ enum MeasurementUnit {
   /// alveoles, elle les compte en alveoles, et ajouter l'equivalent en
   /// oeufs oblige le lecteur a choisir lequel des deux nombres est le vrai.
   static String describe(double quantity, String unit) {
-    final rounded = quantity == quantity.roundToDouble()
-        ? quantity.toStringAsFixed(0)
-        : quantity.toStringAsFixed(2);
+    final rounded = formatQuantity(quantity);
 
     final known = fromWire(unit);
     if (known == null) return '$rounded $unit';

@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/permissions/permissions.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_loader.dart';
@@ -69,7 +70,7 @@ class CategoryCard extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
               Text(
-                '$count',
+                formatInteger(count),
                 style: theme.textTheme.displaySmall?.copyWith(
                   color: WoussonColors.bluePrimary,
                 ),
@@ -109,13 +110,17 @@ class CategoryCard extends ConsumerWidget {
                   MetricTile(
                     label: 'Mortalité ce mois-ci',
                     // Un tiret, pas un zero, quand l'effectif est inconnu.
-                    value: latest?.mortalityRatePercent?.toStringAsFixed(2),
+                    value: latest?.mortalityRatePercent == null
+                        ? null
+                        : formatDecimal(latest!.mortalityRatePercent!, 2),
                     unit: '%',
                     tone: WoussonColors.redAccent,
                   ),
                   MetricTile(
                     label: 'Morts ce mois-ci',
-                    value: latest == null ? null : '${latest.mortalities}',
+                    value: latest == null
+                        ? null
+                        : formatInteger(latest.mortalities),
                     tone: WoussonColors.redAccent,
                   ),
                 ],

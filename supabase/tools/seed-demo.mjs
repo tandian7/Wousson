@@ -123,7 +123,7 @@ async function seedFarmData(client, organizationId, farm) {
       quantity: c.quantity,
       on: c.on,
       isInitial: false,
-      notes: 'Reforme',
+      notes: 'Réforme',
       breed: null,
       hatchDate: null,
     })),

@@ -52,7 +52,7 @@ export const PLATFORM_ADMIN = {
 };
 
 /** Dernier jour semé. Le jeu remonte depuis cette date. */
-const TODAY = '2026-08-28';
+const TODAY = '2026-09-21';
 
 /**
  * Suite deterministe dans [0, 1[.
@@ -149,10 +149,10 @@ export const DEMO_ORG = {
         { on: joursAvant(TODAY, 330), quantity: 6, cause: 'Maladie' },
         { on: joursAvant(TODAY, 281), quantity: 4, cause: 'Chaleur' },
         { on: joursAvant(TODAY, 232), quantity: 9, cause: 'Maladie' },
-        { on: joursAvant(TODAY, 188), quantity: 3, cause: 'Ecrasement' },
+        { on: joursAvant(TODAY, 188), quantity: 3, cause: 'Écrasement' },
         { on: joursAvant(TODAY, 141), quantity: 5, cause: 'Inconnue' },
         { on: joursAvant(TODAY, 96), quantity: 7, cause: 'Chaleur' },
-        { on: joursAvant(TODAY, 54), quantity: 4, cause: 'Predateur' },
+        { on: joursAvant(TODAY, 54), quantity: 4, cause: 'Prédateur' },
         { on: joursAvant(TODAY, 19), quantity: 3, cause: 'Maladie' },
       ],
 

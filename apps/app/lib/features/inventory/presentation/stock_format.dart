@@ -1,13 +1,11 @@
 import '../../../shared/models/measurement_unit.dart';
+import '../../../shared/utils/french_number.dart';
 
-/// Un niveau de stock sans son unite : « 340 », « 12.50 ».
+/// Un niveau de stock sans son unite : « 340 », « 12,50 ».
 ///
 /// Meme arrondi que [MeasurementUnit.describe]. Deux ecritures differentes
 /// du meme stock feraient douter de celui qui a raison.
-String formatStockAmount(double quantity) =>
-    quantity == quantity.roundToDouble()
-    ? quantity.toStringAsFixed(0)
-    : quantity.toStringAsFixed(2);
+String formatStockAmount(double quantity) => formatQuantity(quantity);
 
 /// L'unite telle qu'elle suit un nombre : « kg », « litres », « alveoles ».
 ///
