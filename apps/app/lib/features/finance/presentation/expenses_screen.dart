@@ -40,14 +40,27 @@ class ExpensesScreen extends ConsumerWidget {
   }
 }
 
-class _ExpensesBody extends ConsumerWidget {
+/// LE GLOBAL D'ABORD, LE DETAIL ENSUITE. « Toutes » est le filtre
+/// d'ouverture : l'eleveur lit ce que la ferme paie avant de le
+/// decomposer. Le filtre se fait cote serveur, pour ne pas decomposer une
+/// liste deja plafonnee (ADR-021).
+class _ExpensesBody extends ConsumerStatefulWidget {
   const _ExpensesBody({required this.farmId});
 
   final String farmId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final expenses = ref.watch(expensesProvider(farmId));
+  ConsumerState<_ExpensesBody> createState() => _ExpensesBodyState();
+}
+
+class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
+  ExpenseScope _scope = ExpenseScope.all;
+
+  @override
+  Widget build(BuildContext context) {
+    final farmId = widget.farmId;
+    final query = ExpenseListQuery(farmId, _scope);
+    final expenses = ref.watch(expensesProvider(query));
     final canWrite = ref.watch(accessProvider).can(Permissions.financeCreate);
     final closures = ref.watch(closureCalendarProvider(farmId));
 
@@ -60,9 +73,35 @@ class _ExpensesBody extends ConsumerWidget {
               'Les dépenses n’ont pas pu être lues. Vérifiez votre connexion, '
               'puis réessayez.',
           details: '$error',
-          onRetry: () => ref.invalidate(expensesProvider(farmId)),
+          onRetry: () => ref.invalidate(expensesProvider(query)),
         ),
         data: (list) {
+          final filter = _ScopeFilter(
+            value: _scope,
+            onChanged: (scope) => setState(() => _scope = scope),
+          );
+
+          if (list.isEmpty && _scope != ExpenseScope.all) {
+            return ListView(
+              padding: const EdgeInsets.all(WoussonSpacing.lg),
+              children: <Widget>[
+                filter,
+                const SizedBox(height: WoussonSpacing.xl),
+                WoussonEmptyState(
+                  icon: Icons.filter_alt_outlined,
+                  title: switch (_scope) {
+                    ExpenseScope.chicks => 'Aucune dépense poussins',
+                    ExpenseScope.layers => 'Aucune dépense pondeuses',
+                    ExpenseScope.shared => 'Aucune dépense commune',
+                    ExpenseScope.all => 'Aucune dépense',
+                  },
+                  description:
+                      'Les autres dépenses de la ferme restent dans « Toutes ».',
+                ),
+              ],
+            );
+          }
+
           if (list.isEmpty) {
             return WoussonEmptyState(
               icon: Icons.payments_outlined,
@@ -77,14 +116,20 @@ class _ExpensesBody extends ConsumerWidget {
 
           return RefreshIndicator(
             onRefresh: () async {
-              ref.invalidate(expensesProvider(farmId));
-              await ref.read(expensesProvider(farmId).future);
+              ref.invalidate(expensesProvider(query));
+              await ref.read(expensesProvider(query).future);
             },
             child: ListView.builder(
               padding: const EdgeInsets.all(WoussonSpacing.lg),
-              itemCount: list.length,
+              itemCount: list.length + 1,
               itemBuilder: (context, index) {
-                final expense = list[index];
+                if (index == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: WoussonSpacing.md),
+                    child: filter,
+                  );
+                }
+                final expense = list[index - 1];
                 return _ExpenseCard(
                   expense: expense,
                   farmId: farmId,
@@ -141,7 +186,7 @@ class _ExpenseCard extends ConsumerWidget {
         // Une ligne qu'on ne peut plus corriger ne repond pas au toucher,
         // plutot que d'ouvrir un formulaire qui refuserait d'enregistrer.
         onTap: editable
-            ? () => _ExpensesBody._open(context, farmId, existing: expense)
+            ? () => _ExpensesBodyState._open(context, farmId, existing: expense)
             : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +196,7 @@ class _ExpenseCard extends ConsumerWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    expense.category.label,
+                    _title(expense),
                     style: theme.textTheme.bodyLarge,
                   ),
                 ),
@@ -317,7 +362,11 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
 
   Future<void> _run(_ExpenseAction action) async {
     if (action == _ExpenseAction.edit) {
-      _ExpensesBody._open(context, widget.farmId, existing: widget.expense);
+      _ExpensesBodyState._open(
+        context,
+        widget.farmId,
+        existing: widget.expense,
+      );
       return;
     }
 
@@ -356,7 +405,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
         _ExpenseAction.restore => repository.restoreExpense(widget.expense),
         _ExpenseAction.edit => Future<void>.value(),
       };
-      ref.invalidate(expensesProvider(widget.farmId));
+      ref.invalidate(expensesProvider);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -375,3 +424,36 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
 }
 
 enum _ExpenseAction { edit, cancel, restore }
+
+/// Nature de la depense, et a qui elle se rattache quand ce n'est pas a
+/// toute la ferme. « Commune » ne s'ecrit pas : c'est le cas courant, et
+/// l'ecrire sur chaque ligne noierait les deux autres.
+String _title(Expense expense) {
+  final category = expense.livestockCategory;
+  return category == null
+      ? expense.category.label
+      : '${expense.category.label} · ${category.label}';
+}
+
+class _ScopeFilter extends StatelessWidget {
+  const _ScopeFilter({required this.value, required this.onChanged});
+
+  final ExpenseScope value;
+  final ValueChanged<ExpenseScope> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<ExpenseScope>(
+        segments: <ButtonSegment<ExpenseScope>>[
+          for (final scope in ExpenseScope.values)
+            ButtonSegment<ExpenseScope>(value: scope, label: Text(scope.label)),
+        ],
+        selected: <ExpenseScope>{value},
+        showSelectedIcon: false,
+        onSelectionChanged: (choice) => onChanged(choice.first),
+      ),
+    );
+  }
+}

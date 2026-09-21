@@ -310,6 +310,22 @@ class _LayingRate extends ConsumerWidget {
     final population = ref.watch(farmPopulationProvider(farmId)).value;
     final rate = population?.layingRate(eggs);
 
+    // AUCUNE PONDEUSE DECLAREE : la collecte s'enregistre, et l'ecran dit
+    // pourquoi le taux reste vide. La refuser ferait perdre un comptage
+    // reel pour une mise en ponte pas encore saisie (ADR-021).
+    if (population != null && population.layers == 0) {
+      return Padding(
+        padding: const EdgeInsets.only(top: WoussonSpacing.xs),
+        child: Text(
+          'Aucune pondeuse déclarée : pas de taux de ponte. La collecte '
+          's’enregistre quand même.',
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+        ),
+      );
+    }
+
     // Sans effectif connu, aucun taux. On n'en invente pas un : « 0 % »
     // laisserait croire a une catastrophe alors qu'on ne sait simplement
     // pas combien il y a de poules.

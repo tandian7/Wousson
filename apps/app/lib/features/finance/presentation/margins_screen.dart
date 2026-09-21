@@ -196,7 +196,7 @@ class _CostPerTray extends ConsumerWidget {
           // marge, juste au-dessus. Le repeter obligeait a verifier que les
           // deux disaient bien la meme chose, et poussait une troisieme
           // tuile qui debordait.
-          return MetricGrid(
+          final grid = MetricGrid(
             tiles: <Widget>[
               MetricTile(
                 label: 'Coût par alvéole',
@@ -209,6 +209,29 @@ class _CostPerTray extends ConsumerWidget {
               MetricTile(
                 label: 'Alvéoles produites',
                 value: latest.traysProduced.toStringAsFixed(0),
+              ),
+            ],
+          );
+
+          // L'ELEVAGE SORT DE L'ALVEOLE, ET SE DIT A COTE. Une ligne plutot
+          // qu'une troisieme tuile, pour la raison donnee ci-dessus. Absente
+          // sans depense poussins : une ferme qui n'en eleve pas ne doit
+          // rien voir changer (ADR-021).
+          if (latest.rearingCost <= 0) return grid;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              grid,
+              const SizedBox(height: WoussonSpacing.sm),
+              Text(
+                'Élevage des poussins : '
+                '${formatAmount(latest.rearingCost, latest.currency)}, '
+                'hors du coût par alvéole.',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
               ),
             ],
           );

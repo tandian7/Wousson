@@ -14,6 +14,7 @@ import '../../farms/domain/farm.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
+import 'category_choice.dart';
 import 'livestock_providers.dart';
 
 /// Enregistrement d'un mouvement de cheptel.
@@ -57,6 +58,10 @@ class _LivestockMovementSheetState
 
   int _quantity = 0;
   DateTime _occurredOn = DateTime.now();
+
+  /// Une bete garde sa categorie : une reforme de pondeuses ne touche pas
+  /// aux poussins, un transfert de poussins les fait arriver poussins.
+  LivestockCategory _category = LivestockCategory.layer;
   bool _submitting = false;
   String? _error;
 
@@ -127,8 +132,7 @@ class _LivestockMovementSheetState
         await repository.recordTransfer(
           fromFarmId: widget.farmId,
           toFarmId: destination!,
-          // Pondeuses implicites tant que l'ecran ne propose pas le choix.
-          category: LivestockCategory.layer,
+          category: _category,
           quantity: _quantity,
           occurredOn: _occurredOn,
           notes: notes.isEmpty ? null : notes,
@@ -137,7 +141,7 @@ class _LivestockMovementSheetState
         await repository.recordEvent(
           organizationId: organizationId,
           farmId: widget.farmId,
-          category: LivestockCategory.layer,
+          category: _category,
           type: widget.type,
           quantity: _quantity,
           occurredOn: _occurredOn,
@@ -159,7 +163,9 @@ class _LivestockMovementSheetState
       }
 
       if (!mounted) return;
-      Navigator.of(context).pop('$_quantity poules, $_title enregistre.');
+      Navigator.of(
+        context,
+      ).pop('${_category.count(_quantity)} : $_title enregistré.');
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -179,7 +185,15 @@ class _LivestockMovementSheetState
 
     // Une sortie ne peut pas depasser l'effectif present. Une entree, si :
     // rien ne borne un arrivage.
-    final ceiling = _isEntry ? 99999 : (population?.layers ?? 99999);
+    final ceiling = _isEntry
+        ? 99999
+        : (population?.countOf(_category) ?? 99999);
+
+    // L'ARRIVAGE MONTRE TOUJOURS LE CHOIX : c'est par lui que les poussins
+    // entrent. Les sorties ne le montrent que si la ferme en compte.
+    final showCategory =
+        widget.type == LivestockEventType.arrival ||
+        (population?.hasChicks ?? false);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -203,6 +217,18 @@ class _LivestockMovementSheetState
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
+            if (showCategory) ...<Widget>[
+              CategoryChoice(
+                value: _category,
+                enabled: !_submitting,
+                onChanged: (value) => setState(() {
+                  _category = value ?? LivestockCategory.layer;
+                  _quantity = 0;
+                }),
+              ),
+              const SizedBox(height: WoussonSpacing.lg),
+            ],
+
             if (_isTransfer) ...<Widget>[
               _DestinationField(
                 currentFarmId: widget.farmId,
@@ -214,7 +240,7 @@ class _LivestockMovementSheetState
             ],
 
             WoussonCounter(
-              label: 'Nombre de poules',
+              label: 'Nombre de ${_category.many}',
               value: _quantity,
               // Le pas de dix : un arrivage se compte en centaines, et
               // atteindre 600 par pas de 1 demanderait six cents appuis.
@@ -227,7 +253,8 @@ class _LivestockMovementSheetState
             if (!_isEntry && population != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
-                'Effectif présent : ${population.layers} pondeuses.',
+                'Effectif présent : '
+                '${_category.count(population.countOf(_category))}.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -476,7 +503,12 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
 
             if (population != null)
               Text(
-                'Effectif présent : ${population.layers} pondeuses.',
+                population.hasChicks
+                    ? 'Effectif présent : '
+                          '${LivestockCategory.layer.count(population.layers)}, '
+                          '${LivestockCategory.chick.count(population.chicks)}.'
+                    : 'Effectif présent : '
+                          '${LivestockCategory.layer.count(population.layers)}.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -511,7 +543,15 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
 
                 return Column(
                   children: <Widget>[
-                    for (final event in shown) _EventRow(event: event),
+                    for (final event in shown)
+                      _EventRow(
+                        event: event,
+                        // Les deux categories dans la ferme : chaque ligne
+                        // dit la sienne.
+                        withCategory:
+                            (population?.hasLayerHistory ?? false) &&
+                            (population?.hasChickHistory ?? false),
+                      ),
                   ],
                 );
               },
@@ -562,9 +602,10 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
 }
 
 class _EventRow extends StatelessWidget {
-  const _EventRow({required this.event});
+  const _EventRow({required this.event, required this.withCategory});
 
   final LivestockEvent event;
+  final bool withCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -594,7 +635,12 @@ class _EventRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(_describe(event), style: theme.textTheme.bodyMedium),
+                Text(
+                  withCategory
+                      ? '${_describe(event)} · ${event.category.label}'
+                      : _describe(event),
+                  style: theme.textTheme.bodyMedium,
+                ),
                 if (event.notes != null && event.notes!.isNotEmpty)
                   Text(
                     event.notes!,

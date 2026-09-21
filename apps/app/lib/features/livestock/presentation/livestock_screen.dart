@@ -6,16 +6,14 @@ import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_button.dart';
-import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
-import '../../insights/domain/period.dart';
-import '../../insights/presentation/insights_providers.dart';
-import '../../insights/presentation/metric_widgets.dart';
 import '../domain/farm_population.dart';
+import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
+import 'category_card.dart';
 import 'initial_arrival_sheet.dart';
 import 'livestock_providers.dart';
 
@@ -27,7 +25,8 @@ import 'livestock_providers.dart';
 /// Compte -- un seul ecran, deux chemins, aucun duplicata.
 ///
 /// DEUX CHOSES, ET RIEN D'AUTRE : l'effectif du moment, et le taux de
-/// mortalite. L'ecran ne renvoie vers aucun autre ; Arrivages et
+/// mortalite -- l'un et l'autre PAR CATEGORIE, une carte pour les
+/// pondeuses, une pour les poussins (ADR-021). L'ecran ne renvoie vers aucun autre ; Arrivages et
 /// Mouvements ont leurs propres ecrans, atteints depuis la sidebar sur
 /// grand ecran et depuis « Autres fonctionnalites » sur telephone. Y
 /// remettre des cartes de renvoi les donnerait deux fois.
@@ -103,6 +102,8 @@ class LivestockScreen extends ConsumerWidget {
           );
         }
 
+        final canMove = access.can(Permissions.livestockMovementCreate);
+
         return RefreshIndicator(
           // Le geste de rafraichissement remplace ce que la base locale
           // faisait toute seule : sans miroir, c'est le seul moyen de
@@ -116,12 +117,44 @@ class LivestockScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(WoussonSpacing.lg),
             children: <Widget>[
-              _PopulationCard(population: current),
-              const SizedBox(height: WoussonSpacing.lg),
-              _MortalityCard(farmId: farmId),
-              const SizedBox(height: WoussonSpacing.lg),
+              for (final category in current.shownCategories) ...<Widget>[
+                CategoryCard(
+                  farmId: farmId,
+                  category: category,
+                  population: current,
+                ),
+                const SizedBox(height: WoussonSpacing.lg),
+              ],
 
-              _EventHistory(events: events),
+              // Le total seulement quand il additionne deux chiffres : seul,
+              // il repeterait la carte du dessus.
+              if (current.layers > 0 && current.chicks > 0) ...<Widget>[
+                _TotalLine(population: current),
+                const SizedBox(height: WoussonSpacing.lg),
+              ],
+
+              // LA PREMIERE BANDE DE POUSSINS EST UNE MISE EN PLACE, pas un
+              // arrivage : c'est elle qui porte la race et l'eclosion, donc
+              // l'age de la bande. Les suivantes passent par l'arrivage.
+              if (!current.hasChickHistory && canMove) ...<Widget>[
+                WoussonButton.secondary(
+                  label: 'Recevoir une bande de poussins',
+                  icon: Icons.add,
+                  expanded: true,
+                  onPressed: () => _openArrivalSheet(
+                    context,
+                    farmId,
+                    category: LivestockCategory.chick,
+                  ),
+                ),
+                const SizedBox(height: WoussonSpacing.lg),
+              ],
+
+              _EventHistory(
+                events: events,
+                withCategory:
+                    current.hasLayerHistory && current.hasChickHistory,
+              ),
             ],
           ),
         );
@@ -129,112 +162,34 @@ class LivestockScreen extends ConsumerWidget {
     );
   }
 
-  void _openArrivalSheet(BuildContext context, String farmId) {
+  void _openArrivalSheet(
+    BuildContext context,
+    String farmId, {
+    LivestockCategory category = LivestockCategory.layer,
+  }) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => InitialArrivalSheet(farmId: farmId),
+      builder: (_) =>
+          InitialArrivalSheet(farmId: farmId, initialCategory: category),
     );
   }
 }
 
-class _PopulationCard extends StatelessWidget {
-  const _PopulationCard({required this.population});
+class _TotalLine extends StatelessWidget {
+  const _TotalLine({required this.population});
 
   final FarmPopulation population;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final age = population.ageInWeeksAt(DateTime.now());
-
-    return WoussonCard(
-      title: 'Effectif actuel',
-      // L'age n'est pas decoratif : un taux de ponte ne s'interprete qu'a
-      // un age donne. 60 % a 25 semaines est faible, a 75 semaines c'est
-      // normal.
-      subtitle: age == null ? null : 'Cheptel de $age semaines',
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: <Widget>[
-          Text(
-            '${population.total}',
-            style: theme.textTheme.displaySmall?.copyWith(
-              color: WoussonColors.bluePrimary,
-            ),
-          ),
-          const SizedBox(width: WoussonSpacing.sm),
-          Padding(
-            padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
-            child: Text(
-              'poules présentes',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: WoussonColors.blueLight,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Taux de mortalite du mois en cours.
-///
-/// RAPPORTE A L'EFFECTIF DE DEBUT DE PERIODE, et c'est PostgreSQL qui le
-/// calcule (`livestock_by_period`). Le mesurer sur l'effectif de fin le
-/// sous-estimerait d'autant qu'il a ete fort — exactement le mauvais sens.
-///
-/// LE MOIS, ET NON LA MAILLE CHOISIE AILLEURS. Cet ecran repond a « ou en
-/// est la ferme », pas « compare-moi deux periodes ». Le selecteur de
-/// maille vit sur Finances et Production, ou la comparaison est le sujet ;
-/// ici il ajouterait un reglage a un ecran qui doit se lire d'un coup
-/// d'oeil. La periode est donc ecrite en toutes lettres sous le titre.
-class _MortalityCard extends ConsumerWidget {
-  const _MortalityCard({required this.farmId});
-
-  final String farmId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final query = InsightsQuery(farmId, PeriodWindow.recent(PeriodGrain.month));
-    final metrics = ref.watch(livestockMetricsProvider(query));
-
-    return WoussonCard(
-      title: 'Mortalité',
-      subtitle: 'Ce mois-ci',
-      child: metrics.when(
-        loading: () => const WoussonLoader.inline(),
-        error: (error, _) => Text(
-          'Le taux de mortalité n’a pas pu être lu.',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: WoussonColors.blueLight,
-          ),
-        ),
-        data: (rows) {
-          // La periode COURANTE, donc la derniere de la serie.
-          final latest = rows.isEmpty ? null : rows.last;
-
-          return MetricGrid(
-            tiles: <Widget>[
-              MetricTile(
-                label: 'Taux de mortalité',
-                // Le tiret n'est pas un zero : « aucune mortalite » et
-                // « effectif inconnu » appellent des reactions opposees.
-                value: latest?.mortalityRatePercent?.toStringAsFixed(2),
-                unit: '%',
-                tone: WoussonColors.redAccent,
-              ),
-              MetricTile(
-                label: 'Poules mortes',
-                value: latest == null ? null : '${latest.mortalities}',
-                tone: WoussonColors.redAccent,
-              ),
-            ],
-          );
-        },
-      ),
+    return Text(
+      // « Betes » et non « poules » : le total additionne des poussins.
+      'Total : ${population.total} bêtes. Le taux de ponte ne compte que '
+      'les pondeuses.',
+      style: Theme.of(
+        context,
+      ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
     );
   }
 }
@@ -246,9 +201,13 @@ class _MortalityCard extends ConsumerWidget {
 /// signe les separe. Separees, la question « qu'est-ce qui fait bouger mon
 /// effectif » se lit sans arithmetique.
 class _EventHistory extends StatelessWidget {
-  const _EventHistory({required this.events});
+  const _EventHistory({required this.events, required this.withCategory});
 
   final AsyncValue<List<LivestockEvent>> events;
+
+  /// La ferme a connu les deux categories : chaque ligne dit la sienne,
+  /// sinon « Mortalite −12 » ne dirait pas de qui.
+  final bool withCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -275,6 +234,7 @@ class _EventHistory extends StatelessWidget {
               title: 'MOUVEMENTS D’ENTRÉE',
               events: entering,
               entering: true,
+              withCategory: withCategory,
             ),
             if (entering.isNotEmpty && leaving.isNotEmpty)
               const SizedBox(height: WoussonSpacing.lg),
@@ -282,6 +242,7 @@ class _EventHistory extends StatelessWidget {
               title: 'MOUVEMENTS DE SORTIE',
               events: leaving,
               entering: false,
+              withCategory: withCategory,
             ),
           ],
         );
@@ -303,11 +264,13 @@ class _MovementList extends StatelessWidget {
     required this.title,
     required this.events,
     required this.entering,
+    required this.withCategory,
   });
 
   final String title;
   final List<LivestockEvent> events;
   final bool entering;
+  final bool withCategory;
 
   @override
   Widget build(BuildContext context) {
@@ -344,7 +307,7 @@ class _MovementList extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    _describe(event),
+                    _describe(event, withCategory: withCategory),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
@@ -363,7 +326,7 @@ class _MovementList extends StatelessWidget {
     );
   }
 
-  static String _describe(LivestockEvent event) {
+  static String _describe(LivestockEvent event, {required bool withCategory}) {
     final label = switch (event.type) {
       LivestockEventType.arrival =>
         event.isInitial ? 'Mise en place' : 'Arrivage',
@@ -375,8 +338,9 @@ class _MovementList extends StatelessWidget {
       LivestockEventType.layingStartIn => 'Mise en ponte',
     };
 
+    final tagged = withCategory ? '$label · ${event.category.label}' : label;
     final notes = event.notes;
-    return notes == null || notes.isEmpty ? label : '$label : $notes';
+    return notes == null || notes.isEmpty ? tagged : '$tagged : $notes';
   }
 
   static String _shortDate(DateTime date) =>

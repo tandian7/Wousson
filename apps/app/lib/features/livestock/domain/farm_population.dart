@@ -24,6 +24,8 @@ class FarmPopulation {
     this.lastEventOn,
     this.hatchDate,
     this.chickHatchDate,
+    this.hasLayerHistory = false,
+    this.hasChickHistory = false,
   });
 
   /// Les lignes de `farm_populations` d'une ferme : une par categorie
@@ -37,6 +39,8 @@ class FarmPopulation {
     DateTime? lastEventOn;
     DateTime? hatchDate;
     DateTime? chickHatchDate;
+    var hasLayerHistory = false;
+    var hasChickHistory = false;
 
     for (final row in rows) {
       final count = (row['current_count'] as num?)?.toInt() ?? 0;
@@ -47,9 +51,11 @@ class FarmPopulation {
         case LivestockCategory.layer:
           layers = count;
           hatchDate = hatch;
+          hasLayerHistory = true;
         case LivestockCategory.chick:
           chicks = count;
           chickHatchDate = hatch;
+          hasChickHistory = true;
       }
 
       if (last != null && (lastEventOn == null || last.isAfter(lastEventOn))) {
@@ -64,6 +70,8 @@ class FarmPopulation {
       lastEventOn: lastEventOn,
       hatchDate: hatchDate,
       chickHatchDate: chickHatchDate,
+      hasLayerHistory: hasLayerHistory,
+      hasChickHistory: hasChickHistory,
     );
   }
 
@@ -83,6 +91,20 @@ class FarmPopulation {
 
   /// Eclosion de la bande de poussins.
   final DateTime? chickHatchDate;
+
+  /// La categorie a-t-elle deja connu un evenement ? La vue ne rend une
+  /// ligne que dans ce cas, meme a effectif nul : une bande entierement
+  /// mise en ponte garde sa ligne, et sa carte le mois de la bascule.
+  final bool hasLayerHistory;
+  final bool hasChickHistory;
+
+  /// Les categories a montrer, pondeuses d'abord. Une ferme qui n'a
+  /// jamais eu de poussins ne voit que ses pondeuses ; une poussiniere ne
+  /// voit que ses poussins.
+  List<LivestockCategory> get shownCategories => <LivestockCategory>[
+    if (hasLayerHistory || !hasChickHistory) LivestockCategory.layer,
+    if (hasChickHistory) LivestockCategory.chick,
+  ];
 
   /// Toutes categories. Les deux cotes d'une mise en ponte s'annulent : il
   /// ne bouge pas quand un poussin devient pondeuse.
