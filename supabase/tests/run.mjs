@@ -37,6 +37,7 @@ import { run as runStorageTests } from './storage.test.mjs';
 import { run as runAvatarTests } from './avatars.test.mjs';
 import { run as runNotificationTests } from './notifications.test.mjs';
 import { run as runTransferTests } from './transfers.test.mjs';
+import { run as runCategoryTests } from './categories.test.mjs';
 import { run as runSubscriptionGateTests } from './subscription-gate.test.mjs';
 import { run as runSubscriptionPaymentTests } from './subscription-payments.test.mjs';
 import { run as runOverpaymentTests } from './payment-overpayment.test.mjs';
@@ -99,6 +100,7 @@ try {
   await runAvatarTests(client);
   await runNotificationTests(client);
   await runTransferTests(client);
+  await runCategoryTests(client);
   await runSubscriptionGateTests(client);
   await runSubscriptionPaymentTests(client);
   await runOverpaymentTests(client);
