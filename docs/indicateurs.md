@@ -23,12 +23,16 @@ vide — un écran vide sans erreur est le pire des deux mondes.
 | Fonction | Ce qu'elle rend |
 | --- | --- |
 | `production_by_period` | œufs, alvéoles, casses, sales, jours saisis, taux de ponte |
-| `livestock_by_period` | arrivages, mortalités, réformes, transferts, effectif de fin, taux de mortalité |
+| `livestock_by_period` | arrivages, mortalités, réformes, transferts, mises en ponte, effectif de fin, taux de mortalité |
 | `feed_by_period` | aliment consommé et acheté, poules-jours, ratio par poule et par jour |
 | `finance_by_period` | dépenses, ventes, encaissements, marge — **par devise** |
-| `production_cost_by_period` | coût de production par alvéole de 30 œufs |
+| `production_cost_by_period` | coût par alvéole de 30 œufs, et coût d'élevage des poussins à côté |
 
 Toutes ont la même signature : `(farm_id, grain, from, to)`.
+
+`livestock_by_period` et `feed_by_period` prennent en plus une **catégorie
+facultative**. Sans elle, elles rendent le total, comme avant l'ADR-021 : un
+écran qui n'a pas besoin de la distinction ne change pas d'appel.
 
 Une fonction par dimension, et non une vue par croisement : seize vues
 diraient seize fois la même chose et divergeraient à la première correction.
@@ -84,14 +88,32 @@ sur les quatre.
 Moyenner les taux quotidiens donnerait un poids égal à un jour à 500 poules
 et à un jour à 50.
 
-On divise le total d'œufs de la période par la somme des poules présentes
-chaque jour saisi — c'est-à-dire le nombre d'œufs qu'une poule a réellement
-pondu en moyenne, ce que l'éleveur veut savoir.
+On divise le total d'œufs de la période par la somme des **pondeuses**
+présentes chaque jour saisi — c'est-à-dire le nombre d'œufs qu'une poule a
+réellement pondu en moyenne, ce que l'éleveur veut savoir.
 
-### Le taux de mortalité se rapporte au début de période
+Les poussins ne sont jamais au dénominateur ([ADR-021](architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md)).
+Les y laisser ferait tomber le taux de moitié le jour d'un arrivage de
+poussins, sans qu'une seule pondeuse ait changé.
+
+S'il n'y a aucune pondeuse déclarée ce jour-là, le taux est **vide et
+expliqué** — « aucune pondeuse déclarée à cette date ». La collecte, elle,
+reste enregistrée : un comptage d'œufs réel ne se perd pas pour une saisie
+administrative en retard.
+
+### Le taux de mortalité se rapporte au début de période, **plus les entrées**
 
 Le mesurer sur l'effectif de fin le sous-estimerait d'autant qu'il a été
 fort, ce qui est exactement le mauvais sens.
+
+Mais le seul début de période ne suffit pas : un lot de poussins arrivé le 5
+du mois donne un dénominateur nul, donc aucun taux, précisément le mois où la
+mortalité est la plus forte. On divise donc par **effectif de début +
+entrées de la période** — arrivages, transferts reçus et mises en ponte.
+
+La formule est la même pour les deux catégories, et le taux se calcule
+séparément pour chacune. Deux formules pour un même taux divergeraient à la
+première correction.
 
 ### L'effectif est un état, pas un flux
 
@@ -107,6 +129,11 @@ le cumul des effectifs quotidiens donne un « par poule et par jour » juste.
 donne le ratio **réel** : l'écart avec la théorie signale un gaspillage, un
 vol ou une erreur de saisie.
 
+Il se demande **par catégorie**. Un ratio global mélangerait 120 g/j de
+pondeuse et 45 g/j de poussin, et ne voudrait plus rien dire. La consommation
+ne retient alors que les articles d'aliment de cette catégorie, et les
+poules-jours que son effectif.
+
 ### La devise ne se mélange jamais
 
 `finance_by_period` rend **une ligne par devise**. `docs/finance-billing.md`
@@ -118,6 +145,18 @@ produirait un jour un total faux qui aurait l'air juste.
 
 `cost_per_tray` vaut `null` quand rien n'a été produit, jamais zéro : un coût
 de zéro laisserait croire à une production gratuite.
+
+### Le coût par alvéole ignore les poussins
+
+Il ne retient que les dépenses **pondeuses et communes**. Les dépenses
+poussins sortent dans `rearing_cost`, sur la même ligne de résultat — un seul
+appel, donc les deux chiffres s'affichent toujours ensemble.
+
+Ce n'est pas le calcul comptablement juste : le coût d'élevage devrait être
+transféré aux pondeuses à la mise en ponte, puis amorti. Le produit n'a pas
+de comptabilité d'amortissement, et un `TODO(PRODUCTION)` renvoie à
+l'[ADR-021](architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md).
+Afficher l'alvéole seule laisserait croire que l'élevage est gratuit.
 
 ## Ce qui est délibérément absent
 
