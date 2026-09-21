@@ -2,7 +2,6 @@ import type { StaticImageData } from 'next/image';
 
 import alveole from '@/assets/photos/alveole.webp';
 import eleveuse from '@/assets/photos/eleveuse.webp';
-import equipe from '@/assets/photos/equipe.webp';
 import grain from '@/assets/photos/grain.webp';
 import oeufs from '@/assets/photos/oeufs.webp';
 import oeufsCarton from '@/assets/photos/oeufs-carton.webp';
@@ -42,11 +41,6 @@ export const PHOTOS = {
     src: eleveuse,
     alt: 'Une jeune éleveuse sourit en tenant une poule dans ses bras.',
     credit: { author: 'Richard Nyoni', url: unsplash('UjedlgwrrnM') },
-  },
-  equipe: {
-    src: equipe,
-    alt: 'Une équipe en blouse et masque examine des poules dans un élevage.',
-    credit: { author: 'Creab ThePolymath', url: unsplash('e83gkmG_yW8') },
   },
   pondeuses: {
     src: pondeuses,
