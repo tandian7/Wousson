@@ -88,6 +88,7 @@ Ne pas réécrire une partie importante du projet sans nécessité. Ne pas ajout
 | `docs/deploiement.md` | Mise en production : clés, DNS, Cloudflare, SMTP, secrets |
 | `docs/security/environment-variables.md` | Variables publiques, secrets, `.env`, secrets CI |
 | `docs/architecture/` | Décisions d'architecture (ADR) |
+| `docs/agents/` | Suivi des tickets, labels de triage, docs de domaine : ce que les skills lisent |
 | `wousson-logo/README.md` | Construction de la marque, palette, interdits |
 
 `docs/sources/` conserve les documents d'origine, antérieurs au changement de nom. Ils sont historiques et **ne font pas autorité** : en cas d'écart, les fichiers ci-dessus l'emportent.
@@ -210,3 +211,21 @@ Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_laun
 *`drift`, `drift_flutter`, `drift_dev` et `build_runner` ont été retirés avec la base locale (ADR-008). L'application n'a plus aucune étape de génération de code.*
 
 Toute dépendance supplémentaire se demande avant d'être ajoutée. Les graphiques d'indicateurs sont dessinés sans bibliothèque tierce, pour cette raison.
+
+## Skills d'agent
+
+### Suivi des tickets
+
+Les tickets vivent dans les issues GitHub de `lansanacisse/Wousson`, via le CLI
+`gh`. Voir `docs/agents/issue-tracker.md`.
+
+### Labels de triage
+
+Les cinq rôles canoniques, chaque label portant le nom de son rôle :
+`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`.
+Voir `docs/agents/triage-labels.md`.
+
+### Docs de domaine
+
+Contexte unique. Les ADR vivent dans `docs/architecture/`, **pas** dans
+`docs/adr/`. Voir `docs/agents/domain.md`.

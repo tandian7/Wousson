@@ -16,6 +16,12 @@
 # --- Outils et editeurs ---
 # Reglages locaux d'un poste, propres a chaque personne.
 .claude/settings.local.json
+
+# Skills d'agent : installes par poste, pas par depot.
+.agents/
+skills-lock.json
+.claude/skills/
+
 .DS_Store
 Thumbs.db
 .idea/
