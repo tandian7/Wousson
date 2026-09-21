@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show asDate;
 import 'period_closure.dart' show ClosureCalendar;
 
@@ -130,6 +131,7 @@ class Expense {
     this.status = FinancialStatus.draft,
     this.supplier,
     this.description,
+    this.livestockCategory,
     this.attachmentCount = 0,
   }) : assert(amount > 0, 'une dépense porte un montant strictement positif');
 
@@ -145,13 +147,24 @@ class Expense {
     status: FinancialStatus.fromWire(row['status'] as String),
     supplier: row['supplier'] as String?,
     description: row['description'] as String?,
+    livestockCategory: LivestockCategory.tryFromWire(
+      row['livestock_category'] as String?,
+    ),
     attachmentCount: _attachmentCount(row['attachments']),
   );
 
   final String id;
   final String organizationId;
   final String farmId;
+
+  /// NATURE de la depense : aliment, sante, energie.
   final ExpenseCategory category;
+
+  /// A qui elle se rattache : poussins, pondeuses, ou `null` pour une
+  /// depense COMMUNE a la ferme -- l'electricite, le gardien. Jamais
+  /// repartie : le cout par alveole prend les pondeuses et les communes,
+  /// et les poussins sortent a part (ADR-021).
+  final LivestockCategory? livestockCategory;
 
   /// Jamais un montant nu : la devise l'accompagne toujours.
   final double amount;
@@ -183,6 +196,30 @@ class Expense {
     'operation_id': operationId,
     if (supplier != null) 'supplier': supplier,
     if (description != null) 'description': description,
+    if (livestockCategory != null)
+      'livestock_category': livestockCategory!.wireName,
+  };
+}
+
+/// Filtre de la liste des depenses.
+///
+/// « Toutes » d'abord : l'eleveur lit son total avant de le decomposer.
+enum ExpenseScope {
+  all('Toutes'),
+  chicks('Poussins'),
+  layers('Pondeuses'),
+  shared('Communes');
+
+  const ExpenseScope(this.label);
+
+  final String label;
+
+  /// La depense entre-t-elle dans ce filtre ?
+  bool admits(Expense expense) => switch (this) {
+    ExpenseScope.all => true,
+    ExpenseScope.chicks => expense.livestockCategory == LivestockCategory.chick,
+    ExpenseScope.layers => expense.livestockCategory == LivestockCategory.layer,
+    ExpenseScope.shared => expense.livestockCategory == null,
   };
 }
 

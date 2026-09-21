@@ -6,13 +6,36 @@ import '../data/finance_repository.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 
-/// Depenses d'une ferme.
-final expensesProvider = FutureProvider.family<List<Expense>, String>((
-  ref,
-  farmId,
-) {
-  return ref.watch(financeRepositoryProvider).expenses(farmId);
-});
+/// Depenses d'une ferme, filtrees ou non par categorie.
+///
+/// UNE SEULE FAMILLE, pour qu'une saisie l'invalide d'un coup : invalider
+/// `expensesProvider` sans argument relit tous les filtres, et aucun ne
+/// garde une liste d'avant la saisie.
+final expensesProvider = FutureProvider.family<List<Expense>, ExpenseListQuery>(
+  (ref, query) {
+    return ref
+        .watch(financeRepositoryProvider)
+        .expenses(query.farmId, scope: query.scope);
+  },
+);
+
+/// Cle de [expensesProvider].
+@immutable
+class ExpenseListQuery {
+  const ExpenseListQuery(this.farmId, [this.scope = ExpenseScope.all]);
+
+  final String farmId;
+  final ExpenseScope scope;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ExpenseListQuery &&
+      other.farmId == farmId &&
+      other.scope == scope;
+
+  @override
+  int get hashCode => Object.hash(farmId, scope);
+}
 
 /// Ventes d'une ferme.
 final salesProvider = FutureProvider.family<List<Sale>, String>((ref, farmId) {

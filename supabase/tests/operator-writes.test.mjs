@@ -372,9 +372,9 @@ export async function run(client) {
     const mortality = await attempt(
       client,
       `insert into public.livestock_events
-         (organization_id, farm_id, event_type, quantity, occurred_on,
+         (organization_id, farm_id, category, event_type, quantity, occurred_on,
           operation_id)
-       values ($1, $2, 'mortality', 2, date '2026-05-17', gen_random_uuid())`,
+       values ($1, $2, 'layer', 'mortality', 2, date '2026-05-17', gen_random_uuid())`,
       [ids.orgA, ids.farmA1],
     );
     expectEqual(

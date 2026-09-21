@@ -17,6 +17,7 @@ import '../../insights/domain/period.dart';
 import '../../insights/domain/period_metrics.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart';
+import '../../livestock/domain/livestock_category.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 import 'finance_providers.dart';
@@ -135,6 +136,7 @@ class _ReportBody extends ConsumerWidget {
                     const SizedBox(height: WoussonSpacing.lg),
                   ],
                   _ExpenseBreakdown(query: query),
+                  _ExpenseByCategory(query: query),
                   const SizedBox(height: WoussonSpacing.lg),
                   _PendingDrafts(query: query),
                 ],
@@ -474,7 +476,6 @@ class _ExpenseBreakdown extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final expenses = ref.watch(monthExpensesProvider(query));
 
     return expenses.when(
@@ -509,29 +510,102 @@ class _ExpenseBreakdown extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               for (final entry in ordered)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          entry.key.label,
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                      ),
-                      Text(
-                        formatAmount(entry.value, currency),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: WoussonColors.bluePrimary,
-                        ),
-                      ),
-                    ],
-                  ),
+                _AmountLine(
+                  label: entry.key.label,
+                  amount: formatAmount(entry.value, currency),
                 ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// Le meme total, decompose par ce qu'il a nourri : pondeuses, poussins,
+/// ou toute la ferme.
+///
+/// LES TROIS LIGNES S'ADDITIONNENT AU TOTAL, pour la meme raison que les
+/// postes : confirmees seulement. Rien n'est reparti -- une depense commune
+/// reste commune, et l'eleveur voit ce qu'elle pese au lieu d'une quote-part
+/// que personne n'a decidee (ADR-021).
+///
+/// ABSENTE TANT QUE TOUT EST COMMUN. Une ferme qui ne rattache aucune
+/// depense lirait trois lignes dont une egale au total et deux a zero :
+/// une carte qui repete le chiffre du dessus sans rien apprendre.
+class _ExpenseByCategory extends ConsumerWidget {
+  const _ExpenseByCategory({required this.query});
+
+  final MonthQuery query;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final list = ref.watch(monthExpensesProvider(query)).value;
+    if (list == null) return const SizedBox.shrink();
+
+    final counted = list
+        .where((e) => e.status.countsInTotals)
+        .toList(growable: false);
+    if (counted.every((e) => e.livestockCategory == null)) {
+      return const SizedBox.shrink();
+    }
+
+    double sumOf(LivestockCategory? category) => counted
+        .where((e) => e.livestockCategory == category)
+        .fold(0, (total, e) => total + e.amount);
+
+    final currency = counted.first.currency;
+
+    return Padding(
+      padding: const EdgeInsets.only(top: WoussonSpacing.lg),
+      child: WoussonCard(
+        title: 'Dépenses par rattachement',
+        subtitle: 'Les poussins restent hors du coût par alvéole',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            _AmountLine(
+              label: LivestockCategory.layer.label,
+              amount: formatAmount(sumOf(LivestockCategory.layer), currency),
+            ),
+            _AmountLine(
+              label: LivestockCategory.chick.label,
+              amount: formatAmount(sumOf(LivestockCategory.chick), currency),
+            ),
+            _AmountLine(
+              label: 'Communes',
+              amount: formatAmount(sumOf(null), currency),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AmountLine extends StatelessWidget {
+  const _AmountLine({required this.label, required this.amount});
+
+  final String label;
+  final String amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
+      child: Row(
+        children: <Widget>[
+          Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
+          Text(
+            amount,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: WoussonColors.bluePrimary,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

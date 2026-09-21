@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show asDate;
 
 /// Nature d'un article de stock.
@@ -68,6 +69,7 @@ class InventoryItem {
     required this.unit,
     this.reorderThreshold,
     this.dailyRationPerHen,
+    this.livestockCategory,
     this.isActive = true,
   });
 
@@ -80,6 +82,9 @@ class InventoryItem {
     unit: row['unit'] as String,
     reorderThreshold: _num(row['reorder_threshold']),
     dailyRationPerHen: _num(row['daily_ration_per_hen']),
+    livestockCategory: LivestockCategory.tryFromWire(
+      row['livestock_category'] as String?,
+    ),
     isActive: row['is_active'] as bool? ?? true,
   );
 
@@ -100,6 +105,11 @@ class InventoryItem {
   /// l'aliment, et sert a estimer l'autonomie restante.
   final double? dailyRationPerHen;
 
+  /// Categorie que cet aliment nourrit. Obligatoire sur l'aliment,
+  /// interdite ailleurs : la base refuse les deux ecarts (ADR-021). La
+  /// ration s'y rapporte, et l'autonomie ne compte que cet effectif.
+  final LivestockCategory? livestockCategory;
+
   final bool isActive;
 
   Map<String, Object?> toPayload() => <String, Object?>{
@@ -111,6 +121,8 @@ class InventoryItem {
     'is_active': isActive,
     if (reorderThreshold != null) 'reorder_threshold': reorderThreshold,
     if (dailyRationPerHen != null) 'daily_ration_per_hen': dailyRationPerHen,
+    if (livestockCategory != null)
+      'livestock_category': livestockCategory!.wireName,
   };
 }
 

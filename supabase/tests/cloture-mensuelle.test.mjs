@@ -95,8 +95,9 @@ async function preparer(client) {
 
   await client.query(
     `insert into public.inventory_items
-       (id, organization_id, farm_id, name, category, unit)
-     values ($1, $2, $3, 'Aliment ponte', 'feed', 'kg')`,
+       (id, organization_id, farm_id, name, category, unit,
+        livestock_category)
+     values ($1, $2, $3, 'Aliment ponte', 'feed', 'kg', 'layer')`,
     [ITEM, ids.orgA, FARM],
   );
 
@@ -378,9 +379,9 @@ export async function run(client) {
     [
       'un evenement de cheptel',
       `insert into public.livestock_events
-         (organization_id, farm_id, event_type, quantity, occurred_on,
+         (organization_id, farm_id, category, event_type, quantity, occurred_on,
           operation_id)
-       values ($1, $2, 'arrival', 100, ${jour(CIBLE, 20)},
+       values ($1, $2, 'layer', 'arrival', 100, ${jour(CIBLE, 20)},
                gen_random_uuid())`,
     ],
     [

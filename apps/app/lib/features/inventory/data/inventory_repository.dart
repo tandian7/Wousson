@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:uuid/uuid.dart';
 
+import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show productionDay;
 import '../domain/inventory.dart';
 
@@ -150,6 +151,7 @@ class InventoryRepository {
     required String unit,
     double? reorderThreshold,
     double? dailyRationPerHen,
+    LivestockCategory? livestockCategory,
   }) async {
     final created = await _client
         .from('inventory_items')
@@ -163,6 +165,7 @@ class InventoryRepository {
             unit: unit,
             reorderThreshold: reorderThreshold,
             dailyRationPerHen: dailyRationPerHen,
+            livestockCategory: livestockCategory,
           ).toPayload(),
         )
         .select()

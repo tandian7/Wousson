@@ -9,7 +9,9 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
+import 'category_choice.dart';
 import 'livestock_providers.dart';
 
 /// Mise en place du cheptel.
@@ -28,9 +30,17 @@ import 'livestock_providers.dart';
 /// Sans elle, un taux de ponte reste un nombre sans interpretation : 60 %
 /// a 25 semaines est faible, a 75 semaines c'est normal.
 class InitialArrivalSheet extends ConsumerStatefulWidget {
-  const InitialArrivalSheet({required this.farmId, super.key});
+  const InitialArrivalSheet({
+    required this.farmId,
+    this.initialCategory = LivestockCategory.layer,
+    super.key,
+  });
 
   final String farmId;
+
+  /// Ce que l'ecran appelant propose d'abord. Le choix reste visible : une
+  /// ferme peut commencer par des poussins.
+  final LivestockCategory initialCategory;
 
   @override
   ConsumerState<InitialArrivalSheet> createState() =>
@@ -43,6 +53,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
 
   DateTime _startedOn = DateTime.now();
   DateTime? _hatchDate;
+  late LivestockCategory _category = widget.initialCategory;
   bool _submitting = false;
   String? _error;
 
@@ -58,7 +69,9 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
   Future<void> _submit() async {
     final count = _count;
     if (count == null || count <= 0) {
-      setState(() => _error = 'Indiquez le nombre de poules mises en place.');
+      setState(
+        () => _error = 'Indiquez combien de ${_category.many} arrivent.',
+      );
       return;
     }
 
@@ -80,6 +93,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
           .recordInitialArrival(
             organizationId: organizationId,
             farmId: widget.farmId,
+            category: _category,
             count: count,
             occurredOn: _startedOn,
             breed: _breedController.text.trim().isEmpty
@@ -139,14 +153,22 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              'Mise en place du cheptel',
-              style: theme.textTheme.titleMedium,
+            Text(switch (_category) {
+              LivestockCategory.layer => 'Mise en place des pondeuses',
+              LivestockCategory.chick => 'Arrivée d’une bande de poussins',
+            }, style: theme.textTheme.titleMedium),
+            const SizedBox(height: WoussonSpacing.lg),
+
+            CategoryChoice(
+              value: _category,
+              enabled: !_submitting,
+              onChanged: (value) =>
+                  setState(() => _category = value ?? LivestockCategory.layer),
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonTextField.number(
-              label: 'Nombre de poules',
+              label: 'Nombre de ${_category.many}',
               controller: _countController,
               enabled: !_submitting,
               onChanged: (_) => setState(() {}),

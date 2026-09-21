@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
+import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show asDate;
 import '../domain/period.dart';
 import '../domain/period_metrics.dart';
@@ -28,16 +29,35 @@ class InsightsRepository {
     return rows.map(ProductionMetrics.fromRow).toList(growable: false);
   }
 
+  /// Sans [category], le total de la ferme -- comme avant l'ADR-021.
   Future<List<LivestockMetrics>> livestock(
     String farmId,
-    PeriodWindow window,
-  ) async {
-    final rows = await _call('livestock_by_period', farmId, window);
+    PeriodWindow window, {
+    LivestockCategory? category,
+  }) async {
+    final rows = await _call(
+      'livestock_by_period',
+      farmId,
+      window,
+      category: category,
+    );
     return rows.map(LivestockMetrics.fromRow).toList(growable: false);
   }
 
-  Future<List<FeedMetrics>> feed(String farmId, PeriodWindow window) async {
-    final rows = await _call('feed_by_period', farmId, window);
+  /// Avec [category], la consommation ne retient que l'aliment de cette
+  /// categorie et les poules-jours que son effectif. Sans, un ratio qui
+  /// melange 120 g de pondeuse et 45 g de poussin.
+  Future<List<FeedMetrics>> feed(
+    String farmId,
+    PeriodWindow window, {
+    LivestockCategory? category,
+  }) async {
+    final rows = await _call(
+      'feed_by_period',
+      farmId,
+      window,
+      category: category,
+    );
     return rows.map(FeedMetrics.fromRow).toList(growable: false);
   }
 
@@ -57,7 +77,8 @@ class InsightsRepository {
     return rows.map(ProductionCostMetrics.fromRow).toList(growable: false);
   }
 
-  /// Les cinq fonctions partagent exactement la meme signature.
+  /// Les cinq fonctions partagent exactement la meme signature. Deux
+  /// d'entre elles acceptent en plus une categorie facultative.
   ///
   /// Une seule construction d'appel : si les noms de parametres changent
   /// cote base, il n'y a qu'un endroit a corriger, et pas cinq dont l'un
@@ -65,8 +86,9 @@ class InsightsRepository {
   Future<List<Map<String, dynamic>>> _call(
     String function,
     String farmId,
-    PeriodWindow window,
-  ) async {
+    PeriodWindow window, {
+    LivestockCategory? category,
+  }) async {
     final rows = await _client.rpc<List<dynamic>>(
       function,
       params: <String, Object?>{
@@ -74,6 +96,7 @@ class InsightsRepository {
         'p_grain': window.grain.wireName,
         'p_from': asDate(window.from),
         'p_to': asDate(window.to),
+        if (category != null) 'p_category': category.wireName,
       },
     );
 

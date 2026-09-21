@@ -8,6 +8,7 @@ import { seed } from './fixtures.mjs';
 import { run } from './rls.test.mjs';
 import { run as runParity } from './permission-parity.mjs';
 import { run as runPeriod } from './period-tracking.test.mjs';
+import { run as runCategories } from './categories.test.mjs';
 
 const MUTATIONS = [
   ['fuite inter-organisations sur egg_collections',
@@ -57,6 +58,19 @@ const MUTATIONS = [
   ['tunnel multi-tenant : un agregat passe en security definer',
    `alter function public.production_by_period(uuid, public.period_grain, date, date)
       security definer;`],
+
+  // ADR-021 : le defaut que la categorie corrige. Un taux de ponte qui
+  // divise par le total tombe de moitie le jour d'un arrivage de
+  // poussins, sans qu une pondeuse ait change -- et reste plausible.
+  ['taux de ponte : les poussins reviennent au denominateur',
+   `create or replace view public.daily_laying_rates
+    with (security_invoker = true) as
+    select c.organization_id, c.farm_id, c.collection_date, c.total_eggs,
+      public.farm_population_at(c.farm_id, c.collection_date) as hens_present,
+      round((c.total_eggs::numeric * 100)
+        / nullif(public.farm_population_at(c.farm_id, c.collection_date), 0), 2)
+        as laying_rate_percent
+    from public.egg_collections c;`],
 ];
 
 // Toutes les migrations EN ATTENTE, et non un nombre fige.
@@ -99,6 +113,7 @@ for (const [label, sql] of MUTATIONS) {
     await run(c);
     await runParity(c);
     await runPeriod(c);
+    await runCategories(c);
     // report() imprime ; on veut juste le compte.
     const originalLog = console.log;
     console.log = () => {};

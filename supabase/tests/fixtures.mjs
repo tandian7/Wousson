@@ -160,21 +160,21 @@ export async function seed(client) {
   // rattachent a la FERME : ni lot ni batiment (ADR-009).
   await client.query(
     `insert into public.livestock_events
-       (id, organization_id, farm_id, event_type, quantity,
+       (id, organization_id, farm_id, category, event_type, quantity,
         occurred_on, is_initial, hatch_date, breed, operation_id)
      values
-       ($1, $2, $3, 'arrival', 1000, date '2026-01-15', true,
+       ($1, $2, $3, 'layer', 'arrival', 1000, date '2026-01-15', true,
         date '2025-09-01', 'ISA Brown', gen_random_uuid()),
-       (gen_random_uuid(), $2, $3, 'mortality', 12, date '2026-02-10',
-        false, null, null, gen_random_uuid())`,
+       (gen_random_uuid(), $2, $3, 'layer', 'mortality', 12,
+        date '2026-02-10', false, null, null, gen_random_uuid())`,
     [ids.eventA1, ids.orgA, ids.farmA1],
   );
 
   await client.query(
     `insert into public.livestock_events
-       (organization_id, farm_id, event_type, quantity,
+       (organization_id, farm_id, category, event_type, quantity,
         occurred_on, is_initial, operation_id)
-     values ($1, $2, 'arrival', 800, date '2026-01-20', true,
+     values ($1, $2, 'layer', 'arrival', 800, date '2026-01-20', true,
              gen_random_uuid())`,
     [ids.orgB, ids.farmB1],
   );
@@ -192,8 +192,8 @@ export async function seed(client) {
   await client.query(
     `insert into public.inventory_items
        (id, organization_id, farm_id, name, category, unit,
-        daily_ration_per_hen)
-     values ($1, $2, $3, 'Aliment ponte', 'feed', 'kg', 0.120)`,
+        daily_ration_per_hen, livestock_category)
+     values ($1, $2, $3, 'Aliment ponte', 'feed', 'kg', 0.120, 'layer')`,
     [ids.itemA1, ids.orgA, ids.farmA1],
   );
 
@@ -314,8 +314,8 @@ async function seedMirrorForOrgB(client) {
 
   const item = (await client.query(
     `insert into public.inventory_items
-       (organization_id, farm_id, name, category, unit)
-     values ($1, $2, 'Aliment B', 'feed', 'kg') returning id`,
+       (organization_id, farm_id, name, category, unit, livestock_category)
+     values ($1, $2, 'Aliment B', 'feed', 'kg', 'layer') returning id`,
     [ids.orgB, ids.farmB1],
   )).rows[0].id;
 

@@ -11,6 +11,8 @@ import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../../shared/widgets/wousson_unit_field.dart';
+import '../../livestock/domain/livestock_category.dart';
+import '../../livestock/presentation/category_choice.dart';
 import '../domain/inventory.dart';
 import 'inventory_providers.dart';
 
@@ -284,6 +286,10 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
   final _rationController = TextEditingController();
 
   InventoryCategory _category = InventoryCategory.feed;
+
+  /// Ce que cet aliment nourrit. Obligatoire en base : un aliment sans
+  /// categorie ne serait imputable a personne (ADR-021).
+  LivestockCategory _fed = LivestockCategory.layer;
   bool _submitting = false;
   String? _error;
 
@@ -331,6 +337,9 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
             // l'autonomie en jours.
             dailyRationPerHen: _category == InventoryCategory.feed
                 ? _parse(_rationController)
+                : null,
+            livestockCategory: _category == InventoryCategory.feed
+                ? _fed
                 : null,
           );
 
@@ -412,10 +421,19 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
 
             if (_category == InventoryCategory.feed) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
+              CategoryChoice(
+                label: 'NOURRIT',
+                value: _fed,
+                enabled: !_submitting,
+                onChanged: (value) =>
+                    setState(() => _fed = value ?? LivestockCategory.layer),
+              ),
+              const SizedBox(height: WoussonSpacing.md),
               WoussonTextField.number(
-                label: 'Ration par poule et par jour',
+                label: 'Ration par ${_fed.one} et par jour',
                 helper:
-                    'En unité de stock. Par exemple 0,12 kg. C’est elle qui '
+                    'En unité de stock. Par exemple 0,12 kg pour une pondeuse, '
+                    '0,045 kg pour un poussin. C’est elle qui '
                     'donne l’autonomie en jours.',
                 controller: _rationController,
                 decimal: true,

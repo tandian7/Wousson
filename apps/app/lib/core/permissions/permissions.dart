@@ -63,6 +63,11 @@ abstract final class Permissions {
   /// Reforme et transfert. Au gestionnaire et au responsable.
   static const String livestockMovementCreate = 'livestock.movement.create';
 
+  /// Faire passer des poussins en pondeuses. Au gestionnaire seul : c'est
+  /// un constat de terrain, comme la mortalite (ADR-021).
+  static const String livestockLayingStartCreate =
+      'livestock.laying_start.create';
+
   // --- Production --------------------------------------------------------
   static const String productionRead = 'production.read';
   static const String productionCreate = 'production.create';
@@ -134,6 +139,7 @@ abstract final class Permissions {
     livestockRead,
     livestockMortalityCreate,
     livestockMovementCreate,
+    livestockLayingStartCreate,
     productionRead,
     productionCreate,
     productionUpdate,
@@ -279,6 +285,7 @@ abstract final class PermissionMatrix {
     Permissions.livestockRead,
     Permissions.livestockMovementCreate,
     Permissions.livestockMortalityCreate,
+    Permissions.livestockLayingStartCreate,
 
     // La collecte du soir, et sa correction. Celui qui a compte est celui
     // qui corrige : le lui retirer laisserait une saisie erronee sans

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'livestock_category.dart';
+
 /// Nature d'un mouvement de cheptel.
 ///
 /// Miroir de l'enum PostgreSQL `flock_event_type`. Les `wireName`
@@ -28,7 +30,15 @@ enum LivestockEventType {
   transferIn('transfer_in'),
 
   /// Sortie par transfert vers une autre ferme.
-  transferOut('transfer_out');
+  transferOut('transfer_out'),
+
+  /// Les poussins qui passent en ponte. Toujours accompagne de son
+  /// [layingStartIn], dans la meme ferme : seule la categorie change.
+  /// Ne s'ecrit que par `record_laying_start` (ADR-021).
+  layingStartOut('laying_start_out'),
+
+  /// Les pondeuses qui en resultent.
+  layingStartIn('laying_start_in');
 
   const LivestockEventType(this.wireName);
 
@@ -54,6 +64,7 @@ class LivestockEvent {
     required this.id,
     required this.organizationId,
     required this.farmId,
+    required this.category,
     required this.type,
     required this.quantity,
     required this.occurredOn,
@@ -71,6 +82,7 @@ class LivestockEvent {
     id: row['id'] as String,
     organizationId: row['organization_id'] as String,
     farmId: row['farm_id'] as String,
+    category: LivestockCategory.fromWire(row['category'] as String),
     type: LivestockEventType.fromWire(row['event_type'] as String),
     quantity: (row['quantity'] as num).toInt(),
     occurredOn: DateTime.parse(row['occurred_on'] as String),
@@ -86,6 +98,11 @@ class LivestockEvent {
   final String id;
   final String organizationId;
   final String farmId;
+
+  /// Poussin ou pondeuse. Sans valeur par defaut, en base comme ici :
+  /// c'est l'appelant qui dit ce qu'il compte (ADR-021).
+  final LivestockCategory category;
+
   final LivestockEventType type;
 
   /// Toujours positive. C'est le TYPE qui porte le sens, pas le signe de la
@@ -122,6 +139,7 @@ class LivestockEvent {
   Map<String, Object?> toPayload() => <String, Object?>{
     'organization_id': organizationId,
     'farm_id': farmId,
+    'category': category.wireName,
     'event_type': type.wireName,
     'quantity': quantity,
     'occurred_on': asDate(occurredOn),

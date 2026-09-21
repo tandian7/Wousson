@@ -81,6 +81,7 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 | Cheptel (effectif de la ferme) | support | **oui** | consultation |
 | Arrivages, réformes, transferts | support | **oui** | **oui** |
 | Mortalités | support | non | **oui** |
+| Mise en ponte (poussins → pondeuses) | support | non | **oui** |
 | Statistiques de ponte | support | **oui** | non |
 | Collectes | support | non | **oui** |
 | Historique de ses saisies | non | non | **oui** |
@@ -174,7 +175,9 @@ access.can('finance.read');
 access.can('users.manage');
 ```
 
-Permissions type : `production.read|create|update|delete`, `inventory.read|create|update`, `finance.read|create|approve|close`, `users.manage`, `billing.manage`.
+Permissions type : `production.read|create|update|delete`, `livestock.read|movement.create|mortality.create|laying_start.create`, `inventory.read|create|update`, `finance.read|create|approve|close`, `users.manage`, `billing.manage`.
+
+`livestock.laying_start.create` a sa clé propre plutôt que de se ranger sous `livestock.mortality.create`, qui est pourtant déjà au gestionnaire seul : deux gestes sous une même clé bougeraient ensemble le jour où l'un des deux bouge ([ADR-021](architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md)).
 
 L'UI utilise ces permissions pour afficher ou masquer. Ce n'est pas la sécurité finale.
 

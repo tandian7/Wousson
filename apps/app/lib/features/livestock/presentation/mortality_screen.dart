@@ -9,8 +9,9 @@ import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../farms/presentation/current_farm_guard.dart';
-import '../domain/farm_population.dart';
+import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
+import 'category_card.dart';
 import 'livestock_providers.dart';
 import 'mortality_sheet.dart';
 
@@ -71,7 +72,7 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
       data: (current) {
         // Rien a declarer tant qu'aucune poule n'est entree. Le bouton
         // serait un piege : la contrainte refuserait la declaration.
-        if (current.currentCount == 0 && _confirmation == null) {
+        if (current.total == 0 && _confirmation == null) {
           return const WoussonEmptyState(
             icon: Icons.pets_outlined,
             title: 'Aucune poule',
@@ -103,8 +104,18 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
                   const SizedBox(height: WoussonSpacing.lg),
                 ],
 
-                _PopulationCard(population: current),
-                const SizedBox(height: WoussonSpacing.lg),
+                // Une carte par categorie : une mortalite s'interprete a un
+                // age et dans un effectif, et ceux des poussins ne sont pas
+                // ceux des pondeuses.
+                for (final category in current.shownCategories) ...<Widget>[
+                  CategoryCard(
+                    farmId: farmId,
+                    category: category,
+                    population: current,
+                    withActions: false,
+                  ),
+                  const SizedBox(height: WoussonSpacing.lg),
+                ],
 
                 _MortalityHistory(farmId: farmId),
 
@@ -120,48 +131,6 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
           ),
         );
       },
-    );
-  }
-}
-
-/// L'effectif du moment, et l'age du cheptel.
-class _PopulationCard extends StatelessWidget {
-  const _PopulationCard({required this.population});
-
-  final FarmPopulation population;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final age = population.ageInWeeksAt(DateTime.now());
-
-    return WoussonCard(
-      title: 'Effectif actuel',
-      // L'age n'est pas decoratif : une mortalite s'interprete a un age
-      // donne. Quelques poules par semaine est normal a 80 semaines, pas a
-      // 20.
-      subtitle: age == null ? null : 'Cheptel de $age semaines',
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: <Widget>[
-          Text(
-            '${population.currentCount}',
-            style: theme.textTheme.displaySmall?.copyWith(
-              color: WoussonColors.bluePrimary,
-            ),
-          ),
-          const SizedBox(width: WoussonSpacing.sm),
-          Padding(
-            padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
-            child: Text(
-              'poules présentes',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: WoussonColors.blueLight,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -198,6 +167,11 @@ class _MortalityHistory extends ConsumerWidget {
               .where((event) => event.type == LivestockEventType.mortality)
               .toList(growable: false);
 
+          // Les deux categories dans la liste : chaque ligne dit la sienne.
+          final mixed =
+              deaths.any((e) => e.category == LivestockCategory.chick) &&
+              deaths.any((e) => e.category == LivestockCategory.layer);
+
           if (deaths.isEmpty) {
             return Text(
               'Aucune mortalité déclarée. C’est la bonne nouvelle que cet '
@@ -231,9 +205,12 @@ class _MortalityHistory extends ConsumerWidget {
                           // La cause quand elle a ete donnee. Elle est
                           // facultative : une poule morte se constate,
                           // savoir pourquoi vient parfois plus tard.
-                          event.notes == null || event.notes!.isEmpty
-                              ? 'Cause non précisée'
-                              : event.notes!,
+                          <String>[
+                            if (mixed) event.category.label,
+                            event.notes == null || event.notes!.isEmpty
+                                ? 'Cause non précisée'
+                                : event.notes!,
+                          ].join(' · '),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: event.notes == null || event.notes!.isEmpty
                                 ? WoussonColors.blueLight

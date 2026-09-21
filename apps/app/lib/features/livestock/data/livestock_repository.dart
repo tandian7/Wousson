@@ -2,6 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:uuid/uuid.dart';
 
 import '../domain/farm_population.dart';
+import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 
 /// Acces au cheptel d'une ferme, directement sur Supabase.
@@ -28,24 +29,23 @@ class LivestockRepository {
   // Lecture
   // -------------------------------------------------------------------
 
-  /// Effectif d'une ferme.
+  /// Effectif d'une ferme, par categorie.
   ///
   /// Lu depuis la vue `farm_populations`, qui reconstruit la somme depuis
   /// les evenements. Refaire ce calcul dans l'application donnerait deux
   /// implementations de la meme regle -- et un jour, deux resultats.
+  ///
+  /// UNE LIGNE PAR CATEGORIE, et non plus une par ferme : lire une seule
+  /// ligne echouerait des qu'une ferme eleve des poussins (ADR-021). Une
+  /// ferme sans aucun evenement n'en rend aucune, ce qui est un effectif de
+  /// zero, pas une erreur.
   Future<FarmPopulation> population(String farmId) async {
-    final row = await _client
+    final rows = await _client
         .from('farm_populations')
         .select()
-        .eq('farm_id', farmId)
-        .maybeSingle();
+        .eq('farm_id', farmId);
 
-    // Une ferme sans aucun evenement n'apparait pas dans la vue. Ce n'est
-    // pas une erreur : c'est un effectif de zero, qu'on nomme plutot que
-    // de laisser l'ecran deviner.
-    return row == null
-        ? FarmPopulation(farmId: farmId, currentCount: 0)
-        : FarmPopulation.fromRow(row);
+    return FarmPopulation.fromRows(farmId, rows);
   }
 
   /// Evenements d'une ferme, du plus recent au plus ancien.
@@ -71,11 +71,14 @@ class LivestockRepository {
   /// sans arrivage a un effectif de zero, ce qui n'est pas « inconnu » mais
   /// « toutes les poules sont mortes ».
   ///
-  /// PostgreSQL n'en accepte qu'un par ferme : l'index unique
-  /// `livestock_events_one_initial_per_farm` refuse le second.
+  /// PostgreSQL n'en accepte qu'un par ferme et par categorie : l'index
+  /// `livestock_events_one_initial_per_farm_category` refuse le second.
+  /// Une ferme de pondeuses qui recoit sa premiere bande de poussins a donc
+  /// deux points de depart, tous les deux reels.
   Future<FarmPopulation> recordInitialArrival({
     required String organizationId,
     required String farmId,
+    required LivestockCategory category,
     required int count,
     required DateTime occurredOn,
     String? breed,
@@ -95,6 +98,7 @@ class LivestockRepository {
         id: '',
         organizationId: organizationId,
         farmId: farmId,
+        category: category,
         type: LivestockEventType.arrival,
         quantity: count,
         occurredOn: productionDay(occurredOn),
@@ -115,6 +119,7 @@ class LivestockRepository {
   Future<FarmPopulation> recordEvent({
     required String organizationId,
     required String farmId,
+    required LivestockCategory category,
     required LivestockEventType type,
     required int quantity,
     required DateTime occurredOn,
@@ -125,6 +130,7 @@ class LivestockRepository {
         id: '',
         organizationId: organizationId,
         farmId: farmId,
+        category: category,
         type: type,
         quantity: quantity,
         occurredOn: productionDay(occurredOn),
@@ -145,9 +151,14 @@ class LivestockRepository {
   /// L'`operation_id` VIENT DU CLIENT et sert de garde au rejeu : touche
   /// deux fois, ou reessaye apres une coupure, le meme identifiant rend le
   /// transfert deja enregistre au lieu d'en creer un second.
+  ///
+  /// UNE BETE GARDE SA CATEGORIE EN CHANGEANT DE FERME. Des poussins
+  /// envoyes arrivent poussins, et le serveur ne compte que cette categorie
+  /// pour refuser un envoi superieur a ce qui est present.
   Future<FarmPopulation> recordTransfer({
     required String fromFarmId,
     required String toFarmId,
+    required LivestockCategory category,
     required int quantity,
     required DateTime occurredOn,
     String? notes,
@@ -161,11 +172,47 @@ class LivestockRepository {
         'p_occurred_on': asDate(productionDay(occurredOn)),
         'p_operation_id': _uuid.v4(),
         'p_notes': notes,
+        'p_category': category.wireName,
       },
     );
 
     return population(fromFarmId);
   }
+
+  /// Fait passer des poussins en pondeuses.
+  ///
+  /// UN GESTE, JAMAIS UN AGE. Seul l'eleveur sait combien de poussins ont
+  /// survecu jusqu'a la ponte. `record_laying_start` ecrit les deux cotes
+  /// ensemble -- une sortie cote poussins, une entree cote pondeuses -- et
+  /// refuse d'en mettre en ponte plus qu'il n'y en a, ce jour-la ou apres.
+  /// C'est le seul chemin : la base refuse l'insertion directe.
+  ///
+  /// [operationId] se garde d'un essai a l'autre : l'ecran le fixe a
+  /// l'ouverture, pour qu'un reessai apres coupure rende la mise en ponte
+  /// deja enregistree au lieu d'en creer une seconde.
+  Future<FarmPopulation> recordLayingStart({
+    required String farmId,
+    required int quantity,
+    required DateTime occurredOn,
+    required String operationId,
+    String? notes,
+  }) async {
+    await _client.rpc<dynamic>(
+      'record_laying_start',
+      params: <String, dynamic>{
+        'p_farm_id': farmId,
+        'p_quantity': quantity,
+        'p_occurred_on': asDate(productionDay(occurredOn)),
+        'p_operation_id': operationId,
+        'p_notes': notes,
+      },
+    );
+
+    return population(farmId);
+  }
+
+  /// Une cle d'idempotence neuve, pour un ecran qui s'ouvre.
+  String newOperationId() => _uuid.v4();
 
   Future<FarmPopulation> _insert(LivestockEvent event) async {
     await _client.from('livestock_events').insert(event.toPayload());

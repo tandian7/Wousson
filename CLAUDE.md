@@ -98,13 +98,17 @@ Cheptel, arrivages, mortalités, réformes, production d'œufs, collectes quotid
 
 **La ferme est l'unité de gestion.** Il n'y a ni lot ni bâtiment : ce niveau ne correspondait pas au terrain et obligeait à créer trois objets avant qu'un œuf puisse être enregistré. Voir [ADR-009](docs/architecture/ADR-009-la-ferme-porte-le-cheptel.md).
 
+**Elle compte deux populations : poussins et pondeuses.** La catégorie est un attribut de l'animal, porté par chaque événement de cheptel — pas un objet à créer. Voir [ADR-021](docs/architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md).
+
 Règles métier fondatrices :
 
 * Une collecte d'œufs par jour et par ferme. Aucune contrainte d'horaire : le gestionnaire ramasse quand il ramasse. Saisie en alvéoles de 30 œufs plus les œufs à l'unité.
-* Taux de ponte = œufs produits / poules présentes x 100.
-* Effectif actuel = effectif initial + arrivages - mortalités - réformes. Calculé depuis les événements, jamais stocké comme source de vérité.
-* Consommation d'aliment déductible automatiquement d'un ratio (par exemple 120 g/jour/poule).
-* Coût de production réel par alvéole et marge nette accessibles en moins de trois clics.
+* Taux de ponte = œufs produits / **pondeuses** présentes x 100. Les poussins ne sont jamais au dénominateur.
+* Effectif actuel = effectif initial + arrivages - mortalités - réformes, **par catégorie**. Calculé depuis les événements, jamais stocké comme source de vérité.
+* Un poussin devient pondeuse par un geste de mise en ponte, jamais par son âge. La somme des bêtes ne change pas, seule la catégorie change.
+* Taux de mortalité = morts / (effectif en début de période + entrées de la période), par catégorie. Un dénominateur pris au seul début de période vaut zéro le mois où les poussins arrivent.
+* Consommation d'aliment déductible automatiquement d'un ratio (par exemple 120 g/jour/poule). Chaque article d'aliment déclare la catégorie qu'il nourrit et sa ration.
+* Coût de production réel par alvéole et marge nette accessibles en moins de trois clics. L'alvéole ne porte que les dépenses pondeuses et communes ; l'élevage des poussins s'affiche à côté.
 * Tout se lit par période : jour, mois, année. Une période sans donnée existe et vaut zéro — elle ne disparaît pas du tableau.
 
 ---
@@ -137,6 +141,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-018](docs/architecture/ADR-018-reglement-d-abonnement.md) | Le client demande une référence, la fait voyager avec son argent, et seul un webhook signé prolonge l'abonnement |
 | [ADR-019](docs/architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md) | Un fournisseur de paiement s'ajoute par un adaptateur et une ligne. Le cœur n'en connaît aucun |
 | [ADR-020](docs/architecture/ADR-020-le-gestionnaire-absorbe-l-agent.md) | L'agent terrain disparaît. Le gestionnaire reprend collecte, mortalité et sortie d'aliment |
+| [ADR-021](docs/architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md) | Poussin ou pondeuse sur chaque événement. Le taux de ponte ne compte que les pondeuses |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -144,8 +149,8 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 46 migrations : 25 tables, 4 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 699 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
+| `supabase/migrations/` | 50 migrations : 25 tables, 5 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 780 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |
@@ -172,7 +177,7 @@ Ces contrôles existent parce qu'une divergence entre deux couches ne se voit pa
 
 *`sync-contract.mjs` en était un aussi. Il comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
 
-`npm run test:mutations` injecte sept failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
+`npm run test:mutations` injecte huit failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
 
 ## Vérifier
 

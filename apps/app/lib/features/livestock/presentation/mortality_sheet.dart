@@ -9,7 +9,9 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
+import 'category_choice.dart';
 import 'livestock_providers.dart';
 
 /// Declaration de mortalite.
@@ -42,6 +44,11 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
   int _quantity = 1;
   String? _cause;
 
+  /// Pondeuses par defaut : le choix n'apparait que si la ferme compte des
+  /// poussins, et une ferme sans poussins ne paie pas un geste de plus a
+  /// chaque mortalite (ADR-021).
+  LivestockCategory _category = LivestockCategory.layer;
+
   /// Le jour de la mortalite, pas celui de la saisie.
   ///
   /// QUI REVIENT DE TROIS JOURS DE BROUSSE doit pouvoir declarer ce qu'il
@@ -71,6 +78,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
           .recordEvent(
             organizationId: organizationId,
             farmId: widget.farmId,
+            category: _category,
             type: LivestockEventType.mortality,
             quantity: _quantity,
             occurredOn: _occurredOn,
@@ -84,9 +92,10 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
         ..invalidate(livestockEventsProvider(widget.farmId));
 
       if (!mounted) return;
-      Navigator.of(
-        context,
-      ).pop('Effectif restant : ${population.currentCount} poules.');
+      Navigator.of(context).pop(
+        'Effectif restant : '
+        '${_category.count(population.countOf(_category))}.',
+      );
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -124,13 +133,27 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
             if (population != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
-                'Effectif présent : ${population.currentCount} poules.',
+                'Effectif présent : '
+                '${_category.count(population.countOf(_category))}.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
               ),
             ],
             const SizedBox(height: WoussonSpacing.lg),
+
+            if (population?.hasChicks ?? false) ...<Widget>[
+              CategoryChoice(
+                value: _category,
+                enabled: !_submitting,
+                onChanged: (value) => setState(() {
+                  _category = value ?? LivestockCategory.layer;
+                  // Le plafond change avec la categorie.
+                  _quantity = 1;
+                }),
+              ),
+              const SizedBox(height: WoussonSpacing.lg),
+            ],
 
             WoussonDateField(
               label: 'Jour de la mortalité',
@@ -141,11 +164,14 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonCounter(
-              label: 'Combien de poules mortes',
+              label: switch (_category) {
+                LivestockCategory.layer => 'Combien de pondeuses mortes',
+                LivestockCategory.chick => 'Combien de poussins morts',
+              },
               value: _quantity,
               // Declarer zero mortalite n'est pas une declaration.
               minimum: 1,
-              maximum: population?.currentCount ?? 9999,
+              maximum: population?.countOf(_category) ?? 9999,
               enabled: !_submitting,
               onChanged: (value) => setState(() => _quantity = value),
             ),

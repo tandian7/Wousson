@@ -25,6 +25,11 @@ depart le jour ou la question se rouvre.
 | [ADR-014](ADR-014-reinitialisation-sans-session.md) | Le mot de passe se change sans ouvrir de session | accepte |
 | [ADR-015](ADR-015-saisie-sans-limite-vers-le-passe.md) | La saisie remonte sans limite ; seul demain est ferme | accepte |
 | [ADR-016](ADR-016-cloture-mensuelle.md) | La cloture mensuelle fige la periode, pas le statut | accepte |
+| [ADR-017](ADR-017-changement-d-adresse-sans-session.md) | Le changement d'adresse se confirme sans ouvrir de session | accepte |
+| [ADR-018](ADR-018-reglement-d-abonnement.md) | Seul un webhook signe prolonge un abonnement | accepte |
+| [ADR-019](ADR-019-fournisseurs-de-paiement-interchangeables.md) | Un fournisseur de paiement s'ajoute par un adaptateur | accepte |
+| [ADR-020](ADR-020-le-gestionnaire-absorbe-l-agent.md) | Le gestionnaire absorbe l'agent terrain | accepte |
+| [ADR-021](ADR-021-le-cheptel-se-compte-en-deux-categories.md) | Le cheptel se compte en deux categories : poussin, pondeuse | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 

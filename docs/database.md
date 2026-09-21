@@ -8,7 +8,8 @@ PostgreSQL est la base principale. Données normalisées suffisamment pour garan
 Organization
 ├── Users
 └── Farms                     <- l'unite de gestion
-    ├── livestock_events      arrivages, mortalites, reformes, transferts
+    ├── livestock_events      arrivages, mortalites, reformes, transferts,
+    │                         mises en ponte -- chacun porte sa categorie
     ├── egg_collections       une par jour
     ├── inventory             articles et mouvements
     └── finance               depenses, ventes, encaissements
@@ -17,6 +18,16 @@ Organization
 **La ferme porte tout.** Il n'y a ni lot (`flocks`) ni bâtiment (`houses`) : ces deux niveaux ont été retirés le 2026-08-28, voir [ADR-009](architecture/ADR-009-la-ferme-porte-le-cheptel.md). Le raisonnement court : l'éleveur ne pense pas « le lot PONDEUSE-01 du poulailler 2 », et exiger trois objets avant qu'un œuf puisse être enregistré rendait une ferme neuve inutilisable.
 
 Conséquence sur les clés étrangères : elles portent sur **deux** colonnes, `(farm_id, organization_id)`. Les clés à trois colonnes qui garantissaient « le lot appartient bien à cette ferme » n'ont plus d'objet.
+
+**Mais elle compte deux populations.** `livestock_events.category` vaut `chick` ou `layer` — le type `public.livestock_category`, fixe, jamais configurable par organisation. Voir [ADR-021](architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md). Ce n'est pas le lot qui revient : rien n'est à créer avant de saisir, et une ferme sans poussins ne voit jamais la catégorie.
+
+Deux autres tables la portent, sous le nom `livestock_category` pour ne pas se confondre avec leur propre colonne `category` :
+
+| Table | Colonne | Nullable | Ce que `null` veut dire |
+| --- | --- | --- | --- |
+| `livestock_events` | `category` | non | — |
+| `inventory_items` | `livestock_category` | oui, mais **obligatoire si `category = 'feed'`** | article qui n'est pas de l'aliment |
+| `expenses` | `livestock_category` | oui | dépense **commune** à la ferme, jamais répartie |
 
 Toutes les tables métier concernées portent un `organization_id`. Les données d'une organisation ne sont jamais visibles par une autre.
 
@@ -49,9 +60,10 @@ Ces calculs vivent en base, une seule fois :
 
 | Objet | Ce qu'il rend |
 | --- | --- |
-| `farm_populations` | effectif courant, dernier mouvement, date d'éclosion |
-| `farm_population_at(farm, date)` | effectif à une date passée |
-| `daily_laying_rates` | taux de ponte quotidien |
+| `farm_populations` | effectif courant **par catégorie**, dernier mouvement, date d'éclosion |
+| `farm_totals` | effectif courant toutes catégories, pour l'afficher sans second appel |
+| `farm_population_at(farm, date, categorie?)` | effectif à une date passée ; sans catégorie, le total |
+| `daily_laying_rates` | taux de ponte quotidien, **pondeuses au dénominateur** |
 | `production_by_period` et les quatre autres | agrégats jour / semaine / mois / année |
 
 Toutes en `security invoker` : elles lisent avec les droits de l'appelant, donc RLS s'applique. Une vue ou une fonction en `security definer` serait un tunnel à travers l'isolation multi-tenant, invisible à la relecture — c'est l'une des mutations que `npm run test:mutations` injecte délibérément.

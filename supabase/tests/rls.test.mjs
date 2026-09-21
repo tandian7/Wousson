@@ -179,9 +179,9 @@ export async function run(client) {
 
     await client.query(
       `insert into public.livestock_events
-         (organization_id, farm_id, event_type, quantity,
+         (organization_id, farm_id, category, event_type, quantity,
           occurred_on, operation_id)
-       values ($1, $2, 'mortality', 3, date '2026-03-02',
+       values ($1, $2, 'layer', 'mortality', 3, date '2026-03-02',
                gen_random_uuid())`,
       [ids.orgA, ids.farmA1],
     );

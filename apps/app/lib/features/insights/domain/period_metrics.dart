@@ -85,6 +85,7 @@ class LivestockMetrics {
     required this.transfersIn,
     required this.transfersOut,
     required this.closingCount,
+    this.layingStarts = 0,
     this.mortalityRatePercent,
   });
 
@@ -96,6 +97,7 @@ class LivestockMetrics {
         cullings: _int(row['cullings']),
         transfersIn: _int(row['transfers_in']),
         transfersOut: _int(row['transfers_out']),
+        layingStarts: _int(row['laying_starts']),
         closingCount: _int(row['closing_count']),
         mortalityRatePercent: _double(row['mortality_rate_percent']),
       );
@@ -107,12 +109,19 @@ class LivestockMetrics {
   final int transfersIn;
   final int transfersOut;
 
+  /// Poussins passes en ponte sur la periode. Le meme nombre quelle que
+  /// soit la categorie demandee : les deux cotes portent la meme
+  /// quantite, et sans categorie on ne le compte qu'une fois.
+  final int layingStarts;
+
   /// Effectif a la fin de la periode. Un ETAT, pas un flux : additionner
   /// les effectifs de douze mois n'aurait aucun sens.
   final int closingCount;
 
-  /// Rapporte a l'effectif de DEBUT de periode. Null si la ferme etait
-  /// vide au depart.
+  /// Rapporte a l'effectif de debut de periode PLUS LES ENTREES de la
+  /// periode : un lot de poussins arrive le 5 du mois divisait sinon par
+  /// zero, le mois meme ou la mortalite est la plus forte (ADR-021). Null
+  /// si la ferme n'a eu aucune bete de la periode.
   final double? mortalityRatePercent;
 }
 
@@ -207,6 +216,7 @@ class ProductionCostMetrics {
     required this.expenses,
     required this.totalEggs,
     required this.traysProduced,
+    this.rearingCost = 0,
     this.costPerTray,
   });
 
@@ -215,6 +225,7 @@ class ProductionCostMetrics {
         period: PeriodBounds.fromRow(row),
         currency: row['currency'] as String,
         expenses: _double(row['expenses']) ?? 0,
+        rearingCost: _double(row['rearing_cost']) ?? 0,
         totalEggs: _int(row['total_eggs']),
         traysProduced: _double(row['trays_produced']) ?? 0,
         costPerTray: _double(row['cost_per_tray']),
@@ -222,10 +233,23 @@ class ProductionCostMetrics {
 
   final PeriodBounds period;
   final String currency;
+
+  /// Toutes les depenses confirmees, elevage compris.
   final double expenses;
+
+  /// Depenses rattachees aux poussins. Hors du cout par alveole, et
+  /// toujours affichees a cote : l'alveole seule laisserait croire que
+  /// l'elevage est gratuit.
+  ///
+  /// TODO(PRODUCTION): non amorti. Voir ADR-021, « Le cout d'elevage
+  /// n'est pas amorti ».
+  final double rearingCost;
+
   final int totalEggs;
   final double traysProduced;
 
+  /// Depenses pondeuses et communes, par alveole.
+  ///
   /// Null, et non zero, quand rien n'a ete produit : un cout par alveole
   /// de zero laisserait croire a une production gratuite.
   final double? costPerTray;

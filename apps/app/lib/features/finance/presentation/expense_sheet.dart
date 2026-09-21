@@ -9,6 +9,8 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../livestock/domain/livestock_category.dart';
+import '../../livestock/presentation/category_choice.dart';
 import '../data/finance_repository.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -55,6 +57,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   late ExpenseCategory _category =
       widget.existing?.category ?? ExpenseCategory.feed;
   late DateTime _incurredOn = widget.existing?.incurredOn ?? DateTime.now();
+
+  /// `null` : depense commune a la ferme. C'est le choix par defaut, parce
+  /// que c'est le seul qui ne ment jamais -- une depense rattachee a tort
+  /// deplacerait de l'argent dans le cout d'elevage ou dans l'alveole.
+  late LivestockCategory? _livestock = widget.existing?.livestockCategory;
 
   bool _submitting = false;
   String? _error;
@@ -108,6 +115,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           incurredOn: _incurredOn,
           supplier: supplier.isEmpty ? null : supplier,
           description: description.isEmpty ? null : description,
+          livestockCategory: _livestock,
         );
         if (confirm) await repository.confirmExpense(created);
       } else {
@@ -118,11 +126,12 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           incurredOn: _incurredOn,
           supplier: supplier.isEmpty ? null : supplier,
           description: description.isEmpty ? null : description,
+          livestockCategory: (value: _livestock),
         );
         if (confirm) await repository.confirmExpense(updated);
       }
 
-      ref.invalidate(expensesProvider(widget.farmId));
+      ref.invalidate(expensesProvider);
 
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -196,6 +205,29 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                         : (_) => setState(() => _category = category),
                   ),
               ],
+            ),
+            const SizedBox(height: WoussonSpacing.lg),
+
+            CategoryChoice(
+              label: 'RATTACHÉE À',
+              value: _livestock,
+              sharedLabel: 'Commune',
+              enabled: !_submitting,
+              onChanged: (value) => setState(() => _livestock = value),
+            ),
+            const SizedBox(height: WoussonSpacing.xs),
+            Text(
+              switch (_livestock) {
+                LivestockCategory.chick =>
+                  'Coût d’élevage : hors du coût par alvéole.',
+                LivestockCategory.layer => 'Entre dans le coût par alvéole.',
+                null =>
+                  'Électricité, gardien, transport : ce qui sert à '
+                      'toute la ferme. Entre dans le coût par alvéole.',
+              },
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: WoussonColors.blueLight,
+              ),
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
