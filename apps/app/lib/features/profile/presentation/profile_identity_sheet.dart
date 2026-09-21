@@ -73,7 +73,7 @@ class _ProfileIdentitySheetState extends ConsumerState<ProfileIdentitySheet> {
       if (mounted) {
         setState(() {
           _error =
-              'L enregistrement a echoue. Verifiez votre connexion, puis '
+              'L’enregistrement a échoué. Vérifiez votre connexion, puis '
               'reessayez.';
         });
       }
@@ -104,12 +104,12 @@ class _ProfileIdentitySheetState extends ConsumerState<ProfileIdentitySheet> {
           SettingsField(controller: _lastName, label: 'Nom', enabled: !_saving),
           SettingsField(
             controller: _firstName,
-            label: 'Prenom',
+            label: 'Prénom',
             enabled: !_saving,
           ),
           SettingsField(
             controller: _phone,
-            label: 'Telephone',
+            label: 'Téléphone',
             enabled: !_saving,
           ),
 

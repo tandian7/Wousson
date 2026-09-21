@@ -139,7 +139,7 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         case EmailChangeRequested(:final pendingEmail):
           _done =
               'Un message de confirmation est parti vers $pendingEmail. '
-              'Ouvrez son lien pour terminer. Jusque-la, vous vous '
+              'Ouvrez son lien pour terminer. Jusque-là, vous vous '
               'connectez avec votre adresse actuelle.';
           _current.clear();
           _email.clear();
@@ -163,7 +163,7 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         text.contains('credentials')) {
       return 'Le mot de passe actuel ne correspond pas.';
     }
-    return describeFailure(error, action: 'L operation a echoue.').message;
+    return describeFailure(error, action: 'L’opération a échoué.').message;
   }
 
   @override
@@ -177,7 +177,7 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const PanelHeader(title: 'Securite'),
+        const PanelHeader(title: 'Sécurité'),
 
         WoussonTextField(
           controller: _current,
@@ -192,7 +192,7 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         WoussonTextField(
           controller: _password,
           label: 'Nouveau mot de passe',
-          helper: '$_minimumLength caracteres au minimum.',
+          helper: '$_minimumLength caractères au minimum.',
           obscureText: true,
           enabled: !_busy,
           onChanged: (_) => setState(() {}),
@@ -235,14 +235,14 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
                     // connecte. On ne le suppose pas, on le fait.
                     await auth.signOutOtherSessions();
                   },
-                  'Votre mot de passe est change et les autres appareils sont '
+                  'Votre mot de passe est changé et les autres appareils sont '
                   'deconnectes. Vous restez connecte ici.',
                 )
               : null,
         ),
 
         const SizedBox(height: WoussonSpacing.xl),
-        const PanelSection(label: 'Changer l adresse de connexion'),
+        const PanelSection(label: 'Changer l’adresse de connexion'),
 
         // CE QUI MANQUAIT LE JOUR OU QUELQU'UN S'EST RETROUVE BLOQUE.
         // Un changement a moitie confirme ne se voit nulle part : l'ecran
@@ -251,10 +251,10 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         if (pending != null) ...<Widget>[
           WoussonNotification(
             tone: WoussonNotificationTone.warning,
-            title: 'Changement d adresse en attente',
+            title: 'Changement d’adresse en attente',
             message:
-                'Ouvrez le lien de confirmation envoye a $pending. Tant qu il '
-                'n est pas ouvert, connectez-vous avec '
+                'Ouvrez le lien de confirmation envoyé à $pending. Tant qu’il '
+                'n’est pas ouvert, connectez-vous avec '
                 '${current ?? 'votre adresse actuelle'}.',
           ),
           const SizedBox(height: WoussonSpacing.md),
@@ -269,7 +269,7 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonButton.secondary(
-          label: 'Changer l adresse',
+          label: 'Changer l’adresse',
           loading: _busy,
           onPressed: _canChangeEmail && !_busy ? _changeEmail : null,
         ),

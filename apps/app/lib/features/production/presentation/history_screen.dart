@@ -88,8 +88,8 @@ class _HistoryBodyState extends ConsumerState<_HistoryBody> {
             error: (error, _) => WoussonErrorState(
               title: 'Historique indisponible',
               description:
-                  'Vos saisies n ont pas pu etre lues. Verifiez votre '
-                  'connexion, puis reessayez.',
+                  'Vos saisies n’ont pas pu être lues. Vérifiez votre '
+                  'connexion, puis réessayez.',
               details: '$error',
               onRetry: () => ref.invalidate(monthlyCollectionsProvider(query)),
             ),
@@ -121,17 +121,17 @@ class _MonthPicker extends StatelessWidget {
 
   static const List<String> _names = <String>[
     'Janvier',
-    'Fevrier',
+    'Février',
     'Mars',
     'Avril',
     'Mai',
     'Juin',
     'Juillet',
-    'Aout',
+    'Août',
     'Septembre',
     'Octobre',
     'Novembre',
-    'Decembre',
+    'Décembre',
   ];
 
   @override
@@ -147,7 +147,7 @@ class _MonthPicker extends StatelessWidget {
             onPressed: () => onChanged(DateTime(month.year, month.month - 1)),
             icon: const Icon(Icons.chevron_left),
             color: WoussonColors.bluePrimary,
-            tooltip: 'Mois precedent',
+            tooltip: 'Mois précédent',
           ),
           Expanded(
             child: Text(
@@ -193,9 +193,9 @@ class _MonthContent extends StatelessWidget {
         // UN MOIS VIDE EXISTE ET VAUT ZERO. Il ne disparait pas du
         // tableau : c'est la regle de tout le suivi par periode.
         description:
-            'Aucune collecte n a ete enregistree pour ce mois. Choisissez un '
-            'autre mois, ou saisissez les journees manquantes depuis '
-            'l onglet Collecte.',
+            'Aucune collecte n’a été enregistrée pour ce mois. Choisissez un '
+            'autre mois, ou saisissez les journées manquantes depuis '
+            'l’onglet Collecte.',
       );
     }
 
@@ -208,7 +208,7 @@ class _MonthContent extends StatelessWidget {
         WoussonCard(
           title: 'Total du mois',
           subtitle:
-              '${collections.length} journee'
+              '${collections.length} journée'
               '${collections.length > 1 ? 's' : ''} enregistree'
               '${collections.length > 1 ? 's' : ''}',
           child: Row(
@@ -219,7 +219,7 @@ class _MonthContent extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
-                  'alveoles et ${eggs % 30} oeufs',
+                  'alvéoles et ${eggs % 30} œufs',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -232,8 +232,8 @@ class _MonthContent extends StatelessWidget {
         if (broken > 0) ...<Widget>[
           const SizedBox(height: WoussonSpacing.sm),
           Text(
-            'Dont $broken oeuf${broken > 1 ? 's' : ''} casse'
-            '${broken > 1 ? 's' : ''}, comptes dans la ponte mais pas dans '
+            'Dont $broken œuf${broken > 1 ? 's' : ''} cassé'
+            '${broken > 1 ? 's' : ''}, comptés dans la ponte mais pas dans '
             'ce qui se vend.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
@@ -293,11 +293,11 @@ class _CollectionRow extends ConsumerWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    '${collection.totalEggs} oeufs',
+                    '${collection.totalEggs} œufs',
                     style: theme.textTheme.bodyLarge,
                   ),
                   Text(
-                    '${collection.trays} alveoles et ${collection.units} oeufs'
+                    '${collection.trays} alvéoles et ${collection.units} œufs'
                     '${collection.broken > 0 ? ', ${collection.broken} casses' : ''}'
                     '${collection.dirty > 0 ? ', ${collection.dirty} sales' : ''}',
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -353,7 +353,7 @@ class _Mortalities extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'MES DECLARATIONS DE MORTALITE',
+          'MES DÉCLARATIONS DE MORTALITÉ',
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
             letterSpacing: 0.8,
@@ -377,8 +377,8 @@ class _Mortalities extends StatelessWidget {
                 Expanded(
                   child: Text(
                     event.notes == null || event.notes!.isEmpty
-                        ? 'Mortalite'
-                        : 'Mortalite : ${event.notes}',
+                        ? 'Mortalité'
+                        : 'Mortalité : ${event.notes}',
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),

@@ -310,7 +310,9 @@ export async function run(client) {
     );
     check(
       'le refus nomme le mois a clore en premier',
-      (desordre.message ?? '').includes('cloturez d\'abord'),
+      // Le message porte ses accents et son apostrophe typographique
+      // depuis `20260921100001_les_messages_du_serveur_parlent_francais`.
+      (desordre.message ?? '').includes('clôturez d’abord'),
       desordre.message ?? '',
     );
   });

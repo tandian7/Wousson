@@ -31,7 +31,7 @@ class NotificationsScreen extends ConsumerWidget {
       loading: () => const WoussonLoader(message: 'Chargement des alertes'),
       error: (error, _) => WoussonErrorState(
         title: 'Alertes indisponibles',
-        description: 'Vos alertes n ont pas pu etre chargees.',
+        description: 'Vos alertes n’ont pas pu être chargées.',
         details: '$error',
         onRetry: () => ref.invalidate(notificationsProvider),
       ),
@@ -49,12 +49,12 @@ class _List extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (items.isEmpty) {
       return WoussonEmptyState(
-        title: 'Rien a signaler',
+        title: 'Rien à signaler',
         description:
-            'Wousson vous previendra d un stock sous son seuil, d une '
-            'creance en retard ou d une collecte non saisie.',
+            'Wousson vous préviendra d’un stock sous son seuil, d’une '
+            'créance en retard ou d’une collecte non saisie.',
         icon: Icons.notifications_none,
-        actionLabel: 'Regler mes alertes',
+        actionLabel: 'Régler mes alertes',
         onAction: () => context.go('/parametres?tab=notifications'),
       );
     }

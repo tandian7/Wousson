@@ -46,7 +46,7 @@ void main() {
   // UN LIEN ABIME NE CASSE RIEN. Un `?tab=` mal recopie, ou une rubrique
   // renommee depuis qu'un favori a ete pose, doit ouvrir la premiere
   // rubrique -- jamais un panneau vide.
-  test('un slug inconnu ou absent retombe sur la premiere rubrique', () {
+  test('un slug inconnu ou absent retombe sur la première rubrique', () {
     expect(
       SettingsTab.resolve(null, manager, withSidebar: true),
       SettingsTab.security,
@@ -64,7 +64,7 @@ void main() {
   // LES REGLAGES D'EXPLOITATION SONT UNE DECISION, PAS UNE EXECUTION.
   // `organizations.settings` decide de la fenetre de saisie et du delai
   // avant retard : le gestionnaire les applique, il ne les fixe pas.
-  test('l exploitation est reservee au responsable', () {
+  test('l’exploitation est réservée au responsable', () {
     expect(manager.can(Permissions.organizationsSettings), isTrue);
     expect(gestionnaire.can(Permissions.organizationsSettings), isFalse);
 
@@ -82,7 +82,7 @@ void main() {
   // `/parametres?tab=exploitation` ouvrirait au gestionnaire une rubrique
   // que sa colonne ne lui propose pas. Le serveur refuserait, mais l'ecran
   // ne doit pas ouvrir un panneau qui repondra par une erreur.
-  test('un slug interdit ne s ouvre pas parce qu il est tape', () {
+  test('un slug interdit ne s’ouvre pas parce qu’il est tape', () {
     expect(
       SettingsTab.resolve(
         SettingsTab.operations.slug,
@@ -127,7 +127,7 @@ void main() {
   // deux listes de rubriques.
   // ===================================================================
 
-  test('la rubrique Profil n existe que sans sidebar', () {
+  test('la rubrique Profil n’existe que sans sidebar', () {
     expect(
       SettingsTab.visibleTo(manager, withSidebar: false),
       contains(SettingsTab.profile),
@@ -155,14 +155,14 @@ void main() {
   // UN LIEN PARTAGE D UN TELEPHONE VERS UN ORDINATEUR ne doit pas tomber
   // dans le vide : `?tab=profil` ouvre alors la premiere rubrique
   // disponible, pas un panneau que la disposition ne porte pas.
-  test('sur grand ecran, ?tab=profil retombe sur la securite', () {
+  test('sur grand écran, ?tab=profil retombe sur la sécurité', () {
     expect(
       SettingsTab.resolve('profil', manager, withSidebar: true),
       SettingsTab.security,
     );
   });
 
-  test('chaque role garde au moins une rubrique aux deux dispositions', () {
+  test('chaque rôle garde au moins une rubrique aux deux dispositions', () {
     for (final role in OrgRole.values) {
       for (final withSidebar in <bool>[true, false]) {
         expect(

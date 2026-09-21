@@ -36,7 +36,7 @@ LivestockEvent event(
 }
 
 void main() {
-  group('Vocabulaire des evenements', () {
+  group('Vocabulaire des événements', () {
     test('les cinq types de la base sont couverts', () {
       // Si PostgreSQL gagne un type d'evenement, ce test tombe et force a
       // le nommer ici plutot qu'a le laisser refuser a l'ecriture, sur le
@@ -51,7 +51,7 @@ void main() {
       });
     });
 
-    test('un type inconnu est refuse plutot qu ignore', () {
+    test('un type inconnu est refusé plutôt qu’ignore', () {
       // Le silence donnerait un evenement sans nature, donc un effectif
       // faux sans trace de l'incident.
       expect(
@@ -84,7 +84,7 @@ void main() {
       expect(population.hatchDate, DateTime(2025, 9, 1));
     });
 
-    test('une ferme sans evenement n a ni date ni eclosion', () {
+    test('une ferme sans événement n’a ni date ni éclosion', () {
       final population = FarmPopulation.fromRow(<String, dynamic>{
         'farm_id': 'ferme-1',
         'current_count': 0,
@@ -99,7 +99,7 @@ void main() {
   });
 
   group('Age du cheptel', () {
-    test('se compte depuis l eclosion', () {
+    test('se compte depuis l’éclosion', () {
       // Un taux de ponte ne s interprete qu a un age donne : 60 % a 25
       // semaines est faible, a 75 semaines c est normal.
       final population = FarmPopulation(
@@ -111,7 +111,7 @@ void main() {
       expect(population.ageInWeeksAt(DateTime(2026, 3, 5)), 9);
     });
 
-    test('sans eclosion connue, l age n existe pas', () {
+    test('sans éclosion connue, l’age n’existe pas', () {
       // On ne devine pas un age : un age invente ferait mal juger un taux
       // de ponte, ce qui est pire que ne rien afficher.
       const population = FarmPopulation(farmId: 'ferme-1', currentCount: 800);
@@ -119,7 +119,7 @@ void main() {
       expect(population.ageInWeeksAt(DateTime(2026, 3, 5)), isNull);
     });
 
-    test('une date anterieure a l eclosion n est pas un age', () {
+    test('une date antérieure à l’éclosion n’est pas un age', () {
       final population = FarmPopulation(
         farmId: 'ferme-1',
         currentCount: 800,
@@ -131,13 +131,13 @@ void main() {
   });
 
   group('Taux de ponte', () {
-    test('oeufs produits / poules presentes x 100', () {
+    test('œufs produits / poules présentes x 100', () {
       const population = FarmPopulation(farmId: 'ferme-1', currentCount: 500);
 
       expect(population.layingRate(425), closeTo(85, 0.001));
     });
 
-    test('sans poule, le taux n existe pas — il ne vaut pas zero', () {
+    test('sans poule, le taux n’existe pas — il ne vaut pas zéro', () {
       // Afficher « 0 % » laisserait croire a une catastrophe alors qu il
       // n y a simplement aucune poule. Et diviser par zero donnerait un
       // infini, qui traverserait l interface jusqu a l ecran.
@@ -147,7 +147,7 @@ void main() {
     });
   });
 
-  group('Charge utile envoyee au serveur', () {
+  group('Charge utile envoyée au serveur', () {
     test('la date part sans heure ni fuseau', () {
       // `occurred_on` est une colonne `date`. Une saisie faite a 23 h a
       // Conakry ne doit pas basculer au lendemain en UTC : la journee de
@@ -167,7 +167,7 @@ void main() {
       expect(payload['event_type'], 'transfer_in');
     });
 
-    test('la cle d idempotence part avec la saisie', () {
+    test('la clé d’idempotence part avec la saisie', () {
       // Le reseau peut couper apres que le serveur a ecrit mais avant que
       // la reponse arrive. Sans cette cle, le reessai creerait un doublon
       // de mortalite -- et fausserait l effectif.
@@ -176,7 +176,7 @@ void main() {
       expect(payload['operation_id'], isNotNull);
     });
 
-    test('l organisation part avec la saisie', () {
+    test('l’organisation part avec la saisie', () {
       // Colonne obligatoire, et cle de l isolation multi-tenant :
       // PostgreSQL refuserait la ligne sans elle.
       final payload = event(LivestockEventType.mortality, 1).toPayload();
@@ -184,7 +184,7 @@ void main() {
       expect(payload['organization_id'], 'org');
     });
 
-    test('l identifiant local ne part pas', () {
+    test('l’identifiant local ne part pas', () {
       // `id` est pose par PostgreSQL. L envoyer risquerait d ecraser une
       // ligne existante au lieu d en creer une.
       final payload = event(LivestockEventType.mortality, 1).toPayload();
@@ -192,7 +192,7 @@ void main() {
       expect(payload.containsKey('id'), isFalse);
     });
 
-    test('l eclosion part avec l arrivage', () {
+    test('l’éclosion part avec l’arrivage', () {
       final payload = event(
         LivestockEventType.arrival,
         800,
@@ -202,7 +202,7 @@ void main() {
       expect(payload['hatch_date'], '2025-09-01');
     });
 
-    test('une mortalite ne porte pas d eclosion', () {
+    test('une mortalité ne porte pas d’éclosion', () {
       // `livestock_events_age_is_arrival` la refuserait cote serveur : la
       // date d eclosion decrit des poules qui arrivent, pas qui meurent.
       final payload = event(LivestockEventType.mortality, 3).toPayload();
@@ -211,8 +211,8 @@ void main() {
     });
   });
 
-  group('Une quantite est strictement positive', () {
-    test('zero est refuse', () {
+  group('Une quantité est strictement positive', () {
+    test('zéro est refusé', () {
       // Le sens vit dans le type, pas dans le signe. Une quantite negative
       // passerait inapercue et fausserait l effectif sans erreur visible.
       expect(
@@ -221,7 +221,7 @@ void main() {
       );
     });
 
-    test('une quantite negative est refusee', () {
+    test('une quantité négative est refusée', () {
       expect(() => event(LivestockEventType.arrival, -5), throwsAssertionError);
     });
   });

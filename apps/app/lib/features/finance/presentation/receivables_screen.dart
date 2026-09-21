@@ -44,12 +44,12 @@ class _ReceivablesBody extends ConsumerWidget {
     final canWrite = ref.watch(accessProvider).can(Permissions.financeCreate);
 
     return receivables.when(
-      loading: () => const WoussonLoader(message: 'Chargement des creances'),
+      loading: () => const WoussonLoader(message: 'Chargement des créances'),
       error: (error, _) => WoussonErrorState(
-        title: 'Creances indisponibles',
+        title: 'Créances indisponibles',
         description:
-            'Les creances n ont pas pu etre lues. Verifiez votre connexion, '
-            'puis reessayez.',
+            'Les créances n’ont pas pu être lues. Vérifiez votre connexion, '
+            'puis réessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(receivablesProvider(farmId)),
       ),
@@ -57,10 +57,10 @@ class _ReceivablesBody extends ConsumerWidget {
         if (list.isEmpty) {
           return const WoussonEmptyState(
             icon: Icons.verified_outlined,
-            title: 'Aucune creance',
+            title: 'Aucune créance',
             description:
-                'Toutes les ventes confirmees sont reglees. C est la bonne '
-                'nouvelle que cet ecran peut donner.',
+                'Toutes les ventes confirmées sont réglées. C’est la bonne '
+                'nouvelle que cet écran peut donner.',
           );
         }
 
@@ -125,9 +125,9 @@ class _Total extends StatelessWidget {
     final theme = Theme.of(context);
 
     return WoussonCard(
-      title: 'Total du',
+      title: 'Total dû',
       subtitle:
-          '$count vente${count > 1 ? 's' : ''} non soldee'
+          '$count vente${count > 1 ? 's' : ''} non soldée'
           '${count > 1 ? 's' : ''}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -180,7 +180,7 @@ class _ReceivableTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Creances en $currency',
+      title: 'Créances en $currency',
       child: LayoutBuilder(
         builder: (context, constraints) {
           // La largeur du tableau aligne : client, deux montants, duree.
@@ -268,7 +268,7 @@ class _ReceivableBlock extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(
-              balance.customerName ?? 'Client non renseigne',
+              balance.customerName ?? 'Client non renseigné',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyLarge?.copyWith(
@@ -291,7 +291,7 @@ class _ReceivableBlock extends StatelessWidget {
             // a cote, les libelles etaient trop courts pour qu'on sache
             // lequel allait avec quel nombre.
             _Figure(
-              label: 'Regle',
+              label: 'Réglé',
               value: _plain(balance.paidAmount),
               tone: WoussonColors.blueLight,
             ),
@@ -301,9 +301,9 @@ class _ReceivableBlock extends StatelessWidget {
               tone: WoussonColors.redAccent,
             ),
             _Figure(
-              label: 'Duree',
+              label: 'Durée',
               value: ageInDays == 0
-                  ? 'Aujourd hui'
+                  ? 'Aujourd’hui'
                   : '$ageInDays jour${ageInDays > 1 ? 's' : ''}',
               tone: late ? WoussonColors.redAccent : WoussonColors.blueLight,
             ),
@@ -408,7 +408,7 @@ class _TableHeader extends StatelessWidget {
         ),
         SizedBox(
           width: _amountWidth,
-          child: Text('REGLE', style: style, textAlign: TextAlign.end),
+          child: Text('RÉGLÉ', style: style, textAlign: TextAlign.end),
         ),
         SizedBox(
           width: _amountWidth,
@@ -416,7 +416,7 @@ class _TableHeader extends StatelessWidget {
         ),
         SizedBox(
           width: _ageWidth,
-          child: Text('DUREE', style: style, textAlign: TextAlign.end),
+          child: Text('DURÉE', style: style, textAlign: TextAlign.end),
         ),
       ],
     );
@@ -469,7 +469,7 @@ class _ReceivableRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    balance.customerName ?? 'Client non renseigne',
+                    balance.customerName ?? 'Client non renseigné',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -519,7 +519,7 @@ class _ReceivableRow extends StatelessWidget {
                 // L'AGE, PAS LA DATE. « 47 jours » dit tout de suite s'il
                 // faut relancer ; une date oblige a compter de tete.
                 ageInDays == 0
-                    ? 'Aujourd hui'
+                    ? 'Aujourd’hui'
                     : '$ageInDays jour${ageInDays > 1 ? 's' : ''}',
                 textAlign: TextAlign.end,
                 style: theme.textTheme.bodySmall?.copyWith(

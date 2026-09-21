@@ -26,18 +26,18 @@ void main() {
   /// dans une constante est un lien mort en production.
   const anciens = <String>['netlify.app', 'vercel.app', 'ngrok'];
 
-  test('l application vise son propre domaine', () {
+  test('l’application visé son propre domaine', () {
     expect(AppConfig.appUrl, production);
   });
 
-  test('le lien d acceptation porte le jeton sur ce domaine', () {
+  test('le lien d’acceptation porte le jeton sur ce domaine', () {
     final lien = AppConfig.acceptInvitationUrl('abc123');
 
     expect(lien, startsWith('$production/accept-invitation'));
     expect(lien, contains('token=abc123'));
   });
 
-  test('aucun ancien hebergeur ne subsiste dans ce qui est livre', () {
+  test('aucun ancien hébergeur ne subsiste dans ce qui est livre', () {
     final racine = Directory.current.path;
     final sources = <Directory>[
       Directory('$racine/lib'),

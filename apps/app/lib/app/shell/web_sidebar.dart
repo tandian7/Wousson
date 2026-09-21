@@ -139,7 +139,7 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final toggle = IconButton(
       onPressed: onToggle,
-      tooltip: collapsed ? 'Deployer le menu' : 'Reduire le menu',
+      tooltip: collapsed ? 'Déployer le menu' : 'Réduire le menu',
       iconSize: 20,
       icon: Icon(
         collapsed ? Icons.chevron_right : Icons.chevron_left,

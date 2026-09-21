@@ -18,9 +18,9 @@ library;
 /// Une unite proposee au choix.
 enum MeasurementUnit {
   /// Trente oeufs. L'unite de vente reelle d'une ferme de pondeuses.
-  tray('alveole', 'Alveole', 'Alveoles'),
+  tray('alveole', 'Alvéole', 'Alvéoles'),
 
-  piece('unite', 'Unite', 'Unites'),
+  piece('unite', 'Unité', 'Unités'),
   hen('poule', 'Poule', 'Poules'),
   bag('sac', 'Sac', 'Sacs'),
   kilogram('kg', 'Kilogramme (kg)', 'kg'),

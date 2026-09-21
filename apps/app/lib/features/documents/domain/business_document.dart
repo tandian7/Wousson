@@ -9,8 +9,8 @@ import 'legal_identity.dart';
 /// provenance. `app.next_document_number` en est la seule source.
 enum DocumentKind {
   invoice('FA', 'Facture', 'FACTURE'),
-  receipt('RC', 'Recu', 'RECU DE PAIEMENT'),
-  entryVoucher('BE', 'Bon d entree', 'BON D ENTREE'),
+  receipt('RC', 'Reçu', 'REÇU DE PAIEMENT'),
+  entryVoucher('BE', 'Bon d’entrée', 'BON D’ENTRÉE'),
   exitVoucher('BS', 'Bon de sortie', 'BON DE SORTIE');
 
   const DocumentKind(this.prefix, this.label, this.heading);
@@ -28,7 +28,7 @@ enum DocumentKind {
   static DocumentKind fromNumber(String number) => values.firstWhere(
     (k) => number.startsWith('${k.prefix}-'),
     orElse: () =>
-        throw ArgumentError.value(number, 'number', 'numero de piece inconnu'),
+        throw ArgumentError.value(number, 'number', 'numéro de pièce inconnu'),
   );
 }
 

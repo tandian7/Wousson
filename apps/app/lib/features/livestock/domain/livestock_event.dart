@@ -37,7 +37,7 @@ enum LivestockEventType {
   static LivestockEventType fromWire(String value) => values.firstWhere(
     (type) => type.wireName == value,
     orElse: () =>
-        throw ArgumentError.value(value, 'value', 'type d evenement inconnu'),
+        throw ArgumentError.value(value, 'value', 'type d’événement inconnu'),
   );
 }
 
@@ -64,7 +64,7 @@ class LivestockEvent {
     this.notes,
   }) : assert(
          quantity > 0,
-         'un evenement porte une quantite strictement positive',
+         'un événement porte une quantité strictement positive',
        );
 
   factory LivestockEvent.fromRow(Map<String, dynamic> row) => LivestockEvent(

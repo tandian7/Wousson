@@ -22,7 +22,7 @@ Widget host(Widget child, PublicSite site) => ProviderScope(
 void main() {
   const guide = SiteEntry(
     page: PublicSitePage.guide,
-    label: 'Guide d utilisation',
+    label: 'Guide d’utilisation',
     icon: Icons.menu_book_outlined,
   );
 
@@ -44,14 +44,14 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Guide d utilisation'));
+    await tester.tap(find.text('Guide d’utilisation'));
     await tester.pumpAndSettle();
 
     expect(ouvertes.single.toString(), 'https://wousson.com/guide');
     expect(find.text('Page non ouverte'), findsNothing);
   });
 
-  testWidgets("un echec s'affiche, avec l'adresse", (tester) async {
+  testWidgets('un échec s’affiche, avec l’adresse', (tester) async {
     await tester.pumpWidget(
       host(
         link,
@@ -59,32 +59,32 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Guide d utilisation'));
+    await tester.tap(find.text('Guide d’utilisation'));
     await tester.pumpAndSettle();
 
     expect(find.text('Page non ouverte'), findsOneWidget);
     expect(
       find.textContaining('https://wousson.com/guide'),
       findsOneWidget,
-      reason: 'la page doit rester joignable a la main',
+      reason: 'la page doit rester joignable à la main',
     );
   });
 
-  testWidgets('un site non configure le dit, sans inventer une URL', (
+  testWidgets('un site non configuré le dit, sans inventer une URL', (
     tester,
   ) async {
     await tester.pumpWidget(
       host(link, PublicSite(baseUrl: '', opener: (_) async => true)),
     );
 
-    await tester.tap(find.text('Guide d utilisation'));
+    await tester.tap(find.text('Guide d’utilisation'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('n est pas configuree'), findsOneWidget);
+    expect(find.textContaining('n’est pas configurée'), findsOneWidget);
     expect(find.textContaining('https://'), findsNothing);
   });
 
-  testWidgets('un groupe rend toutes ses entrees', (tester) async {
+  testWidgets('un groupe rend toutes ses entrées', (tester) async {
     await tester.pumpWidget(
       host(
         const WoussonSiteLinkGroup(entries: SiteSections.legal),
@@ -97,7 +97,7 @@ void main() {
     }
   });
 
-  testWidgets('une ancre est conservee dans l adresse ouverte', (tester) async {
+  testWidgets('une ancre est conservée dans l’adresse ouverte', (tester) async {
     // `contact` vise une section de la page A propos. Les documents
     // legaux, eux, ont chacun leur page depuis qu'ils ne sont plus
     // empiles : leur chemin ne porte plus d'ancre.
@@ -128,7 +128,7 @@ void main() {
     expect(ouvertes.single.toString(), 'https://wousson.com/a-propos#contact');
   });
 
-  testWidgets('un document legal ouvre sa propre page', (tester) async {
+  testWidgets('un document légal ouvre sa propre page', (tester) async {
     final ouvertes = <Uri>[];
 
     await tester.pumpWidget(
@@ -136,7 +136,7 @@ void main() {
         const WoussonSiteLink(
           entry: SiteEntry(
             page: PublicSitePage.privacy,
-            label: 'Confidentialite',
+            label: 'Confidentialité',
             icon: Icons.privacy_tip_outlined,
           ),
         ),
@@ -150,7 +150,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Confidentialite'));
+    await tester.tap(find.text('Confidentialité'));
     await tester.pumpAndSettle();
 
     expect(

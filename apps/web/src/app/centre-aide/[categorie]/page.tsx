@@ -56,7 +56,7 @@ export default async function HelpCategoryPage({ params }: PageProps) {
           <Breadcrumb
             items={[
               { href: '/ressources', label: 'Ressources' },
-              { href: '/centre-aide', label: "Centre d'aide" },
+              { href: '/centre-aide', label: 'Centre d’aide' },
               { href: `/centre-aide/${category.slug}`, label: category.title },
             ]}
           />

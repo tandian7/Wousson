@@ -15,7 +15,7 @@ import 'package:wousson/core/permissions/permissions.dart';
 /// Le fichier est genere, jamais versionne. La CI lance `flutter test`
 /// avant la parite, ce qui garantit qu'il est a jour.
 void main() {
-  test('la matrice est exportee pour le controle de parite avec PostgreSQL', () {
+  test('la matrice est exportée pour le contrôle de parité avec PostgreSQL', () {
     final matrix = PermissionMatrix.asMap;
 
     final payload = <String, Object?>{

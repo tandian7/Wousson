@@ -14,11 +14,11 @@ library;
 enum PaymentStatus {
   pending('pending', 'En attente'),
   processing('processing', 'En cours'),
-  succeeded('succeeded', 'Regle'),
-  failed('failed', 'Echoue'),
-  cancelled('cancelled', 'Annule'),
-  refunded('refunded', 'Rembourse'),
-  expired('expired', 'Expire');
+  succeeded('succeeded', 'Réglé'),
+  failed('failed', 'Échoué'),
+  cancelled('cancelled', 'Annulé'),
+  refunded('refunded', 'Remboursé'),
+  expired('expired', 'Expiré');
 
   const PaymentStatus(this.wireName, this.label);
 

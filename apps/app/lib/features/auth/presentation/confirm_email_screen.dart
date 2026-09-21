@@ -111,12 +111,12 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
 
     return <Widget>[
       WoussonNotification.success(
-        title: 'Adresse de connexion changee',
+        title: 'Adresse de connexion changée',
         message: email == null
-            ? 'Votre compte utilise desormais votre nouvelle adresse. Vos '
-                  'donnees, votre role et vos acces sont inchanges.'
-            : 'Vous vous connectez desormais avec $email. Vos donnees, '
-                  'votre role et vos acces sont inchanges.',
+            ? 'Votre compte utilise désormais votre nouvelle adresse. Vos '
+                  'données, votre rôle et vos accès sont inchangés.'
+            : 'Vous vous connectez désormais avec $email. Vos données, '
+                  'votre rôle et vos accès sont inchangés.',
       ),
       const SizedBox(height: WoussonSpacing.lg),
       // CE LIEN N'A OUVERT AUCUNE SESSION. Celui qui en avait deja une la
@@ -137,16 +137,16 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
   List<Widget> _moitie(BuildContext context) => <Widget>[
     const WoussonNotification(
       tone: WoussonNotificationTone.warning,
-      title: 'Encore un lien a ouvrir',
+      title: 'Encore un lien à ouvrir',
       message:
-          'Cette moitie est confirmee. Votre organisation demande une '
+          'Cette moitié est confirmée. Votre organisation demande une '
           'confirmation depuis chacune des deux boites : ouvrez le second '
-          'lien, envoye a votre ancienne adresse, pour terminer. Jusque-la, '
-          'la connexion se fait avec l ancienne adresse.',
+          'lien, envoyé à votre ancienne adresse, pour terminer. Jusque-là, '
+          'la connexion se fait avec l’ancienne adresse.',
     ),
     const SizedBox(height: WoussonSpacing.lg),
     WoussonButton.secondary(
-      label: 'Retour a la connexion',
+      label: 'Retour à la connexion',
       expanded: true,
       onPressed: () => context.go('/sign-in'),
     ),
@@ -156,13 +156,13 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
     const WoussonNotification.error(
       title: 'Lien invalide',
       message:
-          'Ce lien a expire ou a deja servi. Votre adresse de connexion n a '
-          'pas change : refaites la demande depuis Parametres, rubrique '
-          'Securite.',
+          'Ce lien a expiré ou a déjà servi. Votre adresse de connexion n’a '
+          'pas change : refaites la demande depuis Paramètres, rubrique '
+          'Sécurité.',
     ),
     const SizedBox(height: WoussonSpacing.lg),
     WoussonButton.primary(
-      label: 'Retour a la connexion',
+      label: 'Retour à la connexion',
       expanded: true,
       onPressed: () => context.go('/sign-in'),
     ),
@@ -178,7 +178,7 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
       ),
       const SizedBox(height: WoussonSpacing.xs),
       Text(
-        'Votre adresse de connexion n a pas change.',
+        'Votre adresse de connexion n’a pas changé.',
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall?.copyWith(
           color: WoussonColors.blueLight,
@@ -186,7 +186,7 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
       ),
       const SizedBox(height: WoussonSpacing.lg),
       WoussonButton.primary(
-        label: 'Reessayer',
+        label: 'Réessayer',
         expanded: true,
         onPressed: () {
           final token = widget.tokenHash;

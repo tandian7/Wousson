@@ -72,27 +72,27 @@ void main() {
       );
     });
 
-    test('le gestionnaire garde les creances, faute d onglet Finances', () {
+    test('le gestionnaire garde les créances, faute d’onglet Finances', () {
       final access = accessFor(OrgRole.farmOperator);
       final onglets = tabsFor(access).map((tab) => tab.path).toSet();
 
       expect(
         onglets,
         isNot(contains('/finance')),
-        reason: 'sans cet onglet, la regle ne doit pas s appliquer',
+        reason: 'sans cet onglet, la règle ne doit pas s’appliquer',
       );
 
       expect(
         extrasFor(access).map((tab) => tab.path),
         contains('/receivables'),
         reason:
-            'retirer Creances a un role qui n a pas l onglet Finances la '
+            'retirer Créances à un rôle qui n’a pas l’onglet Finances la '
             'rendrait injoignable',
       );
     });
   });
 
-  test('rien n est retire sans etre atteignable ailleurs', () {
+  test('rien n’est retire sans être atteignable ailleurs', () {
     // LE VRAI RISQUE DE CE NETTOYAGE. Alleger une liste est facile ; le
     // faire en perdant un ecran l'est tout autant, et ne se voit pas.
     for (final role in OrgRole.values) {
@@ -118,7 +118,7 @@ void main() {
             onTabBar,
             contains(parent),
             reason:
-                '${entry.path} renvoie a $parent, absent de la barre de '
+                '${entry.path} renvoie à $parent, absent de la barre de '
                 '${role.name}',
           );
         }

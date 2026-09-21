@@ -151,7 +151,7 @@ abstract final class NavigationGroups {
         ),
         AppTab(
           path: '/mortality',
-          label: 'Mortalites',
+          label: 'Mortalités',
           icon: Icons.heart_broken_outlined,
           selectedIcon: Icons.heart_broken,
           permission: Permissions.livestockMortalityCreate,
@@ -190,7 +190,7 @@ abstract final class NavigationGroups {
       entries: <AppTab>[
         AppTab(
           path: '/finance',
-          label: 'Vue d ensemble',
+          label: 'Vue d’ensemble',
           icon: Icons.account_balance_wallet_outlined,
           selectedIcon: Icons.account_balance_wallet,
           // `reports.read` alors que la ROUTE exige `finance.read`, plus
@@ -202,7 +202,7 @@ abstract final class NavigationGroups {
         ),
         AppTab(
           path: '/expenses',
-          label: 'Depenses',
+          label: 'Dépenses',
           icon: Icons.payments_outlined,
           selectedIcon: Icons.payments,
           permission: Permissions.financeCreate,
@@ -216,7 +216,7 @@ abstract final class NavigationGroups {
         ),
         AppTab(
           path: '/receivables',
-          label: 'Creances',
+          label: 'Créances',
           icon: Icons.request_quote_outlined,
           selectedIcon: Icons.request_quote,
           permission: Permissions.financeRead,
@@ -340,7 +340,7 @@ abstract final class NavigationGroups {
   ];
 }
 
-/// Groupes reellement affiches : declaration âˆ© permissions.
+/// Groupes reellement affiches : declaration ∩ permissions.
 ///
 /// Un groupe dont aucune entree n'est autorisee DISPARAIT entierement.
 /// Afficher un titre de groupe suivi de rien renseignerait l'utilisateur

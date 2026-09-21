@@ -30,7 +30,7 @@ void main() {
     expect(
       links,
       isNotEmpty,
-      reason: 'APP_DOC_LINKS n a pas pu etre lu dans site.ts',
+      reason: 'APP_DOC_LINKS n’a pas pu être lu dans site.ts',
     );
 
     // Meme jeu de pages des deux cotes : ni page du site oubliee par
@@ -44,7 +44,7 @@ void main() {
       expect(
         page.path,
         links[page.name],
-        reason: 'PublicSitePage.${page.name} ne pointe pas ou le site l attend',
+        reason: 'PublicSitePage.${page.name} ne pointe pas ou le site l’attend',
       );
     }
   });
@@ -71,7 +71,7 @@ void main() {
     }
   });
 
-  test('chaque page legale existe cote site', () {
+  test('chaque page légale existe côté site', () {
     final legal = File(
       '${Directory.current.path}/../web/src/content/legal.ts',
     ).readAsStringSync();
@@ -99,7 +99,7 @@ void main() {
     expect(
       checked,
       3,
-      reason: 'trois pages legales sont ouvertes depuis l application',
+      reason: 'trois pages légales sont ouvertes depuis l’application',
     );
   });
 
@@ -116,7 +116,7 @@ void main() {
     }
   });
 
-  test('une ouverture refusee est rapportee, jamais avalee', () async {
+  test('une ouverture refusée est rapportée, jamais avalée', () async {
     final refuse = PublicSite(
       baseUrl: 'https://wousson.com',
       opener: (_) async => false,
@@ -139,7 +139,7 @@ void main() {
     );
   });
 
-  test("l'adresse figure dans le message d'echec", () {
+  test('l’adresse figure dans le message d’échec', () {
     const site = PublicSite(baseUrl: 'https://wousson.com');
 
     expect(

@@ -15,14 +15,14 @@ void main() {
     closedAt: DateTime(year, month + 1, 3),
   );
 
-  group('Un mois clos ferme toutes ses journees', () {
+  group('Un mois clos ferme toutes ses journées', () {
     final calendar = ClosureCalendar.of(<PeriodClosure>[closureOf(2026, 7)]);
 
     test('le premier jour du mois est clos', () {
       expect(calendar.isClosed(DateTime(2026, 7)), isTrue);
     });
 
-    test('le dernier jour du mois l est aussi', () {
+    test('le dernier jour du mois l’est aussi', () {
       expect(calendar.isClosed(DateTime(2026, 7, 31)), isTrue);
     });
 
@@ -36,11 +36,11 @@ void main() {
       expect(calendar.isClosed(DateTime(2026, 8)), isFalse);
     });
 
-    test('le meme mois d une autre annee reste ouvert', () {
+    test('le même mois d’une autre année reste ouvert', () {
       expect(calendar.isClosed(DateTime(2025, 7, 15)), isFalse);
     });
 
-    test('la cloture se retrouve depuis n importe quel jour du mois', () {
+    test('la clôture se retrouve depuis n’importe quel jour du mois', () {
       expect(calendar.closureFor(DateTime(2026, 7, 18))?.closedAt.day, 3);
       expect(calendar.closureFor(DateTime(2026, 8, 18)), isNull);
     });
@@ -51,7 +51,7 @@ void main() {
     expect(ClosureCalendar.open.all, isEmpty);
   });
 
-  test('les mois clos se lisent du plus recent au plus ancien', () {
+  test('les mois clos se lisent du plus récent au plus ancien', () {
     final calendar = ClosureCalendar.of(<PeriodClosure>[
       closureOf(2026, 5),
       closureOf(2026, 7),
@@ -61,21 +61,21 @@ void main() {
     expect(calendar.all.map((c) => c.month.month).toList(), <int>[7, 6, 5]);
   });
 
-  group('Un mois ne se cloture qu une fois revolu', () {
+  group('Un mois ne se clôture qu’une fois révolu', () {
     // Le 3 octobre : septembre est termine, octobre ne l'est pas.
     final now = DateTime(2026, 10, 3);
 
-    test('le mois ecoule est revolu', () {
+    test('le mois écoulé est révolu', () {
       expect(ClosureCalendar.isElapsed(DateTime(2026, 9), now: now), isTrue);
     });
 
     // SANS CETTE BORNE, un responsable qui cloture le 3 tue son mois en
     // cours -- et il n'y a pas de reouverture.
-    test('le mois en cours ne l est pas', () {
+    test('le mois en cours ne l’est pas', () {
       expect(ClosureCalendar.isElapsed(DateTime(2026, 10), now: now), isFalse);
     });
 
-    test('un mois a venir ne l est pas davantage', () {
+    test('un mois à venir ne l’est pas davantage', () {
       expect(ClosureCalendar.isElapsed(DateTime(2026, 11), now: now), isFalse);
     });
 
@@ -89,33 +89,33 @@ void main() {
       );
     });
 
-    test('un mois deja clos ne se propose plus', () {
+    test('un mois déjà clos ne se propose plus', () {
       final calendar = ClosureCalendar.of(<PeriodClosure>[closureOf(2026, 9)]);
       expect(calendar.canClose(DateTime(2026, 9), now: now), isFalse);
       expect(calendar.canClose(DateTime(2026, 8), now: now), isTrue);
     });
   });
 
-  group('Le statut ne fige plus qu un seul cas', () {
+  group('Le statut ne fige plus qu’un seul cas', () {
     // C'EST LE COEUR DE L'ADR-016. `isEditable` valait auparavant
     // `status == draft` : une ecriture confirmee etait morte des sa
     // confirmation, et le gestionnaire ne pouvait plus se corriger.
-    test('un brouillon et une confirmee se corrigent', () {
+    test('un brouillon et une confirmée se corrigent', () {
       expect(FinancialStatus.draft.isEditable, isTrue);
       expect(FinancialStatus.confirmed.isEditable, isTrue);
     });
 
-    test('une annulee se retablit, donc se modifie', () {
+    test('une annulée se rétablit, donc se modifie', () {
       expect(FinancialStatus.cancelled.isEditable, isTrue);
     });
 
     // Sa contrepartie la designe par `reverses_expense_id` : en changer le
     // montant laisserait les deux moities d'une correction se contredire.
-    test('une contre-passee reste immuable', () {
+    test('une contre-passée reste immuable', () {
       expect(FinancialStatus.reversed.isEditable, isFalse);
     });
 
-    test('seule une confirmee compte dans les totaux', () {
+    test('seule une confirmée compte dans les totaux', () {
       expect(
         FinancialStatus.values.where((s) => s.countsInTotals).toList(),
         <FinancialStatus>[FinancialStatus.confirmed],
@@ -123,12 +123,12 @@ void main() {
     });
   });
 
-  group('Les libelles de date', () {
+  group('Les libellés de date', () {
     test('un mois se nomme en toutes lettres', () {
       expect(formatMonth(DateTime(2026, 9, 30)), 'septembre 2026');
     });
 
-    test('une date de cloture se lit sans zero de tete', () {
+    test('une date de clôture se lit sans zéro de tête', () {
       expect(formatLongDate(DateTime(2026, 10, 3)), '3 octobre 2026');
     });
   });

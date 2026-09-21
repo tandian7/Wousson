@@ -159,16 +159,18 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 | `supabase/tools/` | Scripts qui **écrivent réellement** en base |
 | `apps/web/src/content/` | Contenu du site public, typé et versionné. Les pages le lisent, elles ne l'écrivent pas |
 | `tools/brand/` | Régénération des rasters de marque |
+| `tools/french/` | Reprise des accents : application, messages du serveur, site public. Un seul dictionnaire. Le contrat qui tient dans la durée est le test, pas l'outil |
 
-## Trois contrats vérifiés automatiquement
+## Quatre contrats vérifiés automatiquement
 
 Ces contrôles existent parce qu'une divergence entre deux couches ne se voit pas à la lecture :
 
 * **Permissions** : `supabase/tests/permission-parity.mjs` compare la matrice Dart aux policies, rôle par rôle. Une divergence produit soit un bouton menant à une erreur, soit une fonction inaccessible sans raison.
 * **Secrets** : `apps/app/test/core/config/no_server_secrets_test.dart` échoue si une clé serveur entre dans un build client.
 * **Site public** : `apps/app/test/core/links/public_site_parity_test.dart` lit `APP_DOC_LINKS` dans `apps/web/src/content/site.ts` et le compare aux chemins que Flutter ouvre. Une route renommée sur le site ne casse rien à la compilation : elle produit une page 404 chez le client, sur l'écran où il cherchait de l'aide.
+* **Français** : `apps/app/test/core/i18n/francais_correct_test.dart` échoue si un texte affiché perd son accent ou son apostrophe typographique, dans l'application comme sur le site public. Pendant longtemps, aucun des 1348 littéraux de `lib/` n'en portait — ce n'était pas un défaut d'encodage, mais une habitude d'écriture que rien n'arrêtait. `supabase/tests/unicode-francais.test.mjs` tient l'autre bout : le français traverse la base sans perdre un caractère, et le tri connaît l'alphabet français. **Un message levé par une fonction PostgreSQL s'affiche tel quel chez le client** (`user_message.dart`) : il s'écrit avec ses accents, comme un libellé.
 
-*`sync-contract.mjs` en était un quatrième. Il comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
+*`sync-contract.mjs` en était un aussi. Il comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
 
 `npm run test:mutations` injecte sept failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
 

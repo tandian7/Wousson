@@ -87,8 +87,8 @@ void main() {
     await serveur.fermer();
   });
 
-  group('Demande de reinitialisation', () {
-    test('elle passe par l Edge Function, pas par GoTrue', () async {
+  group('Demande de réinitialisation', () {
+    test('elle passe par l’Edge Function, pas par GoTrue', () async {
       final resultat = await depot.requestPasswordReset('AGENT@Demo.Invalid');
 
       expect(resultat, isA<PasswordResetRequested>());
@@ -101,11 +101,11 @@ void main() {
         '/functions/v1/request-password-reset',
         reason:
             'un chemin /auth/v1/recover signifierait que le SDK a repris la '
-            'main, et donc un jeton PKCE que le serveur ne peut pas verifier',
+            'main, et donc un jeton PKCE que le serveur ne peut pas vérifier',
       );
     });
 
-    test('seule l adresse sort, normalisee', () async {
+    test('seule l’adresse sort, normalisée', () async {
       await depot.requestPasswordReset('  AGENT@Demo.Invalid  ');
 
       final corps = serveur.recues.single.corps;
@@ -113,11 +113,11 @@ void main() {
       expect(
         corps.keys,
         <String>['email'],
-        reason: 'ni mot de passe, ni jeton, ni cle ne doivent partir d ici',
+        reason: 'ni mot de passe, ni jeton, ni clé ne doivent partir d’ici',
       );
     });
 
-    test('une adresse inconnue rend la meme chose qu une adresse connue', () {
+    test('une adresse inconnue rend la même chose qu’une adresse connue', () {
       // Le serveur repond `ok` dans les deux cas : rien a distinguer ici.
       // Le test garde la propriete cote client, ou une regression serait
       // invisible autrement.
@@ -145,7 +145,7 @@ void main() {
     });
 
     test(
-      'une erreur serveur ne pretend pas que le courriel est parti',
+      'une erreur serveur ne prétend pas que le courriel est parti',
       () async {
         serveur
           ..statut = 503
@@ -160,7 +160,7 @@ void main() {
         expect(
           (resultat as PasswordResetUnavailable).reason,
           isNot(contains('SUPABASE')),
-          reason: 'le detail de configuration reste au journal du serveur',
+          reason: 'le détail de configuration reste au journal du serveur',
         );
       },
     );
@@ -183,7 +183,7 @@ void main() {
       });
     });
 
-    test('aucun appel a GoTrue n accompagne le changement', () async {
+    test('aucun appel à GoTrue n’accompagne le changement', () async {
       await depot.changePasswordWithToken(
         tokenHash: 'condensat-abc',
         password: 'nouveaumotdepasse',
@@ -197,12 +197,12 @@ void main() {
       );
     });
 
-    test('un jeton refuse est classe comme tel', () async {
+    test('un jeton refusé est classe comme tel', () async {
       serveur
         ..statut = 400
         ..corpsReponse = <String, dynamic>{
           'code': 'invalid_token',
-          'error': 'Ce lien a expire ou a deja servi.',
+          'error': 'Ce lien a expiré ou a déjà servi.',
         };
 
       final resultat = await depot.changePasswordWithToken(
@@ -215,7 +215,7 @@ void main() {
   });
 
   group('Le SDK ne reprend pas la main', () {
-    test('resetPasswordForEmail n est appele nulle part dans lib/', () {
+    test('resetPasswordForEmail n’est appelé nulle part dans lib/', () {
       // LE TEST DE TRANSPORT NE COUVRE QU UN APPELANT. Un second ecran qui
       // rappellerait le SDK reintroduirait le jeton PKCE sans faire rougir
       // quoi que ce soit.
@@ -242,9 +242,9 @@ void main() {
         fautifs,
         isEmpty,
         reason:
-            'La demande de reinitialisation passe par l Edge Function '
+            'La demande de réinitialisation passe par l’Edge Function '
             'request-password-reset. Le SDK Dart est en flux PKCE : le jeton '
-            'qu il fait ranger n est verifiable par aucun serveur, et le '
+            'qu’il fait ranger n’est vérifiable par aucun serveur, et le '
             'parcours sans session cesse alors de fonctionner.',
       );
     });

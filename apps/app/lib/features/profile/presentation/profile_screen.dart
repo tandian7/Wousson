@@ -53,7 +53,7 @@ class ProfileScreen extends ConsumerWidget {
       loading: () => const WoussonLoader(message: 'Chargement de votre profil'),
       error: (error, _) => WoussonErrorState(
         title: 'Profil indisponible',
-        description: 'Vos informations n ont pas pu etre chargees.',
+        description: 'Vos informations n’ont pas pu être chargées.',
         details: '$error',
         onRetry: () => ref.invalidate(userContextProvider),
       ),
@@ -92,7 +92,7 @@ class _ProfileView extends ConsumerWidget {
         // rarement pour meriter un onglet.
         if (extras.isNotEmpty) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
-          const _SectionTitle('Autres fonctionnalites'),
+          const _SectionTitle('Autres fonctionnalités'),
           const SizedBox(height: WoussonSpacing.sm),
           _LinkGroup(entries: extras),
         ],
@@ -122,7 +122,7 @@ class _ProfileView extends ConsumerWidget {
           const WoussonSiteLinkGroup(entries: SiteSections.company),
 
           const SizedBox(height: WoussonSpacing.lg),
-          const _SectionTitle('Legal'),
+          const _SectionTitle('Légal'),
           const SizedBox(height: WoussonSpacing.sm),
           const WoussonSiteLinkGroup(entries: SiteSections.legal),
 
@@ -168,7 +168,7 @@ class _SignOutButtonState extends ConsumerState<_SignOutButton> {
         // repartirait en pensant sa session fermee.
         _error = describeFailure(
           error,
-          action: 'La deconnexion a echoue.',
+          action: 'La déconnexion a échoué.',
         ).message;
       });
     }
@@ -187,7 +187,7 @@ class _SignOutButtonState extends ConsumerState<_SignOutButton> {
           const SizedBox(height: WoussonSpacing.md),
         ],
         WoussonButton.secondary(
-          label: 'Se deconnecter',
+          label: 'Se déconnecter',
           icon: Icons.logout_outlined,
           expanded: true,
           loading: _busy,
@@ -362,5 +362,5 @@ class _LinkRow extends StatelessWidget {
 String roleLabel(OrgRole? role) => switch (role) {
   OrgRole.farmManager => 'Responsable ferme',
   OrgRole.farmOperator => 'Gestionnaire ferme',
-  null => 'Sans role',
+  null => 'Sans rôle',
 };

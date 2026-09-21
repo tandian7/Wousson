@@ -41,8 +41,8 @@ BusinessDocument invoiceFor({
   final number = sale.documentNumber;
   if (number == null) {
     throw const DocumentNotIssued(
-      'Cette vente est un brouillon : elle n a pas encore de numero de '
-      'facture. Confirmez-la d abord.',
+      'Cette vente est un brouillon : elle n’a pas encore de numéro de '
+      'facture. Confirmez-là d’abord.',
     );
   }
 
@@ -72,11 +72,11 @@ BusinessDocument invoiceFor({
     fields: <DocumentField>[
       if (balance != null) ...<DocumentField>[
         DocumentField(
-          'Montant regle',
+          'Montant réglé',
           formatDocumentAmount(balance.paidAmount, sale.currency),
         ),
         DocumentField(
-          'Reste du',
+          'Reste dû',
           balance.isSettled
               ? 'Solde, plus rien du'
               : formatDocumentAmount(balance.outstanding, sale.currency),
@@ -102,7 +102,7 @@ BusinessDocument receiptFor({
   final number = payment.receiptNumber;
   if (number == null) {
     throw const DocumentNotIssued(
-      'Cet encaissement n a pas de numero de recu.',
+      'Cet encaissement n’a pas de numéro de reçu.',
     );
   }
 
@@ -112,27 +112,27 @@ BusinessDocument receiptFor({
     issuedOn: payment.paidOn,
     issuer: issuer,
     farmName: farmName,
-    counterpartyLabel: 'Recu de',
+    counterpartyLabel: 'Reçu de',
     counterpartyName: sale.customerName ?? 'Client comptant',
     counterpartyPhone: sale.customerPhone,
     lines: <DocumentLine>[
       DocumentLine(
         designation: sale.documentNumber == null
-            ? 'Reglement sur vente du ${formatDocumentDate(sale.occurredOn)}'
-            : 'Reglement de la facture ${sale.documentNumber}',
+            ? 'Règlement sur vente du ${formatDocumentDate(sale.occurredOn)}'
+            : 'Règlement de la facture ${sale.documentNumber}',
         total: payment.amount,
       ),
     ],
     currency: payment.currency,
     total: payment.amount,
-    totalLabel: 'Montant recu',
+    totalLabel: 'Montant reçu',
     fields: <DocumentField>[
-      DocumentField('Mode de reglement', payment.method.label),
+      DocumentField('Mode de règlement', payment.method.label),
       if (payment.externalReference != null)
-        DocumentField('Reference', payment.externalReference!),
+        DocumentField('Référence', payment.externalReference!),
       if (outstandingAfter != null)
         DocumentField(
-          'Reste du',
+          'Reste dû',
           outstandingAfter <= 0
               ? 'Solde, plus rien du'
               : formatDocumentAmount(outstandingAfter, payment.currency),
@@ -155,7 +155,7 @@ BusinessDocument voucherFor({
   final number = movement.voucherNumber;
   if (number == null) {
     throw const DocumentNotIssued(
-      'Ce mouvement est anterieur a la numerotation des bons : il n en a '
+      'Ce mouvement est antérieur à la numérotation des bons : il n’en a '
       'pas.',
     );
   }
@@ -186,7 +186,7 @@ BusinessDocument voucherFor({
     fields: <DocumentField>[
       DocumentField('Nature', movement.type.label),
       if (movement.isReversal)
-        const DocumentField('Correction', 'Annule un mouvement anterieur'),
+        const DocumentField('Correction', 'Annulé un mouvement antérieur'),
       if (authorName != null) DocumentField('Saisi par', authorName),
       if (movement.notes != null) DocumentField('Motif', movement.notes!),
     ],

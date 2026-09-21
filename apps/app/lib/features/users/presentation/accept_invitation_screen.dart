@@ -207,7 +207,7 @@ class _AcceptInvitationScreenState
         await ref.read(authRepositoryProvider).updatePassword(_password.text);
       } on Object {
         _stop(
-          'Votre mot de passe n a pas pu etre enregistre. Reessayez : c est '
+          'Votre mot de passe n’a pas pu être enregistré. Réessayez : c’est '
           'lui qui vous permettra de revenir.',
         );
         return;
@@ -222,8 +222,8 @@ class _AcceptInvitationScreenState
             );
       } on Object {
         _stop(
-          'Votre nom n a pas pu etre enregistre. Reessayez : c est lui qui '
-          'signera vos saisies aupres de votre equipe.',
+          'Votre nom n’a pas pu être enregistré. Réessayez : c’est lui qui '
+          'signera vos saisies aupres de votre équipe.',
         );
         return;
       }
@@ -267,19 +267,19 @@ class _AcceptInvitationScreenState
   /// Ce que l'invite doit faire, pas seulement ce qui a rate.
   static String _explain(InvitationRefusal reason) => switch (reason) {
     InvitationRefusal.unknownOrOtherAccount =>
-      'Cette invitation ne concerne pas ce compte, ou elle n existe plus. '
-          'Verifiez que vous etes connecte avec l adresse invitee.',
+      'Cette invitation ne concerne pas ce compte, ou elle n’existe plus. '
+          'Vérifiez que vous êtes connecte avec l’adresse invitée.',
     InvitationRefusal.expired =>
-      'Cette invitation a expire. Demandez-en une nouvelle au responsable '
+      'Cette invitation a expiré. Demandez-en une nouvelle au responsable '
           'de votre organisation.',
     InvitationRefusal.alreadyUsed =>
-      'Cette invitation a deja ete utilisee. Vous etes sans doute deja '
+      'Cette invitation a déjà été utilisée. Vous êtes sans doute déjà '
           'membre : connectez-vous simplement.',
     InvitationRefusal.otherOrganization =>
-      'Ce compte appartient deja a une autre organisation. Faites-vous '
+      'Ce compte appartient déjà à une autre organisation. Faites-vous '
           'retirer de celle-ci, ou utilisez une autre adresse.',
     InvitationRefusal.unavailable =>
-      'Serveur injoignable. Verifiez votre connexion et reessayez.',
+      'Serveur injoignable. Vérifiez votre connexion et réessayez.',
   };
 
   @override
@@ -374,7 +374,7 @@ class _AcceptInvitationScreenState
   List<Widget> _body(BuildContext context) {
     return switch (_step) {
       _Step.reading => const <Widget>[
-        WoussonLoader(message: 'Verification de votre invitation'),
+        WoussonLoader(message: 'Vérification de votre invitation'),
       ],
 
       // Le lien n'a pas ouvert de session : deja consomme par un antivirus
@@ -385,8 +385,8 @@ class _AcceptInvitationScreenState
         WoussonNotification.error(
           title: 'Connexion requise',
           message:
-              'Ce lien n a pas ouvert de session. Connectez-vous avec l '
-              'adresse invitee : votre invitation vous attend.',
+              'Ce lien n’a pas ouvert de session. Connectez-vous avec l '
+              'adresse invitée : votre invitation vous attend.',
         ),
         const SizedBox(height: WoussonSpacing.lg),
         if (widget.token != null && widget.token!.isNotEmpty)
@@ -401,7 +401,7 @@ class _AcceptInvitationScreenState
         _offer(),
         const SizedBox(height: WoussonSpacing.lg),
         Text(
-          'Creer votre compte',
+          'Créer votre compte',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: WoussonSpacing.md),
@@ -409,7 +409,7 @@ class _AcceptInvitationScreenState
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _firstName,
-          label: 'Prenom',
+          label: 'Prénom',
           enabled: !_submitting,
           onChanged: (_) => setState(() {}),
         ),
@@ -423,7 +423,7 @@ class _AcceptInvitationScreenState
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _phone,
-          label: 'Telephone',
+          label: 'Téléphone',
           helper: 'Facultatif.',
           keyboardType: TextInputType.phone,
           enabled: !_submitting,
@@ -433,7 +433,7 @@ class _AcceptInvitationScreenState
           controller: _password,
           label: 'Mot de passe',
           helper:
-              '$_minimumPassword caracteres au minimum. C est lui qui vous '
+              '$_minimumPassword caractères au minimum. C’est lui qui vous '
               'permettra de revenir.',
           obscureText: true,
           enabled: !_submitting,
@@ -454,7 +454,7 @@ class _AcceptInvitationScreenState
         ],
         const SizedBox(height: WoussonSpacing.lg),
         WoussonButton.primary(
-          label: 'Creer mon compte',
+          label: 'Créer mon compte',
           expanded: true,
           loading: _submitting,
           onPressed: _formComplete && !_submitting ? _submit : null,
@@ -497,12 +497,12 @@ class _AcceptInvitationScreenState
 
       _Step.failed => <Widget>[
         WoussonNotification.error(
-          title: 'Invitation non acceptee',
+          title: 'Invitation non acceptée',
           message: _explain(_refusal ?? InvitationRefusal.unavailable),
         ),
         const SizedBox(height: WoussonSpacing.lg),
         WoussonButton.secondary(
-          label: 'Aller a la connexion',
+          label: 'Aller à la connexion',
           expanded: true,
           onPressed: () => context.go(AppRoutes.signIn),
         ),

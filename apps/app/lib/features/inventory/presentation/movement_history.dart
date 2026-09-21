@@ -78,7 +78,7 @@ class _MovementLineState extends ConsumerState<MovementLine> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            describeFailure(error, action: 'L annulation a echoue.').message,
+            describeFailure(error, action: 'L’annulation a échoué.').message,
           ),
         ),
       );
@@ -93,8 +93,8 @@ class _MovementLineState extends ConsumerState<MovementLine> {
       builder: (context) => AlertDialog(
         title: const Text('Annuler ce mouvement ?'),
         content: const Text(
-          'Le mouvement reste dans l historique. Un mouvement inverse sera '
-          'ecrit a la date du jour pour le compenser : c est ainsi qu une '
+          'Le mouvement reste dans l’historique. Un mouvement inverse sera '
+          'écrit à la date du jour pour le compenser : c’est ainsi qu’une '
           'correction reste tracable.',
         ),
         actions: <Widget>[

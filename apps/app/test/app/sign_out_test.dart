@@ -130,7 +130,7 @@ UserContext _memberContext() => const UserContext(
 /// part.
 Future<void> openAccountAndReachSignOut(WidgetTester tester) async {
   await tester.scrollUntilVisible(
-    find.text('Se deconnecter'),
+    find.text('Se déconnecter'),
     200,
     scrollable: find.byType(Scrollable).first,
   );
@@ -171,7 +171,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('un gestionnaire connecte atteint son ecran Compte', (
+  testWidgets('un gestionnaire connecte atteint son écran Compte', (
     tester,
   ) async {
     await pumpApp(tester);
@@ -182,7 +182,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await openAccountAndReachSignOut(tester);
-    expect(find.text('Se deconnecter'), findsOneWidget);
+    expect(find.text('Se déconnecter'), findsOneWidget);
   });
 
   // SUR TELEPHONE, LE COMPTE NE SE MODIFIE PAS ICI. L'onglet se touche a
@@ -203,24 +203,24 @@ void main() {
 
     expect(find.text('Enregistrer les modifications'), findsNothing);
     expect(find.text('Nom'), findsNothing);
-    expect(find.text('Telephone'), findsNothing);
+    expect(find.text('Téléphone'), findsNothing);
   });
 
-  testWidgets('se deconnecter ramene a l ecran de connexion', (tester) async {
+  testWidgets('se déconnecter ramène à l’écran de connexion', (tester) async {
     await pumpApp(tester);
 
     await tester.tap(find.text('Compte'));
     await tester.pumpAndSettle();
     await openAccountAndReachSignOut(tester);
 
-    await tester.tap(find.text('Se deconnecter'));
+    await tester.tap(find.text('Se déconnecter'));
     await tester.pumpAndSettle();
 
     expect(auth.signOutCalled, isTrue);
     expect(
       find.byType(SignInScreen),
       findsOneWidget,
-      reason: 'la session est fermee : plus aucun ecran metier ne doit rester',
+      reason: 'la session est fermée : plus aucun écran métier ne doit rester',
     );
   });
 
@@ -244,21 +244,21 @@ void main() {
 
     expect(find.text('Enregistrer les modifications'), findsOneWidget);
     expect(
-      find.text('Se deconnecter'),
+      find.text('Se déconnecter'),
       findsNothing,
       reason:
-          'la deconnexion est dans le menu du profil, pas sous le '
+          'la déconnexion est dans le menu du profil, pas sous le '
           'formulaire',
     );
   });
 
-  testWidgets('un serveur injoignable n empeche pas de se deconnecter', (
+  testWidgets('un serveur injoignable n’empeche pas de se déconnecter', (
     tester,
   ) async {
     // Cas du gestionnaire hors zone. La session locale est deja
     // effacee : le rester connecte parce que le serveur ne repond pas
     // serait le pire resultat, il croirait avoir quitte l'application.
-    auth.failAfterLocalClear = 'reseau injoignable';
+    auth.failAfterLocalClear = 'réseau injoignable';
 
     await pumpApp(tester);
 
@@ -266,7 +266,7 @@ void main() {
     await tester.pumpAndSettle();
     await openAccountAndReachSignOut(tester);
 
-    await tester.tap(find.text('Se deconnecter'));
+    await tester.tap(find.text('Se déconnecter'));
     await tester.pumpAndSettle();
 
     expect(find.byType(SignInScreen), findsOneWidget);

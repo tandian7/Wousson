@@ -119,9 +119,9 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
             switch (result) {
               case EmailChangeRequested(:final pendingEmail):
                 _done =
-                    'Un message de confirmation a ete envoye a '
+                    'Un message de confirmation a été envoyé a '
                     '$pendingEmail. Votre adresse actuelle reste valable '
-                    'tant que vous ne l avez pas ouvert.';
+                    'tant que vous ne l’avez pas ouvert.';
               case EmailChangePasswordRefused():
                 _error = 'Mot de passe actuel incorrect.';
               case EmailChangeAddressRefused(:final reason):
@@ -134,7 +134,7 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
           await ref
               .read(authRepositoryProvider)
               .updatePassword(_password.text, currentPassword: _current.text);
-          setState(() => _done = 'Mot de passe modifie.');
+          setState(() => _done = 'Mot de passe modifié.');
       }
 
       _current.clear();
@@ -143,7 +143,7 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
       if (mounted) {
         setState(() {
           _error =
-              'L operation a echoue. Verifiez votre connexion, puis '
+              'L’opération a échoué. Vérifiez votre connexion, puis '
               'reessayez.';
         });
       }
@@ -178,7 +178,7 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Parametres du compte', style: theme.textTheme.titleMedium),
+            Text('Paramètres du compte', style: theme.textTheme.titleMedium),
             const SizedBox(height: WoussonSpacing.md),
 
             SegmentedButton<_Operation>(
@@ -216,15 +216,15 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
                 controller: _email,
                 label: 'Nouvelle adresse de connexion',
                 hint:
-                    'Un message de confirmation y sera envoye. L ancienne '
-                    'adresse reste valable jusque-la.',
+                    'Un message de confirmation y sera envoyé. L’ancienne '
+                    'adresse reste valable jusque-là.',
                 enabled: !_saving,
               )
             else
               SettingsField(
                 controller: _password,
                 label: 'Nouveau mot de passe',
-                hint: 'Huit caracteres au minimum.',
+                hint: 'Huit caractères au minimum.',
                 obscure: true,
                 enabled: !_saving,
               ),
@@ -243,7 +243,7 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
 
             SettingsSaveButton(
               label: _operation == _Operation.email
-                  ? 'Changer l adresse'
+                  ? 'Changer l’adresse'
                   : 'Changer le mot de passe',
               saving: _saving,
               onPressed: _canSubmit ? _submit : null,

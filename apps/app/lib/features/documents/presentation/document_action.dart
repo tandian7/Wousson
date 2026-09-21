@@ -62,7 +62,7 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
 
     return TextButton.icon(
       icon: const Icon(Icons.print_outlined, size: 18),
-      label: Text(_busy ? 'Preparation...' : widget.kind.label),
+      label: Text(_busy ? 'Préparation...' : widget.kind.label),
       onPressed: _busy ? null : _emit,
     );
   }
@@ -78,17 +78,17 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
 
       if (issuer == null) {
         _say(
-          'Aucune organisation rattachee a ce compte : il n y a pas '
-          'd emetteur a inscrire sur la piece.',
+          'Aucune organisation rattachée à ce compte : il n’y a pas '
+          'd’émetteur à inscrire sur la pièce.',
         );
         return;
       }
 
       if (!issuer.isComplete) {
         _say(
-          'Piece non emise : il manque ${_enumerate(issuer.missing)} a la '
-          'fiche de l entreprise. Demandez a Wousson de completer ces '
-          'mentions, sans lesquelles le document n est pas opposable.',
+          'Pièce non émise : il manque ${_enumerate(issuer.missing)} à la '
+          'fiche de l’entreprise. Demandez à Wousson de compléter ces '
+          'mentions, sans lesquelles le document n’est pas opposable.',
         );
         return;
       }
@@ -110,7 +110,7 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
       _say(
         describeFailure(
           error,
-          action: 'La piece n a pas pu etre emise.',
+          action: 'La pièce n’a pas pu être émise.',
         ).message,
       );
     } finally {

@@ -6,9 +6,9 @@ import '../../../core/permissions/roles.dart';
 /// `public.invitations`.
 enum InvitationStatus {
   pending('pending', 'En attente'),
-  accepted('accepted', 'Acceptee'),
-  revoked('revoked', 'Revoquee'),
-  expired('expired', 'Expiree');
+  accepted('accepted', 'Acceptée'),
+  revoked('revoked', 'Révoquée'),
+  expired('expired', 'Expirée');
 
   const InvitationStatus(this.wireName, this.label);
 

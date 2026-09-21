@@ -70,14 +70,14 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
 
   Future<void> _submit() async {
     if (_amount <= 0) {
-      setState(() => _error = 'Indiquez le montant regle.');
+      setState(() => _error = 'Indiquez le montant réglé.');
       return;
     }
 
     final userContext = ref.read(userContextProvider).value;
     final organizationId = userContext?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
       return;
     }
 
@@ -114,7 +114,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'Le reglement n a pas pu etre enregistre.',
+          action: 'Le règlement n’a pas pu être enregistré.',
         ).message;
       });
     }
@@ -141,21 +141,21 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
           children: <Widget>[
             Text(
               settled
-                  ? 'Reglements de cette vente'
-                  : 'Enregistrer un reglement',
+                  ? 'Règlements de cette vente'
+                  : 'Enregistrer un règlement',
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonCard(
-              title: widget.balance.customerName ?? 'Client non renseigne',
+              title: widget.balance.customerName ?? 'Client non renseigné',
               subtitle:
                   'Vente du ${_shortDate(widget.sale.occurredOn)}, '
                   '${formatAmount(widget.balance.totalAmount, currency)}',
               child: Row(
                 children: <Widget>[
                   Text(
-                    settled ? 'Vente soldee' : 'Reste du',
+                    settled ? 'Vente soldée' : 'Reste dû',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: WoussonColors.blueLight,
                     ),
@@ -184,7 +184,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
               const SizedBox.shrink()
             else ...<Widget>[
               WoussonTextField.number(
-                label: 'Montant regle ($currency)',
+                label: 'Montant réglé ($currency)',
                 controller: _amountController,
                 decimal: true,
                 enabled: !_submitting,
@@ -209,17 +209,17 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
               const SizedBox(height: WoussonSpacing.md),
 
               WoussonTextField(
-                label: 'Reference',
+                label: 'Référence',
                 helper:
-                    'Numero de transaction mobile money, bordereau. '
-                    'C est ce qui permet de retrouver un reglement conteste.',
+                    'Numéro de transaction mobile money, bordereau. '
+                    'C’est ce qui permet de retrouver un règlement conteste.',
                 controller: _referenceController,
                 enabled: !_submitting,
               ),
               const SizedBox(height: WoussonSpacing.md),
 
               WoussonDateField(
-                label: 'Date du reglement',
+                label: 'Date du règlement',
                 value: _paidOn,
                 enabled: !_submitting,
                 onPicked: (d) => setState(() => _paidOn = d),
@@ -229,7 +229,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                 const SizedBox(height: WoussonSpacing.md),
                 Text(
                   remaining <= 0
-                      ? 'La vente sera entierement reglee.'
+                      ? 'La vente sera entièrement réglée.'
                       : 'Il restera ${formatAmount(remaining, currency)}.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -250,7 +250,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
 
               const SizedBox(height: WoussonSpacing.xl),
               WoussonButton.action(
-                label: 'Enregistrer le reglement',
+                label: 'Enregistrer le règlement',
                 icon: Icons.check,
                 expanded: true,
                 loading: _submitting,
@@ -306,7 +306,7 @@ class _Receipts extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'REGLEMENTS',
+          'RÈGLEMENTS',
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
             letterSpacing: 0.8,

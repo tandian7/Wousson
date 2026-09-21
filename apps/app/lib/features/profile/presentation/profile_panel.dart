@@ -87,7 +87,7 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
         _saving = false;
         _error = describeFailure(
           error,
-          action: 'L enregistrement a echoue.',
+          action: 'L’enregistrement a échoué.',
         ).message;
       });
     }
@@ -108,7 +108,7 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
         const _Avatar(),
         const SizedBox(height: WoussonSpacing.lg),
 
-        const PanelSection(label: 'Coordonnees'),
+        const PanelSection(label: 'Coordonnées'),
         WoussonTextField(
           controller: _lastName,
           label: 'Nom',
@@ -118,14 +118,14 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _firstName,
-          label: 'Prenom',
+          label: 'Prénom',
           enabled: !_saving,
           onChanged: (_) => setState(() => _saved = false),
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _phone,
-          label: 'Telephone',
+          label: 'Téléphone',
           keyboardType: TextInputType.phone,
           enabled: !_saving,
           onChanged: (_) => setState(() => _saved = false),
@@ -147,7 +147,7 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
         if (_saved) ...<Widget>[
           const WoussonNotification(
             tone: WoussonNotificationTone.success,
-            message: 'Vos informations sont enregistrees.',
+            message: 'Vos informations sont enregistrées.',
           ),
           const SizedBox(height: WoussonSpacing.md),
         ],
@@ -266,14 +266,14 @@ class _AvatarState extends ConsumerState<_Avatar> {
   String _explain(Object error) {
     final text = '$error'.toLowerCase();
     if (text.contains('exceeded') || text.contains('too large')) {
-      return 'Image trop lourde. Deux megaoctets au maximum.';
+      return 'Image trop lourde. Deux mégaoctets au maximum.';
     }
     if (text.contains('mime') || text.contains('type')) {
-      return 'Format refuse. JPEG, PNG ou WebP.';
+      return 'Format refusé. JPEG, PNG ou WebP.';
     }
     return describeFailure(
       error,
-      action: 'La photo n a pas pu etre enregistree.',
+      action: 'La photo n’a pas pu être enregistrée.',
     ).message;
   }
 

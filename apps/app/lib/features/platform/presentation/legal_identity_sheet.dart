@@ -83,7 +83,7 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'L identite legale n a pas pu etre enregistree.',
+          action: 'L’identité légale n’a pas pu être enregistrée.',
         ).message;
       });
     }
@@ -105,13 +105,13 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text('Identite legale', style: theme.textTheme.titleMedium),
+            Text('Identité légale', style: theme.textTheme.titleMedium),
             const SizedBox(height: WoussonSpacing.xs),
             Text(
-              'Ces mentions s impriment en tete des factures, des recus et '
+              'Ces mentions s’impriment en tête des factures, des reçus et '
               'des bons de ${widget.organization.name}. Tant que la raison '
-              'sociale, le NIF, le RCCM et l adresse manquent, le client ne '
-              'peut emettre aucune piece.',
+              'sociale, le NIF, le RCCM et l’adresse manquent, le client ne '
+              'peut émettre aucune pièce.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -120,7 +120,7 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
 
             WoussonTextField(
               label: 'Raison sociale',
-              helper: 'Telle qu elle figure au RCCM.',
+              helper: 'Telle qu’elle figure au RCCM.',
               controller: _controllers['legal_name']!,
               enabled: !_submitting,
             ),
@@ -136,7 +136,7 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
 
             WoussonTextField(
               label: 'NIF',
-              helper: 'Numero d identification fiscale.',
+              helper: 'Numéro d’identification fiscale.',
               controller: _controllers['tax_id']!,
               enabled: !_submitting,
             ),
@@ -150,8 +150,8 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Regime fiscal',
-              helper: 'Tel que le centre des impots l a notifie.',
+              label: 'Régime fiscal',
+              helper: 'Tel que le centre des impôts l’a notifie.',
               controller: _controllers['tax_regime']!,
               enabled: !_submitting,
             ),
@@ -165,7 +165,7 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Telephone',
+              label: 'Téléphone',
               controller: _controllers['phone']!,
               enabled: !_submitting,
             ),

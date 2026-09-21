@@ -9,7 +9,7 @@ enum NotificationKind {
   inventoryLow('inventory_low', 'Rupture de stock', Icons.inventory_2_outlined),
   receivableOverdue(
     'receivable_overdue',
-    'Creance en retard',
+    'Créance en retard',
     Icons.request_quote_outlined,
   ),
   collectionMissing(

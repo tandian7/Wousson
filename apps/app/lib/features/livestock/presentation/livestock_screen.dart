@@ -74,7 +74,7 @@ class LivestockScreen extends ConsumerWidget {
       error: (error, _) => WoussonErrorState(
         title: 'Cheptel indisponible',
         description:
-            'L effectif n a pas pu etre lu. Verifiez votre connexion, puis '
+            'L’effectif n’a pas pu être lu. Vérifiez votre connexion, puis '
             'reessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(farmPopulationProvider(farmId)),
@@ -92,10 +92,10 @@ class LivestockScreen extends ConsumerWidget {
             icon: Icons.pets_outlined,
             title: 'Aucune poule',
             description:
-                'Declarez la mise en place du cheptel. C est elle qui porte '
-                'l effectif de depart, et tout se compte a partir d elle.',
+                'Déclarez la mise en place du cheptel. C’est elle qui porte '
+                'l’effectif de départ, et tout se compte à partir d’elle.',
             actionLabel: access.can(Permissions.livestockMovementCreate)
-                ? 'Declarer la mise en place'
+                ? 'Déclarer la mise en place'
                 : null,
             onAction: access.can(Permissions.livestockMovementCreate)
                 ? () => _openArrivalSheet(context, farmId)
@@ -167,7 +167,7 @@ class _PopulationCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
             child: Text(
-              'poules presentes',
+              'poules présentes',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -202,12 +202,12 @@ class _MortalityCard extends ConsumerWidget {
     final metrics = ref.watch(livestockMetricsProvider(query));
 
     return WoussonCard(
-      title: 'Mortalite',
+      title: 'Mortalité',
       subtitle: 'Ce mois-ci',
       child: metrics.when(
         loading: () => const WoussonLoader.inline(),
         error: (error, _) => Text(
-          'Le taux de mortalite n a pas pu etre lu.',
+          'Le taux de mortalité n’a pas pu être lu.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -219,7 +219,7 @@ class _MortalityCard extends ConsumerWidget {
           return MetricGrid(
             tiles: <Widget>[
               MetricTile(
-                label: 'Taux de mortalite',
+                label: 'Taux de mortalité',
                 // Le tiret n'est pas un zero : « aucune mortalite » et
                 // « effectif inconnu » appellent des reactions opposees.
                 value: latest?.mortalityRatePercent?.toStringAsFixed(2),
@@ -257,7 +257,7 @@ class _EventHistory extends StatelessWidget {
     return events.when(
       loading: () => const WoussonLoader.inline(),
       error: (error, _) => Text(
-        'Les mouvements n ont pas pu etre lus.',
+        'Les mouvements n’ont pas pu être lus.',
         style: theme.textTheme.bodySmall?.copyWith(
           color: WoussonColors.blueLight,
         ),
@@ -272,7 +272,7 @@ class _EventHistory extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             _MovementList(
-              title: 'MOUVEMENTS D ENTREE',
+              title: 'MOUVEMENTS D’ENTRÉE',
               events: entering,
               entering: true,
             ),
@@ -366,8 +366,8 @@ class _MovementList extends StatelessWidget {
     final label = switch (event.type) {
       LivestockEventType.arrival =>
         event.isInitial ? 'Mise en place' : 'Arrivage',
-      LivestockEventType.mortality => 'Mortalite',
-      LivestockEventType.culling => 'Reforme',
+      LivestockEventType.mortality => 'Mortalité',
+      LivestockEventType.culling => 'Réforme',
       LivestockEventType.transferIn => 'Transfert entrant',
       LivestockEventType.transferOut => 'Transfert sortant',
     };

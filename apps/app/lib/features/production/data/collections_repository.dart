@@ -15,8 +15,8 @@ class CollectionAlreadyRecorded implements Exception {
 
   @override
   String toString() => existing == null
-      ? 'une collecte existe deja pour ce jour'
-      : 'une collecte de ${existing!.totalEggs} oeufs existe deja pour ce jour';
+      ? 'une collecte existe déjà pour ce jour'
+      : 'une collecte de ${existing!.totalEggs} œufs existe déjà pour ce jour';
 }
 
 /// Acces aux collectes, directement sur Supabase.
@@ -123,14 +123,14 @@ class CollectionsRepository {
       throw ArgumentError.value(
         0,
         'trays/units',
-        'une collecte vide est une saisie erronee, pas une journee sans ponte',
+        'une collecte vide est une saisie erronée, pas une journée sans ponte',
       );
     }
     if (collection.broken + collection.dirty > collection.totalEggs) {
       throw ArgumentError.value(
         collection.broken + collection.dirty,
         'broken/dirty',
-        'on ne peut pas casser plus d oeufs qu on n en a ramasses',
+        'on ne peut pas casser plus d œufs qu’on n’en a ramassés',
       );
     }
 
@@ -176,14 +176,14 @@ class CollectionsRepository {
       throw ArgumentError.value(
         0,
         'trays/units',
-        'une collecte vide est une saisie erronee, pas une journee sans ponte',
+        'une collecte vide est une saisie erronée, pas une journée sans ponte',
       );
     }
     if (broken + dirty > trays * 30 + units) {
       throw ArgumentError.value(
         broken + dirty,
         'broken/dirty',
-        'on ne peut pas casser plus d oeufs qu on n en a ramasses',
+        'on ne peut pas casser plus d œufs qu’on n’en a ramassés',
       );
     }
 

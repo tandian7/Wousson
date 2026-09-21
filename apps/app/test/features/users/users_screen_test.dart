@@ -160,9 +160,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('Les trois etats ne se confondent pas', () {
+  group('Les trois états ne se confondent pas', () {
     testWidgets(
-      "l'administrateur plateforme lit « aucune organisation », pas « aucun "
+      'l’administrateur plateforme lit « aucune organisation », pas « aucun '
       'utilisateur »',
       (tester) async {
         await pump(
@@ -177,7 +177,7 @@ void main() {
           findsNothing,
           reason:
               'lui dire que son organisation est vide serait un mensonge : '
-              'il n en a pas',
+              'il n’en a pas',
         );
       },
     );
@@ -195,7 +195,7 @@ void main() {
       },
     );
 
-    testWidgets('une organisation reelle mais vide propose d inviter', (
+    testWidgets('une organisation réelle mais vide propose d’inviter', (
       tester,
     ) async {
       await pump(tester, context: memberContext());
@@ -255,7 +255,7 @@ void main() {
       expect(
         find.text('Inviter'),
         findsNothing,
-        reason: 'users.manage est reserve au responsable',
+        reason: 'users.manage est réserve au responsable',
       );
     });
 
@@ -369,7 +369,7 @@ void main() {
   });
 
   group('Statut des membres', () {
-    testWidgets('un membre desactive reste visible, marque comme tel', (
+    testWidgets('un membre désactivé reste visible, marque comme tel', (
       tester,
     ) async {
       await pump(
@@ -384,13 +384,13 @@ void main() {
 
       // `docs/roles-access.md` : l'historique doit rester attribuable.
       expect(find.text('Mariama Diallo'), findsOneWidget);
-      expect(find.text('Desactive'), findsOneWidget);
+      expect(find.text('Désactivé'), findsOneWidget);
     });
   });
 
   group('Expiration des invitations', () {
     test(
-      'une invitation depassee est dite expiree, sans attendre le serveur',
+      'une invitation dépassée est dite expirée, sans attendre le serveur',
       () {
         final invitation = Invitation(
           id: 'inv-1',
@@ -403,7 +403,7 @@ void main() {
 
         final after = DateTime.utc(2026, 3);
         expect(invitation.isExpiredAt(after), isTrue);
-        expect(invitation.labelAt(after), 'Expiree');
+        expect(invitation.labelAt(after), 'Expirée');
         expect(invitation.canBeRevokedAt(after), isFalse);
 
         final before = DateTime.utc(2026, 1, 15);

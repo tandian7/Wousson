@@ -6,13 +6,13 @@ import { APP_URL, FOOTER_COLUMNS, SITE_NAME } from '@/content/site';
 /**
  * Pied de page.
  *
- * QUATRE COLONNES : le produit, les ressources, l'entreprise, le légal.
+ * QUATRE COLONNES : le produit, les ressources, l’entreprise, le légal.
  * Une liste plate obligeait à lire dix libellés pour en trouver un ; des
- * en-têtes permettent de viser la bonne colonne d'abord.
+ * en-têtes permettent de viser la bonne colonne d’abord.
  *
- * LE CONTACT N'EST PAS INVENTÉ. Aucune adresse n'est affichée tant que
- * l'éditeur n'en a pas fourni une : un courriel qui ne répond pas est pire
- * qu'un lien vers la page qui explique à qui s'adresser.
+ * LE CONTACT N’EST PAS INVENTÉ. Aucune adresse n’est affichée tant que
+ * l’éditeur n’en a pas fourni une : un courriel qui ne répond pas est pire
+ * qu’un lien vers la page qui explique à qui s’adresser.
  */
 export function SiteFooter() {
   const year = new Date().getFullYear();

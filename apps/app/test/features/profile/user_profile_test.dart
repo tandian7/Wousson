@@ -12,14 +12,14 @@ UserProfile withName(String? fullName) =>
 void main() {
   _cheminDeLaPhoto();
 
-  test('un nom simple se decoupe en prenom puis nom', () {
+  test('un nom simple se découpe en prénom puis nom', () {
     final profile = withName('Mamadou Diallo');
 
     expect(profile.firstName, 'Mamadou');
     expect(profile.lastName, 'Diallo');
   });
 
-  test('un nom compose reste entier du cote du nom', () {
+  test('un nom compose reste entier du côté du nom', () {
     // Le patronyme peut tenir en plusieurs mots : « Diallo Barry » ne se
     // coupe pas.
     final profile = withName('Mamadou Diallo Barry');
@@ -28,7 +28,7 @@ void main() {
     expect(profile.lastName, 'Diallo Barry');
   });
 
-  test('un seul mot est un prenom, pas un nom tronque', () {
+  test('un seul mot est un prénom, pas un nom tronqué', () {
     final profile = withName('Mamadou');
 
     expect(profile.firstName, 'Mamadou');
@@ -41,7 +41,7 @@ void main() {
     expect(withName('   ').firstName, isNull);
   });
 
-  test('la saisie et l affichage font un aller-retour', () {
+  test('la saisie et l’affichage font un aller-retour', () {
     const prenom = 'Fatoumata';
     const nom = 'Camara';
 
@@ -53,14 +53,14 @@ void main() {
     expect(profile.lastName, nom);
   });
 
-  test('un champ vide ne laisse pas d espace en trop', () {
+  test('un champ vide ne laisse pas d’espace en trop', () {
     expect(UserProfile.joinName('Mamadou', ''), 'Mamadou');
     expect(UserProfile.joinName('', 'Diallo'), 'Diallo');
     expect(UserProfile.joinName('  Mamadou ', ' Diallo '), 'Mamadou Diallo');
     expect(UserProfile.joinName('', ''), '');
   });
 
-  test('un prenom compose retombe du cote du nom', () {
+  test('un prénom compose retombe du côté du nom', () {
     // LIMITE CONNUE, ecrite pour qu'elle ne surprenne pas : une seule
     // colonne ne peut pas porter deux champs sans ambiguite. La corriger
     // demande `first_name` et `last_name` en base.
@@ -86,7 +86,7 @@ void _cheminDeLaPhoto() {
       expect(profile.avatarPath!.split('/').first, profile.id);
     });
 
-    test('un profil sans photo n en invente pas', () {
+    test('un profil sans photo n’en invente pas', () {
       const profile = UserProfile(id: 'u1');
 
       expect(profile.avatarPath, isNull);
@@ -95,7 +95,7 @@ void _cheminDeLaPhoto() {
     // UN NOM NEUF A CHAQUE DEPOT, jamais `avatar.jpg` ecrase. Une URL
     // signee reste valable une heure : en reutilisant le meme objet, un
     // lien encore vivant montrerait la nouvelle photo.
-    test('le nom de fichier n est pas fixe', () {
+    test('le nom de fichier n’est pas fixe', () {
       const ancien = UserProfile(id: 'u1', avatarPath: 'u1/3f2b.jpg');
       const nouveau = UserProfile(id: 'u1', avatarPath: 'u1/9c4d.jpg');
 

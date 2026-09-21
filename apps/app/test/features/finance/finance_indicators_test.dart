@@ -64,7 +64,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('aucun montant ne passe a la ligne', (tester) async {
+  testWidgets('aucun montant ne passe à la ligne', (tester) async {
     await pumpAt(tester, const Size(360, 900));
 
     expect(tester.takeException(), isNull);
@@ -90,9 +90,9 @@ void main() {
     await pumpAt(tester, const Size(360, 900));
 
     expect(find.text('VENTES'), findsOneWidget);
-    expect(find.text('DEPENSES'), findsOneWidget);
+    expect(find.text('DÉPENSES'), findsOneWidget);
     expect(find.text('MARGE'), findsOneWidget);
-    expect(find.text('TOTAL DES CREANCES'), findsOneWidget);
+    expect(find.text('TOTAL DES CRÉANCES'), findsOneWidget);
   });
 }
 

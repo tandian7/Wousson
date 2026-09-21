@@ -19,7 +19,7 @@ enum SettingsTab {
     Icons.person_outline,
     hiddenWithSidebar: true,
   ),
-  security('securite', 'Securite', Icons.lock_outline),
+  security('securite', 'Sécurité', Icons.lock_outline),
   notifications('notifications', 'Notifications', Icons.notifications_outlined),
   operations(
     'exploitation',

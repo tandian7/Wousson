@@ -61,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('sur telephone, les quatre faits sont a l ecran', (tester) async {
+  testWidgets('sur téléphone, les quatre faits sont à l’écran', (tester) async {
     await pumpAt(tester, const Size(360, 800));
 
     expect(find.text('Mariama Diallo'), findsOneWidget);
@@ -69,9 +69,9 @@ void main() {
     // Sur telephone, le libelle precede sa valeur sur la meme ligne. En
     // tableau, il passe en tete de colonne et prend la casse d'un
     // en-tete -- d'ou deux graphies, verifiees separement.
-    expect(find.text('Regle'), findsOneWidget);
+    expect(find.text('Réglé'), findsOneWidget);
     expect(find.text('Restant'), findsOneWidget);
-    expect(find.text('Duree'), findsOneWidget);
+    expect(find.text('Durée'), findsOneWidget);
 
     // 900 000 - 350 000 : le reste du est calcule, jamais stocke.
     expect(find.text('350 000'), findsOneWidget);
@@ -81,14 +81,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('sur grand ecran, les colonnes sont alignees', (tester) async {
+  testWidgets('sur grand écran, les colonnes sont alignées', (tester) async {
     await pumpAt(tester, const Size(900, 800));
 
     // Les libelles passent en tete de tableau, une seule fois.
     expect(find.text('CLIENT'), findsOneWidget);
-    expect(find.text('REGLE'), findsOneWidget);
+    expect(find.text('RÉGLÉ'), findsOneWidget);
     expect(find.text('RESTANT'), findsOneWidget);
-    expect(find.text('DUREE'), findsOneWidget);
+    expect(find.text('DURÉE'), findsOneWidget);
 
     expect(find.text('Mariama Diallo'), findsOneWidget);
     expect(find.text('550 000'), findsOneWidget);

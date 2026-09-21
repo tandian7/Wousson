@@ -7,9 +7,9 @@ import '../../livestock/domain/livestock_event.dart' show asDate;
 /// Miroir de l'enum PostgreSQL `inventory_category`.
 enum InventoryCategory {
   feed('feed', 'Aliment'),
-  health('health', 'Sante animale'),
-  energy('energy', 'Energie'),
-  equipment('equipment', 'Materiel'),
+  health('health', 'Santé animale'),
+  energy('energy', 'Énergie'),
+  equipment('equipment', 'Matériel'),
   packaging('packaging', 'Emballage'),
   other('other', 'Autre');
 
@@ -21,7 +21,7 @@ enum InventoryCategory {
   static InventoryCategory fromWire(String value) => values.firstWhere(
     (c) => c.wireName == value,
     orElse: () =>
-        throw ArgumentError.value(value, 'value', 'categorie inconnue'),
+        throw ArgumentError.value(value, 'value', 'catégorie inconnue'),
   );
 }
 
@@ -199,7 +199,7 @@ class InventoryMovement {
     this.reversesMovementId,
     this.notes,
     this.voucherNumber,
-  }) : assert(quantity > 0, 'un mouvement porte une quantite positive');
+  }) : assert(quantity > 0, 'un mouvement porte une quantité positive');
 
   factory InventoryMovement.fromRow(Map<String, dynamic> row) =>
       InventoryMovement(

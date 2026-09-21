@@ -148,7 +148,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('changer son mot de passe deconnecte les autres appareils', (
+  testWidgets('changer son mot de passe déconnecté les autres appareils', (
     tester,
   ) async {
     await monter(tester);
@@ -174,7 +174,7 @@ void main() {
     expect(
       auth.autresSessionsFermees,
       1,
-      reason: 'le changement de mot de passe doit revoquer les autres sessions',
+      reason: 'le changement de mot de passe doit révoquer les autres sessions',
     );
 
     // L'ORDRE COMPTE. Revoquer avant de changer laisserait une fenetre ou
@@ -187,7 +187,7 @@ void main() {
     expect(auth.deconnexionsLocales, 0);
   });
 
-  testWidgets('l ancien mot de passe part avec le nouveau', (tester) async {
+  testWidgets('l’ancien mot de passe part avec le nouveau', (tester) async {
     await monter(tester);
 
     // CE QUI CASSAIT LE CHANGEMENT DEPUIS LES PARAMETRES. L'ecran verifiait
@@ -229,7 +229,7 @@ void main() {
     expect(
       tester
           .widget<OutlinedButton>(
-            find.widgetWithText(OutlinedButton, 'Changer l adresse'),
+            find.widgetWithText(OutlinedButton, 'Changer l’adresse'),
           )
           .onPressed,
       isNull,

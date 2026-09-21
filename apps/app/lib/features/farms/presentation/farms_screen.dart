@@ -49,8 +49,8 @@ class FarmsScreen extends ConsumerWidget {
       error: (error, _) => WoussonErrorState(
         title: 'Fermes indisponibles',
         description:
-            'La liste des fermes n a pas pu etre lue. Verifiez votre '
-            'connexion, puis reessayez.',
+            'La liste des fermes n’a pas pu être lue. Vérifiez votre '
+            'connexion, puis réessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(accessibleFarmsProvider),
       ),
@@ -60,8 +60,8 @@ class FarmsScreen extends ConsumerWidget {
             icon: Icons.warehouse_outlined,
             title: 'Aucune ferme',
             description:
-                'Votre organisation n a pas encore de ferme, ou aucune ne '
-                'vous a ete rattachee. Contactez Wousson pour en ouvrir '
+                'Votre organisation n’a pas encore de ferme, ou aucune ne '
+                'vous a été rattachée. Contactez Wousson pour en ouvrir '
                 'une.',
           );
         }
@@ -128,7 +128,7 @@ class _FarmCard extends StatelessWidget {
           // Une ferme fermee n'est pas une ferme absente : elle garde son
           // historique, et le dire evite de croire a une disparition.
           if (!farm.isActive)
-            const WoussonBadge(label: 'Fermee', tone: WoussonBadgeTone.pending)
+            const WoussonBadge(label: 'Fermée', tone: WoussonBadgeTone.pending)
           else if (isCurrent)
             const WoussonBadge(
               label: 'En cours',

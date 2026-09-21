@@ -27,13 +27,13 @@ AccessControl _member(
 
 void main() {
   group('Utilisateur non connecte', () {
-    test('ne dispose d aucune permission', () {
+    test('ne dispose d’aucune permission', () {
       const access = AccessControl.signedOut();
       for (final permission in Permissions.all) {
         expect(
           access.can(permission),
           isFalse,
-          reason: '$permission ne devrait pas etre accordee hors session',
+          reason: '$permission ne devrait pas être accordée hors session',
         );
       }
     });
@@ -72,20 +72,20 @@ void main() {
     // LES QUATRE DROITS REPRIS A L'AGENT TERRAIN (ADR-020). Ils ne sont
     // pas un supplement de confort : sans eux, une ferme sans agent ne
     // pouvait enregistrer ni sa collecte du soir ni ses mortalites.
-    test('produit la donnee de base : collecte, mortalite, aliment', () {
+    test('produit la donnée de base : collecte, mortalité, aliment', () {
       expect(access.can(Permissions.productionCreate), isTrue);
       expect(access.can(Permissions.productionUpdate), isTrue);
       expect(access.can(Permissions.livestockMortalityCreate), isTrue);
       expect(access.can(Permissions.inventoryConsume), isTrue);
     });
 
-    test('ne cree pas de ferme et ne gere pas les utilisateurs', () {
+    test('ne créé pas de ferme et ne gère pas les utilisateurs', () {
       expect(access.can(Permissions.farmsCreate), isFalse);
       expect(access.can(Permissions.usersManage), isFalse);
       expect(access.can(Permissions.invitationsRead), isFalse);
     });
 
-    test('ne lit pas le journal d audit', () {
+    test('ne lit pas le journal d’audit', () {
       expect(access.can(Permissions.auditRead), isFalse);
     });
   });
@@ -94,7 +94,7 @@ void main() {
     late AccessControl access;
     setUp(() => access = _member(OrgRole.farmManager));
 
-    test('gere ses fermes, ses utilisateurs, et lit l audit', () {
+    test('gère ses fermes, ses utilisateurs, et lit l’audit', () {
       expect(access.can(Permissions.farmsUpdate), isTrue);
       expect(access.can(Permissions.usersManage), isTrue);
       expect(access.can(Permissions.auditRead), isTrue);
@@ -104,22 +104,22 @@ void main() {
     // -- effectif de depart, perimetre, membres -- sans quoi elle entre
     // dans les moyennes de l'organisation avec un effectif nul. C'est
     // Wousson qui s'en charge, et la policy le refuse aussi.
-    test('il n ouvre pas de ferme', () {
+    test('il n’ouvre pas de ferme', () {
       expect(access.can(Permissions.farmsCreate), isFalse);
     });
 
-    test('ne touche ni aux parametres globaux ni a la facturation', () {
+    test('ne touche ni aux paramètres globaux ni à la facturation', () {
       expect(access.can(Permissions.organizationsManage), isFalse);
       expect(access.can(Permissions.billingManage), isFalse);
     });
 
-    test('consulte l abonnement sans le gerer', () {
+    test('consulte l’abonnement sans le gérer', () {
       expect(access.can(Permissions.billingRead), isTrue);
       expect(access.can(Permissions.billingManage), isFalse);
     });
   });
 
-  group('Equipe plateforme', () {
+  group('Équipe plateforme', () {
     const access = AccessControl(AccessScope.platform(userId: 'staff-1'));
 
     test('administre les organisations et la facturation', () {
@@ -128,7 +128,7 @@ void main() {
       expect(access.can(Permissions.usersManage), isTrue);
     });
 
-    test('n accede a aucune donnee metier', () {
+    test('n’accede à aucune donnée métier', () {
       for (final permission in <String>[
         Permissions.productionRead,
         Permissions.productionCreate,
@@ -140,22 +140,22 @@ void main() {
           access.can(permission),
           isFalse,
           reason:
-              '$permission : ADR-004 reserve les donnees metier a un acces '
-              'audite, jamais a une lecture directe',
+              '$permission : ADR-004 réserve les données métier à un accès '
+              'audité, jamais à une lecture directe',
         );
       }
     });
   });
 
-  group('Perimetre ferme', () {
-    test('une permission ne s applique qu aux fermes du perimetre', () {
+  group('Périmètre ferme', () {
+    test('une permission ne s’applique qu’aux fermes du périmètre', () {
       final access = _member(OrgRole.farmOperator, farms: <String>{_farmA});
       expect(access.can(Permissions.financeCreate), isTrue);
       expect(access.canInFarm(Permissions.financeCreate, _farmA), isTrue);
       expect(access.canInFarm(Permissions.financeCreate, _farmB), isFalse);
     });
 
-    test('un perimetre large ne cree pas de permission absente', () {
+    test('un périmètre large ne créé pas de permission absente', () {
       final access = _member(
         OrgRole.farmOperator,
         farms: <String>{_farmA, _farmB},
@@ -164,7 +164,7 @@ void main() {
       expect(access.canInFarm(Permissions.reportsRead, _farmB), isFalse);
     });
 
-    test('l organisation d un tiers reste hors de portee', () {
+    test('l’organisation d’un tiers reste hors de portée', () {
       final access = _member(OrgRole.farmManager);
       expect(access.canInOrganization(Permissions.usersManage, _orgA), isTrue);
       expect(access.canInOrganization(Permissions.usersManage, _orgB), isFalse);
@@ -205,7 +205,7 @@ void main() {
       );
     });
 
-    test('un role inconnu venu de l API ne devient jamais un acces', () {
+    test('un rôle inconnu venu de l’API ne devient jamais un accès', () {
       expect(OrgRole.tryParse('platform_admin'), isNull);
       expect(OrgRole.tryParse('super_admin'), isNull);
       // Le role retire par l'ADR-020. La valeur survit dans le type
@@ -229,19 +229,19 @@ void main() {
   });
 
   group('Coherence du catalogue', () {
-    test('toute permission accordee existe au catalogue', () {
+    test('toute permission accordée existe au catalogue', () {
       for (final entry in PermissionMatrix.asMap.entries) {
         for (final permission in entry.value) {
           expect(
             Permissions.all,
             contains(permission),
-            reason: '${entry.key} recoit "$permission", absente du catalogue',
+            reason: '${entry.key} reçoit "$permission", absente du catalogue',
           );
         }
       }
     });
 
-    test('aucune permission n est orpheline', () {
+    test('aucune permission n’est orpheline', () {
       final granted = <String>{
         for (final set in PermissionMatrix.asMap.values) ...set,
       };
@@ -249,7 +249,7 @@ void main() {
       expect(
         orphans,
         isEmpty,
-        reason: 'permissions accordees a personne : $orphans',
+        reason: 'permissions accordées à personne : $orphans',
       );
     });
 
@@ -266,7 +266,7 @@ void main() {
     // sens, pour qu'un elargissement « pratique » ne la defasse pas en
     // silence.
 
-    test('la donnee de base appartient au seul gestionnaire', () {
+    test('la donnée de base appartient au seul gestionnaire', () {
       final operatorOnly = <String>{
         // `production.create` a quitte cette liste un temps, puis y est
         // revenu : la saisie de la collecte avait ete ouverte au
@@ -290,12 +290,12 @@ void main() {
         ).intersection(operatorOnly),
         isEmpty,
         reason:
-            'le responsable ne doit pas pouvoir produire la donnee de base : '
-            'c est le geste du gestionnaire, et lui seul',
+            'le responsable ne doit pas pouvoir produire la donnée de base : '
+            'c’est le geste du gestionnaire, et lui seul',
       );
     });
 
-    test('le responsable ne produit aucune donnee de terrain', () {
+    test('le responsable ne produit aucune donnée de terrain', () {
       // CE QU'IL LIT N'EST PAS CE QU'IL ECRIT. Compter les oeufs, declarer
       // une mortalite, sortir de l'aliment : trois gestes de l'agent. Les
       // partager rendrait indiscernable qui a reellement fait quoi, et
@@ -337,11 +337,11 @@ void main() {
           OrgRole.farmOperator,
         ).intersection(managerOnly),
         isEmpty,
-        reason: 'ouvrir une ferme ou nommer quelqu un est une decision',
+        reason: 'ouvrir une ferme ou nommer quelqu’un est une décision',
       );
     });
 
-    test('le mouvement de cheptel se partage, la mortalite jamais', () {
+    test('le mouvement de cheptel se partage, la mortalité jamais', () {
       // LA MORTALITE RESTE HORS DE PORTEE DU RESPONSABLE : constater une
       // mort est un geste de terrain, et c'est le gestionnaire qui est sur
       // le terrain. Le mouvement, lui, est une ecriture administrative --
@@ -363,7 +363,7 @@ void main() {
       );
     });
 
-    test('les stocks et les ecritures appartiennent au seul gestionnaire', () {
+    test('les stocks et les écritures appartiennent au seul gestionnaire', () {
       final operatorOnly = <String>{
         Permissions.inventoryCreate,
         Permissions.inventoryUpdate,
@@ -385,7 +385,7 @@ void main() {
       );
     });
 
-    test('aucun role client ne contient un autre', () {
+    test('aucun rôle client ne contient un autre', () {
       // La propriete generale, qui rattraperait un elargissement qu'aucun
       // des tests ci-dessus ne vise nommement. Elle vaut surtout depuis
       // qu'ils ne sont que deux : un role entierement contenu dans l'autre
@@ -399,8 +399,8 @@ void main() {
             ).difference(PermissionMatrix.forOrgRole(a)),
             isNotEmpty,
             reason:
-                '${b.wireName} serait entierement contenu dans '
-                '${a.wireName} : les deux roles feraient double emploi',
+                '${b.wireName} serait entièrement contenu dans '
+                '${a.wireName} : les deux rôles feraient double emploi',
           );
         }
       }

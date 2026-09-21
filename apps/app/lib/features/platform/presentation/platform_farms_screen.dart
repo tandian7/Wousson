@@ -97,7 +97,7 @@ class PlatformFarmsScreen extends ConsumerWidget {
       error: (error, _) => WoussonErrorState(
         title: 'Fermes indisponibles',
         description:
-            'La liste n a pas pu etre lue. Verifiez votre connexion, puis '
+            'La liste n’a pas pu être lue. Vérifiez votre connexion, puis '
             'reessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(platformFarmsProvider),
@@ -108,8 +108,8 @@ class PlatformFarmsScreen extends ConsumerWidget {
             icon: Icons.warehouse_outlined,
             title: 'Aucune ferme',
             description:
-                'Aucune organisation cliente n a encore de ferme. Ouvrez-en '
-                'une depuis la fiche d une organisation.',
+                'Aucune organisation cliente n’à encore de ferme. Ouvrez-en '
+                'une depuis la fiche d’une organisation.',
           );
         }
 
@@ -176,7 +176,7 @@ class _FarmRow extends StatelessWidget {
           Row(
             children: <Widget>[
               WoussonBadge(
-                label: row.farm.isActive ? 'Ferme active' : 'Ferme fermee',
+                label: row.farm.isActive ? 'Ferme active' : 'Ferme fermée',
                 tone: row.farm.isActive
                     ? WoussonBadgeTone.positive
                     : WoussonBadgeTone.pending,
@@ -195,10 +195,10 @@ class _FarmRow extends StatelessWidget {
   }
 
   static String _statusLabel(String status) => switch (status) {
-    'active' => 'A jour',
-    'trialing' => 'Periode d essai',
+    'active' => 'À jour',
+    'trialing' => 'Période d’essai',
     'past_due' => 'En retard',
-    'cancelled' || 'canceled' => 'Resilie',
+    'cancelled' || 'canceled' => 'Résilié',
     final other => other,
   };
 

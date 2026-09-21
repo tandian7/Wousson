@@ -75,8 +75,8 @@ void main() {
     await client.dispose();
   });
 
-  group('Chaine reelle : login vers permissions', () {
-    test('un responsable resout son organisation et ses droits', () async {
+  group('Chaine réelle : login vers permissions', () {
+    test('un responsable résout son organisation et ses droits', () async {
       await client.auth.signInWithPassword(
         email: _manager,
         password: _password,
@@ -100,7 +100,7 @@ void main() {
       expect(access.can(Permissions.auditRead), isTrue);
     });
 
-    test('un gestionnaire est limite a sa ferme', () async {
+    test('un gestionnaire est limite à sa ferme', () async {
       await client.auth.signInWithPassword(
         email: _operator,
         password: _password,
@@ -119,7 +119,7 @@ void main() {
     // Ce compte etait l'agent terrain de la demonstration. La migration de
     // l'ADR-020 l'a fait gestionnaire : il garde ses gestes de terrain et
     // n'obtient rien de ce qui releve du responsable.
-    test('l ancien agent terrain resout en gestionnaire', () async {
+    test('l’ancien agent terrain résout en gestionnaire', () async {
       await client.auth.signInWithPassword(
         email: _formerAgent,
         password: _password,
@@ -138,8 +138,8 @@ void main() {
     });
   });
 
-  group('Le perimetre vient du serveur', () {
-    test('les fermes resolues sont exactement celles que RLS montre', () async {
+  group('Le périmètre vient du serveur', () {
+    test('les fermes résolues sont exactement celles que RLS montre', () async {
       await client.auth.signInWithPassword(
         email: _operator,
         password: _password,
@@ -153,12 +153,12 @@ void main() {
         context.farmIds,
         fromRls,
         reason:
-            'une divergence signifierait que l interface montre autre chose '
-            'que ce que le serveur autorise',
+            'une divergence signifierait que l’interface montre autre chose '
+            'que ce que le serveur autorisé',
       );
     });
 
-    test('les membres lus appartiennent tous a la meme organisation', () async {
+    test('les membres lus appartiennent tous à la même organisation', () async {
       await client.auth.signInWithPassword(
         email: _manager,
         password: _password,
@@ -174,7 +174,7 @@ void main() {
         expect(
           row['organization_id'],
           context.organizationId,
-          reason: 'aucune ligne d une autre organisation ne doit remonter',
+          reason: 'aucune ligne d’une autre organisation ne doit remonter',
         );
       }
     });

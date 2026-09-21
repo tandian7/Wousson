@@ -52,7 +52,7 @@ void main() {
     return container;
   }
 
-  test('une reception n apparait pas dans les sorties', () async {
+  test('une réception n’apparaît pas dans les sorties', () async {
     final repository = FakeInventoryRepository(
       stockLines: <StockLine>[
         StockLine(
@@ -76,11 +76,11 @@ void main() {
     expect(
       rows.map((m) => m.id),
       <String>['m1', 'm3'],
-      reason: 'seules les sorties composent l historique de l aliment',
+      reason: 'seules les sorties composent l’historique de l’aliment',
     );
   });
 
-  test('seuls les articles d aliment sont demandes au serveur', () async {
+  test('seuls les articles d’aliment sont demandes au serveur', () async {
     final repository = FakeInventoryRepository(
       stockLines: <StockLine>[
         StockLine(
@@ -88,7 +88,7 @@ void main() {
           level: null,
         ),
         StockLine(
-          item: item('feed-2', 'Demarrage', InventoryCategory.feed),
+          item: item('feed-2', 'Démarrage', InventoryCategory.feed),
           level: null,
         ),
       ],
@@ -104,7 +104,7 @@ void main() {
     );
   });
 
-  test('sans article d aliment, aucun mouvement n est demande', () async {
+  test('sans article d’aliment, aucun mouvement n’est demande', () async {
     // La ferme ne tient que du materiel. Une liste d'identifiants VIDE ne
     // designe aucun article : la traiter comme « pas de filtre » remonterait
     // tout le stock dans un ecran qui n'attendait rien.

@@ -181,7 +181,7 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
         error: (error, _) => WoussonErrorState(
           title: 'Stocks indisponibles',
           description:
-              'Le stock n a pas pu etre lu. Verifiez votre connexion, puis '
+              'Le stock n’a pas pu être lu. Vérifiez votre connexion, puis '
               'reessayez.',
           details: '$error',
           onRetry: () => ref.invalidate(stockProvider(farmId)),
@@ -348,9 +348,9 @@ class _TableSide extends StatelessWidget {
         icon: Icons.inventory_2_outlined,
         title: 'Aucun article',
         description:
-            'Declarez ce que la ferme tient en stock : aliment, produits '
+            'Déclarez ce que la ferme tient en stock : aliment, produits '
             'veterinaires, emballages.',
-        actionLabel: canWrite ? 'Creer un article' : null,
+        actionLabel: canWrite ? 'Créer un article' : null,
         onAction: canWrite ? onNewItem : null,
       );
     }
@@ -577,7 +577,7 @@ class _FilterBar extends StatelessWidget {
               // `isExpanded` : sans lui, « Sante animale » impose sa
               // largeur naturelle a la boite et deborde de la barre.
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Categorie'),
+              decoration: const InputDecoration(labelText: 'Catégorie'),
               items: <DropdownMenuItem<InventoryCategory?>>[
                 const DropdownMenuItem<InventoryCategory?>(
                   child: Text('Toutes'),
@@ -596,7 +596,7 @@ class _FilterBar extends StatelessWidget {
             child: DropdownButtonFormField<_StockState>(
               initialValue: state,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Etat'),
+              decoration: const InputDecoration(labelText: 'État'),
               items: <DropdownMenuItem<_StockState>>[
                 for (final s in _StockState.values)
                   DropdownMenuItem<_StockState>(value: s, child: Text(s.label)),
@@ -670,7 +670,7 @@ class _FiltersSheet extends StatelessWidget {
             Text('Filtrer les articles', style: theme.textTheme.titleMedium),
             const SizedBox(height: WoussonSpacing.lg),
 
-            title('Categorie'),
+            title('Catégorie'),
             Wrap(
               spacing: WoussonSpacing.sm,
               runSpacing: WoussonSpacing.sm,
@@ -690,7 +690,7 @@ class _FiltersSheet extends StatelessWidget {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            title('Etat'),
+            title('État'),
             Wrap(
               spacing: WoussonSpacing.sm,
               runSpacing: WoussonSpacing.sm,
@@ -785,7 +785,7 @@ class _TableHeader extends StatelessWidget {
               style: style,
             ),
           ),
-          _HeaderCell('Categorie', width: _categoryWidth, style: style),
+          _HeaderCell('Catégorie', width: _categoryWidth, style: style),
           SizedBox(
             width: _quantityWidth,
             child: _SortableLabel(
@@ -797,7 +797,7 @@ class _TableHeader extends StatelessWidget {
             ),
           ),
           _HeaderCell('Seuil', width: _thresholdWidth, style: style),
-          _HeaderCell('Etat', width: _stateWidth, style: style),
+          _HeaderCell('État', width: _stateWidth, style: style),
           _HeaderCell(
             'Actions',
             width: _actionsWidth,
@@ -1127,7 +1127,7 @@ class _RowActions extends StatelessWidget {
         entry: entry,
       ),
       itemBuilder: (context) => const <PopupMenuEntry<bool>>[
-        PopupMenuItem<bool>(value: true, child: Text('Entree')),
+        PopupMenuItem<bool>(value: true, child: Text('Entrée')),
         PopupMenuItem<bool>(value: false, child: Text('Sortie')),
       ],
       child: const SizedBox(
@@ -1187,8 +1187,8 @@ class _Pagination extends StatelessWidget {
         children: <Widget>[
           Text(
             shown == 0
-                ? 'Aucun article affiche sur $total'
-                : 'Affichage de ${start + 1} a ${start + shown} sur $total '
+                ? 'Aucun article affiché sur $total'
+                : 'Affichage de ${start + 1} à ${start + shown} sur $total '
                       'article${total > 1 ? 's' : ''}',
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
@@ -1206,7 +1206,7 @@ class _Pagination extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.chevron_left),
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'Page precedente',
+                    tooltip: 'Page précédente',
                     onPressed: page == 0 ? null : () => onPage(page - 1),
                   ),
                   Text(

@@ -1,19 +1,19 @@
 /**
- * Ce que Wousson fait, et ce qu'il ne fait pas encore.
+ * Ce que Wousson fait, et ce qu’il ne fait pas encore.
  *
- * LE STATUT N'EST PAS DÉCORATIF. `CLAUDE.md` interdit de présenter comme
- * disponible ce qui ne l'est pas, et un site qui promet un encaissement
+ * LE STATUT N’EST PAS DÉCORATIF. `CLAUDE.md` interdit de présenter comme
+ * disponible ce qui ne l’est pas, et un site qui promet un encaissement
  * Mobile Money inexistant vend un produit que personne ne peut livrer.
  *
  * Chaque entrée porte donc son état RÉEL, vérifié contre le dépôt au moment
- * de l'écriture. Quand une fonctionnalité change d'état, on modifie ce
- * fichier, pas la page qui l'affiche.
+ * de l’écriture. Quand une fonctionnalité change d’état, on modifie ce
+ * fichier, pas la page qui l’affiche.
  *
- * LE DÉCOUPAGE SUIT LE MÉTIER, pas l'organisation du code : le cheptel, la
- * ponte, l'aliment, l'argent qui entre et sort, ce qui reste dû, et ce que
+ * LE DÉCOUPAGE SUIT LE MÉTIER, pas l’organisation du code : le cheptel, la
+ * ponte, l’aliment, l’argent qui entre et sort, ce qui reste dû, et ce que
  * tout cela donne une fois rapporté. Les concepts abandonnés du produit --
- * lot, bâtiment, base locale, synchronisation hors ligne -- n'apparaissent
- * nulle part, sauf pour dire qu'ils ont été retirés (ADR-008, ADR-009).
+ * lot, bâtiment, base locale, synchronisation hors ligne -- n’apparaissent
+ * nulle part, sauf pour dire qu’ils ont été retirés (ADR-008, ADR-009).
  */
 
 export type FeatureStatus = 'available' | 'building' | 'planned';
@@ -27,10 +27,10 @@ export const STATUS_LABEL: Record<FeatureStatus, string> = {
 export type Feature = {
   readonly slug: string;
   readonly title: string;
-  /** Une phrase : ce que la fonctionnalité fait pour l'exploitant. */
+  /** Une phrase : ce que la fonctionnalité fait pour l’exploitant. */
   readonly summary: string;
   readonly status: FeatureStatus;
-  /** Ce qu'elle couvre concrètement. Des faits, pas des arguments. */
+  /** Ce qu’elle couvre concrètement. Des faits, pas des arguments. */
   readonly details: readonly string[];
 };
 
@@ -43,9 +43,9 @@ export type FeatureGroup = {
   /**
    * Le domaine a-t-il sa propre page ?
    *
-   * SEULEMENT S'IL A DE QUOI LA REMPLIR. Une sous-page qui répète la carte
+   * SEULEMENT S’IL A DE QUOI LA REMPLIR. Une sous-page qui répète la carte
    * de la page mère dilue le référencement au lieu de le servir : `rules`
-   * est ce qui justifie l'existence de la page.
+   * est ce qui justifie l’existence de la page.
    */
   readonly page?: {
     /** Chapeau de la sous-page. Autre angle que `intro`, pas une redite. */
@@ -61,12 +61,12 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     slug: 'cheptel',
     title: 'Gestion du cheptel',
     intro:
-      "L'effectif n'est jamais stocké : il se recalcule à partir des " +
+      'L’effectif n’est jamais stocké : il se recalcule à partir des ' +
       'mouvements enregistrés. Un compteur ne peut donc pas dériver en ' +
       'silence, et chaque variation garde sa raison.',
     page: {
       lead:
-        "La ferme porte l'effectif. Il n'y a ni lot ni bâtiment à créer " +
+        'La ferme porte l’effectif. Il n’y a ni lot ni bâtiment à créer ' +
         'avant de suivre des poules : ce niveau ne correspondait pas au ' +
         'terrain, et il obligeait à fabriquer trois objets avant que le ' +
         'premier œuf puisse être compté.',
@@ -83,7 +83,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           title: 'On enregistre un événement, jamais un total',
           body:
             '« 600 poules sont arrivées le 12 mars » se saisit ; « il y a ' +
-            "maintenant 9 400 poules » ne se saisit pas. C'est ce qui " +
+            'maintenant 9 400 poules » ne se saisit pas. C’est ce qui ' +
             'permet de répondre à « pourquoi », et pas seulement à ' +
             '« combien ».',
         },
@@ -91,14 +91,14 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           title: 'Une sortie ne peut pas dépasser ce qui est présent',
           body:
             'Le serveur refuse une mortalité ou une réforme supérieure à ' +
-            "l'effectif du jour. Un refus signale presque toujours un " +
+            'l’effectif du jour. Un refus signale presque toujours un ' +
             'arrivage oublié, et vaut mieux qu’un effectif négatif que ' +
             'personne ne remarque.',
         },
         {
           title: 'Rien ne se supprime',
           body:
-            "Une erreur se corrige, elle ne s'efface pas. L'historique " +
+            'Une erreur se corrige, elle ne s’efface pas. L’historique ' +
             'reste attribuable : on peut toujours dire qui a enregistré ' +
             'quoi, et quand.',
         },
@@ -114,9 +114,9 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         status: 'available',
         details: [
           'Effectif du moment, âge du cheptel en semaines.',
-          "Taux de mortalité du mois, rapporté à l'effectif de début de " +
+          'Taux de mortalité du mois, rapporté à l’effectif de début de ' +
             'période.',
-          "Mouvements d'entrée et de sortie, listés séparément.",
+          'Mouvements d’entrée et de sortie, listés séparément.',
         ],
       },
       {
@@ -124,13 +124,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         title: 'Arrivages, transferts, réformes',
         summary:
           'Chaque variation du cheptel est un événement daté, jamais une ' +
-          "correction d'effectif.",
+          'correction d’effectif.',
         status: 'available',
         details: [
           'Mise en place initiale, renforts, transferts entre fermes.',
-          "Une sortie ne peut pas dépasser l'effectif présent.",
+          'Une sortie ne peut pas dépasser l’effectif présent.',
           'Le sens du mouvement se choisit avant la saisie : un transfert ' +
-            "enregistré à l'envers fausse deux fermes à la fois.",
+            'enregistré à l’envers fausse deux fermes à la fois.',
         ],
       },
       {
@@ -154,17 +154,17 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     slug: 'production',
     title: "Production d'œufs",
     intro:
-      "Une collecte par ferme et par jour, sans contrainte d'horaire : " +
+      'Une collecte par ferme et par jour, sans contrainte d’horaire : ' +
       'on ramasse quand on ramasse.',
     page: {
       lead:
         'La saisie suit le geste réel : des alvéoles de 30 œufs, puis les ' +
-        "œufs à l'unité. Le produit s'adapte au métier, et non l'inverse.",
+        'œufs à l’unité. Le produit s’adapte au métier, et non l’inverse.',
       rules: [
         {
           title: 'Une collecte par ferme et par jour',
           body:
-            "Pas d'horaire imposé, pas de collecte du matin et du soir à " +
+            'Pas d’horaire imposé, pas de collecte du matin et du soir à ' +
             'réconcilier. Si la journée est déjà enregistrée, quelqu’un a ' +
             'compté avant vous : on la corrige, on n’en crée pas une ' +
             'seconde.',
@@ -199,7 +199,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         slug: 'collecte',
         title: 'Collecte quotidienne',
-        summary: "Saisie en alvéoles de 30 œufs, plus les œufs à l'unité.",
+        summary: 'Saisie en alvéoles de 30 œufs, plus les œufs à l’unité.',
         status: 'available',
         details: [
           'Taux de ponte calculé pendant la saisie : 907 œufs ne dit rien, ' +
@@ -235,34 +235,34 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     slug: 'aliment-stocks',
     title: 'Aliment et stocks',
     intro:
-      "L'aliment est le premier poste de dépense d'une ferme de pondeuses. " +
-      "Le suivre, c'est suivre la marge.",
+      'L’aliment est le premier poste de dépense d’une ferme de pondeuses. ' +
+      'Le suivre, c’est suivre la marge.',
     page: {
       lead:
-        "Ce qui compte n'est pas le niveau du stock, c'est le temps qu'il " +
+        'Ce qui compte n’est pas le niveau du stock, c’est le temps qu’il ' +
         'reste avant la rupture. « 340 kg » n’apprend rien ; « onze jours » ' +
         'dit quand commander.',
       rules: [
         {
-          title: "L'autonomie se calcule, elle ne s'estime pas",
+          title: 'L’autonomie se calcule, elle ne s’estime pas',
           body:
-            "Depuis la ration configurée par poule et par jour et l'effectif " +
+            'Depuis la ration configurée par poule et par jour et l’effectif ' +
             'réel de la ferme. Une ration de 120 g et 9 400 poules donnent ' +
             'une consommation quotidienne, donc une date de rupture.',
         },
         {
-          title: "L'unité est celle de l'article",
+          title: 'L’unité est celle de l’article',
           body:
-            "Elle est fixée à sa création. Sortir « 5 sacs » d'un stock " +
+            'Elle est fixée à sa création. Sortir « 5 sacs » d’un stock ' +
             'tenu en kilos ferait baisser le niveau de cinq, et ' +
-            "l'inventaire serait faux sans qu'aucun contrôle ne s'en " +
+            'l’inventaire serait faux sans qu’aucun contrôle ne s’en ' +
             'aperçoive.',
         },
         {
           title: 'Un mouvement se contre-passe, il ne se modifie pas',
           body:
             'La correction est un mouvement inverse, et les deux traces ' +
-            "restent. C'est ce qui permet de retrouver ce qui s'est " +
+            'restent. C’est ce qui permet de retrouver ce qui s’est ' +
             'réellement passé, plutôt qu’un chiffre qui a changé sans ' +
             'explication.',
         },
@@ -278,17 +278,17 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     features: [
       {
         slug: 'sorties',
-        title: "Sorties d'aliment",
+        title: 'Sorties d’aliment',
         summary:
           'Ce que le gestionnaire distribue, avec le stock restant affiché ' +
           'avant la saisie.',
         status: 'available',
         details: [
-          "L'unité est celle de l'article : on ne sort pas des sacs d'un " +
+          'L’unité est celle de l’article : on ne sort pas des sacs d’un ' +
             'stock tenu en kilos.',
           'Historique des sorties, du plus récent au plus ancien.',
-          "L'écran de sortie ne fait que sortir ; les réceptions " +
-            "s'enregistrent depuis les stocks.",
+          'L’écran de sortie ne fait que sortir ; les réceptions ' +
+            's’enregistrent depuis les stocks.',
         ],
       },
       {
@@ -297,8 +297,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         summary: 'Achats, pertes et corrections, tenus par le gestionnaire.',
         status: 'available',
         details: [
-          "Autonomie en jours calculée depuis la ration et l'effectif : " +
-            "« 340 kg » n'apprend rien, « onze jours » dit quand commander.",
+          'Autonomie en jours calculée depuis la ration et l’effectif : ' +
+            '« 340 kg » n’apprend rien, « onze jours » dit quand commander.',
           'Un mouvement ne se modifie pas : il se contre-passe, et les deux ' +
             'traces restent.',
         ],
@@ -330,8 +330,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           title: 'Le serveur recalcule le total',
           body:
             'Quantité × prix unitaire, avec un prix arrondi au centième. ' +
-            "« 100 000 pour 3 sacs » donne 33 333,33 l'unité, donc " +
-            "99 999,99 au total : l'écart est affiché sous le champ plutôt " +
+            '« 100 000 pour 3 sacs » donne 33 333,33 l’unité, donc ' +
+            '99 999,99 au total : l’écart est affiché sous le champ plutôt ' +
             'que corrigé en silence.',
         },
         {
@@ -344,7 +344,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         {
           title: 'Deux devises ne s’additionnent pas',
           body:
-            "Un total mélangeant francs guinéens et euros aurait l'air " +
+            'Un total mélangeant francs guinéens et euros aurait l’air ' +
             'juste et serait faux, sans que rien ne le signale. Chaque ' +
             'devise a son bloc et son total.',
         },
@@ -361,9 +361,9 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         details: [
           'Quantité, unité, puis deux des trois montants : le troisième se ' +
             'déduit.',
-          "Pas de répertoire de clients à tenir : le nom s'écrit au moment " +
+          'Pas de répertoire de clients à tenir : le nom s’écrit au moment ' +
             'de la vente.',
-          "Règlement partiel accepté : c'est le cas le plus fréquent sur un " +
+          'Règlement partiel accepté : c’est le cas le plus fréquent sur un ' +
             'marché.',
         ],
       },
@@ -406,7 +406,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         {
           title: 'La plus ancienne en premier',
           body:
-            "C'est l'ordre de relance, et c'est celui de la liste. Trier " +
+            'C’est l’ordre de relance, et c’est celui de la liste. Trier ' +
             'par montant mettrait en avant une créance récente au détriment ' +
             'de celle qui traîne depuis quatre mois.',
         },
@@ -559,8 +559,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       'en moins de trois clics.',
     page: {
       lead:
-        "Le calcul n'est pas difficile, il est fastidieux — et donc il " +
-        "n'est pas fait. L'exploitant sait combien il vend, rarement " +
+        'Le calcul n’est pas difficile, il est fastidieux — et donc il ' +
+        'n’est pas fait. L’exploitant sait combien il vend, rarement ' +
         'combien il gagne. Ces écrans existent pour cela.',
       rules: [
         {
@@ -580,7 +580,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         {
           title: 'Une période sans donnée vaut zéro et reste au tableau',
           body:
-            "Elle ne disparaît pas. Ce zéro n'est vrai que si personne n'a " +
+            'Elle ne disparaît pas. Ce zéro n’est vrai que si personne n’a ' +
             'ramassé : le laisser par oubli fausse le taux de ponte de ' +
             'toute la semaine, et il vaut mieux le voir.',
         },
@@ -604,18 +604,18 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         details: [
           'Sur la période choisie : jour, mois ou année.',
           'Plusieurs devises restent séparées : additionner deux monnaies ' +
-            "produit un nombre qui n'existe pas.",
+            'produit un nombre qui n’existe pas.',
         ],
       },
       {
         slug: 'cout-alveole',
         title: 'Coût de production par alvéole',
         summary:
-          "Le chiffre qui dit si la ferme gagne de l'argent, et sur quoi.",
+          'Le chiffre qui dit si la ferme gagne de l’argent, et sur quoi.',
         status: 'available',
         details: [
           'Rapporté à une alvéole de 30 œufs, sur la période choisie.',
-          "Croise l'aliment consommé, le cheptel présent et la ponte : le " +
+          'Croise l’aliment consommé, le cheptel présent et la ponte : le ' +
             'calcul que personne ne refait chaque semaine à la main.',
         ],
       },
@@ -642,8 +642,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'Une alerte n’atteint que son destinataire : personne ne lit la ' +
             'boîte d’un autre.',
           'Vous choisissez ce dont vous voulez être prévenu, et le réglage ' +
-            "coupe l'alerte à la source.",
-          "Dans l'application pour l'instant : le courriel reste à " +
+            'coupe l’alerte à la source.',
+          'Dans l’application pour l’instant : le courriel reste à ' +
             'brancher.',
         ],
       },
@@ -661,13 +661,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         slug: 'roles',
         title: 'Trois rôles, trois métiers',
-        summary: "Gestionnaire, responsable, et l'équipe Wousson.",
+        summary: 'Gestionnaire, responsable, et l’équipe Wousson.',
         status: 'available',
         details: [
           'Un geste appartient à un seul rôle : le gestionnaire compte et ' +
             'tient les comptes, le responsable décide.',
           'Un gestionnaire est rattaché à une ferme ; le responsable ' +
-            "couvre l'organisation.",
+            'couvre l’organisation.',
           'Personne ne se supprime : un membre qui part est désactivé, ses ' +
             'saisies gardent son nom.',
         ],
@@ -690,14 +690,14 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         slug: 'isolation',
         title: 'Isolation des données',
         summary:
-          "Les données d'une organisation ne sortent jamais de cette " +
+          'Les données d’une organisation ne sortent jamais de cette ' +
           'organisation.',
         status: 'available',
         details: [
           'La séparation est tenue par la base de données, pas par ' +
-            "l'interface.",
-          "L'équipe Wousson n'a aucun accès direct aux données " +
-            "d'exploitation de ses clients.",
+            'l’interface.',
+          'L’équipe Wousson n’a aucun accès direct aux données ' +
+            'd’exploitation de ses clients.',
         ],
       },
     ],
@@ -729,11 +729,11 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         slug: 'alertes-par-courriel',
         title: 'Alertes par courriel',
         summary:
-          "Les alertes existent dans l'application ; les recevoir par " +
+          'Les alertes existent dans l’application ; les recevoir par ' +
           'courriel reste à brancher.',
         status: 'building',
         details: [
-          "L'envoi engage un fournisseur et un coût par message.",
+          'L’envoi engage un fournisseur et un coût par message.',
           'Vos réglages sont déjà conservés : le jour où le canal existe, ' +
             'ils s’appliquent sans que vous ayez à les refaire.',
         ],
@@ -744,9 +744,9 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         summary: 'Retiré du produit, et son retour se décidera explicitement.',
         status: 'planned',
         details: [
-          "L'application écrit directement sur le serveur et le dit quand " +
+          'L’application écrit directement sur le serveur et le dit quand ' +
             'elle ne peut pas.',
-          "Elle ne fait jamais semblant d'avoir enregistré : une saisie " +
+          'Elle ne fait jamais semblant d’avoir enregistré : une saisie ' +
             'confirmée est acquise.',
         ],
       },
@@ -763,7 +763,7 @@ export function findFeatureGroup(slug: string): FeatureGroup | undefined {
   return FEATURE_GROUPS.find((group) => group.slug === slug);
 }
 
-/** Les domaines mis en avant sur l'accueil. */
+/** Les domaines mis en avant sur l’accueil. */
 export const HOME_HIGHLIGHTS: readonly string[] = [
   'cheptel',
   'production',

@@ -53,10 +53,10 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   /// voit qu'au premier ecran refuse. La phrase dit le geste, pas le rang.
   static String _roleDescription(OrgRole role) => switch (role) {
     OrgRole.farmOperator =>
-      'Compte les oeufs, tient les stocks, les ventes et les depenses d une '
+      'Compte les œufs, tient les stocks, les ventes et les dépenses d’une '
           'ferme.',
     OrgRole.farmManager =>
-      'Lit les indicateurs de toutes les fermes, gere le cheptel et invite '
+      'Lit les indicateurs de toutes les fermes, gère le cheptel et invite '
           'les membres.',
   };
 
@@ -112,7 +112,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
       // recoit ce que la couche commune sait en dire.
       final failure = describeFailure(
         error,
-        action: 'L invitation n a pas pu etre creee.',
+        action: 'L’invitation n’a pas pu être créée.',
       );
       debugPrint('invite_member: ${failure.kind.name} -- ${failure.technical}');
 
@@ -131,36 +131,36 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   /// laissait le responsable sans rien a tenter.
   static String _explain(InvitationFailure failure) => switch (failure.reason) {
     InvitationError.unauthenticated =>
-      'Votre session a expire. Reconnectez-vous, puis reessayez.',
+      'Votre session a expiré. Reconnectez-vous, puis réessayez.',
     InvitationError.forbidden =>
-      "Vous n'avez pas le droit d'inviter dans cette organisation.",
+      'Vous n’avez pas le droit d’inviter dans cette organisation.',
     InvitationError.alreadyMember =>
-      'Cette adresse appartient deja a un membre. Utilisez-en une autre, ou '
-          'reactivez le compte existant depuis la liste.',
+      'Cette adresse appartient déjà à un membre. Utilisez-en une autre, ou '
+          'réactivez le compte existant depuis la liste.',
     InvitationError.invalidEmail =>
-      "Cette adresse n'est pas valide. Verifiez la saisie.",
+      'Cette adresse n’est pas valide. Vérifiez la saisie.',
     InvitationError.invalidRequest => failure.message,
     InvitationError.emailRateLimited =>
-      'Le quota de courriels est atteint pour le moment. Reessayez plus '
-          'tard, ou transmettez le lien a la main.',
+      'Le quota de courriels est atteint pour le moment. Réessayez plus '
+          'tard, ou transmettez le lien à la main.',
     InvitationError.emailNotSent =>
-      'Le courriel n a pas pu partir. Transmettez le lien a la main.',
+      'Le courriel n’a pas pu partir. Transmettez le lien à la main.',
     // LES TROIS CAUSES SE CORRIGENT CHEZ WOUSSON, pas chez le client. Le
     // dire evite qu il cherche la faute dans sa saisie.
     InvitationError.emailProviderRefused =>
-      'Le service d envoi a refuse le message. Transmettez le lien a la '
-          'main, et prevenez Wousson : le SMTP du projet est en cause.',
+      'Le service d’envoi a refusé le message. Transmettez le lien à la '
+          'main, et prévenez Wousson : le SMTP du projet est en cause.',
     InvitationError.emailKeyRejected =>
-      'Le service d envoi a refuse notre cle. Transmettez le lien a la '
-          'main, et prevenez Wousson.',
+      'Le service d’envoi a refusé notre clé. Transmettez le lien à la '
+          'main, et prévenez Wousson.',
     InvitationError.emailLinkRefused =>
-      'L adresse d arrivee du lien n est pas autorisee. Transmettez le lien '
-          'a la main, et prevenez Wousson.',
+      'L’adresse d’arrivée du lien n’est pas autorisée. Transmettez le lien '
+          'à la main, et prévenez Wousson.',
     InvitationError.misconfigured =>
-      "Le service d'invitation n'est pas configure. Prevenez Wousson : ce "
-          "n'est pas quelque chose que vous pouvez corriger.",
+      'Le service d’invitation n’est pas configuré. Prévenez Wousson : ce '
+          'n’est pas quelque chose que vous pouvez corriger.',
     InvitationError.serverError =>
-      'L invitation n a pas pu etre creee. Reessayez dans un moment.',
+      'L’invitation n’a pas pu être créée. Réessayez dans un moment.',
   };
 
   @override
@@ -206,7 +206,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             },
           ),
           const SizedBox(height: WoussonSpacing.md),
-          Text('Role', style: Theme.of(context).textTheme.bodySmall),
+          Text('Rôle', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: WoussonSpacing.xs),
           // UNE LISTE, PAS DES SEGMENTS. Dans un `SegmentedButton` sur
           // telephone, « Responsable » se tronquait en « Respons… ». La
@@ -216,7 +216,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             initialValue: _role,
             isExpanded: true,
             decoration: const InputDecoration(
-              labelText: 'Role',
+              labelText: 'Rôle',
               border: OutlineInputBorder(),
             ),
             items: <DropdownMenuItem<OrgRole>>[
@@ -259,7 +259,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           ] else ...<Widget>[
             const SizedBox(height: WoussonSpacing.sm),
             Text(
-              'Un responsable couvre toutes les fermes de l organisation.',
+              'Un responsable couvre toutes les fermes de l’organisation.',
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -275,7 +275,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           ],
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.primary(
-            label: 'Envoyer l invitation',
+            label: 'Envoyer l’invitation',
             onPressed: _submit,
             loading: _submitting,
             expanded: true,
@@ -299,7 +299,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          issued.deliveredByEmail ? 'Invitation envoyee' : 'Invitation creee',
+          issued.deliveredByEmail ? 'Invitation envoyée' : 'Invitation créée',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: WoussonSpacing.md),
@@ -308,7 +308,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
               ? WoussonNotificationTone.success
               : WoussonNotificationTone.warning,
           message: issued.deliveredByEmail
-              ? 'Un courriel a ete envoye a ${issued.email}. Il contient le '
+              ? 'Un courriel a été envoyé à ${issued.email}. Il contient le '
                     'lien pour rejoindre votre organisation.'
               : deliveryFailureMessage(issued.deliveryProblem, issued.email),
         ),
@@ -347,24 +347,24 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
 String deliveryFailureMessage(InvitationError? problem, String email) =>
     switch (problem) {
       InvitationError.emailRateLimited =>
-        'Le quota de courriels est atteint : rien n a ete envoye a $email. '
-            'L invitation existe, transmettez le lien ci-dessous.',
+        'Le quota de courriels est atteint : rien n’a été envoyé à $email. '
+            'L’invitation existe, transmettez le lien ci-dessous.',
       InvitationError.emailProviderRefused =>
-        'Le service d envoi a refuse le message : rien n est parti vers '
-            '$email. Verifiez le SMTP du projet et le modele « Invite user ». '
-            'L invitation existe, transmettez le lien ci-dessous.',
+        'Le service d’envoi a refusé le message : rien n’est parti vers '
+            '$email. Vérifiez le SMTP du projet et le modèle « Invite user ». '
+            'L’invitation existe, transmettez le lien ci-dessous.',
       InvitationError.emailKeyRejected =>
-        'La cle serveur a ete refusee : rien n a ete envoye a $email. '
-            'L invitation existe, transmettez le lien ci-dessous.',
+        'La clé serveur a été refusée : rien n’a été envoyé à $email. '
+            'L’invitation existe, transmettez le lien ci-dessous.',
       InvitationError.emailLinkRefused =>
-        'L adresse d arrivee du lien n est pas autorisee par le projet : '
-            'rien n a ete envoye a $email. L invitation existe, transmettez '
+        'L’adresse d’arrivée du lien n’est pas autorisée par le projet : '
+            'rien n’a été envoyé à $email. L’invitation existe, transmettez '
             'le lien ci-dessous.',
       InvitationError.misconfigured =>
-        'L envoi de courriels n est pas configure : rien n a ete envoye a '
-            '$email. L invitation existe, transmettez le lien ci-dessous.',
+        'L’envoi de courriels n’est pas configuré : rien n’a été envoyé à '
+            '$email. L’invitation existe, transmettez le lien ci-dessous.',
       _ =>
-        'Le courriel n a pas pu partir vers $email. L invitation existe, '
+        'Le courriel n’a pas pu partir vers $email. L’invitation existe, '
             'transmettez le lien ci-dessous.',
     };
 
@@ -388,7 +388,7 @@ class DeliveryNote extends StatelessWidget {
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
         title: Text(
-          'Detail technique',
+          'Détail technique',
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -425,7 +425,7 @@ class _InvitationLink extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'Ce lien ne sera plus affiche. Il expire le '
+          'Ce lien ne sera plus affiché. Il expire le '
           '${expiresAt.toLocal().toString().split(' ').first} et ne '
           'fonctionne que pour $email.',
           style: Theme.of(
@@ -489,7 +489,7 @@ class _FarmPicker extends ConsumerWidget {
     return farms.when(
       loading: () => const LinearProgressIndicator(),
       error: (error, _) => Text(
-        'Les fermes n ont pas pu etre lues. Sans elles, impossible de '
+        'Les fermes n’ont pas pu être lues. Sans elles, impossible de '
         'rattacher ce membre.',
         style: Theme.of(
           context,
@@ -498,7 +498,7 @@ class _FarmPicker extends ConsumerWidget {
       data: (list) {
         if (list.isEmpty) {
           return Text(
-            'Aucune ferme a proposer. Ouvrez-en une avant d inviter un '
+            'Aucune ferme à proposer. Ouvrez-en une avant d’inviter un '
             'gestionnaire.',
             style: Theme.of(
               context,

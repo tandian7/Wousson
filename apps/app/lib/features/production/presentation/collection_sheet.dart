@@ -81,7 +81,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
   Future<void> _submit() async {
     final organizationId = ref.read(userContextProvider).value?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
       return;
     }
 
@@ -108,7 +108,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
       ref.invalidate(recentCollectionsProvider(widget.farmId));
 
       if (!mounted) return;
-      Navigator.of(context).pop('${saved.totalEggs} oeufs enregistres.');
+      Navigator.of(context).pop('${saved.totalEggs} œufs enregistrés.');
     } on CollectionAlreadyRecorded catch (conflict) {
       // Pas un doublon technique : quelqu'un d'autre a deja compte
       // aujourd'hui. On le dit, on ne tranche pas a sa place.
@@ -119,13 +119,13 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
 
       if (!mounted) return;
       final existing = conflict.existing;
-      final quand = _isToday ? 'aujourd hui' : 'ce jour-la';
+      final quand = _isToday ? 'aujourd’hui' : 'ce jour-là';
       setState(() {
         _submitting = false;
         _error = existing == null
-            ? 'Une collecte est deja enregistree pour cette ferme $quand.'
-            : 'Une collecte de ${existing.totalEggs} oeufs est deja '
-                  'enregistree pour cette ferme $quand.';
+            ? 'Une collecte est déjà enregistrée pour cette ferme $quand.'
+            : 'Une collecte de ${existing.totalEggs} œufs est déjà '
+                  'enregistrée pour cette ferme $quand.';
       });
     } on Object catch (error) {
       if (!mounted) return;
@@ -133,7 +133,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La collecte n a pas pu etre enregistree.',
+          action: 'La collecte n’a pas pu être enregistrée.',
         ).message;
       });
     }
@@ -198,14 +198,14 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
     return <Widget>[
       // L'alveole d'abord : c'est l'unite de terrain.
       WoussonCounter(
-        label: 'Alveoles de 30 oeufs',
+        label: 'Alvéoles de 30 œufs',
         value: _trays,
         enabled: !_submitting,
         onChanged: (value) => setState(() => _trays = value),
       ),
       const SizedBox(height: WoussonSpacing.lg),
       WoussonCounter(
-        label: 'Oeufs a l unite',
+        label: 'Œufs à l’unité',
         value: _units,
         // Au-dela de 29, c'est une alveole de plus. Le plafond evite une
         // saisie qui, une fois totalisee, ne correspondrait plus a ce qu'on
@@ -231,7 +231,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
                 ),
                 const Spacer(),
                 Text(
-                  '$_total oeufs',
+                  '$_total œufs',
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: WoussonColors.bluePrimary,
                   ),
@@ -252,7 +252,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
         children: <Widget>[
           Expanded(
             child: WoussonCounter(
-              label: 'Casses',
+              label: 'Cassés',
               value: _broken,
               size: WoussonCounterSize.compact,
               maximum: _total,
@@ -385,7 +385,7 @@ class _DayPicker extends StatelessWidget {
             Expanded(
               child: Text(
                 isToday
-                    ? 'Collecte d aujourd hui'
+                    ? 'Collecte d’aujourd’hui'
                     : 'Rattrapage du '
                           '${day.day.toString().padLeft(2, '0')}/'
                           '${day.month.toString().padLeft(2, '0')}',
@@ -433,10 +433,10 @@ class _MonthClosed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonNotification(
-      title: '${formatMonth(day)} est cloture',
+      title: '${formatMonth(day)} est clôturé',
       message:
-          'Ce mois a ete arrete par votre responsable : plus aucune collecte '
-          'n y entre. Choisissez une autre date, ou signalez-lui l oubli.',
+          'Ce mois a été arrête par votre responsable : plus aucune collecte '
+          'n’y entre. Choisissez une autre date, ou signalez-lui l’oubli.',
     );
   }
 }
@@ -451,20 +451,20 @@ class _AlreadyRecorded extends StatelessWidget {
     final theme = Theme.of(context);
 
     return WoussonCard(
-      title: 'Collecte deja enregistree',
+      title: 'Collecte déjà enregistrée',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
-            '${collection.totalEggs} oeufs',
+            '${collection.totalEggs} œufs',
             style: theme.textTheme.headlineMedium?.copyWith(
               color: WoussonColors.bluePrimary,
             ),
           ),
           const SizedBox(height: WoussonSpacing.xs),
           Text(
-            '${collection.trays} alveoles et ${collection.units} oeufs'
+            '${collection.trays} alvéoles et ${collection.units} œufs'
             '${collection.broken > 0 ? ', ${collection.broken} casses' : ''}'
             '${collection.dirty > 0 ? ', ${collection.dirty} sales' : ''}',
             style: theme.textTheme.bodySmall?.copyWith(
@@ -473,8 +473,8 @@ class _AlreadyRecorded extends StatelessWidget {
           ),
           const SizedBox(height: WoussonSpacing.md),
           Text(
-            'Une seule collecte par jour. Choisissez une autre journee, ou '
-            'corrigez celle-ci depuis Historique si le compte n est pas bon.',
+            'Une seule collecte par jour. Choisissez une autre journée, ou '
+            'corrigez celle-ci depuis Historique si le compte n’est pas bon.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
             ),

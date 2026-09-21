@@ -65,7 +65,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
     final context = ref.read(userContextProvider).value;
     final organizationId = context?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
       return;
     }
 
@@ -100,7 +100,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La mise en place n a pas pu etre enregistree.',
+          action: 'La mise en place n’a pas pu être enregistrée.',
         ).message;
       });
     }
@@ -173,9 +173,9 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
             const SizedBox(height: WoussonSpacing.sm),
 
             _DateRow(
-              label: 'Date d eclosion',
+              label: 'Date d’éclosion',
               helper:
-                  'Donne l age du cheptel, qui interprete le taux de ponte.',
+                  'Donne l’age du cheptel, qui interprète le taux de ponte.',
               value: _hatchDate,
               enabled: !_submitting,
               onTap: () => _pickDate(
@@ -252,7 +252,7 @@ class _DateRow extends StatelessWidget {
               // « Non renseignee » plutot qu'une date d'aujourd'hui posee
               // par defaut : une eclosion inventee donnerait un age faux,
               // et un age faux fait mal juger un taux de ponte.
-              value == null ? 'Non renseignee' : _format(value!),
+              value == null ? 'Non renseignée' : _format(value!),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: value == null
                     ? WoussonColors.blueLight

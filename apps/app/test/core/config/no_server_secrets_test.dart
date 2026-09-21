@@ -14,15 +14,15 @@ import 'package:wousson/core/config/app_config.dart';
 /// dans les interdits sans etre lue nulle part : injectee dans un build,
 /// elle partait dans le bundle et le controle restait vert.
 void main() {
-  test('aucun secret serveur n est injecte dans le client', () {
+  test('aucun secret serveur n’est injecte dans le client', () {
     expect(
       AppConfig.leakedServerSecrets,
       isEmpty,
       reason:
-          'Des secrets serveur sont presents dans la configuration de ce build. '
+          'Des secrets serveur sont présents dans la configuration de ce build. '
           'Ils finiraient dans le binaire livre, donc lisibles par un tiers. '
-          'Retirer ces cles du fichier .env de l application et les revoquer, '
-          'car elles sont a considerer comme compromises. '
+          'Retirer ces clés du fichier .env de l’application et les révoquer, '
+          'car elles sont à considérer comme compromises. '
           'Leur place est dans supabase/functions/.env uniquement.',
     );
   });
@@ -33,7 +33,7 @@ void main() {
     }
   });
 
-  test('toute cle interdite est reellement detectable', () {
+  test('toute clé interdite est réellement détectable', () {
     // LE SENS QUI MANQUAIT. Une cle interdite que le garde ne sait pas
     // reconnaitre est une interdiction decorative : elle rassure sans rien
     // arreter.
@@ -42,15 +42,15 @@ void main() {
         AppConfig.detectableKeys,
         contains(key),
         reason:
-            '$key est declaree interdite mais AppConfig ne la lit pas. '
-            'Injectee par --dart-define, elle partirait dans le bundle sans '
-            'que ce controle bronche. Ajouter sa constante et son entree '
+            '$key est déclarée interdite mais AppConfig ne la lit pas. '
+            'Injectée par --dart-define, elle partirait dans le bundle sans '
+            'que ce contrôle bronche. Ajouter sa constante et son entrée '
             'dans _serverSecrets.',
       );
     }
   });
 
-  test('une cle Brevo injectee dans le build est detectee', () {
+  test('une clé Brevo injectée dans le build est détectée', () {
     // CE TEST SE LIT DANS LES DEUX MODES, et c'est voulu : il vaut aussi
     // bien pour un build ordinaire que pour la demonstration.
     //
@@ -67,14 +67,14 @@ void main() {
       expect(
         AppConfig.leakedServerSecrets,
         isNot(contains('BREVO_SMTP_KEY')),
-        reason: 'aucune cle n est injectee : le garde ne doit rien signaler',
+        reason: 'aucune clé n’est injectée : le garde ne doit rien signaler',
       );
     } else {
       expect(
         AppConfig.leakedServerSecrets,
         contains('BREVO_SMTP_KEY'),
         reason:
-            'une cle SMTP a ete injectee dans ce build et le garde ne l a '
+            'une clé SMTP a été injectée dans ce build et le garde ne l’a '
             'pas vue : la faille H-2 est de retour',
       );
     }

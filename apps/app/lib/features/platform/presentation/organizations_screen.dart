@@ -62,7 +62,7 @@ class OrganizationsScreen extends ConsumerWidget {
       loading: () => const WoussonLoader(message: 'Chargement des clients'),
       error: (error, _) => WoussonErrorState(
         title: 'Organisations indisponibles',
-        description: 'La liste des clients n a pas pu etre chargee.',
+        description: 'La liste des clients n’a pas pu être chargée.',
         details: '$error',
         onRetry: () => ref.invalidate(platformOrganizationsProvider),
       ),
@@ -72,8 +72,8 @@ class OrganizationsScreen extends ConsumerWidget {
             icon: Icons.apartment_outlined,
             title: 'Aucun client',
             description:
-                'Ouvrez une premiere organisation cliente : sa ferme et son '
-                'responsable seront crees avec elle.',
+                'Ouvrez une première organisation cliente : sa ferme et son '
+                'responsable seront créés’avec elle.',
           );
         }
 

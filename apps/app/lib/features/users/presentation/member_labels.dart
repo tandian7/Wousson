@@ -8,13 +8,13 @@ import '../../../core/permissions/roles.dart';
 String roleLabel(OrgRole? role) => switch (role) {
   OrgRole.farmManager => 'Responsable',
   OrgRole.farmOperator => 'Gestionnaire',
-  null => 'Role inconnu',
+  null => 'Rôle inconnu',
 };
 
 String statusLabel(MemberStatus? status) => switch (status) {
   MemberStatus.active => 'Actif',
   MemberStatus.invited => 'Invite',
   MemberStatus.suspended => 'Suspendu',
-  MemberStatus.disabled => 'Desactive',
+  MemberStatus.disabled => 'Désactivé',
   null => 'Statut inconnu',
 };

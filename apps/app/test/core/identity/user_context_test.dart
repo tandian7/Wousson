@@ -38,7 +38,7 @@ Map<String, Object?> contextJson({
 void main() {
   _devise();
 
-  group('Lecture de la reponse serveur', () {
+  group('Lecture de la réponse serveur', () {
     test('un membre actif est lu au complet', () {
       final context = UserContext.fromJson(
         contextJson(
@@ -57,7 +57,7 @@ void main() {
       expect(context.hasNoOrganization, isFalse);
     });
 
-    test('une session absente donne l etat deconnecte', () {
+    test('une session absente donne l’état déconnecté', () {
       final context = UserContext.fromJson(<String, Object?>{
         'authenticated': false,
       });
@@ -66,7 +66,7 @@ void main() {
       expect(context.isOrganizationMember, isFalse);
     });
 
-    test('un role inconnu du client ne devient jamais un acces', () {
+    test('un rôle inconnu du client ne devient jamais un accès', () {
       final context = UserContext.fromJson(
         contextJson(
           organizationId: 'org-a',
@@ -79,7 +79,7 @@ void main() {
       expect(
         context.isOrganizationMember,
         isFalse,
-        reason: 'un role qu on ne sait pas lire se refuse, il ne se devine pas',
+        reason: 'un rôle qu’on ne sait pas lire se refusé, il ne se devine pas',
       );
     });
 
@@ -101,7 +101,7 @@ void main() {
     });
   });
 
-  group('Les trois etats sont distincts', () {
+  group('Les trois états sont distincts', () {
     test('deconnecte', () {
       const context = UserContext.signedOut();
       expect(context.isSignedOut, isTrue);
@@ -116,7 +116,7 @@ void main() {
       expect(context.isOrganizationMember, isFalse);
     });
 
-    test('membre d une organisation', () {
+    test('membre d’une organisation', () {
       final context = UserContext.fromJson(
         contextJson(
           organizationId: 'org-a',
@@ -133,7 +133,7 @@ void main() {
     // PostgreSQL pour le journal d'audit, et un garde-fou refuse de
     // l'attribuer -- mais si elle revenait par l'API, elle ne doit ouvrir
     // aucun droit plutot que de tomber sur un repli permissif.
-    test('un role retire ne fait pas un membre', () {
+    test('un rôle retire ne fait pas un membre', () {
       final context = UserContext.fromJson(
         contextJson(
           organizationId: 'org-a',
@@ -149,7 +149,7 @@ void main() {
       );
     });
 
-    test("l'administrateur plateforme est connecte sans organisation", () {
+    test('l’administrateur plateforme est connecte sans organisation', () {
       final context = UserContext.fromJson(contextJson(isPlatformAdmin: true));
       expect(context.hasNoOrganization, isTrue);
       expect(context.isPlatformAdmin, isTrue);
@@ -168,7 +168,7 @@ void main() {
       expect(
         access.can(Permissions.productionRead),
         isFalse,
-        reason: 'ADR-004 : aucune donnee operationnelle',
+        reason: 'ADR-004 : aucune donnée operationnelle',
       );
     });
 
@@ -192,11 +192,11 @@ void main() {
       expect(
         access.canInFarm(Permissions.productionCreate, 'farm-2'),
         isFalse,
-        reason: 'le perimetre vient du serveur, pas du client',
+        reason: 'le périmètre vient du serveur, pas du client',
       );
     });
 
-    test('un membre suspendu perd tout, malgre son role', () {
+    test('un membre suspendu perd tout, malgré son rôle', () {
       final scope = AccessScope.fromContext(
         UserContext.fromJson(
           contextJson(
@@ -264,7 +264,7 @@ void _devise() {
       expect(container.read(workingCurrencyProvider), 'GNF');
     });
 
-    test('une organisation sans devise declaree retombe sur GNF', () {
+    test('une organisation sans devise déclarée retombe sur GNF', () {
       final container = ProviderContainer(
         overrides: [
           userContextProvider.overrideWith(

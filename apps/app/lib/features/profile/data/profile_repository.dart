@@ -200,7 +200,7 @@ class ProfileRepository {
   String _requireUser() {
     final userId = _client.auth.currentUser?.id;
     if (userId == null) {
-      throw StateError('Aucune session : le profil ne peut pas etre ecrit.');
+      throw StateError('Aucune session : le profil ne peut pas être écrit.');
     }
     return userId;
   }

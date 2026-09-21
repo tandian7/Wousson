@@ -26,7 +26,7 @@ void main() {
     'contact_email': null,
   };
 
-  test('une organisation nue ne peut rien emettre, et dit quoi demander', () {
+  test('une organisation nue ne peut rien émettre, et dit quoi demander', () {
     final identity = LegalIdentity.fromRow(row());
 
     expect(identity.isComplete, isFalse);
@@ -34,11 +34,11 @@ void main() {
       'la raison sociale',
       'le NIF',
       'le RCCM',
-      'l adresse',
+      'l’adresse',
     ]);
   });
 
-  test('les quatre mentions reunies ouvrent l emission', () {
+  test('les quatre mentions réunies ouvrent l’émission', () {
     final identity = LegalIdentity.fromRow(
       row(
         legalName: 'Ferme Avicole Kindia SARL',
@@ -54,14 +54,14 @@ void main() {
 
   // UNE CHAINE D'ESPACES N'EST PAS UNE MENTION. Sans ce nettoyage, un NIF
   // fait de deux espaces passerait pour renseigne et s'imprimerait vide.
-  test('une mention faite d espaces compte comme absente', () {
+  test('une mention faite d’espaces compte comme absente', () {
     final identity = LegalIdentity.fromRow(row(taxId: '   '));
 
     expect(identity.taxId, isNull);
     expect(identity.missing, contains('le NIF'));
   });
 
-  test('l en-tete prend la raison sociale, et le nom d usage a defaut', () {
+  test('l’en-tête prend la raison sociale, et le nom d’usage à défaut', () {
     expect(LegalIdentity.fromRow(row()).headerName, 'Ferme de Kindia');
     expect(
       LegalIdentity.fromRow(row(legalName: 'Kindia SARL')).headerName,

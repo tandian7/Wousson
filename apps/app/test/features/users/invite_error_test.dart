@@ -138,11 +138,11 @@ void main() {
     await tester.tap(find.text('Ferme Un').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Envoyer l invitation'));
+    await tester.tap(find.text('Envoyer l’invitation'));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('un refus PostgreSQL ne montre ni table ni ligne refusee', (
+  testWidgets('un refus PostgreSQL ne montre ni table ni ligne refusée', (
     tester,
   ) async {
     // Recopie de la sortie reelle de PostgreSQL : le message nomme la
@@ -172,10 +172,10 @@ void main() {
 
     // ET L'EXPLOITANT N'EST PAS LAISSE SANS RIEN : il doit lire une
     // phrase, sinon le correctif aurait remplace une fuite par un silence.
-    expect(rendu, contains('L invitation n a pas pu etre creee.'));
+    expect(rendu, contains('L’invitation n’a pas pu être créée.'));
   });
 
-  testWidgets('un refus de droit ne nomme pas la fonction refusee', (
+  testWidgets('un refus de droit ne nomme pas la fonction refusée', (
     tester,
   ) async {
     await monter(
@@ -194,7 +194,7 @@ void main() {
     expect(rendu, contains('droit'));
   });
 
-  testWidgets('le message que le projet ecrit, lui, atteint l ecran', (
+  testWidgets('le message que le projet écrit, lui, atteint l’écran', (
     tester,
   ) async {
     // LA CONTRE-EPREUVE. Un correctif qui remplacerait TOUT par « operation
@@ -204,7 +204,7 @@ void main() {
     await monter(
       tester,
       const PostgrestException(
-        message: 'cette adresse ne peut pas etre invitee',
+        message: 'cette adresse ne peut pas être invitée',
         code: '42501',
       ),
     );
@@ -212,11 +212,11 @@ void main() {
 
     expect(
       _texteAffiche(tester),
-      contains('cette adresse ne peut pas etre invitee'),
+      contains('cette adresse ne peut pas être invitée'),
     );
   });
 
-  testWidgets('une coupure reseau se dit, sans nommer l hote', (tester) async {
+  testWidgets('une coupure réseau se dit, sans nommer l’hote', (tester) async {
     await monter(
       tester,
       Exception('SocketException: Failed host lookup: xyz.supabase.co'),

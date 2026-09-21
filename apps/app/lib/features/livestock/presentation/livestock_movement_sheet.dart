@@ -86,16 +86,16 @@ class _LivestockMovementSheetState
     LivestockEventType.arrival => 'Nouvel arrivage',
     LivestockEventType.transferIn => 'Transfert entrant',
     LivestockEventType.transferOut => 'Transfert vers une autre ferme',
-    LivestockEventType.culling => 'Reforme',
-    LivestockEventType.mortality => 'Mortalite',
+    LivestockEventType.culling => 'Réforme',
+    LivestockEventType.mortality => 'Mortalité',
   };
 
   String get _hint => switch (widget.type) {
     LivestockEventType.arrival =>
       'Renfort de poules ajoute au cheptel existant.',
-    LivestockEventType.transferIn => 'Poules recues d une autre ferme.',
+    LivestockEventType.transferIn => 'Poules reçues d’une autre ferme.',
     LivestockEventType.transferOut =>
-      'Les deux fermes sont mises a jour ensemble.',
+      'Les deux fermes sont mises à jour ensemble.',
     LivestockEventType.culling => 'Sortie de fin de cycle.',
     LivestockEventType.mortality => 'Poules mortes.',
   };
@@ -103,7 +103,7 @@ class _LivestockMovementSheetState
   Future<void> _submit() async {
     final organizationId = ref.read(userContextProvider).value?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n a pas pu etre determinee.');
+      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
       return;
     }
 
@@ -158,7 +158,7 @@ class _LivestockMovementSheetState
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'Le mouvement n a pas pu etre enregistre.',
+          action: 'Le mouvement n’a pas pu être enregistré.',
         ).message;
       });
     }
@@ -219,7 +219,7 @@ class _LivestockMovementSheetState
             if (!_isEntry && population != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
-                'Effectif present : ${population.currentCount} poules.',
+                'Effectif présent : ${population.currentCount} poules.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -468,7 +468,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
 
             if (population != null)
               Text(
-                'Effectif present : ${population.currentCount} poules.',
+                'Effectif présent : ${population.currentCount} poules.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -481,8 +481,8 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (error, _) => Text(
-                'Les mouvements n ont pas pu etre lus. Vous pouvez tout de '
-                'meme en enregistrer un.',
+                'Les mouvements n’ont pas pu être lus. Vous pouvez tout de '
+                'même en enregistrer un.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -546,8 +546,8 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
     LivestockEventType.arrival => 'Arrivage',
     LivestockEventType.transferIn => 'Entrant',
     LivestockEventType.transferOut => 'Sortant',
-    LivestockEventType.culling => 'Reforme',
-    LivestockEventType.mortality => 'Mortalite',
+    LivestockEventType.culling => 'Réforme',
+    LivestockEventType.mortality => 'Mortalité',
   };
 }
 
@@ -610,8 +610,8 @@ class _EventRow extends StatelessWidget {
   static String _describe(LivestockEvent event) => switch (event.type) {
     LivestockEventType.arrival =>
       event.isInitial ? 'Mise en place' : 'Arrivage',
-    LivestockEventType.mortality => 'Mortalite',
-    LivestockEventType.culling => 'Reforme',
+    LivestockEventType.mortality => 'Mortalité',
+    LivestockEventType.culling => 'Réforme',
     LivestockEventType.transferIn => 'Transfert entrant',
     LivestockEventType.transferOut => 'Transfert sortant',
   };
@@ -633,8 +633,8 @@ class ArrivalsScreen extends StatelessWidget {
         farmId: farmId,
         types: const <LivestockEventType>{LivestockEventType.arrival},
         emptyMessage:
-            'Aucun arrivage enregistre. Le premier porte l effectif de '
-            'depart de la ferme.',
+            'Aucun arrivage enregistre. Le premier porte l’effectif de '
+            'départ de la ferme.',
         actions: const <LivestockEventType>[LivestockEventType.arrival],
       ),
     );

@@ -72,7 +72,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
       if (!mounted) return;
       final failure = describeFailure(
         error,
-        action: 'Le reglement n a pas pu etre prepare.',
+        action: 'Le règlement n’a pas pu être préparé.',
       );
       ScaffoldMessenger.of(
         context,
@@ -93,7 +93,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
           content: Text(
             describeFailure(
               error,
-              action: 'La reference n a pas pu etre abandonnee.',
+              action: 'La référence n’a pas pu être abandonnée.',
             ).message,
           ),
         ),
@@ -109,7 +109,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final ouvert = ref.watch(openPaymentProvider);
 
     if (etat.isLoading || methodes.isLoading || offre.isLoading) {
-      return const WoussonLoader(message: 'Chargement de l abonnement');
+      return const WoussonLoader(message: 'Chargement de l’abonnement');
     }
 
     final erreur = etat.error ?? methodes.error ?? offre.error;
@@ -117,8 +117,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
       return WoussonErrorState(
         title: 'Abonnement indisponible',
         description:
-            'L etat de votre abonnement n a pas pu etre lu. Verifiez votre '
-            'connexion, puis reessayez.',
+            'L’état de votre abonnement n’a pas pu être lu. Vérifiez votre '
+            'connexion, puis réessayez.',
         details: '$erreur',
         onRetry: () => ref
           ..invalidate(subscriptionStateProvider)
@@ -202,11 +202,11 @@ class _ReglementParContact extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         WoussonCard(
-          title: 'Regler votre abonnement',
+          title: 'Régler votre abonnement',
           child: Text(
-            'Le paiement en ligne n est pas encore ouvert. Pour regler ou '
-            'prolonger votre abonnement, contactez l equipe Wousson : la '
-            'periode est prolongee des reception du reglement.',
+            'Le paiement en ligne n’est pas encore ouvert. Pour régler ou '
+            'prolonger votre abonnement, contactez l’équipe Wousson : la '
+            'période est prolongée dès réception du règlement.',
           ),
         ),
         SizedBox(height: WoussonSpacing.sm),
@@ -290,7 +290,7 @@ class _EtatCard extends StatelessWidget {
       return const WoussonCard(
         title: 'Aucun abonnement',
         child: Text(
-          'Votre organisation n a pas encore d abonnement. La saisie reste '
+          'Votre organisation n’a pas encore d’abonnement. La saisie reste '
           'ouverte.',
         ),
       );
@@ -313,8 +313,8 @@ class _EtatCard extends StatelessWidget {
             const SizedBox(height: WoussonSpacing.sm),
             Text(
               etat.isLocked
-                  ? 'Periode terminee le ${_jour(etat.currentPeriodEnd!)}'
-                  : 'Valable jusqu au ${_jour(etat.currentPeriodEnd!)}',
+                  ? 'Période terminée le ${_jour(etat.currentPeriodEnd!)}'
+                  : 'Valable jusqu’au ${_jour(etat.currentPeriodEnd!)}',
               style: theme.textTheme.bodyMedium,
             ),
           ],
@@ -322,14 +322,14 @@ class _EtatCard extends StatelessWidget {
             const SizedBox(height: WoussonSpacing.sm),
             const WoussonNotification(
               message:
-                  'Vous avez demande a ne pas renouveler. La periode en cours '
-                  'va a son terme.',
+                  'Vous avez demande à ne pas renouveler. La période en cours '
+                  'va à son terme.',
             ),
           ],
           if (etat.isLocked) ...<Widget>[
             const SizedBox(height: WoussonSpacing.sm),
             Text(
-              'Vos donnees restent consultables. Reglez pour rouvrir la '
+              'Vos données restent consultables. Réglez pour rouvrir la '
               'saisie.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: WoussonColors.blueLight,
@@ -358,7 +358,7 @@ class _ReferenceCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     return WoussonCard(
-      title: 'Reglement en attente',
+      title: 'Règlement en attente',
       subtitle: formatAmount(payment.amount, payment.currency),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,7 +373,7 @@ class _ReferenceCard extends StatelessWidget {
           ),
           const SizedBox(height: WoussonSpacing.sm),
           Text(
-            'Indiquez cette reference avec votre paiement. Elle vaut jusqu au '
+            'Indiquez cette référence avec votre paiement. Elle vaut jusqu’au '
             '${_jour(payment.expiresAt)}.',
             style: theme.textTheme.bodyMedium,
           ),

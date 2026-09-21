@@ -64,7 +64,7 @@ class _CreateFarmSheetState extends ConsumerState<CreateFarmSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La ferme n a pas pu etre creee.',
+          action: 'La ferme n’a pas pu être créée.',
         ).message;
       });
     }
@@ -114,7 +114,7 @@ class _CreateFarmSheetState extends ConsumerState<CreateFarmSheet> {
               ],
               const SizedBox(height: WoussonSpacing.lg),
               WoussonButton.primary(
-                label: 'Creer la ferme',
+                label: 'Créer la ferme',
                 icon: Icons.add_business_outlined,
                 expanded: true,
                 loading: _submitting,

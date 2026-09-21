@@ -53,7 +53,7 @@ class OrganizationDetailScreen extends ConsumerWidget {
       error: (error, _) => WoussonErrorState(
         title: 'Client indisponible',
         description:
-            'La fiche n a pas pu etre lue. Verifiez votre connexion, puis '
+            'La fiche n’a pas pu être lue. Vérifiez votre connexion, puis '
             'reessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(platformOrganizationsProvider),
@@ -67,7 +67,7 @@ class OrganizationDetailScreen extends ConsumerWidget {
           return const WoussonErrorState(
             title: 'Client introuvable',
             description:
-                'Cette organisation n existe plus, ou vous n y avez pas '
+                'Cette organisation n’existe plus, ou vous n’y avez pas '
                 'acces.',
           );
         }
@@ -211,7 +211,7 @@ class _IdentityCardState extends ConsumerState<_IdentityCard> {
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Le nom ne peut pas etre vide.');
+      setState(() => _error = 'Le nom ne peut pas être vide.');
       return;
     }
 
@@ -235,7 +235,7 @@ class _IdentityCardState extends ConsumerState<_IdentityCard> {
         setState(
           () => _error = describeFailure(
             error,
-            action: 'Le nom n a pas pu etre enregistre.',
+            action: 'Le nom n’a pas pu être enregistré.',
           ).message,
         );
       }
@@ -270,7 +270,7 @@ class _IdentityCardState extends ConsumerState<_IdentityCard> {
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField(
               controller: _name,
-              label: 'Nom de l organisation',
+              label: 'Nom de l’organisation',
               helper:
                   'Il figure sur les documents et dans la facturation. Le '
                   'changer ne renomme aucune ferme.',
@@ -336,8 +336,8 @@ class _LegalIdentityCard extends StatelessWidget {
     final manquant = organization.missingLegalMentions;
 
     return WoussonCard(
-      title: 'Identite legale',
-      subtitle: organization.legalName ?? 'Non renseignee',
+      title: 'Identité légale',
+      subtitle: organization.legalName ?? 'Non renseignée',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -353,7 +353,7 @@ class _LegalIdentityCard extends StatelessWidget {
                 const SizedBox(width: WoussonSpacing.xs),
                 Expanded(
                   child: Text(
-                    'Ce client peut emettre des pieces opposables.',
+                    'Ce client peut émettre des pièces opposables.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: WoussonColors.bluePrimary,
                     ),
@@ -365,7 +365,7 @@ class _LegalIdentityCard extends StatelessWidget {
             WoussonNotification(
               tone: WoussonNotificationTone.warning,
               message:
-                  'Aucune piece ne peut etre emise : il manque '
+                  'Aucune pièce ne peut être émise : il manque '
                   '${manquant.join(', ')}.',
             ),
 
@@ -375,9 +375,9 @@ class _LegalIdentityCard extends StatelessWidget {
             ('Forme juridique', organization.legalForm),
             ('NIF', organization.taxId),
             ('RCCM', organization.tradeRegister),
-            ('Regime fiscal', organization.taxRegime),
+            ('Régime fiscal', organization.taxRegime),
             ('Adresse', organization.address),
-            ('Telephone', organization.phone),
+            ('Téléphone', organization.phone),
             ('Courriel', organization.contactEmail),
           ])
             if (ligne.$2 != null)
@@ -407,7 +407,7 @@ class _LegalIdentityCard extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
               icon: const Icon(Icons.edit_outlined, size: 18),
-              label: Text(manquant.isEmpty ? 'Modifier' : 'Completer'),
+              label: Text(manquant.isEmpty ? 'Modifier' : 'Compléter'),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
@@ -431,7 +431,7 @@ class _ManagersCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return WoussonCard(
       title: 'Responsable',
-      subtitle: 'Il pilote l organisation et invite son equipe',
+      subtitle: 'Il pilote l’organisation et invite son équipe',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -452,7 +452,7 @@ class _ManagersCard extends ConsumerWidget {
             ),
             const SizedBox(height: WoussonSpacing.sm),
             WoussonButton.primary(
-              label: 'Reinviter le responsable',
+              label: 'Réinviter le responsable',
               icon: Icons.mail_outline,
               expanded: true,
               onPressed: () => showModalBottomSheet<void>(
@@ -508,7 +508,7 @@ class _ManagerRow extends ConsumerWidget {
                 ),
               ),
               WoussonBadge(
-                label: active ? 'Actif' : 'Desactive',
+                label: active ? 'Actif' : 'Désactivé',
                 tone: active
                     ? WoussonBadgeTone.positive
                     : WoussonBadgeTone.pending,
@@ -527,7 +527,7 @@ class _ManagerRow extends ConsumerWidget {
             children: <Widget>[
               if (manager.email != null)
                 WoussonButton.secondary(
-                  label: 'Copier l adresse',
+                  label: 'Copier l’adresse',
                   icon: Icons.copy_outlined,
                   onPressed: () async {
                     await Clipboard.setData(
@@ -535,7 +535,7 @@ class _ManagerRow extends ConsumerWidget {
                     );
                     if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Adresse copiee')),
+                      const SnackBar(content: Text('Adresse copiée')),
                     );
                   },
                 ),
@@ -543,7 +543,7 @@ class _ManagerRow extends ConsumerWidget {
               WoussonButton.secondary(
                 // DESACTIVER, PAS SUPPRIMER. Ses saisies gardent son nom :
                 // « collecte creee par Mamadou » doit rester lisible.
-                label: active ? 'Desactiver' : 'Reactiver',
+                label: active ? 'Désactiver' : 'Réactiver',
                 onPressed: () => ref
                     .read(platformRepositoryProvider)
                     .setMemberStatus(
@@ -604,7 +604,7 @@ class _FarmCardState extends ConsumerState<_FarmCard> {
         setState(
           () => _error = describeFailure(
             error,
-            action: 'L operation a echoue.',
+            action: 'L’opération a échoué.',
           ).message,
         );
       }
@@ -625,7 +625,7 @@ class _FarmCardState extends ConsumerState<_FarmCard> {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           WoussonBadge(
-            label: farm.isActive ? 'Active' : 'Fermee',
+            label: farm.isActive ? 'Active' : 'Fermée',
             tone: farm.isActive
                 ? WoussonBadgeTone.positive
                 : WoussonBadgeTone.pending,

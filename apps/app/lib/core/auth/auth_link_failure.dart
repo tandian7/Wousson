@@ -37,8 +37,8 @@ String? _codeIn(Map<String, String> parameters) {
 /// avant le destinataire.
 String authLinkFailureMessage(String code) => switch (code) {
   'otp_expired' =>
-    'Ce lien a expire ou a deja servi. Demandez-en un nouveau ci-dessous.',
+    'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau ci-dessous.',
   'access_denied' =>
-    'Ce lien n est plus valable. Demandez-en un nouveau ci-dessous.',
-  _ => 'Ce lien n a pas pu etre utilise. Demandez-en un nouveau ci-dessous.',
+    'Ce lien n’est plus valable. Demandez-en un nouveau ci-dessous.',
+  _ => 'Ce lien n’a pas pu être utilisé. Demandez-en un nouveau ci-dessous.',
 };

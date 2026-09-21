@@ -3,7 +3,7 @@ import 'package:wousson/core/auth/auth_link_failure.dart';
 
 void main() {
   group('Lecture du code', () {
-    test('parametres de requete', () {
+    test('paramètres de requête', () {
       final uri = Uri.parse(
         '/?error=access_denied&error_code=otp_expired'
         '&error_description=Email+link+is+invalid+or+has+expired',
@@ -16,23 +16,23 @@ void main() {
       expect(authLinkFailure(uri), 'otp_expired');
     });
 
-    test('a defaut de code precis, le motif general suffit', () {
+    test('à défaut de code précis, le motif général suffit', () {
       final uri = Uri.parse('/?error=access_denied');
       expect(authLinkFailure(uri), 'access_denied');
     });
 
-    test('une adresse ordinaire ne porte aucun echec', () {
+    test('une adresse ordinaire ne porte aucun échec', () {
       expect(authLinkFailure(Uri.parse('/reset-password?code=abc')), isNull);
       expect(authLinkFailure(Uri.parse('/collection')), isNull);
     });
 
-    test('un fragment qui n est pas une liste de parametres', () {
+    test('un fragment qui n’est pas une liste de paramètres', () {
       expect(authLinkFailure(Uri.parse('/#/collection')), isNull);
     });
   });
 
   group('Message', () {
-    test('un lien expire dit qu il faut en demander un autre', () {
+    test('un lien expire dit qu’il faut en demander un autre', () {
       expect(
         authLinkFailureMessage('otp_expired'),
         contains('Demandez-en un nouveau'),

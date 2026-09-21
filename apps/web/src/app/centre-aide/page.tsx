@@ -4,7 +4,7 @@ import { Container, LinkCard, Section, SectionHeading } from '@/components/ui';
 import { HELP_CATEGORIES } from '@/content/help';
 
 export const metadata: Metadata = {
-  title: "Centre d'aide",
+  title: 'Centre d’aide',
   description:
     'Réponses aux questions qui reviennent : connexion, cheptel, ' +
     'collecte, stocks, finances, utilisateurs.',
@@ -23,7 +23,7 @@ export default function HelpPage() {
         <Container>
           <SectionHeading
             as="h1"
-            title="Centre d'aide"
+            title="Centre d’aide"
             lead={`${articleCount} réponses, classées par situation. Chacune décrit ce que le produit fait réellement, y compris quand il refuse une opération.`}
           />
         </Container>
@@ -32,7 +32,7 @@ export default function HelpPage() {
       <Section>
         {/*
           Pas de champ de recherche : il exigerait du JavaScript et un index,
-          pour parcourir dix catégories qu'un œil balaie plus vite. La
+          pour parcourir dix catégories qu’un œil balaie plus vite. La
           recherche du navigateur suffit sur une page de détail.
         */}
         <ul className="grid gap-6 sm:grid-cols-2">
@@ -53,7 +53,7 @@ export default function HelpPage() {
       <Section tone="tinted">
         <SectionHeading
           title="Vous ne trouvez pas votre réponse ?"
-          lead="Le guide d'utilisation décrit les parcours complets, étape par étape. Depuis l'application, l'écran Centre d'aide permet de signaler un problème à l'administrateur de la plateforme."
+          lead="Le guide d’utilisation décrit les parcours complets, étape par étape. Depuis l’application, l’écran Centre d’aide permet de signaler un problème à l’administrateur de la plateforme."
         />
       </Section>
     </>

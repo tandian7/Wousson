@@ -79,8 +79,8 @@ class _FinanceBody extends ConsumerWidget {
             error: (error, _) => WoussonErrorState(
               title: 'Finances indisponibles',
               description:
-                  'Les chiffres n ont pas pu etre lus. Verifiez votre '
-                  'connexion, puis reessayez.',
+                  'Les chiffres n’ont pas pu être lus. Vérifiez votre '
+                  'connexion, puis réessayez.',
               details: '$error',
               onRetry: () => ref.invalidate(financeMetricsProvider(query)),
             ),
@@ -162,7 +162,7 @@ class _CurrencyBlock extends StatelessWidget {
         const SizedBox(height: WoussonSpacing.md),
 
         _IndicatorCard(
-          label: 'Depenses',
+          label: 'Dépenses',
           value: formatAmount(latest.expenses, latest.currency),
           icon: Icons.payments_outlined,
           path: '/expenses',
@@ -214,7 +214,7 @@ class _ReceivablesCard extends ConsumerWidget {
       // periode ; celle-ci porte un etat. Sans ce mot, « Creances 4 200 000 »
       // se lit comme « du mois », ce qui est faux -- et c'est le genre de
       // faux qu'aucun ecran ne rattrape ensuite.
-      label: 'Total des creances',
+      label: 'Total des créances',
       value: outstanding == null ? null : formatAmount(outstanding, currency),
       tone: (outstanding ?? 0) > 0 ? WoussonColors.redAccent : null,
       icon: Icons.request_quote_outlined,
@@ -316,9 +316,9 @@ class _EmptyFinance extends StatelessWidget {
   Widget build(BuildContext context) {
     return WoussonCard(
       title: 'Aucun mouvement',
-      subtitle: 'Ni vente ni depense enregistree sur cette ferme',
+      subtitle: 'Ni vente ni dépense enregistrée sur cette ferme',
       child: Text(
-        'Les chiffres apparaitront des la premiere ecriture du gestionnaire.',
+        'Les chiffres apparaîtront dès la première écriture du gestionnaire.',
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

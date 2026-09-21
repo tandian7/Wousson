@@ -151,11 +151,11 @@ void main() {
         deliveryProblem: cause,
       );
 
-  testWidgets('l organisation visee part avec la demande', (tester) async {
+  testWidgets('l’organisation visée part avec la demande', (tester) async {
     final depot = _DepotDInvitation(reponse: partie);
     await pump(tester, depot);
 
-    await tester.tap(find.text('Envoyer l invitation'));
+    await tester.tap(find.text('Envoyer l’invitation'));
     await tester.pumpAndSettle();
 
     // L'ECRAN NE S'ATTRIBUE AUCUN DROIT : il nomme l'organisation, et
@@ -165,20 +165,20 @@ void main() {
     expect(depot.emailDemande, 'responsable@demo.invalid');
   });
 
-  testWidgets('un envoi reussi ne montre aucun lien a recopier', (
+  testWidgets('un envoi réussi ne montre aucun lien à recopier', (
     tester,
   ) async {
     await pump(tester, _DepotDInvitation(reponse: partie));
 
-    await tester.tap(find.text('Envoyer l invitation'));
+    await tester.tap(find.text('Envoyer l’invitation'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Invitation envoyee'), findsOneWidget);
+    expect(find.text('Invitation envoyée'), findsOneWidget);
     expect(find.text('Copier le lien'), findsNothing);
     expect(find.textContaining('accept-invitation'), findsNothing);
   });
 
-  testWidgets('un envoi manque ne s annonce jamais comme envoye', (
+  testWidgets('un envoi manque ne s’annonce jamais comme envoyé', (
     tester,
   ) async {
     await pump(
@@ -189,16 +189,16 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Envoyer l invitation'));
+    await tester.tap(find.text('Envoyer l’invitation'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Invitation envoyee'), findsNothing);
+    expect(find.text('Invitation envoyée'), findsNothing);
     expect(find.textContaining('courriel non parti'), findsOneWidget);
     // La cause dit ou regarder : ni la saisie, ni l'invitation.
     expect(find.textContaining('SMTP'), findsOneWidget);
   });
 
-  testWidgets('le lien de secours mene a l application, pas ailleurs', (
+  testWidgets('le lien de secours mène à l’application, pas ailleurs', (
     tester,
   ) async {
     await pump(
@@ -208,7 +208,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Envoyer l invitation'));
+    await tester.tap(find.text('Envoyer l’invitation'));
     await tester.pumpAndSettle();
 
     final lien = tester
@@ -229,19 +229,19 @@ void main() {
       _DepotDInvitation(
         panne: const InvitationFailure(
           InvitationError.forbidden,
-          'Vous n avez pas le droit d inviter dans cette organisation.',
+          'Vous n’avez pas le droit d’inviter dans cette organisation.',
         ),
       ),
     );
 
-    await tester.tap(find.text('Envoyer l invitation'));
+    await tester.tap(find.text('Envoyer l’invitation'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('pas le droit d inviter'), findsOneWidget);
-    expect(find.text('Invitation envoyee'), findsNothing);
+    expect(find.textContaining('pas le droit d’inviter'), findsOneWidget);
+    expect(find.text('Invitation envoyée'), findsNothing);
   });
 
-  testWidgets('une coupure reseau se dit, et n invente pas un envoi', (
+  testWidgets('une coupure réseau se dit, et n’invente pas un envoi', (
     tester,
   ) async {
     await pump(
@@ -249,10 +249,10 @@ void main() {
       _DepotDInvitation(panne: Exception('SocketException: hote injoignable')),
     );
 
-    await tester.tap(find.text('Envoyer l invitation'));
+    await tester.tap(find.text('Envoyer l’invitation'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Invitation envoyee'), findsNothing);
+    expect(find.text('Invitation envoyée'), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
   });
 
@@ -304,23 +304,23 @@ void main() {
       email: 'responsable@demo.invalid',
     );
 
-    testWidgets('sans responsable actif, la fiche propose de reinviter', (
+    testWidgets('sans responsable actif, la fiche propose de réinviter', (
       tester,
     ) async {
       await pumpFiche(tester, const <PlatformMember>[]);
 
       expect(find.textContaining('Aucun responsable actif'), findsOneWidget);
-      expect(find.text('Reinviter le responsable'), findsOneWidget);
+      expect(find.text('Réinviter le responsable'), findsOneWidget);
     });
 
-    testWidgets('un responsable ecarte laisse l action disponible', (
+    testWidgets('un responsable écarte laisse l’action disponible', (
       tester,
     ) async {
       await pumpFiche(tester, <PlatformMember>[
         responsable(MemberStatus.disabled),
       ]);
 
-      expect(find.text('Reinviter le responsable'), findsOneWidget);
+      expect(find.text('Réinviter le responsable'), findsOneWidget);
     });
 
     testWidgets('avec un responsable actif, ni alerte ni action', (
@@ -331,21 +331,21 @@ void main() {
       ]);
 
       expect(find.textContaining('Aucun responsable actif'), findsNothing);
-      expect(find.text('Reinviter le responsable'), findsNothing);
+      expect(find.text('Réinviter le responsable'), findsNothing);
     });
   });
 
-  testWidgets('une adresse invalide est refusee avant tout appel', (
+  testWidgets('une adresse invalide est refusée avant tout appel', (
     tester,
   ) async {
     final depot = _DepotDInvitation(reponse: partie);
     await pump(tester, depot);
 
     await tester.enterText(find.byType(TextField), 'pas-une-adresse');
-    await tester.tap(find.text('Envoyer l invitation'));
+    await tester.tap(find.text('Envoyer l’invitation'));
     await tester.pumpAndSettle();
 
     expect(depot.emailDemande, isNull);
-    expect(find.textContaining('n est pas valide'), findsOneWidget);
+    expect(find.textContaining('n’est pas valide'), findsOneWidget);
   });
 }

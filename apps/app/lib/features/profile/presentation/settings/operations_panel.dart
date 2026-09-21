@@ -62,7 +62,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
       children: <Widget>[
         const PanelHeader(title: 'Exploitation'),
 
-        const PanelSection(label: 'Delai avant retard'),
+        const PanelSection(label: 'Délai avant retard'),
         _DaySlider(
           value: due,
           minimum: _dueMin,
@@ -86,7 +86,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
           const SizedBox(height: WoussonSpacing.lg),
           const WoussonNotification(
             tone: WoussonNotificationTone.success,
-            message: 'Les reglages sont enregistres.',
+            message: 'Les réglages sont enregistrés.',
           ),
         ],
 
@@ -140,7 +140,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
         _saving = false;
         _error = describeFailure(
           error,
-          action: 'L enregistrement a echoue.',
+          action: 'L’enregistrement a échoué.',
         ).message;
       });
     }

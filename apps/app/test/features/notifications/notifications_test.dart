@@ -80,7 +80,7 @@ AppNotification _alert({
   id: id,
   kind: kind,
   title: title,
-  body: 'detail de $title',
+  body: 'détail de $title',
   occurredOn: DateTime.utc(2026, 8, 30),
   createdAt: DateTime.utc(2026, 8, 30, 6),
   readAt: read ? DateTime.utc(2026, 8, 30, 7) : null,
@@ -159,7 +159,7 @@ void main() {
       expect(repository.refreshCalls, 1);
     });
 
-    testWidgets('un calcul en echec n empeche pas de lire', (tester) async {
+    testWidgets('un calcul en échec n’empeche pas de lire', (tester) async {
       // Mieux vaut la liste d'hier qu'un ecran d'erreur : les alertes deja
       // produites restent utiles quand le reseau tombe.
       final repository = FakeNotificationsRepository(
@@ -180,9 +180,9 @@ void main() {
     testWidgets('vide, elle dit ce qui sera signale', (tester) async {
       await pump(tester, FakeNotificationsRepository());
 
-      expect(find.text('Rien a signaler'), findsOneWidget);
+      expect(find.text('Rien à signaler'), findsOneWidget);
       // Un ecran vide qui ne mene nulle part est une impasse.
-      expect(find.text('Regler mes alertes'), findsOneWidget);
+      expect(find.text('Régler mes alertes'), findsOneWidget);
     });
 
     testWidgets('le bouton de marquage compte les non lues', (tester) async {
@@ -218,7 +218,7 @@ void main() {
       expect(find.textContaining('non lue'), findsNothing);
     });
 
-    testWidgets('toucher une alerte ne marque que celle-la', (tester) async {
+    testWidgets('toucher une alerte ne marque que celle-là', (tester) async {
       final repository = FakeNotificationsRepository(
         items: <AppNotification>[
           _alert(
@@ -243,7 +243,7 @@ void main() {
       ]);
     });
 
-    testWidgets('rien n est marque lu a la simple ouverture', (tester) async {
+    testWidgets('rien n’est marque lu à la simple ouverture', (tester) async {
       // Une liste parcourue des yeux n'est pas une liste traitee.
       final repository = FakeNotificationsRepository(
         items: <AppNotification>[
@@ -279,7 +279,7 @@ void main() {
       expect(find.text('2'), findsOneWidget);
     });
 
-    testWidgets('au-dela de neuf, le nombre exact n aide plus', (tester) async {
+    testWidgets('au-delà de neuf, le nombre exact n’aide plus', (tester) async {
       final repository = FakeNotificationsRepository(
         items: <AppNotification>[
           for (var i = 0; i < 12; i++)
@@ -312,7 +312,7 @@ void main() {
     });
   });
 
-  group('Les reglages', () {
+  group('Les réglages', () {
     NotificationPreference pref(
       NotificationKind kind,
       NotificationChannel channel, {
@@ -328,7 +328,7 @@ void main() {
     // LE SERVEUR REFUSE D'ENREGISTRER UNE ALERTE ETRANGERE AU ROLE. Un
     // interrupteur qui repond par une erreur est pire que pas
     // d'interrupteur : l'ecran ne le propose donc pas.
-    testWidgets('une alerte etrangere au role ne s affiche pas', (
+    testWidgets('une alerte étrangère au rôle ne s’affiche pas', (
       tester,
     ) async {
       final repository = FakeNotificationsRepository(
@@ -346,14 +346,14 @@ void main() {
 
       expect(find.text('Rupture de stock'), findsOneWidget);
       expect(find.text('Collecte non saisie'), findsOneWidget);
-      expect(find.text('Creance en retard'), findsNothing);
+      expect(find.text('Créance en retard'), findsNothing);
     });
 
     // AUCUN INTERRUPTEUR POUR UN CANAL QUI N'ENVOIE RIEN. L'e-mail et le
     // SMS n'ont pas de fournisseur : les afficher ferait croire a un envoi.
     // Le panneau ne l'explique plus a l'ecran -- il ne les montre pas, ce
     // qui suffit.
-    testWidgets('seul le canal interne a un interrupteur', (tester) async {
+    testWidgets('seul le canal interne à un interrupteur', (tester) async {
       final repository = FakeNotificationsRepository(
         prefs: <NotificationPreference>[
           pref(NotificationKind.inventoryLow, NotificationChannel.inApp),
@@ -391,7 +391,7 @@ void main() {
       expect(find.byType(SwitchListTile), findsOneWidget);
     });
 
-    testWidgets('basculer ecrit le reglage', (tester) async {
+    testWidgets('basculer écrit le réglage', (tester) async {
       final repository = FakeNotificationsRepository(
         prefs: <NotificationPreference>[
           pref(NotificationKind.inventoryLow, NotificationChannel.inApp),
@@ -410,7 +410,7 @@ void main() {
       );
     });
 
-    testWidgets('sans alerte concernee, l ecran le dit', (tester) async {
+    testWidgets('sans alerte concernée, l’écran le dit', (tester) async {
       final repository = FakeNotificationsRepository(
         prefs: <NotificationPreference>[
           pref(
@@ -423,7 +423,7 @@ void main() {
       await pump(tester, repository, screen: const NotificationsPanel());
 
       expect(
-        find.text('Aucune alerte ne concerne votre role pour le moment.'),
+        find.text('Aucune alerte ne concerne votre rôle pour le moment.'),
         findsOneWidget,
       );
     });

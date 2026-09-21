@@ -101,8 +101,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  group('Demande de reinitialisation', () {
-    testWidgets('l adresse deja saisie est reprise', (tester) async {
+  group('Demande de réinitialisation', () {
+    testWidgets('l’adresse déjà saisie est reprise', (tester) async {
       // Quelqu'un qui vient d'echouer a se connecter n'a pas a la retaper.
       final auth = RecordingAuthRepository();
       await pumpSheet(tester, auth, email: 'agent@demo.invalid');
@@ -110,7 +110,7 @@ void main() {
       expect(find.text('agent@demo.invalid'), findsOneWidget);
     });
 
-    testWidgets('une adresse vide est refusee avant tout appel', (
+    testWidgets('une adresse vide est refusée avant tout appel', (
       tester,
     ) async {
       final auth = RecordingAuthRepository();
@@ -131,7 +131,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(auth.requested, <String>['agent@demo.invalid']);
-      expect(find.text('Verifiez vos courriels'), findsOneWidget);
+      expect(find.text('Vérifiez vos courriels'), findsOneWidget);
     });
 
     testWidgets('un quota atteint se dit, lui', (tester) async {
@@ -139,7 +139,7 @@ void main() {
       // fois et aggrave la situation.
       final auth = RecordingAuthRepository(
         result: const PasswordResetUnavailable(
-          'Trop de demandes en peu de temps. Reessayez dans une heure.',
+          'Trop de demandes en peu de temps. Réessayez dans une heure.',
         ),
       );
       await pumpSheet(tester, auth, email: 'agent@demo.invalid');
@@ -149,14 +149,14 @@ void main() {
 
       expect(find.textContaining('Trop de demandes'), findsOneWidget);
       expect(
-        find.text('Verifiez vos courriels'),
+        find.text('Vérifiez vos courriels'),
         findsNothing,
-        reason: 'rien n est parti : ne pas laisser croire le contraire',
+        reason: 'rien n’est parti : ne pas laisser croire le contraire',
       );
     });
   });
 
-  group('La reponse ne dit jamais si le compte existe', () {
+  group('La réponse ne dit jamais si le compte existe', () {
     testWidgets('le message reste conditionnel', (tester) async {
       final auth = RecordingAuthRepository();
       await pumpSheet(tester, auth, email: 'inconnu@demo.invalid');
@@ -168,7 +168,7 @@ void main() {
       expect(find.textContaining('Si un compte existe'), findsOneWidget);
     });
 
-    testWidgets('aucune formulation n affirme l envoi', (tester) async {
+    testWidgets('aucune formulation n’affirme l’envoi', (tester) async {
       final auth = RecordingAuthRepository();
       await pumpSheet(tester, auth, email: 'inconnu@demo.invalid');
 
@@ -192,7 +192,7 @@ void main() {
           texts.contains(forbidden),
           isFalse,
           reason:
-              '« $forbidden » transformerait cet ecran en annuaire de '
+              '« $forbidden » transformerait cet écran en annuaire de '
               'comptes',
         );
       }
@@ -227,15 +227,15 @@ void main() {
   }
 
   group('Choix du mot de passe par jeton, sans session', () {
-    testWidgets('le formulaire s ouvre sans aucune session', (tester) async {
+    testWidgets('le formulaire s’ouvre sans aucune session', (tester) async {
       final auth = RecordingAuthRepository();
       await pumpScreen(tester, auth, tokenHash: 'jeton-abc');
 
       expect(find.byType(TextFormField), findsNWidgets(2));
-      expect(find.textContaining('a expire'), findsNothing);
+      expect(find.textContaining('a expiré'), findsNothing);
     });
 
-    testWidgets('le jeton part au serveur, la session n est pas touchee', (
+    testWidgets('le jeton part au serveur, la session n’est pas touchée', (
       tester,
     ) async {
       final auth = RecordingAuthRepository();
@@ -255,7 +255,7 @@ void main() {
       );
     });
 
-    testWidgets('le succes annonce que tout est deconnecte', (tester) async {
+    testWidgets('le succès’annonce que tout est déconnecté', (tester) async {
       final auth = RecordingAuthRepository();
       await pumpScreen(tester, auth, tokenHash: 'jeton-abc');
 
@@ -263,13 +263,13 @@ void main() {
 
       expect(find.text('Mot de passe change'), findsOneWidget);
       expect(
-        find.textContaining('sessions du compte ont ete fermees'),
+        find.textContaining('sessions du compte ont été fermées'),
         findsOneWidget,
       );
       expect(find.text('Se connecter'), findsOneWidget);
     });
 
-    testWidgets('un jeton refuse renvoie demander un courriel', (tester) async {
+    testWidgets('un jeton refusé renvoie demander un courriel', (tester) async {
       final auth = RecordingAuthRepository(
         changeResult: const PasswordChangeTokenRefused(),
       );
@@ -277,16 +277,16 @@ void main() {
 
       await saisirEtValider(tester, 'nouveaumotdepasse');
 
-      expect(find.textContaining('a expire ou a deja servi'), findsOneWidget);
+      expect(find.textContaining('a expiré ou a déjà servi'), findsOneWidget);
       expect(find.text('Mot de passe change'), findsNothing);
     });
 
-    testWidgets('sans jeton ni session, rien n est propose', (tester) async {
+    testWidgets('sans jeton ni session, rien n’est propose', (tester) async {
       final auth = RecordingAuthRepository();
       await pumpScreen(tester, auth);
 
       expect(find.byType(TextFormField), findsNothing);
-      expect(find.textContaining('a expire'), findsOneWidget);
+      expect(find.textContaining('a expiré'), findsOneWidget);
     });
   });
 }

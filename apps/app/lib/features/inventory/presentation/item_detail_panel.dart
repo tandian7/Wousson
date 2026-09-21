@@ -120,7 +120,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
               IconButton(
                 icon: const Icon(Icons.close),
                 color: WoussonColors.blueLight,
-                tooltip: 'Fermer le detail',
+                tooltip: 'Fermer le détail',
                 onPressed: widget.onClose,
               ),
             ],
@@ -179,7 +179,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                     const SizedBox(width: WoussonSpacing.sm),
                     Expanded(
                       child: _Figure(
-                        label: 'Seuil d alerte',
+                        label: 'Seuil d’alerte',
                         value: threshold == null
                             ? '—'
                             : formatStockAmount(threshold),
@@ -194,7 +194,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
               if (autonomy != null) ...<Widget>[
                 const SizedBox(height: WoussonSpacing.sm),
                 Text(
-                  'Environ $autonomy jours d autonomie pour '
+                  'Environ $autonomy jours d’autonomie pour '
                   '$hensPresent poules',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: autonomy <= 3
@@ -210,7 +210,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                   children: <Widget>[
                     Expanded(
                       child: WoussonButton.primary(
-                        label: 'Entree',
+                        label: 'Entrée',
                         icon: Icons.arrow_downward,
                         onPressed: () => showMovementSheet(
                           context,
@@ -240,10 +240,10 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
               const Divider(height: WoussonSpacing.xl),
               _SectionTitle(label: 'Informations'),
               const SizedBox(height: WoussonSpacing.sm),
-              _InfoRow(label: 'Categorie', value: item.category.label),
-              _InfoRow(label: 'Unite', value: item.unit),
+              _InfoRow(label: 'Catégorie', value: item.category.label),
+              _InfoRow(label: 'Unité', value: item.unit),
               _InfoRow(
-                label: 'Derniere mise a jour',
+                label: 'Dernière mise à jour',
                 // L'INSTANT DE LA DERNIERE ECRITURE, pas la date du dernier
                 // fait. `inventory_levels.last_movement_on` est une date
                 // nue : elle ne peut pas porter d'heure.
@@ -254,7 +254,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
 
               const Divider(height: WoussonSpacing.xl),
               _SectionTitle(
-                label: _showAll ? 'Historique complet' : 'Historique recent',
+                label: _showAll ? 'Historique complet' : 'Historique récent',
               ),
               const SizedBox(height: WoussonSpacing.sm),
               _History(
@@ -424,7 +424,7 @@ class _History extends ConsumerWidget {
       // Un historique illisible se dit. Le taire laisserait croire que
       // l'article n'a jamais bouge.
       error: (error, _) => message(
-        'L historique n a pas pu etre lu. Le niveau ci-dessus, lui, est a '
+        'L’historique n’a pas pu être lu. Le niveau ci-dessus, lui, est a '
         'jour.',
       ),
       data: (data) {
@@ -472,8 +472,8 @@ class _History extends ConsumerWidget {
               onPressed: onShowAll,
               child: Text(
                 movements.length > _preview
-                    ? 'Voir tout l historique (${movements.length})'
-                    : 'Voir tout l historique',
+                    ? 'Voir tout l’historique (${movements.length})'
+                    : 'Voir tout l’historique',
               ),
             ),
           ],
@@ -519,7 +519,7 @@ class _HistoryHeader extends StatelessWidget {
       children: <Widget>[
         cell('Date', _historyDateWidth),
         cell('Type', _historyTypeWidth),
-        cell('Quantite'),
+        cell('Quantité'),
         cell('Utilisateur'),
       ],
     );
@@ -560,7 +560,7 @@ class _HistoryRow extends StatelessWidget {
           SizedBox(
             width: _historyTypeWidth,
             child: Text(
-              entry ? 'Entree' : 'Sortie',
+              entry ? 'Entrée' : 'Sortie',
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,

@@ -16,9 +16,9 @@ import 'period_closure.dart' show ClosureCalendar;
 /// l'ecran, elles ne se remplacent pas.
 enum FinancialStatus {
   draft('draft', 'Brouillon'),
-  confirmed('confirmed', 'Confirme'),
-  cancelled('cancelled', 'Annule'),
-  reversed('reversed', 'Contre-passe');
+  confirmed('confirmed', 'Confirmé'),
+  cancelled('cancelled', 'Annulé'),
+  reversed('reversed', 'Contre-passé');
 
   const FinancialStatus(this.wireName, this.label);
 
@@ -45,8 +45,8 @@ enum FinancialStatus {
 /// Nature d'une depense.
 enum ExpenseCategory {
   feed('feed', 'Aliment'),
-  health('health', 'Sante animale'),
-  energy('energy', 'Energie'),
+  health('health', 'Santé animale'),
+  energy('energy', 'Énergie'),
   staff('staff', 'Personnel'),
   transport('transport', 'Transport'),
   maintenance('maintenance', 'Entretien'),
@@ -60,14 +60,14 @@ enum ExpenseCategory {
   static ExpenseCategory fromWire(String value) => values.firstWhere(
     (c) => c.wireName == value,
     orElse: () =>
-        throw ArgumentError.value(value, 'value', 'categorie inconnue'),
+        throw ArgumentError.value(value, 'value', 'catégorie inconnue'),
   );
 }
 
 /// Ce qu'on vend.
 enum SaleType {
-  eggs('eggs', 'Oeufs', 'alveole'),
-  cullHens('cull_hens', 'Poules de reforme', 'poule'),
+  eggs('eggs', 'Œufs', 'alveole'),
+  cullHens('cull_hens', 'Poules de réforme', 'poule'),
   manure('manure', 'Fiente', 'sac'),
   other('other', 'Autre', 'unite');
 
@@ -96,7 +96,7 @@ enum SaleType {
 /// `mobileMoney` RESTE, pour un operateur qu'on n'a pas encore distingue.
 /// Sans lui, encaisser chez un nouveau venu demanderait une migration.
 enum PaymentMethod {
-  cash('cash', 'Especes'),
+  cash('cash', 'Espèces'),
   orangeMoney('orange_money', 'Orange Money'),
   mtnMoney('mtn_money', 'MTN MoMo'),
   wave('wave', 'Wave'),
@@ -131,7 +131,7 @@ class Expense {
     this.supplier,
     this.description,
     this.attachmentCount = 0,
-  }) : assert(amount > 0, 'une depense porte un montant strictement positif');
+  }) : assert(amount > 0, 'une dépense porte un montant strictement positif');
 
   factory Expense.fromRow(Map<String, dynamic> row) => Expense(
     id: row['id'] as String,
@@ -210,8 +210,8 @@ class Sale {
     this.customerPhone,
     this.notes,
     this.documentNumber,
-  }) : assert(quantity > 0, 'une vente porte une quantite positive'),
-       assert(unitPrice >= 0, 'un prix unitaire n est jamais negatif');
+  }) : assert(quantity > 0, 'une vente porte une quantité positive'),
+       assert(unitPrice >= 0, 'un prix unitaire n’est jamais négatif');
 
   factory Sale.fromRow(Map<String, dynamic> row) => Sale(
     id: row['id'] as String,
@@ -293,7 +293,7 @@ class Payment {
     this.status = FinancialStatus.confirmed,
     this.externalReference,
     this.receiptNumber,
-  }) : assert(amount > 0, 'un reglement porte un montant positif');
+  }) : assert(amount > 0, 'un règlement porte un montant positif');
 
   factory Payment.fromRow(Map<String, dynamic> row) => Payment(
     id: row['id'] as String,

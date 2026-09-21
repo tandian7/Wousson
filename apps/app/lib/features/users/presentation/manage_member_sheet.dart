@@ -107,9 +107,9 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Retirer ce membre ?'),
         content: Text(
-          '$name sortira de votre organisation et perdra tout acces. Ses '
+          '$name sortira de votre organisation et perdra tout accès. Ses '
           'saisies passees gardent son nom.\n\n'
-          'Pour lui rendre l acces, il faudra une nouvelle invitation.',
+          'Pour lui rendre l’accès, il faudra une nouvelle invitation.',
         ),
         actions: <Widget>[
           TextButton(
@@ -144,10 +144,10 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
           'Nommez-en un autre avant de retirer celui-ci.';
     }
     if (text.contains('propre')) {
-      return 'Vous ne pouvez pas reduire votre propre acces. '
+      return 'Vous ne pouvez pas réduire votre propre accès. '
           'Un autre responsable doit le faire.';
     }
-    return describeFailure(error, action: 'La modification a echoue.').message;
+    return describeFailure(error, action: 'La modification a échoué.').message;
   }
 
   @override
@@ -179,7 +179,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             Text(
-              'ROLE',
+              'RÔLE',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: WoussonColors.blueLight,
                 letterSpacing: 0.8,
@@ -217,7 +217,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             if (widget.isSelf) ...<Widget>[
               const SizedBox(height: WoussonSpacing.sm),
               Text(
-                'Vous ne pouvez pas reduire votre propre acces.',
+                'Vous ne pouvez pas réduire votre propre accès.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -225,8 +225,8 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             ] else if (_isLastManager) ...<Widget>[
               const SizedBox(height: WoussonSpacing.sm),
               Text(
-                'Dernier responsable actif : son role ne peut pas changer '
-                'tant qu un autre n a pas ete nomme.',
+                'Dernier responsable actif : son rôle ne peut pas changer '
+                'tant qu’un autre n’a pas été nommé.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -256,8 +256,8 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             if (!widget.isSelf && !_isLastManager) ...<Widget>[
               WoussonButton.secondary(
                 label: member.isActive
-                    ? 'Desactiver ce membre'
-                    : 'Reactiver ce membre',
+                    ? 'Désactiver ce membre'
+                    : 'Réactiver ce membre',
                 icon: member.isActive ? Icons.block : Icons.check,
                 expanded: true,
                 loading: _busy,
@@ -276,7 +276,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
               const Divider(height: 1, color: WoussonColors.blueLight2),
               const SizedBox(height: WoussonSpacing.md),
               WoussonButton.action(
-                label: 'Retirer de l organisation',
+                label: 'Retirer de l’organisation',
                 icon: Icons.person_remove_outlined,
                 expanded: true,
                 loading: _busy,

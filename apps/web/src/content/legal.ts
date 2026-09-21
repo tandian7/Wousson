@@ -1,22 +1,22 @@
 /**
  * Les quatre documents juridiques du produit.
  *
- * FOURNIS PAR L'ÉDITEUR, pas rédigés ici. Ce fichier les met en forme et
- * ne les invente pas : ce qui n'a pas été communiqué reste marqué comme
+ * FOURNIS PAR L’ÉDITEUR, pas rédigés ici. Ce fichier les met en forme et
+ * ne les invente pas : ce qui n’a pas été communiqué reste marqué comme
  * tel, avec `null`.
  *
  * UNE PAGE CHACUN. Empilés sur une seule page, ils obligeaient à faire
  * défiler des conditions générales entières pour atteindre les cookies, et
- * un lien vers la confidentialité tombait au milieu d'un texte commencé
- * plus haut. Chaque `slug` est donc un segment d'URL, pas une ancre.
+ * un lien vers la confidentialité tombait au milieu d’un texte commencé
+ * plus haut. Chaque `slug` est donc un segment d’URL, pas une ancre.
  *
- * Les renommer casse le pied de page et l'application Flutter ;
+ * Les renommer casse le pied de page et l’application Flutter ;
  * `apps/app/test/core/links/public_site_parity_test.dart` le signale.
  */
 
 export type LegalItem = {
   readonly term: string;
-  /** `null` tant que le fait n'a pas été fourni par l'éditeur. */
+  /** `null` tant que le fait n’a pas été fourni par l’éditeur. */
   readonly value: string | null;
 };
 
@@ -49,7 +49,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
     title: 'Mentions légales',
     updated: UPDATED,
     intro:
-      "Cette page identifie l'éditeur du site Wousson et présente les " +
+      'Cette page identifie l’éditeur du site Wousson et présente les ' +
       'principales informations relatives au service.',
     articles: [
       {
@@ -78,15 +78,15 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Le site public et l'application sont hébergés par Cloudflare " +
+              'Le site public et l’application sont hébergés par Cloudflare ' +
               'Pages, service de Cloudflare, Inc., 101 Townsend Street, San ' +
               'Francisco, CA 94107, États-Unis.',
           },
           {
             kind: 'text',
             text:
-              "L'application Wousson et ses données utilisent notamment " +
-              "Supabase pour la base de données, l'authentification, le " +
+              'L’application Wousson et ses données utilisent notamment ' +
+              'Supabase pour la base de données, l’authentification, le ' +
               'stockage et les services nécessaires au fonctionnement de la ' +
               'plateforme.',
           },
@@ -94,7 +94,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Les informations relatives aux régions et coordonnées ' +
-              "précises des infrastructures d'hébergement pourront être " +
+              'précises des infrastructures d’hébergement pourront être ' +
               'complétées ultérieurement.',
           },
         ],
@@ -106,10 +106,10 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Les textes, la charte graphique, le logo, le nom Wousson, ' +
-              "les interfaces, le logiciel et les éléments d'identité " +
+              'les interfaces, le logiciel et les éléments d’identité ' +
               'visuelle présents sur ce site et dans l’application ' +
               'appartiennent à Badiar Tech ou sont utilisés avec ' +
-              "l'autorisation de leurs titulaires.",
+              'l’autorisation de leurs titulaires.',
           },
           {
             kind: 'text',
@@ -127,13 +127,13 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             text:
               'Wousson utilise certains services fournis par des ' +
               'prestataires tiers pour assurer son fonctionnement, ' +
-              "notamment l'hébergement, l'authentification, le stockage, la " +
-              "base de données et l'envoi de communications électroniques.",
+              'notamment l’hébergement, l’authentification, le stockage, la ' +
+              'base de données et l’envoi de communications électroniques.',
           },
           {
             kind: 'text',
             text:
-              "L'utilisation de ces services ne constitue pas une " +
+              'L’utilisation de ces services ne constitue pas une ' +
               'affiliation avec Badiar Tech au-delà de leur rôle technique.',
           },
         ],
@@ -150,8 +150,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Les règles applicables à l'utilisation du service sont " +
-              "précisées dans nos conditions générales d'utilisation.",
+              'Les règles applicables à l’utilisation du service sont ' +
+              'précisées dans nos conditions générales d’utilisation.',
           },
         ],
       },
@@ -209,10 +209,10 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             items: [
               'Nom et prénom',
               'Adresse électronique',
-              "Numéro de téléphone lorsqu'il est renseigné",
+              'Numéro de téléphone lorsqu’il est renseigné',
               'Informations relatives à votre organisation',
               'Informations relatives à vos fermes',
-              "Données saisies dans le cadre de l'activité de la ferme",
+              'Données saisies dans le cadre de l’activité de la ferme',
               'Historique des actions effectuées dans le service',
               'Informations techniques nécessaires au fonctionnement et à ' +
                 'la sécurité du service',
@@ -221,8 +221,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Les données d'activité peuvent notamment concerner le " +
-              "cheptel, les mortalités, la production d'œufs, l'aliment, " +
+              'Les données d’activité peuvent notamment concerner le ' +
+              "cheptel, les mortalités, la production d'œufs, l’aliment, " +
               'les ventes et les dépenses.',
           },
           {
@@ -244,14 +244,14 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'list',
             items: [
               'Gérer votre compte : créer votre compte et vous permettre ' +
-                "d'accéder à Wousson.",
+                'd’accéder à Wousson.',
               'Gérer votre organisation et vos fermes : permettre aux ' +
-                "utilisateurs autorisés d'accéder aux données de leur " +
+                'utilisateurs autorisés d’accéder aux données de leur ' +
                 'organisation.',
               'Fournir le service : enregistrer les données saisies et ' +
                 'calculer les indicateurs de gestion.',
-              "Assurer la traçabilité : conserver l'historique des actions " +
-                "effectuées dans l'application.",
+              'Assurer la traçabilité : conserver l’historique des actions ' +
+                'effectuées dans l’application.',
               'Assurer la sécurité : protéger les comptes et les données ' +
                 'contre les accès non autorisés.',
               'Vous contacter : répondre à vos demandes et vous transmettre ' +
@@ -273,16 +273,16 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Les données d'une organisation sont séparées de celles des " +
-              "autres organisations. L'accès aux données est contrôlé au " +
+              'Les données d’une organisation sont séparées de celles des ' +
+              'autres organisations. L’accès aux données est contrôlé au ' +
               'niveau de la base de données et non uniquement au niveau de ' +
-              "l'interface.",
+              'l’interface.',
           },
           {
             kind: 'text',
             text:
-              "L'équipe Badiar Tech n'a pas d'accès direct aux données " +
-              "d'exploitation des clients dans le fonctionnement normal du " +
+              'L’équipe Badiar Tech n’a pas d’accès direct aux données ' +
+              'd’exploitation des clients dans le fonctionnement normal du ' +
               'service.',
           },
         ],
@@ -295,12 +295,12 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             text:
               'Wousson conserve certaines informations relatives aux ' +
               'actions effectuées par les utilisateurs afin de permettre la ' +
-              "traçabilité de l'activité.",
+              'traçabilité de l’activité.',
           },
           {
             kind: 'text',
             text:
-              "Par exemple, lorsqu'une collecte est saisie par un " +
+              'Par exemple, lorsqu’une collecte est saisie par un ' +
               'utilisateur, cette action peut rester associée à son ' +
               'identité même après son départ de l’organisation.',
           },
@@ -324,11 +324,11 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'list',
             items: [
-              "l'hébergement",
+              'l’hébergement',
               'la base de données',
-              "l'authentification",
+              'l’authentification',
               'le stockage',
-              "l'envoi de courriels",
+              'l’envoi de courriels',
             ],
           },
           {
@@ -370,7 +370,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Certaines données d'historique peuvent être conservées plus " +
+              'Certaines données d’historique peuvent être conservées plus ' +
               'longtemps lorsqu’elles sont nécessaires à la traçabilité des ' +
               'opérations effectuées dans Wousson.',
           },
@@ -382,7 +382,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Vous pouvez nous contacter pour demander l'accès aux données " +
+              'Vous pouvez nous contacter pour demander l’accès aux données ' +
               'personnelles vous concernant ou leur rectification lorsqu’elles ' +
               'sont incorrectes.',
           },
@@ -405,7 +405,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Cette politique peut évoluer en fonction de l'évolution de " +
+              'Cette politique peut évoluer en fonction de l’évolution de ' +
               'Wousson, de nos services ou de la réglementation applicable.',
           },
         ],
@@ -416,10 +416,10 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   // -------------------------------------------------------------------
   {
     slug: 'conditions-generales',
-    title: "Conditions générales d'utilisation",
+    title: 'Conditions générales d’utilisation',
     updated: UPDATED,
     intro:
-      "Ces conditions encadrent l'accès à Wousson et l'utilisation de ses " +
+      'Ces conditions encadrent l’accès à Wousson et l’utilisation de ses ' +
       'fonctionnalités. Elles précisent également les responsabilités de ' +
       'Badiar Tech et celles des organisations et utilisateurs qui ' +
       'utilisent le service.',
@@ -430,8 +430,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Les présentes conditions générales d'utilisation définissent " +
-              "les modalités d'accès et d'utilisation de Wousson, service " +
+              'Les présentes conditions générales d’utilisation définissent ' +
+              'les modalités d’accès et d’utilisation de Wousson, service ' +
               'édité par Badiar Tech, dont le siège est situé à Koundara, ' +
               'République de Guinée.',
           },
@@ -449,13 +449,13 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "La création d'un compte ou l'utilisation de Wousson vaut " +
+              'La création d’un compte ou l’utilisation de Wousson vaut ' +
               'acceptation des présentes conditions.',
           },
           {
             kind: 'text',
             text:
-              "Si vous n'acceptez pas ces conditions, vous ne devez pas " +
+              'Si vous n’acceptez pas ces conditions, vous ne devez pas ' +
               'utiliser le service.',
           },
         ],
@@ -473,8 +473,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Les frais liés à l'accès à Internet et à l'équipement " +
-              "utilisé restent à la charge de l'utilisateur.",
+              'Les frais liés à l’accès à Internet et à l’équipement ' +
+              'utilisé restent à la charge de l’utilisateur.',
           },
           {
             kind: 'text',
@@ -498,7 +498,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Selon son rôle et les permissions qui lui sont attribuées, ' +
-              "l'utilisateur peut notamment :",
+              'l’utilisateur peut notamment :',
           },
           {
             kind: 'list',
@@ -507,7 +507,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'suivre le cheptel',
               "enregistrer la production d'œufs",
               'enregistrer les mortalités',
-              "suivre l'aliment",
+              'suivre l’aliment',
               'enregistrer les ventes',
               'enregistrer les dépenses',
               'consulter les indicateurs de gestion',
@@ -528,15 +528,15 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Certaines fonctionnalités nécessitent la création d'un " +
-              "compte. L'utilisateur doit fournir des informations exactes " +
+              'Certaines fonctionnalités nécessitent la création d’un ' +
+              'compte. L’utilisateur doit fournir des informations exactes ' +
               'et les maintenir à jour.',
           },
           {
             kind: 'text',
             text:
               'Les identifiants de connexion sont personnels. ' +
-              "L'utilisateur doit prendre les mesures nécessaires pour " +
+              'L’utilisateur doit prendre les mesures nécessaires pour ' +
               'empêcher leur utilisation par une personne non autorisée.',
           },
         ],
@@ -547,21 +547,21 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Wousson permet à plusieurs utilisateurs d'une même " +
+              'Wousson permet à plusieurs utilisateurs d’une même ' +
               'organisation d’utiliser le service avec des permissions ' +
               'différentes.',
           },
           {
             kind: 'text',
             text:
-              "L'organisation est responsable des utilisateurs auxquels " +
+              'L’organisation est responsable des utilisateurs auxquels ' +
               'elle donne accès et des permissions qui leur sont attribuées.',
           },
           {
             kind: 'text',
             text:
-              "Un utilisateur ne doit pas tenter d'accéder aux données " +
-              "d'une organisation ou d'une ferme à laquelle il n'est pas " +
+              'Un utilisateur ne doit pas tenter d’accéder aux données ' +
+              'd’une organisation ou d’une ferme à laquelle il n’est pas ' +
               'autorisé à accéder.',
           },
         ],
@@ -573,8 +573,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Les données relatives aux fermes sont saisies par les ' +
-              "organisations et leurs utilisateurs. L'organisation reste " +
-              "responsable de l'exactitude des informations qu'elle saisit " +
+              'organisations et leurs utilisateurs. L’organisation reste ' +
+              'responsable de l’exactitude des informations qu’elle saisit ' +
               'dans Wousson.',
           },
           {
@@ -587,8 +587,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Les indicateurs fournis par Wousson constituent des outils ' +
-              "d'aide à la gestion et ne remplacent pas le jugement de " +
-              "l'utilisateur.",
+              'd’aide à la gestion et ne remplacent pas le jugement de ' +
+              'l’utilisateur.',
           },
         ],
       },
@@ -600,10 +600,10 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'list',
             items: [
               'utiliser Wousson pour une activité illégale',
-              "tenter d'accéder aux données d'un autre utilisateur ou d'une " +
+              'tenter d’accéder aux données d’un autre utilisateur ou d’une ' +
                 'autre organisation',
               'contourner les mécanismes de sécurité',
-              "utiliser le compte d'un autre utilisateur sans autorisation",
+              'utiliser le compte d’un autre utilisateur sans autorisation',
               'introduire volontairement des données malveillantes',
               'perturber volontairement le fonctionnement du service',
               'copier ou reproduire le logiciel Wousson sans autorisation',
@@ -618,14 +618,14 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Certaines fonctionnalités de Wousson peuvent être ' +
-              "accessibles dans le cadre d'un abonnement payant.",
+              'accessibles dans le cadre d’un abonnement payant.',
           },
           {
             kind: 'text',
             text:
               'Lorsque le service est payant, les tarifs, la durée et les ' +
               'modalités de paiement sont indiqués avant la souscription. ' +
-              "L'accès à certaines fonctionnalités peut dépendre de l'offre " +
+              'L’accès à certaines fonctionnalités peut dépendre de l’offre ' +
               'souscrite.',
           },
         ],
@@ -644,8 +644,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Le service peut notamment être temporairement indisponible ' +
-              "en raison d'une maintenance, d'une panne technique, d'une " +
-              "interruption de connexion ou d'un problème affectant un " +
+              'en raison d’une maintenance, d’une panne technique, d’une ' +
+              'interruption de connexion ou d’un problème affectant un ' +
               'prestataire.',
           },
         ],
@@ -664,8 +664,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "L'utilisation de Wousson ne transfère aucun droit de " +
-              "propriété intellectuelle à l'utilisateur.",
+              'L’utilisation de Wousson ne transfère aucun droit de ' +
+              'propriété intellectuelle à l’utilisateur.',
           },
         ],
       },
@@ -681,7 +681,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "L'organisation reste responsable des données qu'elle saisit " +
+              'L’organisation reste responsable des données qu’elle saisit ' +
               'et des décisions prises à partir des informations et ' +
               'indicateurs affichés dans Wousson. Badiar Tech ne saurait ' +
               'être tenue responsable des décisions agricoles, commerciales ' +
@@ -690,7 +690,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "Cette limitation ne s'applique pas lorsque la loi prévoit " +
+              'Cette limitation ne s’applique pas lorsque la loi prévoit ' +
               'une responsabilité qui ne peut être exclue.',
           },
         ],
@@ -714,7 +714,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Badiar Tech peut modifier les présentes conditions afin de ' +
-              "tenir compte de l'évolution de Wousson ou de la " +
+              'tenir compte de l’évolution de Wousson ou de la ' +
               'réglementation. La version publiée sur le site est la version ' +
               'en vigueur.',
           },
@@ -728,13 +728,13 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             text:
               'Badiar Tech peut suspendre ou résilier un compte en cas de ' +
               'violation grave ou répétée des présentes conditions, ' +
-              "d'utilisation frauduleuse du service ou de risque important " +
+              'd’utilisation frauduleuse du service ou de risque important ' +
               'pour la sécurité de Wousson.',
           },
           {
             kind: 'text',
             text:
-              "L'organisation peut mettre fin à son utilisation du service " +
+              'L’organisation peut mettre fin à son utilisation du service ' +
               'selon les modalités applicables à son abonnement. Le ' +
               'traitement des données après la fin du service est soumis à ' +
               'notre politique de confidentialité.',
@@ -755,7 +755,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'En cas de différend, les parties chercheront en priorité une ' +
-              "solution amiable. À défaut d'accord amiable, le différend " +
+              'solution amiable. À défaut d’accord amiable, le différend ' +
               'sera soumis aux juridictions compétentes conformément au ' +
               'droit applicable.',
           },
@@ -791,7 +791,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Le site public de Wousson ne dépose actuellement aucun ' +
-              "cookie destiné à la publicité ou à la mesure d'audience.",
+              'cookie destiné à la publicité ou à la mesure d’audience.',
           },
           {
             kind: 'text',
@@ -807,9 +807,9 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
           {
             kind: 'text',
             text:
-              "L'application Wousson peut utiliser un stockage local " +
+              'L’application Wousson peut utiliser un stockage local ' +
               'strictement nécessaire au maintien de la session ' +
-              "authentifiée et au bon fonctionnement de l'application.",
+              'authentifiée et au bon fonctionnement de l’application.',
           },
           {
             kind: 'text',
@@ -853,7 +853,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   },
 ];
 
-/** L'éditeur, pour les pages qui en parlent hors du cadre juridique. */
+/** L’éditeur, pour les pages qui en parlent hors du cadre juridique. */
 export const PUBLISHER = {
   name: 'Badiar Tech',
   place: 'Koundara, République de Guinée',
@@ -861,16 +861,16 @@ export const PUBLISHER = {
   /**
    * Le canal par lequel un abonnement se règle tant que le paiement en
    * ligne est suspendu. Format international : `wa.me` refuse un numéro
-   * national, et le client qui paie depuis l'Europe compose autrement que
+   * national, et le client qui paie depuis l’Europe compose autrement que
    * celui qui appelle de Guinée.
    */
   whatsapp: '+33766633623',
 } as const;
 
-/** Le numéro WhatsApp tel qu'il se lit, espacé par paires. */
+/** Le numéro WhatsApp tel qu’il se lit, espacé par paires. */
 export const WHATSAPP_DISPLAY = '+33 7 66 63 36 23';
 
-/** Reste-t-il un fait non communiqué ? Décide de l'avertissement en tête. */
+/** Reste-t-il un fait non communiqué ? Décide de l’avertissement en tête. */
 export const LEGAL_PENDING: readonly string[] = LEGAL_DOCUMENTS.flatMap((doc) =>
   doc.articles.flatMap((article) =>
     article.blocks.flatMap((block) =>

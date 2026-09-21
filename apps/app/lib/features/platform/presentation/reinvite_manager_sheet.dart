@@ -104,7 +104,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'L invitation n a pas pu etre envoyee.',
+          action: 'L’invitation n’a pas pu être envoyée.',
         ).message;
       });
     }
@@ -133,7 +133,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'Reinviter le responsable',
+            'Réinviter le responsable',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: WoussonSpacing.xs),
@@ -143,7 +143,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
           ),
           const SizedBox(height: WoussonSpacing.md),
           Text(
-            'L invitation precedente pour cette adresse est revoquee : son '
+            'L’invitation précédente pour cette adresse est révoquée : son '
             'lien cesse de valoir des que le nouveau part.',
             style: Theme.of(
               context,
@@ -158,11 +158,11 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
             prefixIcon: Icons.alternate_email,
             validator: (value) {
               final saisie = value?.trim() ?? '';
-              if (saisie.isEmpty) return 'L adresse est obligatoire.';
+              if (saisie.isEmpty) return 'L’adresse est obligatoire.';
               // Meme regle que la fonction serveur : une adresse plausible.
               // La seule preuve qu'elle existe est qu'un courriel y arrive.
               if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(saisie)) {
-                return 'Cette adresse n est pas valide.';
+                return 'Cette adresse n’est pas valide.';
               }
               return null;
             },
@@ -176,7 +176,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
           ],
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.primary(
-            label: 'Envoyer l invitation',
+            label: 'Envoyer l’invitation',
             icon: Icons.mail_outline,
             expanded: true,
             loading: _submitting,
@@ -207,8 +207,8 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
               ? WoussonNotificationTone.success
               : WoussonNotificationTone.warning,
           title: issued.deliveredByEmail
-              ? 'Invitation envoyee'
-              : 'Invitation creee, courriel non parti',
+              ? 'Invitation envoyée'
+              : 'Invitation créée, courriel non parti',
           message: issued.deliveredByEmail
               ? 'Un courriel est parti vers ${issued.email}. Il porte le lien '
                     'qui lui fera rejoindre ${widget.organizationName} comme '
@@ -219,7 +219,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
           DeliveryNote(note: issued.deliveryNote),
           const SizedBox(height: WoussonSpacing.md),
           Text(
-            'Ce lien ne sera plus affiche.',
+            'Ce lien ne sera plus affiché.',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

@@ -7,13 +7,13 @@ import { HELP_CATEGORIES } from '@/content/help';
 import { SITE_URL } from '@/content/site';
 
 // Sans serveur, ce fichier est produit une fois a la construction.
-// Next l'exige explicitement en export statique.
+// Next l’exige explicitement en export statique.
 export const dynamic = 'force-static';
 
 /**
- * L'adresse canonique d'un chemin.
+ * L’adresse canonique d’un chemin.
  *
- * LE SLASH FINAL VIENT DE `trailingSlash: true`. Next l'applique aux
+ * LE SLASH FINAL VIENT DE `trailingSlash: true`. Next l’applique aux
  * balises canoniques, jamais à `new URL()`. Sans lui, le plan du site
  * annonce `/tarifs`, le serveur répond 308, et le robot atterrit sur une
  * adresse que le document ne nommait pas.
@@ -26,11 +26,11 @@ function canonicalUrl(path: string): string {
 /**
  * Plan du site.
  *
- * IL SE DÉDUIT DU CONTENU. Ajouter une rubrique d'aide ou un parcours de
- * guide l'inscrit ici sans qu'on y pense : une liste tenue à la main
+ * IL SE DÉDUIT DU CONTENU. Ajouter une rubrique d’aide ou un parcours de
+ * guide l’inscrit ici sans qu’on y pense : une liste tenue à la main
  * finit toujours par mentir.
  *
- * `/informations-legales` y figure depuis que l'éditeur est identifié.
+ * `/informations-legales` y figure depuis que l’éditeur est identifié.
  * Elle porte une priorité basse : on la cherche, on ne tombe pas dessus.
  */
 export default function sitemap(): MetadataRoute.Sitemap {

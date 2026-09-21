@@ -14,9 +14,9 @@ import 'package:flutter/foundation.dart';
 /// l'application ne l'envoie simplement plus. Le jour ou la semaine
 /// reviendrait, il suffirait de rajouter la ligne ci-dessous.
 enum PeriodGrain {
-  day('day', 'Jour', 'Aujourd hui'),
+  day('day', 'Jour', 'Aujourd’hui'),
   month('month', 'Mois', 'Ce mois-ci'),
-  year('year', 'Annee', 'Cette annee');
+  year('year', 'Année', 'Cette année');
 
   const PeriodGrain(this.wireName, this.label, this.currentLabel);
 

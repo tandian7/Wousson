@@ -56,7 +56,7 @@ void main() {
     for (final section in AccountSections.all) section.path,
   };
 
-  group('Rien ne manque sur grand ecran', () {
+  group('Rien ne manque sur grand écran', () {
     for (final role in OrgRole.values) {
       test(role.wireName, () {
         final access = accessFor(role);
@@ -66,7 +66,7 @@ void main() {
           manquants,
           isEmpty,
           reason:
-              'ces ecrans sont atteignables sur telephone et pas sur '
+              'ces écrans sont atteignables sur téléphone et pas sur '
               'navigateur : $manquants',
         );
       });
@@ -80,7 +80,7 @@ void main() {
     });
   });
 
-  group('Le compte est atteignable, donc la deconnexion aussi', () {
+  group('Le compte est atteignable, donc la déconnexion aussi', () {
     // La deconnexion vit sur la fiche Compte, et nulle part ailleurs
     // (ADR-005). Sans `/account` dans la sidebar, il n'y a aucune sortie.
     for (final role in OrgRole.values) {
@@ -94,7 +94,7 @@ void main() {
     });
   });
 
-  test('la sidebar ne propose rien que la matrice refuse', () {
+  test('la sidebar ne propose rien que la matrice refusé', () {
     // La reciproque : elle lit le meme registre et applique le meme
     // filtrage que la barre basse. Il n'y a pas de droits « Web ».
     for (final role in OrgRole.values) {
@@ -111,7 +111,7 @@ void main() {
     }
   });
 
-  test('la barre ne garde que le metier', () {
+  test('la barre ne garde que le métier', () {
     // Parametres, aide et legal ont quitte la barre pour le menu du
     // profil : huit lignes pour des pages qu'on ouvre rarement.
     final access = accessFor(OrgRole.farmManager);
@@ -130,7 +130,7 @@ void main() {
     expect(
       barre,
       contains('/parametres'),
-      reason: 'le menu du profil y mene en un clic',
+      reason: 'le menu du profil y mène en un clic',
     );
   });
 

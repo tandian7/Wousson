@@ -13,7 +13,7 @@ import 'organizations_screen.dart'
 /// Ce qu'on supprime.
 enum PermanentTarget {
   farm('cette ferme', 'la ferme'),
-  organization('cette organisation', "l'organisation");
+  organization('cette organisation', 'l’organisation');
 
   const PermanentTarget(this.demonstrative, this.definite);
 
@@ -98,7 +98,7 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
         _busy = false;
         _error = describeFailure(
           error,
-          action: 'La suppression a echoue.',
+          action: 'La suppression a échoué.',
         ).message;
       });
     }
@@ -119,20 +119,20 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('Supprimer definitivement', style: theme.textTheme.titleMedium),
+          Text('Supprimer définitivement', style: theme.textTheme.titleMedium),
           const SizedBox(height: WoussonSpacing.md),
 
           WoussonNotification(
             tone: WoussonNotificationTone.error,
             title: widget.name,
             message: widget.target == PermanentTarget.farm
-                ? 'Toutes les collectes, ventes, depenses, mouvements de '
+                ? 'Toutes les collectes, ventes, dépenses, mouvements de '
                       'stock et mouvements de cheptel de cette ferme seront '
-                      'effaces. Rien ne peut etre retabli.'
+                      'effacés. Rien ne peut être rétabli.'
                 : 'Cette organisation, ses fermes et tous leurs '
-                      'enregistrements seront effaces. Les comptes des '
+                      'enregistrements seront effacés. Les comptes des '
                       'membres survivent, leur appartenance non. Rien ne '
-                      'peut etre retabli.',
+                      'peut être rétabli.',
           ),
 
           if (widget.subtitle != null) ...<Widget>[
@@ -165,7 +165,7 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
 
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.action(
-            label: 'Supprimer definitivement',
+            label: 'Supprimer définitivement',
             icon: Icons.delete_forever_outlined,
             expanded: true,
             loading: _busy,

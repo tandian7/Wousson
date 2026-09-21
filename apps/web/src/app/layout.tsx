@@ -11,8 +11,8 @@ const TITLE = `${SITE_NAME} : gestion de fermes avicoles pondeuses`;
 /*
  * Next.js détecte automatiquement les fichiers de marque posés à côté de ce
  * fichier : `icon.svg`, `apple-icon.png`, `favicon.ico` et
- * `opengraph-image.png`. Aucune déclaration manuelle n'est nécessaire, et
- * aucun chemin d'asset n'est écrit en dur.
+ * `opengraph-image.png`. Aucune déclaration manuelle n’est nécessaire, et
+ * aucun chemin d’asset n’est écrit en dur.
  */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -22,8 +22,8 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  // Le site public est fait pour être trouvé. L'application, elle, vit sur
-  // un autre domaine et n'a rien à indexer.
+  // Le site public est fait pour être trouvé. L’application, elle, vit sur
+  // un autre domaine et n’a rien à indexer.
   robots: { index: true, follow: true },
   alternates: { canonical: '/' },
   openGraph: {
@@ -54,7 +54,7 @@ export default function RootLayout({
     <html lang="fr">
       <body className="flex min-h-screen flex-col antialiased">
         {/*
-          Le lien d'évitement précède tout : au clavier, on ne traverse pas
+          Le lien d’évitement précède tout : au clavier, on ne traverse pas
           six entrées de menu à chaque page pour atteindre le texte.
         */}
         <a

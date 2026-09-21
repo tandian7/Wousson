@@ -33,12 +33,12 @@ class UsersScreen extends ConsumerWidget {
     final contextAsync = ref.watch(userContextProvider);
 
     return contextAsync.when(
-      loading: () => const WoussonLoader(message: 'Chargement de votre equipe'),
+      loading: () => const WoussonLoader(message: 'Chargement de votre équipe'),
       error: (error, _) => WoussonErrorState(
         title: 'Contexte indisponible',
         description:
-            'Impossible de determiner votre organisation. Verifiez votre '
-            'connexion et reessayez.',
+            'Impossible de déterminer votre organisation. Vérifiez votre '
+            'connexion et réessayez.',
         details: '$error',
         onRetry: () => ref.invalidate(userContextProvider),
       ),
@@ -50,10 +50,10 @@ class UsersScreen extends ConsumerWidget {
             icon: Icons.apartment_outlined,
             title: 'Aucune organisation',
             description: userContext.isPlatformAdmin
-                ? 'Votre compte administre la plateforme Wousson. Il n est '
-                      'rattache a aucune organisation cliente, et n a donc '
-                      'aucune equipe a afficher.'
-                : 'Votre compte n est rattache a aucune organisation active. '
+                ? 'Votre compte administre la plateforme Wousson. Il n’est '
+                      'rattaché à aucune organisation cliente, et n’a donc '
+                      'aucune équipe à afficher.'
+                : 'Votre compte n’est rattaché à aucune organisation active. '
                       'Contactez le responsable de votre ferme.',
           );
         }
@@ -79,7 +79,7 @@ class _MembersView extends ConsumerWidget {
       loading: () => const WoussonLoader(message: 'Chargement des membres'),
       error: (error, _) => WoussonErrorState(
         title: 'Membres indisponibles',
-        description: 'La liste n a pas pu etre chargee.',
+        description: 'La liste n’a pas pu être chargée.',
         details: '$error',
         onRetry: () => ref.invalidate(organizationMembersProvider),
       ),
@@ -90,7 +90,7 @@ class _MembersView extends ConsumerWidget {
             icon: Icons.group_outlined,
             title: 'Aucun membre',
             description: canManage
-                ? 'Invitez vos collegues pour qu ils rejoignent '
+                ? 'Invitez vos collègues pour qu’ils rejoignent '
                       '${organizationName ?? 'votre organisation'}.'
                 : 'Votre organisation ne compte aucun membre actif.',
             actionLabel: canManage ? 'Inviter un membre' : null,
@@ -372,8 +372,8 @@ class _PurgeButtonState extends ConsumerState<_PurgeButton> {
         SnackBar(
           content: Text(
             removed == 0
-                ? 'Aucune invitation a effacer.'
-                : '$removed invitation${removed > 1 ? 's' : ''} effacee'
+                ? 'Aucune invitation à effacer.'
+                : '$removed invitation${removed > 1 ? 's' : ''} effacée'
                       '${removed > 1 ? 's' : ''}.',
           ),
         ),
@@ -382,7 +382,7 @@ class _PurgeButtonState extends ConsumerState<_PurgeButton> {
       messenger?.showSnackBar(
         SnackBar(
           content: Text(
-            describeFailure(error, action: 'La purge a echoue.').message,
+            describeFailure(error, action: 'La purge a échoué.').message,
           ),
         ),
       );
@@ -442,7 +442,7 @@ class _InvitationCard extends ConsumerWidget {
           if (pending)
             IconButton(
               icon: const Icon(Icons.cancel_outlined, size: 20),
-              tooltip: 'Revoquer',
+              tooltip: 'Révoquer',
               color: WoussonColors.redAccent,
               onPressed: () async {
                 await ref

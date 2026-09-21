@@ -66,11 +66,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Changer l adresse'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Changer l’adresse'));
     await tester.pumpAndSettle();
   }
 
-  testWidgets('la demande porte l adresse et le mot de passe actuel', (
+  testWidgets('la demande porte l’adresse et le mot de passe actuel', (
     tester,
   ) async {
     final (auth, _) = await monter(tester);
@@ -80,7 +80,7 @@ void main() {
     expect(auth.demandes.single, ('Nouvelle@Demo.Invalid', 'motdepasseactuel'));
   });
 
-  testWidgets('aucune session n est ouverte pour verifier le mot de passe', (
+  testWidgets('aucune session n’est ouverte pour vérifier le mot de passe', (
     tester,
   ) async {
     final (auth, profil) = await monter(tester);
@@ -92,7 +92,7 @@ void main() {
     expect(auth.connexions, 0);
   });
 
-  testWidgets('la reponse nomme la boite ou chercher le lien', (tester) async {
+  testWidgets('la réponse nomme la boîte ou chercher le lien', (tester) async {
     await monter(tester);
     await remplirEtEnvoyer(tester);
 
@@ -103,7 +103,7 @@ void main() {
     expect(find.textContaining('adresse actuelle'), findsAtLeastNWidgets(1));
   });
 
-  testWidgets('un mot de passe refuse ne parle pas d adresse', (tester) async {
+  testWidgets('un mot de passe refusé ne parle pas d’adresse', (tester) async {
     await monter(tester, reponse: const EmailChangePasswordRefused());
     await remplirEtEnvoyer(tester);
 
@@ -113,11 +113,11 @@ void main() {
     );
   });
 
-  testWidgets('une adresse deja prise se dit telle quelle', (tester) async {
+  testWidgets('une adresse déjà prise se dit telle quelle', (tester) async {
     await monter(
       tester,
       reponse: const EmailChangeAddressRefused(
-        'Cette adresse est deja utilisee par un autre compte.',
+        'Cette adresse est déjà utilisée par un autre compte.',
       ),
     );
     await remplirEtEnvoyer(tester);
@@ -125,7 +125,7 @@ void main() {
     // PAS « MOT DE PASSE INCORRECT ». Confondre les deux enverrait
     // quelqu'un retaper un mot de passe juste jusqu'a douter de lui.
     expect(
-      find.textContaining('deja utilisee par un autre compte'),
+      find.textContaining('déjà utilisée par un autre compte'),
       findsOneWidget,
     );
   });

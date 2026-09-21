@@ -119,7 +119,7 @@ void main() {
   });
 
   group('Un responsable invite un membre', () {
-    test('un courriel parti ne fait creer aucune seconde invitation', () async {
+    test('un courriel parti ne fait créer aucune seconde invitation', () async {
       // LA REPONSE DU CHEMIN NOMINAL : ni `token`, ni `accept_url`.
       serveur.reponses[_fonction] = (
         200,
@@ -140,12 +140,12 @@ void main() {
 
       expect(issued.deliveredByEmail, isTrue);
       expect(issued.token, isNull, reason: 'le serveur ne le renvoie pas');
-      expect(issued.acceptUrl, isNull, reason: 'rien a transmettre a la main');
+      expect(issued.acceptUrl, isNull, reason: 'rien à transmettre à la main');
       expect(
         serveur.chemins.where((c) => c == _rpcInvitation),
         isEmpty,
         reason:
-            'rejouer create_invitation apres un envoi reussi creerait une '
+            'rejouer create_invitation après’un envoi réussi créerait une '
             'seconde invitation',
       );
     });
@@ -198,12 +198,12 @@ void main() {
       );
     });
 
-    test('une adresse deja membre ne se rejoue pas en repli', () async {
+    test('une adresse déjà membre ne se rejoue pas en repli', () async {
       serveur.reponses[_fonction] = (
         409,
         <String, Object?>{
           'code': 'already_member',
-          'error': 'Cette adresse est deja membre de votre organisation.',
+          'error': 'Cette adresse est déjà membre de votre organisation.',
         },
       );
 
@@ -224,7 +224,7 @@ void main() {
         serveur.chemins.where((c) => c == _rpcInvitation),
         isEmpty,
         reason:
-            'le repli remplacerait un message ecrit pour l utilisateur par '
+            'le repli remplacerait un message écrit pour l’utilisateur par '
             'une erreur de base brute',
       );
     });
@@ -272,7 +272,7 @@ void main() {
       expect(issued.acceptUrl, '${_racine}jeton-de-repli');
     });
 
-    test('une reponse illisible ne fait pas recreer', () async {
+    test('une réponse illisible ne fait pas recréer', () async {
       // La fonction A REPONDU. Ce qu elle a fait est inconnu, donc on ne
       // rejoue rien : on le dit, et on renvoie verifier la liste.
       serveur.reponses[_fonction] = (200, <String, Object?>{'inattendu': true});
@@ -289,7 +289,7 @@ void main() {
   });
 
   group('La plateforme ouvre un client', () {
-    test('un courriel parti n ouvre pas une SECONDE organisation', () async {
+    test('un courriel parti n’ouvre pas une SECONDE organisation', () async {
       serveur.reponses[_fonction] = (
         200,
         <String, Object?>{
@@ -316,8 +316,8 @@ void main() {
         serveur.chemins.where((c) => c == _rpcProvision),
         isEmpty,
         reason:
-            'C EST LE DOUBLON DU 4 SEPTEMBRE : deux organisations du meme '
-            'nom, parce que la lecture de la reponse retombait sur la '
+            'C’EST LE DOUBLON DU 4 SEPTEMBRE : deux organisations du même '
+            'nom, parce que la lecture de la réponse retombait sur la '
             'creation',
       );
     });
@@ -344,7 +344,7 @@ void main() {
       expect(created.acceptUrl, '${_racine}jeton-en-clair');
     });
 
-    test('une fonction injoignable ouvre quand meme le client', () async {
+    test('une fonction injoignable ouvre quand même le client', () async {
       serveur.injoignables.add(_fonction);
       serveur.reponses[_rpcProvision] = (
         200,

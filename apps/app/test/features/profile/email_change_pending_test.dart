@@ -57,7 +57,7 @@ void main() {
   ) async {
     await monter(tester, enAttente: 'lansana@demo.invalid');
 
-    expect(find.text('Changement d adresse en attente'), findsOneWidget);
+    expect(find.text('Changement d’adresse en attente'), findsOneWidget);
 
     // LES DEUX ADRESSES SONT NOMMEES. « Ouvrez le lien » ne suffit pas :
     // celui qui est bloque doit savoir dans QUELLE boite le chercher, et
@@ -75,7 +75,7 @@ void main() {
   testWidgets('sans changement en attente, aucun encart', (tester) async {
     await monter(tester);
 
-    expect(find.text('Changement d adresse en attente'), findsNothing);
+    expect(find.text('Changement d’adresse en attente'), findsNothing);
   });
 }
 

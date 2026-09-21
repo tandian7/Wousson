@@ -18,7 +18,7 @@ class WoussonErrorState extends StatelessWidget {
     required this.description,
     this.details,
     this.onRetry,
-    this.retryLabel = 'Reessayer',
+    this.retryLabel = 'Réessayer',
     this.icon = Icons.error_outline,
     super.key,
   });
@@ -37,8 +37,8 @@ class WoussonErrorState extends StatelessWidget {
   }) : this(
          title: 'Serveur injoignable',
          description:
-             'L application a besoin du reseau pour enregistrer. Verifiez '
-             'votre connexion, puis reessayez sans quitter cet ecran.',
+             'L’application a besoin du réseau pour enregistrer. Vérifiez '
+             'votre connexion, puis réessayez sans quitter cet écran.',
          details: details,
          onRetry: onRetry,
          icon: Icons.cloud_off_outlined,
@@ -113,7 +113,7 @@ class _Details extends StatelessWidget {
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         title: Text(
-          'Detail technique',
+          'Détail technique',
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

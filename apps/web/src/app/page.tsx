@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   title: 'Wousson : gestion de fermes avicoles pondeuses',
   description:
     'Suivez le cheptel, la ponte, les stocks et les marges de votre ferme ' +
-    "avicole. Conçu pour la Guinée et l'Afrique de l'Ouest.",
+    'avicole. Conçu pour la Guinée et l’Afrique de l’Ouest.',
   alternates: { canonical: '/' },
 };
 
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
  *
  * DES SITUATIONS, PAS DES ARGUMENTS. Chacune est vérifiable par un
  * exploitant : soit il la reconnaît, soit il passe son chemin. Une promesse
- * qu'il ne reconnaît pas ne le convaincra pas davantage.
+ * qu’il ne reconnaît pas ne le convaincra pas davantage.
  */
 const PROBLEMS = [
   {
@@ -64,7 +64,7 @@ const PROBLEMS = [
 /**
  * Ce que le terrain impose.
  *
- * Ces trois contraintes ont décidé de la conception, pas l'inverse : elles
+ * Ces trois contraintes ont décidé de la conception, pas l’inverse : elles
  * viennent de la façon dont une ferme fonctionne réellement.
  */
 const CONTEXT = [
@@ -149,7 +149,7 @@ export default function HomePage() {
       <Section tone="tinted">
         <SectionHeading
           title="Ce que vous suivez"
-          lead="Sept domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l'aliment consommé. En voici cinq."
+          lead="Sept domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l’aliment consommé. En voici cinq."
         />
         <ul className="mt-10 grid gap-6 md:grid-cols-2">
           {highlights.map((group) => (
@@ -172,8 +172,8 @@ export default function HomePage() {
       {/* --- Le contexte ------------------------------------------------ */}
       <Section>
         <SectionHeading
-          title="Pensé pour la Guinée et l'Afrique de l'Ouest"
-          lead="Les contraintes du terrain ont décidé de la conception, pas l'inverse."
+          title="Pensé pour la Guinée et l’Afrique de l’Ouest"
+          lead="Les contraintes du terrain ont décidé de la conception, pas l’inverse."
         />
         <div className="mt-10 grid gap-6 sm:grid-cols-3">
           {CONTEXT.map((item) => (
@@ -211,7 +211,7 @@ export default function HomePage() {
         </Section>
       ) : null}
 
-      {/* --- Appel à l'action ------------------------------------------- */}
+      {/* --- Appel à l’action ------------------------------------------- */}
       <Section>
         <div className="rounded-card border border-blue-light-2 bg-blue-lightest p-8 sm:p-12">
           <h2 className="text-2xl font-bold sm:text-3xl">
