@@ -10,9 +10,10 @@ cd supabase/tools
 node create-platform-admin.mjs adresse@exemple.com ["note"]
 node repair-auth-user.mjs adresse@exemple.com
 node check-platform-admin.mjs adresse@exemple.com
+node clear-email-change.mjs [adresse@exemple.com | --tous]
 ```
 
-Les trois s'enchainent : creer, reparer, verifier. La reparation n'est pas
+Les trois premiers s'enchainent : creer, reparer, verifier. La reparation n'est pas
 facultative -- voir `repair-auth-user.mjs` plus bas.
 
 ## `create-platform-admin.mjs`
@@ -38,3 +39,18 @@ provoque une erreur de lecture qui remonte a la connexion sous la forme
 `Database error querying schema`, message qui ne designe pas la cause.
 Tout compte insere directement en base, sans passer par l'API Auth, doit
 subir cette reparation.
+
+## `clear-email-change.mjs`
+
+Annule un changement d'adresse reste en attente.
+
+Une demande dont le lien de confirmation n'est jamais ouvert ne s'efface
+pas d'elle-meme : `auth.users.email_change` reste rempli, et l'ecran
+Securite affiche indefiniment « Changement d adresse en attente » avec une
+adresse que plus personne n'attend (ADR-017). Le jeton, lui, expire en
+quelques heures : passe ce delai la ligne n'ouvre plus rien, elle ne fait
+qu'alarmer.
+
+Sans argument, le script **liste** et n'ecrit rien. Un argument declenche
+l'ecriture : une adresse pour un seul compte, `--tous` pour tous ceux que
+la liste vient de montrer.
