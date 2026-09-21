@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
+import { ScrollReveal } from '@/components/scroll-reveal';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/content/site';
@@ -68,6 +69,7 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
+        <ScrollReveal />
       </body>
     </html>
   );

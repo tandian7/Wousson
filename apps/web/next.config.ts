@@ -14,8 +14,12 @@ const nextConfig: NextConfig = {
   output: 'export',
 
   // Sans serveur pour negocier, chaque page est un dossier avec son
-  // index.html. C'est ce qui rend /tarifs servible tel quel.
+  // index.html. C'est ce qui rend /guide servible tel quel.
   trailingSlash: true,
+
+  // Pas de serveur, donc pas d'optimisation a la volee : les photos sont
+  // deja converties en WebP a la bonne largeur (src/assets/photos/).
+  images: { unoptimized: true },
 
   reactStrictMode: true,
   poweredByHeader: false,

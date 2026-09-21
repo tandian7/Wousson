@@ -7,7 +7,6 @@ import {
   LinkCard,
   Section,
   SectionHeading,
-  StatusBadge,
 } from '@/components/ui';
 import { GUIDE_JOURNEYS } from '@/content/guide';
 import { HELP_CATEGORIES } from '@/content/help';
@@ -92,43 +91,10 @@ export default function ResourcesPage() {
         </div>
       </Section>
 
-      {/*
-        DOCUMENTATION ET BLOG N’EXISTENT PAS ENCORE, et ne sont donc pas des
-        liens. Une entrée de menu qui mène à une page vide use la confiance
-        plus vite qu’une absence : on annonce, on ne fait pas semblant.
-      */}
       <Section tone="tinted">
         <SectionHeading
-          title="Ce qui viendra s’ajouter"
-          lead="Deux ressources sont prévues. Elles ne sont pas encore écrites, et n’ont donc pas de page."
-        />
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2">
-          <Card as="li">
-            <StatusBadge label="Prévu" tone="planned" />
-            <h2 className="mt-3 text-lg font-bold">Documentation technique</h2>
-            <p className="mt-2 leading-relaxed text-blue-primary/75">
-              Le modèle de données, les règles appliquées par le serveur et
-              l&apos;isolation entre organisations, pour qui veut vérifier avant
-              de s&apos;engager. Ces éléments existent dans le dépôt du produit
-              ; il reste à en écrire une lecture publique.
-            </p>
-          </Card>
-          <Card as="li">
-            <StatusBadge label="Prévu" tone="planned" />
-            <h2 className="mt-3 text-lg font-bold">Blog</h2>
-            <p className="mt-2 leading-relaxed text-blue-primary/75">
-              Conduite d&apos;élevage, lecture des indicateurs, retours
-              d&apos;exploitations. Rien n&apos;est publié à ce jour, et un blog
-              vide vaut moins que pas de blog.
-            </p>
-          </Card>
-        </ul>
-      </Section>
-
-      <Section>
-        <SectionHeading
           title="Depuis l’application"
-          lead="Le guide et le centre d’aide sont aussi embarqués dans Wousson, adaptés à votre rôle et lisibles sans réseau — on les ouvre justement quand quelque chose ne marche pas. Les pages ci-dessus en sont la version longue."
+          lead="Le menu de votre profil, dans Wousson, ouvre ces mêmes pages. Elles sont tenues à jour ici, en un seul endroit : ce que vous lisez depuis l’application est toujours la dernière version."
         />
       </Section>
     </>

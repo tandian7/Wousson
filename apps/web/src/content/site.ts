@@ -6,6 +6,8 @@
  * cette liste. Un chemin renommé n’a qu’un seul endroit à corriger.
  */
 
+import { PUBLISHER } from './legal';
+
 export const SITE_NAME = 'Wousson';
 
 export const SITE_DESCRIPTION =
@@ -39,10 +41,9 @@ export type NavLink = {
 /**
  * Navigation haute.
  *
- * QUATRE ENTRÉES, DANS L’ORDRE D’UNE DÉCISION : ce que le produit fait, ce
- * qu’il coûte, comment s’en servir, et qui l’édite. L’accueil est atteint
- * par le nom de la marque, comme partout ailleurs : une entrée « Accueil »
- * occupe une place pour ce qu’un logo fait déjà.
+ * TROIS ENTRÉES, DANS L’ORDRE D’UNE DÉCISION : ce que le produit fait,
+ * comment s’en servir, et qui l’édite. L’accueil est atteint par le nom de
+ * la marque, comme partout ailleurs.
  *
  * Le centre d’aide et le guide ne sont pas des rubriques de même rang :
  * ce sont deux façons de se documenter. Elles se rejoignent sous
@@ -50,23 +51,23 @@ export type NavLink = {
  */
 export const MAIN_NAV: readonly NavLink[] = [
   { href: '/fonctionnalites', label: 'Fonctionnalités' },
-  { href: '/tarifs', label: 'Tarifs' },
   { href: '/ressources', label: 'Ressources' },
   { href: '/a-propos', label: 'À propos' },
 ];
 
 /**
- * Où mène « Essayer Wousson ».
+ * Où mène « Essayer Wousson » : une conversation WhatsApp avec l’éditeur.
  *
  * PAS VERS UN FORMULAIRE D’INSCRIPTION : il n’y en a pas. Une organisation
- * s’ouvre avec Wousson, et un bouton qui promettrait un compte immédiat
- * mentirait au premier clic. La page Tarifs dit ce que comprend
- * l’abonnement et comment commencer ; c’est la marche suivante réelle.
+ * s’ouvre avec Wousson, et c’est par WhatsApp que les exploitants le
+ * joignent.
  *
  * TODO(PRODUCTION): rediriger vers l’inscription en libre-service, ou vers
  * une adresse de contact commercial, dès que l’une des deux existe.
  */
-export const TRIAL_PATH = '/tarifs#commencer';
+export const TRIAL_URL =
+  `https://wa.me/${PUBLISHER.whatsapp.replace('+', '')}?text=` +
+  encodeURIComponent('Bonjour, je souhaite essayer Wousson pour ma ferme.');
 
 /**
  * Pied de page, en quatre colonnes.
@@ -87,10 +88,7 @@ export type FooterColumn = {
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
     title: 'Produit',
-    links: [
-      { href: '/fonctionnalites', label: 'Fonctionnalités' },
-      { href: '/tarifs', label: 'Tarifs' },
-    ],
+    links: [{ href: '/fonctionnalites', label: 'Fonctionnalités' }],
   },
   {
     title: 'Ressources',

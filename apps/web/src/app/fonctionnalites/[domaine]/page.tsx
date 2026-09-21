@@ -1,20 +1,20 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { FeatureCard } from '@/components/feature-card';
+import { PhoneMockup } from '@/components/phone-mockup';
 import {
   ActionLink,
   Breadcrumb,
   Card,
-  Container,
+  PageHeader,
   Section,
   SectionHeading,
-  StatusBadge,
 } from '@/components/ui';
-import {
-  FEATURE_PAGES,
-  STATUS_LABEL,
-  findFeatureGroup,
-} from '@/content/features';
+import { FEATURE_PAGES, findFeatureGroup } from '@/content/features';
+import { DOMAIN_SCREENS } from '@/content/mockups';
+import { DOMAIN_PHOTOS } from '@/content/photos';
+import { TRIAL_URL } from '@/content/site';
 
 type PageProps = {
   params: Promise<{ domaine: string }>;
@@ -51,16 +51,18 @@ export default async function FeatureDomainPage({ params }: PageProps) {
     notFound();
   }
 
-  // Le domaine suivant, en boucle : on parcourt les six sans cul-de-sac.
-  // `at` peut rendre `undefined` pour le verificateur de types ; le lien
-  // disparait alors plutot que de pointer nulle part.
+  // Le domaine suivant, en boucle : on parcourt les sept sans cul-de-sac.
   const position = FEATURE_PAGES.findIndex((item) => item.slug === group.slug);
   const next = FEATURE_PAGES.at((position + 1) % FEATURE_PAGES.length);
+  const screen = DOMAIN_SCREENS[group.slug];
 
   return (
     <>
-      <section className="border-b border-blue-light-2 bg-blue-lightest py-12 sm:py-16">
-        <Container>
+      <PageHeader
+        title={group.title}
+        lead={group.intro}
+        photo={DOMAIN_PHOTOS[group.slug]}
+        before={
           <Breadcrumb
             items={[
               { href: '/fonctionnalites', label: 'Fonctionnalités' },
@@ -70,64 +72,40 @@ export default async function FeatureDomainPage({ params }: PageProps) {
               },
             ]}
           />
-          <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">
-            {group.title}
-          </h1>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-blue-primary/80">
-            {group.intro}
-          </p>
-          <p className="mt-3 max-w-3xl leading-relaxed text-blue-primary/70">
-            {group.page.lead}
-          </p>
-        </Container>
-      </section>
+        }
+      >
+        <p className="mt-3 max-w-3xl leading-relaxed text-blue-primary/70">
+          {group.page.lead}
+        </p>
+      </PageHeader>
 
-      {/* --- Les fonctionnalités du domaine ------------------------------ */}
       <Section>
-        <SectionHeading as="h2" title="Ce que vous faites" />
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {group.features.map((feature) => (
-            <Card key={feature.slug} as="article">
-              <StatusBadge
-                label={STATUS_LABEL[feature.status]}
-                tone={feature.status}
-              />
-              <h3 className="mt-3 text-lg font-bold">{feature.title}</h3>
-              <p className="mt-2 leading-relaxed text-blue-primary/75">
-                {feature.summary}
-              </p>
-              <ul className="mt-4 space-y-2">
-                {feature.details.map((detail) => (
-                  <li
-                    key={detail}
-                    className="flex gap-2 text-sm leading-relaxed text-blue-primary/75"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-2 h-1 w-1 shrink-0 rounded-full bg-blue-primary/40"
-                    />
-                    <span>{detail}</span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
+        <div className="grid items-start gap-12 lg:grid-cols-[1fr_auto]">
+          <div>
+            <SectionHeading title="Ce que vous faites" />
+            <div
+              className="mt-10 grid gap-6 md:grid-cols-2"
+              data-reveal-group=""
+            >
+              {group.features.map((feature) => (
+                <FeatureCard key={feature.slug} feature={feature} />
+              ))}
+            </div>
+          </div>
+          {screen ? (
+            <div className="lg:sticky lg:top-24 lg:w-72" data-reveal="">
+              <PhoneMockup screen={screen} />
+            </div>
+          ) : null}
         </div>
       </Section>
 
-      {/*
-        LES RÈGLES SONT CE QUI JUSTIFIE CETTE PAGE. Un acheteur professionnel
-        décide sur ce que le produit garantit, pas sur une liste de verbes.
-        Elles sont aussi ce qu’aucune page mère ne peut porter sans devenir
-        illisible.
-      */}
       <Section tone="tinted">
         <SectionHeading
-          as="h2"
           title="Les règles que Wousson applique"
-          lead="Elles sont tenues par le serveur, pas seulement affichées. Un refus de l’application est un refus de la base."
+          lead="Elles ne sont pas de simples consignes à l’écran : une saisie qui ne les respecte pas est refusée, avec la raison."
         />
-        <ul className="mt-10 grid gap-6 md:grid-cols-2">
+        <ul className="mt-10 grid gap-6 md:grid-cols-2" data-reveal-group="">
           {group.page.rules.map((rule) => (
             <Card key={rule.title} as="li">
               <h3 className="text-lg font-bold">{rule.title}</h3>
@@ -140,8 +118,10 @@ export default async function FeatureDomainPage({ params }: PageProps) {
       </Section>
 
       <Section>
-        <div className="flex flex-wrap gap-3">
-          <ActionLink href="/tarifs">Voir les tarifs</ActionLink>
+        <div className="flex flex-wrap gap-3" data-reveal="">
+          <ActionLink href={TRIAL_URL} external>
+            Essayer Wousson
+          </ActionLink>
           {next ? (
             <ActionLink
               href={`/fonctionnalites/${next.slug}`}
