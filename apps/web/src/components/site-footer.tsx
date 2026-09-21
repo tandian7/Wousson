@@ -67,7 +67,7 @@ export function SiteFooter() {
         </div>
 
         <p className="mt-10 border-t border-blue-light-2 pt-6 text-xs text-blue-primary/60">
-          © {year} {SITE_NAME}, édité par {PUBLISHER.name} — {PUBLISHER.place}.
+          © {year} {SITE_NAME}, édité par {PUBLISHER.name}
         </p>
       </div>
     </footer>
