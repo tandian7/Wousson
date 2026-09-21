@@ -51,8 +51,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Le plus souvent, le compte n’est rattaché à aucune ferme. Un ' +
             'gestionnaire travaille DANS une ferme : son périmètre est ' +
-            'cette ferme, et sans rattachement le serveur ne lui accorde ' +
-            'aucune ligne.',
+            'cette ferme, et sans rattachement il n’en voit aucune ' +
+            'donnée.',
           'Le responsable de votre organisation peut le corriger depuis ' +
             'l’écran Utilisateurs.',
         ],
@@ -176,14 +176,13 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'journee-oubliee',
         question: 'J’ai oublié de saisir hier',
         answer: [
-          'Le sélecteur de date remonte trois mois par ' +
-            'défaut. Une journée manquée reste rattrapable.',
-          'La fenêtre est large parce qu’elle sert à deux choses : ' +
-            'rattraper un oubli, et reprendre l’historique d’une ferme qui ' +
-            'arrive sur Wousson avec des mois de cahier.',
-          'Elle se règle par organisation, entre une semaine et dix ans, ' +
-            'et vaut pour toute saisie datée. ' +
-            'Si la vôtre ne remonte pas assez loin, demandez-le à Wousson.',
+          'Choisissez la date d’hier dans le sélecteur : une journée ' +
+            'manquée reste rattrapable, quelle que soit sa date.',
+          'Le sélecteur remonte sans limite, pour rattraper un oubli comme ' +
+            'pour reprendre l’historique d’une ferme qui arrive sur Wousson ' +
+            'avec des années de cahier.',
+          'Seules deux dates sont refusées : une date future, et une date ' +
+            'dans un mois déjà clôturé.',
         ],
       },
       {
@@ -235,7 +234,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'montant-different',
         question: 'Le total enregistré diffère de ce que j’ai tapé',
         answer: [
-          'Le total d’une vente est recalculé par le serveur : quantité ' +
+          'Le total d’une vente est toujours recalculé : quantité ' +
             'multipliée par prix unitaire, avec un prix arrondi au centième.',
           '« 100 000 pour 3 sacs » donne 33 333,33 l’unité, donc 99 999,99 ' +
             'au total. L’écart est affiché sous le champ quand il existe.',
@@ -284,9 +283,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'numero-piece',
         question: 'Puis-je choisir le numéro d’une pièce',
         answer: [
-          'Non. Le numéro vient du serveur, à la confirmation, et ne change ' +
-            'plus ensuite. Une écriture qui porterait son propre numéro est ' +
-            'refusée.',
+          'Non. Le numéro est attribué automatiquement à la confirmation, ' +
+            'et ne change plus ensuite.',
           'La suite est propre à votre organisation et à la nature de la ' +
             'pièce ; elle repart au 1er janvier.',
         ],
@@ -352,9 +350,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Paramètres, rubrique Facturation : le plan, la période en cours ' +
             'et l’état du compte y sont lisibles.',
-          'L’encaissement en ligne n’est pas encore en service : le ' +
-            'règlement se fait aujourd’hui directement avec Wousson, qui ' +
-            'enregistre le paiement et prolonge la période.',
+          'Le règlement se fait directement avec Wousson : écrivez-nous sur ' +
+            'WhatsApp, nous vous indiquons comment payer. ' +
+            'La période est prolongée dès réception du paiement.',
         ],
       },
       {
@@ -379,9 +377,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'ecran-indisponible',
         question: 'Un écran affiche « indisponible »',
         answer: [
-          'L’application lit le serveur à chaque fois et ne garde aucune ' +
-            'copie sur l’appareil. Sans réseau, elle le dit plutôt que de ' +
-            'montrer des chiffres d’avant-hier.',
+          'L’application affiche toujours les chiffres du moment et n’en ' +
+            'garde aucune copie sur l’appareil. Sans réseau, elle le dit ' +
+            'plutôt que de montrer des chiffres d’avant-hier.',
           'Tirez l’écran vers le bas pour réessayer.',
         ],
       },

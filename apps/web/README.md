@@ -9,17 +9,16 @@ métier dans `apps/app`.
 
 ## Pages
 
-| Chemin                           | Rôle                                                                      |
-| -------------------------------- | ------------------------------------------------------------------------- |
-| `/`                              | Proposition de valeur, problèmes traités, contexte, état du produit       |
-| `/fonctionnalites`               | Les sept domaines métier, plus organisation et ce qui arrive              |
-| `/fonctionnalites/[domaine]`     | Un domaine : ses fonctionnalités et les règles qu'il applique             |
-| `/tarifs`                        | Ce que comprend l'abonnement, comment il est construit, comment commencer |
-| `/ressources`                    | Choix entre le guide et le centre d'aide, et à quoi sert chacun           |
-| `/a-propos`                      | Pourquoi le produit existe, pour qui, comment il est construit            |
-| `/centre-aide` (+ `[categorie]`) | « J'ai un problème » : onze rubriques                                     |
-| `/guide` (+ `[parcours]`)        | « Comment utiliser » : treize parcours, groupés par rôle                  |
-| `/informations-legales`          | Mentions, hébergement, confidentialité, CGU, cookies                      |
+| Chemin                           | Rôle                                                                 |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `/`                              | Proposition de valeur, problèmes traités, contexte, prise de contact |
+| `/fonctionnalites`               | Les sept domaines métier, plus fermes, équipes et permissions        |
+| `/fonctionnalites/[domaine]`     | Un domaine : ses fonctionnalités, un écran d'exemple, ses règles     |
+| `/ressources`                    | Choix entre le guide et le centre d'aide, et à quoi sert chacun      |
+| `/a-propos`                      | Pourquoi le produit existe, pour qui, comment il est construit       |
+| `/centre-aide` (+ `[categorie]`) | « J'ai un problème » : onze rubriques                                |
+| `/guide` (+ `[parcours]`)        | « Comment utiliser » : treize parcours, groupés par rôle             |
+| `/informations-legales`          | Mentions, hébergement, confidentialité, CGU, cookies                 |
 
 Les sept domaines sont `cheptel`, `production`, `aliment-stocks`,
 `depenses-ventes`, `creances`, `pieces` et `indicateurs`. Une sous-page n'existe que si
@@ -28,8 +27,8 @@ la page mère et diluerait le référencement au lieu de le servir. C'est ce que
 gouverne le champ `page` de `FeatureGroup`.
 
 Les concepts abandonnés du produit — lot, bâtiment, base locale,
-synchronisation hors ligne — n'apparaissent nulle part, sauf pour dire
-qu'ils ont été retirés (ADR-008, ADR-009). La ferme est l'unité de gestion.
+synchronisation hors ligne — n'apparaissent nulle part (ADR-008, ADR-009).
+La ferme est l'unité de gestion.
 
 Plus `sitemap.xml`, `robots.txt` et une page 404.
 
@@ -44,11 +43,12 @@ trouve ni l'un ni l'autre.
 | Fichier       | Contenu                                                                         |
 | ------------- | ------------------------------------------------------------------------------- |
 | `site.ts`     | Nom, description, URL, barre haute, colonnes du pied, liens ouverts par Flutter |
-| `features.ts` | Domaines et fonctionnalités, chacune avec son `FeatureStatus`                   |
+| `features.ts` | Domaines et fonctionnalités, seulement celles en service                        |
 | `help.ts`     | Rubriques et articles du centre d'aide                                          |
 | `guide.ts`    | Parcours et étapes du guide                                                     |
-| `pricing.ts`  | Offres, dimensions de l'abonnement, ce qu'il comprend                           |
 | `legal.ts`    | Sections légales ; un fait non fourni vaut `null`                               |
+| `photos.ts`   | Les photos du site et leur crédit (`src/assets/photos/CREDITS.md`)              |
+| `mockups.ts`  | Les écrans d'exemple dessinés sur le site, données inventées mais cohérentes    |
 
 Les pages lisent ces modules et n'écrivent aucun texte de fond. Ajouter une
 rubrique d'aide, c'est ajouter un objet : la page de liste, la page de détail
@@ -60,18 +60,15 @@ distante sans qu'aucune page change.
 
 ## Deux règles qui ne se négocient pas
 
-**Le statut d'une fonctionnalité est réel.** `CLAUDE.md` interdit de
-présenter comme disponible ce qui ne l'est pas. `STATUS_LABEL` distingue
-`Disponible`, `En développement` et `Prévu`, et l'accueil comme la page
-Fonctionnalités affichent l'étiquette. Un site qui promet un encaissement
-Mobile Money inexistant vend un produit que personne ne peut livrer.
+**Seul ce qui est en service figure sur le site.** `CLAUDE.md` interdit de
+présenter comme disponible ce qui ne l'est pas. Plutôt que d'étiqueter ce qui
+vient, le site n'en parle pas : une fonctionnalité entre dans `features.ts` le
+jour où elle est livrée. Un site qui promet un encaissement Mobile Money
+inexistant vend un produit que personne ne peut livrer.
 
-**Un prix ne s'invente pas non plus.** `public.plans` porte le catalogue
-commercial, et `PRICING_PLANS` le publie tel quel — une seule offre
-aujourd'hui, celle que le serveur applique. Vider ce tableau ramène le
-bandeau d'attente à la place de la grille, sans toucher à la page : `/tarifs`
-dit alors en haut qu'aucun montant n'est arrêté, plutôt que d'afficher une
-grille que personne n'a décidée.
+**Un écran d'exemple ne montre jamais une vraie ferme.** Les maquettes de
+`mockups.ts` sont dessinées en HTML, avec des chiffres inventés qui se
+recoupent : aucune donnée de client ne quitte la base pour illustrer le site.
 
 **Un fait juridique ne s'invente pas.** Raison sociale, RCCM, siège,
 directeur de publication, région d'hébergement : ce sont des faits, et un
@@ -82,15 +79,16 @@ incomplète.
 
 ## Navigation
 
-Quatre entrées : Fonctionnalités, Tarifs, Ressources, À propos. L'accueil est
-atteint par le nom de la marque — une entrée « Accueil » occuperait une place
-pour ce qu'un logo fait déjà.
+Trois entrées : Fonctionnalités, Ressources, À propos. L'accueil est atteint
+par le nom de la marque — une entrée « Accueil » occuperait une place pour ce
+qu'un logo fait déjà.
 
 À droite, deux actions et **une seule est pleine** : « Essayer Wousson »
-mène à `/tarifs#commencer`, « Se connecter » à l'application. Deux boutons
-pleins côte à côte ne donneraient aucune direction.
+ouvre une conversation WhatsApp avec l'éditeur, « Se connecter » mène à
+l'application. Deux boutons pleins côte à côte ne donneraient aucune
+direction.
 
-`TRIAL_PATH` centralise la destination du bouton d'essai. Il ne pointe pas
+`TRIAL_URL` centralise la destination du bouton d'essai. Il ne pointe pas
 vers une inscription : il n'y en a pas, une organisation s'ouvre avec
 Wousson, et un bouton promettant un compte immédiat mentirait au premier
 clic.
@@ -100,10 +98,6 @@ Légal. Les entrées légales visent les ancres d'`/informations-legales` :
 quatre pages séparées répéteraient le même avertissement d'incomplétude et
 disperseraient des textes qui se lisent ensemble.
 
-**Documentation technique et blog n'existent pas.** Ils sont annoncés sur
-`/ressources` avec une pastille « Prévu », sans lien : une entrée de menu qui
-mène à une page vide use la confiance plus vite qu'une absence.
-
 ## Design
 
 Les tokens de `src/app/globals.css` reprennent `docs/design-system.md` :
@@ -111,12 +105,18 @@ même palette, mêmes rayons, même ombre. `src/components/ui.tsx` est
 l'équivalent Web de `apps/app/lib/shared/widgets/` — les pages choisissent un
 composant et un état, elles ne restylent jamais.
 
-**Aucun JavaScript n'est chargé pour la navigation.** Le menu mobile est une
-liste qui défile, pas un composant client : sur un site qui n'est que du
-texte, un menu déroulant coûterait un moteur de rendu pour une interaction
-qu'un doigt fait déjà.
+**Rien ne dépend du JavaScript.** Le menu mobile est un `<details>` : il
+s'ouvre sans script, et `mobile-menu.tsx` ne fait que le refermer après une
+navigation. Les apparitions au défilement (`scroll-reveal.tsx`) ne cachent
+le contenu qu'une fois le script lancé : sans lui, tout est visible
+d'emblée. Toutes les animations se coupent quand le système demande moins de
+mouvement (`prefers-reduced-motion`).
 
-Les 38 pages sont pré-rendues statiquement.
+**Les photos sont servies par le site**, jamais depuis Unsplash : elles sont
+converties en WebP dans `src/assets/photos/`, et `next/image` tourne sans
+optimiseur, puisque l'export est statique.
+
+Toutes les pages sont pré-rendues statiquement.
 
 ## Variables
 

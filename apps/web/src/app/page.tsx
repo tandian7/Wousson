@@ -1,20 +1,20 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 
+import { PhoneMockup } from '@/components/phone-mockup';
 import {
   ActionLink,
   Card,
   Container,
   LinkCard,
+  PhotoFrame,
   Section,
   SectionHeading,
-  StatusBadge,
 } from '@/components/ui';
-import {
-  FEATURE_GROUPS,
-  HOME_HIGHLIGHTS,
-  STATUS_LABEL,
-} from '@/content/features';
-import { TRIAL_PATH } from '@/content/site';
+import { FEATURE_GROUPS, HOME_HIGHLIGHTS } from '@/content/features';
+import { HOME_SCREEN } from '@/content/mockups';
+import { PHOTOS } from '@/content/photos';
+import { TRIAL_URL } from '@/content/site';
 
 export const metadata: Metadata = {
   title: 'Wousson : gestion de fermes avicoles pondeuses',
@@ -28,8 +28,7 @@ export const metadata: Metadata = {
  * Les problèmes que le produit adresse.
  *
  * DES SITUATIONS, PAS DES ARGUMENTS. Chacune est vérifiable par un
- * exploitant : soit il la reconnaît, soit il passe son chemin. Une promesse
- * qu’il ne reconnaît pas ne le convaincra pas davantage.
+ * exploitant : soit il la reconnaît, soit il passe son chemin.
  */
 const PROBLEMS = [
   {
@@ -61,12 +60,7 @@ const PROBLEMS = [
   },
 ];
 
-/**
- * Ce que le terrain impose.
- *
- * Ces trois contraintes ont décidé de la conception, pas l’inverse : elles
- * viennent de la façon dont une ferme fonctionne réellement.
- */
+/** Ce que le terrain impose, et qui a décidé de la conception. */
 const CONTEXT = [
   {
     title: 'On saisit debout',
@@ -95,33 +89,50 @@ export default function HomePage() {
     HOME_HIGHLIGHTS.includes(group.slug),
   );
 
-  const upcoming = FEATURE_GROUPS.find((group) => group.slug === 'a-venir');
-
   return (
     <>
       {/* --- Proposition de valeur ------------------------------------- */}
-      <section className="border-b border-blue-light-2 bg-blue-lightest py-20 sm:py-28">
+      <section className="relative isolate overflow-hidden bg-blue-primary">
+        <Image
+          src={PHOTOS.poulailler.src}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-linear-to-r from-blue-primary via-blue-primary/85 to-blue-primary/40"
+        />
         <Container>
-          <div className="max-w-3xl">
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-              Savoir ce que votre ferme produit, et ce qu’elle vous rapporte
-            </h1>
-            <p className="mt-6 text-lg leading-relaxed text-blue-primary/80">
-              Wousson suit une ferme de pondeuses au jour le jour : le cheptel,
-              la ponte, les stocks et l’argent. Le coût de production par
-              alvéole et la marge nette se lisent en moins de trois clics.
-            </p>
-            <p className="mt-4 leading-relaxed text-blue-primary/70">
-              Une seule application pour le téléphone, la tablette et le
-              navigateur. Ce ne sont pas trois produits : c’est le même, qui
-              s’adapte à la largeur de l’écran.
-            </p>
+          <div className="grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1fr_auto] lg:gap-16">
+            <div className="max-w-2xl animate-rise text-surface">
+              <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+                Savoir ce que votre ferme produit, et ce qu’elle vous rapporte
+              </h1>
+              <p className="mt-6 text-lg leading-relaxed text-pretty text-surface/90">
+                Wousson suit une ferme de pondeuses au jour le jour : le
+                cheptel, la ponte, les stocks et l’argent. Le coût de production
+                par alvéole et la marge nette se lisent en moins de trois clics.
+              </p>
+              <p className="mt-4 leading-relaxed text-surface/80">
+                Une seule application pour le téléphone, la tablette et
+                l’ordinateur.
+              </p>
 
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ActionLink href={TRIAL_PATH}>Essayer Wousson</ActionLink>
-              <ActionLink href="/fonctionnalites" variant="secondary">
-                Voir les fonctionnalités
-              </ActionLink>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ActionLink href={TRIAL_URL} variant="inverse" external>
+                  Essayer Wousson
+                </ActionLink>
+                <ActionLink href="/fonctionnalites" variant="ghost">
+                  Voir les fonctionnalités
+                </ActionLink>
+              </div>
+            </div>
+
+            <div className="hidden w-72 animate-rise [animation-delay:200ms] sm:block sm:justify-self-center lg:justify-self-end">
+              <PhoneMockup screen={HOME_SCREEN} float onDark />
             </div>
           </div>
         </Container>
@@ -133,16 +144,24 @@ export default function HomePage() {
           title="Ce que Wousson résout"
           lead="Quatre situations que connaît toute ferme de pondeuses, et dont le produit prend la charge."
         />
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2">
-          {PROBLEMS.map((problem) => (
-            <Card key={problem.title} as="li">
-              <h3 className="text-lg font-bold">{problem.title}</h3>
-              <p className="mt-2 leading-relaxed text-blue-primary/75">
-                {problem.body}
-              </p>
-            </Card>
-          ))}
-        </ul>
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-5">
+          <div className="lg:sticky lg:top-24 lg:col-span-2" data-reveal="">
+            <PhotoFrame photo={PHOTOS.eleveuse} ratio="portrait" />
+          </div>
+          <ul
+            className="grid gap-6 sm:grid-cols-2 lg:col-span-3"
+            data-reveal-group=""
+          >
+            {PROBLEMS.map((problem) => (
+              <Card key={problem.title} as="li">
+                <h3 className="text-lg font-bold">{problem.title}</h3>
+                <p className="mt-2 leading-relaxed text-blue-primary/75">
+                  {problem.body}
+                </p>
+              </Card>
+            ))}
+          </ul>
+        </div>
       </Section>
 
       {/* --- Fonctionnalités principales -------------------------------- */}
@@ -151,7 +170,10 @@ export default function HomePage() {
           title="Ce que vous suivez"
           lead="Sept domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l’aliment consommé. En voici cinq."
         />
-        <ul className="mt-10 grid gap-6 md:grid-cols-2">
+        <ul
+          className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          data-reveal-group=""
+        >
           {highlights.map((group) => (
             <LinkCard
               key={group.slug}
@@ -162,7 +184,7 @@ export default function HomePage() {
             />
           ))}
         </ul>
-        <div className="mt-8">
+        <div className="mt-8" data-reveal="">
           <ActionLink href="/fonctionnalites" variant="secondary">
             Voir toutes les fonctionnalités
           </ActionLink>
@@ -171,65 +193,62 @@ export default function HomePage() {
 
       {/* --- Le contexte ------------------------------------------------ */}
       <Section>
-        <SectionHeading
-          title="Pensé pour la Guinée et l’Afrique de l’Ouest"
-          lead="Les contraintes du terrain ont décidé de la conception, pas l’inverse."
-        />
-        <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          {CONTEXT.map((item) => (
-            <Card key={item.title}>
-              <h3 className="font-bold">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-                {item.body}
-              </p>
-            </Card>
-          ))}
-        </div>
-      </Section>
-
-      {/* --- État du produit -------------------------------------------- */}
-      {upcoming ? (
-        <Section tone="tinted">
-          <SectionHeading
-            title="Où en est le produit"
-            lead="Wousson est en service. Le métier fonctionne ; ces trois points ne sont pas encore branchés, et les nommer vaut mieux que de les laisser découvrir."
-          />
-          <ul className="mt-10 grid gap-6 sm:grid-cols-3">
-            {upcoming.features.map((feature) => (
-              <Card key={feature.slug} as="li">
-                <StatusBadge
-                  label={STATUS_LABEL[feature.status]}
-                  tone={feature.status}
-                />
-                <h3 className="mt-3 font-bold">{feature.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-                  {feature.summary}
-                </p>
-              </Card>
-            ))}
-          </ul>
-        </Section>
-      ) : null}
-
-      {/* --- Appel à l’action ------------------------------------------- */}
-      <Section>
-        <div className="rounded-card border border-blue-light-2 bg-blue-lightest p-8 sm:p-12">
-          <h2 className="text-2xl font-bold sm:text-3xl">
-            Commencer avec Wousson
-          </h2>
-          <p className="mt-3 max-w-2xl leading-relaxed text-blue-primary/75">
-            La tarification dit comment l’abonnement est construit et ce qu’il
-            comprend. Les ressources expliquent comment prendre le produit en
-            main, rôle par rôle.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <ActionLink href="/tarifs">Voir les tarifs</ActionLink>
-            <ActionLink href="/ressources" variant="secondary">
-              Guide et centre d’aide
-            </ActionLink>
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+          <div>
+            <SectionHeading
+              title="Pensé pour la Guinée et l’Afrique de l’Ouest"
+              lead="Les contraintes du terrain ont décidé de la conception, pas l’inverse."
+            />
+            <ul className="mt-8 space-y-4" data-reveal-group="">
+              {CONTEXT.map((item) => (
+                <Card key={item.title} as="li">
+                  <h3 className="font-bold">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
+                    {item.body}
+                  </p>
+                </Card>
+              ))}
+            </ul>
+          </div>
+          <div data-reveal="">
+            <PhotoFrame photo={PHOTOS.equipe} ratio="portrait" />
           </div>
         </div>
       </Section>
+
+      {/* --- Appel à l’action ------------------------------------------- */}
+      <section className="relative isolate overflow-hidden bg-blue-primary py-20 sm:py-24">
+        <Image
+          src={PHOTOS.pouleNid.src}
+          alt=""
+          fill
+          sizes="100vw"
+          className="-z-10 object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-blue-primary/85"
+        />
+        <Container>
+          <div className="max-w-2xl text-surface" data-reveal="">
+            <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+              Commencer avec Wousson
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-surface/85">
+              Écrivez-nous sur WhatsApp : nous ouvrons votre organisation et vos
+              fermes. Le guide explique ensuite chaque écran, rôle par rôle.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ActionLink href={TRIAL_URL} variant="inverse" external>
+                Écrire sur WhatsApp
+              </ActionLink>
+              <ActionLink href="/ressources" variant="ghost">
+                Guide et centre d’aide
+              </ActionLink>
+            </div>
+          </div>
+        </Container>
+      </section>
     </>
   );
 }

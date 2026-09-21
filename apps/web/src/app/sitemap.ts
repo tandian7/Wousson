@@ -15,7 +15,7 @@ export const dynamic = 'force-static';
  *
  * LE SLASH FINAL VIENT DE `trailingSlash: true`. Next l’applique aux
  * balises canoniques, jamais à `new URL()`. Sans lui, le plan du site
- * annonce `/tarifs`, le serveur répond 308, et le robot atterrit sur une
+ * annonce `/guide`, le serveur répond 308, et le robot atterrit sur une
  * adresse que le document ne nommait pas.
  */
 function canonicalUrl(path: string): string {
@@ -39,7 +39,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPaths = [
     { path: '/', priority: 1 },
     { path: '/fonctionnalites', priority: 0.9 },
-    { path: '/tarifs', priority: 0.9 },
     { path: '/ressources', priority: 0.8 },
     { path: '/a-propos', priority: 0.7 },
     { path: '/centre-aide', priority: 0.8 },

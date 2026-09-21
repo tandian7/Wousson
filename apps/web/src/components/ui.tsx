@@ -1,5 +1,8 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+
+import type { Photo } from '@/content/photos';
 
 /**
  * Primitives partagées du site public.
@@ -14,9 +17,14 @@ import type { ReactNode } from 'react';
  * support, pas une autre marque.
  */
 
-/** Largeur de lecture commune à toutes les pages. */
+const FOCUS =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-primary';
+
+/** Largeur de lecture commune à toutes les pages. 16 px de marge sur mobile. */
 export function Container({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-5xl px-6">{children}</div>;
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">{children}</div>
+  );
 }
 
 export function Section({
@@ -30,8 +38,8 @@ export function Section({
     <section
       className={
         tone === 'tinted'
-          ? 'border-y border-blue-light-2 bg-blue-lightest py-16 sm:py-20'
-          : 'py-16 sm:py-20'
+          ? 'border-y border-blue-light-2 bg-blue-lightest py-16 sm:py-24'
+          : 'py-16 sm:py-24'
       }
     >
       <Container>{children}</Container>
@@ -56,22 +64,113 @@ export function SectionHeading({
   lead?: string;
 }) {
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-3xl" data-reveal={Tag === 'h1' ? undefined : ''}>
       <Tag
         className={
           Tag === 'h1'
-            ? 'text-4xl font-bold tracking-tight sm:text-5xl'
-            : 'text-2xl font-bold tracking-tight sm:text-3xl'
+            ? 'text-4xl font-bold tracking-tight text-balance sm:text-5xl'
+            : 'text-2xl font-bold tracking-tight text-balance sm:text-3xl'
         }
       >
         {title}
       </Tag>
       {lead ? (
-        <p className="mt-4 text-lg leading-relaxed text-blue-primary/75">
+        <p className="mt-4 text-lg leading-relaxed text-pretty text-blue-primary/75">
           {lead}
         </p>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * En-tête des pages intérieures : titre, chapeau, et une photo à côté.
+ *
+ * Deux colonnes à partir de 1024 px, empilées en dessous : la photo passe
+ * sous le texte, elle ne le repousse jamais hors de l’écran.
+ */
+export function PageHeader({
+  title,
+  lead,
+  photo,
+  before,
+  children,
+}: {
+  title: string;
+  lead?: string;
+  photo?: Photo;
+  /** Au-dessus du titre : un fil d’Ariane, par exemple. */
+  before?: ReactNode;
+  /** Sous le chapeau : un second paragraphe, des actions. */
+  children?: ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden border-b border-blue-light-2 bg-blue-lightest py-12 sm:py-16">
+      <Container>
+        <div
+          className={
+            photo ? 'grid items-center gap-10 lg:grid-cols-2 lg:gap-14' : ''
+          }
+        >
+          <div className="animate-rise">
+            {before}
+            <h1
+              className={`text-4xl font-bold tracking-tight text-balance sm:text-5xl ${before ? 'mt-4' : ''}`}
+            >
+              {title}
+            </h1>
+            {lead ? (
+              <p className="mt-4 max-w-3xl text-lg leading-relaxed text-pretty text-blue-primary/80">
+                {lead}
+              </p>
+            ) : null}
+            {children}
+          </div>
+          {photo ? (
+            <div className="animate-rise [animation-delay:150ms]">
+              <PhotoFrame photo={photo} priority ratio="wide" />
+            </div>
+          ) : null}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+/**
+ * Une photo cadrée, qui zoome doucement au survol.
+ *
+ * `sizes` n’a pas d’effet tant que les images ne sont pas optimisées (export
+ * statique), mais il reste juste le jour où elles le seront.
+ */
+export function PhotoFrame({
+  photo,
+  priority = false,
+  ratio = 'landscape',
+}: {
+  photo: Photo;
+  priority?: boolean;
+  ratio?: 'landscape' | 'wide' | 'portrait';
+}) {
+  const aspect = {
+    landscape: 'aspect-[4/3]',
+    wide: 'aspect-[16/10]',
+    portrait: 'aspect-[4/5]',
+  }[ratio];
+
+  return (
+    <figure
+      className={`group relative overflow-hidden rounded-card border border-blue-light-2 bg-blue-light-2 shadow-raised ${aspect}`}
+    >
+      <Image
+        src={photo.src}
+        alt={photo.alt}
+        fill
+        priority={priority}
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        className="object-cover transition-transform duration-700 ease-settle group-hover:scale-105"
+      />
+    </figure>
   );
 }
 
@@ -83,7 +182,7 @@ export function Card({
   as?: 'div' | 'article' | 'li';
 }) {
   return (
-    <Tag className="rounded-card border border-blue-light-2 bg-surface p-6 shadow-card">
+    <Tag className="rounded-card border border-blue-light-2 bg-surface p-6 shadow-card transition-[box-shadow,translate,border-color] duration-300 hover:-translate-y-1 hover:border-blue-light hover:shadow-raised">
       {children}
     </Tag>
   );
@@ -110,7 +209,7 @@ export function LinkCard({
     <li className="list-none">
       <Link
         href={href}
-        className="block h-full rounded-card border border-blue-light-2 bg-surface p-6 shadow-card transition-colors hover:border-blue-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-primary"
+        className={`group flex h-full flex-col rounded-card border border-blue-light-2 bg-surface p-6 shadow-card transition-[box-shadow,translate,border-color] duration-300 hover:-translate-y-1 hover:border-blue-primary hover:shadow-raised ${FOCUS}`}
       >
         {meta ? (
           <span className="text-xs font-medium tracking-wide text-blue-primary/60 uppercase">
@@ -118,9 +217,15 @@ export function LinkCard({
           </span>
         ) : null}
         <h3 className="mt-1 text-lg font-bold">{title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-blue-primary/75">
           {description}
         </p>
+        <span
+          aria-hidden="true"
+          className="mt-4 text-sm font-medium text-blue-primary transition-transform duration-300 group-hover:translate-x-1"
+        >
+          Découvrir →
+        </span>
       </Link>
     </li>
   );
@@ -129,9 +234,12 @@ export function LinkCard({
 /**
  * Bouton d’action.
  *
- * `primary` est bleu, `secondary` est un contour. Le rouge du design
- * system est un accent réservé aux alertes : il n’a pas sa place sur un
- * appel à l’action.
+ * `primary` est bleu, `secondary` est un contour. Sur une photo voilée de
+ * bleu, `inverse` est plein et `ghost` est un contour blanc. Le rouge du design system est un accent réservé aux alertes :
+ * il n’a pas sa place sur un appel à l’action.
+ *
+ * `external` ouvre un nouvel onglet : WhatsApp ou l’application ne doivent
+ * pas faire perdre la page qu’on lisait.
  */
 export function ActionLink({
   href,
@@ -141,21 +249,29 @@ export function ActionLink({
 }: {
   href: string;
   children: ReactNode;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'inverse' | 'ghost';
   external?: boolean;
 }) {
   // `min-h-11` : la cible tactile de 44 px imposée par le design system.
-  const base =
-    'inline-flex min-h-11 items-center justify-center rounded-control px-6 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-primary';
+  const base = `inline-flex min-h-11 items-center justify-center rounded-control px-6 text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 ${FOCUS}`;
 
-  const styles =
-    variant === 'primary'
-      ? 'bg-blue-primary text-surface hover:bg-blue-primary/90'
-      : 'border border-blue-light-2 text-blue-primary hover:border-blue-primary';
+  const styles = {
+    primary: 'bg-blue-primary text-surface hover:shadow-raised',
+    secondary:
+      'border border-blue-light-2 bg-surface text-blue-primary hover:border-blue-primary',
+    inverse: 'bg-surface text-blue-primary hover:shadow-raised',
+    ghost:
+      'border border-surface/40 text-surface hover:border-surface focus-visible:outline-surface',
+  }[variant];
 
   if (external) {
     return (
-      <a className={`${base} ${styles}`} href={href}>
+      <a
+        className={`${base} ${styles}`}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {children}
       </a>
     );
@@ -165,35 +281,6 @@ export function ActionLink({
     <Link className={`${base} ${styles}`} href={href}>
       {children}
     </Link>
-  );
-}
-
-/**
- * Étiquette d’état.
- *
- * Sert à distinguer ce qui EXISTE de ce qui vient. `CLAUDE.md` interdit de
- * présenter comme disponible ce qui ne l’est pas ; cette pastille est le
- * moyen de le dire sans une phrase par ligne.
- */
-export function StatusBadge({
-  label,
-  tone,
-}: {
-  label: string;
-  tone: 'available' | 'building' | 'planned';
-}) {
-  const styles = {
-    available: 'border-blue-light-2 bg-blue-lightest text-blue-primary',
-    building: 'border-red-light-2 bg-red-lightest text-red-accent',
-    planned: 'border-blue-light-2 bg-surface text-blue-primary/70',
-  }[tone];
-
-  return (
-    <span
-      className={`inline-flex items-center rounded-control border px-2.5 py-1 text-xs font-medium ${styles}`}
-    >
-      {label}
-    </span>
   );
 }
 

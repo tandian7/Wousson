@@ -23,18 +23,117 @@
     'Affogato', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
 
+  --text-micro: 0.6875rem;
+
   --radius-card: 0.75rem;
   --radius-control: 0.5rem;
 
+  --radius-device: 2rem;
+
   --shadow-card: 0 1px 2px 0 rgb(18 68 131 / 0.06);
+  --shadow-raised: 0 18px 40px -16px rgb(18 68 131 / 0.35);
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 800ms var(--ease-settle) both;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-0.5rem);
+    }
+  }
 }
 
 :root {
   color-scheme: light;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--color-surface);
   color: var(--color-blue-primary);
   font-family: var(--font-sans);
+}
+
+/*
+ * Apparition au défilement.
+ *
+ * LE CONTENU N’EST CACHÉ QUE SI LE SCRIPT TOURNE : `reveal-ready` est posé
+ * par `ScrollReveal`. Sans JavaScript, ou s’il échoue, tout reste visible.
+ * `data-reveal` anime l’élément, `data-reveal-group` ses enfants en cascade.
+ */
+[data-reveal],
+[data-reveal-group] > * {
+  transition:
+    opacity 700ms var(--ease-settle),
+    transform 700ms var(--ease-settle);
+}
+
+.reveal-ready [data-reveal]:not([data-revealed]),
+.reveal-ready [data-reveal-group]:not([data-revealed]) > * {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+
+[data-reveal-group] > :nth-child(2) {
+  transition-delay: 80ms;
+}
+[data-reveal-group] > :nth-child(3) {
+  transition-delay: 160ms;
+}
+[data-reveal-group] > :nth-child(4) {
+  transition-delay: 240ms;
+}
+[data-reveal-group] > :nth-child(n + 5) {
+  transition-delay: 320ms;
+}
+
+/* Le menu mobile s’ouvre sans script : c’est un <details>. */
+.mobile-menu > summary {
+  list-style: none;
+}
+.mobile-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.mobile-menu[open] > div {
+  animation: rise 250ms var(--ease-settle) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .reveal-ready [data-reveal]:not([data-revealed]),
+  .reveal-ready [data-reveal-group]:not([data-revealed]) > * {
+    opacity: 1;
+    transform: none;
+  }
 }

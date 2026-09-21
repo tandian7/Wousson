@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
 import {
   ActionLink,
   Card,
-  Container,
+  PageHeader,
   Section,
   SectionHeading,
 } from '@/components/ui';
 import { PUBLISHER, WHATSAPP_DISPLAY } from '@/content/legal';
+import { PHOTOS } from '@/content/photos';
 
 export const metadata: Metadata = {
   title: 'À propos',
@@ -19,35 +19,32 @@ export const metadata: Metadata = {
 };
 
 /**
- * Les partis pris techniques, exposés au public.
+ * Les engagements du produit, dits en bénéfices pour l’exploitant.
  *
- * ILS SONT VÉRIFIABLES. Chacun correspond à une décision d’architecture
- * écrite dans `docs/architecture/`. Un acheteur professionnel a le droit
- * de savoir ce sur quoi il s’engage, et ces choix se voient à l’usage.
+ * Chacun correspond à une décision écrite dans `docs/architecture/` : ils
+ * se vérifient à l’usage.
  */
 const PRINCIPLES = [
   {
-    title: 'Les données de chaque ferme sont isolées',
+    title: 'Vos données restent les vôtres',
     body:
-      'Chaque enregistrement porte son organisation, et le serveur refuse ' +
-      'toute lecture hors de son périmètre. L’isolation est appliquée par ' +
-      'la base de données, pas par l’application : une erreur d’écran ne ' +
-      'peut pas ouvrir les données du voisin.',
+      'Chaque organisation ne voit que ses propres fermes. Cette ' +
+      'séparation ne dépend pas de l’écran affiché : aucune erreur de ' +
+      'manipulation ne peut ouvrir les chiffres d’une autre exploitation.',
   },
   {
-    title: 'Aucun total n’est stocké',
+    title: 'Des chiffres qui ne dérivent pas',
     body:
       'L’effectif, le taux de ponte et les marges se recalculent à partir ' +
-      'des événements saisis. Un chiffre affiché est donc toujours la ' +
-      'somme de ce qui a été enregistré, jamais une valeur recopiée qui ' +
-      'aurait pu dériver.',
+      'de ce que votre équipe a saisi. Un chiffre affiché est toujours la ' +
+      'somme de ce qui a été enregistré, jamais une valeur recopiée.',
   },
   {
-    title: 'Une seule base de code',
+    title: 'Le même outil sur tous vos écrans',
     body:
-      'Le téléphone, la tablette et le navigateur exécutent la même ' +
-      'application. Ce n’est pas trois produits à maintenir : une ' +
-      'correction arrive partout en même temps.',
+      'Le téléphone, la tablette et l’ordinateur ouvrent la même ' +
+      'application, avec les mêmes chiffres. Une amélioration arrive ' +
+      'partout le même jour.',
   },
   {
     title: 'Le produit dit quand il ne peut pas',
@@ -61,19 +58,18 @@ const PRINCIPLES = [
 export default function AboutPage() {
   return (
     <>
-      <section className="border-b border-blue-light-2 bg-blue-lightest py-16 sm:py-20">
-        <Container>
-          <SectionHeading
-            as="h1"
-            title="À propos de Wousson"
-            lead="Un logiciel de gestion pour les fermes avicoles pondeuses de Guinée et d’Afrique de l’Ouest."
-          />
-        </Container>
-      </section>
+      <PageHeader
+        title="À propos de Wousson"
+        lead="Un logiciel de gestion pour les fermes avicoles pondeuses de Guinée et d’Afrique de l’Ouest."
+        photo={PHOTOS.eleveuse}
+      />
 
       <Section>
         <SectionHeading title="Pourquoi le produit existe" />
-        <div className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80">
+        <div
+          className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80"
+          data-reveal=""
+        >
           <p>
             Une ferme de pondeuses produit des chiffres tous les jours : des
             œufs ramassés, de l&apos;aliment sorti, des poules perdues, des
@@ -102,7 +98,7 @@ export default function AboutPage() {
           title="Pour qui"
           lead="Le produit est pensé pour une exploitation où plusieurs personnes travaillent, avec des responsabilités différentes."
         />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+        <div className="mt-10 grid gap-6 sm:grid-cols-2" data-reveal-group="">
           <Card>
             <h3 className="font-bold">Le gestionnaire</h3>
             <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
@@ -123,10 +119,10 @@ export default function AboutPage() {
 
       <Section>
         <SectionHeading
-          title="Comment le produit est construit"
-          lead="Quatre partis pris qui décident de ce que le logiciel garantit."
+          title="Ce que Wousson garantit"
+          lead="Quatre engagements qui décident de ce que le logiciel garantit."
         />
-        <ul className="mt-10 grid gap-6 md:grid-cols-2">
+        <ul className="mt-10 grid gap-6 md:grid-cols-2" data-reveal-group="">
           {PRINCIPLES.map((principle) => (
             <Card key={principle.title} as="li">
               <h3 className="text-lg font-bold">{principle.title}</h3>
@@ -136,36 +132,6 @@ export default function AboutPage() {
             </Card>
           ))}
         </ul>
-      </Section>
-
-      {/* --- État du produit -------------------------------------------- */}
-      <Section tone="tinted">
-        <SectionHeading
-          title="Où en est le produit"
-          lead="Wousson est en service depuis septembre 2026. Ce qui n’est pas encore branché est nommé ici, plutôt que découvert après signature."
-        />
-        <div className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80">
-          <p>
-            Le suivi du cheptel, la collecte quotidienne, les stocks
-            d&apos;aliment, les ventes, les dépenses, les créances et les
-            indicateurs par période fonctionnent. La gestion des utilisateurs et
-            des rôles également.
-          </p>
-          <p>
-            L&apos;exploitation émet ses pièces — facture, reçu, bon
-            d&apos;entrée et bon de sortie — numérotées par le serveur et
-            imprimées en PDF depuis le téléphone comme depuis le navigateur.
-          </p>
-          <p>
-            Le paiement en ligne de l&apos;abonnement, les alertes par courriel
-            et la saisie hors ligne ne sont pas disponibles. La page{' '}
-            <Link className="underline" href="/fonctionnalites">
-              Fonctionnalités
-            </Link>{' '}
-            indique l&apos;état de chaque élément, disponible, en développement
-            ou prévu.
-          </p>
-        </div>
       </Section>
 
       {/* --- Contact ----------------------------------------------------- */}
@@ -193,8 +159,7 @@ export default function AboutPage() {
             <Card>
               <h3 className="font-bold">Votre abonnement</h3>
               <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-                Le paiement en ligne n&apos;est pas encore ouvert. Pour régler
-                ou prolonger un abonnement, écrivez sur WhatsApp au{' '}
+                Pour régler ou prolonger un abonnement, écrivez sur WhatsApp au{' '}
                 <a
                   className="underline"
                   href={`https://wa.me/${PUBLISHER.whatsapp.replace('+', '')}`}

@@ -173,13 +173,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Rattraper une journée',
         body: [
-          'Le sélecteur de date remonte trois mois par défaut. Une ' +
-            'journée oubliée ne reste pas un trou définitif, et une ferme ' +
-            'qui démarre peut saisir le cahier des mois précédents.',
-          'Cette fenêtre se règle par organisation, entre une semaine et ' +
-            'dix ans, et vaut pour toute saisie datée : collecte, cheptel, ' +
-            'stock, dépense, vente. Demandez à Wousson si la vôtre ne ' +
-            'remonte pas assez loin pour votre reprise de données.',
+          'Le sélecteur de date remonte sans limite. Une journée oubliée ' +
+            'ne reste pas un trou définitif, et une ferme qui démarre peut ' +
+            'saisir le cahier des années précédentes.',
+          'Seules une date future et une date dans un mois déjà clôturé ' +
+            'sont refusées, pour toute saisie datée : collecte, cheptel, ' +
+            'stock, dépense, vente.',
         ],
       },
     ],
@@ -291,7 +290,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'emettre-une-piece',
     title: 'Émettre une facture ou un reçu',
-    summary: 'Quatre pièces, numérotées par le serveur, imprimées en PDF.',
+    summary: 'Quatre pièces, numérotées automatiquement, imprimées en PDF.',
     audience: 'Gestionnaire',
     steps: [
       {
@@ -307,7 +306,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Le numéro',
         body: [
-          'Il est attribué par le serveur au moment de la confirmation, ' +
+          'Il est attribué automatiquement au moment de la confirmation, ' +
             'une seule fois, et ne change plus.',
           'La suite est propre à votre organisation et à la nature de la ' +
             'pièce. Elle repart au 1er janvier.',
