@@ -19,6 +19,10 @@
 --   5. `record_laying_start`, seule ecriture possible d'une mise en ponte.
 --   6. L'aliment declare ce qu'il nourrit ; la depense, qui elle concerne.
 --
+-- LES MESSAGES LEVES PORTENT LEURS ACCENTS : ils s'affichent tels quels
+-- chez le client (`user_message.dart`), comme depuis
+-- `20260921100001_les_messages_du_serveur_parlent_francais`.
+--
 -- CE QU'ELLE NE FAIT PAS
 --
 --   Elle n'efface pas le cheptel existant. Une migration qui supprime des
@@ -390,7 +394,7 @@ begin
   end if;
 
   if p_quantity is null or p_quantity <= 0 then
-    raise exception 'la quantite mise en ponte doit etre positive'
+    raise exception 'la quantité mise en ponte doit être positive'
       using errcode = '22023';
   end if;
 
@@ -406,12 +410,12 @@ begin
   -- transfert ; la mise en ponte est un constat de terrain, comme la
   -- mortalite (ADR-020, ADR-021).
   if v_org is null or v_role is distinct from 'farm_operator' then
-    raise exception 'ce geste n appartient pas a votre role'
+    raise exception 'ce geste n’appartient pas à votre rôle'
       using errcode = '42501';
   end if;
 
   if not (p_farm_id = any (app.current_user_farm_ids())) then
-    raise exception 'ferme hors de votre perimetre'
+    raise exception 'ferme hors de votre périmètre'
       using errcode = '42501';
   end if;
 
@@ -455,7 +459,7 @@ begin
   ) d;
 
   if coalesce(v_present, 0) < p_quantity then
-    raise exception 'la ferme ne compte que % poussins disponibles a partir du %',
+    raise exception 'la ferme ne compte que % poussins disponibles à partir du %',
       coalesce(v_present, 0), to_char(p_occurred_on, 'DD/MM/YYYY')
       using errcode = '22023';
   end if;
@@ -562,12 +566,12 @@ begin
   end if;
 
   if p_from_farm = p_to_farm then
-    raise exception 'une ferme ne se transfere pas a elle-meme'
+    raise exception 'une ferme ne se transfère pas à elle-même'
       using errcode = '22023';
   end if;
 
   if p_quantity is null or p_quantity <= 0 then
-    raise exception 'la quantite transferee doit etre positive'
+    raise exception 'la quantité transférée doit être positive'
       using errcode = '22023';
   end if;
 
@@ -582,7 +586,7 @@ begin
   if v_org is null
      or not (v_role = any (
        array['farm_manager', 'farm_operator']::public.org_role[])) then
-    raise exception 'ce geste n appartient pas a votre role'
+    raise exception 'ce geste n’appartient pas à votre rôle'
       using errcode = '42501';
   end if;
 
@@ -591,7 +595,7 @@ begin
   -- meme d'un transfert, et l'exiger dans le perimetre de l'appelant
   -- rendrait impossible d'envoyer vers une ferme qu'il ne suit pas.
   if not (p_from_farm = any (app.current_user_farm_ids())) then
-    raise exception 'ferme d origine hors de votre perimetre'
+    raise exception 'ferme d’origine hors de votre périmètre'
       using errcode = '42501';
   end if;
 
@@ -628,7 +632,7 @@ begin
     and p.category = p_category;
 
   if coalesce(v_present, 0) < p_quantity then
-    raise exception 'la ferme d origine ne compte que % betes de cette categorie',
+    raise exception 'la ferme d’origine ne compte que % bêtes de cette catégorie',
       coalesce(v_present, 0)
       using errcode = '22023';
   end if;
