@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:uuid/uuid.dart';
 
+import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show asDate, productionDay;
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -45,15 +46,27 @@ class FinanceRepository {
   /// [month] borne la lecture a un mois : c'est ce dont le bilan mensuel a
   /// besoin, et une liste plafonnee a cent lignes ne repond pas de la meme
   /// facon selon l'activite de la ferme.
+  ///
+  /// [scope] FILTRE COTE SERVEUR. Filtrer une liste deja plafonnee a cent
+  /// lignes ferait croire qu'il n'y a que trois depenses poussins, quand
+  /// les autres sont simplement plus anciennes que la centieme.
   Future<List<Expense>> expenses(
     String farmId, {
     int limit = 100,
     DateTime? month,
+    ExpenseScope scope = ExpenseScope.all,
   }) async {
     var query = _client
         .from('expenses')
         .select('*, attachments(id)')
         .eq('farm_id', farmId);
+
+    query = switch (scope) {
+      ExpenseScope.all => query,
+      ExpenseScope.chicks => query.eq('livestock_category', 'chick'),
+      ExpenseScope.layers => query.eq('livestock_category', 'layer'),
+      ExpenseScope.shared => query.isFilter('livestock_category', null),
+    };
 
     if (month != null) {
       final bounds = _monthBounds(month);
@@ -88,6 +101,8 @@ class FinanceRepository {
     required DateTime incurredOn,
     String? supplier,
     String? description,
+    // `null` : depense commune a la ferme.
+    LivestockCategory? livestockCategory,
     // BROUILLON PAR DEFAUT. Une depense confirmee ne se modifie plus : on
     // laisse le gestionnaire la relire avant de la figer.
     FinancialStatus status = FinancialStatus.draft,
@@ -115,6 +130,7 @@ class FinanceRepository {
             status: status,
             supplier: supplier,
             description: description,
+            livestockCategory: livestockCategory,
           ).toPayload(),
         )
         .select('*, attachments(id)')
@@ -129,6 +145,11 @@ class FinanceRepository {
   /// fait exception : sa contrepartie en depend, et la policy la refuse.
   /// On le dit ici plutot que de rendre « zero ligne modifiee », qui ne
   /// s'explique pas.
+  ///
+  /// [livestockCategory] est un enregistrement pour distinguer « ne pas y
+  /// toucher » (`null`) de « rendre la depense commune »
+  /// (`(value: null)`). Un simple `LivestockCategory?` confondrait les
+  /// deux, et une correction de montant effacerait le rattachement.
   Future<Expense> updateExpense(
     Expense expense, {
     ExpenseCategory? category,
@@ -136,6 +157,7 @@ class FinanceRepository {
     DateTime? incurredOn,
     String? supplier,
     String? description,
+    ({LivestockCategory? value})? livestockCategory,
   }) async {
     if (!expense.isEditable) {
       throw const FinanceEntryLocked(
@@ -153,6 +175,8 @@ class FinanceRepository {
             'incurred_on': asDate(productionDay(incurredOn)),
           'supplier': ?supplier,
           'description': ?description,
+          if (livestockCategory != null)
+            'livestock_category': livestockCategory.value?.wireName,
         })
         .eq('id', expense.id)
         .select('*, attachments(id)')

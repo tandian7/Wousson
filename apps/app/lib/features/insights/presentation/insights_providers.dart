@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../livestock/domain/livestock_category.dart';
 import '../domain/period.dart';
 import '../domain/period_metrics.dart';
 
@@ -35,19 +36,23 @@ final periodWindowProvider = Provider<PeriodWindow>((ref) {
 /// deux `family` imbriquees, et un ecran finirait par lire la production
 /// d'une fenetre et le cheptel d'une autre.
 class InsightsQuery {
-  const InsightsQuery(this.farmId, this.window);
+  const InsightsQuery(this.farmId, this.window, {this.category});
 
   final String farmId;
   final PeriodWindow window;
+
+  /// Cheptel et aliment seulement. Sans elle, le total de la ferme.
+  final LivestockCategory? category;
 
   @override
   bool operator ==(Object other) =>
       other is InsightsQuery &&
       other.farmId == farmId &&
-      other.window == window;
+      other.window == window &&
+      other.category == category;
 
   @override
-  int get hashCode => Object.hash(farmId, window);
+  int get hashCode => Object.hash(farmId, window, category);
 }
 
 final productionMetricsProvider =
@@ -61,14 +66,14 @@ final livestockMetricsProvider =
     FutureProvider.family<List<LivestockMetrics>, InsightsQuery>((ref, query) {
       return ref
           .watch(insightsRepositoryProvider)
-          .livestock(query.farmId, query.window);
+          .livestock(query.farmId, query.window, category: query.category);
     });
 
 final feedMetricsProvider =
     FutureProvider.family<List<FeedMetrics>, InsightsQuery>((ref, query) {
       return ref
           .watch(insightsRepositoryProvider)
-          .feed(query.farmId, query.window);
+          .feed(query.farmId, query.window, category: query.category);
     });
 
 final financeMetricsProvider =

@@ -12,6 +12,7 @@ import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../farms/domain/farm.dart';
 import '../../farms/presentation/current_farm_guard.dart';
+import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'livestock_providers.dart';
 
@@ -88,6 +89,8 @@ class _LivestockMovementSheetState
     LivestockEventType.transferOut => 'Transfert vers une autre ferme',
     LivestockEventType.culling => 'Réforme',
     LivestockEventType.mortality => 'Mortalité',
+    LivestockEventType.layingStartOut ||
+    LivestockEventType.layingStartIn => 'Mise en ponte',
   };
 
   String get _hint => switch (widget.type) {
@@ -98,6 +101,8 @@ class _LivestockMovementSheetState
       'Les deux fermes sont mises à jour ensemble.',
     LivestockEventType.culling => 'Sortie de fin de cycle.',
     LivestockEventType.mortality => 'Poules mortes.',
+    LivestockEventType.layingStartOut ||
+    LivestockEventType.layingStartIn => 'Des poussins passent en pondeuses.',
   };
 
   Future<void> _submit() async {
@@ -122,6 +127,8 @@ class _LivestockMovementSheetState
         await repository.recordTransfer(
           fromFarmId: widget.farmId,
           toFarmId: destination!,
+          // Pondeuses implicites tant que l'ecran ne propose pas le choix.
+          category: LivestockCategory.layer,
           quantity: _quantity,
           occurredOn: _occurredOn,
           notes: notes.isEmpty ? null : notes,
@@ -130,6 +137,7 @@ class _LivestockMovementSheetState
         await repository.recordEvent(
           organizationId: organizationId,
           farmId: widget.farmId,
+          category: LivestockCategory.layer,
           type: widget.type,
           quantity: _quantity,
           occurredOn: _occurredOn,
@@ -171,7 +179,7 @@ class _LivestockMovementSheetState
 
     // Une sortie ne peut pas depasser l'effectif present. Une entree, si :
     // rien ne borne un arrivage.
-    final ceiling = _isEntry ? 99999 : (population?.currentCount ?? 99999);
+    final ceiling = _isEntry ? 99999 : (population?.layers ?? 99999);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -219,7 +227,7 @@ class _LivestockMovementSheetState
             if (!_isEntry && population != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
-                'Effectif présent : ${population.currentCount} poules.',
+                'Effectif présent : ${population.layers} pondeuses.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -468,7 +476,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
 
             if (population != null)
               Text(
-                'Effectif présent : ${population.currentCount} poules.',
+                'Effectif présent : ${population.layers} pondeuses.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -548,6 +556,8 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
     LivestockEventType.transferOut => 'Sortant',
     LivestockEventType.culling => 'Réforme',
     LivestockEventType.mortality => 'Mortalité',
+    LivestockEventType.layingStartOut ||
+    LivestockEventType.layingStartIn => 'Mise en ponte',
   };
 }
 
@@ -561,7 +571,8 @@ class _EventRow extends StatelessWidget {
     final theme = Theme.of(context);
     final entering =
         event.type == LivestockEventType.arrival ||
-        event.type == LivestockEventType.transferIn;
+        event.type == LivestockEventType.transferIn ||
+        event.type == LivestockEventType.layingStartIn;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
@@ -614,6 +625,8 @@ class _EventRow extends StatelessWidget {
     LivestockEventType.culling => 'Réforme',
     LivestockEventType.transferIn => 'Transfert entrant',
     LivestockEventType.transferOut => 'Transfert sortant',
+    LivestockEventType.layingStartOut ||
+    LivestockEventType.layingStartIn => 'Mise en ponte',
   };
 }
 

@@ -9,6 +9,7 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'livestock_providers.dart';
 
@@ -71,6 +72,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
           .recordEvent(
             organizationId: organizationId,
             farmId: widget.farmId,
+            category: LivestockCategory.layer,
             type: LivestockEventType.mortality,
             quantity: _quantity,
             occurredOn: _occurredOn,
@@ -86,7 +88,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
       if (!mounted) return;
       Navigator.of(
         context,
-      ).pop('Effectif restant : ${population.currentCount} poules.');
+      ).pop('Effectif restant : ${population.layers} pondeuses.');
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -124,7 +126,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
             if (population != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
-                'Effectif présent : ${population.currentCount} poules.',
+                'Effectif présent : ${population.layers} pondeuses.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -145,7 +147,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
               value: _quantity,
               // Declarer zero mortalite n'est pas une declaration.
               minimum: 1,
-              maximum: population?.currentCount ?? 9999,
+              maximum: population?.layers ?? 9999,
               enabled: !_submitting,
               onChanged: (value) => setState(() => _quantity = value),
             ),

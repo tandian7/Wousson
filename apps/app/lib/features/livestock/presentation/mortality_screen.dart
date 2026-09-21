@@ -71,7 +71,7 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
       data: (current) {
         // Rien a declarer tant qu'aucune poule n'est entree. Le bouton
         // serait un piege : la contrainte refuserait la declaration.
-        if (current.currentCount == 0 && _confirmation == null) {
+        if (current.total == 0 && _confirmation == null) {
           return const WoussonEmptyState(
             icon: Icons.pets_outlined,
             title: 'Aucune poule',
@@ -145,7 +145,7 @@ class _PopulationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
           Text(
-            '${population.currentCount}',
+            '${population.total}',
             style: theme.textTheme.displaySmall?.copyWith(
               color: WoussonColors.bluePrimary,
             ),

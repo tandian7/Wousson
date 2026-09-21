@@ -319,7 +319,7 @@ class _LayingRate extends ConsumerWidget {
       padding: const EdgeInsets.only(top: WoussonSpacing.xs),
       child: Text(
         'Taux de ponte : ${rate.toStringAsFixed(1)} % '
-        'sur ${population!.currentCount} poules',
+        'sur ${population!.layers} pondeuses',
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

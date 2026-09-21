@@ -84,8 +84,13 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
     final farmId = widget.farmId;
 
     final canWrite = ref.watch(accessProvider).can(Permissions.inventoryCreate);
-    final hensPresent =
-        ref.watch(farmPopulationProvider(farmId)).value?.currentCount ?? 0;
+    // L'effectif DE LA CATEGORIE QUE CET ALIMENT NOURRIT. Le total
+    // annoncerait l'aliment demarrage dix fois trop court.
+    final population = ref.watch(farmPopulationProvider(farmId)).value;
+    final fed = item.livestockCategory;
+    final hensPresent = population == null || fed == null
+        ? 0
+        : population.countOf(fed);
 
     final line = ref
         .watch(stockProvider(farmId))
@@ -195,7 +200,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                 const SizedBox(height: WoussonSpacing.sm),
                 Text(
                   'Environ $autonomy jours d’autonomie pour '
-                  '$hensPresent poules',
+                  '${fed?.count(hensPresent) ?? '$hensPresent bêtes'}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: autonomy <= 3
                         ? WoussonColors.redAccent

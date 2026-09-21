@@ -9,6 +9,7 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'livestock_providers.dart';
 
@@ -80,6 +81,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
           .recordInitialArrival(
             organizationId: organizationId,
             farmId: widget.farmId,
+            category: LivestockCategory.layer,
             count: count,
             occurredOn: _startedOn,
             breed: _breedController.text.trim().isEmpty

@@ -132,6 +132,15 @@ function buildProbes() {
                     gen_random_uuid())`,
       params: [ids.orgA, ids.farmA1],
     },
+    // La fonction EST la sonde : la policy refuse toute insertion directe
+    // d'une mise en ponte. Elle a besoin de poussins en place, que
+    // `run` pose avant la boucle des roles et retire apres.
+    'livestock.laying_start.create': {
+      kind: 'write',
+      sql: `select public.record_laying_start(
+              $1, 1, date '2026-04-01', gen_random_uuid())`,
+      params: [ids.farmA1],
+    },
     'production.read': {
       kind: 'read',
       sql: 'select 1 from public.egg_collections where organization_id = $1',
@@ -300,6 +309,22 @@ export async function run(client) {
      where code = 'orange_money'`,
   );
 
+  // LA SONDE `livestock.laying_start.create` A BESOIN DE POUSSINS. Sans
+  // eux, le gestionnaire serait refuse pour une quantite, pas pour un
+  // droit -- et la sonde tomberait en erreur au lieu de repondre. Retires
+  // apres les sondes, comme le fournisseur ci-dessus.
+  const {
+    rows: [{ id: poussinsDeSonde }],
+  } = await client.query(
+    `insert into public.livestock_events
+       (organization_id, farm_id, category, event_type, quantity,
+        occurred_on, operation_id)
+     values ($1, $2, 'chick', 'arrival', 5, date '2026-03-15',
+             gen_random_uuid())
+     returning id`,
+    [ids.orgA, ids.farmA1],
+  );
+
   // Aucune permission ne doit echapper au controle.
   const covered = new Set([
     ...Object.keys(probes),
@@ -350,6 +375,9 @@ export async function run(client) {
      where code = 'orange_money'`,
     [proposeAvant],
   );
+  await client.query('delete from public.livestock_events where id = $1', [
+    poussinsDeSonde,
+  ]);
 
   check(
     `les 4 roles concordent sur les ${Object.keys(probes).length} permissions sondees`,

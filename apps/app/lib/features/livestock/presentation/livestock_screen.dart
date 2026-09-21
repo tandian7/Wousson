@@ -87,7 +87,7 @@ class LivestockScreen extends ConsumerWidget {
         final hasHistory =
             (events.value ?? const <LivestockEvent>[]).isNotEmpty;
 
-        if (current.currentCount == 0 && !hasHistory) {
+        if (current.total == 0 && !hasHistory) {
           return WoussonEmptyState(
             icon: Icons.pets_outlined,
             title: 'Aucune poule',
@@ -158,7 +158,7 @@ class _PopulationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
           Text(
-            '${population.currentCount}',
+            '${population.total}',
             style: theme.textTheme.displaySmall?.copyWith(
               color: WoussonColors.bluePrimary,
             ),
@@ -294,7 +294,8 @@ class _EventHistory extends StatelessWidget {
   // suit ne sert qu'a lire deux listes.
   static bool _entering(LivestockEventType type) =>
       type == LivestockEventType.arrival ||
-      type == LivestockEventType.transferIn;
+      type == LivestockEventType.transferIn ||
+      type == LivestockEventType.layingStartIn;
 }
 
 class _MovementList extends StatelessWidget {
@@ -370,6 +371,8 @@ class _MovementList extends StatelessWidget {
       LivestockEventType.culling => 'Réforme',
       LivestockEventType.transferIn => 'Transfert entrant',
       LivestockEventType.transferOut => 'Transfert sortant',
+      LivestockEventType.layingStartOut ||
+      LivestockEventType.layingStartIn => 'Mise en ponte',
     };
 
     final notes = event.notes;

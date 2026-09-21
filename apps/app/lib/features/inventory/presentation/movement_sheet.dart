@@ -11,6 +11,7 @@ import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../../shared/widgets/wousson_unit_field.dart';
+import '../../livestock/domain/livestock_category.dart';
 import '../domain/inventory.dart';
 import 'inventory_providers.dart';
 
@@ -331,6 +332,10 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
             // l'autonomie en jours.
             dailyRationPerHen: _category == InventoryCategory.feed
                 ? _parse(_rationController)
+                : null,
+            // Pondeuses implicites tant que l'ecran ne propose pas le choix.
+            livestockCategory: _category == InventoryCategory.feed
+                ? LivestockCategory.layer
                 : null,
           );
 

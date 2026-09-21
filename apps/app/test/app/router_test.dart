@@ -135,8 +135,7 @@ void main() {
           // indefiniment. Ce fichier teste la NAVIGATION, pas le contenu
           // des ecrans.
           farmPopulationProvider.overrideWith(
-            (ref, farmId) async =>
-                FarmPopulation(farmId: farmId, currentCount: 0),
+            (ref, farmId) async => FarmPopulation(farmId: farmId, layers: 0),
           ),
           recentCollectionsProvider.overrideWith(
             (ref, farmId) async => const <EggCollection>[],

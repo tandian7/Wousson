@@ -4,6 +4,7 @@ import 'package:wousson/app/providers.dart';
 import 'package:wousson/features/inventory/data/inventory_repository.dart';
 import 'package:wousson/features/inventory/domain/inventory.dart';
 import 'package:wousson/features/inventory/presentation/inventory_providers.dart';
+import 'package:wousson/features/livestock/domain/livestock_category.dart';
 
 /// L'historique de l'ecran Aliment.
 ///
@@ -183,6 +184,7 @@ class FakeInventoryRepository implements InventoryRepository {
     required String unit,
     double? reorderThreshold,
     double? dailyRationPerHen,
+    LivestockCategory? livestockCategory,
   }) => throw UnimplementedError();
 
   @override

@@ -94,8 +94,7 @@ void main() {
           ),
           currentFarmIdProvider.overrideWith(StubCurrentFarm.new),
           farmPopulationProvider.overrideWith(
-            (ref, farmId) async =>
-                FarmPopulation(farmId: farmId, currentCount: 500),
+            (ref, farmId) async => FarmPopulation(farmId: farmId, layers: 500),
           ),
           userContextProvider.overrideWith(
             (ref) async => UserContext(
