@@ -257,6 +257,22 @@ cheptel s'exécuterait aussi chez chaque futur client rejouant le schéma. Elle
 vit dans un script, elle prend des fermes nommées, et elle ne s'exécute qu'au
 moment de la ressaisie.
 
+**Un ancien build casse dès que la migration est en ligne.** Il envoie ses
+saisies de cheptel sans `category`, que la base exige désormais sans valeur
+par défaut, et lit l'effectif avec une seule ligne là où la vue en rend une
+par catégorie. Toute mortalité, tout arrivage, toute création d'aliment est
+refusé jusqu'à la mise à jour. D'où le même ordre imposé que pour
+l'[ADR-020](ADR-020-le-gestionnaire-absorbe-l-agent.md) : **`supabase db push`,
+puis le nouveau build immédiatement après**, hors de l'heure de la collecte
+du soir. Le Web suit au chargement suivant ; Android et iOS dépendent de la
+publication en store. Aucune donnée n'est perdue, mais la saisie est bloquée
+dans l'intervalle.
+
+Une valeur par défaut `layer` aurait fait tenir l'ancien build. Elle a été
+écartée : elle ferait entrer en base un choix que personne n'a fait, le jour
+où un écran oublierait de le poser, et l'intervalle ne concerne qu'un
+produit sans client réel.
+
 **Une ferme sans poussins ne voit rien changer.** Pas de sélecteur, pas de
 deuxième carte, un seul article d'aliment. Le coût de cette décision est payé
 uniquement par ceux qui élèvent.
