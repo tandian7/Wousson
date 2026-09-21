@@ -5,18 +5,18 @@ import { APP_URL, MAIN_NAV, SITE_NAME, TRIAL_PATH } from '@/content/site';
 /**
  * Navigation publique.
  *
- * SANS JAVASCRIPT, ET C'EST DÉLIBÉRÉ. Un menu déroulant mobile demanderait
- * un composant client, donc du JavaScript chargé sur chaque page d'un site
- * qui n'est que du texte. Les quatre entrées défilent horizontalement sous
- * le pli : c'est un geste connu, ça fonctionne sans script, et ça ne coûte
+ * SANS JAVASCRIPT, ET C’EST DÉLIBÉRÉ. Un menu déroulant mobile demanderait
+ * un composant client, donc du JavaScript chargé sur chaque page d’un site
+ * qui n’est que du texte. Les quatre entrées défilent horizontalement sous
+ * le pli : c’est un geste connu, ça fonctionne sans script, et ça ne coûte
  * rien au chargement.
  *
  * DEUX ACTIONS À DROITE, ET UNE SEULE EST PLEINE. « Essayer Wousson » est
  * la marche suivante pour qui découvre ; « Se connecter » sert à qui a déjà
- * un compte, et n'a pas besoin d'être criée. Deux boutons pleins côte à
+ * un compte, et n’a pas besoin d’être criée. Deux boutons pleins côte à
  * côte ne donneraient aucune direction.
  *
- * La connexion mène ailleurs -- vers l'application métier -- et n'est donc
+ * La connexion mène ailleurs -- vers l’application métier -- et n’est donc
  * pas une page du site.
  */
 export function SiteHeader() {
@@ -33,7 +33,7 @@ export function SiteHeader() {
 
           {/*
             Sur tablette, la barre garde ses quatre entrées mais les actions
-            se resserrent : c'est la largeur qui décide, jamais l'appareil.
+            se resserrent : c’est la largeur qui décide, jamais l’appareil.
           */}
           <nav
             aria-label="Navigation principale"
@@ -58,7 +58,7 @@ export function SiteHeader() {
               Sous 640 px, le logo et deux actions ne tiennent pas sur une
               ligne de 320 px. « Se connecter » descend alors dans la barre
               qui défile : celui qui a déjà un compte sait le chercher,
-              celui qui découvre a besoin de voir l'essai.
+              celui qui découvre a besoin de voir l’essai.
             */}
             <a
               href={APP_URL}

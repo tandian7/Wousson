@@ -45,7 +45,7 @@ export default async function FeatureDomainPage({ params }: PageProps) {
   const { domaine } = await params;
   const group = findFeatureGroup(domaine);
 
-  // `page` absent signifie « ce domaine n'a pas de sous-page » : le servir
+  // `page` absent signifie « ce domaine n’a pas de sous-page » : le servir
   // ici produirait une page maigre, indexée, qui répète la page mère.
   if (!group?.page) {
     notFound();
@@ -118,14 +118,14 @@ export default async function FeatureDomainPage({ params }: PageProps) {
       {/*
         LES RÈGLES SONT CE QUI JUSTIFIE CETTE PAGE. Un acheteur professionnel
         décide sur ce que le produit garantit, pas sur une liste de verbes.
-        Elles sont aussi ce qu'aucune page mère ne peut porter sans devenir
+        Elles sont aussi ce qu’aucune page mère ne peut porter sans devenir
         illisible.
       */}
       <Section tone="tinted">
         <SectionHeading
           as="h2"
           title="Les règles que Wousson applique"
-          lead="Elles sont tenues par le serveur, pas seulement affichées. Un refus de l'application est un refus de la base."
+          lead="Elles sont tenues par le serveur, pas seulement affichées. Un refus de l’application est un refus de la base."
         />
         <ul className="mt-10 grid gap-6 md:grid-cols-2">
           {group.page.rules.map((rule) => (

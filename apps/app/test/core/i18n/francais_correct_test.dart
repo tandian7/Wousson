@@ -91,6 +91,40 @@ void main() {
     expect(fautes, isEmpty, reason: fautes.join('\n'));
   });
 
+  test('le site public n’écrit qu’une apostrophe', () {
+    // LE SITE N'A PAS DE LANCEUR DE TESTS, seulement ESLint. Ce contrat vit
+    // donc ici, comme celui de `public_site_parity_test.dart` qui lit deja
+    // `apps/web` depuis Flutter : un menu de l'application et la page
+    // qu'il ouvre doivent s'ecrire pareil.
+    //
+    // Une apostrophe droite entre deux lettres ne peut pas etre un
+    // delimiteur TypeScript. Echappee (`l\'adresse`) ou non, elle est du
+    // texte -- et c'est la mauvaise.
+    final site = Directory('${Directory.current.path}/../web/src');
+    expect(site.existsSync(), isTrue, reason: 'apps/web/src introuvable');
+
+    final droite = RegExp(r"[A-Za-zÀ-ÿ]\\?'[A-Za-zÀ-ÿ]");
+    final fautes = <String>[];
+
+    for (final fichier
+        in site
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.ts') || f.path.endsWith('.tsx'))) {
+      final lignes = fichier.readAsLinesSync();
+      for (var i = 0; i < lignes.length; i++) {
+        final trouve = droite.firstMatch(lignes[i]);
+        if (trouve == null) continue;
+        fautes.add(
+          '${fichier.path.replaceAll('\\', '/').split('/web/').last}:${i + 1}'
+          '  « ${trouve.group(0)} »',
+        );
+      }
+    }
+
+    expect(fautes, isEmpty, reason: fautes.join('\n'));
+  });
+
   test('aucune élision ne perd son apostrophe', () {
     final fautes = <String>[];
 

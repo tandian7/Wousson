@@ -15,7 +15,7 @@ import { HELP_CATEGORIES } from '@/content/help';
 export const metadata: Metadata = {
   title: 'Ressources',
   description:
-    "Le guide d'utilisation pour apprendre Wousson, le centre d'aide pour " +
+    'Le guide d’utilisation pour apprendre Wousson, le centre d’aide pour ' +
     'résoudre un blocage.',
   alternates: { canonical: '/ressources' },
 };
@@ -40,22 +40,22 @@ export default function ResourcesPage() {
 
       {/*
         Le choix est présenté AVANT les liens. Réunis sans distinction, un
-        guide et une FAQ donnent un endroit où l'on ne trouve ni l'un ni
-        l'autre : celui qui cherche comment saisir une vente tombe sur une
-        réponse de dépannage, celui dont l'écran refuse quelque chose tombe
+        guide et une FAQ donnent un endroit où l’on ne trouve ni l’un ni
+        l’autre : celui qui cherche comment saisir une vente tombe sur une
+        réponse de dépannage, celui dont l’écran refuse quelque chose tombe
         sur un tutoriel.
       */}
       <Section>
         <ul className="grid gap-6 md:grid-cols-2">
           <LinkCard
             href="/guide"
-            title="Guide d'utilisation"
-            description="Comment se servir de Wousson, du premier écran au résultat. Treize parcours, chacun écrit pour le rôle qui l'accomplit : gestionnaire ou responsable."
+            title="Guide d’utilisation"
+            description="Comment se servir de Wousson, du premier écran au résultat. Treize parcours, chacun écrit pour le rôle qui l’accomplit : gestionnaire ou responsable."
             meta={`${GUIDE_JOURNEYS.length} parcours`}
           />
           <LinkCard
             href="/centre-aide"
-            title="Centre d'aide"
+            title="Centre d’aide"
             description="Une opération est refusée, un écran reste vide, un montant ne correspond pas. Des réponses courtes, classées par situation, qui disent aussi pourquoi le produit refuse."
             meta={`${helpArticles} réponses`}
           />
@@ -93,14 +93,14 @@ export default function ResourcesPage() {
       </Section>
 
       {/*
-        DOCUMENTATION ET BLOG N'EXISTENT PAS ENCORE, et ne sont donc pas des
+        DOCUMENTATION ET BLOG N’EXISTENT PAS ENCORE, et ne sont donc pas des
         liens. Une entrée de menu qui mène à une page vide use la confiance
-        plus vite qu'une absence : on annonce, on ne fait pas semblant.
+        plus vite qu’une absence : on annonce, on ne fait pas semblant.
       */}
       <Section tone="tinted">
         <SectionHeading
-          title="Ce qui viendra s'ajouter"
-          lead="Deux ressources sont prévues. Elles ne sont pas encore écrites, et n'ont donc pas de page."
+          title="Ce qui viendra s’ajouter"
+          lead="Deux ressources sont prévues. Elles ne sont pas encore écrites, et n’ont donc pas de page."
         />
         <ul className="mt-10 grid gap-6 sm:grid-cols-2">
           <Card as="li">
@@ -127,8 +127,8 @@ export default function ResourcesPage() {
 
       <Section>
         <SectionHeading
-          title="Depuis l'application"
-          lead="Le guide et le centre d'aide sont aussi embarqués dans Wousson, adaptés à votre rôle et lisibles sans réseau — on les ouvre justement quand quelque chose ne marche pas. Les pages ci-dessus en sont la version longue."
+          title="Depuis l’application"
+          lead="Le guide et le centre d’aide sont aussi embarqués dans Wousson, adaptés à votre rôle et lisibles sans réseau — on les ouvre justement quand quelque chose ne marche pas. Les pages ci-dessus en sont la version longue."
         />
       </Section>
     </>

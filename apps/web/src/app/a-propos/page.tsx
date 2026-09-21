@@ -21,23 +21,23 @@ export const metadata: Metadata = {
 /**
  * Les partis pris techniques, exposés au public.
  *
- * ILS SONT VÉRIFIABLES. Chacun correspond à une décision d'architecture
+ * ILS SONT VÉRIFIABLES. Chacun correspond à une décision d’architecture
  * écrite dans `docs/architecture/`. Un acheteur professionnel a le droit
- * de savoir ce sur quoi il s'engage, et ces choix se voient à l'usage.
+ * de savoir ce sur quoi il s’engage, et ces choix se voient à l’usage.
  */
 const PRINCIPLES = [
   {
     title: 'Les données de chaque ferme sont isolées',
     body:
       'Chaque enregistrement porte son organisation, et le serveur refuse ' +
-      "toute lecture hors de son périmètre. L'isolation est appliquée par " +
-      "la base de données, pas par l'application : une erreur d'écran ne " +
+      'toute lecture hors de son périmètre. L’isolation est appliquée par ' +
+      'la base de données, pas par l’application : une erreur d’écran ne ' +
       'peut pas ouvrir les données du voisin.',
   },
   {
     title: 'Aucun total n’est stocké',
     body:
-      "L'effectif, le taux de ponte et les marges se recalculent à partir " +
+      'L’effectif, le taux de ponte et les marges se recalculent à partir ' +
       'des événements saisis. Un chiffre affiché est donc toujours la ' +
       'somme de ce qui a été enregistré, jamais une valeur recopiée qui ' +
       'aurait pu dériver.',
@@ -46,14 +46,14 @@ const PRINCIPLES = [
     title: 'Une seule base de code',
     body:
       'Le téléphone, la tablette et le navigateur exécutent la même ' +
-      "application. Ce n'est pas trois produits à maintenir : une " +
+      'application. Ce n’est pas trois produits à maintenir : une ' +
       'correction arrive partout en même temps.',
   },
   {
     title: 'Le produit dit quand il ne peut pas',
     body:
-      "Sans réseau, l'application l'affiche et n'enregistre rien. Elle ne " +
-      "fait jamais semblant d'avoir enregistré, parce qu'une saisie perdue " +
+      'Sans réseau, l’application l’affiche et n’enregistre rien. Elle ne ' +
+      'fait jamais semblant d’avoir enregistré, parce qu’une saisie perdue ' +
       'sans le savoir coûte plus cher qu’une saisie refusée.',
   },
 ];
@@ -66,7 +66,7 @@ export default function AboutPage() {
           <SectionHeading
             as="h1"
             title="À propos de Wousson"
-            lead="Un logiciel de gestion pour les fermes avicoles pondeuses de Guinée et d'Afrique de l'Ouest."
+            lead="Un logiciel de gestion pour les fermes avicoles pondeuses de Guinée et d’Afrique de l’Ouest."
           />
         </Container>
       </section>
@@ -142,7 +142,7 @@ export default function AboutPage() {
       <Section tone="tinted">
         <SectionHeading
           title="Où en est le produit"
-          lead="Wousson est en service depuis septembre 2026. Ce qui n'est pas encore branché est nommé ici, plutôt que découvert après signature."
+          lead="Wousson est en service depuis septembre 2026. Ce qui n’est pas encore branché est nommé ici, plutôt que découvert après signature."
         />
         <div className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80">
           <p>
@@ -173,7 +173,7 @@ export default function AboutPage() {
         <div id="contact" className="scroll-mt-24">
           <SectionHeading
             title="Nous contacter"
-            lead="Selon ce que vous cherchez, la bonne porte n'est pas la même."
+            lead="Selon ce que vous cherchez, la bonne porte n’est pas la même."
           />
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             <Card>

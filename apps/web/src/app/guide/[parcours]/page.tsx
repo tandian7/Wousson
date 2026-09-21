@@ -53,7 +53,7 @@ export default async function GuideJourneyPage({ params }: PageProps) {
           <Breadcrumb
             items={[
               { href: '/ressources', label: 'Ressources' },
-              { href: '/guide', label: "Guide d'utilisation" },
+              { href: '/guide', label: 'Guide d’utilisation' },
               { href: `/guide/${journey.slug}`, label: journey.title },
             ]}
           />
@@ -72,8 +72,8 @@ export default async function GuideJourneyPage({ params }: PageProps) {
       <Section>
         {/*
           Une liste ordonnée, et pas des cartes : ces étapes se suivent dans
-          l'ordre. Le numéro est porté par le balisage, donc lu à voix haute
-          par un lecteur d'écran comme il est vu à l'œil.
+          l’ordre. Le numéro est porté par le balisage, donc lu à voix haute
+          par un lecteur d’écran comme il est vu à l'œil.
         */}
         <ol className="max-w-3xl space-y-8">
           {journey.steps.map((step, index) => (

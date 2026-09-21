@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
 /**
  * Primitives partagées du site public.
  *
- * AUCUNE VALEUR VISUELLE DANS LES PAGES. `docs/design-system.md` l'interdit
+ * AUCUNE VALEUR VISUELLE DANS LES PAGES. `docs/design-system.md` l’interdit
  * nommément. Les couleurs, rayons et ombres viennent des tokens déclarés
  * dans `globals.css` ; les pages choisissent un composant et un état, elles
  * ne restylent jamais.
  *
- * Ces composants sont l'équivalent Web de `shared/widgets/` côté Flutter :
+ * Ces composants sont l’équivalent Web de `shared/widgets/` côté Flutter :
  * même palette, même hiérarchie, même sobriété. Le site est un autre
  * support, pas une autre marque.
  */
@@ -42,8 +42,8 @@ export function Section({
 /**
  * Titre de section, avec son chapeau.
  *
- * `as` laisse la page choisir le niveau réel : une page n'a qu'un `h1`, et
- * la structure sémantique compte autant pour un lecteur d'écran que pour un
+ * `as` laisse la page choisir le niveau réel : une page n’a qu’un `h1`, et
+ * la structure sémantique compte autant pour un lecteur d’écran que pour un
  * moteur de recherche.
  */
 export function SectionHeading({
@@ -127,11 +127,11 @@ export function LinkCard({
 }
 
 /**
- * Bouton d'action.
+ * Bouton d’action.
  *
  * `primary` est bleu, `secondary` est un contour. Le rouge du design
- * system est un accent réservé aux alertes : il n'a pas sa place sur un
- * appel à l'action.
+ * system est un accent réservé aux alertes : il n’a pas sa place sur un
+ * appel à l’action.
  */
 export function ActionLink({
   href,
@@ -169,10 +169,10 @@ export function ActionLink({
 }
 
 /**
- * Étiquette d'état.
+ * Étiquette d’état.
  *
  * Sert à distinguer ce qui EXISTE de ce qui vient. `CLAUDE.md` interdit de
- * présenter comme disponible ce qui ne l'est pas ; cette pastille est le
+ * présenter comme disponible ce qui ne l’est pas ; cette pastille est le
  * moyen de le dire sans une phrase par ligne.
  */
 export function StatusBadge({
@@ -197,14 +197,14 @@ export function StatusBadge({
   );
 }
 
-/** Fil d'Ariane des pages de détail. */
+/** Fil d’Ariane des pages de détail. */
 export function Breadcrumb({
   items,
 }: {
   items: readonly { href: string; label: string }[];
 }) {
   return (
-    <nav aria-label="Fil d'Ariane" className="text-sm text-blue-primary/70">
+    <nav aria-label="Fil d’Ariane" className="text-sm text-blue-primary/70">
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, index) => (
           <li key={item.href} className="flex items-center gap-2">
@@ -227,8 +227,8 @@ export function Breadcrumb({
  * Un fait juridique manquant.
  *
  * VISIBLE, ET NOMMÉ COMME TEL. Un champ vide passerait pour un oubli de
- * mise en page ; celui-ci dit qu'il attend une information que seul
- * l'éditeur peut fournir.
+ * mise en page ; celui-ci dit qu’il attend une information que seul
+ * l’éditeur peut fournir.
  */
 export function Pending({ children }: { children: ReactNode }) {
   return <span className="text-red-accent italic">{children}</span>;

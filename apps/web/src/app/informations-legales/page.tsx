@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Informations légales',
   description:
     'Mentions légales, politique de confidentialité, conditions générales ' +
-    "d'utilisation et politique relative aux cookies de Wousson, édité par " +
+    'd’utilisation et politique relative aux cookies de Wousson, édité par ' +
     'Badiar Tech.',
   alternates: { canonical: '/informations-legales' },
 };

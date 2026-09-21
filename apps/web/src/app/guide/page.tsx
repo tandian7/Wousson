@@ -4,7 +4,7 @@ import { Container, LinkCard, Section, SectionHeading } from '@/components/ui';
 import { GUIDE_JOURNEYS, type GuideAudience } from '@/content/guide';
 
 export const metadata: Metadata = {
-  title: "Guide d'utilisation",
+  title: 'Guide d’utilisation',
   description:
     'Les parcours de Wousson, étape par étape : démarrer, saisir la ' +
     'collecte, suivre les stocks, lire les indicateurs.',
@@ -12,11 +12,11 @@ export const metadata: Metadata = {
 };
 
 /**
- * L'ordre de lecture.
+ * L’ordre de lecture.
  *
  * PAR RÔLE, ET DANS CET ORDRE. On commence par ce que tout le monde fait,
  * puis on descend vers ce qui est réservé. Un gestionnaire trouve sa section
- * sans traverser des écrans auxquels il n'a pas accès.
+ * sans traverser des écrans auxquels il n’a pas accès.
  */
 const AUDIENCE_ORDER: readonly GuideAudience[] = [
   'Tous',
@@ -28,7 +28,7 @@ const AUDIENCE_INTRO: Record<GuideAudience, string> = {
   Tous: 'À lire en premier, quel que soit votre rôle.',
   Gestionnaire:
     'La journée d’une ferme : collecte, mortalités, stocks, ventes et dépenses.',
-  Responsable: "Le pilotage de l'organisation et de ses fermes.",
+  Responsable: 'Le pilotage de l’organisation et de ses fermes.',
 };
 
 export default function GuidePage() {
@@ -38,8 +38,8 @@ export default function GuidePage() {
         <Container>
           <SectionHeading
             as="h1"
-            title="Guide d'utilisation"
-            lead="Treize parcours, chacun mené du premier écran au résultat. Ils décrivent le produit tel qu'il fonctionne, pas tel qu'il devrait fonctionner."
+            title="Guide d’utilisation"
+            lead="Treize parcours, chacun mené du premier écran au résultat. Ils décrivent le produit tel qu’il fonctionne, pas tel qu’il devrait fonctionner."
           />
         </Container>
       </section>

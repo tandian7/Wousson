@@ -18,7 +18,7 @@ import {
 export const metadata: Metadata = {
   title: 'Tarifs',
   description:
-    "Comment l'abonnement Wousson est construit, ce qu'il comprend, et où " +
+    'Comment l’abonnement Wousson est construit, ce qu’il comprend, et où ' +
     'en est la grille tarifaire.',
   alternates: { canonical: '/tarifs' },
 };
@@ -42,13 +42,13 @@ export default function PricingPage() {
           <SectionHeading
             as="h1"
             title="Tarifs"
-            lead="Wousson est un produit payant. Cette page dit comment l'abonnement est construit, et ce qu'il comprend."
+            lead="Wousson est un produit payant. Cette page dit comment l’abonnement est construit, et ce qu’il comprend."
           />
 
           {/*
-            L'ABSENCE DE PRIX EST DITE EN HAUT. Une page de tarification qui
-            ne montre aucun montant sans l'expliquer passe pour cassée. Le
-            dire évite qu'un prospect cherche un tableau qui n'existe pas.
+            L’ABSENCE DE PRIX EST DITE EN HAUT. Une page de tarification qui
+            ne montre aucun montant sans l’expliquer passe pour cassée. Le
+            dire évite qu’un prospect cherche un tableau qui n’existe pas.
           */}
           {published ? null : (
             <p className="mt-6 max-w-3xl rounded-card border border-red-light-2 bg-red-lightest p-4 text-sm leading-relaxed text-red-accent">
@@ -67,7 +67,7 @@ export default function PricingPage() {
         <Section>
           <SectionHeading
             title="Les offres"
-            lead="Les limites sont appliquées par le serveur, pas seulement masquées dans l'application."
+            lead="Les limites sont appliquées par le serveur, pas seulement masquées dans l’application."
           />
           <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {PRICING_PLANS.map((plan) => (
@@ -105,7 +105,7 @@ export default function PricingPage() {
                   </div>
                   <div>
                     <dt className="sr-only">Historique</dt>
-                    <dd>{limit(plan.historyMonths, "mois d'historique")}</dd>
+                    <dd>{limit(plan.historyMonths, 'mois d’historique')}</dd>
                   </div>
                   {plan.trialDays > 0 ? (
                     <div>
@@ -123,8 +123,8 @@ export default function PricingPage() {
       {/* --- Ce qui est compris ------------------------------------------ */}
       <Section tone={published ? 'tinted' : 'plain'}>
         <SectionHeading
-          title="Ce que l'abonnement comprend"
-          lead="Tout le produit. Il n'y a pas de fonctionnalité réservée à une offre supérieure : ce qui existe est disponible."
+          title="Ce que l’abonnement comprend"
+          lead="Tout le produit. Il n’y a pas de fonctionnalité réservée à une offre supérieure : ce qui existe est disponible."
         />
         <ul className="mt-10 grid gap-x-10 gap-y-3 sm:grid-cols-2">
           {PRICING_INCLUDED.map((item) => (
@@ -154,7 +154,7 @@ export default function PricingPage() {
       {/* --- Sur quoi les offres se différencient ------------------------ */}
       <Section tone={published ? 'plain' : 'tinted'}>
         <SectionHeading
-          title="Comment l'offre est construite"
+          title="Comment l’offre est construite"
           lead="Quatre dimensions, et pas une de plus. Elles sont portées par le catalogue et vérifiées par le serveur."
         />
         <ul className="mt-10 grid gap-6 sm:grid-cols-2">
@@ -174,7 +174,7 @@ export default function PricingPage() {
         <div id="commencer" className="scroll-mt-24">
           <SectionHeading
             title="Commencer avec Wousson"
-            lead="L'ouverture d'une organisation se fait avec nous. Ce n'est pas une lourdeur administrative : elle engage votre structure, et une ferme mal rattachée fausse les chiffres de tout le monde."
+            lead="L’ouverture d’une organisation se fait avec nous. Ce n’est pas une lourdeur administrative : elle engage votre structure, et une ferme mal rattachée fausse les chiffres de tout le monde."
           />
           <div className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80">
             <p>
@@ -201,8 +201,8 @@ export default function PricingPage() {
       {/* --- Le règlement ------------------------------------------------- */}
       <Section tone="tinted">
         <SectionHeading
-          title="Comment on règle aujourd'hui"
-          lead="Directement avec Wousson. L'encaissement depuis l'application n'est pas en service."
+          title="Comment on règle aujourd’hui"
+          lead="Directement avec Wousson. L’encaissement depuis l’application n’est pas en service."
         />
         <div className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80">
           <p>
