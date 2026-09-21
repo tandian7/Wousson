@@ -171,7 +171,7 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
         const SizedBox(height: WoussonSpacing.md),
         Text(
           'Le courriel peut mettre quelques minutes à arriver, et finir dans '
-          'les indesirables.',
+          'les indésirables.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),

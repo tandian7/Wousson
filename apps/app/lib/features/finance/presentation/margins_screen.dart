@@ -242,7 +242,7 @@ class _MarginTrend extends StatelessWidget {
         .toList(growable: false);
 
     return WoussonCard(
-      title: 'Evolution',
+      title: 'Évolution',
       subtitle: 'Marge par période, en $currency',
       child: Column(
         children: <Widget>[

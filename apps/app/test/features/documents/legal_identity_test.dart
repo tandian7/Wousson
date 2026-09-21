@@ -38,7 +38,7 @@ void main() {
     ]);
   });
 
-  test('les quatre mentions réunies ouvrent l’emission', () {
+  test('les quatre mentions réunies ouvrent l’émission', () {
     final identity = LegalIdentity.fromRow(
       row(
         legalName: 'Ferme Avicole Kindia SARL',

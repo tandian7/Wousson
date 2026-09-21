@@ -83,7 +83,7 @@ const List<List<ProfileMenuEntry>> profileMenuBlocks = <List<ProfileMenuEntry>>[
       action: OpenSite(PublicSitePage.resources),
     ),
     ProfileMenuEntry(
-      label: 'Politique de confidentialite',
+      label: 'Politique de confidentialité',
       icon: Icons.shield_outlined,
       action: OpenSite(PublicSitePage.privacy),
     ),

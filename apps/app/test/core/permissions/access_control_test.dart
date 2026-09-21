@@ -235,7 +235,7 @@ void main() {
           expect(
             Permissions.all,
             contains(permission),
-            reason: '${entry.key} recoit "$permission", absente du catalogue',
+            reason: '${entry.key} reçoit "$permission", absente du catalogue',
           );
         }
       }

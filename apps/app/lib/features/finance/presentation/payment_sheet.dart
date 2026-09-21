@@ -148,14 +148,14 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonCard(
-              title: widget.balance.customerName ?? 'Client non renseigne',
+              title: widget.balance.customerName ?? 'Client non renseigné',
               subtitle:
                   'Vente du ${_shortDate(widget.sale.occurredOn)}, '
                   '${formatAmount(widget.balance.totalAmount, currency)}',
               child: Row(
                 children: <Widget>[
                   Text(
-                    settled ? 'Vente soldee' : 'Reste dû',
+                    settled ? 'Vente soldée' : 'Reste dû',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: WoussonColors.blueLight,
                     ),

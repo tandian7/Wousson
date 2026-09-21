@@ -133,12 +133,12 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
     InvitationError.unauthenticated =>
       'Votre session a expiré. Reconnectez-vous, puis réessayez.',
     InvitationError.forbidden =>
-      "Vous n'avez pas le droit d'inviter dans cette organisation.",
+      'Vous n’avez pas le droit d’inviter dans cette organisation.',
     InvitationError.alreadyMember =>
       'Cette adresse appartient déjà à un membre. Utilisez-en une autre, ou '
-          'reactivez le compte existant depuis la liste.',
+          'réactivez le compte existant depuis la liste.',
     InvitationError.invalidEmail =>
-      "Cette adresse n'est pas validé. Vérifiez la saisie.",
+      'Cette adresse n’est pas valide. Vérifiez la saisie.',
     InvitationError.invalidRequest => failure.message,
     InvitationError.emailRateLimited =>
       'Le quota de courriels est atteint pour le moment. Réessayez plus '
@@ -157,8 +157,8 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
       'L’adresse d’arrivée du lien n’est pas autorisée. Transmettez le lien '
           'à la main, et prévenez Wousson.',
     InvitationError.misconfigured =>
-      "Le service d'invitation n'est pas configure. Prévenez Wousson : ce "
-          "n'est pas quelque chose que vous pouvez corriger.",
+      'Le service d’invitation n’est pas configuré. Prévenez Wousson : ce '
+          'n’est pas quelque chose que vous pouvez corriger.',
     InvitationError.serverError =>
       'L’invitation n’a pas pu être créée. Réessayez dans un moment.',
   };
@@ -361,7 +361,7 @@ String deliveryFailureMessage(InvitationError? problem, String email) =>
             'rien n’a été envoyé à $email. L’invitation existe, transmettez '
             'le lien ci-dessous.',
       InvitationError.misconfigured =>
-        'L’envoi de courriels n’est pas configure : rien n’a été envoyé a '
+        'L’envoi de courriels n’est pas configuré : rien n’a été envoyé à '
             '$email. L’invitation existe, transmettez le lien ci-dessous.',
       _ =>
         'Le courriel n’a pas pu partir vers $email. L’invitation existe, '
@@ -425,7 +425,7 @@ class _InvitationLink extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'Ce lien ne sera plus affiche. Il expire le '
+          'Ce lien ne sera plus affiché. Il expire le '
           '${expiresAt.toLocal().toString().split(' ').first} et ne '
           'fonctionne que pour $email.',
           style: Theme.of(

@@ -15,7 +15,7 @@ void main() {
     closedAt: DateTime(year, month + 1, 3),
   );
 
-  group('Un mois clos ferme toutes ses journees', () {
+  group('Un mois clos ferme toutes ses journées', () {
     final calendar = ClosureCalendar.of(<PeriodClosure>[closureOf(2026, 7)]);
 
     test('le premier jour du mois est clos', () {
@@ -51,7 +51,7 @@ void main() {
     expect(ClosureCalendar.open.all, isEmpty);
   });
 
-  test('les mois clos se lisent du plus recent au plus ancien', () {
+  test('les mois clos se lisent du plus récent au plus ancien', () {
     final calendar = ClosureCalendar.of(<PeriodClosure>[
       closureOf(2026, 5),
       closureOf(2026, 7),

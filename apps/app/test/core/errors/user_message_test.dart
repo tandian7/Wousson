@@ -116,7 +116,7 @@ void main() {
     const dites = <(String, String, FailureKind)>[
       (
         '42501',
-        'abonnement echu : la saisie est suspendue, vos données restent '
+        'abonnement échu : la saisie est suspendue, vos données restent '
             'consultables',
         FailureKind.forbidden,
       ),

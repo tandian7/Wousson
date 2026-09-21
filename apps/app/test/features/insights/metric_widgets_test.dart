@@ -80,7 +80,7 @@ void main() {
     expect(find.text('0'), findsNothing);
   });
 
-  testWidgets('une grille etroite tient sur deux colonnes', (tester) async {
+  testWidgets('une grille étroite tient sur deux colonnes', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: WoussonTheme.light,

@@ -149,7 +149,7 @@ void main() {
       );
     });
 
-    test("l'administrateur plateforme est connecte sans organisation", () {
+    test('l’administrateur plateforme est connecte sans organisation', () {
       final context = UserContext.fromJson(contextJson(isPlatformAdmin: true));
       expect(context.hasNoOrganization, isTrue);
       expect(context.isPlatformAdmin, isTrue);

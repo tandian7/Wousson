@@ -268,7 +268,7 @@ class _ReceivableBlock extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(
-              balance.customerName ?? 'Client non renseigne',
+              balance.customerName ?? 'Client non renseigné',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyLarge?.copyWith(
@@ -469,7 +469,7 @@ class _ReceivableRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    balance.customerName ?? 'Client non renseigne',
+                    balance.customerName ?? 'Client non renseigné',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(

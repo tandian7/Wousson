@@ -8,7 +8,7 @@ import 'package:wousson/shared/models/measurement_unit.dart';
 /// unitaire ne se voit pas a la relecture, et qu'une creance calculee
 /// dessus ne se solde jamais tout a fait.
 void main() {
-  group('Deux champs suffisent, le troisieme se deduit', () {
+  group('Deux champs suffisent, le troisième se déduit', () {
     test('quantité et prix unitaire donnent le total', () {
       const entry = AmountEntry(quantity: 12, unitPrice: 20000, total: null);
 

@@ -357,8 +357,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                     errorText: _amounts.hasDrift
                         ? 'Sera enregistre '
                               '${(_amounts.storedTotal ?? 0).round()} '
-                              '$currency : le prix unitaire deduit est '
-                              'arrondi au centieme.'
+                              '$currency : le prix unitaire déduit est '
+                              'arrondi au centième.'
                         : null,
                     onChanged: (_) =>
                         setState(() => _derive(AmountField.total)),

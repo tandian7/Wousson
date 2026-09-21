@@ -439,7 +439,7 @@ void main() {
       await tester.pumpWidget(host(const WoussonErrorState.offline()));
 
       expect(find.text('Serveur injoignable'), findsOneWidget);
-      expect(find.textContaining('conservees sur cet appareil'), findsNothing);
+      expect(find.textContaining('conservées sur cet appareil'), findsNothing);
       expect(find.textContaining('besoin du réseau'), findsOneWidget);
     });
 
@@ -458,7 +458,7 @@ void main() {
       expect(
         find.text('PostgrestException 23505'),
         findsNothing,
-        reason: "l'exploitant n'a pas à lire une trace technique",
+        reason: 'l’exploitant n’a pas à lire une trace technique',
       );
 
       await tester.tap(find.text('Détail technique'));

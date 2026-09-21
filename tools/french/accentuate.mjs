@@ -61,6 +61,55 @@ const MOTS = {
   abandonnee: 'abandonnée',
   acces: 'accès',
   accentue: 'accentué',
+  centieme: 'centième',
+  changee: 'changée',
+  confidentialite: 'confidentialité',
+  conservees: 'conservées',
+  constatee: 'constatée',
+  coordonnees: 'coordonnées',
+  creees: 'créées',
+  decouverte: 'découverte',
+  deduit: 'déduit',
+  definitive: 'définitive',
+  deployer: 'déployer',
+  designation: 'désignation',
+  desormais: 'désormais',
+  echu: 'échu',
+  echue: 'échue',
+  emetteur: 'émetteur',
+  emission: 'émission',
+  enregistrees: 'enregistrées',
+  erronee: 'erronée',
+  etroite: 'étroite',
+  evolution: 'évolution',
+  generales: 'générales',
+  hebergeur: 'hébergeur',
+  indesirables: 'indésirables',
+  intermediaire: 'intermédiaire',
+  journee: 'journée',
+  journees: 'journées',
+  legaux: 'légaux',
+  materiel: 'matériel',
+  occupee: 'occupée',
+  precisee: 'précisée',
+  preparation: 'préparation',
+  present: 'présent',
+  presents: 'présents',
+  proposees: 'proposées',
+  reactivez: 'réactivez',
+  recent: 'récent',
+  recoit: 'reçoit',
+  reduit: 'réduit',
+  reinviter: 'réinviter',
+  renseignee: 'renseignée',
+  representation: 'représentation',
+  resilie: 'résilié',
+  resolues: 'résolues',
+  responsabilites: 'responsabilités',
+  retirees: 'retirées',
+  soldee: 'soldée',
+  troisieme: 'troisième',
+  verification: 'vérification',
   accordees: 'accordées',
   cede: 'cède',
   cloture: 'clôture',
@@ -479,7 +528,13 @@ const PARTICIPE_SELON_AUXILIAIRE = {
   termine: 'terminé',
   traite: 'traité',
   utilise: 'utilisé',
-  valide: 'validé',
+  configure: 'configuré',
+  renomme: 'renommé',
+  renseigne: 'renseigné',
+  // `valide` N'Y EST PAS, ET CE FUT UNE FAUTE. « Cette adresse n'est pas
+  // valide » est un adjectif ; la regle l'avait tourne en « n'est pas
+  // validé », qui dit autre chose. L'auxiliaire ne suffit pas a trancher
+  // quand le mot est aussi un adjectif courant.
 };
 
 // `\b` ne reconnait pas une frontiere devant « être » ni « été » : les
@@ -489,19 +544,34 @@ const AUXILIAIRE = new RegExp(
   '(^|[^A-Za-zÀ-ÿ])(est|sont|a|ont|ai|as|avez|avons|avait|avaient|aura|' +
     'aurez|auront|été|être|sera|seront|serait|soit|était|suis|es|êtes|' +
     'sommes|soient)' +
-    '(\\s+(?:pas|déjà|bien|jamais|encore)\\s+|\\s+)' +
+    // Plusieurs adverbes peuvent s'empiler : « n'a pas encore déclaré ».
+    '((?:\\s+(?:pas|déjà|bien|jamais|encore|plus|toujours))*\\s+)' +
     '(' +
     Object.keys(PARTICIPE_SELON_AUXILIAIRE).join('|') +
     ')(?![A-Za-zÀ-ÿ])',
   'g',
 );
 
+/** « non » vaut auxiliaire : « Client non renseigné », « Cause non précisée ». */
+const NEGATION = new RegExp(
+  '(^|[^A-Za-zÀ-ÿ])(non) (' +
+    Object.keys(PARTICIPE_SELON_AUXILIAIRE).join('|') +
+    ')(?![A-Za-zÀ-ÿ])',
+  'g',
+);
+
 function participes(texte) {
-  return texte.replace(
-    AUXILIAIRE,
-    (_, avant, aux, milieu, verbe) =>
-      avant + aux + milieu + PARTICIPE_SELON_AUXILIAIRE[verbe],
-  );
+  return texte
+    .replace(
+      AUXILIAIRE,
+      (_, avant, aux, milieu, verbe) =>
+        avant + aux + milieu + PARTICIPE_SELON_AUXILIAIRE[verbe],
+    )
+    .replace(
+      NEGATION,
+      (_, avant, non, verbe) =>
+        avant + non + ' ' + PARTICIPE_SELON_AUXILIAIRE[verbe],
+    );
 }
 
 /**
@@ -526,9 +596,17 @@ function monosyllabes(texte) {
     .replace(/-la(?![A-Za-zÀ-ÿ])/g, '-là');
 }
 
-/** Restitue l'apostrophe des elisions : « l adresse » -> « l’adresse ». */
+/**
+ * Restitue l'apostrophe des elisions : « l adresse » -> « l’adresse ».
+ *
+ * REMET AUSSI CELLE QUI EST DROITE. `"Centre d'aide"` portait bien une
+ * apostrophe, mais la touche du clavier, pas celle du francais. Une seule
+ * forme doit circuler, sans quoi deux libelles voisins ne se ressemblent
+ * pas -- et une recherche sur « d'aide » ne trouve pas « d’aide ».
+ */
 function elider(texte) {
   return texte
+    .replace(/([A-Za-zÀ-ÿ])'([A-Za-zÀ-ÿ])/g, '$1’$2')
     .replace(/\b([Aa])ujourd hui\b/g, '$1ujourd’hui')
     .replace(/\bAUJOURD HUI\b/g, 'AUJOURD’HUI')
     .replace(ELISION_LONGUE, '$1’')

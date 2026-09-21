@@ -219,7 +219,7 @@ class _LivestockMovementSheetState
             if (!_isEntry && population != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
-                'Effectif present : ${population.currentCount} poules.',
+                'Effectif présent : ${population.currentCount} poules.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -468,7 +468,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
 
             if (population != null)
               Text(
-                'Effectif present : ${population.currentCount} poules.',
+                'Effectif présent : ${population.currentCount} poules.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),

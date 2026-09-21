@@ -252,7 +252,7 @@ class _DateRow extends StatelessWidget {
               // « Non renseignee » plutot qu'une date d'aujourd'hui posee
               // par defaut : une eclosion inventee donnerait un age faux,
               // et un age faux fait mal juger un taux de ponte.
-              value == null ? 'Non renseignee' : _format(value!),
+              value == null ? 'Non renseignée' : _format(value!),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: value == null
                     ? WoussonColors.blueLight

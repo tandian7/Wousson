@@ -194,7 +194,7 @@ class _MonthContent extends StatelessWidget {
         // tableau : c'est la regle de tout le suivi par periode.
         description:
             'Aucune collecte n’a été enregistrée pour ce mois. Choisissez un '
-            'autre mois, ou saisissez les journees manquantes depuis '
+            'autre mois, ou saisissez les journées manquantes depuis '
             'l’onglet Collecte.',
       );
     }
@@ -208,7 +208,7 @@ class _MonthContent extends StatelessWidget {
         WoussonCard(
           title: 'Total du mois',
           subtitle:
-              '${collections.length} journee'
+              '${collections.length} journée'
               '${collections.length > 1 ? 's' : ''} enregistree'
               '${collections.length > 1 ? 's' : ''}',
           child: Row(

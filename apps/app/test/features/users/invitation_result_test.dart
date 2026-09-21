@@ -25,13 +25,13 @@ void main() {
       );
     });
 
-    test('un envoi non configure le dit', () {
+    test('un envoi non configuré le dit', () {
       final message = deliveryFailureMessage(
         InvitationError.misconfigured,
         'fatou@example.com',
       );
 
-      expect(message, contains('n’est pas configure'));
+      expect(message, contains('n’est pas configuré'));
     });
 
     test('une cause inconnue reste exploitable', () {

@@ -162,7 +162,7 @@ void main() {
 
   group('Les trois états ne se confondent pas', () {
     testWidgets(
-      "l'administrateur plateforme lit « aucune organisation », pas « aucun "
+      'l’administrateur plateforme lit « aucune organisation », pas « aucun '
       'utilisateur »',
       (tester) async {
         await pump(

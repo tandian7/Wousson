@@ -1187,7 +1187,7 @@ class _Pagination extends StatelessWidget {
         children: <Widget>[
           Text(
             shown == 0
-                ? 'Aucun article affiche sur $total'
+                ? 'Aucun article affiché sur $total'
                 : 'Affichage de ${start + 1} à ${start + shown} sur $total '
                       'article${total > 1 ? 's' : ''}',
             style: theme.textTheme.bodySmall?.copyWith(

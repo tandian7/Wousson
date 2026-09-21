@@ -355,7 +355,7 @@ void main() {
       expect(find.byType(WebSidebar), findsNothing);
     });
 
-    testWidgets('intermediaire : rail compact', (tester) async {
+    testWidgets('intermédiaire : rail compact', (tester) async {
       await pumpApp(
         tester,
         user: _user,

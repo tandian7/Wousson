@@ -9,7 +9,7 @@ enum InventoryCategory {
   feed('feed', 'Aliment'),
   health('health', 'Santé animale'),
   energy('energy', 'Énergie'),
-  equipment('equipment', 'Materiel'),
+  equipment('equipment', 'Matériel'),
   packaging('packaging', 'Emballage'),
   other('other', 'Autre');
 

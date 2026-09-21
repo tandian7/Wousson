@@ -51,7 +51,7 @@ void main() {
     expect(find.text('Page non ouverte'), findsNothing);
   });
 
-  testWidgets("un échec s'affiche, avec l'adresse", (tester) async {
+  testWidgets('un échec s’affiche, avec l’adresse', (tester) async {
     await tester.pumpWidget(
       host(
         link,
@@ -70,7 +70,7 @@ void main() {
     );
   });
 
-  testWidgets('un site non configure le dit, sans inventer une URL', (
+  testWidgets('un site non configuré le dit, sans inventer une URL', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -136,7 +136,7 @@ void main() {
         const WoussonSiteLink(
           entry: SiteEntry(
             page: PublicSitePage.privacy,
-            label: 'Confidentialite',
+            label: 'Confidentialité',
             icon: Icons.privacy_tip_outlined,
           ),
         ),
@@ -150,7 +150,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Confidentialite'));
+    await tester.tap(find.text('Confidentialité'));
     await tester.pumpAndSettle();
 
     expect(

@@ -139,7 +139,7 @@ void main() {
   });
 
   group('Le périmètre vient du serveur', () {
-    test('les fermes resolues sont exactement celles que RLS montre', () async {
+    test('les fermes résolues sont exactement celles que RLS montre', () async {
       await client.auth.signInWithPassword(
         email: _operator,
         password: _password,

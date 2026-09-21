@@ -198,7 +198,7 @@ class _FarmRow extends StatelessWidget {
     'active' => 'À jour',
     'trialing' => 'Période d’essai',
     'past_due' => 'En retard',
-    'cancelled' || 'canceled' => 'Resilie',
+    'cancelled' || 'canceled' => 'Résilié',
     final other => other,
   };
 

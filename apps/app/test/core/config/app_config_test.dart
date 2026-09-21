@@ -7,7 +7,7 @@ void main() {
     // et mesurait la configuration du build. Il echouait donc en CI, qui
     // passe la configuration livree -- APP_ENV=production -- et il n avait
     // jamais ete vert depuis le premier commit.
-    test('un environnement non renseigne donne local', () {
+    test('un environnement non renseigné donne local', () {
       expect(AppEnvironment.fromName(''), AppEnvironment.local);
     });
 
@@ -16,7 +16,7 @@ void main() {
     });
 
     test(
-      'signale les clés manquantes quand le backend n’est pas configure',
+      'signale les clés manquantes quand le backend n’est pas configuré',
       () {
         if (AppConfig.hasBackendConfig) {
           expect(AppConfig.missingKeys, isEmpty);

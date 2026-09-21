@@ -326,12 +326,12 @@ abstract final class SiteSections {
     ),
     SiteEntry(
       page: PublicSitePage.privacy,
-      label: 'Confidentialite',
+      label: 'Confidentialité',
       icon: Icons.privacy_tip_outlined,
     ),
     SiteEntry(
       page: PublicSitePage.terms,
-      label: 'Conditions generales',
+      label: 'Conditions générales',
       icon: Icons.description_outlined,
     ),
   ];

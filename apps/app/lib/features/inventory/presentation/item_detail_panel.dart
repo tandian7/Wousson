@@ -254,7 +254,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
 
               const Divider(height: WoussonSpacing.xl),
               _SectionTitle(
-                label: _showAll ? 'Historique complet' : 'Historique recent',
+                label: _showAll ? 'Historique complet' : 'Historique récent',
               ),
               const SizedBox(height: WoussonSpacing.sm),
               _History(

@@ -108,7 +108,7 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
         const _Avatar(),
         const SizedBox(height: WoussonSpacing.lg),
 
-        const PanelSection(label: 'Coordonnees'),
+        const PanelSection(label: 'Coordonnées'),
         WoussonTextField(
           controller: _lastName,
           label: 'Nom',
@@ -147,7 +147,7 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
         if (_saved) ...<Widget>[
           const WoussonNotification(
             tone: WoussonNotificationTone.success,
-            message: 'Vos informations sont enregistrees.',
+            message: 'Vos informations sont enregistrées.',
           ),
           const SizedBox(height: WoussonSpacing.md),
         ],

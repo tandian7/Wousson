@@ -62,7 +62,7 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
 
     return TextButton.icon(
       icon: const Icon(Icons.print_outlined, size: 18),
-      label: Text(_busy ? 'Preparation...' : widget.kind.label),
+      label: Text(_busy ? 'Préparation...' : widget.kind.label),
       onPressed: _busy ? null : _emit,
     );
   }
@@ -79,7 +79,7 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
       if (issuer == null) {
         _say(
           'Aucune organisation rattachée à ce compte : il n’y a pas '
-          'd’emetteur à inscrire sur la pièce.',
+          'd’émetteur à inscrire sur la pièce.',
         );
         return;
       }

@@ -37,7 +37,7 @@ void main() {
     expect(lien, contains('token=abc123'));
   });
 
-  test('aucun ancien hebergeur ne subsiste dans ce qui est livre', () {
+  test('aucun ancien hébergeur ne subsiste dans ce qui est livre', () {
     final racine = Directory.current.path;
     final sources = <Directory>[
       Directory('$racine/lib'),

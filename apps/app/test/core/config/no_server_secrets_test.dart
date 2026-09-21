@@ -19,7 +19,7 @@ void main() {
       AppConfig.leakedServerSecrets,
       isEmpty,
       reason:
-          'Des secrets serveur sont presents dans la configuration de ce build. '
+          'Des secrets serveur sont présents dans la configuration de ce build. '
           'Ils finiraient dans le binaire livre, donc lisibles par un tiers. '
           'Retirer ces clés du fichier .env de l’application et les révoquer, '
           'car elles sont à considérer comme compromises. '

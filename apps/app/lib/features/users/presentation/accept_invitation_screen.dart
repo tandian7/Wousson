@@ -374,7 +374,7 @@ class _AcceptInvitationScreenState
   List<Widget> _body(BuildContext context) {
     return switch (_step) {
       _Step.reading => const <Widget>[
-        WoussonLoader(message: 'Verification de votre invitation'),
+        WoussonLoader(message: 'Vérification de votre invitation'),
       ],
 
       // Le lien n'a pas ouvert de session : deja consomme par un antivirus

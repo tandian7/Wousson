@@ -206,7 +206,7 @@ pw.Widget _lines(BusinessDocument document) {
       pw.TableRow(
         decoration: const pw.BoxDecoration(color: _wash),
         children: <pw.Widget>[
-          _cell('Designation', header: true),
+          _cell('Désignation', header: true),
           _cell(quantified ? 'Quantité' : '', header: true, right: true),
           _cell(priced ? 'Prix unitaire' : '', header: true, right: true),
           _cell('Montant', header: true, right: true),
@@ -331,7 +331,7 @@ pw.Widget _signatures(BusinessDocument document) {
 
   return pw.Row(
     children: <pw.Widget>[
-      pw.Expanded(child: _signature("Pour l'exploitation")),
+      pw.Expanded(child: _signature('Pour l’exploitation')),
       pw.SizedBox(width: 40),
       pw.Expanded(child: _signature(droite)),
     ],

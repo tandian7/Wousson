@@ -232,7 +232,7 @@ class _MortalityHistory extends ConsumerWidget {
                           // facultative : une poule morte se constate,
                           // savoir pourquoi vient parfois plus tard.
                           event.notes == null || event.notes!.isEmpty
-                              ? 'Cause non precisee'
+                              ? 'Cause non précisée'
                               : event.notes!,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: event.notes == null || event.notes!.isEmpty

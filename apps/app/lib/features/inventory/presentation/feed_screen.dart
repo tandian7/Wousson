@@ -84,7 +84,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             icon: Icons.grain_outlined,
             title: 'Aucun aliment en stock',
             description:
-                'Le gestionnaire n’a pas encore declare d’article d’aliment. '
+                'Le gestionnaire n’a pas encore déclaré d’article d’aliment. '
                 'Il n’y a donc rien à sortir.',
           );
         }

@@ -67,6 +67,30 @@ void main() {
     expect(fautes, isEmpty, reason: fautes.join('\n'));
   });
 
+  test('aucune apostrophe droite ne circule dans un texte affiché', () {
+    // `'` est la touche du clavier, `’` celle du francais. Laisser les deux
+    // circuler met deux libelles voisins en desaccord -- « Centre d'aide »
+    // sous « Guide d’utilisation » -- et une recherche sur l'un ne trouve
+    // pas l'autre.
+    final fautes = <String>[];
+    final droite = RegExp(r"[A-Za-zÀ-ÿ]'[A-Za-zÀ-ÿ]");
+
+    for (final fichier in fichiers) {
+      final lignes = fichier.readAsLinesSync();
+      for (var i = 0; i < lignes.length; i++) {
+        for (final texte in _litterauxAffiches(lignes[i])) {
+          if (!droite.hasMatch(texte)) continue;
+          fautes.add(
+            '${_court(fichier.path)}:${i + 1}  '
+            'apostrophe droite au lieu de « ’ » dans : $texte',
+          );
+        }
+      }
+    }
+
+    expect(fautes, isEmpty, reason: fautes.join('\n'));
+  });
+
   test('aucune élision ne perd son apostrophe', () {
     final fautes = <String>[];
 
@@ -221,4 +245,24 @@ const Map<String, String> _sansAccent = <String, String>{
   'unite': 'unité',
   'verifiez': 'vérifiez',
   'zero': 'zéro',
+  // Les mots que la premiere passe avait oublies. Ils sont ici parce qu'ils
+  // sont revenus : « Confidentialite » et « Conditions generales » dans le
+  // menu, « Coordonnees » dans le profil, « Vente soldee » dans les
+  // creances. Un dictionnaire ne se devine pas, il se complete.
+  'confidentialite': 'confidentialité',
+  'coordonnees': 'coordonnées',
+  'definitive': 'définitive',
+  'designation': 'désignation',
+  'desormais': 'désormais',
+  'evolution': 'évolution',
+  'generales': 'générales',
+  'journee': 'journée',
+  'journees': 'journées',
+  'materiel': 'matériel',
+  'present': 'présent',
+  'renseigne': 'renseigné',
+  'renseignee': 'renseignée',
+  'resilie': 'résilié',
+  'soldee': 'soldée',
+  'verification': 'vérification',
 };

@@ -199,14 +199,14 @@ void main() {
       }
     });
 
-    test('ses permissions ne sont pas retirees pour autant', () {
+    test('ses permissions ne sont pas retirées pour autant', () {
       // Retirer le droit au lieu de l'ecran casserait la designation d'un
       // responsable, qui passe par `users.manage`.
       expect(platformAccess.can(Permissions.usersManage), isTrue);
       expect(platformAccess.can(Permissions.farmsCreate), isTrue);
     });
 
-    test('ses quatre responsabilites lui sont proposees', () {
+    test('ses quatre responsabilités lui sont proposées', () {
       final joignables = <String>{
         for (final tab in tabsFor(platformAccess)) tab.path,
         for (final extra in extrasFor(platformAccess)) extra.path,
@@ -263,7 +263,7 @@ void main() {
       });
     }
 
-    test("l’équipe plateforme l'a aussi", () {
+    test('l’équipe plateforme l’a aussi', () {
       // Elle n'a pas d'onglet Utilisateurs, mais elle a bien un Compte :
       // c'est son seul chemin de deconnexion depuis que le menu de la
       // barre haute a ete supprime.

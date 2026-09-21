@@ -473,7 +473,7 @@ class _AlreadyRecorded extends StatelessWidget {
           ),
           const SizedBox(height: WoussonSpacing.md),
           Text(
-            'Une seule collecte par jour. Choisissez une autre journee, ou '
+            'Une seule collecte par jour. Choisissez une autre journée, ou '
             'corrigez celle-ci depuis Historique si le compte n’est pas bon.',
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,

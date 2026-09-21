@@ -133,7 +133,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'Reinviter le responsable',
+            'Réinviter le responsable',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: WoussonSpacing.xs),
@@ -162,7 +162,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
               // Meme regle que la fonction serveur : une adresse plausible.
               // La seule preuve qu'elle existe est qu'un courriel y arrive.
               if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(saisie)) {
-                return 'Cette adresse n’est pas validé.';
+                return 'Cette adresse n’est pas valide.';
               }
               return null;
             },
@@ -219,7 +219,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
           DeliveryNote(note: issued.deliveryNote),
           const SizedBox(height: WoussonSpacing.md),
           Text(
-            'Ce lien ne sera plus affiche.',
+            'Ce lien ne sera plus affiché.',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

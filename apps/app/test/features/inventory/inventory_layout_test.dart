@@ -239,7 +239,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('la recherche reduit la liste sans toucher au stock', (
+  testWidgets('la recherche réduit la liste sans toucher au stock', (
     tester,
   ) async {
     await pumpAt(tester, const Size(1400, 900));
@@ -319,7 +319,7 @@ void main() {
     expect(find.widgetWithText(OutlinedButton, 'Sortie'), findsOneWidget);
 
     expect(find.text('Informations'), findsOneWidget);
-    expect(find.text('Historique recent'), findsOneWidget);
+    expect(find.text('Historique récent'), findsOneWidget);
 
     // L'heure vient de `created_at`, pas de la date nue du mouvement.
     expect(find.text('02/09/2026 10:30'), findsOneWidget);

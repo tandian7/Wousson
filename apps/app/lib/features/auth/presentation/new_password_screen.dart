@@ -191,7 +191,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
         message: byToken
             ? 'Toutes les sessions du compte ont été fermées. '
                   'Connectez-vous avec votre nouveau mot de passe.'
-            : 'Vous pouvez desormais vous connecter avec.',
+            : 'Vous pouvez désormais vous connecter avec.',
       ),
       const SizedBox(height: WoussonSpacing.lg),
       WoussonButton.primary(

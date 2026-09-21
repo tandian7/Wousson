@@ -293,7 +293,7 @@ Future<void> fillForm(
 void main() {
   group('Une invitation valide ouvre la première inscription', () {
     testWidgets(
-      'la session du lien est attendue, pas constatee au premier rendu',
+      'la session du lien est attendue, pas constatée au premier rendu',
       (tester) async {
         final users = FakeUsersRepository(preview: _invitationAsOperator);
         await pumpAccept(tester, users: users);

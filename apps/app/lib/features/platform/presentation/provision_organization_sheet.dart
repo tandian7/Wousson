@@ -111,7 +111,7 @@ class _ProvisionOrganizationSheetState
           const SizedBox(height: WoussonSpacing.xs),
           Text(
             'L’organisation, sa première ferme et l’invitation de son '
-            'responsable sont creees ensemble.',
+            'responsable sont créées ensemble.',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -207,7 +207,7 @@ class _ProvisionOrganizationSheetState
           DeliveryNote(note: created.deliveryNote),
           const SizedBox(height: WoussonSpacing.md),
           Text(
-            'Ce lien ne sera plus affiche.',
+            'Ce lien ne sera plus affiché.',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

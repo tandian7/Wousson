@@ -229,7 +229,7 @@ class _ProductionTrend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Evolution',
+      title: 'Évolution',
       subtitle: 'Œufs par période',
       onTap: () => context.go('/history'),
       child: Column(

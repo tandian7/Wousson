@@ -18,14 +18,14 @@ import '../config/app_config.dart';
 
 /// Une page du site public. Le chemin peut porter une ancre.
 enum PublicSitePage {
-  guide('/guide', "Guide d'utilisation"),
-  help('/centre-aide', "Centre d'aide"),
+  guide('/guide', 'Guide d’utilisation'),
+  help('/centre-aide', 'Centre d’aide'),
   resources('/ressources', 'Aide et support'),
   about('/a-propos', 'A propos de Wousson'),
   contact('/a-propos#contact', 'Contact'),
   legal('/informations-legales/mentions-legales', 'Mentions légales'),
-  privacy('/informations-legales/confidentialite', 'Confidentialite'),
-  terms('/informations-legales/conditions-generales', 'Conditions generales');
+  privacy('/informations-legales/confidentialite', 'Confidentialité'),
+  terms('/informations-legales/conditions-generales', 'Conditions générales');
 
   const PublicSitePage(this.path, this.label);
 
@@ -91,7 +91,7 @@ class PublicSite {
 
     return switch (failure) {
       PublicSiteFailure.notConfigured =>
-        "L'adresse du site Wousson n’est pas configurée dans cette "
+        'L’adresse du site Wousson n’est pas configurée dans cette '
             'installation. Signalez-le au responsable de votre '
             'organisation.',
       PublicSiteFailure.notOpened when address != null =>

@@ -111,11 +111,11 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
 
     return <Widget>[
       WoussonNotification.success(
-        title: 'Adresse de connexion changee',
+        title: 'Adresse de connexion changée',
         message: email == null
-            ? 'Votre compte utilise desormais votre nouvelle adresse. Vos '
+            ? 'Votre compte utilise désormais votre nouvelle adresse. Vos '
                   'données, votre rôle et vos accès sont inchangés.'
-            : 'Vous vous connectez desormais avec $email. Vos données, '
+            : 'Vous vous connectez désormais avec $email. Vos données, '
                   'votre rôle et vos accès sont inchangés.',
       ),
       const SizedBox(height: WoussonSpacing.lg),

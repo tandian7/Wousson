@@ -242,7 +242,7 @@ void main() {
       expect(reste.value, '1 840 000 GNF');
     });
 
-    test('une vente soldee le dit en toutes lettres', () {
+    test('une vente soldée le dit en toutes lettres', () {
       final document = receiptFor(
         payment: payment(),
         sale: sale(),

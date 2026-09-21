@@ -337,7 +337,7 @@ class _LegalIdentityCard extends StatelessWidget {
 
     return WoussonCard(
       title: 'Identité légale',
-      subtitle: organization.legalName ?? 'Non renseignee',
+      subtitle: organization.legalName ?? 'Non renseignée',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -452,7 +452,7 @@ class _ManagersCard extends ConsumerWidget {
             ),
             const SizedBox(height: WoussonSpacing.sm),
             WoussonButton.primary(
-              label: 'Reinviter le responsable',
+              label: 'Réinviter le responsable',
               icon: Icons.mail_outline,
               expanded: true,
               onPressed: () => showModalBottomSheet<void>(

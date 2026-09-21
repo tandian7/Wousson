@@ -304,13 +304,13 @@ void main() {
       email: 'responsable@demo.invalid',
     );
 
-    testWidgets('sans responsable actif, la fiche propose de reinviter', (
+    testWidgets('sans responsable actif, la fiche propose de réinviter', (
       tester,
     ) async {
       await pumpFiche(tester, const <PlatformMember>[]);
 
       expect(find.textContaining('Aucun responsable actif'), findsOneWidget);
-      expect(find.text('Reinviter le responsable'), findsOneWidget);
+      expect(find.text('Réinviter le responsable'), findsOneWidget);
     });
 
     testWidgets('un responsable écarte laisse l’action disponible', (
@@ -320,7 +320,7 @@ void main() {
         responsable(MemberStatus.disabled),
       ]);
 
-      expect(find.text('Reinviter le responsable'), findsOneWidget);
+      expect(find.text('Réinviter le responsable'), findsOneWidget);
     });
 
     testWidgets('avec un responsable actif, ni alerte ni action', (
@@ -331,7 +331,7 @@ void main() {
       ]);
 
       expect(find.textContaining('Aucun responsable actif'), findsNothing);
-      expect(find.text('Reinviter le responsable'), findsNothing);
+      expect(find.text('Réinviter le responsable'), findsNothing);
     });
   });
 
@@ -346,6 +346,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(depot.emailDemande, isNull);
-    expect(find.textContaining('n’est pas validé'), findsOneWidget);
+    expect(find.textContaining('n’est pas valide'), findsOneWidget);
   });
 }

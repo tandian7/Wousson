@@ -139,7 +139,7 @@ void main() {
     );
   });
 
-  test("l'adresse figure dans le message d'échec", () {
+  test('l’adresse figure dans le message d’échec', () {
     const site = PublicSite(baseUrl: 'https://wousson.com');
 
     expect(

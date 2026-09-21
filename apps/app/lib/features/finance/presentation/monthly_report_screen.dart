@@ -329,7 +329,7 @@ class _CloseButtonState extends ConsumerState<_CloseButton> {
           'Plus aucune saisie ni correction n’entrera dans ce mois : ni '
           'collecte, ni mortalité, ni mouvement de stock, ni dépense, ni '
           'vente, ni encaissement.\n\n'
-          'Cette action est definitive. Une erreur decouverte ensuite se '
+          'Cette action est définitive. Une erreur découverte ensuite se '
           'répare par une écriture datée du mois en cours.',
         ),
         actions: <Widget>[

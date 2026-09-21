@@ -158,7 +158,7 @@ class WoussonLogo extends StatelessWidget {
     assert(
       height >= minimumHeight,
       'WoussonLogo : hauteur de $height px demandee, minimum $minimumHeight px '
-      '(wousson-logo/README.md). Utiliser une autre representation si la '
+      '(wousson-logo/README.md). Utiliser une autre représentation si la '
       'place manque.',
     );
     return height < minimumHeight ? minimumHeight : height;

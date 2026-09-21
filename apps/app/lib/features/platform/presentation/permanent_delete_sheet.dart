@@ -13,7 +13,7 @@ import 'organizations_screen.dart'
 /// Ce qu'on supprime.
 enum PermanentTarget {
   farm('cette ferme', 'la ferme'),
-  organization('cette organisation', "l'organisation");
+  organization('cette organisation', 'l’organisation');
 
   const PermanentTarget(this.demonstrative, this.definite);
 

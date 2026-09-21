@@ -152,7 +152,7 @@ class _SubscriptionCard extends StatelessWidget {
     'active' => 'Actif',
     'trialing' => 'Période d’essai',
     'past_due' => 'Impayé',
-    'cancelled' || 'canceled' => 'Resilie',
+    'cancelled' || 'canceled' => 'Résilié',
     final other => other,
   };
 

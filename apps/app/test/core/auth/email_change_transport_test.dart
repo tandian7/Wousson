@@ -153,7 +153,7 @@ void main() {
         };
 
       final resultat = await depot.requestEmailChange(
-        email: 'occupee@demo.invalid',
+        email: 'occupée@demo.invalid',
         currentPassword: 'motdepasseactuel',
       );
 

@@ -56,7 +56,7 @@ void main() {
   test('puis l’aide et le droit', () {
     expect(profileMenuBlocks[1].map((e) => e.label), <String>[
       'Aide et support',
-      'Politique de confidentialite',
+      'Politique de confidentialité',
       'Mentions légales',
       'Conditions d’utilisation',
     ]);
@@ -98,7 +98,7 @@ void main() {
     }
   });
 
-  test('les trois documents legaux sont proposes', () {
+  test('les trois documents légaux sont proposes', () {
     final pages = profileMenuBlocks
         .expand((block) => block)
         .map((entry) => entry.action)

@@ -123,7 +123,7 @@ class CollectionsRepository {
       throw ArgumentError.value(
         0,
         'trays/units',
-        'une collecte vide est une saisie erronee, pas une journee sans ponte',
+        'une collecte vide est une saisie erronée, pas une journée sans ponte',
       );
     }
     if (collection.broken + collection.dirty > collection.totalEggs) {
@@ -176,7 +176,7 @@ class CollectionsRepository {
       throw ArgumentError.value(
         0,
         'trays/units',
-        'une collecte vide est une saisie erronee, pas une journee sans ponte',
+        'une collecte vide est une saisie erronée, pas une journée sans ponte',
       );
     }
     if (broken + dirty > trays * 30 + units) {
