@@ -105,9 +105,7 @@ class InventoryItem {
   /// l'aliment, et sert a estimer l'autonomie restante.
   final double? dailyRationPerHen;
 
-  /// Categorie que cet aliment nourrit. Obligatoire sur l'aliment,
-  /// interdite ailleurs : la base refuse les deux ecarts (ADR-021). La
-  /// ration s'y rapporte, et l'autonomie ne compte que cet effectif.
+  /// Ce que nourrit l'aliment ; obligatoire sur l'aliment, interdit ailleurs.
   final LivestockCategory? livestockCategory;
 
   final bool isActive;

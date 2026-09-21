@@ -84,8 +84,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
     final farmId = widget.farmId;
 
     final canWrite = ref.watch(accessProvider).can(Permissions.inventoryCreate);
-    // L'effectif DE LA CATEGORIE QUE CET ALIMENT NOURRIT. Le total
-    // annoncerait l'aliment demarrage dix fois trop court.
+    // L'effectif de la categorie nourrie, pas le total.
     final population = ref.watch(farmPopulationProvider(farmId)).value;
     final fed = item.livestockCategory;
     final hensPresent = population == null || fed == null

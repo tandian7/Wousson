@@ -15,20 +15,10 @@ import '../domain/farm_population.dart';
 import '../domain/livestock_category.dart';
 import 'laying_start_sheet.dart';
 
-/// Une categorie du cheptel : combien, quel age, combien sont morts ce mois.
+/// Effectif, age et mortalite du mois d'une categorie.
 ///
-/// UNE CARTE PAR CATEGORIE, PAS UN SELECTEUR. L'eleveur veut ses deux
-/// chiffres d'un coup d'oeil, pas basculer entre deux vues (ADR-021).
-///
-/// LA MORTALITE EST CELLE DE LA CATEGORIE. Melanger poussins et pondeuses
-/// noierait la mortalite des premieres semaines, la plus forte, dans un
-/// effectif de pondeuses qui ne meurt presque pas. Elle se rapporte a
-/// l'effectif de debut de mois plus les entrees : c'est PostgreSQL qui la
-/// calcule (`livestock_by_period`).
-///
-/// LE MOIS EN COURS, ET NON LA MAILLE CHOISIE AILLEURS. La carte repond a
-/// « ou en est la ferme », pas « compare-moi deux periodes » : le selecteur
-/// de maille vit sur Finances et Production.
+/// La mortalite est celle de la categorie : melangee, celle des poussins se
+/// noierait dans des pondeuses qui ne meurent presque pas.
 class CategoryCard extends ConsumerWidget {
   const CategoryCard({
     required this.farmId,
@@ -42,7 +32,7 @@ class CategoryCard extends ConsumerWidget {
   final LivestockCategory category;
   final FarmPopulation population;
 
-  /// L'ecran Mortalites montre la carte pour lire, pas pour agir.
+  /// Faux sur l'ecran Mortalites, qui la montre pour lire.
   final bool withActions;
 
   @override
@@ -70,8 +60,6 @@ class CategoryCard extends ConsumerWidget {
 
     return WoussonCard(
       title: category.label,
-      // L'age n'est pas decoratif : un taux de ponte ne s'interprete qu'a
-      // un age donne, et une bande de poussins se met en ponte a un age.
       subtitle: age == null ? null : '$age semaines',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,15 +101,14 @@ class CategoryCard extends ConsumerWidget {
               ),
             ),
             data: (rows) {
-              // La periode COURANTE, donc la derniere de la serie.
+              // Le mois en cours est le dernier de la serie.
               final latest = rows.isEmpty ? null : rows.last;
 
               return MetricGrid(
                 tiles: <Widget>[
                   MetricTile(
                     label: 'Mortalité ce mois-ci',
-                    // Le tiret n'est pas un zero : « aucune mortalite » et
-                    // « effectif inconnu » appellent des reactions opposees.
+                    // Un tiret, pas un zero, quand l'effectif est inconnu.
                     value: latest?.mortalityRatePercent?.toStringAsFixed(2),
                     unit: '%',
                     tone: WoussonColors.redAccent,

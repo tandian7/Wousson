@@ -310,9 +310,7 @@ class _LayingRate extends ConsumerWidget {
     final population = ref.watch(farmPopulationProvider(farmId)).value;
     final rate = population?.layingRate(eggs);
 
-    // AUCUNE PONDEUSE DECLAREE : la collecte s'enregistre, et l'ecran dit
-    // pourquoi le taux reste vide. La refuser ferait perdre un comptage
-    // reel pour une mise en ponte pas encore saisie (ADR-021).
+    // Sans pondeuse, pas de taux ; la collecte s'enregistre quand meme.
     if (population != null && population.layers == 0) {
       return Padding(
         padding: const EdgeInsets.only(top: WoussonSpacing.xs),

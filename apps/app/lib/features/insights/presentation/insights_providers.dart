@@ -41,7 +41,7 @@ class InsightsQuery {
   final String farmId;
   final PeriodWindow window;
 
-  /// Cheptel et aliment seulement. Sans elle, le total de la ferme.
+  /// Cheptel et aliment seulement ; sans elle, le total.
   final LivestockCategory? category;
 
   @override

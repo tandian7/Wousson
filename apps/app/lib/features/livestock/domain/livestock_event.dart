@@ -32,12 +32,11 @@ enum LivestockEventType {
   /// Sortie par transfert vers une autre ferme.
   transferOut('transfer_out'),
 
-  /// Les poussins qui passent en ponte. Toujours accompagne de son
-  /// [layingStartIn], dans la meme ferme : seule la categorie change.
-  /// Ne s'ecrit que par `record_laying_start` (ADR-021).
+  /// Mise en ponte, cote poussins. Ecrit avec [layingStartIn] par
+  /// `record_laying_start`.
   layingStartOut('laying_start_out'),
 
-  /// Les pondeuses qui en resultent.
+  /// Mise en ponte, cote pondeuses.
   layingStartIn('laying_start_in');
 
   const LivestockEventType(this.wireName);
@@ -99,8 +98,7 @@ class LivestockEvent {
   final String organizationId;
   final String farmId;
 
-  /// Poussin ou pondeuse. Sans valeur par defaut, en base comme ici :
-  /// c'est l'appelant qui dit ce qu'il compte (ADR-021).
+  /// Sans valeur par defaut, en base comme ici.
   final LivestockCategory category;
 
   final LivestockEventType type;

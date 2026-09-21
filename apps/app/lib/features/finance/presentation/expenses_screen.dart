@@ -40,10 +40,7 @@ class ExpensesScreen extends ConsumerWidget {
   }
 }
 
-/// LE GLOBAL D'ABORD, LE DETAIL ENSUITE. « Toutes » est le filtre
-/// d'ouverture : l'eleveur lit ce que la ferme paie avant de le
-/// decomposer. Le filtre se fait cote serveur, pour ne pas decomposer une
-/// liste deja plafonnee (ADR-021).
+/// Ouvre sur « Toutes » ; le filtre se fait cote serveur.
 class _ExpensesBody extends ConsumerStatefulWidget {
   const _ExpensesBody({required this.farmId});
 
@@ -425,9 +422,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
 
 enum _ExpenseAction { edit, cancel, restore }
 
-/// Nature de la depense, et a qui elle se rattache quand ce n'est pas a
-/// toute la ferme. « Commune » ne s'ecrit pas : c'est le cas courant, et
-/// l'ecrire sur chaque ligne noierait les deux autres.
+/// Nature de la depense, suivie de sa categorie si elle n'est pas commune.
 String _title(Expense expense) {
   final category = expense.livestockCategory;
   return category == null

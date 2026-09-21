@@ -6,11 +6,7 @@ import '../data/finance_repository.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 
-/// Depenses d'une ferme, filtrees ou non par categorie.
-///
-/// UNE SEULE FAMILLE, pour qu'une saisie l'invalide d'un coup : invalider
-/// `expensesProvider` sans argument relit tous les filtres, et aucun ne
-/// garde une liste d'avant la saisie.
+/// Depenses d'une ferme, par filtre. Une saisie invalide la famille entiere.
 final expensesProvider = FutureProvider.family<List<Expense>, ExpenseListQuery>(
   (ref, query) {
     return ref
@@ -19,7 +15,6 @@ final expensesProvider = FutureProvider.family<List<Expense>, ExpenseListQuery>(
   },
 );
 
-/// Cle de [expensesProvider].
 @immutable
 class ExpenseListQuery {
   const ExpenseListQuery(this.farmId, [this.scope = ExpenseScope.all]);

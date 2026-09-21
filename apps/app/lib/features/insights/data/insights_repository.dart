@@ -29,7 +29,7 @@ class InsightsRepository {
     return rows.map(ProductionMetrics.fromRow).toList(growable: false);
   }
 
-  /// Sans [category], le total de la ferme -- comme avant l'ADR-021.
+  /// Sans [category], le total de la ferme.
   Future<List<LivestockMetrics>> livestock(
     String farmId,
     PeriodWindow window, {
@@ -44,9 +44,7 @@ class InsightsRepository {
     return rows.map(LivestockMetrics.fromRow).toList(growable: false);
   }
 
-  /// Avec [category], la consommation ne retient que l'aliment de cette
-  /// categorie et les poules-jours que son effectif. Sans, un ratio qui
-  /// melange 120 g de pondeuse et 45 g de poussin.
+  /// Avec [category], l'aliment et l'effectif de cette categorie seulement.
   Future<List<FeedMetrics>> feed(
     String farmId,
     PeriodWindow window, {
@@ -77,8 +75,7 @@ class InsightsRepository {
     return rows.map(ProductionCostMetrics.fromRow).toList(growable: false);
   }
 
-  /// Les cinq fonctions partagent exactement la meme signature. Deux
-  /// d'entre elles acceptent en plus une categorie facultative.
+  /// Les cinq fonctions partagent exactement la meme signature.
   ///
   /// Une seule construction d'appel : si les noms de parametres changent
   /// cote base, il n'y a qu'un endroit a corriger, et pas cinq dont l'un

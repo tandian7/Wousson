@@ -8,13 +8,8 @@ import 'package:wousson/features/livestock/domain/livestock_category.dart';
 import 'package:wousson/features/livestock/presentation/livestock_providers.dart';
 import 'package:wousson/features/livestock/presentation/mortality_sheet.dart';
 
-/// Le cheptel se compte en deux categories (ADR-021).
-///
-/// Ce qui se prouve de ce cote-ci : qu'une ferme sans poussins ne voit
-/// rien changer, qu'une ferme qui en eleve peut dire de qui elle parle, et
-/// que le filtre des depenses range chaque ligne au bon endroit. Les
-/// chiffres eux-memes sont verifies par `supabase/tests/categories.test.mjs`,
-/// sur la vraie base.
+/// Deux categories (ADR-021) cote application. Les chiffres se verifient
+/// sur la base, dans `supabase/tests/categories.test.mjs`.
 void main() {
   group('Les categories a montrer', () {
     test('une ferme de pondeuses ne voit que ses pondeuses', () {
@@ -42,7 +37,6 @@ void main() {
     });
 
     test('une bande mise en ponte garde sa carte, à zéro', () {
-      // Le mois de la bascule, la mortalite des poussins reste a lire.
       const population = FarmPopulation(
         farmId: 'f',
         layers: 1260,
@@ -144,8 +138,6 @@ void main() {
     }
 
     testWidgets('sans poussins, aucun choix de catégorie', (tester) async {
-      // Une ferme qui n'eleve que des pondeuses ne paie pas un geste de
-      // plus a chaque mortalite saisie dans un poulailler.
       await pump(
         tester,
         const FarmPopulation(farmId: 'f', layers: 800, hasLayerHistory: true),
@@ -173,8 +165,7 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'Poussins'));
       await tester.pumpAndSettle();
 
-      // Le plafond et l'effectif annonce suivent la categorie : 450, pas
-      // les 1 250 betes de la ferme.
+      // 450, pas les 1 250 betes de la ferme.
       expect(find.text('COMBIEN DE POUSSINS MORTS'), findsOneWidget);
       expect(find.text('Effectif présent : 450 poussins.'), findsOneWidget);
     });
