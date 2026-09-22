@@ -246,10 +246,9 @@ class _MonthContent extends StatelessWidget {
 
         const SizedBox(height: WoussonSpacing.lg),
         Text(
-          'MES COLLECTES',
+          'Mes collectes',
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
-            letterSpacing: 0.8,
           ),
         ),
         const SizedBox(height: WoussonSpacing.sm),
@@ -356,10 +355,9 @@ class _Mortalities extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'MES DÉCLARATIONS DE MORTALITÉ',
+          'Mes déclarations de mortalité',
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
-            letterSpacing: 0.8,
           ),
         ),
         const SizedBox(height: WoussonSpacing.sm),

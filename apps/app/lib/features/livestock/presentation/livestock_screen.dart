@@ -227,7 +227,7 @@ class _EventHistory extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             _MovementList(
-              title: 'MOUVEMENTS D’ENTRÉE',
+              title: 'Mouvements d’entrée',
               events: entering,
               entering: true,
               withCategory: withCategory,
@@ -235,7 +235,7 @@ class _EventHistory extends StatelessWidget {
             if (entering.isNotEmpty && leaving.isNotEmpty)
               const SizedBox(height: WoussonSpacing.lg),
             _MovementList(
-              title: 'MOUVEMENTS DE SORTIE',
+              title: 'Mouvements de sortie',
               events: leaving,
               entering: false,
               withCategory: withCategory,
@@ -283,7 +283,6 @@ class _MovementList extends StatelessWidget {
           title,
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
-            letterSpacing: 0.8,
           ),
         ),
         const SizedBox(height: WoussonSpacing.sm),

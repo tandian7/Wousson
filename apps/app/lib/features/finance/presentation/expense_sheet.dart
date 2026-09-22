@@ -183,10 +183,9 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             Text(
-              'CATÉGORIE',
+              'Catégorie',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: WoussonColors.blueLight,
-                letterSpacing: 0.8,
               ),
             ),
             const SizedBox(height: WoussonSpacing.sm),
@@ -207,7 +206,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             CategoryChoice(
-              label: 'RATTACHÉE À',
+              label: 'Rattachée à',
               value: _livestock,
               sharedLabel: 'Commune',
               enabled: !_submitting,

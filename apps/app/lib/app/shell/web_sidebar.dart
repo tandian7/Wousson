@@ -223,10 +223,9 @@ class _Group extends StatelessWidget {
                     WoussonSpacing.xs,
                   ),
                   child: Text(
-                    group.label.toUpperCase(),
+                    group.label,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                       color: WoussonColors.blueLight,
-                      letterSpacing: 0.8,
                     ),
                   ),
                 ),

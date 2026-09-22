@@ -267,7 +267,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            _Label(text: 'PRODUIT'),
+            _Label(text: 'Produit'),
             const SizedBox(height: WoussonSpacing.sm),
             Wrap(
               spacing: WoussonSpacing.sm,
@@ -368,7 +368,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            _Label(text: 'CLIENT'),
+            _Label(text: 'Client'),
             const SizedBox(height: WoussonSpacing.sm),
             WoussonTextField(
               label: 'Nom',
@@ -387,7 +387,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             if (!_isEditing) ...<Widget>[
-              _Label(text: 'RÈGLEMENT'),
+              _Label(text: 'Règlement'),
               const SizedBox(height: WoussonSpacing.sm),
               WoussonTextField.number(
                 label: 'Montant déjà réglé ($currency)',
@@ -480,9 +480,8 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: WoussonColors.blueLight,
-      letterSpacing: 0.8,
-    ),
+    style: Theme.of(
+      context,
+    ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight),
   );
 }

@@ -26,17 +26,25 @@ Aucune couleur arbitraire supplémentaire. Si un neutre est nécessaire pour l'a
 
 Affogato lorsque la police est disponible, sinon une sans-serif très proche en conservant exactement la hiérarchie.
 
-| Niveau | Graisse |
-| --- | --- |
-| Titres principaux | Bold / Black |
-| Titres secondaires | Bold |
-| Boutons | Medium / Bold |
-| Texte courant | Regular |
-| Informations secondaires | Light / Regular |
+Le repli est Plus Jakarta Sans, embarquée en quatre graisses : 400, 600, 700, 800. Aucune autre graisse n'est employée : une graisse absente est remplacée par sa voisine sans que rien ne le signale.
+
+| Niveau | Taille | Graisse | Emploi |
+| --- | --- | --- | --- |
+| Donnée principale | 32 / 26 | 800 | Le nombre qu'on vient lire : effectif, œufs du jour, total dû |
+| Titre de page | 22 | 700 | |
+| Titre de section | 19 | 700 | |
+| Sous-titre | 16 / 14 | 600 | Titre de carte, ligne principale d'une liste |
+| Texte courant | 16 / 14 | 400 | |
+| Information secondaire | 13 | 400 | Détail d'une ligne, aide sous un champ |
+| Libellé, bouton | 14 / 13 / 12 | 600 | En casse normale, jamais en capitales espacées |
+
+Rien sous 12 px : on lit en plein soleil, sur un téléphone d'entrée de gamme. Les chiffres sont à chasse fixe partout, pour que les colonnes de montants et d'effectifs s'alignent.
+
+La source est `apps/app/lib/app/theme/wousson_typography.dart`.
 
 ## Style
 
-Coins légèrement arrondis, espacements réguliers issus d'une échelle unique, ombres très discrètes, bordures fines, hiérarchie visuelle nette, beaucoup d'espace blanc.
+Coins légèrement arrondis (6 px pour un contrôle, 8 px pour une carte, 12 px pour une feuille), espacements réguliers issus d'une échelle unique, ombres très discrètes, bordures fines, hiérarchie visuelle nette, beaucoup d'espace blanc.
 
 À éviter : dégradés excessifs, surcharge visuelle, décorations sans fonction, icônes à trait épais.
 

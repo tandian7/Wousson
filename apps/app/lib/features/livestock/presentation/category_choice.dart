@@ -12,7 +12,7 @@ class CategoryChoice extends StatelessWidget {
   const CategoryChoice({
     required this.value,
     required this.onChanged,
-    this.label = 'CATÉGORIE',
+    this.label = 'Catégorie',
     this.sharedLabel,
     this.enabled = true,
     super.key,
@@ -36,7 +36,6 @@ class CategoryChoice extends StatelessWidget {
           label,
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
-            letterSpacing: 0.8,
           ),
         ),
         const SizedBox(height: WoussonSpacing.sm),
