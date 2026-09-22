@@ -38,32 +38,6 @@ export type MockScreen = {
 
 const FARM = 'Ferme de Kindia';
 
-export const HOME_SCREEN: MockScreen = {
-  title: 'Aujourd’hui',
-  subtitle: FARM,
-  summary:
-    'Exemple d’écran d’accueil : taux de ponte de 86 %, 271 alvéoles ' +
-    'collectées, un stock d’aliment à onze jours et une créance en retard.',
-  stats: [
-    { label: 'Taux de ponte', value: '86 %', hint: '9 460 pondeuses' },
-    { label: 'Alvéoles', value: '271', hint: '+ 6 œufs' },
-  ],
-  chart: {
-    label: 'Taux de ponte, 7 jours',
-    values: [84, 85, 83, 86, 87, 85, 86],
-  },
-  rowsTitle: 'À surveiller',
-  rows: [
-    { label: 'Aliment ponte', detail: '12 500 kg', value: '11 jours' },
-    {
-      label: 'Mamadou B.',
-      detail: 'Créance',
-      value: '45 jours',
-      alert: true,
-    },
-  ],
-};
-
 export const DOMAIN_SCREENS: Readonly<Record<string, MockScreen>> = {
   cheptel: {
     title: 'Cheptel',
