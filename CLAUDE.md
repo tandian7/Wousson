@@ -11,7 +11,7 @@ Ce n'est pas un prototype. Tout code écrit ici est du code de production suscep
 | Surface | Stack | Rôle |
 | --- | --- | --- |
 | Application | Flutter (Web, Android, iOS), une seule base de code | Produit métier |
-| Site public | Next.js, TypeScript, Tailwind | SEO, marketing, tarifs, docs, blog |
+| Site public | Next.js, TypeScript, Tailwind | SEO, marketing, guide, centre d'aide, informations légales |
 | Backend | Supabase (PostgreSQL, Auth, Storage, Realtime, Edge Functions, RLS) | Source de vérité |
 
 Jamais trois applications séparées pour Web, Android et iOS. Jamais de système d'authentification parallèle à Supabase Auth.
