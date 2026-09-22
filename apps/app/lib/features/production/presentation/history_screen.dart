@@ -9,6 +9,7 @@ import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../livestock/domain/livestock_event.dart';
@@ -272,51 +273,48 @@ class _CollectionRow extends ConsumerWidget {
         .watch(accessProvider)
         .can(Permissions.productionUpdate);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
-      child: WoussonCard(
-        // Toucher la carte ouvre la correction. Un bouton par ligne
-        // encombrerait une liste qu'on parcourt surtout pour lire.
-        onTap: canCorrect ? () => _correct(context) : null,
-        child: Row(
-          children: <Widget>[
-            SizedBox(
-              width: 64,
-              child: Text(
-                _shortDate(collection.collectionDate),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: WoussonColors.blueLight,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(
-                    '${formatInteger(collection.totalEggs)} œufs',
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                  Text(
-                    '${collection.trays} alvéoles et ${collection.units} œufs'
-                    '${collection.broken > 0 ? ', ${collection.broken} cassés' : ''}'
-                    '${collection.dirty > 0 ? ', ${collection.dirty} sales' : ''}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (canCorrect)
-              const Icon(
-                Icons.edit_outlined,
-                size: 18,
+    return WoussonListRow(
+      // Toucher la carte ouvre la correction. Un bouton par ligne
+      // encombrerait une liste qu'on parcourt surtout pour lire.
+      onTap: canCorrect ? () => _correct(context) : null,
+      child: Row(
+        children: <Widget>[
+          SizedBox(
+            width: 64,
+            child: Text(
+              _shortDate(collection.collectionDate),
+              style: theme.textTheme.bodyMedium?.copyWith(
                 color: WoussonColors.blueLight,
               ),
-          ],
-        ),
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  '${formatInteger(collection.totalEggs)} œufs',
+                  style: theme.textTheme.bodyLarge,
+                ),
+                Text(
+                  '${collection.trays} alvéoles et ${collection.units} œufs'
+                  '${collection.broken > 0 ? ', ${collection.broken} cassés' : ''}'
+                  '${collection.dirty > 0 ? ', ${collection.dirty} sales' : ''}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: WoussonColors.blueLight,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (canCorrect)
+            const Icon(
+              Icons.edit_outlined,
+              size: 18,
+              color: WoussonColors.blueLight,
+            ),
+        ],
       ),
     );
   }

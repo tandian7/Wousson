@@ -7,9 +7,9 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_badge.dart';
-import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
@@ -177,113 +177,107 @@ class _ExpenseCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final editable = canWrite && expense.isEditable && !monthClosed;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
-      child: WoussonCard(
-        // Une ligne qu'on ne peut plus corriger ne repond pas au toucher,
-        // plutot que d'ouvrir un formulaire qui refuserait d'enregistrer.
-        onTap: editable
-            ? () => _ExpensesBodyState._open(context, farmId, existing: expense)
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    _title(expense),
-                    style: theme.textTheme.bodyLarge,
-                  ),
+    return WoussonListRow(
+      // Une ligne qu'on ne peut plus corriger ne repond pas au toucher,
+      // plutot que d'ouvrir un formulaire qui refuserait d'enregistrer.
+      onTap: editable
+          ? () => _ExpensesBodyState._open(context, farmId, existing: expense)
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(_title(expense), style: theme.textTheme.bodyLarge),
+              ),
+              Text(
+                formatAmount(expense.amount, expense.currency),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: WoussonColors.bluePrimary,
                 ),
-                Text(
-                  formatAmount(expense.amount, expense.currency),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: WoussonColors.bluePrimary,
-                  ),
+              ),
+            ],
+          ),
+          const SizedBox(height: WoussonSpacing.xs),
+          Row(
+            children: <Widget>[
+              Text(
+                _shortDate(expense.incurredOn),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: WoussonColors.blueLight,
                 ),
-              ],
-            ),
-            const SizedBox(height: WoussonSpacing.xs),
-            Row(
-              children: <Widget>[
+              ),
+              if (expense.supplier != null) ...<Widget>[
                 Text(
-                  _shortDate(expense.incurredOn),
+                  ', ${expense.supplier}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
                 ),
-                if (expense.supplier != null) ...<Widget>[
-                  Text(
-                    ', ${expense.supplier}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
-                    ),
-                  ),
-                ],
-                const Spacer(),
-                if (expense.attachmentCount > 0) ...<Widget>[
-                  const Icon(
-                    Icons.attach_file,
-                    size: 14,
+              ],
+              const Spacer(),
+              if (expense.attachmentCount > 0) ...<Widget>[
+                const Icon(
+                  Icons.attach_file,
+                  size: 14,
+                  color: WoussonColors.blueLight,
+                ),
+                Text(
+                  '${expense.attachmentCount}',
+                  style: theme.textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
-                  Text(
-                    '${expense.attachmentCount}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
-                    ),
-                  ),
-                  const SizedBox(width: WoussonSpacing.sm),
-                ],
-                WoussonBadge(
-                  label: expense.status.label,
-                  tone: switch (expense.status) {
-                    FinancialStatus.confirmed => WoussonBadgeTone.positive,
-                    FinancialStatus.cancelled ||
-                    FinancialStatus.reversed => WoussonBadgeTone.neutral,
-                    FinancialStatus.draft => WoussonBadgeTone.pending,
-                  },
                 ),
-                if (canWrite && expense.isEditable && !monthClosed)
-                  _ExpenseMenu(expense: expense, farmId: farmId),
+                const SizedBox(width: WoussonSpacing.sm),
+              ],
+              WoussonBadge(
+                label: expense.status.label,
+                tone: switch (expense.status) {
+                  FinancialStatus.confirmed => WoussonBadgeTone.positive,
+                  FinancialStatus.cancelled ||
+                  FinancialStatus.reversed => WoussonBadgeTone.neutral,
+                  FinancialStatus.draft => WoussonBadgeTone.pending,
+                },
+              ),
+              if (canWrite && expense.isEditable && !monthClosed)
+                _ExpenseMenu(expense: expense, farmId: farmId),
+            ],
+          ),
+
+          // LE MOIS CLOS SE DIT, il ne se devine pas a l'absence de
+          // reaction au toucher. Sans cette ligne, le gestionnaire croit
+          // a une panne et reessaie.
+          if (monthClosed) ...<Widget>[
+            const SizedBox(height: WoussonSpacing.xs),
+            Row(
+              children: <Widget>[
+                const Icon(
+                  Icons.lock_outline,
+                  size: 14,
+                  color: WoussonColors.blueLight,
+                ),
+                const SizedBox(width: WoussonSpacing.xs),
+                Text(
+                  '${formatMonth(expense.incurredOn)} est clôturé',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: WoussonColors.blueLight,
+                  ),
+                ),
               ],
             ),
-
-            // LE MOIS CLOS SE DIT, il ne se devine pas a l'absence de
-            // reaction au toucher. Sans cette ligne, le gestionnaire croit
-            // a une panne et reessaie.
-            if (monthClosed) ...<Widget>[
-              const SizedBox(height: WoussonSpacing.xs),
-              Row(
-                children: <Widget>[
-                  const Icon(
-                    Icons.lock_outline,
-                    size: 14,
-                    color: WoussonColors.blueLight,
-                  ),
-                  const SizedBox(width: WoussonSpacing.xs),
-                  Text(
-                    '${formatMonth(expense.incurredOn)} est clôturé',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            if (expense.description != null) ...<Widget>[
-              const SizedBox(height: WoussonSpacing.xs),
-              Text(
-                expense.description!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.neutralInk,
-                ),
-              ),
-            ],
           ],
-        ),
+          if (expense.description != null) ...<Widget>[
+            const SizedBox(height: WoussonSpacing.xs),
+            Text(
+              expense.description!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: WoussonColors.neutralInk,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
