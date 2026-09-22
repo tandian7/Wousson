@@ -4,7 +4,7 @@
 // l'authenticite, identifier l'evenement, verifier qu'il n'a pas deja ete
 // traite, l'enregistrer, mettre a jour, et repondre vite. Ce qui reste
 // dans `stripe-webhook/index.ts` et ses deux voisins tient en trois
-// lignes -- l'adaptateur, et rien d'autre.
+// lignes, l'adaptateur, et rien d'autre.
 //
 // UN POINT D'ENTREE PAR FOURNISSEUR, ET NON UN SEUL PARTAGE. Un point
 // unique aurait du deviner de qui vient la requete AVANT d'avoir verifie
@@ -90,7 +90,7 @@ export async function handleWebhook(
   //
   // ELLE NE PROLONGE TOUJOURS RIEN. Elle rend l'evenement tel qu'il faut
   // le consigner, et le reglement reste le fait de l'evenement
-  // d'encaissement -- un seul chemin, un seul index unique.
+  // d'encaissement, un seul chemin, un seul index unique.
   if (provider.finalize) {
     try {
       evenement = await provider.finalize(evenement);
@@ -158,8 +158,8 @@ export async function handleWebhook(
 
   // --- 4. Repondre vite, et 200 meme sur un refus metier ---------------
   //
-  // Un evenement compris puis refuse -- montant insuffisant, reference
-  // inconnue, deja applique -- ne doit pas etre rejoue : le fournisseur
+  // Un evenement compris puis refuse, montant insuffisant, reference
+  // inconnue, deja applique, ne doit pas etre rejoue : le fournisseur
   // rejouerait indefiniment le meme refus.
   const applique = (resultat.data as { applied?: boolean } | null)?.applied ??
     false;

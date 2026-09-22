@@ -184,7 +184,7 @@ export async function run(client) {
   // UN CLIENT SANS RESPONSABLE ACTIF EST UN CUL-DE-SAC : seul un
   // responsable invite, donc plus personne ne peut rien. La plateforme
   // n'appartenant a aucune organisation, elle doit pouvoir DESIGNER
-  // celle qu'elle vise -- sans quoi le seul geste possible etait
+  // celle qu'elle vise, sans quoi le seul geste possible etait
   // d'ouvrir un second client, doublon compris.
 
   await asUser(client, ids.platform, async () => {

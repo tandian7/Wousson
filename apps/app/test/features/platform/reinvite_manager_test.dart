@@ -17,7 +17,7 @@ import 'package:wousson/features/users/presentation/users_providers.dart';
 /// UNE ORGANISATION SANS RESPONSABLE ACTIF NE SE REPARAIT PAS TOUTE SEULE :
 /// seul un responsable invite, donc plus personne ne peut rien. La console
 /// affichait le constat en rouge sans proposer de geste, et le seul recours
-/// etait d'ouvrir un second client -- doublon compris.
+/// etait d'ouvrir un second client, doublon compris.
 ///
 /// CE QUI SE VERIFIE ICI : que l'ecran demande au serveur ce qu'il faut,
 /// qu'il n'annonce jamais un envoi qui n'a pas eu lieu, et que le lien de
@@ -258,7 +258,7 @@ void main() {
 
   group('Le constat ouvre sur un geste', () {
     // La console disait « Aucun responsable actif » en rouge et s'arretait
-    // la. Le seul recours etait d'ouvrir un second client -- avec le
+    // la. Le seul recours etait d'ouvrir un second client, avec le
     // doublon, la seconde ferme et la seconde facturation qui suivent.
     Future<void> pumpFiche(
       WidgetTester tester,

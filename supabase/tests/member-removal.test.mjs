@@ -105,7 +105,7 @@ export async function run(client) {
     );
   }
 
-  // Un responsable, lui, distingue -- dans SA propre organisation, ou il
+  // Un responsable, lui, distingue, dans SA propre organisation, ou il
   // a le droit de savoir qui en est membre.
   await asUser(client, ids.aManager, async () => {
     const connu = await callOrCode(
@@ -266,7 +266,7 @@ export async function run(client) {
 
   // POURQUOI UNE FONCTION ET NON UNE POLICY : `organizations_update` reste
   // reservee a la plateforme, parce que la table porte aussi le nom, la
-  // devise et le fuseau -- qui engagent la facturation et tous les montants
+  // devise et le fuseau, qui engagent la facturation et tous les montants
   // deja enregistres. Ouvrir `update` pour deux colonnes en ouvrirait six.
   const delaiDe = async (org) =>
     Number(

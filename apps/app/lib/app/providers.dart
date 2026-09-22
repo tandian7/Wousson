@@ -45,8 +45,8 @@ final authUserProvider = StreamProvider<AuthUser?>((ref) {
 /// jusqu'au nouveau mot de passe.
 ///
 /// Le routeur s'en sert pour retenir le porteur du lien sur l'ecran de
-/// changement. Ce n'est pas une securite -- la session est reelle et RLS
-/// accorde ce qu'elle accorde -- c'est le seul chemin qui ne mene pas a une
+/// changement. Ce n'est pas une securite, la session est reelle et RLS
+/// accorde ce qu'elle accorde, c'est le seul chemin qui ne mene pas a une
 /// impasse : partout ailleurs, changer son mot de passe exige l'ancien.
 class PasswordRecovery extends Notifier<bool> {
   @override

@@ -9,7 +9,7 @@ import 'package:wousson/core/config/app_config.dart';
 /// ce qui en fait un controle reel et non une simple convention ecrite.
 ///
 /// LE CONTROLE VA DANS LES DEUX SENS, et c'est ce qui manquait. Il ne
-/// verifiait que « tout secret detecte est interdit » -- une implication
+/// verifiait que « tout secret detecte est interdit », une implication
 /// vraie meme si la detection ne couvrait rien. `BREVO_SMTP_KEY` figurait
 /// dans les interdits sans etre lue nulle part : injectee dans un build,
 /// elle partait dans le bundle et le controle restait vert.
@@ -57,7 +57,7 @@ void main() {
     //   flutter test --dart-define=BREVO_SMTP_KEY=valeur-factice
     //
     // fait passer la branche du bas, et le premier test de ce fichier
-    // echoue alors -- ce qui est exactement le comportement attendu.
+    // echoue alors, ce qui est exactement le comportement attendu.
     //
     // Aucune vraie cle ici, et la valeur n'est jamais affichee : on ne
     // regarde que la presence du NOM dans le rapport.

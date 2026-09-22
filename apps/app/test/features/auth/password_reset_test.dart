@@ -9,7 +9,7 @@ import 'package:wousson/features/auth/presentation/password_reset_sheet.dart';
 /// Le parcours « mot de passe oublie ».
 ///
 /// LA PROPRIETE QUI COMPTE est la derniere : la reponse ne doit jamais
-/// reveler si un compte existe. Sans cela, l'ecran devient un annuaire --
+/// reveler si un compte existe. Sans cela, l'ecran devient un annuaire,
 /// on saisit des adresses jusqu'a trouver celles qui repondent autrement.
 
 class RecordingAuthRepository implements AuthRepository {
@@ -164,7 +164,7 @@ void main() {
       await tester.tap(find.text('Envoyer le lien'));
       await tester.pumpAndSettle();
 
-      // « SI un compte existe » -- jamais « un courriel a ete envoye ».
+      // « SI un compte existe », jamais « un courriel a ete envoye ».
       expect(find.textContaining('Si un compte existe'), findsOneWidget);
     });
 

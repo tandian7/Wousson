@@ -6,7 +6,7 @@ enum AmountField { quantity, unitPrice, total }
 /// La regle de trois d'une vente : quantite, prix unitaire, montant total.
 ///
 /// DEUX SUFFISENT, LE TROISIEME SE DEDUIT. Sur un marche, le gestionnaire
-/// annonce « douze alveoles pour 240 000 » -- le prix unitaire, il ne l'a
+/// annonce « douze alveoles pour 240 000 », le prix unitaire, il ne l'a
 /// jamais calcule. L'exiger l'obligeait a diviser de tete, et une division
 /// de tete arrondie fausse le total de la vente comme de la creance.
 ///
@@ -17,7 +17,7 @@ enum AmountField { quantity, unitPrice, total }
 /// LE TOTAL N'EST PAS CE QU'ON CROIT. `sales.total_amount` est une colonne
 /// GENEREE en base : PostgreSQL recalcule toujours `quantite x prix
 /// unitaire`, et `unit_price` est un `numeric(14, 2)`. Un total tape a la
-/// main ne survit donc pas intact -- il DEDUIT un prix unitaire, qui
+/// main ne survit donc pas intact, il DEDUIT un prix unitaire, qui
 /// reproduit un total parfois different de quelques centimes. C'est
 /// [storedTotal] qui dit la verite, et c'est lui qu'il faut montrer.
 @immutable

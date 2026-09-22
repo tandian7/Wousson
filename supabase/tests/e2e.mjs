@@ -154,7 +154,7 @@ async function main() {
   //
   // Le second locataire est EPHEMERE. Le jeu de test ne contient qu'une
   // organisation ; celle-ci est ouverte ici par le chemin reel du produit
-  // -- `provision_organization()` sous l'identite de l'admin plateforme --
+  // `provision_organization()` sous l'identite de l'admin plateforme,
   // puis retiree a la fin.
   //
   // Prouver l'isolation exige deux locataires : sans un second, « A ne voit
@@ -244,7 +244,7 @@ async function main() {
     // PAR CONNEXION DIRECTE, ET NON PAR L'API.
     //
     // Aucune policy n'autorise la suppression d'une organisation, pas meme
-    // pour l'equipe plateforme -- et c'est voulu : effacer un client
+    // pour l'equipe plateforme, et c'est voulu : effacer un client
     // detruirait tout son historique. Un client se suspend, il ne
     // s'efface pas.
     //

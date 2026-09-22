@@ -7,7 +7,7 @@ import '../domain/period_metrics.dart';
 
 /// Un chiffre, son libelle, et rien de plus.
 ///
-/// LE TIRET N'EST PAS UN ZERO. `value` a `null` affiche « — » : une donnee
+/// LE TIRET N'EST PAS UN ZERO. `value` a `null` affiche «, » : une donnee
 /// absente et une valeur nulle appellent des reactions opposees, et les
 /// confondre est la faute la plus couteuse d'un tableau d'indicateurs.
 class MetricTile extends StatelessWidget {
@@ -43,7 +43,7 @@ class MetricTile extends StatelessWidget {
         // d'un telephone ; « 4 200 000 GNF » y debordait par la droite.
         //
         // `FittedBox` plutot qu'une ellipse : sur un montant, « 4 200 0… »
-        // est pire que rien -- on croit lire un chiffre et on en lit un
+        // est pire que rien, on croit lire un chiffre et on en lit un
         // autre. Reduit, il reste juste.
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -54,7 +54,7 @@ class MetricTile extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  value ?? '—',
+                  value ?? 'Non calculé',
                   maxLines: 1,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: value == null
@@ -113,8 +113,8 @@ class MetricGrid extends StatelessWidget {
 /// Histogramme minimal d'une serie de periodes.
 ///
 /// SANS BIBLIOTHEQUE DE GRAPHIQUES. Une dependance de plus se demande avant
-/// d'etre ajoutee (`CLAUDE.md`), et ce qu'on veut montrer ici -- une
-/// tendance sur quelques periodes -- tient en quelques `Container`.
+/// d'etre ajoutee (`CLAUDE.md`), et ce qu'on veut montrer ici, une
+/// tendance sur quelques periodes, tient en quelques `Container`.
 ///
 /// LES PERIODES VIDES SONT DESSINEES. Une periode sans donnee est une barre
 /// a zero, pas une barre absente : sauter les creux ferait disparaitre une

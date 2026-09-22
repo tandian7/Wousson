@@ -21,7 +21,7 @@ import 'settings_shared.dart';
 /// a la reprise d'un cahier.
 ///
 /// LES BORNES SONT CELLES DU SERVEUR. Elles sont repetees ici pour que le
-/// curseur ne propose pas ce qui sera refuse -- pas pour valider : c'est
+/// curseur ne propose pas ce qui sera refuse, pas pour valider : c'est
 /// la contrainte de colonne qui refuse, et elle refuserait aussi un appel
 /// direct.
 class OperationsPanel extends ConsumerStatefulWidget {
@@ -150,7 +150,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
 /// Un nombre de jours, choisi au doigt.
 ///
 /// UN CURSEUR ET NON UN CLAVIER. Ce reglage se choisit par ordre de
-/// grandeur -- « environ un mois » -- pas au jour pres. Un champ de texte
+/// grandeur, « environ un mois », pas au jour pres. Un champ de texte
 /// aurait demande un clavier numerique et une validation, pour une
 /// precision dont personne n'a besoin.
 class _DaySlider extends StatelessWidget {

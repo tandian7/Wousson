@@ -27,10 +27,10 @@ import 'web_sidebar.dart';
 ///
 /// TROIS ETAPES, DANS CET ORDRE :
 ///
-///   1. l'ecran EST un onglet -- le cas courant ;
-///   2. il declare un onglet parent, et ce role le possede -- le detail
+///   1. l'ecran EST un onglet, le cas courant ;
+///   2. il declare un onglet parent, et ce role le possede, le detail
 ///      d'une vente reste sous Finances ;
-///   3. rien de tout cela -- il vient donc de « Autres fonctionnalites »,
+///   3. rien de tout cela, il vient donc de « Autres fonctionnalites »,
 ///      qui vit sur la fiche Compte. C'est la que le marqueur se pose.
 ///
 /// L'etape 2 depend du ROLE, pas seulement de la route : `/sales` est un
@@ -72,7 +72,7 @@ class AppShell extends ConsumerWidget {
 
     // Le titre vient du registre des routes : c'est lui qui nomme l'ecran
     // reellement affiche, y compris quand ce n'est pas celui de l'onglet
-    // marque -- « Ventes » sous l'onglet Finances.
+    // marque, « Ventes » sous l'onglet Finances.
     final title =
         routeForPath(currentPath)?.title ??
         (selectedIndex >= 0 ? tabs[selectedIndex].label : 'Wousson');
@@ -102,7 +102,7 @@ class AppShell extends ConsumerWidget {
         child: child,
       ),
       // Grand ecran : sidebar groupee par domaine. Ce n'est pas la meme
-      // navigation que la barre basse, et c'est deliberé -- voir ADR-007.
+      // navigation que la barre basse, et c'est deliberé, voir ADR-007.
       // Le metier, lui, est identique : meme registre, meme filtrage.
       WoussonLayout.desktop => _SidebarScaffold(
         currentPath: currentPath,

@@ -13,7 +13,7 @@
 // ELLE REPOND SANS JWT, et c'est necessaire : le lien s'ouvre dans la boite
 // de la NOUVELLE adresse, souvent sur un autre appareil que celui de la
 // demande. Exiger une session interdirait le seul geste attendu. Le jeton
-// est la seule autorisation -- a usage unique, emis par GoTrue, et deja
+// est la seule autorisation, a usage unique, emis par GoTrue, et deja
 // rattache au compte : rien dans cette requete ne designe qui modifier.
 //
 // CE N'EST PAS UN CONTOURNEMENT. La cle serveur n'ecrit aucune adresse :
@@ -42,7 +42,7 @@ const Code = {
    * « Secure email change » exige une confirmation par boite. GoTrue repond
    * alors 200 SANS session et SANS erreur : c'est la seule facon de
    * distinguer ce cas d'une reussite. Sans ce code, l'ecran annoncerait un
-   * changement fait alors qu'il est a moitie fait -- exactement le silence
+   * changement fait alors qu'il est a moitie fait, exactement le silence
    * qui a coute ce bogue.
    */
   pendingOther: 'pending_other_confirmation',
@@ -165,7 +165,7 @@ Deno.serve(async (request) => {
   // deux confirmations. C'est la seule trace qu'il en donne.
   if (!session || !utilisateur) {
     console.log(
-      '[2/3] une confirmation sur deux -- « Secure email change » est actif',
+      '[2/3] une confirmation sur deux, « Secure email change » est actif',
     );
     return fail(
       Code.pendingOther,
@@ -176,14 +176,14 @@ Deno.serve(async (request) => {
   }
 
   console.log(
-    `[2/3] jeton valide -- compte ${utilisateur.id}, ` +
+    `[2/3] jeton valide, compte ${utilisateur.id}, ` +
       `adresse desormais ${masque(utilisateur.email)}`,
   );
 
   // --- 3. Refermer la session que la verification a produite ---------------
   //
   // `local` et non `global` : le compte reste ouvert la ou il l'etait. Ce
-  // n'est pas une reprise en main, c'est un changement d'adresse -- fermer
+  // n'est pas une reprise en main, c'est un changement d'adresse, fermer
   // les appareils de quelqu'un qui corrige une faute de frappe serait une
   // punition.
   const administrateur = createClient(SUPABASE_URL!, SERVER_KEY!, {
@@ -201,7 +201,7 @@ Deno.serve(async (request) => {
     console.error(`Revocation incomplete : ${erreurRevocation.message}`);
   }
 
-  console.log(`[3/3] changement confirme -- compte ${utilisateur.id}`);
+  console.log(`[3/3] changement confirme, compte ${utilisateur.id}`);
 
   return json({ ok: true, email: utilisateur.email });
 });

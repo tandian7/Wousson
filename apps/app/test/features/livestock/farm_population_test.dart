@@ -9,7 +9,7 @@ import 'package:wousson/features/livestock/domain/livestock_event.dart';
 /// LA FERME LE PORTE, ni lot ni batiment : voir ADR-009.
 ///
 /// LE CALCUL N'EST PAS ICI. Il vit dans la vue PostgreSQL
-/// `farm_populations`, et c'est `supabase/tests/` qui le verifie -- sur la
+/// `farm_populations`, et c'est `supabase/tests/` qui le verifie, sur la
 /// vraie base, avec les vrais evenements. L'application se contente de lire
 /// ce que le serveur a calcule (ADR-008).
 ///
@@ -223,7 +223,7 @@ void main() {
       expect(population.layingRate(0), isNull);
     });
 
-    test('sans poule, le taux n’existe pas — il ne vaut pas zéro', () {
+    test('sans poule, le taux n’existe pas, il ne vaut pas zéro', () {
       // Afficher « 0 % » laisserait croire a une catastrophe alors qu il
       // n y a simplement aucune poule. Et diviser par zero donnerait un
       // infini, qui traverserait l interface jusqu a l ecran.
@@ -256,7 +256,7 @@ void main() {
     test('la clé d’idempotence part avec la saisie', () {
       // Le reseau peut couper apres que le serveur a ecrit mais avant que
       // la reponse arrive. Sans cette cle, le reessai creerait un doublon
-      // de mortalite -- et fausserait l effectif.
+      // de mortalite, et fausserait l effectif.
       final payload = event(LivestockEventType.mortality, 3).toPayload();
 
       expect(payload['operation_id'], isNotNull);

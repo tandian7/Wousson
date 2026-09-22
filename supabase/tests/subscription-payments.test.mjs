@@ -34,7 +34,7 @@ const ouvrir = (client, fournisseur = 'orange_money', plan = 'standard') =>
 
 /// Le reglement, tel qu'un webhook signe l'appelle. Hors usurpation : la
 /// fonction est reservee a `service_role`, et ces verifications portent sur
-/// ce qu'elle FAIT, non sur qui peut l'appeler -- teste separement.
+/// ce qu'elle FAIT, non sur qui peut l'appeler, teste separement.
 const regler = (client, params) =>
   client.query(
     `select public.settle_subscription_payment(
@@ -57,7 +57,7 @@ export async function run(client) {
   // ===================================================================
 
   // POINT DE DEPART POSE, NON SUPPOSE. La suite du verrou d'abonnement
-  // tourne avant celle-ci et laisse orgA dans un etat qui lui appartient --
+  // tourne avant celle-ci et laisse orgA dans un etat qui lui appartient,
   // parfois sans abonnement du tout. On repart d'une organisation
   // suspendue, le cas ou le rail sert vraiment.
   await client.query(
@@ -199,7 +199,7 @@ export async function run(client) {
   // ===================================================================
 
   // L'OFFRE A DEUX PRIX, PARCE QU'ELLE A DEUX PUBLICS : 150 000 GNF chez
-  // Orange Money, 17 EUR chez PayPal et Stripe -- le proprietaire d'une
+  // Orange Money, 17 EUR chez PayPal et Stripe, le proprietaire d'une
   // ferme guineenne vit souvent en Europe. La devise n'est jamais recue de
   // l'appelant : elle se deduit de ce que le fournisseur debite.
   const paypalOuvert = await asUser(client, ids.aManager, () =>
@@ -220,7 +220,7 @@ export async function run(client) {
   const referencePaypal = paypalOuvert.value.r.reference;
 
   // SANS TARIF DANS SA DEVISE, LE REFUS TOMBE A LA CREATION DE
-  // L'INTENTION, avec un message qui le dit -- et non a la page du
+  // L'INTENTION, avec un message qui le dit, et non a la page du
   // fournisseur, ou personne ne saurait pourquoi. On retire le tarif euro
   // le temps de l'eprouver, puisque c'est l'etat qu'a connu le produit
   // avant qu'un prix europeen soit publie.
@@ -568,8 +568,8 @@ export async function run(client) {
   // approuve arrive d abord, la capture ensuite. Deux evenements pour un
   // seul paiement.
   //
-  // Le premier ne doit rien prolonger -- un acheteur qui approuve puis
-  // abandonne obtiendrait un mois gratuit -- et le second doit prolonger
+  // Le premier ne doit rien prolonger, un acheteur qui approuve puis
+  // abandonne obtiendrait un mois gratuit, et le second doit prolonger
   // MALGRE le premier : c est la que se joue le passage par `processing`,
   // un statut que le rail ne traversait pas avant PayPal.
   const enDeuxTemps = await asUser(client, ids.aManager, () => ouvrir(client));

@@ -24,11 +24,11 @@ import 'collection_providers.dart';
 ///
 /// LA SAISIE LA PLUS IMPORTANTE DU PRODUIT. C'est ici que naissent les
 /// donnees dont tout le reste depend : le taux de ponte, le cout par
-/// alveole, la marge -- tout remonte a ce que le gestionnaire compte.
+/// alveole, la marge, tout remonte a ce que le gestionnaire compte.
 ///
 /// UNE PAR FERME ET PAR JOUR (ADR-009). Pas d'heure imposee : on ramasse
 /// quand on ramasse. La seule regle est qu'il n'y en a qu'une, et
-/// c'est la contrainte `egg_collections_one_per_day` qui la tient -- pas
+/// c'est la contrainte `egg_collections_one_per_day` qui la tient, pas
 /// cette feuille, qui se contente de le dire avant et apres.
 ///
 /// TROIS CONTRAINTES, toutes tirees de `docs/roles-access.md` :
@@ -39,7 +39,7 @@ import 'collection_providers.dart';
 ///   * une seule action principale.
 ///
 /// EXIGE LE RESEAU (ADR-008). La saisie va directement dans PostgreSQL. Le
-/// bouton attend donc la reponse -- et ce qu'il confirme ensuite est acquis,
+/// bouton attend donc la reponse, et ce qu'il confirme ensuite est acquis,
 /// non « en attente ».
 ///
 /// RENVOIE UN MESSAGE DE CONFIRMATION a l'ecran appelant, et se ferme.
@@ -64,8 +64,8 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
 
   /// Journee saisie. Aujourd'hui par defaut, mais RATTRAPABLE.
   ///
-  /// L'ecran imposait la date du jour. Une journee manquee -- maladie,
-  /// deplacement, telephone decharge -- ne s'enregistrait plus jamais, et
+  /// L'ecran imposait la date du jour. Une journee manquee, maladie,
+  /// deplacement, telephone decharge, ne s'enregistrait plus jamais, et
   /// le taux de ponte gardait un trou definitif que personne ne savait
   /// expliquer.
   DateTime _day = productionDay(DateTime.now());
@@ -240,7 +240,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
               ],
             ),
             // Le taux de ponte, tout de suite. C'est le seul chiffre qui
-            // dise si la journee est normale -- 907 oeufs ne veut
+            // dise si la journee est normale, 907 oeufs ne veut
             // rien dire, 85 % si.
             _LayingRate(farmId: widget.farmId, eggs: _total),
           ],
@@ -346,7 +346,7 @@ class _LayingRate extends ConsumerWidget {
 /// Choix de la journee saisie.
 ///
 /// AUJOURD'HUI PAR DEFAUT, ET C'EST LE CAS COURANT. Le selecteur ne sert
-/// qu'au rattrapage -- une journee manquee pour cause de maladie, de
+/// qu'au rattrapage, une journee manquee pour cause de maladie, de
 /// deplacement ou de telephone decharge. Sans lui, ce trou dans le taux de
 /// ponte restait definitif.
 ///
@@ -438,7 +438,7 @@ class _DayPicker extends StatelessWidget {
 ///
 /// ON NE DIT PAS « ERREUR ». Rien n'est casse et personne n'a rien fait de
 /// mal : un mois a ete arrete, et c'est une decision, pas une panne. La
-/// phrase indique donc aussi ce qui reste possible -- changer de date --
+/// phrase indique donc aussi ce qui reste possible, changer de date,
 /// et a qui s'adresser.
 class _MonthClosed extends StatelessWidget {
   const _MonthClosed({required this.day});

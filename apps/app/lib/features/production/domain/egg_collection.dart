@@ -9,7 +9,7 @@ export '../../livestock/domain/livestock_event.dart' show productionDay;
 /// UNE PAR FERME ET PAR JOUR (ADR-009). C'est une regle metier, pas un
 /// dedoublonnage : si deux personnes enregistrent la collecte du meme jour,
 /// ce ne sont pas deux exemplaires d'une meme saisie mais deux comptages
-/// concurrents -- donc un desaccord, qui doit remonter a l'utilisateur au
+/// concurrents, donc un desaccord, qui doit remonter a l'utilisateur au
 /// lieu d'etre tranche en silence.
 ///
 /// Aucune contrainte d'HEURE. On ramasse quand on ramasse ; ce qui

@@ -26,7 +26,7 @@ class WoussonErrorState extends StatelessWidget {
   /// Perte de reseau.
   ///
   /// NE RASSURE PLUS SUR LES SAISIES, et ce n'est pas un oubli. Cette
-  /// variante annoncait « vos saisies sont conservees sur cet appareil » --
+  /// variante annoncait « vos saisies sont conservees sur cet appareil »,
   /// c'etait vrai du temps de la file locale, ce ne l'est plus (ADR-008).
   /// Une saisie non partie est une saisie non enregistree, et le dire
   /// clairement vaut mieux qu'un faux reconfort qui ferait quitter l'ecran.

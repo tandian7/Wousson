@@ -16,7 +16,7 @@ import 'package:wousson/features/finance/presentation/receivables_screen.dart';
 /// avaient d'abord ete posees dans un defilement horizontal : sur un
 /// telephone, « regle », « restant » et « duree » sortaient de l'ecran, et
 /// rien n'indiquait qu'il fallait faire glisser. L'ecran affichait un nom
-/// de client et rien d'autre -- exactement ce qu'on ne vient pas y
+/// de client et rien d'autre, exactement ce qu'on ne vient pas y
 /// chercher.
 void main() {
   final balance = SaleBalance(
@@ -68,7 +68,7 @@ void main() {
 
     // Sur telephone, le libelle precede sa valeur sur la meme ligne. En
     // tableau, il passe en tete de colonne et prend la casse d'un
-    // en-tete -- d'ou deux graphies, verifiees separement.
+    // en-tete, d'ou deux graphies, verifiees separement.
     expect(find.text('Réglé'), findsOneWidget);
     expect(find.text('Restant'), findsOneWidget);
     expect(find.text('Durée'), findsOneWidget);

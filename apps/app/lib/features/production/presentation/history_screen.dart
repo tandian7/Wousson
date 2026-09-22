@@ -24,8 +24,8 @@ import 'correct_collection_sheet.dart';
 /// depuis Historique » pointait vers une page vide : l'application promettait
 /// une porte qui n'etait pas la.
 ///
-/// CORRIGER N'EST PAS SUPPRIMER. Une collecte se reprend -- 14 alveoles
-/// comptees au lieu de 15 -- mais rien ne s'efface : `production.update`
+/// CORRIGER N'EST PAS SUPPRIMER. Une collecte se reprend, 14 alveoles
+/// comptees au lieu de 15, mais rien ne s'efface : `production.update`
 /// modifie la ligne, et personne n'a de droit de suppression. C'est ce que
 /// PostgreSQL applique, pas seulement l'interface.
 ///

@@ -5,7 +5,7 @@ import 'package:wousson/features/finance/domain/period_closure.dart';
 /// Le calendrier des mois clos (ADR-016).
 ///
 /// CE QU'IL DECIDE : si l'ecran propose une correction, et s'il propose le
-/// bouton de cloture. Il n'APPLIQUE rien -- le verrou est serveur -- mais
+/// bouton de cloture. Il n'APPLIQUE rien, le verrou est serveur, mais
 /// une erreur ici donne soit un bouton qui mene a un refus, soit une ligne
 /// qu'on croit figee alors qu'elle ne l'est pas.
 void main() {
@@ -70,7 +70,7 @@ void main() {
     });
 
     // SANS CETTE BORNE, un responsable qui cloture le 3 tue son mois en
-    // cours -- et il n'y a pas de reouverture.
+    // cours, et il n'y a pas de reouverture.
     test('le mois en cours ne l’est pas', () {
       expect(ClosureCalendar.isElapsed(DateTime(2026, 10), now: now), isFalse);
     });

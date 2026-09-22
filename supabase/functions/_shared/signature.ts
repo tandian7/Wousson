@@ -2,8 +2,8 @@
 //
 // UN WEBHOOK NON SIGNE EST UNE PORTE OUVERTE SUR L'ABONNEMENT. Qui peut
 // poster sur `orange-money-webhook` se prolonge gratuitement : ces
-// fonctions tournent `verify_jwt = false` -- un operateur telecom n'a pas
-// de session Supabase -- et la signature est donc la SEULE autorisation.
+// fonctions tournent `verify_jwt = false`, un operateur telecom n'a pas
+// de session Supabase, et la signature est donc la SEULE autorisation.
 
 /**
  * Comparaison a temps constant.
@@ -11,7 +11,7 @@
  * `a === b` sur des chaines s'arrete au premier caractere different. Le
  * temps de reponse revele alors combien de caracteres etaient justes, et
  * une signature se devine octet par octet. Le cout de la mesure est
- * elevé -- il faut beaucoup de requetes -- mais il est fini, et
+ * elevé, il faut beaucoup de requetes, mais il est fini, et
  * l'alternative ne coute rien a ecrire.
  */
 export function equalsConstantTime(a: string, b: string): boolean {

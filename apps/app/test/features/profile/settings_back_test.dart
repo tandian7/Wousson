@@ -17,7 +17,7 @@ import 'package:wousson/features/profile/presentation/settings_screen.dart';
 /// existe parce que la propriete ne tient PAS toute seule : toute la
 /// navigation passe par `context.go`, qui REMPLACE l'ecran au lieu de
 /// l'empiler. Sans interception, le bouton retour d'Android quitterait
-/// l'application au lieu de revenir a la liste -- et quelqu'un qui perd sa
+/// l'application au lieu de revenir a la liste, et quelqu'un qui perd sa
 /// session en voulant fermer un reglage ne recommence pas.
 void main() {
   const phone = Size(390, 844);

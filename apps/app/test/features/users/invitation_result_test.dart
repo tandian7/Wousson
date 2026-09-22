@@ -6,7 +6,7 @@ import 'package:wousson/features/users/presentation/invite_member_sheet.dart';
 ///
 /// LE LIEN N'EST PAS UN RESULTAT NORMAL. Quand le courriel part, celui qui
 /// invite n'a rien a transmettre : il recoit une confirmation. Le lien
-/// n'existe que comme recours, quand l'envoi a manque -- sans lui,
+/// n'existe que comme recours, quand l'envoi a manque, sans lui,
 /// l'invitation serait creee et injoignable.
 void main() {
   group('Message d’échec', () {
@@ -65,8 +65,8 @@ void main() {
 
   group('Chaque cause d’échec se corrige ailleurs', () {
     // `email_not_sent` couvrait tout ce qui n etait pas un quota. Trois
-    // pannes qui se reglent a trois endroits differents -- SMTP du projet,
-    // cle serveur, liste de redirections -- portaient le meme mot, et
+    // pannes qui se reglent a trois endroits differents, SMTP du projet,
+    // cle serveur, liste de redirections, portaient le meme mot, et
     // aucune ne se distinguait de l autre a l ecran.
     test('le serveur nomme la cause, et le client la traduit', () {
       expect(

@@ -20,7 +20,7 @@ class ProfileRepository {
 
   /// Profil du compte connecte.
   ///
-  /// Retourne `null` quand personne n'est connecte -- l'appelant n'a alors
+  /// Retourne `null` quand personne n'est connecte, l'appelant n'a alors
   /// rien a afficher, et ce n'est pas une erreur.
   Future<UserProfile?> current() async {
     final userId = _client.auth.currentUser?.id;
@@ -57,7 +57,7 @@ class ProfileRepository {
   /// UN NOM NEUF A CHAQUE DEPOT, jamais `avatar.jpg` ecrase. Une URL
   /// signee reste valable le temps de sa signature : en reutilisant le
   /// meme objet, un lien encore vivant montrerait la nouvelle photo. Un
-  /// nom aleatoire rend l'ancien lien inoffensif -- il pointe vers un
+  /// nom aleatoire rend l'ancien lien inoffensif, il pointe vers un
   /// objet supprime.
   ///
   /// L'ANCIENNE EST EFFACEE APRES, PAS AVANT. Si le depot echoue, le
@@ -136,7 +136,7 @@ class ProfileRepository {
   /// Un echec de suppression ne doit pas defaire ce qui a reussi.
   ///
   /// Le fichier reste alors dans le bucket sans que rien n'y renvoie. Ce
-  /// n'est pas une fuite -- la policy le protege toujours -- seulement de
+  /// n'est pas une fuite, la policy le protege toujours, seulement de
   /// l'espace perdu, et c'est preferable a une erreur affichee apres un
   /// changement de photo qui, lui, a abouti.
   Future<void> _removeObject(String path) async {

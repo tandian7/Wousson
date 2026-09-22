@@ -16,7 +16,7 @@ import 'package:wousson/features/insights/domain/period_metrics.dart';
 ///
 /// ENTRE L'ICONE ET LE CHEVRON, il reste environ 250 px sur un telephone.
 /// « 4 200 000 GNF » y passait a la ligne, et la carte affichait un nombre
-/// coupe en deux -- « 4 200 » puis « 000 GNF ». Un montant lu sur deux
+/// coupe en deux, « 4 200 » puis « 000 GNF ». Un montant lu sur deux
 /// lignes se lit mal, et se retient faux.
 void main() {
   FinanceMetrics metric(double sales, double expenses) => FinanceMetrics(

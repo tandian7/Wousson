@@ -18,8 +18,8 @@ import '../../insights/presentation/period_selector.dart';
 ///
 /// UNE MARGE SANS SON CALCUL N'EST PAS UNE INFORMATION. C'est un nombre
 /// qu'on croit ou qu'on ne croit pas. L'ecran montre donc les trois lignes
-/// dans l'ordre ou elles s'enchainent -- ventes, moins depenses, egale
-/// marge -- et non la seule reponse.
+/// dans l'ordre ou elles s'enchainent, ventes, moins depenses, egale
+/// marge, et non la seule reponse.
 ///
 /// LE COUT PAR ALVEOLE EST ICI AUSSI. `CLAUDE.md` demande « cout de
 /// production reel par alveole et marge nette accessibles en moins de

@@ -2,7 +2,7 @@
 // en faire. Ils etaient ceux de l'agent terrain jusqu'a l'ADR-020.
 //
 // Ces verifications portent sur les DEUX ecrans qui viennent d'etre
-// construits -- Aliment et Historique -- et sur la regle produit qui les
+// construits, Aliment et Historique, et sur la regle produit qui les
 // encadre : le gestionnaire corrige, il ne supprime ni n'annule jamais.
 //
 // Elles existent parce que masquer un bouton n'est pas une securite. Si

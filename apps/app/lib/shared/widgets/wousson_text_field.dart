@@ -41,7 +41,7 @@ class WoussonTextField extends StatelessWidget {
   /// d'une ligne, et tout le tableau avec elle. Il devient donc un texte
   /// d'invite : toujours ecrit, jamais mobile.
   ///
-  /// C'est aussi lui qui NOMME le champ pour un lecteur d'ecran -- Flutter
+  /// C'est aussi lui qui NOMME le champ pour un lecteur d'ecran, Flutter
   /// pose l'invite comme etiquette quand il n'y a pas de libelle. Ajouter
   /// une etiquette par-dessus ferait annoncer le texte deux fois.
   const WoussonTextField.search({

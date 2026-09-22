@@ -1,7 +1,7 @@
 // La saisie datee : le passe est ouvert, demain est ferme.
 //
 // CE QUE CES TESTS FIGENT : aucune date passee n'est refusee, sur aucune
-// des six tables datees, par aucun chemin -- et une date future l'est,
+// des six tables datees, par aucun chemin, et une date future l'est,
 // toujours, y compris par un appel direct a l'API.
 //
 // LA FENETRE DE SAISIE A DISPARU (ADR-015). Elle refusait le cahier
@@ -66,7 +66,7 @@ export async function run(client) {
   }
 
   // TROIS MOIS ETAIT LE DEFAUT SUPPRIME. Ce cas le nomme : si une fenetre
-  // revenait -- une migration rejouee, un declencheur ressuscite --
+  // revenait, une migration rejouee, un declencheur ressuscite,
   // c'est ici qu'elle se verrait.
   const troisMois = await tenter(
     client,
@@ -149,8 +149,8 @@ export async function run(client) {
     );
 
     // LE REFUS PORTE BIEN SUR LA DATE : la meme ligne passe une fois
-    // ramenee dans le passe. Sans ce cas, un refus constant -- une
-    // colonne mal nommee, une contrainte oubliee -- passerait pour une
+    // ramenee dans le passe. Sans ce cas, un refus constant, une
+    // colonne mal nommee, une contrainte oubliee, passerait pour une
     // regle qui marche.
     const ancienne = await tenter(
       client,
@@ -208,8 +208,8 @@ export async function run(client) {
   group('Une correction qui ne touche pas la date reste possible');
   // ===================================================================
 
-  // SANS CE CAS, une ligne datee de demain -- posee avant ce declencheur,
-  // quand rien ne l'arretait -- deviendrait immodifiable : plus moyen de
+  // SANS CE CAS, une ligne datee de demain, posee avant ce declencheur,
+  // quand rien ne l'arretait, deviendrait immodifiable : plus moyen de
   // la confirmer, de la solder, ni de corriger le nom du client.
   const vieilleVente = await client.query(
     `insert into public.sales

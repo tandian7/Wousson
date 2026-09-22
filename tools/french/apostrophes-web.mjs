@@ -7,7 +7,7 @@
 // ne trouve pas « d’aide » : c'est le lecteur qui paie l'incoherence.
 //
 // CE QU'IL NE TOUCHE PAS : le code. Une apostrophe droite entre deux
-// lettres ne peut pas etre un delimiteur de chaine TypeScript -- celui-ci
+// lettres ne peut pas etre un delimiteur de chaine TypeScript, celui-ci
 // est precede d'un espace, d'une virgule ou d'une parenthese. Restent le
 // texte des chaines a guillemets doubles, les gabarits, le JSX, et les
 // echappements `\'` a l'interieur des chaines a guillemets simples.
@@ -55,5 +55,5 @@ for (const f of fichiers) {
 console.log(touches.join('\n'));
 console.log(
   `\n${total} apostrophe(s) dans ${touches.length} fichier(s)` +
-    (WRITE ? ' — appliquees.' : ". Relancer avec --write pour appliquer."),
+    (WRITE ? ', appliquees.' : ". Relancer avec --write pour appliquer."),
 );

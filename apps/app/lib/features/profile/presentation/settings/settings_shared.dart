@@ -12,7 +12,7 @@ import '../../../../app/theme/wousson_theme.dart';
 /// AUCUNE PROSE. Ces widgets ne portent plus de phrase d'explication : un
 /// libelle, une valeur, et rien entre les deux. Le texte explicatif
 /// occupait plus de place que ce qu'il decrivait, et il finissait par se
-/// lire comme du bruit -- donc par ne plus se lire du tout.
+/// lire comme du bruit, donc par ne plus se lire du tout.
 
 /// Le titre d'un panneau.
 class PanelHeader extends StatelessWidget {
@@ -72,7 +72,7 @@ class ReadOnlyField extends StatelessWidget {
           ),
           const SizedBox(height: WoussonSpacing.xs),
           Text(
-            filled ? value! : '—',
+            filled ? value! : 'Non renseigné',
             style: theme.textTheme.bodyLarge?.copyWith(
               color: filled
                   ? WoussonColors.bluePrimary

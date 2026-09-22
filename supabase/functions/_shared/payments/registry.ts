@@ -24,7 +24,7 @@ export const PROVIDERS: ReadonlyMap<string, PaymentProvider> = new Map(
  * L'adaptateur d'un code, ou `null`.
  *
  * `null` N'EST PAS UNE ERREUR DE PROGRAMMATION. `payment_providers` porte
- * des lignes sans adaptateur -- `manual`, `bank_transfer`, et les
+ * des lignes sans adaptateur, `manual`, `bank_transfer`, et les
  * operateurs pas encore branches. Elles ne sont pas proposees au client,
  * mais la fonction doit savoir le dire plutot que de lever.
  */

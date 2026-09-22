@@ -77,7 +77,7 @@ void main() {
 /// `avatars` ne comparent que lui : un chemin qui commence par
 /// l'identifiant de quelqu'un d'autre est refuse a l'ecriture. Ce test
 /// fige la convention parce qu'une divergence ne se verrait pas a la
-/// lecture -- le depot echouerait, sans dire pourquoi.
+/// lecture, le depot echouerait, sans dire pourquoi.
 void _cheminDeLaPhoto() {
   group('La photo de profil', () {
     test('le chemin commence par le compte', () {

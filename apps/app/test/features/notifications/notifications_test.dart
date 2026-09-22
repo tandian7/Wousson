@@ -351,7 +351,7 @@ void main() {
 
     // AUCUN INTERRUPTEUR POUR UN CANAL QUI N'ENVOIE RIEN. L'e-mail et le
     // SMS n'ont pas de fournisseur : les afficher ferait croire a un envoi.
-    // Le panneau ne l'explique plus a l'ecran -- il ne les montre pas, ce
+    // Le panneau ne l'explique plus a l'ecran, il ne les montre pas, ce
     // qui suffit.
     testWidgets('seul le canal interne à un interrupteur', (tester) async {
       final repository = FakeNotificationsRepository(

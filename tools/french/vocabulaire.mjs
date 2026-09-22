@@ -620,7 +620,7 @@ function monosyllabes(texte) {
  * REMET AUSSI CELLE QUI EST DROITE. `"Centre d'aide"` portait bien une
  * apostrophe, mais la touche du clavier, pas celle du francais. Une seule
  * forme doit circuler, sans quoi deux libelles voisins ne se ressemblent
- * pas -- et une recherche sur « d'aide » ne trouve pas « d’aide ».
+ * pas, et une recherche sur « d'aide » ne trouve pas « d’aide ».
  */
 function elider(texte) {
   return texte

@@ -7,9 +7,9 @@
 //
 // CE QU'IL PROUVE, ET QUE RIEN D'AUTRE NE PEUT PROUVER :
 //
-//   1. le jeton range par GoTrue n'est PAS prefixe `pkce_` -- c'est la
+//   1. le jeton range par GoTrue n'est PAS prefixe `pkce_`, c'est la
 //      cause premiere du bogue, et elle ne se voit qu'en base ;
-//   2. la confirmation ne rend AUCUNE session -- ni `access_token` ni
+//   2. la confirmation ne rend AUCUNE session, ni `access_token` ni
 //      `refresh_token` dans la reponse ;
 //   3. l'adresse bascule sur le MEME compte : meme identifiant, meme
 //      profil, meme role ;
@@ -17,7 +17,7 @@
 //   5. la session ouverte avant la demande est toujours valable apres.
 //
 // LE JETON EST LU EN BASE, PAS DANS UNE BOITE AUX LETTRES. C'est la valeur
-// exacte que le courriel transporte -- `{{ .TokenHash }}` rend
+// exacte que le courriel transporte, `{{ .TokenHash }}` rend
 // `email_change_token_new` tel quel. Passer par un vrai SMTP ferait
 // dependre le test du delai de distribution de Brevo, pour la meme preuve.
 //

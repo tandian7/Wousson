@@ -67,7 +67,7 @@ export interface PaymentProvider {
 
   /**
    * Cree une page de paiement, ou rend `null` si ce fournisseur n'en a
-   * pas -- un reglement dicte au telephone en est un. Le client voit alors
+   * pas, un reglement dicte au telephone en est un. Le client voit alors
    * sa reference, et le rail marche sans integration.
    */
   createCheckout(intent: CheckoutIntent): Promise<HostedCheckout | null>;

@@ -29,9 +29,9 @@ import 'users_providers.dart';
 /// DEUX GARDE-FOUS VIENNENT DU SERVEUR, pas de cet ecran :
 ///
 ///   * `app.guard_member_self_demotion` empeche de reduire son propre
-///     acces -- sans quoi un responsable pourrait se verrouiller dehors ;
+///     acces, sans quoi un responsable pourrait se verrouiller dehors ;
 ///   * `app.guard_last_active_manager` empeche de retirer le dernier
-///     responsable actif -- une organisation sans responsable ne pourrait
+///     responsable actif, une organisation sans responsable ne pourrait
 ///     plus jamais inviter personne.
 ///
 /// L'ecran masque ces actions quand il les sait vaines, mais c'est

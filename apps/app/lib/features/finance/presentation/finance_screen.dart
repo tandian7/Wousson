@@ -23,13 +23,13 @@ import 'finance_providers.dart';
 ///
 /// LES QUATRE DESTINATIONS EXISTAIENT DEJA. Ventes, Depenses et Creances
 /// sont les ecrans du gestionnaire, lus ici sans leurs boutons d'ecriture
-/// -- ces boutons se gouvernent a l'interieur des ecrans, sur
+/// ces boutons se gouvernent a l'interieur des ecrans, sur
 /// `finance.create`, que le responsable n'a pas. Rien n'est duplique pour
 /// autant : c'est le meme ecran, avec un droit different.
 ///
 /// LA MAILLE VIENT DU SELECTEUR PARTAGE. Jour, semaine, mois, annee
 /// (ADR-010). Elle est commune a tout le produit : changer de maille ici
-/// la change aussi pour la Production, ce qui est le comportement voulu --
+/// la change aussi pour la Production, ce qui est le comportement voulu,
 /// on compare une periode, pas un ecran.
 ///
 /// PLUSIEURS DEVISES SONT PLUSIEURS BLOCS, jamais un total. Additionner
@@ -191,7 +191,7 @@ class _CurrencyBlock extends StatelessWidget {
 /// Ce qui reste du ne depend pas de la maille choisie. Une facture impayee
 /// de mars est toujours impayee en juin, et l'afficher « du mois »
 /// laisserait croire qu'elle s'efface avec le calendrier. Elle se lit donc
-/// sur `sale_balances`, hors periode -- comme le stock disponible sur
+/// sur `sale_balances`, hors periode, comme le stock disponible sur
 /// l'ecran d'indicateurs.
 class _ReceivablesCard extends ConsumerWidget {
   const _ReceivablesCard({required this.farmId, required this.currency});
@@ -211,7 +211,7 @@ class _ReceivablesCard extends ConsumerWidget {
       // « TOTAL DU » fait partie du NOM de l'indicateur, ce n'est pas une
       // note explicative. Les trois autres cartes portent un montant de
       // periode ; celle-ci porte un etat. Sans ce mot, « Creances 4 200 000 »
-      // se lit comme « du mois », ce qui est faux -- et c'est le genre de
+      // se lit comme « du mois », ce qui est faux, et c'est le genre de
       // faux qu'aucun ecran ne rattrape ensuite.
       label: 'Total des créances',
       value: outstanding == null ? null : formatAmount(outstanding, currency),
@@ -241,7 +241,7 @@ class _IndicatorCard extends StatelessWidget {
   /// sont quatre lignes de bruit.
   final String label;
 
-  /// `null` affiche « — ». Une donnee absente n'est pas un zero.
+  /// `null` affiche «, ». Une donnee absente n'est pas un zero.
   final String? value;
 
   final IconData icon;
@@ -278,7 +278,7 @@ class _IndicatorCard extends StatelessWidget {
                 // de chiffres coupees au milieu d'un nombre.
                 //
                 // Il RETRECIT plutot que de se couper : sur un montant,
-                // une ellipse est pire que rien -- on croit lire un chiffre
+                // une ellipse est pire que rien, on croit lire un chiffre
                 // et on en lit un autre.
                 Align(
                   alignment: Alignment.centerLeft,
@@ -286,7 +286,7 @@ class _IndicatorCard extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      value ?? '—',
+                      value ?? 'Non calculé',
                       maxLines: 1,
                       softWrap: false,
                       style: theme.textTheme.headlineSmall?.copyWith(

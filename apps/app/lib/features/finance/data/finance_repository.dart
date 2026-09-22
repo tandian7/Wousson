@@ -198,7 +198,7 @@ class FinanceRepository {
   /// Remet une depense annulee dans les comptes.
   ///
   /// Une annulation se rattrape : sans cela, un clic de trop couterait une
-  /// ressaisie complete. Elle revient CONFIRMEE -- on ne sait pas si elle
+  /// ressaisie complete. Elle revient CONFIRMEE, on ne sait pas si elle
   /// etait brouillon avant, et la remettre en brouillon la sortirait des
   /// totaux sans le dire.
   Future<Expense> restoreExpense(Expense expense) =>
@@ -225,7 +225,7 @@ class FinanceRepository {
   /// Depose un justificatif et le rattache a une depense.
   ///
   /// DEUX ECRITURES : le fichier dans Storage, puis la ligne
-  /// `attachments`. Si la seconde echoue, le fichier reste orphelin -- on
+  /// `attachments`. Si la seconde echoue, le fichier reste orphelin, on
   /// le retire alors, faute de quoi il occuperait le bucket sans qu'aucun
   /// ecran ne puisse le montrer ni le supprimer.
   ///

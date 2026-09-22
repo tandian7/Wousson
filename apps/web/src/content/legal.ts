@@ -768,7 +768,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Pour toute question relative aux présentes conditions : ' +
-              `Badiar Tech, Koundara, République de Guinée — ${CONTACT}`,
+              `Badiar Tech, Koundara, République de Guinée, ${CONTACT}`,
           },
         ],
       },

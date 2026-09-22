@@ -140,7 +140,7 @@ class _SaleCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     // Toucher une vente ouvre ses reglements : pour encaisser ce qui reste
-    // du, et -- une fois soldee -- pour retrouver le recu d'un reglement
+    // du, et, une fois soldee, pour retrouver le recu d'un reglement
     // que le client conteste. La correction de la vente elle-meme passe par
     // le menu, parce qu'elle est plus rare et plus lourde de consequences.
     final owing = balance != null && !balance!.isSettled;
@@ -273,7 +273,7 @@ class _SaleCard extends StatelessWidget {
 /// SORTIR UNE VENTE DEJA ENCAISSEE EST REFUSE PAR LE SERVEUR
 /// (`app.guard_sale_covers_payments`) : l'argent recu se retrouverait
 /// rattache a une vente que plus aucun total ne compte. Le message le dit,
-/// et l'ecran le laisse passer tel quel plutot que de le reformuler ici --
+/// et l'ecran le laisse passer tel quel plutot que de le reformuler ici,
 /// deux redactions de la meme regle finissent par diverger.
 class _SaleMenu extends ConsumerStatefulWidget {
   const _SaleMenu({required this.sale, required this.farmId});
@@ -414,7 +414,7 @@ class _SettlementBadge extends StatelessWidget {
     final b = balance;
 
     // Pas de solde : la vente est en brouillon, donc absente de la vue des
-    // creances. On ne dit ni « payee » ni « due » -- on dit ce qu'elle est.
+    // creances. On ne dit ni « payee » ni « due », on dit ce qu'elle est.
     if (b == null) {
       return const WoussonBadge(
         label: 'Brouillon',
@@ -444,7 +444,7 @@ class _SettlementBadge extends StatelessWidget {
 /// « 12 alveoles », « 8 poules », « 40 kg de fiente ».
 ///
 /// LE PRODUIT N'EST NOMME QUE S'IL AJOUTE QUELQUE CHOSE. « Alveoles » et
-/// « poules » designent deja ce qui est vendu ; « 40 kg », non -- il faut
+/// « poules » designent deja ce qui est vendu ; « 40 kg », non, il faut
 /// alors dire de quoi. La regle est la meme partout : on n'ecrit pas deux
 /// fois la meme information de part et d'autre d'un separateur.
 String _describeSale(Sale sale) {

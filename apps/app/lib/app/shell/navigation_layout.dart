@@ -79,8 +79,8 @@ abstract final class NavigationLayouts {
   /// navigation sur les deux actions les plus frequentes du role.
   ///
   /// « ACTIVITE » A ETE RETIRE. Cet ecran montrait exactement ce que les
-  /// notifications signalent -- collecte manquante, stock sous le seuil,
-  /// creance en retard -- et sa cloche d'onglet ne se distinguait pas de
+  /// notifications signalent, collecte manquante, stock sous le seuil,
+  /// creance en retard, et sa cloche d'onglet ne se distinguait pas de
   /// celle de la barre haute. Deux ecrans pour le meme contenu obligeaient
   /// a choisir entre deux portes identiques.
   ///
@@ -92,7 +92,7 @@ abstract final class NavigationLayouts {
   /// Aliment, Historique et Mortalites n'ont pas trouve de place : la barre
   /// est pleine a cinq, et ils vivent dans « Autres fonctionnalites ». La
   /// mortalite est un geste QUOTIDIEN hors de la barre, ce qui reste le
-  /// defaut connu du produit -- sa fusion dans l'ecran Collecte est la
+  /// defaut connu du produit, sa fusion dans l'ecran Collecte est la
   /// piste, pas une entree de plus.
   static const List<AppTab> farmOperator = <AppTab>[
     AppTab(
@@ -180,8 +180,8 @@ abstract final class NavigationLayouts {
   /// L'ADR-004 pose que l'administrateur Wousson n'appartient a aucune
   /// organisation. Il ne gere donc ni l'equipe d'une ferme, ni ses roles
   /// internes, ni ses reglages : ce sont les affaires du responsable
-  /// client. Ce qui l'en separe n'est pas un droit -- il possede
-  /// `users.manage`, il lui faut designer un responsable -- mais un
+  /// client. Ce qui l'en separe n'est pas un droit, il possede
+  /// `users.manage`, il lui faut designer un responsable, mais un
   /// PERIMETRE, declare dans `NavigationScope`.
   ///
   /// **Fermes** est ici un annuaire de PLATEFORME : toutes les fermes,
@@ -195,7 +195,7 @@ abstract final class NavigationLayouts {
       path: '/organizations',
       // « Clients » et non « Organisations » : treize caracteres ne tiennent
       // pas dans un rail compact. Et c'est le mot que l'equipe emploie
-      // reellement — « combien de clients ? ». La table reste
+      // reellement, « combien de clients ? ». La table reste
       // `organizations`, la route aussi : le vocabulaire de l'interface n'a
       // pas a copier celui du schema.
       label: 'Clients',

@@ -26,7 +26,7 @@ import 'package:wousson/features/users/presentation/users_providers.dart';
 /// pour tout le monde, session valide comprise.
 ///
 /// Chaque invite lisait « connectez-vous d'abord », son seul bouton le
-/// deposait sur l'accueil, et il y trouvait « Aucun acces » -- alors que
+/// deposait sur l'accueil, et il y trouvait « Aucun acces », alors que
 /// son invitation etait bonne et son compte authentifie.
 ///
 /// Le premier test rejoue exactement cette situation : un flux qui porte
@@ -429,8 +429,8 @@ void main() {
   });
 
   group('Chaque refus dit quoi faire', () {
-    // QUATRE REFUS, QUATRE CONDUITES. Un message unique -- « expiree ou
-    // deja utilisee » -- laissait l'invite sans rien a tenter.
+    // QUATRE REFUS, QUATRE CONDUITES. Un message unique, « expiree ou
+    // deja utilisee », laissait l'invite sans rien a tenter.
     final cas = <(InvitationRefusal, String)>[
       (InvitationRefusal.expired, 'Cette invitation a expiré.'),
       (InvitationRefusal.alreadyUsed, 'déjà été utilisée'),

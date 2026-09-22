@@ -10,7 +10,7 @@ import 'package:wousson/core/errors/user_message.dart';
 ///
 /// Rien de ce que PostgreSQL redige ne doit atteindre l'ecran : ses
 /// messages nomment des tables, des colonnes et des contraintes, et son
-/// champ `details` recopie la ligne refusee -- donc des montants, des
+/// champ `details` recopie la ligne refusee, donc des montants, des
 /// effectifs, des adresses.
 ///
 /// Mais tout ce que les fonctions du projet redigent doit l'atteindre :

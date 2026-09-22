@@ -65,7 +65,7 @@ abstract interface class PlatformRepository {
   /// CE SONT LES MENTIONS DES PIECES QU'IL EMET : raison sociale, forme
   /// juridique, NIF, RCCM, regime fiscal, adresse, telephone, courriel.
   /// Elles restent a l'equipe Wousson parce qu'elles engagent chaque
-  /// facture deja imprimee -- un NIF corrige apres coup rendrait faux tout
+  /// facture deja imprimee, un NIF corrige apres coup rendrait faux tout
   /// ce qui est sorti avant.
   ///
   /// Un champ absent de [changes] n'est pas touche ; une chaine vide efface
@@ -86,7 +86,7 @@ abstract interface class PlatformRepository {
   /// Ferme ou rouvre une ferme.
   ///
   /// DESACTIVER, JAMAIS SUPPRIMER. Une ferme porte des collectes, des
-  /// mortalites, des ventes -- tout un historique qui doit rester lisible.
+  /// mortalites, des ventes, tout un historique qui doit rester lisible.
   /// La supprimer emporterait des annees de saisies, et il n'existe
   /// d'ailleurs aucune policy de suppression sur `farms` : le refus est
   /// dans le schema, pas seulement dans l'interface.
@@ -142,7 +142,7 @@ class SupabasePlatformRepository implements PlatformRepository {
     // de la reponse, et c'est ce qui a ouvert DEUX organisations « Lamine
     // CISSE » le 4 septembre 2026 : la fonction avait cree l'organisation
     // et envoye le courriel, le client trebuchait en relisant sa reponse,
-    // et le repli recreait tout -- en annoncant un envoi manque.
+    // et le repli recreait tout, en annoncant un envoi manque.
     //
     // Une organisation n'a pas de contrainte d'unicite qui rattraperait le
     // doublon. La lecture ne doit donc jamais retomber sur la creation.

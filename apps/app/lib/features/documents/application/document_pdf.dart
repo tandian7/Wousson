@@ -11,11 +11,11 @@ import '../domain/legal_identity.dart';
 ///
 /// POLICES INTEGREES AU FORMAT, PAS EMBARQUEES. Helvetica fait partie des
 /// polices que tout lecteur PDF possede : le fichier reste leger, s'ouvre
-/// partout, et ne depend pas d'un fichier de fonte a charger -- ce qui
+/// partout, et ne depend pas d'un fichier de fonte a charger, ce qui
 /// echouerait silencieusement sur un appareil ou l'asset manque.
 ///
-/// CE QUE CELA COUTE : l'encodage WinAnsi, qui couvre le latin accentue --
-/// « Conde », « Aissatou », « Barry » s'impriment correctement -- mais pas
+/// CE QUE CELA COUTE : l'encodage WinAnsi, qui couvre le latin accentue,
+/// « Conde », « Aissatou », « Barry » s'impriment correctement, mais pas
 /// au-dela. Un nom de client en alphabet non latin ne sortirait pas juste.
 /// Le jour ou ce cas se presente, la reponse est d'embarquer une fonte
 /// complete, pas de rogner la saisie. `dart_pdf` avertit a chaque rendu
@@ -137,7 +137,7 @@ pw.Widget _header(BusinessDocument document) {
 /// Les mentions qui rendent l'emetteur identifiable.
 ///
 /// Une mention absente ne laisse pas une etiquette vide : elle disparait.
-/// « NIF : » suivi de rien vaut moins que rien -- il annonce un manque au
+/// « NIF : » suivi de rien vaut moins que rien, il annonce un manque au
 /// lieu de le taire, sur le document que le client garde.
 List<String> _issuerLines(LegalIdentity issuer) => <String>[
   if (issuer.address != null) issuer.address!,

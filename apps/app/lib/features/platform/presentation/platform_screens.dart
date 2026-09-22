@@ -36,7 +36,7 @@ final _auditProvider = FutureProvider<List<AuditEntry>>((ref) {
 ///
 /// LA CHAINE D'ENCAISSEMENT EXISTE DESORMAIS (ADR-019) : le client ouvre
 /// une intention depuis `/subscription`, et un webhook signe prolonge sa
-/// periode. Cet ecran-ci n'en devient pas ecrivant pour autant --
+/// periode. Cet ecran-ci n'en devient pas ecrivant pour autant,
 /// `set_subscription` reste le chemin de l'equipe Wousson, pour un
 /// reglement recu autrement qu'a travers un rail branche.
 class SubscriptionsScreen extends ConsumerWidget {
@@ -176,8 +176,8 @@ class _SubscriptionCard extends StatelessWidget {
 /// colonne `is_platform_actor` le dit, et cet ecran la met en avant plutot
 /// que de la noyer dans une liste.
 ///
-/// AUCUNE DONNEE METIER ICI. On lit l'action et le type d'objet -- « une
-/// vente a ete creee » -- jamais son contenu. Le journal dit QUE quelque
+/// AUCUNE DONNEE METIER ICI. On lit l'action et le type d'objet, « une
+/// vente a ete creee », jamais son contenu. Le journal dit QUE quelque
 /// chose s'est passe, pas COMBIEN.
 ///
 /// TODO(PRODUCTION): le filtre par organisation et par periode. Cent

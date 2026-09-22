@@ -14,7 +14,7 @@ import 'collection_providers.dart';
 /// Correction d'une collecte deja enregistree.
 ///
 /// LES COMPTEURS PARTENT DE LA VALEUR SAISIE, pas de zero. On corrige une
-/// erreur de comptage -- 14 alveoles au lieu de 15 -- on ne resaisit pas
+/// erreur de comptage, 14 alveoles au lieu de 15, on ne resaisit pas
 /// la journee. Repartir de zero l'obligerait a tout recompter de tete et
 /// produirait une seconde erreur pour en corriger une premiere.
 ///

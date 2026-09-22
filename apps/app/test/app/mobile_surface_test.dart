@@ -10,7 +10,7 @@ import 'package:wousson/core/permissions/roles.dart';
 ///
 /// « UNE PAGE PAR FONCTIONNALITE, CA FAIT TROP. » Un responsable trouvait
 /// six entrees dans « Autres fonctionnalites », dont quatre menaient a des
-/// ecrans que son onglet portait deja -- Creances et Marges etaient meme
+/// ecrans que son onglet portait deja, Creances et Marges etaient meme
 /// atteignables en un geste depuis Finances.
 ///
 /// La regle est desormais : un ecran rattache a un onglet ne figure plus

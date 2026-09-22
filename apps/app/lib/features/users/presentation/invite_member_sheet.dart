@@ -65,7 +65,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
 
     // UN GESTIONNAIRE SANS FERME N'A RIEN A OUVRIR. Son perimetre est une
     // ferme :
-    // sans rattachement, il se connecte et RLS ne lui rend aucune ligne --
+    // sans rattachement, il se connecte et RLS ne lui rend aucune ligne,
     // il voit un produit vide sans savoir pourquoi.
     if (_role.needsFarm && _farmId == null) {
       setState(() => _error = 'Choisissez la ferme de rattachement.');
@@ -114,7 +114,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
         error,
         action: 'L’invitation n’a pas pu être créée.',
       );
-      debugPrint('invite_member: ${failure.kind.name} -- ${failure.technical}');
+      debugPrint('invite_member: ${failure.kind.name} : ${failure.technical}');
 
       if (!mounted) return;
       setState(() {
@@ -470,7 +470,7 @@ class _InvitationLink extends StatelessWidget {
 ///
 /// LES FERMES VIENNENT DU SERVEUR, filtrees par RLS : on ne peut rattacher
 /// quelqu'un qu'a une ferme qu'on lit soi-meme. Aucun filtre client n'est
-/// pose -- ce serait faire du filtre une frontiere de securite.
+/// pose, ce serait faire du filtre une frontiere de securite.
 class _FarmPicker extends ConsumerWidget {
   const _FarmPicker({
     required this.value,

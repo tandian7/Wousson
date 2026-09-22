@@ -89,7 +89,7 @@ class CollectionsRepository {
   ///
   /// Refuse si la ferme a deja la sienne. La regle est portee cote serveur
   /// par `egg_collections_one_per_day` ; la verifier aussi ici n'est pas
-  /// une duplication de securite mais une politesse -- et le serveur reste
+  /// une duplication de securite mais une politesse, et le serveur reste
   /// le juge en cas de course entre deux appareils.
   Future<EggCollection> record({
     required String organizationId,

@@ -18,7 +18,7 @@ import 'settings/settings_shared.dart';
 /// s'ecrivent : `profiles_update` borne l'ecriture a `id = auth.uid()`.
 /// Le role et la ferme se lisent : ils viennent de
 /// `current_user_context()`, resolus par le serveur, et se changent par
-/// une invitation ou un rattachement -- jamais par ce formulaire.
+/// une invitation ou un rattachement, jamais par ce formulaire.
 class ProfilePanel extends ConsumerStatefulWidget {
   const ProfilePanel({super.key});
 
@@ -152,8 +152,8 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
           const SizedBox(height: WoussonSpacing.md),
         ],
 
-        // RIEN APRES LE BOUTON. Ce qui suivait -- role, organisation,
-        // ferme rattachee -- se lisait sous une action d'ecriture, ce qui
+        // RIEN APRES LE BOUTON. Ce qui suivait, role, organisation,
+        // ferme rattachee, se lisait sous une action d'ecriture, ce qui
         // laissait croire que « Enregistrer » les concernait aussi. Ils
         // viennent du serveur et ne se changent pas ici.
         WoussonButton.primary(

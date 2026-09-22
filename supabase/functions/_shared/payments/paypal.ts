@@ -9,7 +9,7 @@
 // UN ORDRE APPROUVE N'EST PAS UN ORDRE ENCAISSE. PayPal cree l'ordre,
 // l'acheteur l'approuve, et l'argent ne bouge que si LE MARCHAND capture.
 // Personne d'autre ne peut le faire, et un ordre approuve mais jamais
-// capture expire en silence -- le client aurait paye pour rien. C'est ce
+// capture expire en silence, le client aurait paye pour rien. C'est ce
 // que fait [finalize], depuis le webhook et non depuis le retour du
 // navigateur : un acheteur qui ferme son onglet apres avoir approuve doit
 // etre encaisse quand meme.
@@ -262,7 +262,7 @@ export const paypalProvider: PaymentProvider = {
       return { ...event, reason: 'deja capture' };
     }
 
-    // Tout autre refus est definitif -- moyen decline, ordre expire. Le
+    // Tout autre refus est definitif, moyen decline, ordre expire. Le
     // consigner arrete les rejeux et le dit a l'ecran, au lieu de laisser
     // « en attente » devant un paiement qui n'arrivera jamais.
     console.error(`[paypal] capture refusee (${response.status}) : ${detail}`);

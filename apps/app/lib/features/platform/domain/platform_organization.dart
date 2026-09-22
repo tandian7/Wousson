@@ -66,7 +66,7 @@ class PlatformOrganization {
   final int pendingInvitations;
 
   /// Identite legale. Elle ne sert pas a l'application : elle sert aux
-  /// pieces que le client emet -- facture, recu, bon d'entree et de sortie.
+  /// pieces que le client emet, facture, recu, bon d'entree et de sortie.
   final String? legalName;
   final String? legalForm;
   final String? taxId;

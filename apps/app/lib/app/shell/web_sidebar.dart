@@ -149,8 +149,8 @@ class _Header extends StatelessWidget {
 
     // REPLIE, LA MARQUE PASSE AU-DESSUS DU BOUTON.
     //
-    // Cote a cote, ils se partageaient 44 px -- 76 px de barre moins les
-    // marges -- dont le bouton en prenait quarante a lui seul. Il restait
+    // Cote a cote, ils se partageaient 44 px, 76 px de barre moins les
+    // marges, dont le bouton en prenait quarante a lui seul. Il restait
     // quatre pixels a la marque, qui s'ecrasait jusqu'a disparaitre.
     //
     // L'un sous l'autre, chacun a la largeur entiere. La barre gagne une

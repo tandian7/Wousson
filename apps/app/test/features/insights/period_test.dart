@@ -4,8 +4,8 @@ import 'package:wousson/features/insights/domain/period.dart';
 /// Le selecteur de maille propose trois options, pas quatre.
 ///
 /// LA SEMAINE A ETE RETIREE. Elle produisait des libelles de barres
-/// illisibles -- douze « 14/03 » a la suite, indistinguables d'une maille
-/// jour -- et personne ne pilote une ferme a la semaine : on compte la
+/// illisibles, douze « 14/03 » a la suite, indistinguables d'une maille
+/// jour, et personne ne pilote une ferme a la semaine : on compte la
 /// journee, on arbitre au mois, on compare a l'annee.
 ///
 /// `period_grain` garde `'week'` cote PostgreSQL, et c'est voulu : retirer

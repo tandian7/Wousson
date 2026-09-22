@@ -59,7 +59,7 @@ void main() {
               organizationId: 'org',
               organizationName: 'Ferme test',
               // Le GESTIONNAIRE : c'est lui qui tient les ecritures, donc
-              // lui qui doit voir le menu -- ou son absence.
+              // lui qui doit voir le menu, ou son absence.
               role: OrgRole.farmOperator,
               status: MemberStatus.active,
               farmIds: <String>{'farm-1'},

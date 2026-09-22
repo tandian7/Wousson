@@ -11,7 +11,7 @@ import 'package:wousson/features/inventory/domain/inventory.dart';
 /// numero que le serveur a pose, les montants que la base a retenus, et
 /// elle refuse d'exister quand l'ecriture n'a pas encore ete confirmee.
 /// Une facture de brouillon serait une facture sans numero, donc un trou
-/// dans la suite -- et une suite trouee se fait rejeter en bloc.
+/// dans la suite, et une suite trouee se fait rejeter en bloc.
 void main() {
   const orgId = 'org-1';
   const farmId = 'farm-1';
@@ -257,7 +257,7 @@ void main() {
   });
 
   group('Bon d’entrée et bon de sortie', () {
-    // LE SENS VIENT DU TYPE, jamais du signe de la quantite -- meme regle
+    // LE SENS VIENT DU TYPE, jamais du signe de la quantite, meme regle
     // que dans la base, ou la quantite est toujours positive.
     test('un achat produit un bon d’entrée', () {
       final document = voucherFor(

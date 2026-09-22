@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// Quatre dimensions, quatre formes. Les regrouper en une seule classe
 /// fourre-tout obligerait chaque ecran a savoir quels champs sont
-/// renseignes -- et un jour l'un d'eux lirait un zero pour une absence.
+/// renseignes, et un jour l'un d'eux lirait un zero pour une absence.
 ///
 /// Voir `docs/architecture/ADR-010-suivi-par-periode.md`.
 
@@ -59,7 +59,7 @@ class ProductionMetrics {
   ///
   /// Distingue « aucune ponte » de « personne n'a compte ». Sans lui, un
   /// mois a zero oeuf serait indiscernable d'un mois ou personne n'a saisi
-  /// -- et les deux appellent des reactions opposees.
+  /// et les deux appellent des reactions opposees.
   final int collectionDays;
 
   /// Null quand l'effectif de la periode est nul : un taux n'existe pas
@@ -254,7 +254,7 @@ double? _double(Object? value) => switch (value) {
   final num n => n.toDouble(),
   // PostgreSQL rend les `numeric` sous forme de chaine pour ne pas perdre
   // de precision. Les lire comme des nombres directement donnerait `null`
-  // en silence -- donc un ecran vide sans erreur.
+  // en silence, donc un ecran vide sans erreur.
   final String s => double.tryParse(s),
   _ => null,
 };

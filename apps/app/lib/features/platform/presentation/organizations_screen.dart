@@ -124,7 +124,7 @@ class OrganizationsScreen extends ConsumerWidget {
 /// par une, le responsable, et les actions.
 ///
 /// UNE SEULE ALERTE SURVIT A LA LISTE : l'absence de responsable actif.
-/// Elle bloque l'organisation -- plus personne ne peut inviter -- et c'est
+/// Elle bloque l'organisation, plus personne ne peut inviter, et c'est
 /// le seul defaut qui merite d'etre crie avant qu'on ouvre la fiche.
 class _OrganizationCard extends StatelessWidget {
   const _OrganizationCard({required this.organization});

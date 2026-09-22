@@ -80,7 +80,7 @@ export default function AboutPage() {
           <p>
             Le coût réel d&apos;une alvéole demande de croiser l&apos;aliment
             consommé, le cheptel présent et la ponte de la période. Le calcul
-            n&apos;est pas difficile, il est fastidieux — et donc il n&apos;est
+            n&apos;est pas difficile, il est fastidieux, et donc il n&apos;est
             pas fait. L&apos;exploitant sait combien il vend, rarement combien
             il gagne.
           </p>

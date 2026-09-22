@@ -212,7 +212,7 @@ export function LinkCard({
         className={`group flex h-full flex-col rounded-card border border-blue-light-2 bg-surface p-6 shadow-card transition-[box-shadow,translate,border-color] duration-300 hover:-translate-y-1 hover:border-blue-primary hover:shadow-raised ${FOCUS}`}
       >
         {meta ? (
-          <span className="text-xs font-medium tracking-wide text-blue-primary/60 uppercase">
+          <span className="text-sm font-semibold text-blue-primary/70">
             {meta}
           </span>
         ) : null}
@@ -220,12 +220,6 @@ export function LinkCard({
         <p className="mt-2 flex-1 text-sm leading-relaxed text-blue-primary/75">
           {description}
         </p>
-        <span
-          aria-hidden="true"
-          className="mt-4 text-sm font-medium text-blue-primary transition-transform duration-300 group-hover:translate-x-1"
-        >
-          Découvrir →
-        </span>
       </Link>
     </li>
   );

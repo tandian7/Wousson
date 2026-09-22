@@ -38,7 +38,7 @@ class PeriodClosure {
 /// correction : quels mois de cette ferme sont fermes.
 ///
 /// LE VERROU RESTE SERVEUR. Ce calendrier ne l'applique pas, il l'annonce
-/// plus tot -- un bouton qui mene a un refus est une promesse trahie. Un
+/// plus tot, un bouton qui mene a un refus est une promesse trahie. Un
 /// client qui l'ignorerait se heurterait au declencheur, et c'est la que
 /// la regle tient.
 @immutable
@@ -75,7 +75,7 @@ class ClosureCalendar {
   /// l'ecran l'annonce pour ne pas proposer un bouton qui refuserait.
   ///
   /// Sans elle, un responsable qui cloture le 2 du mois tue son mois en
-  /// cours -- et il n'y a pas de reouverture.
+  /// cours, et il n'y a pas de reouverture.
   static bool isElapsed(DateTime month, {DateTime? now}) {
     final reference = now ?? DateTime.now();
     return monthOf(month).isBefore(monthOf(reference));
@@ -83,8 +83,8 @@ class ClosureCalendar {
 
   /// Ce mois peut-il etre arrete maintenant ?
   ///
-  /// La regle d'ORDRE -- aucun mois anterieur porteur de donnees ne doit
-  /// rester ouvert -- n'est pas verifiee ici : elle demande de connaitre
+  /// La regle d'ORDRE, aucun mois anterieur porteur de donnees ne doit
+  /// rester ouvert, n'est pas verifiee ici : elle demande de connaitre
   /// les ecritures de la ferme, que cet objet ne porte pas. Le serveur la
   /// tient, et son refus nomme le mois a clore en premier.
   bool canClose(DateTime month, {DateTime? now}) =>

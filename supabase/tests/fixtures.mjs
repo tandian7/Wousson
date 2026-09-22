@@ -23,7 +23,7 @@ export const ids = {
   aOperator: 'a0000000-0000-4000-8000-00000000aa02',
 
   // Second gestionnaire de la meme ferme. Il etait l'agent terrain
-  // jusqu'a l'ADR-020 ; il garde son role de temoin -- deux membres d'une
+  // jusqu'a l'ADR-020 ; il garde son role de temoin, deux membres d'une
   // meme ferme qui ne doivent pas se confondre.
   aOperator2: 'a0000000-0000-4000-8000-00000000aa03',
   aSuspended: 'a0000000-0000-4000-8000-00000000aa04',
@@ -65,7 +65,7 @@ for (const [key, value] of Object.entries(ids)) {
 
 // L'ADRESSE EST CONFIRMEE, comme celle de n'importe quel compte reel :
 // `enable_signup = false` ferme l'inscription libre, et le seul chemin de
-// creation -- l'invitation GoTrue -- confirme l'adresse au clic du lien.
+// creation, l'invitation GoTrue, confirme l'adresse au clic du lien.
 // `accept_invitation` l'exige ; un jeu de test non confirme testerait un
 // compte qui n'existe pas en production.
 async function createUser(client, id, email, { confirmed = true } = {}) {
@@ -257,7 +257,7 @@ export async function seed(client) {
 
   // LE TARIF EST UNE LIGNE A PART DEPUIS L'ADR-019. `plans.price_amount`
   // reste le prix de reference affiche ; ce qui est reellement debite se
-  // lit dans `plan_prices`, par devise -- parce que ni Stripe ni PayPal ne
+  // lit dans `plan_prices`, par devise, parce que ni Stripe ni PayPal ne
   // facturent en GNF. Une offre sans ligne ici n'est payable par personne.
   await client.query(
     `insert into public.plan_prices (plan_id, currency, billing_interval, amount)

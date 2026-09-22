@@ -97,7 +97,7 @@ void main() {
 
   group('Le calendrier de saisie', () {
     // AUCUNE LIMITE VERS LE PASSE. Le plancher n'est pas une regle metier
-    // -- le serveur n'en tient plus -- mais la premiere date que
+    // le serveur n'en tient plus, mais la premiere date que
     // `showDatePicker` exige. Il doit preceder tout cahier qu'une ferme
     // puisse apporter.
     test('le plancher precede tout cahier de ferme', () {

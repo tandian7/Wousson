@@ -18,7 +18,7 @@ typedef DocumentComposer =
 ///
 /// IL REFUSE D'IMPRIMER UNE PIECE INOPPOSABLE. Tant que l'organisation n'a
 /// ni raison sociale, ni NIF, ni RCCM, ni adresse, le document sorti ne
-/// vaudrait rien devant une banque ou la DGI -- et il aurait pourtant l'air
+/// vaudrait rien devant une banque ou la DGI, et il aurait pourtant l'air
 /// officiel, ce qui est pire que pas de document du tout. L'ecran dit alors
 /// exactement ce qui manque et a qui le demander.
 class DocumentAction extends ConsumerStatefulWidget {

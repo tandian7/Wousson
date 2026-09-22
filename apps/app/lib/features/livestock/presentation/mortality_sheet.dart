@@ -18,7 +18,7 @@ import 'livestock_providers.dart';
 ///
 /// GESTE DE TERRAIN : gros boutons, pas de clavier obligatoire, une
 /// seule action principale. `docs/roles-access.md` le demande nommement, et
-/// la raison est concrete -- on saisit debout, dans un poulailler, parfois
+/// la raison est concrete, on saisit debout, dans un poulailler, parfois
 /// sous la pluie.
 ///
 /// PLUS DE CHOIX DE LOT (ADR-009). La ferme porte le cheptel : on compte
@@ -26,7 +26,7 @@ import 'livestock_providers.dart';
 ///
 /// ON NE PERD PAS PLUS DE POULES QU'IL N'Y EN A. Le compteur est plafonne
 /// par l'effectif : le serveur laisserait passer, et l'effectif deviendrait
-/// negatif -- ce qui n'a aucun sens et se propagerait a tous les taux.
+/// negatif, ce qui n'a aucun sens et se propagerait a tous les taux.
 ///
 /// EXIGE LE RESEAU (ADR-008). La declaration part directement dans
 /// PostgreSQL, et l'effectif confirme est celui que le serveur renvoie. En

@@ -194,7 +194,7 @@ enum InvitationError {
 
   final String wireName;
 
-  /// `null` quand il n'y a pas de probleme -- le courriel est parti.
+  /// `null` quand il n'y a pas de probleme, le courriel est parti.
   static InvitationError? fromCode(String? code) {
     if (code == null) return null;
     for (final value in values) {
@@ -208,7 +208,7 @@ enum InvitationError {
 /// L appel a-t-il echoue AVANT que quoi que ce soit ne soit cree ?
 ///
 /// C EST LA CONDITION DU REPLI, et elle merite d etre exacte. Recreer
-/// l invitation apres un appel qui avait deja abouti fait un doublon -- le
+/// l invitation apres un appel qui avait deja abouti fait un doublon, le
 /// 4 septembre 2026, deux organisations du meme nom sont nees ainsi.
 ///
 /// Trois cas seulement laissent la creation entierement a faire :
@@ -218,7 +218,7 @@ enum InvitationError {
 ///   * `503` : la fonction refuse faute de configuration, et elle le fait
 ///             avant le moindre appel a la base.
 ///
-/// Tout le reste -- adresse deja membre, role refuse, panne interne -- veut
+/// Tout le reste, adresse deja membre, role refuse, panne interne, veut
 /// dire que la fonction a tourne. On ne rejoue pas.
 bool nothingWasCreated(int status) =>
     status == 0 || status == 404 || status == 503;
@@ -319,7 +319,7 @@ class AcceptedInvitation {
 /// QUATRE REFUS, QUATRE CONDUITES. Une invitation expiree se redemande au
 /// responsable ; une invitation deja utilisee veut dire qu'on est deja
 /// membre et qu'il suffit de se connecter ; un compte deja engage ailleurs
-/// se libere d'abord. Un message unique -- « expiree ou deja utilisee » --
+/// se libere d'abord. Un message unique, « expiree ou deja utilisee »,
 /// laissait l'invite sans rien a tenter.
 ///
 /// [unknownOrOtherAccount] confond volontairement le jeton inconnu et le

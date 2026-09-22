@@ -19,7 +19,7 @@ import 'package:wousson/features/users/presentation/users_providers.dart';
 /// l'Edge Function ne repond pas, et cet appel-la leve une
 /// `PostgrestException` que rien ne convertit en `InvitationFailure` : elle
 /// atterrissait dans le `on Object catch`, puis dans un champ nomme
-/// `_details` -- un nom qui promettait un canal replie -- que le rendu
+/// `_details`, un nom qui promettait un canal replie, que le rendu
 /// concatenait au message visible.
 ///
 /// `PostgrestException.toString()` porte le champ `details`, ou PostgreSQL

@@ -26,18 +26,18 @@ import 'reinvite_manager_sheet.dart';
 ///
 /// CE QUE L'EQUIPE WOUSSON GERE, ET RIEN D'AUTRE : le nom de
 /// l'organisation, ses fermes, et son responsable. Ni cheptel, ni
-/// production, ni finances -- l'ADR-004 lui refuse l'acces RLS aux donnees
+/// production, ni finances, l'ADR-004 lui refuse l'acces RLS aux donnees
 /// metier, et cette fiche n'essaie pas de le contourner.
 ///
 /// ON DESACTIVE, ON NE SUPPRIME PAS. Une ferme porte des collectes, des
 /// mortalites, des ventes : des annees de saisies. Il n'existe d'ailleurs
-/// aucune policy de suppression sur `farms` -- le refus est dans le schema,
+/// aucune policy de suppression sur `farms`, le refus est dans le schema,
 /// pas seulement dans l'interface. Fermer une ferme la retire du travail
 /// quotidien en laissant son histoire lisible.
 ///
 /// LE CONTACT PASSE PAR L'ADRESSE DU RESPONSABLE. Wousson n'a pas de canal
 /// de messagerie : la fiche donne l'adresse et la met dans le
-/// presse-papiers. C'est modeste, mais c'est vrai -- un bouton « Envoyer un
+/// presse-papiers. C'est modeste, mais c'est vrai, un bouton « Envoyer un
 /// message » qui n'enverrait rien serait pire.
 class OrganizationDetailScreen extends ConsumerWidget {
   const OrganizationDetailScreen({required this.organizationId, super.key});
@@ -437,7 +437,7 @@ class _ManagersCard extends ConsumerWidget {
         children: <Widget>[
           // SANS RESPONSABLE ACTIF, L'ORGANISATION EST BLOQUEE : personne
           // ne peut plus inviter. C'est l'anomalie la plus couteuse de la
-          // plateforme, et elle doit se voir en rouge -- ET SE CORRIGER
+          // plateforme, et elle doit se voir en rouge, ET SE CORRIGER
           // D'ICI. Le constat seul laissait la console sans issue : ouvrir
           // un second client etait le seul geste possible.
           if (managers

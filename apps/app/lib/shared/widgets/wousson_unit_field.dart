@@ -5,7 +5,7 @@ import '../models/measurement_unit.dart';
 /// Choix d'une unite de mesure.
 ///
 /// LA QUANTITE SE SAISIT, L'UNITE SE CHOISIT. Les deux etaient confondues
-/// dans un seul libelle -- « Quantite (kg) » -- ce qui rendait l'unite
+/// dans un seul libelle, « Quantite (kg) », ce qui rendait l'unite
 /// invisible et non modifiable. Un champ pour le nombre, une liste pour
 /// l'unite : ce sont deux informations differentes, elles se donnent
 /// separement.

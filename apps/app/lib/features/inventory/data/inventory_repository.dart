@@ -14,7 +14,7 @@ import '../domain/inventory.dart';
 /// QUI ECRIT, porte par PostgreSQL : le gestionnaire, pour tous les types
 /// de mouvement. Le responsable lit.
 ///
-/// L'application ne teste pas ces roles -- elle demande une permission pour
+/// L'application ne teste pas ces roles, elle demande une permission pour
 /// afficher un bouton, et PostgreSQL tranche.
 class InventoryRepository {
   const InventoryRepository(this._client, {Uuid uuid = const Uuid()})
@@ -78,7 +78,7 @@ class InventoryRepository {
 
   /// Mouvements d'une ferme, du plus recent au plus ancien.
   ///
-  /// [itemIds] restreint a plusieurs articles -- l'ecran Aliment s'en sert
+  /// [itemIds] restreint a plusieurs articles, l'ecran Aliment s'en sert
   /// pour ne remonter que les mouvements d'aliment. Le filtrer apres coup
   /// cote client donnerait une liste tronquee par `limit` AVANT le filtre :
   /// cinquante mouvements de materiel, et pas une seule sortie d'aliment
@@ -115,13 +115,13 @@ class InventoryRepository {
   /// DEUX LECTURES, PAS UNE IMBRICATION. `inventory_movements.created_by`
   /// pointe vers `auth.users`, pas vers `public.profiles` : demander la
   /// jointure a PostgREST echoue sur « no relationship ». Le meme piege
-  /// avait vide l'ecran Utilisateurs -- voir `users_repository.dart`.
+  /// avait vide l'ecran Utilisateurs, voir `users_repository.dart`.
   ///
   /// L'ISOLATION RESTE CELLE DE POSTGRESQL. `profiles_select` n'ouvre que
   /// son propre profil et ceux de son organisation.
   ///
   /// Un identifiant sans profil lisible est ABSENT de la reponse, il n'y
-  /// figure pas sous un nom invente : l'ecran ecrira « — ».
+  /// figure pas sous un nom invente : l'ecran ecrira «, ».
   Future<Map<String, String>> authors(Iterable<String> userIds) async {
     final ids = userIds.toSet().toList(growable: false);
     if (ids.isEmpty) return const <String, String>{};

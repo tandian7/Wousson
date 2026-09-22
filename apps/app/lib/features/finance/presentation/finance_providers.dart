@@ -39,8 +39,8 @@ final salesProvider = FutureProvider.family<List<Sale>, String>((ref, farmId) {
 
 /// Creances : ventes confirmees qui restent dues.
 ///
-/// C'est ce que le gestionnaire vient chercher -- la liste de ce qu'il doit
-/// relancer -- et non l'ensemble des ventes.
+/// C'est ce que le gestionnaire vient chercher, la liste de ce qu'il doit
+/// relancer, et non l'ensemble des ventes.
 final receivablesProvider = FutureProvider.family<List<SaleBalance>, String>((
   ref,
   farmId,

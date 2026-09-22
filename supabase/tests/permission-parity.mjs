@@ -206,7 +206,7 @@ function buildProbes() {
     },
     // La fonction EST la sonde : `period_closures` n'a aucune policy
     // d'ecriture, `close_period` est le seul chemin. Un mois de 2019 est
-    // choisi a dessein -- il precede toute donnee des fixtures, donc la
+    // choisi a dessein, il precede toute donnee des fixtures, donc la
     // regle d'ordre ne s'y oppose pas, et la sonde ne mesure que le role.
     'finance.close': {
       kind: 'write',
@@ -221,7 +221,7 @@ function buildProbes() {
     // LA FONCTION EST LA SONDE, comme pour `organizations.settings` :
     // `subscription_payments` n'a aucune policy d'ecriture, donc il n'y a
     // pas de policy a interroger. Ce qui compte est qu'elle refuse
-    // exactement les roles que la matrice Dart refuse -- le gestionnaire
+    // exactement les roles que la matrice Dart refuse, le gestionnaire
     // compris, qui tient les comptes de la ferme mais pas l'abonnement de
     // l'organisation.
     'billing.pay': {

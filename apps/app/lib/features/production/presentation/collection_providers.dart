@@ -88,7 +88,7 @@ final collectionOnDayProvider =
     });
 
 /// Collecte du jour courant. Raccourci pour les ecrans qui ne proposent pas
-/// de choisir une date -- l'Activite du gestionnaire, notamment.
+/// de choisir une date, l'Activite du gestionnaire, notamment.
 final todayCollectionProvider = FutureProvider.family<EggCollection?, String>((
   ref,
   farmId,

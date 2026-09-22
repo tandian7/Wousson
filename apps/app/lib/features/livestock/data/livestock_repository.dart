@@ -33,7 +33,7 @@ class LivestockRepository {
   ///
   /// Lu depuis la vue `farm_populations`, qui reconstruit la somme depuis
   /// les evenements. Refaire ce calcul dans l'application donnerait deux
-  /// implementations de la meme regle -- et un jour, deux resultats.
+  /// implementations de la meme regle, et un jour, deux resultats.
   ///
   /// Une ligne par categorie, aucune pour une ferme sans evenement.
   Future<FarmPopulation> population(String farmId) async {
@@ -136,7 +136,7 @@ class LivestockRepository {
 
   /// Enregistre les deux cotes d'un transfert entre fermes.
   ///
-  /// UN TRANSFERT N'EST PAS UN EVENEMENT, C'EN EST DEUX -- un depart et
+  /// UN TRANSFERT N'EST PAS UN EVENEMENT, C'EN EST DEUX, un depart et
   /// une arrivee, dans deux fermes. Les ecrire separement laisserait un
   /// envoi jamais recu invisible : l'effectif de l'organisation baisserait
   /// sans que personne puisse dire ou sont passees les poules.

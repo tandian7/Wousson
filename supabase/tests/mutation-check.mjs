@@ -31,7 +31,7 @@ const MUTATIONS = [
    `grant truncate on all tables in schema public to authenticated;`],
   // Cette faille ouvrait les depenses a l'agent terrain. Depuis l'ADR-020,
   // tout role client actif les lit : elle ne changeait plus rien. Celle-ci
-  // viole la regle qui a survecu au retrait -- les gestes repris a l'agent
+  // viole la regle qui a survecu au retrait, les gestes repris a l'agent
   // appartiennent au seul gestionnaire.
   ['divergence interface / base : le responsable declare une mortalite',
    `drop policy livestock_events_insert on public.livestock_events;
@@ -99,7 +99,7 @@ for (const [label, sql] of MUTATIONS) {
     // REMISE A ZERO AVANT CHAQUE FAILLE. Le harnais accumule ses
     // resultats dans un module, partage par toutes les iterations. Sans
     // cela, la faille numero deux herite des echecs de la numero un et
-    // passe pour detectee sans l'etre -- le controleur cesserait de
+    // passe pour detectee sans l'etre, le controleur cesserait de
     // controler, en silence.
     reset();
 

@@ -131,7 +131,7 @@ void main() {
 
     // LE ROLE RETIRE PAR L'ADR-020. La valeur survit dans le type
     // PostgreSQL pour le journal d'audit, et un garde-fou refuse de
-    // l'attribuer -- mais si elle revenait par l'API, elle ne doit ouvrir
+    // l'attribuer, mais si elle revenait par l'API, elle ne doit ouvrir
     // aucun droit plutot que de tomber sur un repli permissif.
     test('un rôle retire ne fait pas un membre', () {
       final context = UserContext.fromJson(
@@ -222,7 +222,7 @@ void main() {
 ///
 /// ELLE ETAIT ECRITE EN DUR : `workingCurrencyProvider` renvoyait 'GNF'
 /// quelle que soit l'organisation. Une organisation ivoirienne aurait
-/// enregistre des ventes en XOF affichees en GNF -- et un total mixte est
+/// enregistre des ventes en XOF affichees en GNF, et un total mixte est
 /// faux sans que rien ne le signale.
 void _devise() {
   group('La devise vient du serveur', () {

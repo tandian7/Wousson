@@ -173,7 +173,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                         label: 'Stock actuel',
                         // Un stock pas encore lu n'est pas un stock vide.
                         value: quantity == null
-                            ? '—'
+                            ? 'Inconnu'
                             : formatStockAmount(quantity),
                         unit: unit,
                         tone: low
@@ -186,7 +186,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                       child: _Figure(
                         label: 'Seuil d’alerte',
                         value: threshold == null
-                            ? '—'
+                            ? 'Aucun'
                             : formatStockAmount(threshold),
                         unit: threshold == null ? '' : unit,
                         tone: WoussonColors.neutralInk,
@@ -253,7 +253,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                 // fait. `inventory_levels.last_movement_on` est une date
                 // nue : elle ne peut pas porter d'heure.
                 value: lastEntry?.createdAt == null
-                    ? '—'
+                    ? 'Aucune'
                     : formatStockDateTime(lastEntry!.createdAt!),
               ),
 
@@ -491,7 +491,7 @@ class _History extends ConsumerWidget {
 /// Assez large pour « 02/09/2026 » d'un seul tenant.
 ///
 /// Trop etroite, la date passait a la ligne : la ligne grandissait, et le
-/// type -- centre par defaut dans une rangee -- se retrouvait sous la date
+/// type, centre par defaut dans une rangee, se retrouvait sous la date
 /// au lieu d'etre a cote. D'ou aussi l'alignement en haut ci-dessous, qui
 /// tient meme si une cellule se replie un jour.
 const double _historyDateWidth = 92;
@@ -587,10 +587,10 @@ class _HistoryRow extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              // Un auteur inconnu s'ecrit « — ». Les mouvements anterieurs
+              // Un auteur inconnu se dit « Non renseigné ». Les mouvements anterieurs
               // a la migration `auteur_du_mouvement_de_stock` n'en portent
               // aucun, et en deviner un fabriquerait une trace d'audit.
-              author ?? '—',
+              author ?? 'Non renseigné',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(

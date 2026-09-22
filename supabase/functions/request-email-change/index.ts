@@ -4,7 +4,7 @@
 // en flux PKCE : `updateUser(UserAttributes(email:))` joint un
 // `code_challenge`, et GoTrue range alors des jetons prefixes `pkce_`. Les
 // verifier suppose le `code_verifier`, qui vit dans le navigateur AYANT
-// FAIT LA DEMANDE -- pas dans la boite aux lettres ou le lien arrive, et
+// FAIT LA DEMANDE, pas dans la boite aux lettres ou le lien arrive, et
 // pas sur un serveur. `confirm-email-change` ne pourrait rien en faire.
 //
 // Ici, l'appel a `/auth/v1/user` part sans defi : le jeton range est un
@@ -171,7 +171,7 @@ Deno.serve(async (request) => {
 
   const actuelle = utilisateur.email.toLowerCase();
   console.log(
-    `[1/4] demande recue -- compte ${utilisateur.id}, ` +
+    `[1/4] demande recue, compte ${utilisateur.id}, ` +
       `${masque(actuelle)} -> ${masque(nouvelle)}`,
   );
 
@@ -308,7 +308,7 @@ Deno.serve(async (request) => {
   console.log(
     `[3/4] GoTrue a accepte, courriel demande vers ${masque(enAttente)}`,
   );
-  console.log(`[4/4] en attente de confirmation -- compte ${utilisateur.id}`);
+  console.log(`[4/4] en attente de confirmation, compte ${utilisateur.id}`);
 
   return json({ ok: true, pending_email: enAttente });
 });

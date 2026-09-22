@@ -30,8 +30,8 @@ import 'collection_providers.dart';
 /// LES ALVEOLES SONT UN EQUIVALENT, pas un comptage. Trente oeufs font une
 /// alveole (`CLAUDE.md`) : sur une periode, les oeufs a l'unite se
 /// completent en alveoles, et « 61,4 » est donc la bonne reponse a
-/// « combien d'alveoles ce mois-ci ». Le detail saisi -- alveoles pleines
-/// et oeufs a l'unite -- reste visible juste en dessous.
+/// « combien d'alveoles ce mois-ci ». Le detail saisi, alveoles pleines
+/// et oeufs a l'unite, reste visible juste en dessous.
 class ProductionScreen extends ConsumerWidget {
   const ProductionScreen({super.key});
 

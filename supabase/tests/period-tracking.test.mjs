@@ -371,8 +371,8 @@ export async function run(client) {
         to: '2026-02-28',
       });
 
-      // La serie de periodes est rendue -- elle ne depend d'aucune donnee
-      // -- mais elle est VIDE de chiffres.
+      // La serie de periodes est rendue, elle ne depend d'aucune donnee
+      // mais elle est VIDE de chiffres.
       const total = rows.reduce(
         (s, r) =>
           s +
@@ -441,7 +441,7 @@ export async function run(client) {
 
   await asUser(client, ids.aManager, async () => {
     // Une faute de frappe doit etre refusee par le TYPE. Une chaine libre
-    // produirait un agregat vide, donc un ecran vide sans erreur -- et
+    // produirait un agregat vide, donc un ecran vide sans erreur, et
     // personne ne saurait que la question etait mal posee.
     await client.query('savepoint bad_grain');
     let code = null;

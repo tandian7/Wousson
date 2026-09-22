@@ -423,7 +423,7 @@ double? _num(Object? value) => switch (value) {
   null => null,
   final num n => n.toDouble(),
   // PostgreSQL rend les `numeric` sous forme de chaine pour ne pas perdre
-  // de precision. Les lire comme des nombres donnerait `null` en silence --
+  // de precision. Les lire comme des nombres donnerait `null` en silence,
   // donc un montant a zero sans erreur, sur une ligne financiere.
   final String s => double.tryParse(s),
   _ => null,

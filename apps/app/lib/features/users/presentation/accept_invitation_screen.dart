@@ -27,7 +27,7 @@ import 'users_providers.dart';
 /// n'a ni nom ni mot de passe : le mener droit au tableau de bord le
 /// laisserait dehors des l'expiration de la session du lien.
 ///
-/// L'ECRAN LIT, PUIS ECRIT -- jamais l'inverse. `invitation_preview`
+/// L'ECRAN LIT, PUIS ECRIT, jamais l'inverse. `invitation_preview`
 /// valide le jeton et decrit ce qui est propose ; rien n'est ecrit tant
 /// que le formulaire n'est pas valide. Accepter des l'ouverture du lien
 /// consommait l'invitation de quiconque fermait l'onglet.
@@ -191,8 +191,8 @@ class _AcceptInvitationScreenState
 
   /// Constitue le compte, puis rejoint l'organisation.
   ///
-  /// L'ORDRE N'EST PAS INDIFFERENT. Le mot de passe d'abord -- c'est lui
-  /// qui permet de revenir -- puis l'identite, puis seulement
+  /// L'ORDRE N'EST PAS INDIFFERENT. Le mot de passe d'abord, c'est lui
+  /// qui permet de revenir, puis l'identite, puis seulement
   /// l'acceptation. Une invitation ne doit pas etre consommee par un
   /// parcours interrompu avant d'aboutir : tant que `accept_invitation`
   /// n'a pas repondu, elle reste `pending` et le lien reste bon.
@@ -288,7 +288,7 @@ class _AcceptInvitationScreenState
     //
     // C'ETAIT LA PANNE. Cet ecran lisait `authUserProvider.value` dans un
     // callback de fin de premiere image, alors que le flux de session
-    // n'avait pas encore emis -- il emet dans une micro-tache, et les
+    // n'avait pas encore emis, il emet dans une micro-tache, et les
     // callbacks de fin d'image passent avant. La valeur etait donc `null`
     // pour TOUT LE MONDE, session valide comprise : l'invite lisait
     // « connectez-vous d'abord », son seul bouton le deposait sur
@@ -379,7 +379,7 @@ class _AcceptInvitationScreenState
 
       // Le lien n'a pas ouvert de session : deja consomme par un antivirus
       // de messagerie, ou ouvert dans un autre navigateur. L'INVITATION,
-      // ELLE, RESTE BONNE -- on emmene donc le jeton jusqu'a la connexion,
+      // ELLE, RESTE BONNE, on emmene donc le jeton jusqu'a la connexion,
       // et le routeur ramene ici juste apres.
       _Step.signInFirst => <Widget>[
         WoussonNotification.error(

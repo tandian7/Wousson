@@ -34,7 +34,7 @@ abstract final class Permissions {
   /// Regler l'exploitation : fenetre de saisie, delai de creance.
   ///
   /// DISTINCTE DE `organizations.manage`, et il ne faut pas les confondre.
-  /// `manage` touche au nom, a la devise et au fuseau -- ce qui engage la
+  /// `manage` touche au nom, a la devise et au fuseau, ce qui engage la
   /// facturation et tous les montants deja enregistres. Ces deux reglages
   /// n'engagent que la facon de travailler, et c'est le responsable qui
   /// decide comment sa ferme travaille.
@@ -212,8 +212,8 @@ abstract final class PermissionMatrix {
     Permissions.farmsRead,
 
     // PAS `farms.create`. Le droit existait sans le geste : aucun ecran
-    // ne le proposait. Une ferme neuve doit etre MISE EN SERVICE --
-    // effectif de depart, perimetre, membres -- sans quoi elle fausse les
+    // ne le proposait. Une ferme neuve doit etre MISE EN SERVICE,
+    // effectif de depart, perimetre, membres, sans quoi elle fausse les
     // moyennes de l'organisation des sa creation. C'est Wousson qui s'en
     // charge. Il garde `farms.update` : renommer sa ferme et corriger son
     // adresse sont ses affaires.
@@ -264,8 +264,8 @@ abstract final class PermissionMatrix {
 
   /// Permissions du gestionnaire ferme.
   ///
-  /// IL FAIT TOURNER LA FERME. Il produit la donnee de base -- collecte,
-  /// mortalite, sortie d'aliment -- et il tient les stocks et les comptes.
+  /// IL FAIT TOURNER LA FERME. Il produit la donnee de base, collecte,
+  /// mortalite, sortie d'aliment, et il tient les stocks et les comptes.
   /// C'est le role le plus charge du produit, parce que c'est la seule
   /// personne que la ferme emploie reellement pour tout cela (ADR-020).
   ///

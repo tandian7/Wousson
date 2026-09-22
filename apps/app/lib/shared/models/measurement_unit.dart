@@ -74,7 +74,7 @@ enum MeasurementUnit {
   ///
   /// Un article cree avant cette liste peut porter « cartons ». Le retirer
   /// du selecteur obligerait a le remplacer par autre chose a la premiere
-  /// modification -- donc a changer une donnee que personne ne voulait
+  /// modification, donc a changer une donnee que personne ne voulait
   /// changer.
   static List<String> optionsWith(String? current) {
     final options = <String>[for (final unit in values) unit.wireName];

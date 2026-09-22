@@ -105,7 +105,7 @@ export async function run(client) {
   );
 
   // AUCUNE ACL PAR DEFAUT NE SUBSISTE. `proacl` nul signifie EXECUTE TO
-  // PUBLIC -- l'inverse de ce que l'absence de `grant` laisse croire, et
+  // PUBLIC, l'inverse de ce que l'absence de `grant` laisse croire, et
   // c'est ce malentendu qui a produit le constat.
   const implicites = await client.query(`
     select count(*)::int n from pg_proc p
@@ -154,7 +154,7 @@ export async function run(client) {
   // passait a `organization_id=<attaquant>` et `role=farm_operator`.
   //
   // Deux gardes ferment la chaine, a deux endroits, et ce fichier les
-  // verifie separement -- une invitation emise avant la migration
+  // verifie separement, une invitation emise avant la migration
   // pourrait encore trainer avec un jeton valide.
 
   const adminEmail = await client.query(
@@ -176,7 +176,7 @@ export async function run(client) {
     );
 
     // LE MESSAGE NE DIT PAS POURQUOI, et c'est voulu : « c'est un
-    // administrateur plateforme » ferait un oracle -- il suffirait
+    // administrateur plateforme » ferait un oracle, il suffirait
     // d'inviter une adresse pour savoir si elle en est un.
     check(
       'et le refus ne revele pas la nature du compte',
@@ -218,7 +218,7 @@ export async function run(client) {
 
   // `created_by` est devenu une trace affichee : l'historique d'un article
   // nomme l'auteur de chaque saisie. Un defaut `auth.uid()` ne couvre que
-  // la colonne absente -- fournie, elle passait, et un membre signait au nom
+  // la colonne absente, fournie, elle passait, et un membre signait au nom
   // d'un autre.
   await asUser(client, ids.aOperator2, async () => {
     const usurpation = await tenter(

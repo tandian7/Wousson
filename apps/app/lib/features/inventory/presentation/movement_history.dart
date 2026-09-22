@@ -140,7 +140,7 @@ class _MovementLineState extends ConsumerState<MovementLine> {
           ),
           Expanded(
             child: Text(
-              widget.itemName == null ? label : '${widget.itemName} — $label',
+              widget.itemName == null ? label : '$label, ${widget.itemName}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium,

@@ -5,7 +5,7 @@ import 'package:wousson/features/documents/domain/legal_identity.dart';
 ///
 /// CE QUE CES TESTS FIGENT : une piece ne sort pas tant que l'emetteur n'est
 /// pas identifiable. Un document qui aurait l'air officiel sans porter de
-/// NIF est pire que pas de document -- il donne au client une confiance que
+/// NIF est pire que pas de document, il donne au client une confiance que
 /// l'administration ne lui rendra pas.
 void main() {
   Map<String, dynamic> row({

@@ -95,7 +95,7 @@ export const stripeProvider: PaymentProvider = {
     const eventId = event.id ?? null;
 
     // La reference voyage dans `client_reference_id` sur une session, dans
-    // les metadonnees sur un remboursement -- Stripe ne recopie pas le
+    // les metadonnees sur un remboursement, Stripe ne recopie pas le
     // premier sur les objets `charge`.
     const metadata = (objet.metadata ?? {}) as Record<string, string>;
     const reference = (objet.client_reference_id as string | undefined) ??
@@ -118,7 +118,7 @@ export const stripeProvider: PaymentProvider = {
 
     switch (event.type) {
       // `completed` NE VEUT PAS DIRE PAYE. Sur un moyen de paiement
-      // asynchrone -- virement SEPA, Bancontact -- Stripe cloture la
+      // asynchrone, virement SEPA, Bancontact, Stripe cloture la
       // session avec `payment_status: 'unpaid'` et n'encaisse que plus
       // tard. Prolonger ici donnerait un mois contre une promesse.
       case 'checkout.session.completed':
