@@ -9,9 +9,9 @@ import '../../../core/permissions/permissions.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
-import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../domain/invitation.dart';
 import '../domain/organization_member.dart';
@@ -126,7 +126,6 @@ class _MembersView extends ConsumerWidget {
                         )
                         .length,
                   ),
-                  const SizedBox(height: WoussonSpacing.sm),
                 ],
                 if (canManage) ...<Widget>[
                   const SizedBox(height: WoussonSpacing.lg),
@@ -202,7 +201,7 @@ class _MemberCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return WoussonCard(
+    return WoussonListRow(
       onTap: canManage
           ? () => showModalBottomSheet<void>(
               context: context,
@@ -330,7 +329,6 @@ class _InvitationsSection extends ConsumerWidget {
             const SizedBox(height: WoussonSpacing.sm),
             for (final invitation in invitations) ...<Widget>[
               _InvitationCard(invitation: invitation, now: now),
-              const SizedBox(height: WoussonSpacing.sm),
             ],
           ],
         );
@@ -412,8 +410,7 @@ class _InvitationCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pending = invitation.canBeRevokedAt(now);
 
-    return WoussonCard(
-      emphasis: WoussonCardEmphasis.neutral,
+    return WoussonListRow(
       child: Row(
         children: <Widget>[
           Expanded(

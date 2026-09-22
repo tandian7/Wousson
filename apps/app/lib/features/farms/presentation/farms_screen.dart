@@ -5,9 +5,9 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../shared/widgets/wousson_badge.dart';
-import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../domain/farm.dart';
 
@@ -76,7 +76,6 @@ class FarmsScreen extends ConsumerWidget {
             children: <Widget>[
               for (final farm in list) ...<Widget>[
                 _FarmCard(farm: farm, isCurrent: farm.id == currentFarmId),
-                const SizedBox(height: WoussonSpacing.md),
               ],
             ],
           ),
@@ -96,17 +95,10 @@ class _FarmCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return WoussonCard(
+    return WoussonListRow(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(
-            Icons.warehouse_outlined,
-            color: isCurrent
-                ? WoussonColors.bluePrimary
-                : WoussonColors.blueLight,
-          ),
-          const SizedBox(width: WoussonSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
