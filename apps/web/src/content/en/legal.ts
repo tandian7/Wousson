@@ -1,0 +1,789 @@
+import { type LegalDocument, PUBLISHER } from '../legal';
+
+/**
+ * The four legal documents, in English.
+ *
+ * A TRANSLATION, NOT THE REFERENCE. The French text in `../legal.ts` is the
+ * one provided by the publisher and the only one that is binding; each page
+ * says so at the top. Same documents, slugs and sections as the French.
+ */
+
+const UPDATED = '2026-08-31';
+const CONTACT = PUBLISHER.email;
+
+export const PUBLISHER_PLACE = 'Koundara, Republic of Guinea';
+
+export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
+  // -------------------------------------------------------------------
+  {
+    slug: 'mentions-legales',
+    title: 'Legal notice',
+    updated: UPDATED,
+    intro:
+      'This page identifies the publisher of the Wousson website and sets ' +
+      'out the main information about the service.',
+    articles: [
+      {
+        title: 'Website publisher',
+        blocks: [
+          {
+            kind: 'facts',
+            items: [
+              { term: 'Name', value: 'Badiar Tech' },
+              { term: 'Registered office', value: PUBLISHER_PLACE },
+              { term: 'Email address', value: CONTACT },
+            ],
+          },
+          {
+            kind: 'text',
+            text:
+              'Badiar Tech is a private company based in the Republic of ' +
+              'Guinea and the publisher of Wousson, a SaaS solution for ' +
+              'managing poultry farms.',
+          },
+        ],
+      },
+      {
+        title: 'Hosting',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'The public website and the app are hosted by Cloudflare ' +
+              'Pages, a service of Cloudflare, Inc., 101 Townsend Street, ' +
+              'San Francisco, CA 94107, United States.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The Wousson app and its data rely in particular on Supabase ' +
+              'for the database, authentication, storage and the services ' +
+              'needed to run the platform.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Information on the regions and precise details of the ' +
+              'hosting infrastructure may be added at a later date.',
+          },
+        ],
+      },
+      {
+        title: 'Intellectual property',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'The texts, graphic design, logo, the Wousson name, the ' +
+              'interfaces, the software and the visual identity elements on ' +
+              'this website and in the app belong to Badiar Tech or are used ' +
+              'with the permission of their owners.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Any reproduction or use, in whole or in part, without prior ' +
+              'permission is prohibited.',
+          },
+        ],
+      },
+      {
+        title: 'Third-party services',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Wousson uses certain services provided by third parties to ' +
+              'operate, in particular hosting, authentication, storage, the ' +
+              'database and sending electronic communications.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The use of these services does not constitute an affiliation ' +
+              'with Badiar Tech beyond their technical role.',
+          },
+        ],
+      },
+      {
+        title: 'Personal data',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'The processing of personal data used in Wousson is described ' +
+              'in our privacy policy.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The rules that apply to using the service are set out in our ' +
+              'terms of use.',
+          },
+        ],
+      },
+      {
+        title: 'Contact',
+        blocks: [
+          {
+            kind: 'text',
+            text: `For any question about Wousson or Badiar Tech: ${CONTACT}`,
+          },
+        ],
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------
+  {
+    slug: 'confidentialite',
+    title: 'Privacy policy',
+    updated: UPDATED,
+    intro:
+      'Wousson only collects the information needed to create accounts, run ' +
+      'the service and manage farms. This page explains what information is ' +
+      'collected, why, and how it is protected.',
+    articles: [
+      {
+        title: 'Data controller',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'The data controller is Badiar Tech, whose registered office ' +
+              'is in Koundara, Republic of Guinea.',
+          },
+          {
+            kind: 'text',
+            text: `Contact for any question about your data: ${CONTACT}`,
+          },
+        ],
+      },
+      {
+        title: 'Data we collect',
+        blocks: [
+          {
+            kind: 'text',
+            text: 'Depending on how you use Wousson, we may collect:',
+          },
+          {
+            kind: 'list',
+            items: [
+              'First and last name',
+              'Email address',
+              'Phone number, when provided',
+              'Information about your organisation',
+              'Information about your farms',
+              'Data entered as part of the farm’s activity',
+              'History of actions carried out in the service',
+              'Technical information needed to run and secure the service',
+            ],
+          },
+          {
+            kind: 'text',
+            text:
+              'Activity data may concern, in particular, the flock, deaths, ' +
+              'egg production, feed, sales and expenses.',
+          },
+          {
+            kind: 'text',
+            text:
+              'We do not ask you for data that is not needed for Wousson to ' +
+              'work.',
+          },
+        ],
+      },
+      {
+        title: 'Why we use your data',
+        blocks: [
+          {
+            kind: 'text',
+            text: 'Each piece of data collected serves a specific purpose:',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Managing your account: creating your account and letting you ' +
+                'access Wousson.',
+              'Managing your organisation and your farms: letting authorised ' +
+                'users access their organisation’s data.',
+              'Providing the service: saving the data entered and ' +
+                'calculating the management indicators.',
+              'Ensuring traceability: keeping the history of actions carried ' +
+                'out in the app.',
+              'Ensuring security: protecting accounts and data against ' +
+                'unauthorised access.',
+              'Contacting you: answering your requests and sending you the ' +
+                'information needed to run the service.',
+            ],
+          },
+          {
+            kind: 'text',
+            text:
+              'Your data is not sold or rented to third parties for ' +
+              'commercial purposes.',
+          },
+        ],
+      },
+      {
+        title: 'Data separation',
+        blocks: [
+          { kind: 'text', text: 'Wousson is a multi-tenant service.' },
+          {
+            kind: 'text',
+            text:
+              'Each organisation’s data is kept separate from that of other ' +
+              'organisations. Access to data is controlled at the database ' +
+              'level, not only at the interface level.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The Badiar Tech team has no direct access to customers’ farm ' +
+              'data in the normal running of the service.',
+          },
+        ],
+      },
+      {
+        title: 'Traceability',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Wousson keeps certain information about the actions carried ' +
+              'out by users so that activity can be traced.',
+          },
+          {
+            kind: 'text',
+            text:
+              'For example, when a collection is entered by a user, that ' +
+              'action may remain associated with their identity even after ' +
+              'they leave the organisation.',
+          },
+          {
+            kind: 'text',
+            text:
+              'This retention is needed to keep a reliable history of the ' +
+              'operations carried out on a farm.',
+          },
+        ],
+      },
+      {
+        title: 'Technical service providers',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Wousson uses technical service providers needed to run the ' +
+              'service, in particular for:',
+          },
+          {
+            kind: 'list',
+            items: [
+              'hosting',
+              'the database',
+              'authentication',
+              'storage',
+              'sending emails',
+            ],
+          },
+          {
+            kind: 'text',
+            text:
+              'These providers may process certain data only as part of the ' +
+              'services needed to run Wousson.',
+          },
+        ],
+      },
+      {
+        title: 'Security',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Badiar Tech implements technical measures designed to ' +
+              'protect data against unauthorised access, loss, alteration or ' +
+              'disclosure.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Access is controlled according to users’ roles and ' +
+              'permissions.',
+          },
+        ],
+      },
+      {
+        title: 'Retention',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Data is kept for as long as needed to run the service and ' +
+              'manage the organisation.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Some history data may be kept longer when it is needed to ' +
+              'trace the operations carried out in Wousson.',
+          },
+        ],
+      },
+      {
+        title: 'Your rights',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'You can contact us to request access to the personal data ' +
+              'concerning you, or its correction when it is inaccurate.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Under the conditions set out by the applicable regulations, ' +
+              'you may also request the deletion of certain data.',
+          },
+          {
+            kind: 'text',
+            text: `To exercise your rights: ${CONTACT}`,
+          },
+        ],
+      },
+      {
+        title: 'Changes to this policy',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'This policy may change as Wousson, our services or the ' +
+              'applicable regulations evolve.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------
+  {
+    slug: 'conditions-generales',
+    title: 'Terms of use',
+    updated: UPDATED,
+    intro:
+      'These terms govern access to Wousson and the use of its features. ' +
+      'They also set out the responsibilities of Badiar Tech and those of ' +
+      'the organisations and users of the service.',
+    articles: [
+      {
+        title: 'Purpose',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'These terms of use define how Wousson, a service published by ' +
+              'Badiar Tech, whose registered office is in Koundara, Republic ' +
+              'of Guinea, may be accessed and used.',
+          },
+          {
+            kind: 'text',
+            text: 'Any person using Wousson is referred to as a “user”.',
+          },
+        ],
+      },
+      {
+        title: 'Acceptance',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Creating an account or using Wousson means accepting these ' +
+              'terms.',
+          },
+          {
+            kind: 'text',
+            text:
+              'If you do not accept these terms, you must not use the ' +
+              'service.',
+          },
+        ],
+      },
+      {
+        title: 'Access to the service',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Wousson can be accessed from compatible devices and ' +
+              'browsers. Using the service requires an Internet connection.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The cost of Internet access and of the equipment used is borne ' +
+              'by the user.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Badiar Tech may temporarily interrupt the service for ' +
+              'maintenance, in the event of a technical failure or for any ' +
+              'other reason beyond its control.',
+          },
+        ],
+      },
+      {
+        title: 'Features',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Wousson is a management solution for poultry farmers and ' +
+              'poultry farm managers.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Depending on their role and the permissions granted to them, ' +
+              'users may in particular:',
+          },
+          {
+            kind: 'list',
+            items: [
+              'manage one or more farms',
+              'follow the flock',
+              'record egg production',
+              'record deaths',
+              'track feed',
+              'record sales',
+              'record expenses',
+              'consult management indicators',
+              'manage the users of their organisation',
+            ],
+          },
+          {
+            kind: 'text',
+            text: 'Wousson’s features may change as the service is developed.',
+          },
+        ],
+      },
+      {
+        title: 'User account',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Some features require creating an account. Users must ' +
+              'provide accurate information and keep it up to date.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Sign-in credentials are personal. Users must take the ' +
+              'necessary steps to prevent their use by an unauthorised ' +
+              'person.',
+          },
+        ],
+      },
+      {
+        title: 'Organisations and permissions',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Wousson allows several users of the same organisation to use ' +
+              'the service with different permissions.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The organisation is responsible for the users it gives access ' +
+              'to and for the permissions granted to them.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Users must not attempt to access the data of an organisation ' +
+              'or a farm they are not authorised to access.',
+          },
+        ],
+      },
+      {
+        title: 'Data entered',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Farm data is entered by organisations and their users. The ' +
+              'organisation remains responsible for the accuracy of the ' +
+              'information it enters in Wousson.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Wousson uses this data to provide its features and calculate ' +
+              'the indicators shown in the app.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The indicators provided by Wousson are management aids and do ' +
+              'not replace the user’s own judgement.',
+          },
+        ],
+      },
+      {
+        title: 'Prohibited use',
+        blocks: [
+          { kind: 'text', text: 'In particular, it is prohibited to:' },
+          {
+            kind: 'list',
+            items: [
+              'use Wousson for an illegal activity',
+              'attempt to access the data of another user or another ' +
+                'organisation',
+              'circumvent the security mechanisms',
+              'use another user’s account without permission',
+              'deliberately introduce malicious data',
+              'deliberately disrupt the running of the service',
+              'copy or reproduce the Wousson software without permission',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Subscription and payment',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Some Wousson features may be available as part of a paid ' +
+              'subscription.',
+          },
+          {
+            kind: 'text',
+            text:
+              'When the service is paid for, the prices, duration and ' +
+              'payment terms are shown before subscribing. Access to some ' +
+              'features may depend on the plan subscribed to.',
+          },
+        ],
+      },
+      {
+        title: 'Availability',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Badiar Tech makes reasonable efforts to keep Wousson ' +
+              'available. However, permanent availability cannot be ' +
+              'guaranteed.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The service may in particular be temporarily unavailable ' +
+              'because of maintenance, a technical failure, a connection ' +
+              'outage or a problem affecting a service provider.',
+          },
+        ],
+      },
+      {
+        title: 'Intellectual property',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Wousson, its name, logo, software, interface, documentation ' +
+              'and content are protected by the applicable intellectual ' +
+              'property rules. They belong to Badiar Tech or to their ' +
+              'respective owners.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Using Wousson does not transfer any intellectual property ' +
+              'right to the user.',
+          },
+        ],
+      },
+      {
+        title: 'Liability',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Badiar Tech makes reasonable efforts to ensure the service ' +
+              'works properly.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The organisation remains responsible for the data it enters ' +
+              'and for the decisions made on the basis of the information ' +
+              'and indicators shown in Wousson. Badiar Tech cannot be held ' +
+              'liable for agricultural, commercial or financial decisions ' +
+              'made on the basis of the service.',
+          },
+          {
+            kind: 'text',
+            text:
+              'This limitation does not apply where the law provides for a ' +
+              'liability that cannot be excluded.',
+          },
+        ],
+      },
+      {
+        title: 'Personal data',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'The processing of personal data used in Wousson is described ' +
+              'in our privacy policy, which forms an integral part of these ' +
+              'terms.',
+          },
+        ],
+      },
+      {
+        title: 'Changes to the terms',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Badiar Tech may change these terms to reflect changes in ' +
+              'Wousson or in regulations. The version published on the ' +
+              'website is the version in force.',
+          },
+        ],
+      },
+      {
+        title: 'Suspension and termination',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Badiar Tech may suspend or terminate an account in the event ' +
+              'of a serious or repeated breach of these terms, fraudulent use ' +
+              'of the service or a significant risk to the security of ' +
+              'Wousson.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The organisation may stop using the service under the terms ' +
+              'that apply to its subscription. The processing of data after ' +
+              'the service ends is governed by our privacy policy.',
+          },
+        ],
+      },
+      {
+        title: 'Governing law and disputes',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'As Badiar Tech is established in the Republic of Guinea, ' +
+              'these terms are governed by the law applicable in the ' +
+              'Republic of Guinea.',
+          },
+          {
+            kind: 'text',
+            text:
+              'In the event of a dispute, the parties will first seek an ' +
+              'amicable solution. Failing an amicable agreement, the dispute ' +
+              'will be brought before the competent courts in accordance ' +
+              'with the applicable law.',
+          },
+        ],
+      },
+      {
+        title: 'Contact',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'For any question about these terms: Badiar Tech, Koundara, ' +
+              `Republic of Guinea, ${CONTACT}`,
+          },
+        ],
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------
+  {
+    slug: 'cookies',
+    title: 'Cookie policy',
+    updated: UPDATED,
+    intro:
+      'Wousson only uses the cookies and storage mechanisms needed for its ' +
+      'services to work.',
+    articles: [
+      {
+        title: 'Public website',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'The Wousson public website does not currently set any cookie ' +
+              'for advertising or audience measurement.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The public pages can therefore be browsed without accepting ' +
+              'advertising or analytics cookies.',
+          },
+        ],
+      },
+      {
+        title: 'Wousson app',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'The Wousson app may use local storage that is strictly ' +
+              'necessary to keep the signed-in session and for the app to ' +
+              'work properly.',
+          },
+          {
+            kind: 'text',
+            text:
+              'These mechanisms are not used to track your activity for ' +
+              'advertising purposes.',
+          },
+        ],
+      },
+      {
+        title: 'Third-party services',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Some technical services used by Wousson may use their own ' +
+              'technical mechanisms needed for them to work.',
+          },
+          {
+            kind: 'text',
+            text:
+              'These mechanisms are subject to the terms and privacy ' +
+              'policies of the providers concerned.',
+          },
+        ],
+      },
+      {
+        title: 'Changes',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'This policy may change if new services or tools that require ' +
+              'cookies are added to Wousson. Any significant change will be ' +
+              'reflected on this page.',
+          },
+        ],
+      },
+    ],
+  },
+];

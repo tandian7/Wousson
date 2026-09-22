@@ -51,8 +51,8 @@ jobs:
           NEXT_PUBLIC_APP_ENV: production
         run: npm run build
 
-      # Next.js sert ces fichiers automatiquement s'ils sont a cote de
-      # app/layout.tsx. Un renommage silencieux ferait disparaitre le
+      # Next.js sert ces fichiers automatiquement s'ils sont a la racine de
+      # app/, pour les deux langues. Un renommage silencieux ferait disparaitre le
       # favicon et l'image de partage sans casser le build.
       - name: Les ressources de marque sont-elles en place ?
         run: |

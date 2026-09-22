@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/core/i18n/app_language.dart';
 import 'package:wousson/core/links/public_site.dart';
 
 /// Contrat entre l'application et le site public.
@@ -101,6 +102,35 @@ void main() {
       3,
       reason: 'trois pages légales sont ouvertes depuis l’application',
     );
+  });
+
+  test('en anglais, chaque page ouvre sa version anglaise', () {
+    // Le site anglais a les memes chemins sous `/en` (ADR-022), ancre
+    // comprise.
+    const site = PublicSite(
+      baseUrl: 'https://wousson.com',
+      language: AppLanguage.en,
+    );
+
+    for (final page in PublicSitePage.values) {
+      expect(
+        site.uriFor(page).toString(),
+        'https://wousson.com/en${page.path}',
+        reason: page.name,
+      );
+    }
+  });
+
+  test('le site anglais existe pour chaque page ouverte', () {
+    // Une page ouverte en anglais qui n'aurait pas sa route `/en` mènerait
+    // à une 404. Les routes anglaises sont des dossiers : on les cherche.
+    final racine = '${Directory.current.path}/../web/src/app/(en)/en';
+    for (final page in PublicSitePage.values) {
+      final chemin = Uri.parse(page.path).path;
+      final segments = Uri.parse(chemin).pathSegments;
+      final statique = Directory('$racine/${segments.first}');
+      expect(statique.existsSync(), isTrue, reason: '/en$chemin');
+    }
   });
 
   test('une base absente ou relative ne produit pas une demi-adresse', () {

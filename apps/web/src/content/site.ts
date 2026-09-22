@@ -65,9 +65,16 @@ export const MAIN_NAV: readonly NavLink[] = [
  * TODO(PRODUCTION): rediriger vers l’inscription en libre-service, ou vers
  * une adresse de contact commercial, dès que l’une des deux existe.
  */
-export const TRIAL_URL =
-  `https://wa.me/${PUBLISHER.whatsapp.replace('+', '')}?text=` +
-  encodeURIComponent('Bonjour, je souhaite essayer Wousson pour ma ferme.');
+export function trialUrl(message: string): string {
+  return (
+    `https://wa.me/${PUBLISHER.whatsapp.replace('+', '')}?text=` +
+    encodeURIComponent(message)
+  );
+}
+
+export const TRIAL_URL = trialUrl(
+  'Bonjour, je souhaite essayer Wousson pour ma ferme.',
+);
 
 /**
  * Pied de page, en quatre colonnes.

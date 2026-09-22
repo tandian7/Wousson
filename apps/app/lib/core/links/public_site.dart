@@ -15,6 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
+import '../i18n/app_language.dart';
+import '../i18n/language_controller.dart';
 
 /// Une page du site public. Le chemin peut porter une ancre.
 enum PublicSitePage {
@@ -48,9 +50,16 @@ enum PublicSiteFailure {
 /// systeme d'exploitation, mais il doit pouvoir verifier vers quelle
 /// adresse un bouton mene et que l'echec se dit.
 class PublicSite {
-  const PublicSite({String? baseUrl, Future<bool> Function(Uri)? opener})
-    : _baseUrl = baseUrl ?? AppConfig.publicSiteUrl,
-      _opener = opener ?? _launch;
+  const PublicSite({
+    String? baseUrl,
+    Future<bool> Function(Uri)? opener,
+    this.language = AppLanguage.fr,
+  }) : _baseUrl = baseUrl ?? AppConfig.publicSiteUrl,
+       _opener = opener ?? _launch;
+
+  /// La langue des pages ouvertes. Le site anglais a les memes chemins,
+  /// sous `/en` (ADR-022) : un seul prefixe, aucune table a tenir.
+  final AppLanguage language;
 
   final String _baseUrl;
   final Future<bool> Function(Uri) _opener;
@@ -63,7 +72,8 @@ class PublicSite {
   Uri? uriFor(PublicSitePage page) {
     final base = Uri.tryParse(_baseUrl);
     if (base == null || !base.isAbsolute || base.host.isEmpty) return null;
-    return base.resolve(page.path);
+    final prefix = language == AppLanguage.fr ? '' : '/${language.code}';
+    return base.resolve('$prefix${page.path}');
   }
 
   /// Ouvre une page dans le navigateur. `null` en cas de succes.
@@ -118,4 +128,8 @@ class PublicSite {
   );
 }
 
-final publicSiteProvider = Provider<PublicSite>((ref) => const PublicSite());
+/// Le site dans la langue de l'application : qui lit Wousson en anglais
+/// n'ouvre pas une aide en francais.
+final publicSiteProvider = Provider<PublicSite>(
+  (ref) => PublicSite(language: ref.watch(languageProvider)),
+);

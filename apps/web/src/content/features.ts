@@ -638,15 +638,6 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
   },
 ];
 
-/** Les domaines qui ont leur propre page. */
-export const FEATURE_PAGES = FEATURE_GROUPS.filter(
-  (group) => group.page !== undefined,
-);
-
-export function findFeatureGroup(slug: string): FeatureGroup | undefined {
-  return FEATURE_GROUPS.find((group) => group.slug === slug);
-}
-
 /** Les domaines mis en avant sur l’accueil. */
 export const HOME_HIGHLIGHTS: readonly string[] = [
   'cheptel',
