@@ -136,9 +136,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'effectif-faux',
         question: 'L’effectif affiché ne correspond pas à mon comptage',
         answer: [
-          'L’effectif n’est pas un nombre saisi : il se recalcule depuis les ' +
-            'événements, soit effectif initial plus arrivages moins ' +
-            'mortalités moins réformes.',
+          'L’effectif n’est pas un nombre saisi : il se refait depuis les ' +
+            'mouvements enregistrés.',
           'Un écart signifie donc qu’un événement manque ou qu’un événement ' +
             'est en trop. Parcourez les mouvements d’entrée et de sortie de ' +
             'l’onglet Effectif pour trouver lequel.',
@@ -234,10 +233,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'montant-different',
         question: 'Le total enregistré diffère de ce que j’ai tapé',
         answer: [
-          'Le total d’une vente est toujours recalculé : quantité ' +
-            'multipliée par prix unitaire, avec un prix arrondi au centième.',
-          '« 100 000 pour 3 sacs » donne 33 333,33 l’unité, donc 99 999,99 ' +
-            'au total. L’écart est affiché sous le champ quand il existe.',
+          'Le total d’une vente est recalculé depuis la quantité et le prix ' +
+            'unitaire. Quand il s’écarte de ce que vous avez tapé, l’écart ' +
+            'est affiché sous le champ, avant l’enregistrement.',
         ],
       },
       {

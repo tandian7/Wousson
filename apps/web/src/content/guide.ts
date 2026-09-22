@@ -165,10 +165,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       },
       {
         title: 'Cassés et sales',
-        body: [
-          'Ils se comptent à part. Un œuf cassé EST produit : il compte ' +
-            'dans le taux de ponte, mais pas dans ce qui se vend.',
-        ],
+        body: ['Ils se comptent à part, séparément de ce qui part à la vente.'],
       },
       {
         title: 'Rattraper une journée',
@@ -226,8 +223,6 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         title: 'Lire l’autonomie',
         body: [
           '« 340 kg » n’apprend rien ; « onze jours » dit quand commander.',
-          'L’autonomie se calcule depuis la ration par poule et l’effectif ' +
-            'réel de la ferme.',
         ],
       },
     ],
@@ -327,7 +322,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'consulter-les-indicateurs',
     title: 'Consulter les indicateurs',
-    summary: 'Ce qui est calculé, et à partir de quoi.',
+    summary: 'Lire les chiffres et ouvrir leur détail.',
     audience: 'Responsable',
     steps: [
       {
@@ -356,10 +351,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'La marge',
         body: [
-          'Ventes moins dépenses, sur la période choisie. Le détail est ' +
-            'affiché pour que le calcul puisse être refait de tête.',
-          'Une vente comptée mais non encore payée est un revenu ; c’est la ' +
-            'créance qui porte le décalage.',
+          'Ce que la période choisie a rapporté. Le détail s’affiche ' +
+            'derrière le chiffre, dans l’application.',
         ],
       },
       {
