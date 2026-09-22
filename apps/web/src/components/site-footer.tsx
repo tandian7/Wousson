@@ -47,7 +47,7 @@ export function SiteFooter() {
 
           {FOOTER_COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <h2 className="text-xs font-medium tracking-wide text-blue-primary/60 uppercase">
+              <h2 className="text-sm font-semibold text-blue-primary/70">
                 {column.title}
               </h2>
               <ul className="mt-3 space-y-2">

@@ -57,7 +57,7 @@ export default async function GuideJourneyPage({ params }: PageProps) {
               { href: `/guide/${journey.slug}`, label: journey.title },
             ]}
           />
-          <p className="mt-4 text-xs font-medium tracking-wide text-blue-primary/60 uppercase">
+          <p className="mt-4 text-sm font-semibold text-blue-primary/70">
             {journey.audience}
           </p>
           <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">

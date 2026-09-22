@@ -1,11 +1,21 @@
 import type { Metadata, Viewport } from 'next';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 
-import { ScrollReveal } from '@/components/scroll-reveal';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/content/site';
 
 import './globals.css';
+
+// La police de l’application, dans les mêmes quatre graisses. Next la
+// télécharge à la construction et la sert depuis le site : aucune requête
+// vers Google chez le visiteur.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '600', '700', '800'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
 
 const TITLE = `${SITE_NAME} : gestion de fermes avicoles pondeuses`;
 
@@ -52,7 +62,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={jakarta.variable}>
       <body className="flex min-h-screen flex-col antialiased">
         {/*
           Le lien d’évitement précède tout : au clavier, on ne traverse pas
@@ -69,7 +79,6 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
-        <ScrollReveal />
       </body>
     </html>
   );
