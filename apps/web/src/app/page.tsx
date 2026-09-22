@@ -171,18 +171,11 @@ export default function HomePage() {
       <Section>
         <SectionHeading
           title="Dans l’application"
-          lead="Les écrans tels que votre équipe les utilise, sur le navigateur comme sur le téléphone."
+          lead="L’écran tel que votre équipe l’utilise."
         />
-        <ul
-          className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2"
-          data-reveal-group=""
-        >
-          {[SCREENSHOTS.historique, SCREENSHOTS.ponte].map((screen) => (
-            <li key={screen.caption}>
-              <BrowserFrame screen={screen} />
-            </li>
-          ))}
-        </ul>
+        <div className="mt-10 max-w-4xl" data-reveal="">
+          <BrowserFrame screen={SCREENSHOTS.historique} />
+        </div>
       </Section>
 
       {/* --- Appel à l’action ------------------------------------------- */}

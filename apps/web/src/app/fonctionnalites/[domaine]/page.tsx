@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
-import { BrowserFrame } from '@/components/browser-frame';
 import { FeatureCard } from '@/components/feature-card';
 import { PhoneMockup } from '@/components/phone-mockup';
 import {
@@ -15,7 +14,6 @@ import {
 import { FEATURE_PAGES, findFeatureGroup } from '@/content/features';
 import { DOMAIN_SCREENS } from '@/content/mockups';
 import { DOMAIN_PHOTOS } from '@/content/photos';
-import { DOMAIN_SCREENSHOTS } from '@/content/screens';
 import { TRIAL_URL } from '@/content/site';
 
 type PageProps = {
@@ -56,9 +54,7 @@ export default async function FeatureDomainPage({ params }: PageProps) {
   // Le domaine suivant, en boucle : on parcourt les sept sans cul-de-sac.
   const position = FEATURE_PAGES.findIndex((item) => item.slug === group.slug);
   const next = FEATURE_PAGES.at((position + 1) % FEATURE_PAGES.length);
-  // Une vraie capture l’emporte sur l’écran dessiné quand elle existe.
-  const screenshot = DOMAIN_SCREENSHOTS[group.slug];
-  const screen = screenshot ? undefined : DOMAIN_SCREENS[group.slug];
+  const screen = DOMAIN_SCREENS[group.slug];
 
   return (
     <>
@@ -84,11 +80,6 @@ export default async function FeatureDomainPage({ params }: PageProps) {
       </PageHeader>
 
       <Section>
-        {screenshot ? (
-          <div className="mb-16" data-reveal="">
-            <BrowserFrame screen={screenshot} />
-          </div>
-        ) : null}
         <div className="grid items-start gap-12 lg:grid-cols-[1fr_auto]">
           <div>
             <SectionHeading title="Ce que vous faites" />

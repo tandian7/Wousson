@@ -1,10 +1,8 @@
 import type { StaticImageData } from 'next/image';
 
-import cheptel from '@/assets/screens/cheptel.webp';
 import collecte from '@/assets/screens/collecte.webp';
 import connexion from '@/assets/screens/connexion.webp';
 import historique from '@/assets/screens/historique.webp';
-import ponte from '@/assets/screens/ponte.webp';
 
 /**
  * Captures de l’application, telle qu’elle s’affiche dans un navigateur.
@@ -35,20 +33,6 @@ export const SCREENSHOTS = {
       'chaque collecte datée, modifiable.',
     caption: 'L’historique du mois, collecte par collecte.',
   },
-  cheptel: {
-    src: cheptel,
-    alt:
-      'Écran Cheptel de Wousson : le nombre de poussins présents, la ' +
-      'mortalité du mois, et les mouvements d’entrée et de sortie.',
-    caption: 'L’effectif, calculé depuis les arrivages et les sorties.',
-  },
-  ponte: {
-    src: ponte,
-    alt:
-      'Écran Production de Wousson : les œufs produits, les alvéoles et les ' +
-      'œufs cassés du mois, et un graphique de la production mois par mois.',
-    caption: 'La production par jour, par mois ou par année.',
-  },
   connexion: {
     src: connexion,
     alt:
@@ -57,9 +41,3 @@ export const SCREENSHOTS = {
     caption: 'Un compte par personne, sur invitation du responsable.',
   },
 } as const satisfies Record<string, Screenshot>;
-
-/** La capture de chaque domaine qui en a une. */
-export const DOMAIN_SCREENSHOTS: Readonly<Record<string, Screenshot>> = {
-  cheptel: SCREENSHOTS.cheptel,
-  production: SCREENSHOTS.ponte,
-};

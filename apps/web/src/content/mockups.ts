@@ -1,10 +1,10 @@
 /**
- * Les écrans d’exemple dessinés sur le site, pour les domaines qui n’ont pas
- * de capture réelle (`screens.ts`).
+ * Les écrans d’exemple dessinés sur le site.
  *
- * DES DONNÉES INVENTÉES, MAIS COHÉRENTES : 1 135 kg d’aliment par jour
- * (120 g pour 9 460 pondeuses) vident 12 500 kg en onze jours. Un prospect
- * qui refait le calcul doit tomber juste. Aucune ne vient d’une ferme réelle.
+ * DES DONNÉES INVENTÉES, MAIS COHÉRENTES : 9 460 pondeuses à 86 % donnent
+ * bien 271 alvéoles, et 1 135 kg d’aliment par jour (120 g par pondeuse)
+ * vident 12 500 kg en onze jours. Un prospect qui refait le calcul doit
+ * tomber juste. Aucune ne vient d’une ferme réelle.
  *
  * Les libellés reprennent ceux de l’application : un écran du site qui ne
  * ressemble pas à l’écran réel déçoit au premier lancement.
@@ -39,6 +39,42 @@ export type MockScreen = {
 const FARM = 'Ferme de Kindia';
 
 export const DOMAIN_SCREENS: Readonly<Record<string, MockScreen>> = {
+  cheptel: {
+    title: 'Cheptel',
+    subtitle: FARM,
+    summary:
+      'Exemple d’écran du cheptel : 9 460 pondeuses et 1 200 poussins, avec ' +
+      'la mortalité du mois et les derniers mouvements.',
+    stats: [
+      { label: 'Pondeuses', value: '9 460', hint: '42 semaines' },
+      { label: 'Poussins', value: '1 200', hint: '6 semaines' },
+    ],
+    rowsTitle: 'Mouvements',
+    rows: [
+      { label: 'Mortalité ce mois-ci', detail: 'Pondeuses', value: '0,4 %' },
+      { label: 'Arrivage', detail: '12 août', value: '+ 1 200' },
+      { label: 'Réforme', detail: '3 septembre', value: '− 150' },
+    ],
+  },
+  production: {
+    title: 'Collecte',
+    subtitle: `${FARM} · aujourd’hui`,
+    summary:
+      'Exemple de collecte : 271 alvéoles et 6 œufs, soit un taux de ponte ' +
+      'de 86 %, avec les œufs cassés et sales comptés à part.',
+    stats: [
+      { label: 'Alvéoles', value: '271', hint: '+ 6 œufs' },
+      { label: 'Taux de ponte', value: '86 %', hint: '9 460 pondeuses' },
+    ],
+    chart: {
+      label: 'Taux de ponte, 7 jours',
+      values: [84, 85, 83, 86, 87, 85, 86],
+    },
+    rows: [
+      { label: 'Œufs cassés', value: '14' },
+      { label: 'Œufs sales', value: '22' },
+    ],
+  },
   'aliment-stocks': {
     title: 'Stocks',
     subtitle: FARM,
