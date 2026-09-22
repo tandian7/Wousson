@@ -36,7 +36,6 @@ export type PageTexts = {
     readonly seeFeatures: string;
     readonly trackTitle: string;
     readonly trackLead: string;
-    readonly allFeatures: string;
     readonly ctaTitle: string;
     readonly ctaBody: string;
     readonly ctaWhatsapp: string;
@@ -46,7 +45,6 @@ export type PageTexts = {
     readonly meta: Meta;
     readonly lead: string;
     readonly trackTitle: string;
-    readonly trackLead: string;
     readonly count: (n: number) => string;
     readonly doTitle: string;
     readonly rulesTitle: string;
@@ -73,7 +71,8 @@ export type PageTexts = {
     readonly lead: string;
     readonly forWhomTitle: string;
     readonly forWhomLead: string;
-    readonly roles: readonly Titled[];
+    /** Vers le domaine qui détaille les rôles et les permissions. */
+    readonly forWhomLink: string;
     readonly promiseTitle: string;
     readonly promiseLead: string;
     readonly principles: readonly Titled[];
@@ -166,10 +165,9 @@ export const PAGES: PageTexts = {
       'la marge nette se lisent en moins de trois clics.',
     heroDevices:
       'Une seule application pour le téléphone, la tablette et l’ordinateur.',
-    seeFeatures: 'Voir les fonctionnalités',
-    trackTitle: 'Ce que vous suivez',
-    trackLead: 'Sept domaines, de la collecte à la marge. En voici cinq.',
-    allFeatures: 'Voir toutes les fonctionnalités',
+    seeFeatures: 'Découvrir les fonctionnalités',
+    trackTitle: 'Ce que Wousson couvre',
+    trackLead: 'Cinq domaines parmi les sept, du cheptel à la marge.',
     ctaTitle: 'Commencer avec Wousson',
     ctaBody:
       'Écrivez-nous sur WhatsApp : nous ouvrons votre organisation et vos ' +
@@ -187,11 +185,10 @@ export const PAGES: PageTexts = {
         'créances, pièces, indicateurs et marges : ce que Wousson suit ' +
         'réellement.',
     },
-    lead: 'Sept domaines, de la collecte à la marge.',
+    lead:
+      'Sept domaines, dans l’ordre de la journée d’une ferme : le cheptel ' +
+      'd’abord, ce qu’il produit, ce qu’il consomme, puis l’argent.',
     trackTitle: 'Ce que vous suivez',
-    trackLead:
-      'L’ordre suit la journée d’une ferme : le cheptel d’abord, ce qu’il ' +
-      'produit, ce qu’il consomme, puis l’argent.',
     count: (n) => `${n} fonctionnalités`,
     doTitle: 'Ce que vous faites',
     rulesTitle: 'Les règles que Wousson applique',
@@ -208,11 +205,10 @@ export const PAGES: PageTexts = {
         'Le guide d’utilisation pour apprendre Wousson, le centre d’aide ' +
         'pour résoudre un blocage.',
     },
-    lead: 'Deux documents, deux usages.',
+    lead: 'Comment se servir de Wousson : deux documents, deux usages.',
     guideDescription:
-      'Comment se servir de Wousson, du premier écran au résultat. Treize ' +
-      'parcours, chacun écrit pour le rôle qui l’accomplit : gestionnaire ' +
-      'ou responsable.',
+      'Du premier écran au résultat. Chaque parcours est écrit pour le rôle ' +
+      'qui l’accomplit : gestionnaire ou responsable.',
     guideCount: (n) => `${n} parcours`,
     helpDescription:
       'Une opération est refusée, un écran reste vide, un montant ne ' +
@@ -225,9 +221,9 @@ export const PAGES: PageTexts = {
     beginnerAction: 'Bien démarrer',
     stuckTitle: 'Quelque chose ne passe pas',
     stuckBody:
-      'Certaines saisies sont refusées volontairement : une collecte par ' +
-      'jour, un effectif qui ne se saisit pas, une dépense confirmée qui se ' +
-      'fige. Le centre d’aide explique chacun de ces refus.',
+      'Certaines saisies sont refusées volontairement. Le centre d’aide ' +
+      'explique chacun de ces refus ; la page Fonctionnalités porte les ' +
+      'règles qui les produisent.',
   },
 
   about: {
@@ -243,24 +239,12 @@ export const PAGES: PageTexts = {
       'et d’Afrique de l’Ouest.',
     forWhomTitle: 'Pour qui',
     forWhomLead:
-      'Une exploitation où plusieurs personnes travaillent, avec des ' +
-      'responsabilités différentes.',
-    roles: [
-      {
-        title: 'Le gestionnaire',
-        body:
-          'Il fait tourner une ferme : il compte les œufs et les mortalités, ' +
-          'tient les stocks, les ventes et les dépenses.',
-      },
-      {
-        title: 'Le responsable',
-        body:
-          'Il gère l’ensemble des fermes de l’organisation, invite les ' +
-          'membres et consulte les indicateurs consolidés.',
-      },
-    ],
+      'Une exploitation avicole où plusieurs personnes travaillent, avec des ' +
+      'responsabilités différentes : le gestionnaire tient une ferme au jour ' +
+      'le jour, le responsable pilote l’organisation et ses fermes.',
+    forWhomLink: 'Fermes, équipes et permissions',
     promiseTitle: 'Ce que Wousson garantit',
-    promiseLead: 'Quatre engagements.',
+    promiseLead: 'Trois engagements.',
     principles: [
       {
         title: 'Vos données restent les vôtres',
@@ -273,12 +257,6 @@ export const PAGES: PageTexts = {
           'partir de ce que votre équipe a saisi.',
       },
       {
-        title: 'Le même outil sur tous vos écrans',
-        body:
-          'Le téléphone, la tablette et l’ordinateur ouvrent la même ' +
-          'application, avec les mêmes chiffres.',
-      },
-      {
         title: 'Le produit dit quand il ne peut pas',
         body: 'Sans réseau, l’application l’affiche et n’enregistre rien.',
       },
@@ -286,9 +264,9 @@ export const PAGES: PageTexts = {
     contactTitle: 'Nous contacter',
     usersTitle: 'Vous utilisez déjà Wousson',
     usersBody:
-      'Le centre d’aide couvre les situations qui reviennent. Depuis ' +
-      'l’application, l’écran Centre d’aide permet aussi de signaler un ' +
-      'problème à l’administrateur de la plateforme.',
+      'Le centre d’aide couvre les situations qui reviennent, et ' +
+      'l’application permet de signaler un problème à l’administrateur de ' +
+      'la plateforme.',
     billingTitle: 'Votre abonnement',
     billingBody: [
       'Pour régler ou prolonger un abonnement, écrivez sur WhatsApp au ',

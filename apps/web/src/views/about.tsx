@@ -29,17 +29,20 @@ export function AboutPage({ locale }: { locale: Locale }) {
     <>
       <PageHeader title={t.title} lead={t.lead} photo={c.photos.eleveuse} />
 
+      {/*
+        Les rôles sont nommés, pas détaillés : ce qu’ils peuvent faire
+        écran par écran vit dans le domaine « Fermes, équipes et
+        permissions », et n’a pas à être répété ici.
+      */}
       <Section tone="tinted">
         <SectionHeading title={t.forWhomTitle} lead={t.forWhomLead} />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2" data-reveal-group="">
-          {t.roles.map((role) => (
-            <Card key={role.title}>
-              <h3 className="font-bold">{role.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-                {role.body}
-              </p>
-            </Card>
-          ))}
+        <div className="mt-8" data-reveal="">
+          <ActionLink
+            href={l('/fonctionnalites#organisation')}
+            variant="secondary"
+          >
+            {t.forWhomLink}
+          </ActionLink>
         </div>
       </Section>
 
