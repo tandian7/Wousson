@@ -1,11 +1,22 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 
-import { ScrollReveal } from '@/components/scroll-reveal';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/content/site';
 
 import './globals.css';
+
+// La police de l’application, servie par le site. Un seul fichier variable
+// porte les graisses 400 à 800 ; le sous-ensemble latin couvre le français,
+// œ et espace fine compris. Aucune requête vers Google, ni à la
+// construction ni chez le visiteur.
+const jakarta = localFont({
+  src: '../assets/fonts/PlusJakartaSans-latin.woff2',
+  weight: '400 800',
+  variable: '--font-jakarta',
+  display: 'swap',
+});
 
 const TITLE = `${SITE_NAME} : gestion de fermes avicoles pondeuses`;
 
@@ -52,7 +63,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={jakarta.variable}>
       <body className="flex min-h-screen flex-col antialiased">
         {/*
           Le lien d’évitement précède tout : au clavier, on ne traverse pas
@@ -69,7 +80,6 @@ export default function RootLayout({
           {children}
         </main>
         <SiteFooter />
-        <ScrollReveal />
       </body>
     </html>
   );
