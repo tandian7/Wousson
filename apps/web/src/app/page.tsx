@@ -35,8 +35,7 @@ const PROBLEMS = [
     title: 'Le cahier ne dit pas si la ferme gagne de l’argent',
     body:
       'On note les œufs, parfois les dépenses. Mais le coût réel d’une ' +
-      'alvéole demande de croiser l’aliment, le cheptel et la ponte, et ' +
-      'personne ne refait ce calcul chaque semaine.',
+      'alvéole demande un calcul que personne ne refait chaque semaine.',
   },
   {
     title: 'Un effectif recopié dérive',
@@ -144,7 +143,7 @@ export default function HomePage() {
       <Section tone="tinted">
         <SectionHeading
           title="Ce que vous suivez"
-          lead="Sept domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l’aliment consommé. En voici cinq."
+          lead="Sept domaines, reliés entre eux : ce que la ferme produit se lit à côté de ce qu’elle coûte. En voici cinq."
         />
         <ul
           className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"

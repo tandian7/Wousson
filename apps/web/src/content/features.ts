@@ -54,11 +54,11 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         'le jour de sa mise en ponte.',
       rules: [
         {
-          title: 'Effectif = initial + arrivages − mortalités − réformes',
+          title: 'L’effectif se refait à chaque consultation',
           body:
-            'Le nombre affiché est le résultat de ce calcul, refait à ' +
-            'chaque consultation, pour les poussins comme pour les ' +
-            'pondeuses. « Il y a 9 400 poules » n’est écrit nulle part : ' +
+            'Le nombre affiché vient des mouvements enregistrés, pour les ' +
+            'poussins comme pour les pondeuses. « Il y a 9 400 poules » ' +
+            'n’est écrit nulle part : ' +
             'cette phrase serait vraie un jour et fausse le lendemain.',
         },
         {
@@ -95,8 +95,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'fait bouger ces nombres.',
         details: [
           'Effectif du moment par catégorie, âge du cheptel en semaines.',
-          'Taux de mortalité du mois, rapporté à l’effectif de début de ' +
-            'période et aux arrivées du mois.',
+          'Taux de mortalité du mois, par catégorie.',
           'Mouvements d’entrée et de sortie, listés séparément.',
         ],
       },
@@ -150,18 +149,16 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
             'seconde.',
         },
         {
-          title: 'Taux de ponte = œufs produits / pondeuses présentes × 100',
+          title: 'Le taux de ponte s’affiche pendant la saisie',
           body:
-            'Le taux se calcule pendant la saisie. « 907 œufs » ne dit ' +
-            'rien à qui ne connaît pas son effectif de mémoire ; « 85 % » ' +
-            'se juge immédiatement. Les poussins ne comptent jamais.',
+            '« 907 œufs » ne dit rien à qui ne connaît pas son effectif de ' +
+            'mémoire ; « 85 % » se juge immédiatement.',
         },
         {
           title: 'Les cassés et les sales comptent à part',
           body:
-            'Un œuf cassé EST produit : il entre dans le taux de ponte, ' +
-            'mais pas dans ce qui se vend. Les confondre fausse soit la ' +
-            'performance du cheptel, soit le chiffre d’affaires.',
+            'Ils se notent à la collecte, séparément de ce qui part à la ' +
+            'vente.',
         },
         {
           title: 'Le cahier se reprend en entier',
@@ -196,8 +193,6 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         details: [
           'Une période sans donnée vaut zéro et reste au tableau : elle ne ' +
             'disparaît pas.',
-          'Le taux de ponte se rapporte aux pondeuses présentes jour par ' +
-            'jour, jamais à une moyenne de taux.',
           'Seul le gestionnaire saisit et corrige une collecte ; le ' +
             'responsable la lit. Chaque saisie garde le nom de son auteur.',
         ],
@@ -221,10 +216,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         {
           title: 'L’autonomie se calcule, elle ne s’estime pas',
           body:
-            'Depuis la ration de chaque aliment et l’effectif réel de la ' +
-            'catégorie qu’il nourrit. Une ration de 120 g et 9 400 ' +
-            'pondeuses donnent une consommation quotidienne, donc une date ' +
-            'de rupture.',
+            'Chaque aliment affiche les jours qui restent avant la rupture, ' +
+            'tenus à jour avec l’effectif de la ferme.',
         },
         {
           title: 'L’unité est celle de l’article',
@@ -271,8 +264,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         title: 'Inventaire et réceptions',
         summary: 'Achats, pertes et corrections, tenus par le gestionnaire.',
         details: [
-          'Autonomie en jours calculée depuis la ration et l’effectif : ' +
-            '« 340 kg » n’apprend rien, « onze jours » dit quand commander.',
+          'Autonomie en jours : « 340 kg » n’apprend rien, « onze jours » ' +
+            'dit quand commander.',
           'Un mouvement ne se modifie pas : il se contre-passe, et les deux ' +
             'traces restent.',
         ],
@@ -299,14 +292,6 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
             'Quantité, prix unitaire, total : le troisième se déduit. Sur ' +
             'un marché on dit « douze alvéoles pour 240 000 », pas « douze ' +
             'alvéoles à 20 000 pièce ».',
-        },
-        {
-          title: 'Le total est toujours recalculé',
-          body:
-            'Quantité × prix unitaire, avec un prix arrondi au centième. ' +
-            '« 100 000 pour 3 sacs » donne 33 333,33 l’unité, donc ' +
-            '99 999,99 au total : l’écart est affiché sous le champ plutôt ' +
-            'que corrigé en silence.',
         },
         {
           title: 'Une dépense confirmée est figée',
@@ -388,13 +373,6 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
             'Quatre colonnes, et rien de plus. Pour appeler un client, il ' +
             'faut savoir qui, combien il a déjà versé, ce qu’il doit ' +
             'encore, et depuis quand.',
-        },
-        {
-          title: 'Une créance est un revenu, pas une entrée de caisse',
-          body:
-            'Une vente comptée mais non payée entre dans la marge de la ' +
-            'période. La créance porte le décalage entre le résultat et la ' +
-            'trésorerie, au lieu de le masquer.',
         },
       ],
     },
@@ -565,8 +543,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         slug: 'marges',
         title: 'Marge nette',
         summary:
-          'Ventes moins dépenses, avec le détail qui permet de refaire le ' +
-          'calcul.',
+          'Ce que la période a rapporté, avec le détail derrière le chiffre.',
         details: [
           'Sur la période choisie : jour, mois ou année.',
           'Plusieurs devises restent séparées : additionner deux monnaies ' +
@@ -579,11 +556,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         summary:
           'Le chiffre qui dit si la ferme gagne de l’argent, et sur quoi.',
         details: [
-          'Rapporté à une alvéole de 30 œufs, sur la période choisie.',
-          'Croise l’aliment consommé, le cheptel présent et la ponte : le ' +
-            'calcul que personne ne refait chaque semaine à la main.',
-          'L’alvéole ne porte que les dépenses des pondeuses et les ' +
-            'dépenses communes ; l’élevage des poussins s’affiche à côté.',
+          'Sur la période choisie : jour, mois ou année.',
+          'Le calcul que personne ne refait chaque semaine à la main.',
         ],
       },
       {
