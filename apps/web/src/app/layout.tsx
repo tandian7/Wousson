@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -7,12 +7,13 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/content/site';
 
 import './globals.css';
 
-// La police de l’application, dans les mêmes quatre graisses. Next la
-// télécharge à la construction et la sert depuis le site : aucune requête
-// vers Google chez le visiteur.
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
+// La police de l’application, servie par le site. Un seul fichier variable
+// porte les graisses 400 à 800 ; le sous-ensemble latin couvre le français,
+// œ et espace fine compris. Aucune requête vers Google, ni à la
+// construction ni chez le visiteur.
+const jakarta = localFont({
+  src: '../assets/fonts/PlusJakartaSans-latin.woff2',
+  weight: '400 800',
   variable: '--font-jakarta',
   display: 'swap',
 });
