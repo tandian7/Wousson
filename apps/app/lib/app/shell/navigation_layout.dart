@@ -265,6 +265,16 @@ abstract final class AccountSections {
       selectedIcon: Icons.settings,
       permission: Permissions.profileRead,
     ),
+    // UNE PORTE DIRECTE VERS LA LANGUE. Elle vit dans Parametres, mais
+    // celui qui a bascule par erreur doit la retrouver sans lire les
+    // intitules : l'icone suffit a la reconnaitre.
+    AppTab(
+      path: '/parametres?tab=langue',
+      label: NavLabel.language,
+      icon: Icons.translate_outlined,
+      selectedIcon: Icons.translate,
+      permission: Permissions.profileRead,
+    ),
   ];
 
   /// Toutes les entrees communes, pour les controles de coherence.
