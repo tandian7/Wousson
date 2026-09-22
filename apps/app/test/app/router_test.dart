@@ -106,6 +106,8 @@ AccessScope stubScopeFor(
 
 const _stubPlatformScope = AccessScope.platform(userId: 'staff-1');
 
+Finder inSidebar(String label) =>
+    find.descendant(of: find.byType(WebSidebar), matching: find.text(label));
 void main() {
   /// Monte l'application avec une session et un perimetre imposes.
   Future<FakeAuthRepository> pumpApp(
@@ -391,8 +393,8 @@ void main() {
         size: const Size(1400, 900),
       );
 
-      for (final label in <String>['CHEPTEL', 'PRODUCTION', 'FINANCES']) {
-        expect(find.text(label), findsOneWidget);
+      for (final label in <String>['Cheptel', 'Production', 'Finances']) {
+        expect(inSidebar(label), findsOneWidget);
       }
     });
 
@@ -407,9 +409,9 @@ void main() {
       );
 
       expect(find.byType(WebSidebar), findsOneWidget);
-      expect(find.text('PLATEFORME'), findsNothing);
-      expect(find.text('PRODUCTION'), findsOneWidget);
-      expect(find.text('FINANCES'), findsOneWidget);
+      expect(inSidebar('Plateforme'), findsNothing);
+      expect(inSidebar('Production'), findsOneWidget);
+      expect(inSidebar('Finances'), findsOneWidget);
     });
 
     testWidgets('la barre d’onglets ne change pas avec la taille', (

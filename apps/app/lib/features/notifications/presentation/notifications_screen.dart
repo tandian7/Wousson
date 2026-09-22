@@ -5,9 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../shared/widgets/wousson_button.dart';
-import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../domain/app_notification.dart';
 import 'notifications_providers.dart';
@@ -88,11 +88,7 @@ class _List extends ConsumerWidget {
             ),
             const SizedBox(height: WoussonSpacing.md),
           ],
-          for (final item in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: WoussonSpacing.md),
-              child: _Card(notification: item),
-            ),
+          for (final item in items) _Card(notification: item),
         ],
       ),
     );
@@ -109,7 +105,7 @@ class _Card extends ConsumerWidget {
     final theme = Theme.of(context);
     final unread = notification.isUnread;
 
-    return WoussonCard(
+    return WoussonListRow(
       onTap: unread
           ? () async {
               await ref

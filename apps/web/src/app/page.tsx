@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 
-import { PhoneMockup } from '@/components/phone-mockup';
+import { BrowserFrame } from '@/components/browser-frame';
 import {
   ActionLink,
   Card,
@@ -12,8 +12,8 @@ import {
   SectionHeading,
 } from '@/components/ui';
 import { FEATURE_GROUPS, HOME_HIGHLIGHTS } from '@/content/features';
-import { HOME_SCREEN } from '@/content/mockups';
 import { PHOTOS } from '@/content/photos';
+import { SCREENSHOTS } from '@/content/screens';
 import { TRIAL_URL } from '@/content/site';
 
 export const metadata: Metadata = {
@@ -35,8 +35,7 @@ const PROBLEMS = [
     title: 'Le cahier ne dit pas si la ferme gagne de l’argent',
     body:
       'On note les œufs, parfois les dépenses. Mais le coût réel d’une ' +
-      'alvéole demande de croiser l’aliment, le cheptel et la ponte, et ' +
-      'personne ne refait ce calcul chaque semaine.',
+      'alvéole demande un calcul que personne ne refait chaque semaine.',
   },
   {
     title: 'Un effectif recopié dérive',
@@ -82,8 +81,8 @@ export default function HomePage() {
           className="absolute inset-0 -z-10 bg-linear-to-r from-blue-primary via-blue-primary/85 to-blue-primary/40"
         />
         <Container>
-          <div className="grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1fr_auto] lg:gap-16">
-            <div className="max-w-2xl animate-rise text-surface">
+          <div className="py-20 sm:py-28">
+            <div className="max-w-3xl animate-rise text-surface">
               <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 Savoir ce que votre ferme produit, et ce qu’elle vous rapporte
               </h1>
@@ -107,8 +106,8 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="hidden w-72 animate-rise [animation-delay:200ms] sm:block sm:justify-self-center lg:justify-self-end">
-              <PhoneMockup screen={HOME_SCREEN} float onDark />
+            <div className="mt-14 animate-rise [animation-delay:200ms]">
+              <BrowserFrame screen={SCREENSHOTS.collecte} priority onDark />
             </div>
           </div>
         </Container>
@@ -144,7 +143,7 @@ export default function HomePage() {
       <Section tone="tinted">
         <SectionHeading
           title="Ce que vous suivez"
-          lead="Sept domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l’aliment consommé. En voici cinq."
+          lead="Sept domaines, reliés entre eux : ce que la ferme produit se lit à côté de ce qu’elle coûte. En voici cinq."
         />
         <ul
           className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
@@ -167,6 +166,17 @@ export default function HomePage() {
         </div>
       </Section>
 
+      {/* --- L’application ---------------------------------------------- */}
+      <Section>
+        <SectionHeading
+          title="Dans l’application"
+          lead="L’écran tel que votre équipe l’utilise."
+        />
+        <div className="mt-10 max-w-4xl" data-reveal="">
+          <BrowserFrame screen={SCREENSHOTS.historique} />
+        </div>
+      </Section>
+
       {/* --- Appel à l’action ------------------------------------------- */}
       <section className="relative isolate overflow-hidden bg-blue-primary py-20 sm:py-24">
         <Image
@@ -181,21 +191,28 @@ export default function HomePage() {
           className="absolute inset-0 -z-10 bg-blue-primary/85"
         />
         <Container>
-          <div className="max-w-2xl text-surface" data-reveal="">
-            <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-              Commencer avec Wousson
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-surface/85">
-              Écrivez-nous sur WhatsApp : nous ouvrons votre organisation et vos
-              fermes. Le guide explique ensuite chaque écran, rôle par rôle.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ActionLink href={TRIAL_URL} variant="inverse" external>
-                Écrire sur WhatsApp
-              </ActionLink>
-              <ActionLink href="/ressources" variant="ghost">
-                Guide et centre d’aide
-              </ActionLink>
+          <div className="grid items-center gap-12 lg:grid-cols-2">
+            <div className="text-surface" data-reveal="">
+              <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                Commencer avec Wousson
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-surface/85">
+                Écrivez-nous sur WhatsApp : nous ouvrons votre organisation et
+                vos fermes, puis chaque membre de l’équipe reçoit son
+                invitation. Le guide explique ensuite chaque écran, rôle par
+                rôle.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ActionLink href={TRIAL_URL} variant="inverse" external>
+                  Écrire sur WhatsApp
+                </ActionLink>
+                <ActionLink href="/ressources" variant="ghost">
+                  Guide et centre d’aide
+                </ActionLink>
+              </div>
+            </div>
+            <div data-reveal="">
+              <BrowserFrame screen={SCREENSHOTS.connexion} onDark />
             </div>
           </div>
         </Container>

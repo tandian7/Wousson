@@ -180,10 +180,9 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
             if (causes.isNotEmpty) ...<Widget>[
               const SizedBox(height: WoussonSpacing.lg),
               Text(
-                'CAUSE PRÉSUMÉE',
+                'Cause présumée',
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: WoussonColors.blueLight,
-                  letterSpacing: 0.8,
                 ),
               ),
               const SizedBox(height: WoussonSpacing.sm),

@@ -421,7 +421,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
             if (_category == InventoryCategory.feed) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               CategoryChoice(
-                label: 'NOURRIT',
+                label: 'Nourrit',
                 value: _fed,
                 enabled: !_submitting,
                 onChanged: (value) =>

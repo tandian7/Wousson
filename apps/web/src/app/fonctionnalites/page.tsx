@@ -23,7 +23,7 @@ export default function FeaturesPage() {
     <>
       <PageHeader
         title="Fonctionnalités"
-        lead="Sept domaines, reliés entre eux : la ponte se lit rapportée au cheptel, la marge rapportée à l’aliment consommé."
+        lead="Sept domaines, reliés entre eux : ce que la ferme produit se lit à côté de ce qu’elle coûte."
         photo={PHOTOS.poulailler}
       />
 

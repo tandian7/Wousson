@@ -8,9 +8,9 @@ import '../../../core/errors/user_message.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_badge.dart';
-import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../documents/domain/business_document.dart';
 import '../../documents/domain/document_assembly.dart';
@@ -145,123 +145,120 @@ class _SaleCard extends StatelessWidget {
     // le menu, parce qu'elle est plus rare et plus lourde de consequences.
     final owing = balance != null && !balance!.isSettled;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
-      child: WoussonCard(
-        onTap: canWrite && balance != null
-            ? () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) =>
-                    PaymentSheet(sale: sale, balance: balance!, farmId: farmId),
-              )
-            : null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
+    return WoussonListRow(
+      onTap: canWrite && balance != null
+          ? () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) =>
+                  PaymentSheet(sale: sale, balance: balance!, farmId: farmId),
+            )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  // « 12 alveoles », et non « 12 alveole » suivi d'un
+                  // separateur et de « Oeufs ». L'unite dit deja ce qui
+                  // est vendu quand elle lui est propre ; repeter le
+                  // produit ajoutait un mot sans ajouter une information.
+                  _describeSale(sale),
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ),
+              Text(
+                formatAmount(sale.totalAmount, sale.currency),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: WoussonColors.bluePrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: WoussonSpacing.xs),
+          Row(
+            children: <Widget>[
+              Text(
+                _shortDate(sale.occurredOn),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: WoussonColors.blueLight,
+                ),
+              ),
+              if (sale.customerName != null)
                 Expanded(
                   child: Text(
-                    // « 12 alveoles », et non « 12 alveole » suivi d'un
-                    // separateur et de « Oeufs ». L'unite dit deja ce qui
-                    // est vendu quand elle lui est propre ; repeter le
-                    // produit ajoutait un mot sans ajouter une information.
-                    _describeSale(sale),
-                    style: theme.textTheme.bodyLarge,
-                  ),
-                ),
-                Text(
-                  formatAmount(sale.totalAmount, sale.currency),
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    color: WoussonColors.bluePrimary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: WoussonSpacing.xs),
-            Row(
-              children: <Widget>[
-                Text(
-                  _shortDate(sale.occurredOn),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
-                  ),
-                ),
-                if (sale.customerName != null)
-                  Expanded(
-                    child: Text(
-                      ', vendu à ${sale.customerName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: WoussonColors.blueLight,
-                      ),
-                    ),
-                  )
-                else
-                  const Spacer(),
-                _SettlementBadge(balance: balance),
-
-                // LA FACTURE N'EXISTE QU'APRES CONFIRMATION. Un brouillon
-                // n'a pas de numero, donc rien a imprimer : le bouton ne
-                // s'affiche pas plutot que de s'afficher inerte.
-                //
-                // RESERVE AU GESTIONNAIRE. C'est lui qui tient les comptes ;
-                // le responsable lit les ventes en lecture seule et n'a pas
-                // a emettre les pieces qu'il n'a pas enregistrees.
-                if (canWrite && sale.documentNumber != null)
-                  DocumentAction(
-                    farmId: farmId,
-                    compact: true,
-                    kind: DocumentKind.invoice,
-                    compose: (issuer, farmName) => invoiceFor(
-                      sale: sale,
-                      issuer: issuer,
-                      farmName: farmName,
-                      balance: balance,
-                    ),
-                  ),
-
-                if (canWrite && sale.isEditable && !monthClosed)
-                  _SaleMenu(sale: sale, farmId: farmId),
-              ],
-            ),
-
-            // LE MOIS CLOS SE DIT. Sans cette ligne, l'absence de menu
-            // passerait pour un droit manquant.
-            if (monthClosed) ...<Widget>[
-              const SizedBox(height: WoussonSpacing.xs),
-              Row(
-                children: <Widget>[
-                  const Icon(
-                    Icons.lock_outline,
-                    size: 14,
-                    color: WoussonColors.blueLight,
-                  ),
-                  const SizedBox(width: WoussonSpacing.xs),
-                  Text(
-                    '${formatMonth(sale.occurredOn)} est clôturé',
+                    ', vendu à ${sale.customerName}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: WoussonColors.blueLight,
                     ),
                   ),
-                ],
-              ),
-            ],
-            if (owing) ...<Widget>[
-              const SizedBox(height: WoussonSpacing.xs),
-              Text(
-                'Reste dû : '
-                '${formatAmount(balance!.outstanding, balance!.currency)}',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.redAccent,
+                )
+              else
+                const Spacer(),
+              _SettlementBadge(balance: balance),
+
+              // LA FACTURE N'EXISTE QU'APRES CONFIRMATION. Un brouillon
+              // n'a pas de numero, donc rien a imprimer : le bouton ne
+              // s'affiche pas plutot que de s'afficher inerte.
+              //
+              // RESERVE AU GESTIONNAIRE. C'est lui qui tient les comptes ;
+              // le responsable lit les ventes en lecture seule et n'a pas
+              // a emettre les pieces qu'il n'a pas enregistrees.
+              if (canWrite && sale.documentNumber != null)
+                DocumentAction(
+                  farmId: farmId,
+                  compact: true,
+                  kind: DocumentKind.invoice,
+                  compose: (issuer, farmName) => invoiceFor(
+                    sale: sale,
+                    issuer: issuer,
+                    farmName: farmName,
+                    balance: balance,
+                  ),
                 ),
-              ),
+
+              if (canWrite && sale.isEditable && !monthClosed)
+                _SaleMenu(sale: sale, farmId: farmId),
             ],
+          ),
+
+          // LE MOIS CLOS SE DIT. Sans cette ligne, l'absence de menu
+          // passerait pour un droit manquant.
+          if (monthClosed) ...<Widget>[
+            const SizedBox(height: WoussonSpacing.xs),
+            Row(
+              children: <Widget>[
+                const Icon(
+                  Icons.lock_outline,
+                  size: 14,
+                  color: WoussonColors.blueLight,
+                ),
+                const SizedBox(width: WoussonSpacing.xs),
+                Text(
+                  '${formatMonth(sale.occurredOn)} est clôturé',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: WoussonColors.blueLight,
+                  ),
+                ),
+              ],
+            ),
           ],
-        ),
+          if (owing) ...<Widget>[
+            const SizedBox(height: WoussonSpacing.xs),
+            Text(
+              'Reste dû : '
+              '${formatAmount(balance!.outstanding, balance!.currency)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: WoussonColors.redAccent,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

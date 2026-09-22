@@ -8,16 +8,7 @@ import type { MockScreen } from '@/content/mockups';
  * et se lit comme une image : un lecteur d’écran entend `summary`, pas
  * trente fragments de chiffres.
  */
-export function PhoneMockup({
-  screen,
-  float = false,
-  onDark = false,
-}: {
-  screen: MockScreen;
-  float?: boolean;
-  /** Posé sur le bandeau bleu : la légende passe en blanc. */
-  onDark?: boolean;
-}) {
+export function PhoneMockup({ screen }: { screen: MockScreen }) {
   const max = screen.chart ? Math.max(...screen.chart.values) : 0;
   const min = screen.chart ? Math.min(...screen.chart.values) : 0;
 
@@ -26,7 +17,7 @@ export function PhoneMockup({
       <div
         role="img"
         aria-label={screen.summary}
-        className={`rounded-device border-[10px] border-blue-primary bg-surface p-4 shadow-raised ${float ? 'animate-float' : ''}`}
+        className="rounded-device border-[10px] border-blue-primary bg-surface p-4 shadow-raised"
       >
         <div aria-hidden="true">
           <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-blue-light-2" />
@@ -98,9 +89,7 @@ export function PhoneMockup({
           </ul>
         </div>
       </div>
-      <figcaption
-        className={`mt-3 text-center text-xs ${onDark ? 'text-surface/70' : 'text-blue-primary/60'}`}
-      >
+      <figcaption className="mt-3 text-center text-xs text-blue-primary/60">
         Écran de l’application, données d’exemple
       </figcaption>
     </figure>

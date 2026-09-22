@@ -70,7 +70,7 @@ class WoussonBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        borderRadius: WoussonRadius.controlBorder,
         border: Border.all(color: border),
       ),
       child: Row(

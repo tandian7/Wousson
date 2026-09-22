@@ -89,10 +89,10 @@ void main() {
   testWidgets('les quatre indicateurs sont la', (tester) async {
     await pumpAt(tester, const Size(360, 900));
 
-    expect(find.text('VENTES'), findsOneWidget);
-    expect(find.text('DÉPENSES'), findsOneWidget);
-    expect(find.text('MARGE'), findsOneWidget);
-    expect(find.text('TOTAL DES CRÉANCES'), findsOneWidget);
+    expect(find.text('Ventes'), findsOneWidget);
+    expect(find.text('Dépenses'), findsOneWidget);
+    expect(find.text('Marge'), findsOneWidget);
+    expect(find.text('Total des créances'), findsOneWidget);
   });
 }
 

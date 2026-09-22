@@ -144,7 +144,7 @@ void main() {
       );
 
       expect(find.widgetWithText(ChoiceChip, 'Poussins'), findsNothing);
-      expect(find.text('COMBIEN DE PONDEUSES MORTES'), findsOneWidget);
+      expect(find.text('Combien de pondeuses mortes'), findsOneWidget);
       expect(find.text('Effectif présent : 800 pondeuses.'), findsOneWidget);
     });
 
@@ -166,7 +166,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 450, pas les 1 250 betes de la ferme.
-      expect(find.text('COMBIEN DE POUSSINS MORTS'), findsOneWidget);
+      expect(find.text('Combien de poussins morts'), findsOneWidget);
       expect(find.text('Effectif présent : 450 poussins.'), findsOneWidget);
     });
   });

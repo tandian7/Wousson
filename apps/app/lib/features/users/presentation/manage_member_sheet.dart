@@ -179,10 +179,9 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             Text(
-              'RÔLE',
+              'Rôle',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: WoussonColors.blueLight,
-                letterSpacing: 0.8,
               ),
             ),
             const SizedBox(height: WoussonSpacing.sm),
@@ -325,10 +324,9 @@ class _FarmAssignment extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          'FERMES',
+          'Fermes',
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
-            letterSpacing: 0.8,
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),

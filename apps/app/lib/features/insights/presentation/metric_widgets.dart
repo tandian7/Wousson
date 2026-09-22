@@ -33,10 +33,9 @@ class MetricTile extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          label.toUpperCase(),
+          label,
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
-            letterSpacing: 0.6,
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),
@@ -173,7 +172,6 @@ class PeriodBars extends StatelessWidget {
                       overflow: TextOverflow.clip,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: WoussonColors.blueLight,
-                        fontSize: 9,
                       ),
                     ),
                   ],

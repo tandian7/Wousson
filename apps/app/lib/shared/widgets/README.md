@@ -13,7 +13,8 @@ Un ecran choisit un composant et un etat. Il ne restyle jamais.
 | --- | --- | --- |
 | `WoussonButton` | `.primary`, `.secondary`, `.action` | normal, survol, actif, desactive, chargement |
 | `WoussonTextField` | saisie, dont `.number` et `.search` | normal, desactive, aide, succes, erreur |
-| `WoussonCard` | regroupement | neutre, selectionne, alerte, cliquable |
+| `WoussonCard` | un bloc qui se lit seul : un total, un formulaire | neutre, selectionne, alerte, cliquable |
+| `WoussonListRow` | une ligne d'une liste d'enregistrements | lecture seule, cliquable |
 | `WoussonBadge` | qualifier un etat | neutre, positif, en attente, critique |
 | `WoussonProgressBar` | progression connue ou non | neutre, critique |
 | `WoussonNotification` | message persistant | info, succes, avertissement, erreur |
@@ -31,6 +32,10 @@ Un ecran choisit un composant et un etat. Il ne restyle jamais.
 **Le rouge est un accent.** Seuls `WoussonButton.action`, le ton
 `critical` d'un badge et le ton `error` d'une notification l'emploient. Un
 test verifie qu'un seul des trois types de bouton a un fond rouge.
+
+**Une liste d'enregistrements n'est pas une suite de cartes.** Collectes,
+ventes, depenses, membres, fermes, alertes : `WoussonListRow`, des lignes
+separees par un filet. La carte reste aux blocs qui se lisent seuls.
 
 **Cible tactile de 44 px.** Imposee par le theme, pas repetee ecran par
 ecran. On saisit debout dans le poulailler, parfois avec des gants.

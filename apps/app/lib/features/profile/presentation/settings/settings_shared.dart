@@ -37,11 +37,10 @@ class PanelSection extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
     child: Text(
-      label.toUpperCase(),
-      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-        color: WoussonColors.blueLight,
-        letterSpacing: 0.8,
-      ),
+      label,
+      style: Theme.of(
+        context,
+      ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight),
     ),
   );
 }

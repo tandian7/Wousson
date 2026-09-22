@@ -7,6 +7,7 @@ import 'package:wousson/shared/widgets/wousson_button.dart';
 import 'package:wousson/shared/widgets/wousson_card.dart';
 import 'package:wousson/shared/widgets/wousson_empty_state.dart';
 import 'package:wousson/shared/widgets/wousson_error_state.dart';
+import 'package:wousson/shared/widgets/wousson_list_row.dart';
 import 'package:wousson/shared/widgets/wousson_loader.dart';
 import 'package:wousson/shared/widgets/wousson_notification.dart';
 import 'package:wousson/shared/widgets/wousson_progress_bar.dart';
@@ -256,6 +257,41 @@ void main() {
       await tester.pumpWidget(host(const WoussonCard(child: Text('contenu'))));
 
       expect(find.byType(InkWell), findsNothing);
+    });
+  });
+
+  group('WoussonListRow', () {
+    testWidgets('une ligne cliquable réagit', (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        host(WoussonListRow(onTap: () => taps++, child: const Text('840'))),
+      );
+
+      await tester.tap(find.text('840'));
+      expect(taps, 1);
+    });
+
+    testWidgets('une ligne en lecture seule ne répond pas au toucher', (
+      tester,
+    ) async {
+      await tester.pumpWidget(host(const WoussonListRow(child: Text('840'))));
+
+      expect(find.byType(InkWell), findsNothing);
+    });
+
+    testWidgets('la ligne n’est pas une carte', (tester) async {
+      await tester.pumpWidget(host(const WoussonListRow(child: Text('840'))));
+
+      expect(find.byType(WoussonCard), findsNothing);
+      final box = tester.widget<DecoratedBox>(
+        find.ancestor(
+          of: find.text('840'),
+          matching: find.byType(DecoratedBox),
+        ),
+      );
+      final border = (box.decoration as BoxDecoration).border! as Border;
+      expect(border.bottom.color, WoussonColors.blueLight2);
+      expect(border.top, BorderSide.none);
     });
   });
 
