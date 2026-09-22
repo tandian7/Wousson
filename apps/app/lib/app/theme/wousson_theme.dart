@@ -22,9 +22,9 @@ abstract final class WoussonSpacing {
 abstract final class WoussonRadius {
   const WoussonRadius._();
 
-  static const double control = 8;
-  static const double card = 12;
-  static const double sheet = 20;
+  static const double control = 6;
+  static const double card = 8;
+  static const double sheet = 12;
 
   static const BorderRadius controlBorder = BorderRadius.all(
     Radius.circular(control),
@@ -95,6 +95,7 @@ abstract final class WoussonTheme {
       useMaterial3: true,
       colorScheme: scheme,
       fontFamily: WoussonTypography.fontFamily,
+      textTheme: WoussonTypography.textTheme,
       scaffoldBackgroundColor: WoussonColors.white,
 
       appBarTheme: const AppBarTheme(

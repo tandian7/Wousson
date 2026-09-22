@@ -134,10 +134,9 @@ class _WoussonCounterState extends State<WoussonCounter> {
       children: <Widget>[
         if (w.label != null) ...<Widget>[
           Text(
-            w.label!.toUpperCase(),
+            w.label!,
             style: theme.textTheme.labelSmall?.copyWith(
               color: WoussonColors.blueLight,
-              letterSpacing: 0.8,
             ),
           ),
           const SizedBox(height: WoussonSpacing.sm),

@@ -306,10 +306,9 @@ class _Receipts extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'RÈGLEMENTS',
+          'Règlements',
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
-            letterSpacing: 0.8,
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),

@@ -395,28 +395,27 @@ class _TableHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-      color: WoussonColors.blueLight,
-      letterSpacing: 0.6,
-    );
+    final style = Theme.of(
+      context,
+    ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight);
 
     return Row(
       children: <Widget>[
         SizedBox(
           width: _clientWidth,
-          child: Text('CLIENT', style: style),
+          child: Text('Client', style: style),
         ),
         SizedBox(
           width: _amountWidth,
-          child: Text('RÉGLÉ', style: style, textAlign: TextAlign.end),
+          child: Text('Réglé', style: style, textAlign: TextAlign.end),
         ),
         SizedBox(
           width: _amountWidth,
-          child: Text('RESTANT', style: style, textAlign: TextAlign.end),
+          child: Text('Restant', style: style, textAlign: TextAlign.end),
         ),
         SizedBox(
           width: _ageWidth,
-          child: Text('DURÉE', style: style, textAlign: TextAlign.end),
+          child: Text('Durée', style: style, textAlign: TextAlign.end),
         ),
       ],
     );

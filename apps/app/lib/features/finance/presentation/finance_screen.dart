@@ -147,7 +147,6 @@ class _CurrencyBlock extends StatelessWidget {
             latest.currency.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
               color: WoussonColors.blueLight,
-              letterSpacing: 0.8,
             ),
           ),
           const SizedBox(height: WoussonSpacing.sm),
@@ -265,12 +264,11 @@ class _IndicatorCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
-                  label.toUpperCase(),
+                  label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: WoussonColors.blueLight,
-                    letterSpacing: 0.6,
                   ),
                 ),
                 const SizedBox(height: WoussonSpacing.xs),

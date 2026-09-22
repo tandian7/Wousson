@@ -288,11 +288,10 @@ class _SectionTitle extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(left: WoussonSpacing.xs),
       child: Text(
-        label.toUpperCase(),
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: WoussonColors.blueLight,
-          letterSpacing: 0.8,
-        ),
+        label,
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight),
       ),
     );
   }

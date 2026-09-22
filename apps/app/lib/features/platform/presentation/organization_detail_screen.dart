@@ -108,11 +108,10 @@ class _Detail extends ConsumerWidget {
             const SizedBox(height: WoussonSpacing.lg),
 
             Text(
-              'FERMES',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: WoussonColors.blueLight,
-                letterSpacing: 0.8,
-              ),
+              'Fermes',
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight),
             ),
             const SizedBox(height: WoussonSpacing.sm),
 

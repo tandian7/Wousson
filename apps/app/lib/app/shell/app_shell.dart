@@ -155,15 +155,11 @@ class _MobileScaffold extends StatelessWidget {
           : NavigationBarTheme(
               // `NavigationDestination` ne prend qu'une chaine : on ne peut
               // pas lui imposer une coupure propre comme au rail. Le seul
-              // levier est la taille du texte. Un point de moins suffit a
-              // faire tenir dix caracteres sur un ecran de 360 px, sans
-              // descendre sous le seuil de lisibilite.
+              // levier est la taille du texte : le plus petit libelle de
+              // l'echelle fait tenir dix caracteres sur un ecran de 360 px.
               data: NavigationBarThemeData(
-                labelTextStyle: WidgetStateProperty.resolveWith(
-                  (states) =>
-                      (Theme.of(context).textTheme.labelMedium ??
-                              const TextStyle(fontSize: 12))
-                          .copyWith(fontSize: 11),
+                labelTextStyle: WidgetStatePropertyAll(
+                  Theme.of(context).textTheme.labelSmall,
                 ),
               ),
               child: NavigationBar(

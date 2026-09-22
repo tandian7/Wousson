@@ -419,7 +419,6 @@ class _CurrencySummary extends ConsumerWidget {
             row.currency.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
               color: WoussonColors.blueLight,
-              letterSpacing: 0.8,
             ),
           ),
           const SizedBox(height: WoussonSpacing.sm),

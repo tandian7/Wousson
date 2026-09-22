@@ -64,7 +64,16 @@ flutter:
     # docs/design-system.md demande Affogato, sinon une sans-serif tres
     # proche. wousson-logo/README.md nomme ce repli : Plus Jakarta Sans.
     # Licence SIL Open Font License 1.1, voir assets/fonts/OFL.txt
+    #
+    # Quatre graisses, celles de l'echelle de wousson_theme.dart. Avec la
+    # seule ExtraBold, Flutter la servait a tout le texte, corps compris.
     - family: PlusJakartaSans
       fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
         - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
           weight: 800

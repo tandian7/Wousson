@@ -85,10 +85,10 @@ void main() {
     await pumpAt(tester, const Size(900, 800));
 
     // Les libelles passent en tete de tableau, une seule fois.
-    expect(find.text('CLIENT'), findsOneWidget);
-    expect(find.text('RÉGLÉ'), findsOneWidget);
-    expect(find.text('RESTANT'), findsOneWidget);
-    expect(find.text('DURÉE'), findsOneWidget);
+    expect(find.text('Client'), findsOneWidget);
+    expect(find.text('Réglé'), findsOneWidget);
+    expect(find.text('Restant'), findsOneWidget);
+    expect(find.text('Durée'), findsOneWidget);
 
     expect(find.text('Mariama Diallo'), findsOneWidget);
     expect(find.text('550 000'), findsOneWidget);
