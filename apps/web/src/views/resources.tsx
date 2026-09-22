@@ -85,10 +85,6 @@ export function ResourcesPage({ locale }: { locale: Locale }) {
           </Card>
         </div>
       </Section>
-
-      <Section tone="tinted">
-        <SectionHeading title={t.fromAppTitle} lead={t.fromAppLead} />
-      </Section>
     </>
   );
 }

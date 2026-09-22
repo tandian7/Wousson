@@ -26,8 +26,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Know your role',
         body: [
-          'A farm has two roles, and each sees a different product. It is ' +
-            'not a hierarchy: it is a division of tasks.',
+          'A farm has two roles, and each sees different screens.',
           'The farm manager runs the farm: counts the eggs, records deaths, ' +
             'keeps the stock and the books. The supervisor decides and ' +
             'reads the results.',
@@ -37,10 +36,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         title: 'Set up the flock',
         body: [
           'The supervisor records the initial placement from the Flock tab. ' +
-            'It is the farm’s first event, and everything is counted from ' +
-            'it.',
-          'Without it, no collection can be interpreted: a laying rate ' +
-            'means knowing how many hens there are.',
+            'It is the farm’s first event.',
         ],
       },
     ],
@@ -48,27 +44,21 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'tableau-de-bord',
     title: 'Understanding your dashboard',
-    summary: 'What each tab answers, and why in that order.',
+    summary: 'The tabs for each role.',
     audience: 'all',
     steps: [
       {
         title: 'Farm manager',
         body: [
           'Collection, Stock, Sales, Expenses, Account.',
-          'The Collection tab opens on what you counted over the last few ' +
-            'days: that context tells you whether today is normal.',
+          'The Collection tab opens on the last few days’ collections.',
           'Deaths, Feed and History are on the Account page, under “More ' +
             'features”.',
         ],
       },
       {
         title: 'Supervisor',
-        body: [
-          'Flock, Finances, Production, Account.',
-          'The order is deliberate: a shrinking flock invalidates ' +
-            'everything that follows, and a cash shortfall stops the farm ' +
-            'before the laying rate has time to matter.',
-        ],
+        body: ['Flock, Finances, Production, Account.'],
       },
     ],
   },
@@ -83,7 +73,6 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'You write “600 hens arrived on 12 March”, never “there are now ' +
             '9,400 hens”.',
-          'That is what lets you answer “why”, not just “how many”.',
         ],
       },
       {
@@ -91,8 +80,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'The Flock tab has Arrivals for what comes in, and Movements for ' +
             'transfers between farms.',
-          'The direction of the movement is chosen before entry: a transfer ' +
-            'recorded the wrong way round skews two farms at once.',
+          'The direction of the movement is chosen before entry.',
         ],
       },
     ],
@@ -100,7 +88,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'enregistrer-les-mortalites',
     title: 'Recording deaths',
-    summary: 'The daily task, and why the cause matters.',
+    summary: 'Recording a death, reading the history.',
     audience: 'manager',
     steps: [
       {
@@ -109,17 +97,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
           'Deaths screen, from “More features” on the Account page. Button ' +
             'at the bottom right. The headcount present is shown before ' +
             'entry.',
-          'The suspected cause is optional: a dead hen is observed, knowing ' +
-            'why sometimes comes later.',
+          'The suspected cause is optional.',
         ],
       },
       {
         title: 'Read your history',
-        body: [
-          'The screen lists your recent records. Three hens on a Tuesday ' +
-            'does not mean the same after a week at zero as after a week at ' +
-            'thirty.',
-        ],
+        body: ['The screen lists your recent records.'],
       },
     ],
   },
@@ -132,10 +115,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Count',
         body: [
-          'Trays of 30 first, then loose eggs: that is how eggs are really ' +
-            'counted in a hen house.',
-          'The laying rate shows while you enter. It tells you straight ' +
-            'away whether the day is normal.',
+          'Trays of 30 first, then loose eggs.',
+          'The laying rate shows while you enter.',
         ],
       },
       {
@@ -145,9 +126,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Catch up on a day',
         body: [
-          'The date picker goes back without limit. A forgotten day does ' +
-            'not stay a permanent gap, and a farm that is starting out can ' +
-            'enter its notebooks from previous years.',
+          'The date picker goes back without limit: a farm that is starting ' +
+            'out can enter its notebooks from previous years.',
           'Only a future date and a date in an already closed month are ' +
             'refused, for every dated entry: collection, flock, stock, ' +
             'expense, sale.',
@@ -165,39 +145,28 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         title: 'Choose the time frame',
         body: [
           'Day, month or year. The choice applies to Production as well as ' +
-            'Finances: you compare a period, not a screen.',
+            'Finances.',
         ],
       },
       {
         title: 'Read an empty period',
-        body: [
-          'A period with no data counts as zero and stays in the table. ' +
-            'That zero is only true if nobody collected: leaving it by ' +
-            'mistake skews the whole week’s laying rate.',
-        ],
+        body: ['A period with no data counts as zero and stays in the table.'],
       },
     ],
   },
   {
     slug: 'gerer-l-aliment',
     title: 'Managing feed',
-    summary: 'Daily hand-outs, deliveries, days left.',
+    summary: 'Daily hand-outs and deliveries.',
     audience: 'all',
     steps: [
       {
         title: 'Hand out feed',
         body: [
           'Feed screen, on the farm manager’s side. The stock of the chosen ' +
-            'type shows before you enter the quantity: you decide knowing ' +
-            'what is left.',
+            'type shows before you enter the quantity.',
           'This screen is only for handing out. A delivery is recorded from ' +
             'the Stock tab.',
-        ],
-      },
-      {
-        title: 'Read the days left',
-        body: [
-          '“340 kg” tells you nothing; “eleven days” tells you when to order.',
         ],
       },
     ],
@@ -212,7 +181,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         title: 'Enter a sale',
         body: [
           'The product, then the quantity and its unit. The customer is ' +
-            'entered at the time of sale: there is no directory to keep.',
+            'entered at the time of sale, with no directory to keep.',
         ],
       },
       {
@@ -220,14 +189,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Two of the three amounts are enough: quantity, unit price, total. ' +
             'The third is worked out.',
-          'At the market you say “twelve trays for 240,000”; you do not ' +
-            'work out the unit price.',
         ],
       },
       {
         title: 'The payment',
         body: [
-          'Part payment is accepted: it is the most common case.',
+          'Part payment is accepted.',
           'What is still owed becomes a receivable, and shows up in the ' +
             'list of payments to chase.',
         ],
@@ -243,8 +210,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Draft, then confirm',
         body: [
-          'A draft can be picked up freely. A confirmed expense is locked: ' +
-            'otherwise, a margin already read could change afterwards.',
+          'A draft can be picked up freely. A confirmed expense is locked.',
         ],
       },
       {
@@ -287,8 +253,6 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
           'It names what is missing from the header: registered name, tax ' +
             'number, trade register number or address. These details are ' +
             'entered by Wousson, not in the app: ask us for them.',
-          'A document with no identifiable issuer would look official ' +
-            'without being so, which is worse than no document at all.',
         ],
       },
     ],
@@ -301,17 +265,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     steps: [
       {
         title: 'Nothing is stored',
-        body: [
-          'Every figure is recalculated from the events. No counter can ' +
-            'drift silently.',
-        ],
+        body: ['Every figure is recalculated from the entries.'],
       },
       {
         title: 'Open the detail',
         body: [
-          'In the Finances tab, tapping an indicator opens what it is made ' +
-            'of: the sales behind the sales total, the calculation behind ' +
-            'the margin.',
+          'In the Finances tab, tapping an indicator opens what it is made of.',
         ],
       },
     ],
@@ -331,10 +290,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       },
       {
         title: 'The cost per tray',
-        body: [
-          'It is the figure that tells you whether the farm makes money. It ' +
-            'is one click away from the Finances tab.',
-        ],
+        body: ['It is one click away from the Finances tab.'],
       },
     ],
   },
@@ -349,10 +305,9 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Account, then Users. Choose the role, then the farm to attach ' +
             'the person to.',
-          'A farm manager is attached to ONE farm: without it, they would ' +
-            'open an empty product.',
-          'A supervisor covers the whole organisation. They are not given ' +
-            'a farm, as that would limit them to it.',
+          'A farm manager is attached to a single farm.',
+          'A supervisor covers the whole organisation; they are not attached ' +
+            'to any farm.',
         ],
       },
       {

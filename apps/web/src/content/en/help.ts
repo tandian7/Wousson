@@ -14,8 +14,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           'From the sign-in screen, ask for a reset. A link is sent to your ' +
             'sign-in address; it opens the screen where you choose a new ' +
             'password.',
-          'You are not asked for your current password: it is precisely the ' +
-            'one you forgot.',
+          'You are not asked for your current password.',
         ],
       },
       {
@@ -23,8 +22,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'I can sign in, but I see no data',
         answer: [
           'Most often, the account is not attached to any farm. A farm ' +
-            'manager works IN a farm: their scope is that farm, and without ' +
-            'an attachment they see none of its data.',
+            'manager only sees their farm’s data.',
           'Your organisation’s supervisor can fix this from the Users ' +
             'screen.',
         ],
@@ -33,9 +31,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'compte-suspendu',
         question: 'My account shows “no access”',
         answer: [
-          'Your account exists but has been suspended or deactivated. It is ' +
-            'not a deletion: your entry history stays attributable, and ' +
-            'reactivation gives you back your access intact.',
+          'Your account exists but has been suspended or deactivated. Your ' +
+            'entry history is kept, and reactivation gives you back your ' +
+            'access.',
           'Contact your organisation’s supervisor.',
         ],
       },
@@ -50,9 +48,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'changer-adresse',
         question: 'How do I change my sign-in address',
         answer: [
-          'Settings, Security section. Your current password is required: ' +
-            'otherwise, an unlocked phone left on a table would be enough to ' +
-            'take over the account.',
+          'Settings, Security section. Your current password is required.',
           'The change is not immediate. A confirmation message goes to the ' +
             'NEW address; until it is opened, you still sign in with the ' +
             'old one.',
@@ -79,18 +75,13 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       {
         slug: 'ouvrir-ferme',
         question: 'How do I open a new farm',
-        answer: [
-          'A farm is opened with Wousson. It is a structural step: it ' +
-            'commits your organisation, and a farm with no flock skews the ' +
-            'averages until an arrival is recorded.',
-        ],
+        answer: ['A farm is opened with Wousson.'],
       },
       {
         slug: 'fermer-ferme',
         question: 'Can a farm be deleted',
         answer: [
-          'No, and that is deliberate. A farm holds collections, deaths and ' +
-            'sales: years of entries. Deleting it would take them with it.',
+          'No. A farm keeps its collections, deaths and sales.',
           'A farm is CLOSED. It leaves day-to-day work and keeps its history ' +
             'readable. It can be reopened.',
         ],
@@ -135,8 +126,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'There is only one collection per farm per day. If the day is ' +
             'already recorded, someone counted before you.',
-          'It is not a permissions issue: the day already exists. Correct ' +
-            'it from History rather than creating a second one.',
+          'Correct it from History.',
         ],
       },
       {
@@ -145,9 +135,6 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Choose yesterday’s date in the picker: a missed day can always ' +
             'be caught up, whatever its date.',
-          'The picker goes back without limit, to catch up a missed day as ' +
-            'well as to bring in the history of a farm arriving on Wousson ' +
-            'with years of notebooks.',
           'Only two dates are refused: a future date, and a date in an ' +
             'already closed month.',
         ],
@@ -158,8 +145,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'A farm manager of the farm. The supervisor reads the collection, ' +
             'but cannot rewrite its figures.',
-          'Each collection keeps the name of the person who entered it: ' +
-            'the question “who counted these eggs” always has an answer.',
+          'Each collection keeps the name of the person who entered it.',
         ],
       },
     ],
@@ -173,10 +159,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'unite-figee',
         question: 'I cannot change the unit of a hand-out',
         answer: [
-          'The unit is the item’s unit, set when it was created. Being able ' +
-            'to take “5 bags” out of a stock kept in kilos would lower the ' +
-            'level by five, and the inventory would be wrong without any ' +
-            'check noticing.',
+          'The unit is the item’s unit, set when it was created.',
           'To change the unit, you change the item.',
         ],
       },
@@ -186,8 +169,6 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'A movement is not edited: it is reversed by an opposite ' +
             'movement, and both traces remain.',
-          'That is what lets you find out what really happened, rather than ' +
-            'a figure that changed without explanation.',
         ],
       },
     ],
@@ -210,8 +191,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'depense-figee',
         question: 'I can no longer edit an expense',
         answer: [
-          'A confirmed expense is locked. Otherwise, a margin already read ' +
-            'could change afterwards.',
+          'A confirmed expense is locked.',
           'A draft, on the other hand, can be picked up freely.',
         ],
       },
@@ -219,9 +199,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'deux-devises',
         question: 'Why are my amounts not added up',
         answer: [
-          'Two currencies do not add up. A total mixing Guinean francs and ' +
-            'euros would look right and be wrong, with nothing to flag it.',
-          'Each currency therefore has its own block and total.',
+          'Two currencies do not add up.',
+          'Each currency has its own block and total.',
         ],
       },
     ],
@@ -236,11 +215,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'The button refuses to print my invoice',
         answer: [
           'It names what is missing from the header: registered name, tax ' +
-            'number, trade register number or address. Without these ' +
-            'details, the document would look official without being so.',
-          'This information is entered by Wousson, not in the app: it ' +
-            'binds every document already handed over, and a tax number ' +
-            'corrected afterwards would contradict those issued before.',
+            'number, trade register number or address.',
+          'This information is entered by Wousson, not in the app: ask us ' +
+            'for it.',
         ],
       },
       {
@@ -296,8 +273,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'How do I remove someone from my team',
         answer: [
           'A member is deactivated, not deleted. Their entries keep their ' +
-            'name: “collection created by Mamadou” must stay readable after ' +
-            'they leave.',
+            'name.',
           'A deactivated member loses all access immediately.',
         ],
       },
@@ -323,9 +299,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'saisie-suspendue',
         question: 'I am told data entry is suspended',
         answer: [
-          'Your organisation’s subscription has expired. Reading is never ' +
-            'cut off: your figures stay available, only writing is ' +
-            'suspended.',
+          'Your organisation’s subscription has expired. Your figures stay ' +
+            'available; only data entry is suspended.',
           'Data entry resumes as soon as the period is extended. No data is ' +
             'lost in the meantime.',
         ],
@@ -341,9 +316,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'ecran-indisponible',
         question: 'A screen shows “unavailable”',
         answer: [
-          'The app always shows the current figures and keeps no copy on ' +
-            'the device. Without a network, it says so rather than showing ' +
-            'figures from the day before yesterday.',
+          'Without a network, the app cannot show the figures, and says so.',
           'Pull the screen down to try again.',
         ],
       },

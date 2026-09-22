@@ -22,10 +22,6 @@ export const TRIAL_URL = trialUrl(
 
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
-    title: 'Product',
-    links: [{ href: '/fonctionnalites', label: 'Features' }],
-  },
-  {
     title: 'Resources',
     links: [
       { href: '/guide', label: 'User guide' },

@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { FeatureCard } from '@/components/feature-card';
-import { PhoneMockup } from '@/components/phone-mockup';
 import {
   ActionLink,
   Breadcrumb,
@@ -12,12 +11,7 @@ import {
   Section,
   SectionHeading,
 } from '@/components/ui';
-import {
-  content,
-  domainPhoto,
-  featurePages,
-  findFeatureGroup,
-} from '@/content';
+import { content, featurePages, findFeatureGroup } from '@/content';
 import { type Locale, alternates, localePath } from '@/i18n/locale';
 
 export function featuresMetadata(locale: Locale): Metadata {
@@ -38,11 +32,7 @@ export function FeaturesPage({ locale }: { locale: Locale }) {
 
   return (
     <>
-      <PageHeader
-        title={t.meta.title}
-        lead={t.lead}
-        photo={c.photos.poulailler}
-      />
+      <PageHeader title={t.meta.title} lead={t.lead} />
 
       <Section>
         <SectionHeading title={t.trackTitle} lead={t.trackLead} />
@@ -125,14 +115,12 @@ export function FeatureDomainPage({
   const pages = featurePages(c);
   const position = pages.findIndex((item) => item.slug === group.slug);
   const next = pages.at((position + 1) % pages.length);
-  const screen = c.domainScreens[group.slug];
 
   return (
     <>
       <PageHeader
         title={group.title}
         lead={group.intro}
-        photo={domainPhoto(c, group.slug)}
         before={
           <Breadcrumb
             label={c.pages.chrome.breadcrumb}
@@ -145,33 +133,17 @@ export function FeatureDomainPage({
             ]}
           />
         }
-      >
-        <p className="mt-3 max-w-3xl leading-relaxed text-blue-primary/70">
-          {group.page.lead}
-        </p>
-      </PageHeader>
+      />
 
       <Section>
-        <div className="grid items-start gap-12 lg:grid-cols-[1fr_auto]">
-          <div>
-            <SectionHeading title={t.doTitle} />
-            <div
-              className="mt-10 grid gap-6 md:grid-cols-2"
-              data-reveal-group=""
-            >
-              {group.features.map((feature) => (
-                <FeatureCard key={feature.slug} feature={feature} />
-              ))}
-            </div>
-          </div>
-          {screen ? (
-            <div className="lg:sticky lg:top-24 lg:w-72" data-reveal="">
-              <PhoneMockup
-                screen={screen}
-                caption={c.pages.chrome.mockupCaption}
-              />
-            </div>
-          ) : null}
+        <SectionHeading title={t.doTitle} />
+        <div
+          className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
+          data-reveal-group=""
+        >
+          {group.features.map((feature) => (
+            <FeatureCard key={feature.slug} feature={feature} />
+          ))}
         </div>
       </Section>
 

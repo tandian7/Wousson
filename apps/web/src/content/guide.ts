@@ -54,9 +54,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Reconnaître votre rôle',
         body: [
-          'Une ferme connaît deux rôles, et chacun voit un produit ' +
-            'différent. Ce n’est pas une hiérarchie : c’est une ' +
-            'répartition des gestes.',
+          'Une ferme connaît deux rôles, et chacun voit des écrans différents.',
           'Le gestionnaire fait tourner la ferme : il compte les œufs, ' +
             'déclare les mortalités, tient les stocks et les comptes. Le ' +
             'responsable décide et lit les résultats.',
@@ -66,10 +64,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         title: 'Mettre le cheptel en place',
         body: [
           'Le responsable enregistre la mise en place initiale depuis ' +
-            'l’onglet Effectif. C’est le premier événement de la ferme, et ' +
-            'tout se compte à partir de lui.',
-          'Sans lui, aucune collecte ne peut être interprétée : un taux de ' +
-            'ponte suppose de savoir combien il y a de poules.',
+            'l’onglet Effectif. C’est le premier événement de la ferme.',
         ],
       },
     ],
@@ -77,27 +72,21 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'tableau-de-bord',
     title: 'Comprendre votre tableau de bord',
-    summary: 'Ce que chaque onglet répond, et pourquoi dans cet ordre.',
+    summary: 'Les onglets de chaque rôle.',
     audience: 'all',
     steps: [
       {
         title: 'Gestionnaire',
         body: [
           'Collecte, Stocks, Ventes, Dépenses, Compte.',
-          'L’onglet Collecte ouvre sur ce que vous avez compté ces derniers ' +
-            'jours : ce voisinage vous dit si la journée est normale.',
+          'L’onglet Collecte ouvre sur les collectes des derniers jours.',
           'Mortalités, Aliment et Historique se trouvent sur la fiche ' +
             'Compte, dans « Autres fonctionnalités ».',
         ],
       },
       {
         title: 'Responsable',
-        body: [
-          'Effectif, Finances, Production, Compte.',
-          'L’ordre n’est pas anodin : un cheptel qui fond invalide tout ce ' +
-            'qui suit, et une trésorerie qui manque arrête la ferme avant ' +
-            'que le taux de ponte ait le temps de compter.',
-        ],
+        body: ['Effectif, Finances, Production, Compte.'],
       },
     ],
   },
@@ -112,8 +101,6 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'On écrit « 600 poules sont arrivées le 12 mars », jamais « il y ' +
             'a maintenant 9 400 poules ».',
-          'C’est ce qui permet de répondre à « pourquoi », et pas seulement ' +
-            'à « combien ».',
         ],
       },
       {
@@ -121,8 +108,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'L’onglet Effectif porte Arrivages pour ce qui entre, et ' +
             'Mouvements pour les transferts entre fermes.',
-          'Le sens du mouvement se choisit avant la saisie : un transfert ' +
-            'enregistré à l’envers fausse deux fermes à la fois.',
+          'Le sens du mouvement se choisit avant la saisie.',
         ],
       },
     ],
@@ -130,7 +116,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'enregistrer-les-mortalites',
     title: 'Enregistrer les mortalités',
-    summary: 'Le geste quotidien, et pourquoi la cause compte.',
+    summary: 'Déclarer une mortalité, relire l’historique.',
     audience: 'manager',
     steps: [
       {
@@ -139,17 +125,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
           'Écran Mortalités, depuis « Autres fonctionnalités » sur la fiche ' +
             'Compte. Bouton en bas à droite. L’effectif présent est rappelé ' +
             'avant la saisie.',
-          'La cause présumée est facultative : une poule morte se constate, ' +
-            'savoir pourquoi vient parfois plus tard.',
+          'La cause présumée est facultative.',
         ],
       },
       {
         title: 'Lire son historique',
-        body: [
-          'L’écran liste vos déclarations récentes. Trois poules un mardi ' +
-            'n’a pas le même sens après une semaine à zéro qu’après une ' +
-            'semaine à trente.',
-        ],
+        body: ['L’écran liste vos déclarations récentes.'],
       },
     ],
   },
@@ -162,10 +143,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Compter',
         body: [
-          'Alvéoles de 30 d’abord, puis les œufs à l’unité : c’est ainsi ' +
-            'qu’on compte réellement dans un poulailler.',
-          'Le taux de ponte s’affiche pendant la saisie. Il vous dit tout ' +
-            'de suite si la journée est normale.',
+          'Alvéoles de 30 d’abord, puis les œufs à l’unité.',
+          'Le taux de ponte s’affiche pendant la saisie.',
         ],
       },
       {
@@ -175,9 +154,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Rattraper une journée',
         body: [
-          'Le sélecteur de date remonte sans limite. Une journée oubliée ' +
-            'ne reste pas un trou définitif, et une ferme qui démarre peut ' +
-            'saisir le cahier des années précédentes.',
+          'Le sélecteur de date remonte sans limite : une ferme qui démarre ' +
+            'peut saisir le cahier des années précédentes.',
           'Seules une date future et une date dans un mois déjà clôturé ' +
             'sont refusées, pour toute saisie datée : collecte, cheptel, ' +
             'stock, dépense, vente.',
@@ -195,39 +173,28 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         title: 'Choisir la maille',
         body: [
           'Jour, mois ou année. Le choix vaut pour la Production comme pour ' +
-            'les Finances : on compare une période, pas un écran.',
+            'les Finances.',
         ],
       },
       {
         title: 'Lire une période vide',
-        body: [
-          'Une période sans donnée vaut zéro et reste au tableau. Ce zéro ' +
-            'n’est vrai que si personne n’a ramassé : le laisser par oubli ' +
-            'fausse le taux de ponte de toute la semaine.',
-        ],
+        body: ['Une période sans donnée vaut zéro et reste au tableau.'],
       },
     ],
   },
   {
     slug: 'gerer-l-aliment',
     title: 'Gérer l’aliment',
-    summary: 'Sorties quotidiennes, réceptions, autonomie.',
+    summary: 'Sorties quotidiennes et réceptions.',
     audience: 'all',
     steps: [
       {
         title: 'Sortir de l’aliment',
         body: [
           'Écran Aliment, côté gestionnaire. Le stock du type choisi ' +
-            's’affiche avant la saisie de la quantité : on décide en sachant ' +
-            'ce qu’il reste.',
+            's’affiche avant la saisie de la quantité.',
           'Cet écran ne sert qu’à sortir. Une livraison s’enregistre depuis ' +
             'l’onglet Stocks.',
-        ],
-      },
-      {
-        title: 'Lire l’autonomie',
-        body: [
-          '« 340 kg » n’apprend rien ; « onze jours » dit quand commander.',
         ],
       },
     ],
@@ -241,8 +208,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Saisir une vente',
         body: [
-          'Le produit, puis la quantité et son unité. Le client se saisit ' +
-            'au moment de la vente : il n’y a pas de répertoire à tenir.',
+          'Le produit, puis la quantité et son unité. Le client se saisit au ' +
+            'moment de la vente, sans répertoire à tenir.',
         ],
       },
       {
@@ -250,14 +217,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Deux des trois montants suffisent : quantité, prix unitaire, ' +
             'total. Le troisième se déduit.',
-          'Sur un marché on annonce « douze alvéoles pour 240 000 » ; le ' +
-            'prix unitaire, on ne le calcule pas.',
         ],
       },
       {
         title: 'Le règlement',
         body: [
-          'Un règlement partiel est accepté : c’est le cas le plus fréquent.',
+          'Un règlement partiel est accepté.',
           'Ce qui reste dû devient une créance, et se retrouve dans la ' +
             'liste de relance.',
         ],
@@ -273,9 +238,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Brouillon puis confirmation',
         body: [
-          'Un brouillon se reprend librement. Une dépense confirmée est ' +
-            'figée : sans cela, une marge déjà lue pourrait changer après ' +
-            'coup.',
+          'Un brouillon se reprend librement. Une dépense confirmée est figée.',
         ],
       },
       {
@@ -318,8 +281,6 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
           'Il nomme ce qui manque à l’en-tête : raison sociale, NIF, RCCM ' +
             'ou adresse. Ces mentions sont saisies par Wousson, pas dans ' +
             'l’application : demandez-les-nous.',
-          'Une pièce sans émetteur identifiable aurait l’air officielle ' +
-            'sans l’être, ce qui est pire que pas de pièce du tout.',
         ],
       },
     ],
@@ -332,17 +293,13 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     steps: [
       {
         title: 'Rien n’est stocké',
-        body: [
-          'Tous les chiffres se recalculent depuis les événements. Aucun ' +
-            'compteur ne peut dériver en silence.',
-        ],
+        body: ['Tous les chiffres se recalculent depuis les saisies.'],
       },
       {
         title: 'Ouvrir le détail',
         body: [
           'Dans l’onglet Finances, toucher un indicateur ouvre ce qui le ' +
-            'compose : les ventes derrière le total des ventes, le calcul ' +
-            'derrière la marge.',
+            'compose.',
         ],
       },
     ],
@@ -362,10 +319,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       },
       {
         title: 'Le coût par alvéole',
-        body: [
-          'C’est le chiffre qui dit si la ferme gagne de l’argent. Il se ' +
-            'lit en un clic depuis l’onglet Finances.',
-        ],
+        body: ['Il se lit en un clic depuis l’onglet Finances.'],
       },
     ],
   },
@@ -380,10 +334,9 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Compte, puis Utilisateurs. Choisissez le rôle, ' +
             'puis la ferme de rattachement.',
-          'Un gestionnaire se rattache à UNE ferme : sans ce rattachement, ' +
-            'il ouvrirait un produit vide.',
-          'Un responsable couvre toute l’organisation. On ne lui donne pas ' +
-            'de ferme, cela le limiterait à celle-là.',
+          'Un gestionnaire se rattache à une seule ferme.',
+          'Un responsable couvre toute l’organisation ; il n’est rattaché à ' +
+            'aucune ferme.',
         ],
       },
       {
