@@ -9,9 +9,8 @@ export const dynamic = 'force-static';
 /**
  * Le site public est fait pour être trouvé, entièrement.
  *
- * Aucune page n’est bloquée ici : `/informations-legales` porte son propre
- * `robots: { index: false }` tant qu’elle est incomplète, ce qui reste
- * exact même si quelqu’un partage son adresse directement.
+ * Aucune page n’est bloquée ici. Seule la page 404 porte son propre
+ * `robots: { index: false }`.
  */
 export default function robots(): MetadataRoute.Robots {
   return {

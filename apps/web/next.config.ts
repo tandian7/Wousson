@@ -2,8 +2,8 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   /*
-   * EXPORT STATIQUE. Le site n'a aucune logique serveur : les 45 pages
-   * sont pre-rendues, y compris les routes dynamiques, le plan du site et
+   * EXPORT STATIQUE. Le site n'a aucune logique serveur : toutes les
+   * pages sont pre-rendues, y compris les routes dynamiques, le plan du site et
    * robots.txt. Un runtime Next n'apporterait rien et coute une fonction
    * serverless par requete.
    *
