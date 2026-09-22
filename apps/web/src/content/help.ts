@@ -395,7 +395,3 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     ],
   },
 ];
-
-export function findHelpCategory(slug: string): HelpCategory | undefined {
-  return HELP_CATEGORIES.find((category) => category.slug === slug);
-}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/access_control.dart';
 import '../../../core/permissions/permissions.dart';
 
@@ -13,30 +14,23 @@ import '../../../core/permissions/permissions.dart';
 /// rechargement : `/parametres?tab=securite` ouvre la securite, pas la
 /// premiere rubrique.
 enum SettingsTab {
-  profile(
-    'profil',
-    'Mon profil',
-    Icons.person_outline,
-    hiddenWithSidebar: true,
-  ),
-  security('securite', 'Sécurité', Icons.lock_outline),
-  notifications('notifications', 'Notifications', Icons.notifications_outlined),
+  profile('profil', Icons.person_outline, hiddenWithSidebar: true),
+  security('securite', Icons.lock_outline),
+  notifications('notifications', Icons.notifications_outlined),
+  language('langue', Icons.translate_outlined),
   operations(
     'exploitation',
-    'Exploitation',
     Icons.tune_outlined,
     permission: Permissions.organizationsSettings,
   ),
   billing(
     'facturation',
-    'Facturation',
     Icons.credit_card_outlined,
     permission: Permissions.billingRead,
   );
 
   const SettingsTab(
     this.slug,
-    this.label,
     this.icon, {
     this.permission,
     this.hiddenWithSidebar = false,
@@ -45,7 +39,15 @@ enum SettingsTab {
   /// Valeur de `?tab=` dans l'URL.
   final String slug;
 
-  final String label;
+  /// Le nom de la rubrique dans la langue active.
+  String labelIn(AppLocalizations l10n) => switch (this) {
+    SettingsTab.profile => l10n.settingsTabProfile,
+    SettingsTab.security => l10n.settingsTabSecurity,
+    SettingsTab.notifications => l10n.settingsTabNotifications,
+    SettingsTab.language => l10n.settingsTabLanguage,
+    SettingsTab.operations => l10n.settingsTabOperations,
+    SettingsTab.billing => l10n.settingsTabBilling,
+  };
 
   final IconData icon;
 

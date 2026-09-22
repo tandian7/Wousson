@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
@@ -18,6 +19,7 @@ import '../../finance/presentation/finance_providers.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../data/collections_repository.dart';
 import '../domain/egg_collection.dart';
+import 'collection_labels.dart';
 import 'collection_providers.dart';
 
 /// Nouvelle collecte.
@@ -82,7 +84,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
   Future<void> _submit() async {
     final organizationId = ref.read(userContextProvider).value?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = context.l10n.prodOrgUnknown);
       return;
     }
 
@@ -109,7 +111,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
       ref.invalidate(recentCollectionsProvider(widget.farmId));
 
       if (!mounted) return;
-      Navigator.of(context).pop('${saved.totalEggs} œufs enregistrés.');
+      Navigator.of(context).pop(context.l10n.prodEggsSaved(saved.totalEggs));
     } on CollectionAlreadyRecorded catch (conflict) {
       // Pas un doublon technique : quelqu'un d'autre a deja compte
       // aujourd'hui. On le dit, on ne tranche pas a sa place.
@@ -120,13 +122,15 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
 
       if (!mounted) return;
       final existing = conflict.existing;
-      final quand = _isToday ? 'aujourd’hui' : 'ce jour-là';
+      final l10n = context.l10n;
       setState(() {
         _submitting = false;
-        _error = existing == null
-            ? 'Une collecte est déjà enregistrée pour cette ferme $quand.'
-            : 'Une collecte de ${existing.totalEggs} œufs est déjà '
-                  'enregistrée pour cette ferme $quand.';
+        _error = switch ((existing, _isToday)) {
+          (null, true) => l10n.prodAlreadyTodayNoCount,
+          (null, false) => l10n.prodAlreadyThatDayNoCount,
+          (final e?, true) => l10n.prodAlreadyToday(e.totalEggs),
+          (final e?, false) => l10n.prodAlreadyThatDay(e.totalEggs),
+        };
       });
     } on Object catch (error) {
       if (!mounted) return;
@@ -134,7 +138,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La collecte n’a pas pu être enregistrée.',
+          action: context.l10n.prodSaveFailedAction,
         ).message;
       });
     }
@@ -162,7 +166,10 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Nouvelle collecte', style: theme.textTheme.titleMedium),
+            Text(
+              context.l10n.prodNewCollection,
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: WoussonSpacing.lg),
 
             _DayPicker(
@@ -199,14 +206,14 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
     return <Widget>[
       // L'alveole d'abord : c'est l'unite de terrain.
       WoussonCounter(
-        label: 'Alvéoles de 30 œufs',
+        label: context.l10n.prodTraysOf30,
         value: _trays,
         enabled: !_submitting,
         onChanged: (value) => setState(() => _trays = value),
       ),
       const SizedBox(height: WoussonSpacing.lg),
       WoussonCounter(
-        label: 'Œufs à l’unité',
+        label: context.l10n.prodLooseEggs,
         value: _units,
         // Au-dela de 29, c'est une alveole de plus. Le plafond evite une
         // saisie qui, une fois totalisee, ne correspondrait plus a ce qu'on
@@ -225,14 +232,14 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
             Row(
               children: <Widget>[
                 Text(
-                  'Total',
+                  context.l10n.prodTotal,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
                 ),
                 const Spacer(),
                 Text(
-                  '$_total œufs',
+                  context.l10n.prodEggs(formatInteger(_total)),
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: WoussonColors.bluePrimary,
                   ),
@@ -253,7 +260,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
         children: <Widget>[
           Expanded(
             child: WoussonCounter(
-              label: 'Cassés',
+              label: context.l10n.prodBroken,
               value: _broken,
               size: WoussonCounterSize.compact,
               maximum: _total,
@@ -264,7 +271,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
           const SizedBox(width: WoussonSpacing.md),
           Expanded(
             child: WoussonCounter(
-              label: 'Sales',
+              label: context.l10n.prodDirty,
               value: _dirty,
               size: WoussonCounterSize.compact,
               maximum: _total - _broken,
@@ -285,7 +292,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
 
       const SizedBox(height: WoussonSpacing.xl),
       WoussonButton.action(
-        label: 'Enregistrer',
+        label: context.l10n.commonSave,
         icon: Icons.check,
         expanded: true,
         loading: _submitting,
@@ -316,8 +323,7 @@ class _LayingRate extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.only(top: WoussonSpacing.xs),
         child: Text(
-          'Aucune pondeuse déclarée : pas de taux de ponte. La collecte '
-          's’enregistre quand même.',
+          context.l10n.prodNoLayers,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -333,8 +339,10 @@ class _LayingRate extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: WoussonSpacing.xs),
       child: Text(
-        'Taux de ponte : ${formatDecimal(rate, 1)} % '
-        'sur ${formatInteger(population!.layers)} pondeuses',
+        context.l10n.prodLayingRateOf(
+          formatDecimal(rate, 1),
+          formatInteger(population!.layers),
+        ),
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -400,17 +408,15 @@ class _DayPicker extends StatelessWidget {
             Expanded(
               child: Text(
                 isToday
-                    ? 'Collecte d’aujourd’hui'
-                    : 'Rattrapage du '
-                          '${day.day.toString().padLeft(2, '0')}/'
-                          '${day.month.toString().padLeft(2, '0')}',
+                    ? context.l10n.prodTodayCollection
+                    : context.l10n.prodCatchUp(shortDate(day)),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: isToday ? null : WoussonColors.redAccent,
                 ),
               ),
             ),
             Text(
-              'Changer',
+              context.l10n.prodChange,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -448,10 +454,8 @@ class _MonthClosed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonNotification(
-      title: '${formatMonth(day)} est clôturé',
-      message:
-          'Ce mois a été arrête par votre responsable : plus aucune collecte '
-          'n’y entre. Choisissez une autre date, ou signalez-lui l’oubli.',
+      title: context.l10n.prodMonthClosedTitle(formatMonth(day)),
+      message: context.l10n.prodMonthClosedMessage,
     );
   }
 }
@@ -466,30 +470,27 @@ class _AlreadyRecorded extends StatelessWidget {
     final theme = Theme.of(context);
 
     return WoussonCard(
-      title: 'Collecte déjà enregistrée',
+      title: context.l10n.prodAlreadyTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           Text(
-            '${collection.totalEggs} œufs',
+            context.l10n.prodEggs(formatInteger(collection.totalEggs)),
             style: theme.textTheme.headlineMedium?.copyWith(
               color: WoussonColors.bluePrimary,
             ),
           ),
           const SizedBox(height: WoussonSpacing.xs),
           Text(
-            '${collection.trays} alvéoles et ${collection.units} œufs'
-            '${collection.broken > 0 ? ', ${collection.broken} cassés' : ''}'
-            '${collection.dirty > 0 ? ', ${collection.dirty} sales' : ''}',
+            collectionBreakdown(collection, context.l10n),
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
             ),
           ),
           const SizedBox(height: WoussonSpacing.md),
           Text(
-            'Une seule collecte par jour. Choisissez une autre journée, ou '
-            'corrigez celle-ci depuis Historique si le compte n’est pas bon.',
+            context.l10n.prodOnePerDay,
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
             ),

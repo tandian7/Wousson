@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/auth/auth_repository.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import 'settings_screen.dart';
 
@@ -87,6 +88,9 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
   }
 
   Future<void> _submit() async {
+    // Lus avant les appels : la feuille peut avoir change de langue ou
+    // disparu quand la reponse arrive.
+    final l10n = context.l10n;
     setState(() {
       _saving = true;
       _error = null;
@@ -101,7 +105,7 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
       final verified = await repository.verifyPassword(_current.text);
       if (!mounted) return;
       if (!verified) {
-        setState(() => _error = 'Mot de passe actuel incorrect.');
+        setState(() => _error = context.l10n.passwordCurrentWrong);
         return;
       }
 
@@ -118,12 +122,9 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
           setState(() {
             switch (result) {
               case EmailChangeRequested(:final pendingEmail):
-                _done =
-                    'Un message de confirmation a été envoyé a '
-                    '$pendingEmail. Votre adresse actuelle reste valable '
-                    'tant que vous ne l’avez pas ouvert.';
+                _done = l10n.emailConfirmationSentUntilOpened(pendingEmail);
               case EmailChangePasswordRefused():
-                _error = 'Mot de passe actuel incorrect.';
+                _error = l10n.passwordCurrentWrong;
               case EmailChangeAddressRefused(:final reason):
                 _error = reason;
               case EmailChangeRequestUnavailable(:final reason):
@@ -134,7 +135,7 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
           await ref
               .read(authRepositoryProvider)
               .updatePassword(_password.text, currentPassword: _current.text);
-          setState(() => _done = 'Mot de passe modifié.');
+          setState(() => _done = l10n.passwordChanged);
       }
 
       _current.clear();
@@ -142,9 +143,7 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _error =
-              'L’opération a échoué. Vérifiez votre connexion, puis '
-              'reessayez.';
+          _error = l10n.commonOperationFailedCheckNetwork;
         });
       }
     } finally {
@@ -178,18 +177,21 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Paramètres du compte', style: theme.textTheme.titleMedium),
+            Text(
+              context.l10n.accountSettingsTitle,
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: WoussonSpacing.md),
 
             SegmentedButton<_Operation>(
-              segments: const <ButtonSegment<_Operation>>[
+              segments: <ButtonSegment<_Operation>>[
                 ButtonSegment<_Operation>(
                   value: _Operation.password,
-                  label: Text('Mot de passe'),
+                  label: Text(context.l10n.accountSegmentPassword),
                 ),
                 ButtonSegment<_Operation>(
                   value: _Operation.email,
-                  label: Text('Adresse'),
+                  label: Text(context.l10n.accountSegmentAddress),
                 ),
               ],
               selected: <_Operation>{_operation},
@@ -206,7 +208,7 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
 
             SettingsField(
               controller: _current,
-              label: 'Mot de passe actuel',
+              label: context.l10n.passwordCurrent,
               obscure: true,
               enabled: !_saving,
             ),
@@ -214,17 +216,15 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
             if (_operation == _Operation.email)
               SettingsField(
                 controller: _email,
-                label: 'Nouvelle adresse de connexion',
-                hint:
-                    'Un message de confirmation y sera envoyé. L’ancienne '
-                    'adresse reste valable jusque-là.',
+                label: context.l10n.emailNewSignIn,
+                hint: context.l10n.emailConfirmationHint,
                 enabled: !_saving,
               )
             else
               SettingsField(
                 controller: _password,
-                label: 'Nouveau mot de passe',
-                hint: 'Huit caractères au minimum.',
+                label: context.l10n.passwordNew,
+                hint: context.l10n.passwordMinEight,
                 obscure: true,
                 enabled: !_saving,
               ),
@@ -243,8 +243,8 @@ class _AccountSettingsSheetState extends ConsumerState<AccountSettingsSheet> {
 
             SettingsSaveButton(
               label: _operation == _Operation.email
-                  ? 'Changer l’adresse'
-                  : 'Changer le mot de passe',
+                  ? context.l10n.emailChange
+                  : context.l10n.passwordChange,
               saving: _saving,
               onPressed: _canSubmit ? _submit : null,
             ),

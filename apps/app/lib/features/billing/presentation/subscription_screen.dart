@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../app/shell/navigation_layout.dart' show SiteEntry;
+import '../../../app/shell/navigation_layout.dart' show NavLabel, SiteEntry;
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/links/public_site.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
@@ -72,7 +73,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
       if (!mounted) return;
       final failure = describeFailure(
         error,
-        action: 'Le règlement n’a pas pu être préparé.',
+        action: context.l10n.billPrepareFailedAction,
       );
       ScaffoldMessenger.of(
         context,
@@ -93,7 +94,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
           content: Text(
             describeFailure(
               error,
-              action: 'La référence n’a pas pu être abandonnée.',
+              action: context.l10n.billAbandonFailedAction,
             ).message,
           ),
         ),
@@ -109,16 +110,14 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final ouvert = ref.watch(openPaymentProvider);
 
     if (etat.isLoading || methodes.isLoading || offre.isLoading) {
-      return const WoussonLoader(message: 'Chargement de l’abonnement');
+      return WoussonLoader(message: context.l10n.billLoading);
     }
 
     final erreur = etat.error ?? methodes.error ?? offre.error;
     if (erreur != null) {
       return WoussonErrorState(
-        title: 'Abonnement indisponible',
-        description:
-            'L’état de votre abonnement n’a pas pu être lu. Vérifiez votre '
-            'connexion, puis réessayez.',
+        title: context.l10n.billUnavailableTitle,
+        description: context.l10n.billUnavailableDescription,
         details: '$erreur',
         onRetry: () => ref
           ..invalidate(subscriptionStateProvider)
@@ -159,7 +158,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             const _ReglementParContact()
           else ...<Widget>[
             Text(
-              'Choisir un moyen de paiement',
+              context.l10n.billChooseMethod,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: WoussonSpacing.sm),
@@ -197,24 +196,20 @@ class _ReglementParContact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         WoussonCard(
-          title: 'Régler votre abonnement',
-          child: Text(
-            'Le paiement en ligne n’est pas encore ouvert. Pour régler ou '
-            'prolonger votre abonnement, contactez l’équipe Wousson : la '
-            'période est prolongée dès réception du règlement.',
-          ),
+          title: context.l10n.billPayTitle,
+          child: Text(context.l10n.billOnlineClosed),
         ),
         SizedBox(height: WoussonSpacing.sm),
         WoussonSiteLinkGroup(
           entries: <SiteEntry>[
             SiteEntry(
               page: PublicSitePage.contact,
-              label: 'Contacter Wousson',
+              label: NavLabel.contactWousson,
               icon: Icons.mail_outline,
             ),
           ],
@@ -257,7 +252,7 @@ class _BoutonMoyen extends StatelessWidget {
     // vaut moins qu'un bouton mort qui explique.
     if (tarif == null) {
       return WoussonButton.secondary(
-        label: '${methode.label}, indisponible',
+        label: context.l10n.billMethodUnavailable(methode.label),
         icon: _icone(methode.kind),
         expanded: true,
         onPressed: null,
@@ -265,7 +260,10 @@ class _BoutonMoyen extends StatelessWidget {
     }
 
     return WoussonButton.secondary(
-      label: '${methode.label}, ${formatAmount(tarif.amount, tarif.currency)}',
+      label: context.l10n.billMethodPrice(
+        methode.label,
+        formatAmount(tarif.amount, tarif.currency),
+      ),
       icon: _icone(methode.kind),
       expanded: true,
       loading: enCours,
@@ -287,24 +285,23 @@ class _EtatCard extends StatelessWidget {
     // rien souscrit ecrit normalement : le dire evite qu'elle croie devoir
     // payer pour continuer.
     if (state == null) {
-      return const WoussonCard(
-        title: 'Aucun abonnement',
-        child: Text(
-          'Votre organisation n’a pas encore d’abonnement. La saisie reste '
-          'ouverte.',
-        ),
+      return WoussonCard(
+        title: context.l10n.billNoneTitle,
+        child: Text(context.l10n.billNoneDescription),
       );
     }
 
     final etat = state!;
     return WoussonCard(
-      title: etat.planName ?? 'Abonnement',
+      title: etat.planName ?? context.l10n.billSubscription,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           WoussonBadge(
-            label: etat.isLocked ? 'Saisie suspendue' : 'Actif',
+            label: etat.isLocked
+                ? context.l10n.billEntrySuspended
+                : context.l10n.billActive,
             tone: etat.isLocked
                 ? WoussonBadgeTone.critical
                 : WoussonBadgeTone.positive,
@@ -313,24 +310,19 @@ class _EtatCard extends StatelessWidget {
             const SizedBox(height: WoussonSpacing.sm),
             Text(
               etat.isLocked
-                  ? 'Période terminée le ${_jour(etat.currentPeriodEnd!)}'
-                  : 'Valable jusqu’au ${_jour(etat.currentPeriodEnd!)}',
+                  ? context.l10n.billPeriodEnded(_jour(etat.currentPeriodEnd!))
+                  : context.l10n.billValidUntil(_jour(etat.currentPeriodEnd!)),
               style: theme.textTheme.bodyMedium,
             ),
           ],
           if (etat.cancelAtPeriodEnd) ...<Widget>[
             const SizedBox(height: WoussonSpacing.sm),
-            const WoussonNotification(
-              message:
-                  'Vous avez demande à ne pas renouveler. La période en cours '
-                  'va à son terme.',
-            ),
+            WoussonNotification(message: context.l10n.billNoRenewal),
           ],
           if (etat.isLocked) ...<Widget>[
             const SizedBox(height: WoussonSpacing.sm),
             Text(
-              'Vos données restent consultables. Réglez pour rouvrir la '
-              'saisie.',
+              context.l10n.billDataReadable,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -358,7 +350,7 @@ class _ReferenceCard extends StatelessWidget {
     final theme = Theme.of(context);
 
     return WoussonCard(
-      title: 'Règlement en attente',
+      title: context.l10n.billPendingTitle,
       subtitle: formatAmount(payment.amount, payment.currency),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,8 +365,7 @@ class _ReferenceCard extends StatelessWidget {
           ),
           const SizedBox(height: WoussonSpacing.sm),
           Text(
-            'Indiquez cette référence avec votre paiement. Elle vaut jusqu’au '
-            '${_jour(payment.expiresAt)}.',
+            context.l10n.billReferenceHint(_jour(payment.expiresAt)),
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: WoussonSpacing.md),
@@ -382,7 +373,7 @@ class _ReferenceCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: WoussonButton.secondary(
-                  label: 'Copier',
+                  label: context.l10n.billCopy,
                   icon: Icons.copy_outlined,
                   onPressed: () async {
                     await Clipboard.setData(
@@ -394,7 +385,7 @@ class _ReferenceCard extends StatelessWidget {
               const SizedBox(width: WoussonSpacing.sm),
               Expanded(
                 child: WoussonButton.secondary(
-                  label: 'Abandonner',
+                  label: context.l10n.billAbandon,
                   icon: Icons.close,
                   onPressed: onCancel,
                 ),
@@ -421,17 +412,19 @@ class _HistoriqueSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('Historique', style: theme.textTheme.titleMedium),
+        Text(context.l10n.billHistory, style: theme.textTheme.titleMedium),
         const SizedBox(height: WoussonSpacing.sm),
         for (final paiement in liste)
           Padding(
             padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
             child: WoussonCard(
               title: formatAmount(paiement.amount, paiement.currency),
-              subtitle:
-                  '${paiement.reference}, le ${_jour(paiement.createdAt)}',
+              subtitle: context.l10n.billPaymentOn(
+                paiement.reference,
+                _jour(paiement.createdAt),
+              ),
               trailing: WoussonBadge(
-                label: paiement.status.label,
+                label: paiement.status.labelIn(context.l10n),
                 tone: switch (paiement.status) {
                   PaymentStatus.succeeded => WoussonBadgeTone.positive,
                   PaymentStatus.pending ||

@@ -9,6 +9,7 @@ import 'package:wousson/core/auth/auth_repository.dart';
 import 'package:wousson/features/profile/data/profile_repository.dart';
 import 'package:wousson/features/profile/domain/user_profile.dart';
 import 'package:wousson/features/profile/presentation/settings/security_panel.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Reprendre le controle d'un compte compromis.
 ///
@@ -101,6 +102,9 @@ class _ProfilAcceptant implements ProfileRepository {
   Future<UserProfile?> current() async => null;
 
   @override
+  Future<void> updateLocale(String code) async {}
+
+  @override
   Future<void> updateIdentity({String? fullName, String? phone}) async {}
 
   @override
@@ -133,6 +137,9 @@ void main() {
           profileRepositoryProvider.overrideWithValue(_ProfilAcceptant()),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const Scaffold(
             body: SingleChildScrollView(child: SecurityPanel()),

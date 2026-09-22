@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/wousson_colors.dart';
 import '../../../../app/theme/wousson_theme.dart';
+import '../../../../core/i18n/l10n.dart';
 
 /// Pieces communes aux panneaux de reglages.
 ///
@@ -72,7 +73,7 @@ class ReadOnlyField extends StatelessWidget {
           ),
           const SizedBox(height: WoussonSpacing.xs),
           Text(
-            filled ? value! : 'Non renseigné',
+            filled ? value! : context.l10n.commonNotProvided,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: filled
                   ? WoussonColors.bluePrimary

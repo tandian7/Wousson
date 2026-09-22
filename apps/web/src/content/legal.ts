@@ -34,7 +34,7 @@ export type LegalDocument = {
   readonly slug: string;
   readonly title: string;
   readonly intro: string;
-  /** ISO 8601. La page la met en français. */
+  /** ISO 8601. La page la met dans sa langue. */
   readonly updated: string;
   readonly articles: readonly LegalArticle[];
 };
@@ -869,18 +869,3 @@ export const PUBLISHER = {
 
 /** Le numéro WhatsApp tel qu’il se lit, espacé par paires. */
 export const WHATSAPP_DISPLAY = '+33 7 66 63 36 23';
-
-/** Reste-t-il un fait non communiqué ? Décide de l’avertissement en tête. */
-export const LEGAL_PENDING: readonly string[] = LEGAL_DOCUMENTS.flatMap((doc) =>
-  doc.articles.flatMap((article) =>
-    article.blocks.flatMap((block) =>
-      block.kind === 'facts'
-        ? block.items.filter((item) => item.value === null).map((i) => i.term)
-        : [],
-    ),
-  ),
-);
-
-export function findLegalDocument(slug: string): LegalDocument | undefined {
-  return LEGAL_DOCUMENTS.find((doc) => doc.slug === slug);
-}

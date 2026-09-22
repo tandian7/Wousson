@@ -1,7 +1,10 @@
 import Link from 'next/link';
 
+import { LanguageSwitch } from '@/components/language-switch';
+import { content, languageNames } from '@/content';
 import { PUBLISHER } from '@/content/legal';
-import { APP_URL, FOOTER_COLUMNS, SITE_NAME, TRIAL_URL } from '@/content/site';
+import { APP_URL, SITE_NAME } from '@/content/site';
+import { type Locale, localePath } from '@/i18n/locale';
 
 /**
  * Pied de page.
@@ -10,8 +13,10 @@ import { APP_URL, FOOTER_COLUMNS, SITE_NAME, TRIAL_URL } from '@/content/site';
  * Une liste plate obligeait à lire dix libellés pour en trouver un ; des
  * en-têtes permettent de viser la bonne colonne d’abord.
  */
-export function SiteFooter() {
+export function SiteFooter({ locale }: { locale: Locale }) {
   const year = new Date().getFullYear();
+  const c = content(locale);
+  const t = c.pages.chrome;
 
   return (
     <footer className="border-t border-blue-light-2 bg-blue-lightest">
@@ -20,18 +25,17 @@ export function SiteFooter() {
           <div className="lg:col-span-1">
             <p className="text-lg font-bold">{SITE_NAME}</p>
             <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-              Gestion de fermes avicoles pondeuses, pour la Guinée et l’Afrique
-              de l’Ouest.
+              {t.footerTagline}
             </p>
             <ul className="mt-4 space-y-2 text-sm font-medium">
               <li>
                 <a
-                  href={TRIAL_URL}
+                  href={c.trialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-primary underline underline-offset-4 hover:no-underline"
                 >
-                  Nous écrire sur WhatsApp
+                  {t.footerWhatsapp}
                 </a>
               </li>
               <li>
@@ -39,13 +43,13 @@ export function SiteFooter() {
                   href={APP_URL}
                   className="text-blue-primary underline underline-offset-4 hover:no-underline"
                 >
-                  Se connecter
+                  {t.signIn}
                 </a>
               </li>
             </ul>
           </div>
 
-          {FOOTER_COLUMNS.map((column) => (
+          {c.footerColumns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <h2 className="text-sm font-semibold text-blue-primary/70">
                 {column.title}
@@ -54,7 +58,7 @@ export function SiteFooter() {
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link
-                      href={link.href}
+                      href={localePath(locale, link.href)}
                       className="text-sm text-blue-primary/80 transition-colors hover:text-blue-primary"
                     >
                       {link.label}
@@ -66,9 +70,16 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <p className="mt-10 border-t border-blue-light-2 pt-6 text-xs text-blue-primary/60">
-          © {year} {SITE_NAME}, édité par {PUBLISHER.name}
-        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-blue-light-2 pt-6">
+          <p className="text-xs text-blue-primary/60">
+            © {year} {SITE_NAME}, {t.publishedBy} {PUBLISHER.name}
+          </p>
+          <LanguageSwitch
+            locale={locale}
+            label={t.languageSwitch}
+            names={languageNames()}
+          />
+        </div>
       </div>
     </footer>
   );

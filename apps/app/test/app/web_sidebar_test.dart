@@ -138,6 +138,6 @@ void main() {
     // Dernier, apres un filet : c'est le seul repere qui ne parle pas du
     // metier.
     expect(sidebarProfileEntry.path, '/account');
-    expect(sidebarProfileEntry.label, 'Mon profil');
+    expect(sidebarProfileEntry.label, NavLabel.myProfile);
   });
 }

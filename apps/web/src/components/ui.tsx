@@ -280,12 +280,15 @@ export function ActionLink({
 
 /** Fil d’Ariane des pages de détail. */
 export function Breadcrumb({
+  label,
   items,
 }: {
+  /** Le nom du fil, pour un lecteur d’écran, dans la langue de la page. */
+  label: string;
   items: readonly { href: string; label: string }[];
 }) {
   return (
-    <nav aria-label="Fil d’Ariane" className="text-sm text-blue-primary/70">
+    <nav aria-label={label} className="text-sm text-blue-primary/70">
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, index) => (
           <li key={item.href} className="flex items-center gap-2">

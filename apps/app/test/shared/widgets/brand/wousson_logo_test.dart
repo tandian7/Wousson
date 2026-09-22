@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 import 'package:wousson/shared/widgets/brand/wousson_logo.dart';
 
 Widget _host(Widget child) => MaterialApp(
+  locale: const Locale('fr'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: Center(child: child)),
 );
 

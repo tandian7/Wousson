@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -83,7 +84,7 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'L’identité légale n’a pas pu être enregistrée.',
+          action: context.l10n.platLegalSaveFailedAction,
         ).message;
       });
     }
@@ -105,13 +106,13 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text('Identité légale', style: theme.textTheme.titleMedium),
+            Text(
+              context.l10n.platLegalIdentity,
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: WoussonSpacing.xs),
             Text(
-              'Ces mentions s’impriment en tête des factures, des reçus et '
-              'des bons de ${widget.organization.name}. Tant que la raison '
-              'sociale, le NIF, le RCCM et l’adresse manquent, le client ne '
-              'peut émettre aucune pièce.',
+              context.l10n.platLegalIntro(widget.organization.name),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -119,16 +120,16 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonTextField(
-              label: 'Raison sociale',
-              helper: 'Telle qu’elle figure au RCCM.',
+              label: context.l10n.platLegalName,
+              helper: context.l10n.platLegalNameHelper,
               controller: _controllers['legal_name']!,
               enabled: !_submitting,
             ),
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Forme juridique',
-              helper: 'Entreprise individuelle, SARLU, SARL, GIE.',
+              label: context.l10n.platLegalForm,
+              helper: context.l10n.platLegalFormHelper,
               controller: _controllers['legal_form']!,
               enabled: !_submitting,
             ),
@@ -136,7 +137,7 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
 
             WoussonTextField(
               label: 'NIF',
-              helper: 'Numéro d’identification fiscale.',
+              helper: context.l10n.platTaxIdHelper,
               controller: _controllers['tax_id']!,
               enabled: !_submitting,
             ),
@@ -150,29 +151,29 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Régime fiscal',
-              helper: 'Tel que le centre des impôts l’a notifie.',
+              label: context.l10n.platTaxRegime,
+              helper: context.l10n.platTaxRegimeHelper,
               controller: _controllers['tax_regime']!,
               enabled: !_submitting,
             ),
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Adresse',
+              label: context.l10n.platAddress,
               controller: _controllers['address']!,
               enabled: !_submitting,
             ),
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Téléphone',
+              label: context.l10n.commonPhone,
               controller: _controllers['phone']!,
               enabled: !_submitting,
             ),
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Courriel',
+              label: context.l10n.platEmail,
               controller: _controllers['contact_email']!,
               enabled: !_submitting,
             ),
@@ -187,7 +188,7 @@ class _LegalIdentitySheetState extends ConsumerState<LegalIdentitySheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.action(
-              label: 'Enregistrer',
+              label: context.l10n.commonSave,
               icon: Icons.check,
               expanded: true,
               loading: _submitting,

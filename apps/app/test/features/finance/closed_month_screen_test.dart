@@ -9,6 +9,7 @@ import 'package:wousson/features/finance/data/finance_repository.dart';
 import 'package:wousson/features/finance/domain/finance.dart';
 import 'package:wousson/features/finance/domain/period_closure.dart';
 import 'package:wousson/features/finance/presentation/expenses_screen.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Ce qu'un mois clos change a l'ecran du gestionnaire (ADR-016).
 ///
@@ -67,6 +68,9 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const ExpensesScreen(),
         ),

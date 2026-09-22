@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
+import '../../../shared/utils/french_number.dart';
 import '../domain/period.dart';
 import '../domain/period_metrics.dart';
 
@@ -54,7 +56,7 @@ class MetricTile extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  value ?? 'Non calculé',
+                  value ?? context.l10n.metricNotComputed,
                   maxLines: 1,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: value == null
@@ -195,10 +197,26 @@ String shortPeriodLabel(PeriodBounds bounds, PeriodGrain grain) {
     PeriodGrain.day =>
       '${start.day.toString().padLeft(2, '0')}/'
           '${start.month.toString().padLeft(2, '0')}',
-    PeriodGrain.month => _months[start.month - 1],
+    PeriodGrain.month =>
+      (englishNumbers ? _monthsEnglish : _months)[start.month - 1],
     PeriodGrain.year => '${start.year}',
   };
 }
+
+const List<String> _monthsEnglish = <String>[
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 const List<String> _months = <String>[
   'jan',
@@ -220,14 +238,5 @@ const List<String> _months = <String>[
 /// `docs/finance-billing.md` : un montant sans devise finit par etre
 /// additionne avec un autre, et le total est faux sans que rien ne le
 /// signale.
-String formatAmount(double amount, String currency) {
-  final rounded = amount.round().toString();
-  final buffer = StringBuffer();
-
-  for (var i = 0; i < rounded.length; i++) {
-    if (i > 0 && (rounded.length - i) % 3 == 0) buffer.write(' ');
-    buffer.write(rounded[i]);
-  }
-
-  return '$buffer $currency';
-}
+String formatAmount(double amount, String currency) =>
+    '${formatInteger(amount)} $currency';

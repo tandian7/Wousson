@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/i18n/l10n.dart';
 import '../../core/links/public_site.dart';
 import '../providers.dart';
 import '../theme/wousson_colors.dart';
 import '../theme/wousson_theme.dart';
+import 'nav_label.dart';
 
 /// Ce qu'une entree du menu declenche.
 sealed class ProfileMenuAction {
@@ -44,7 +46,7 @@ class ProfileMenuEntry {
     this.destructive = false,
   });
 
-  final String label;
+  final NavLabel label;
   final IconData icon;
   final ProfileMenuAction action;
 
@@ -64,43 +66,43 @@ const List<List<ProfileMenuEntry>> profileMenuBlocks = <List<ProfileMenuEntry>>[
     // notifications et l'affichage sont des rubriques de Parametres, et
     // les lister ici les montrerait deux fois.
     ProfileMenuEntry(
-      label: 'Mon profil',
+      label: NavLabel.myProfile,
       icon: Icons.person_outline,
       action: OpenRoute('/account'),
     ),
     ProfileMenuEntry(
-      label: 'Paramètres',
+      label: NavLabel.settings,
       icon: Icons.settings_outlined,
       action: OpenRoute('/parametres'),
     ),
   ],
   <ProfileMenuEntry>[
     ProfileMenuEntry(
-      label: 'Aide et support',
+      label: NavLabel.helpAndSupport,
       icon: Icons.support_agent_outlined,
       // `/ressources` porte le guide ET le centre d'aide : une seule
       // entree, aucun des deux perdu.
       action: OpenSite(PublicSitePage.resources),
     ),
     ProfileMenuEntry(
-      label: 'Politique de confidentialité',
+      label: NavLabel.privacyPolicy,
       icon: Icons.shield_outlined,
       action: OpenSite(PublicSitePage.privacy),
     ),
     ProfileMenuEntry(
-      label: 'Mentions légales',
+      label: NavLabel.legalNotice,
       icon: Icons.gavel_outlined,
       action: OpenSite(PublicSitePage.legal),
     ),
     ProfileMenuEntry(
-      label: 'Conditions d’utilisation',
+      label: NavLabel.termsOfUse,
       icon: Icons.description_outlined,
       action: OpenSite(PublicSitePage.terms),
     ),
   ],
   <ProfileMenuEntry>[
     ProfileMenuEntry(
-      label: 'Déconnexion',
+      label: NavLabel.signOut,
       icon: Icons.logout_outlined,
       action: SignOut(),
       destructive: true,
@@ -138,24 +140,24 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
       case OpenSite(:final page):
         final site = ref.read(publicSiteProvider);
         final messenger = ScaffoldMessenger.maybeOf(context);
+        final l10n = context.l10n;
         final failure = await site.open(page);
         if (failure == null || messenger == null) return;
         messenger.showSnackBar(
-          SnackBar(content: Text(site.explain(failure, page))),
+          SnackBar(content: Text(site.explain(failure, page, l10n))),
         );
 
       case SignOut():
         if (_signingOut) return;
         setState(() => _signingOut = true);
         final messenger = ScaffoldMessenger.maybeOf(context);
+        final failed = context.l10n.navSignOutFailed;
         try {
           await ref.read(authRepositoryProvider).signOut();
         } on Object {
           // Un echec de deconnexion se dit : sans message, l'utilisateur
           // repart en croyant sa session fermee.
-          messenger?.showSnackBar(
-            const SnackBar(content: Text('La déconnexion a échoué.')),
-          );
+          messenger?.showSnackBar(SnackBar(content: Text(failed)));
         } finally {
           if (mounted) setState(() => _signingOut = false);
         }
@@ -207,7 +209,7 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
               ),
               onPressed: () => _run(entry.action),
               child: Text(
-                entry.label,
+                entry.label.of(context.l10n),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: entry.destructive
                       ? WoussonColors.redAccent
@@ -237,7 +239,7 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
                 const SizedBox(width: WoussonSpacing.sm),
                 Expanded(
                   child: Text(
-                    'Mon profil',
+                    context.l10n.navMyProfile,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -270,7 +272,7 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
                   controller.isOpen ? controller.close() : controller.open(),
               borderRadius: WoussonRadius.controlBorder,
               child: widget.collapsed
-                  ? Tooltip(message: 'Mon profil', child: row)
+                  ? Tooltip(message: context.l10n.navMyProfile, child: row)
                   : row,
             ),
           ),

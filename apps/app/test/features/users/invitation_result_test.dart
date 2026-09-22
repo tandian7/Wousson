@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/features/users/domain/invitation.dart';
 import 'package:wousson/features/users/presentation/invite_member_sheet.dart';
 
@@ -9,11 +11,14 @@ import 'package:wousson/features/users/presentation/invite_member_sheet.dart';
 /// n'existe que comme recours, quand l'envoi a manque, sans lui,
 /// l'invitation serait creee et injoignable.
 void main() {
+  final fr = lookupAppLocalizations(const Locale('fr'));
+
   group('Message d’échec', () {
     test('un quota atteint se distingue d’une panne', () {
       final message = deliveryFailureMessage(
         InvitationError.emailRateLimited,
         'mamadou@example.com',
+        fr,
       );
 
       expect(message, contains('quota'));
@@ -29,13 +34,14 @@ void main() {
       final message = deliveryFailureMessage(
         InvitationError.misconfigured,
         'fatou@example.com',
+        fr,
       );
 
       expect(message, contains('n’est pas configuré'));
     });
 
     test('une cause inconnue reste exploitable', () {
-      final message = deliveryFailureMessage(null, 'agent@example.com');
+      final message = deliveryFailureMessage(null, 'agent@example.com', fr);
 
       expect(message, contains('agent@example.com'));
       expect(message, contains('lien'));
@@ -46,7 +52,7 @@ void main() {
         null,
         ...InvitationError.values,
       ]) {
-        final message = deliveryFailureMessage(problem, 'x@example.com');
+        final message = deliveryFailureMessage(problem, 'x@example.com', fr);
         // La forme affirmative est celle du succes. « rien n a ete
         // envoye » dit l'inverse, et doit rester permise.
         expect(
@@ -95,6 +101,7 @@ void main() {
       final message = deliveryFailureMessage(
         InvitationError.emailProviderRefused,
         'responsable@example.com',
+        fr,
       );
 
       expect(message, contains('SMTP'));
@@ -106,10 +113,12 @@ void main() {
       final cle = deliveryFailureMessage(
         InvitationError.emailKeyRejected,
         'responsable@example.com',
+        fr,
       );
       final quota = deliveryFailureMessage(
         InvitationError.emailRateLimited,
         'responsable@example.com',
+        fr,
       );
 
       expect(cle, contains('clé serveur'));
@@ -121,6 +130,7 @@ void main() {
         deliveryFailureMessage(
           InvitationError.emailLinkRefused,
           'responsable@example.com',
+          fr,
         ),
         contains('adresse d’arrivée'),
       );
@@ -136,7 +146,7 @@ void main() {
       ];
 
       final messages = causes
-          .map((c) => deliveryFailureMessage(c, 'x@example.com'))
+          .map((c) => deliveryFailureMessage(c, 'x@example.com', fr))
           .toSet();
 
       expect(messages.length, causes.length);

@@ -1,6 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/core/i18n/app_language.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/core/links/public_site.dart';
 
 /// Contrat entre l'application et le site public.
@@ -103,6 +106,35 @@ void main() {
     );
   });
 
+  test('en anglais, chaque page ouvre sa version anglaise', () {
+    // Le site anglais a les memes chemins sous `/en` (ADR-022), ancre
+    // comprise.
+    const site = PublicSite(
+      baseUrl: 'https://wousson.com',
+      language: AppLanguage.en,
+    );
+
+    for (final page in PublicSitePage.values) {
+      expect(
+        site.uriFor(page).toString(),
+        'https://wousson.com/en${page.path}',
+        reason: page.name,
+      );
+    }
+  });
+
+  test('le site anglais existe pour chaque page ouverte', () {
+    // Une page ouverte en anglais qui n'aurait pas sa route `/en` mènerait
+    // à une 404. Les routes anglaises sont des dossiers : on les cherche.
+    final racine = '${Directory.current.path}/../web/src/app/(en)/en';
+    for (final page in PublicSitePage.values) {
+      final chemin = Uri.parse(page.path).path;
+      final segments = Uri.parse(chemin).pathSegments;
+      final statique = Directory('$racine/${segments.first}');
+      expect(statique.existsSync(), isTrue, reason: '/en$chemin');
+    }
+  });
+
   test('une base absente ou relative ne produit pas une demi-adresse', () {
     // Mieux vaut un bouton qui explique qu'un bouton qui ouvre une page
     // blanche : une configuration manquante doit se voir.
@@ -143,7 +175,11 @@ void main() {
     const site = PublicSite(baseUrl: 'https://wousson.com');
 
     expect(
-      site.explain(PublicSiteFailure.notOpened, PublicSitePage.legal),
+      site.explain(
+        PublicSiteFailure.notOpened,
+        PublicSitePage.legal,
+        lookupAppLocalizations(const Locale('fr')),
+      ),
       contains('https://wousson.com/informations-legales'),
     );
   });

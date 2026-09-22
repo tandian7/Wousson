@@ -5,11 +5,13 @@ import 'package:go_router/go_router.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../domain/settings_tab.dart';
 import 'profile_panel.dart';
+import 'settings/language_panel.dart';
 import 'settings/operations_panel.dart';
 import 'settings/other_panels.dart';
 import 'settings/security_panel.dart';
@@ -112,7 +114,10 @@ class _TabColumn extends StatelessWidget {
             WoussonSpacing.sm,
             WoussonSpacing.md,
           ),
-          child: Text('Paramètres', style: theme.textTheme.titleLarge),
+          child: Text(
+            context.l10n.settingsTitle,
+            style: theme.textTheme.titleLarge,
+          ),
         ),
         for (final tab in tabs)
           Padding(
@@ -142,7 +147,7 @@ class _TabColumn extends StatelessWidget {
                       const SizedBox(width: WoussonSpacing.sm),
                       Expanded(
                         child: Text(
-                          tab.label,
+                          tab.labelIn(context.l10n),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodyMedium?.copyWith(
@@ -189,7 +194,10 @@ class _TabList extends StatelessWidget {
                   Icon(tab.icon, color: WoussonColors.blueLight, size: 22),
                   const SizedBox(width: WoussonSpacing.md),
                   Expanded(
-                    child: Text(tab.label, style: theme.textTheme.bodyLarge),
+                    child: Text(
+                      tab.labelIn(context.l10n),
+                      style: theme.textTheme.bodyLarge,
+                    ),
                   ),
                   const Icon(
                     Icons.chevron_right,
@@ -226,6 +234,7 @@ class _Panel extends StatelessWidget {
           child: switch (tab) {
             SettingsTab.security => const SecurityPanel(),
             SettingsTab.notifications => const NotificationsPanel(),
+            SettingsTab.language => const LanguagePanel(),
             SettingsTab.profile => const ProfilePanel(),
             SettingsTab.operations => const OperationsPanel(),
             SettingsTab.billing => const BillingPanel(),

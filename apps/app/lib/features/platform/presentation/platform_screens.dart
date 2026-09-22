@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
@@ -47,23 +48,19 @@ class SubscriptionsScreen extends ConsumerWidget {
     final subscriptions = ref.watch(subscriptionsProvider);
 
     return subscriptions.when(
-      loading: () => const WoussonLoader(message: 'Chargement des abonnements'),
+      loading: () => WoussonLoader(message: context.l10n.platSubsLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Abonnements indisponibles',
-        description:
-            'La liste n’a pas pu être lue. Vérifiez votre connexion, puis '
-            'reessayez.',
+        title: context.l10n.platSubsUnavailableTitle,
+        description: context.l10n.platListUnavailable,
         details: '$error',
         onRetry: () => ref.invalidate(subscriptionsProvider),
       ),
       data: (list) {
         if (list.isEmpty) {
-          return const WoussonEmptyState(
+          return WoussonEmptyState(
             icon: Icons.credit_card_outlined,
-            title: 'Aucun abonnement',
-            description:
-                'Aucune organisation cliente n’à encore d’abonnement '
-                'enregistre.',
+            title: context.l10n.platNoSubscription,
+            description: context.l10n.platNoSubYet,
           );
         }
 
@@ -75,11 +72,7 @@ class SubscriptionsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(WoussonSpacing.lg),
             children: <Widget>[
-              const WoussonNotification(
-                message:
-                    'Lecture seule. Un abonnement change quand un paiement '
-                    'aboutit, jamais depuis cet écran.',
-              ),
+              WoussonNotification(message: context.l10n.platReadOnly),
               const SizedBox(height: WoussonSpacing.lg),
               for (final line in list) ...<Widget>[
                 _SubscriptionCard(line: line),
@@ -105,7 +98,7 @@ class _SubscriptionCard extends StatelessWidget {
         line.trialEndsAt != null && line.trialEndsAt!.isAfter(DateTime.now());
 
     return WoussonCard(
-      title: line.organizationName ?? 'Organisation sans nom',
+      title: line.organizationName ?? context.l10n.platUnnamedOrg,
       subtitle: line.planName,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,13 +107,13 @@ class _SubscriptionCard extends StatelessWidget {
           Row(
             children: <Widget>[
               WoussonBadge(
-                label: _statusLabel(line.status),
+                label: _statusLabel(line.status, context.l10n),
                 tone: _statusTone(line.status),
               ),
               if (trialing) ...<Widget>[
                 const SizedBox(width: WoussonSpacing.sm),
-                const WoussonBadge(
-                  label: 'Essai',
+                WoussonBadge(
+                  label: context.l10n.platTrial,
                   tone: WoussonBadgeTone.pending,
                 ),
               ],
@@ -137,7 +130,7 @@ class _SubscriptionCard extends StatelessWidget {
           if (line.periodEnd != null) ...<Widget>[
             const SizedBox(height: WoussonSpacing.xs),
             Text(
-              'Période en cours jusqu’au ${_date(line.periodEnd!)}',
+              context.l10n.platPeriodUntil(_date(line.periodEnd!)),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -148,13 +141,14 @@ class _SubscriptionCard extends StatelessWidget {
     );
   }
 
-  static String _statusLabel(String status) => switch (status) {
-    'active' => 'Actif',
-    'trialing' => 'Période d’essai',
-    'past_due' => 'Impayé',
-    'cancelled' || 'canceled' => 'Résilié',
-    final other => other,
-  };
+  static String _statusLabel(String status, AppLocalizations l) =>
+      switch (status) {
+        'active' => l.platSubActive,
+        'trialing' => l.platSubTrial,
+        'past_due' => l.platSubUnpaid,
+        'cancelled' || 'canceled' => l.platSubCancelled,
+        final other => other,
+      };
 
   static WoussonBadgeTone _statusTone(String status) => switch (status) {
     'active' => WoussonBadgeTone.positive,
@@ -191,21 +185,19 @@ class SupportScreen extends ConsumerWidget {
     final entries = ref.watch(_auditProvider);
 
     return entries.when(
-      loading: () => const WoussonLoader(message: 'Chargement du journal'),
+      loading: () => WoussonLoader(message: context.l10n.platAuditLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Journal indisponible',
-        description:
-            'Le journal d’audit n’a pas pu être lu. Vérifiez votre '
-            'connexion, puis réessayez.',
+        title: context.l10n.platAuditUnavailableTitle,
+        description: context.l10n.platAuditUnavailable,
         details: '$error',
         onRetry: () => ref.invalidate(_auditProvider),
       ),
       data: (list) {
         if (list.isEmpty) {
-          return const WoussonEmptyState(
+          return WoussonEmptyState(
             icon: Icons.support_agent_outlined,
-            title: 'Journal vide',
-            description: 'Aucune écriture tracée pour le moment.',
+            title: context.l10n.platAuditEmptyTitle,
+            description: context.l10n.platAuditEmpty,
           );
         }
 
@@ -218,8 +210,8 @@ class SupportScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(WoussonSpacing.lg),
             children: <Widget>[
               WoussonCard(
-                title: 'Journal d’audit',
-                subtitle: '${list.length} dernières écritures',
+                title: context.l10n.platAuditTitle,
+                subtitle: context.l10n.platAuditLatest(list.length),
                 child: Column(
                   children: <Widget>[
                     for (final entry in list) _AuditRow(entry: entry),

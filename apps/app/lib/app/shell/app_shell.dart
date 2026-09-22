@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/i18n/l10n.dart';
 import '../../features/farms/presentation/farm_selector.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../shared/widgets/brand/wousson_logo.dart';
@@ -74,8 +75,10 @@ class AppShell extends ConsumerWidget {
     // reellement affiche, y compris quand ce n'est pas celui de l'onglet
     // marque, « Ventes » sous l'onglet Finances.
     final title =
-        routeForPath(currentPath)?.title ??
-        (selectedIndex >= 0 ? tabs[selectedIndex].label : 'Wousson');
+        (routeForPath(currentPath)?.title ??
+                (selectedIndex >= 0 ? tabs[selectedIndex].label : null))
+            ?.of(context.l10n) ??
+        'Wousson';
 
     void goTo(int index) => context.go(tabs[index].path);
 
@@ -174,7 +177,7 @@ class _MobileScaffold extends StatelessWidget {
                     NavigationDestination(
                       icon: Icon(tabs[i].icon),
                       selectedIcon: Icon(tabs[i].selectedIcon),
-                      label: tabs[i].label,
+                      label: tabs[i].label.of(context.l10n),
                     ),
                 ],
               ),
@@ -288,7 +291,7 @@ class _RailScaffold extends StatelessWidget {
                   // vraie regle est qu'un libelle de navigation tient en un
                   // mot court, et un test la fait respecter.
                   label: Text(
-                    tab.label,
+                    tab.label.of(context.l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,

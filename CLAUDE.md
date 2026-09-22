@@ -143,6 +143,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-019](docs/architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md) | Un fournisseur de paiement s'ajoute par un adaptateur et une ligne. Le cœur n'en connaît aucun |
 | [ADR-020](docs/architecture/ADR-020-le-gestionnaire-absorbe-l-agent.md) | L'agent terrain disparaît. Le gestionnaire reprend collecte, mortalité et sortie d'aliment |
 | [ADR-021](docs/architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md) | Poussin ou pondeuse sur chaque événement. Le taux de ponte ne compte que les pondeuses |
+| [ADR-022](docs/architecture/ADR-022-deux-langues-francais-et-anglais.md) | Français par défaut, anglais en plus. Le compte porte la langue ; le site anglais vit sous `/en`, mêmes chemins |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -150,8 +151,8 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 50 migrations : 25 tables, 5 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 780 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
+| `supabase/migrations/` | 52 migrations : 25 tables, 5 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 790 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |
@@ -202,13 +203,15 @@ supabase db push                            # seulement une fois la preuve faite
 
 ## Dépendances
 
-Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `image_picker`, `pdf`, `printing`, `cupertino_icons`. Dev : `flutter_lints`.
+Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `image_picker`, `pdf`, `printing`, `cupertino_icons`, `flutter_localizations`, `intl`, `shared_preferences`. Dev : `flutter_lints`.
 
 *`pdf` et `printing` emettent les pieces : facture, recu, bon d'entree, bon de sortie. Un document qui ne quitte pas l'ecran ne prouve rien a une banque ni a la DGI ; `printing` couvre Web, Android et iOS avec le meme appel.*
 
 *`url_launcher` etait deja dans l'arbre, tire par `supabase_flutter`. Le declarer n'ajoute aucun code : il rend visible ce dont l'application se sert pour ouvrir le site public.*
 
-*`drift`, `drift_flutter`, `drift_dev` et `build_runner` ont été retirés avec la base locale (ADR-008). L'application n'a plus aucune étape de génération de code.*
+*`drift`, `drift_flutter`, `drift_dev` et `build_runner` ont été retirés avec la base locale (ADR-008). Seule reste la génération des catalogues de textes (`flutter gen-l10n`, ADR-022), faite par `flutter pub get`.*
+
+*`flutter_localizations` et `intl` traduisent les widgets Material, les pluriels, les nombres et les dates ; `shared_preferences` garde la langue choisie pour l’écran de connexion, et rien d’autre (ADR-022).*
 
 Toute dépendance supplémentaire se demande avant d'être ajoutée. Les graphiques d'indicateurs sont dessinés sans bibliothèque tierce, pour cette raison.
 

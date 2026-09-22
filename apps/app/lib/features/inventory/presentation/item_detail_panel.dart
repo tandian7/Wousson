@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -101,7 +102,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
     final quantity = line?.quantity;
     final low = line?.isBelowThreshold ?? false;
     final autonomy = line?.autonomyInDays(hensPresent);
-    final unit = stockUnitLabel(item.unit);
+    final unit = stockUnitLabel(item.unit, context.l10n);
     final threshold = item.reorderThreshold;
 
     final history = ref.watch(
@@ -125,7 +126,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
               IconButton(
                 icon: const Icon(Icons.close),
                 color: WoussonColors.blueLight,
-                tooltip: 'Fermer le détail',
+                tooltip: context.l10n.invCloseDetail,
                 onPressed: widget.onClose,
               ),
             ],
@@ -150,7 +151,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: WoussonBadge(
-                      label: item.category.label,
+                      label: item.category.labelIn(context.l10n),
                       tone: WoussonBadgeTone.positive,
                     ),
                   ),
@@ -170,10 +171,10 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                   children: <Widget>[
                     Expanded(
                       child: _Figure(
-                        label: 'Stock actuel',
+                        label: context.l10n.invCurrentStock,
                         // Un stock pas encore lu n'est pas un stock vide.
                         value: quantity == null
-                            ? 'Inconnu'
+                            ? context.l10n.invUnknown
                             : formatStockAmount(quantity),
                         unit: unit,
                         tone: low
@@ -184,9 +185,9 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                     const SizedBox(width: WoussonSpacing.sm),
                     Expanded(
                       child: _Figure(
-                        label: 'Seuil d’alerte',
+                        label: context.l10n.invAlertThreshold,
                         value: threshold == null
-                            ? 'Aucun'
+                            ? context.l10n.invNone
                             : formatStockAmount(threshold),
                         unit: threshold == null ? '' : unit,
                         tone: WoussonColors.neutralInk,
@@ -199,8 +200,11 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
               if (autonomy != null) ...<Widget>[
                 const SizedBox(height: WoussonSpacing.sm),
                 Text(
-                  'Environ $autonomy jours d’autonomie pour '
-                  '${fed?.count(hensPresent) ?? '${formatInteger(hensPresent)} bêtes'}',
+                  context.l10n.invAutonomy(
+                    autonomy,
+                    fed?.countIn(hensPresent, context.l10n) ??
+                        context.l10n.invBirds(formatInteger(hensPresent)),
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: autonomy <= 3
                         ? WoussonColors.redAccent
@@ -215,7 +219,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                   children: <Widget>[
                     Expanded(
                       child: WoussonButton.primary(
-                        label: 'Entrée',
+                        label: context.l10n.invEntry,
                         icon: Icons.arrow_downward,
                         onPressed: () => showMovementSheet(
                           context,
@@ -228,7 +232,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                     const SizedBox(width: WoussonSpacing.sm),
                     Expanded(
                       child: WoussonButton.secondary(
-                        label: 'Sortie',
+                        label: context.l10n.invExit,
                         icon: Icons.arrow_upward,
                         onPressed: () => showMovementSheet(
                           context,
@@ -243,23 +247,28 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
               ],
 
               const Divider(height: WoussonSpacing.xl),
-              _SectionTitle(label: 'Informations'),
+              _SectionTitle(label: context.l10n.invInformation),
               const SizedBox(height: WoussonSpacing.sm),
-              _InfoRow(label: 'Catégorie', value: item.category.label),
-              _InfoRow(label: 'Unité', value: item.unit),
               _InfoRow(
-                label: 'Dernière mise à jour',
+                label: context.l10n.invCategory,
+                value: item.category.labelIn(context.l10n),
+              ),
+              _InfoRow(label: context.l10n.invUnit, value: item.unit),
+              _InfoRow(
+                label: context.l10n.invLastUpdate,
                 // L'INSTANT DE LA DERNIERE ECRITURE, pas la date du dernier
                 // fait. `inventory_levels.last_movement_on` est une date
                 // nue : elle ne peut pas porter d'heure.
                 value: lastEntry?.createdAt == null
-                    ? 'Aucune'
+                    ? context.l10n.invNoneFem
                     : formatStockDateTime(lastEntry!.createdAt!),
               ),
 
               const Divider(height: WoussonSpacing.xl),
               _SectionTitle(
-                label: _showAll ? 'Historique complet' : 'Historique récent',
+                label: _showAll
+                    ? context.l10n.invFullHistory
+                    : context.l10n.invRecentHistory,
               ),
               const SizedBox(height: WoussonSpacing.sm),
               _History(
@@ -428,14 +437,11 @@ class _History extends ConsumerWidget {
       ),
       // Un historique illisible se dit. Le taire laisserait croire que
       // l'article n'a jamais bouge.
-      error: (error, _) => message(
-        'L’historique n’a pas pu être lu. Le niveau ci-dessus, lui, est a '
-        'jour.',
-      ),
+      error: (error, _) => message(context.l10n.invHistoryUnreadable),
       data: (data) {
         final movements = data.movements;
         if (movements.isEmpty) {
-          return message('Aucun mouvement sur cet article.');
+          return message(context.l10n.invNoMovement);
         }
 
         // L'HISTORIQUE COMPLET GARDE L'ANNULATION, l'apercu ne l'a pas :
@@ -477,8 +483,8 @@ class _History extends ConsumerWidget {
               onPressed: onShowAll,
               child: Text(
                 movements.length > _preview
-                    ? 'Voir tout l’historique (${movements.length})'
-                    : 'Voir tout l’historique',
+                    ? context.l10n.invSeeAllHistoryCount(movements.length)
+                    : context.l10n.invSeeAllHistory,
               ),
             ),
           ],
@@ -522,10 +528,10 @@ class _HistoryHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        cell('Date', _historyDateWidth),
-        cell('Type', _historyTypeWidth),
-        cell('Quantité'),
-        cell('Utilisateur'),
+        cell(context.l10n.invColDate, _historyDateWidth),
+        cell(context.l10n.invColType, _historyTypeWidth),
+        cell(context.l10n.invColQuantity),
+        cell(context.l10n.invColUser),
       ],
     );
   }
@@ -565,7 +571,7 @@ class _HistoryRow extends StatelessWidget {
           SizedBox(
             width: _historyTypeWidth,
             child: Text(
-              entry ? 'Entrée' : 'Sortie',
+              entry ? context.l10n.invEntry : context.l10n.invExit,
               maxLines: 1,
               softWrap: false,
               overflow: TextOverflow.ellipsis,
@@ -575,7 +581,7 @@ class _HistoryRow extends StatelessWidget {
           Expanded(
             child: Text(
               '${entry ? '+' : '−'}${formatStockAmount(movement.quantity)} '
-              '${stockUnitLabel(unit)}',
+              '${stockUnitLabel(unit, context.l10n)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -590,7 +596,7 @@ class _HistoryRow extends StatelessWidget {
               // Un auteur inconnu se dit « Non renseigné ». Les mouvements anterieurs
               // a la migration `auteur_du_mouvement_de_stock` n'en portent
               // aucun, et en deviner un fabriquerait une trace d'audit.
-              author ?? 'Non renseigné',
+              author ?? context.l10n.commonNotProvided,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(

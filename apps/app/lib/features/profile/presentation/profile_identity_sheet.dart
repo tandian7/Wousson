@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../domain/user_profile.dart';
 import 'settings_screen.dart';
@@ -72,9 +73,7 @@ class _ProfileIdentitySheetState extends ConsumerState<ProfileIdentitySheet> {
     } catch (error) {
       if (mounted) {
         setState(() {
-          _error =
-              'L’enregistrement a échoué. Vérifiez votre connexion, puis '
-              'reessayez.';
+          _error = context.l10n.commonSaveFailedCheckNetwork;
         });
       }
     } finally {
@@ -98,18 +97,22 @@ class _ProfileIdentitySheetState extends ConsumerState<ProfileIdentitySheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('Profil', style: theme.textTheme.titleMedium),
+          Text(context.l10n.profileTitle, style: theme.textTheme.titleMedium),
           const SizedBox(height: WoussonSpacing.lg),
 
-          SettingsField(controller: _lastName, label: 'Nom', enabled: !_saving),
+          SettingsField(
+            controller: _lastName,
+            label: context.l10n.commonLastName,
+            enabled: !_saving,
+          ),
           SettingsField(
             controller: _firstName,
-            label: 'Prénom',
+            label: context.l10n.commonFirstName,
             enabled: !_saving,
           ),
           SettingsField(
             controller: _phone,
-            label: 'Téléphone',
+            label: context.l10n.commonPhone,
             enabled: !_saving,
           ),
 
@@ -119,7 +122,7 @@ class _ProfileIdentitySheetState extends ConsumerState<ProfileIdentitySheet> {
           ],
 
           SettingsSaveButton(
-            label: 'Enregistrer',
+            label: context.l10n.commonSave,
             saving: _saving,
             onPressed: _save,
           ),

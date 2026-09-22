@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
   // deja converties en WebP a la bonne largeur (src/assets/photos/).
   images: { unoptimized: true },
 
+  // Deux mises en page racines, une par langue (ADR-022) : la page 404
+  // commune passe par `app/global-not-found.tsx`.
+  experimental: { globalNotFound: true },
+
   reactStrictMode: true,
   poweredByHeader: false,
 };

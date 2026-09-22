@@ -10,6 +10,7 @@ import 'package:wousson/core/permissions/access_scope.dart';
 import 'package:wousson/core/permissions/roles.dart';
 import 'package:wousson/features/profile/domain/settings_tab.dart';
 import 'package:wousson/features/profile/presentation/settings_screen.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Sortir d'une rubrique de Parametres, sur telephone.
 ///
@@ -75,6 +76,9 @@ void main() {
           ),
         ],
         child: MaterialApp.router(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           routerConfig: router,
         ),

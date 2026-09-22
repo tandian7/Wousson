@@ -6,6 +6,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -51,14 +52,11 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   /// LE LIBELLE SEUL NE SUFFIT PAS. « Gestionnaire » et « Responsable » se
   /// ressemblent au point qu'on invite l'un pour l'autre, et l'erreur ne se
   /// voit qu'au premier ecran refuse. La phrase dit le geste, pas le rang.
-  static String _roleDescription(OrgRole role) => switch (role) {
-    OrgRole.farmOperator =>
-      'Compte les œufs, tient les stocks, les ventes et les dépenses d’une '
-          'ferme.',
-    OrgRole.farmManager =>
-      'Lit les indicateurs de toutes les fermes, gère le cheptel et invite '
-          'les membres.',
-  };
+  static String _roleDescription(OrgRole role, AppLocalizations l) =>
+      switch (role) {
+        OrgRole.farmOperator => l.invRoleFarmManagerDescription,
+        OrgRole.farmManager => l.invRoleSupervisorDescription,
+      };
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -68,7 +66,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
     // sans rattachement, il se connecte et RLS ne lui rend aucune ligne,
     // il voit un produit vide sans savoir pourquoi.
     if (_role.needsFarm && _farmId == null) {
-      setState(() => _error = 'Choisissez la ferme de rattachement.');
+      setState(() => _error = context.l10n.invChooseFarm);
       return;
     }
 
@@ -99,7 +97,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = _explain(failure);
+        _error = _explain(failure, context.l10n);
       });
     } on Object catch (error) {
       // CE CHEMIN VOIT PLUS QUE DU RESEAU. `invite` retombe sur
@@ -112,7 +110,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
       // recoit ce que la couche commune sait en dire.
       final failure = describeFailure(
         error,
-        action: 'L’invitation n’a pas pu être créée.',
+        action: context.l10n.invFailedAction,
       );
       debugPrint('invite_member: ${failure.kind.name} : ${failure.technical}');
 
@@ -129,39 +127,23 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   /// Chaque cas appelle une conduite differente : changer l'adresse,
   /// attendre, rattacher une ferme, ou prevenir Wousson. Un message unique
   /// laissait le responsable sans rien a tenter.
-  static String _explain(InvitationFailure failure) => switch (failure.reason) {
-    InvitationError.unauthenticated =>
-      'Votre session a expiré. Reconnectez-vous, puis réessayez.',
-    InvitationError.forbidden =>
-      'Vous n’avez pas le droit d’inviter dans cette organisation.',
-    InvitationError.alreadyMember =>
-      'Cette adresse appartient déjà à un membre. Utilisez-en une autre, ou '
-          'réactivez le compte existant depuis la liste.',
-    InvitationError.invalidEmail =>
-      'Cette adresse n’est pas valide. Vérifiez la saisie.',
-    InvitationError.invalidRequest => failure.message,
-    InvitationError.emailRateLimited =>
-      'Le quota de courriels est atteint pour le moment. Réessayez plus '
-          'tard, ou transmettez le lien à la main.',
-    InvitationError.emailNotSent =>
-      'Le courriel n’a pas pu partir. Transmettez le lien à la main.',
-    // LES TROIS CAUSES SE CORRIGENT CHEZ WOUSSON, pas chez le client. Le
-    // dire evite qu il cherche la faute dans sa saisie.
-    InvitationError.emailProviderRefused =>
-      'Le service d’envoi a refusé le message. Transmettez le lien à la '
-          'main, et prévenez Wousson : le SMTP du projet est en cause.',
-    InvitationError.emailKeyRejected =>
-      'Le service d’envoi a refusé notre clé. Transmettez le lien à la '
-          'main, et prévenez Wousson.',
-    InvitationError.emailLinkRefused =>
-      'L’adresse d’arrivée du lien n’est pas autorisée. Transmettez le lien '
-          'à la main, et prévenez Wousson.',
-    InvitationError.misconfigured =>
-      'Le service d’invitation n’est pas configuré. Prévenez Wousson : ce '
-          'n’est pas quelque chose que vous pouvez corriger.',
-    InvitationError.serverError =>
-      'L’invitation n’a pas pu être créée. Réessayez dans un moment.',
-  };
+  static String _explain(InvitationFailure failure, AppLocalizations l) =>
+      switch (failure.reason) {
+        InvitationError.unauthenticated => l.invErrSession,
+        InvitationError.forbidden => l.invErrForbidden,
+        InvitationError.alreadyMember => l.invErrAlreadyMember,
+        InvitationError.invalidEmail => l.invErrInvalidEmail,
+        InvitationError.invalidRequest => failure.message,
+        InvitationError.emailRateLimited => l.invErrQuota,
+        InvitationError.emailNotSent => l.invErrNotSent,
+        // LES TROIS CAUSES SE CORRIGENT CHEZ WOUSSON, pas chez le client. Le
+        // dire evite qu il cherche la faute dans sa saisie.
+        InvitationError.emailProviderRefused => l.invErrProvider,
+        InvitationError.emailKeyRejected => l.invErrKey,
+        InvitationError.emailLinkRefused => l.invErrLink,
+        InvitationError.misconfigured => l.invErrMisconfigured,
+        InvitationError.serverError => l.invErrServer,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -186,27 +168,30 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'Inviter un membre',
+            context.l10n.invTitle,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: WoussonSpacing.lg),
           WoussonTextField(
-            label: 'Adresse e-mail',
+            label: context.l10n.emailLabel,
             controller: _emailController,
             enabled: !_submitting,
             keyboardType: TextInputType.emailAddress,
             prefixIcon: Icons.mail_outline,
             validator: (value) {
               final text = value?.trim() ?? '';
-              if (text.isEmpty) return 'Saisissez une adresse.';
+              if (text.isEmpty) return context.l10n.invEnterAddress;
               if (!text.contains('@') || text.length < 5) {
-                return 'Cette adresse ne semble pas valide.';
+                return context.l10n.emailInvalid;
               }
               return null;
             },
           ),
           const SizedBox(height: WoussonSpacing.md),
-          Text('Rôle', style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            context.l10n.invRole,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: WoussonSpacing.xs),
           // UNE LISTE, PAS DES SEGMENTS. Dans un `SegmentedButton` sur
           // telephone, « Responsable » se tronquait en « Respons… ». La
@@ -215,8 +200,8 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           DropdownButtonFormField<OrgRole>(
             initialValue: _role,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Rôle',
+            decoration: InputDecoration(
+              labelText: context.l10n.invRole,
               border: OutlineInputBorder(),
             ),
             items: <DropdownMenuItem<OrgRole>>[
@@ -227,7 +212,10 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(roleLabel(role), overflow: TextOverflow.ellipsis),
+                      Text(
+                        roleLabel(role, context.l10n),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),
@@ -240,7 +228,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           ),
           const SizedBox(height: WoussonSpacing.sm),
           Text(
-            _roleDescription(_role),
+            _roleDescription(_role, context.l10n),
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -259,7 +247,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           ] else ...<Widget>[
             const SizedBox(height: WoussonSpacing.sm),
             Text(
-              'Un responsable couvre toutes les fermes de l’organisation.',
+              context.l10n.invSupervisorCoversAll,
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -275,14 +263,14 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
           ],
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.primary(
-            label: 'Envoyer l’invitation',
+            label: context.l10n.invSend,
             onPressed: _submit,
             loading: _submitting,
             expanded: true,
           ),
           const SizedBox(height: WoussonSpacing.sm),
           WoussonButton.secondary(
-            label: 'Annuler',
+            label: context.l10n.cancel,
             onPressed: _submitting ? null : () => Navigator.of(context).pop(),
             expanded: true,
           ),
@@ -299,7 +287,9 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          issued.deliveredByEmail ? 'Invitation envoyée' : 'Invitation créée',
+          issued.deliveredByEmail
+              ? context.l10n.invSent
+              : context.l10n.invCreated,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: WoussonSpacing.md),
@@ -308,9 +298,12 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
               ? WoussonNotificationTone.success
               : WoussonNotificationTone.warning,
           message: issued.deliveredByEmail
-              ? 'Un courriel a été envoyé à ${issued.email}. Il contient le '
-                    'lien pour rejoindre votre organisation.'
-              : deliveryFailureMessage(issued.deliveryProblem, issued.email),
+              ? context.l10n.invEmailSent(issued.email)
+              : deliveryFailureMessage(
+                  issued.deliveryProblem,
+                  issued.email,
+                  context.l10n,
+                ),
         ),
         // LE LIEN N'APPARAIT QU'EN CAS D'ECHEC. Quand le courriel part, le
         // recopier a la main n'aurait aucun sens. Quand il ne part pas,
@@ -330,7 +323,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
         ],
         const SizedBox(height: WoussonSpacing.md),
         WoussonButton.secondary(
-          label: 'Terminer',
+          label: context.l10n.invDone,
           expanded: true,
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -344,29 +337,18 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
 /// regle dans le tableau de bord, une cle refusee se repose. Un message
 /// unique laissait chercher la panne du cote de l invitation, qui est
 /// pourtant bien creee dans les quatre cas.
-String deliveryFailureMessage(InvitationError? problem, String email) =>
-    switch (problem) {
-      InvitationError.emailRateLimited =>
-        'Le quota de courriels est atteint : rien n’a été envoyé à $email. '
-            'L’invitation existe, transmettez le lien ci-dessous.',
-      InvitationError.emailProviderRefused =>
-        'Le service d’envoi a refusé le message : rien n’est parti vers '
-            '$email. Vérifiez le SMTP du projet et le modèle « Invite user ». '
-            'L’invitation existe, transmettez le lien ci-dessous.',
-      InvitationError.emailKeyRejected =>
-        'La clé serveur a été refusée : rien n’a été envoyé à $email. '
-            'L’invitation existe, transmettez le lien ci-dessous.',
-      InvitationError.emailLinkRefused =>
-        'L’adresse d’arrivée du lien n’est pas autorisée par le projet : '
-            'rien n’a été envoyé à $email. L’invitation existe, transmettez '
-            'le lien ci-dessous.',
-      InvitationError.misconfigured =>
-        'L’envoi de courriels n’est pas configuré : rien n’a été envoyé à '
-            '$email. L’invitation existe, transmettez le lien ci-dessous.',
-      _ =>
-        'Le courriel n’a pas pu partir vers $email. L’invitation existe, '
-            'transmettez le lien ci-dessous.',
-    };
+String deliveryFailureMessage(
+  InvitationError? problem,
+  String email,
+  AppLocalizations l,
+) => switch (problem) {
+  InvitationError.emailRateLimited => l.invDelQuota(email),
+  InvitationError.emailProviderRefused => l.invDelProvider(email),
+  InvitationError.emailKeyRejected => l.invDelKey(email),
+  InvitationError.emailLinkRefused => l.invDelLink(email),
+  InvitationError.misconfigured => l.invDelMisconfigured(email),
+  _ => l.invDelOther(email),
+};
 
 /// La reponse du serveur de courriel, quand il en a donne une.
 ///
@@ -388,7 +370,7 @@ class DeliveryNote extends StatelessWidget {
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
         title: Text(
-          'Détail technique',
+          context.l10n.errorTechnicalDetail,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -425,9 +407,10 @@ class _InvitationLink extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'Ce lien ne sera plus affiché. Il expire le '
-          '${expiresAt.toLocal().toString().split(' ').first} et ne '
-          'fonctionne que pour $email.',
+          context.l10n.invLinkOnce(
+            expiresAt.toLocal().toString().split(' ').first,
+            email,
+          ),
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -450,7 +433,7 @@ class _InvitationLink extends StatelessWidget {
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonButton.primary(
-          label: 'Copier le lien',
+          label: context.l10n.invCopyLink,
           icon: Icons.copy_outlined,
           expanded: true,
           onPressed: () async {
@@ -458,7 +441,7 @@ class _InvitationLink extends StatelessWidget {
             if (!context.mounted) return;
             ScaffoldMessenger.of(
               context,
-            ).showSnackBar(const SnackBar(content: Text('Lien copie')));
+            ).showSnackBar(SnackBar(content: Text(context.l10n.invLinkCopied)));
           },
         ),
       ],
@@ -489,8 +472,7 @@ class _FarmPicker extends ConsumerWidget {
     return farms.when(
       loading: () => const LinearProgressIndicator(),
       error: (error, _) => Text(
-        'Les fermes n’ont pas pu être lues. Sans elles, impossible de '
-        'rattacher ce membre.',
+        context.l10n.invFarmsUnreadable,
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.redAccent),
@@ -498,8 +480,7 @@ class _FarmPicker extends ConsumerWidget {
       data: (list) {
         if (list.isEmpty) {
           return Text(
-            'Aucune ferme à proposer. Ouvrez-en une avant d’inviter un '
-            'gestionnaire.',
+            context.l10n.invNoFarm,
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.redAccent),
@@ -509,11 +490,11 @@ class _FarmPicker extends ConsumerWidget {
         return DropdownButtonFormField<String>(
           initialValue: list.any((f) => f.id == value) ? value : null,
           isExpanded: true,
-          decoration: const InputDecoration(
-            labelText: 'Ferme de rattachement',
+          decoration: InputDecoration(
+            labelText: context.l10n.invAttachFarm,
             border: OutlineInputBorder(),
           ),
-          hint: const Text('Choisir la ferme'),
+          hint: Text(context.l10n.lsChooseFarm),
           items: <DropdownMenuItem<String>>[
             for (final farm in list)
               DropdownMenuItem<String>(

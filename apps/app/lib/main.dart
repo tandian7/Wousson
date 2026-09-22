@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app/app.dart';
 import 'core/config/app_config.dart';
+import 'core/i18n/language_controller.dart';
+import 'core/i18n/language_store.dart';
 
 /// Point d'entree.
 ///
@@ -44,7 +47,21 @@ Future<void> main() async {
     ),
   );
 
-  runApp(const ProviderScope(child: WoussonApp()));
+  // La langue que l'appareil garde, lue avant le premier ecran : sans
+  // elle, l'ecran de connexion s'afficherait en francais une fraction de
+  // seconde avant de changer (ADR-022).
+  final preferences = await SharedPreferences.getInstance();
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        languageStoreProvider.overrideWithValue(
+          SharedPreferencesLanguageStore(preferences),
+        ),
+      ],
+      child: const WoussonApp(),
+    ),
+  );
 }
 
 /// Ecran affiche lorsque la configuration de compilation est incomplete.

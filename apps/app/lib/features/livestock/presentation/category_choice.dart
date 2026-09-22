@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../domain/livestock_category.dart';
 
 /// Choix entre poussins et pondeuses.
@@ -12,7 +13,7 @@ class CategoryChoice extends StatelessWidget {
   const CategoryChoice({
     required this.value,
     required this.onChanged,
-    this.label = 'Catégorie',
+    this.label,
     this.sharedLabel,
     this.enabled = true,
     super.key,
@@ -20,7 +21,9 @@ class CategoryChoice extends StatelessWidget {
 
   final LivestockCategory? value;
   final ValueChanged<LivestockCategory?> onChanged;
-  final String label;
+
+  /// `null` : « Catégorie », dans la langue de l'interface.
+  final String? label;
   final String? sharedLabel;
   final bool enabled;
 
@@ -33,7 +36,7 @@ class CategoryChoice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          label,
+          label ?? context.l10n.catLabel,
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -48,7 +51,7 @@ class CategoryChoice extends StatelessWidget {
               LivestockCategory.chick,
             ])
               ChoiceChip(
-                label: Text(category.label),
+                label: Text(category.labelIn(context.l10n)),
                 selected: value == category,
                 onSelected: enabled ? (_) => onChanged(category) : null,
               ),

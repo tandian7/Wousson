@@ -18,6 +18,9 @@ library;
 
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
+import '../i18n/l10n.dart';
+import 'server_messages.dart';
+
 /// Nature d'un echec, du point de vue de l'utilisateur.
 enum FailureKind {
   /// Le serveur a refuse : ce n'est pas permis a ce compte.
@@ -97,8 +100,8 @@ Failure describeFailure(Object error, {required String action}) {
           ? FailureKind.server
           : FailureKind.businessRule,
       message: message is String && message.isNotEmpty
-          ? message
-          : '$action Le service n’a pas répondu.',
+          ? translateServerMessage(message, currentL10n)
+          : currentL10n.errorServiceNoResponse(action),
       technical: technical,
     );
   }
@@ -106,7 +109,7 @@ Failure describeFailure(Object error, {required String action}) {
   if (error is supabase.StorageException) {
     return Failure(
       kind: FailureKind.server,
-      message: '$action Le fichier n’a pas pu être traité.',
+      message: currentL10n.errorFileNotProcessed(action),
       technical: technical,
     );
   }
@@ -118,9 +121,7 @@ Failure describeFailure(Object error, {required String action}) {
   if (error is supabase.AuthRetryableFetchException || _reseau(technical)) {
     return Failure(
       kind: FailureKind.network,
-      message:
-          '$action Le serveur n’est pas joignable. Vérifiez votre '
-          'connexion, puis réessayez.',
+      message: currentL10n.errorNetwork(action),
       technical: technical,
     );
   }
@@ -137,7 +138,7 @@ bool _reseau(String technical) =>
 
 Failure _inattendu(String action, String technical) => Failure(
   kind: FailureKind.server,
-  message: '$action Réessayez ; si cela se reproduit, signalez-le à Wousson.',
+  message: currentL10n.errorUnexpected(action),
   technical: technical,
 );
 
@@ -196,20 +197,21 @@ Failure _depuisPostgrest(
   // suspendue », « ce reglement porterait le total encaisse au-dela du
   // montant de la vente ». Aucune reformulation generique ne les remplace.
   if (!_ecritParPostgres(error.message)) {
-    return Failure(kind: kind, message: error.message, technical: technical);
+    return Failure(
+      kind: kind,
+      message: translateServerMessage(error.message, currentL10n),
+      technical: technical,
+    );
   }
 
   return Failure(
     kind: kind,
     message: switch (kind) {
-      FailureKind.forbidden =>
-        'Vous n’avez pas le droit d’effectuer cette opération.',
-      FailureKind.conflict => '$action Cet enregistrement existe déjà.',
-      FailureKind.missing =>
-        '$action L’élément visé n’existe pas, ou il est encore rattaché a '
-            'autre chose.',
-      FailureKind.validation => '$action Une valeur saisie ne convient pas.',
-      FailureKind.businessRule => '$action Une règle de gestion s’y oppose.',
+      FailureKind.forbidden => currentL10n.errorForbidden,
+      FailureKind.conflict => currentL10n.errorConflict(action),
+      FailureKind.missing => currentL10n.errorMissing(action),
+      FailureKind.validation => currentL10n.errorValidation(action),
+      FailureKind.businessRule => currentL10n.errorBusinessRule(action),
       _ => _inattendu(action, technical).message,
     },
     technical: technical,

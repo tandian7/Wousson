@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/features/documents/domain/legal_identity.dart';
 
 /// L'identite legale de l'emetteur.
@@ -8,6 +10,8 @@ import 'package:wousson/features/documents/domain/legal_identity.dart';
 /// NIF est pire que pas de document, il donne au client une confiance que
 /// l'administration ne lui rendra pas.
 void main() {
+  final fr = lookupAppLocalizations(const Locale('fr'));
+
   Map<String, dynamic> row({
     String? legalName,
     String? taxId,
@@ -30,7 +34,7 @@ void main() {
     final identity = LegalIdentity.fromRow(row());
 
     expect(identity.isComplete, isFalse);
-    expect(identity.missing, <String>[
+    expect(identity.missingIn(fr), <String>[
       'la raison sociale',
       'le NIF',
       'le RCCM',
@@ -49,7 +53,7 @@ void main() {
     );
 
     expect(identity.isComplete, isTrue);
-    expect(identity.missing, isEmpty);
+    expect(identity.missingIn(fr), isEmpty);
   });
 
   // UNE CHAINE D'ESPACES N'EST PAS UNE MENTION. Sans ce nettoyage, un NIF
@@ -58,7 +62,7 @@ void main() {
     final identity = LegalIdentity.fromRow(row(taxId: '   '));
 
     expect(identity.taxId, isNull);
-    expect(identity.missing, contains('le NIF'));
+    expect(identity.missingIn(fr), contains('le NIF'));
   });
 
   test('l’en-tête prend la raison sociale, et le nom d’usage à défaut', () {

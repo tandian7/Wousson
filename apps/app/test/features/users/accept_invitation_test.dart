@@ -16,6 +16,7 @@ import 'package:wousson/features/users/domain/invitation.dart';
 import 'package:wousson/features/users/domain/organization_member.dart';
 import 'package:wousson/features/users/presentation/accept_invitation_screen.dart';
 import 'package:wousson/features/users/presentation/users_providers.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// La premiere inscription par invitation.
 ///
@@ -191,6 +192,9 @@ class FakeProfileRepository implements ProfileRepository {
   Future<UserProfile?> current() async => existing;
 
   @override
+  Future<void> updateLocale(String code) async {}
+
+  @override
   Future<void> updateIdentity({String? fullName, String? phone}) async {
     identities.add((fullName, phone));
   }
@@ -265,7 +269,12 @@ Future<GoRouter> pumpAccept(
           (ref) async => const UserContext.signedOut(),
         ),
       ],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -343,7 +352,7 @@ void main() {
       // de quelqu'un qui n'a aucune autre cle.
       await fillForm(tester, confirmation: 'autre-chose');
       expect(tester.widget<FilledButton>(bouton).onPressed, isNull);
-      expect(find.text('Les deux saisies different.'), findsOneWidget);
+      expect(find.text('Les deux saisies diffèrent.'), findsOneWidget);
 
       // Trop court : meme regle que le serveur, huit caracteres.
       await fillForm(tester, password: 'court');

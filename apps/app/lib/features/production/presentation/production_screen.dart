@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
@@ -77,10 +78,8 @@ class _ProductionBody extends ConsumerWidget {
               child: WoussonLoader.inline(),
             ),
             error: (error, _) => WoussonErrorState(
-              title: 'Production indisponible',
-              description:
-                  'Les chiffres n’ont pas pu être lus. Vérifiez votre '
-                  'connexion, puis réessayez.',
+              title: context.l10n.prodUnavailableTitle,
+              description: context.l10n.prodUnavailableDescription,
               details: '$error',
               onRetry: () => ref.invalidate(productionMetricsProvider(query)),
             ),
@@ -121,15 +120,14 @@ class _TodayEntry extends ConsumerWidget {
     // Annoncer « aucune collecte » avant d'avoir la reponse ferait croire a
     // un oubli qui n'a pas eu lieu.
     return today.when(
-      loading: () => const WoussonCard(
-        title: 'Aujourd’hui',
+      loading: () => WoussonCard(
+        title: context.l10n.periodToday,
         child: WoussonLoader.inline(),
       ),
       error: (error, _) => WoussonCard(
-        title: 'Aujourd’hui',
+        title: context.l10n.periodToday,
         child: Text(
-          'La collecte du jour n’a pas pu être lue. Sans elle, impossible de '
-          'dire si elle a déjà été saisie.',
+          context.l10n.prodTodayUnreadable,
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -138,8 +136,8 @@ class _TodayEntry extends ConsumerWidget {
       data: (collection) {
         if (collection != null) {
           return WoussonCard(
-            title: 'Aujourd’hui',
-            subtitle: 'Collecte déjà enregistrée',
+            title: context.l10n.periodToday,
+            subtitle: context.l10n.prodAlreadyRecordedShort,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
@@ -153,7 +151,7 @@ class _TodayEntry extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
                   child: Text(
-                    'œufs ramassés',
+                    context.l10n.prodEggsCollected,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: WoussonColors.blueLight,
                     ),
@@ -165,8 +163,8 @@ class _TodayEntry extends ConsumerWidget {
         }
 
         return WoussonCard(
-          title: 'Aujourd’hui',
-          subtitle: 'Aucune collecte enregistrée',
+          title: context.l10n.periodToday,
+          subtitle: context.l10n.prodNoCollectionShort,
           child: const SizedBox.shrink(),
         );
       },
@@ -186,32 +184,32 @@ class _ProductionFigures extends StatelessWidget {
     // maille est choisie au selecteur juste au-dessus : la repeter sous
     // chaque carte encombre sans rien apprendre.
     return WoussonCard(
-      title: 'Production',
+      title: context.l10n.navProduction,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           MetricGrid(
             tiles: <Widget>[
               MetricTile(
-                label: 'Œufs produits',
+                label: context.l10n.prodEggsProduced,
                 value: formatInteger(latest.totalEggs),
               ),
               MetricTile(
-                label: 'Alvéoles',
+                label: context.l10n.prodTrays,
                 // Equivalent, pas un comptage : voir le commentaire de
                 // `ProductionScreen`. Meme regle que `trays_produced` cote
                 // PostgreSQL, qui divise aussi par trente.
                 value: formatDecimal(latest.totalEggs / 30, 1),
               ),
               MetricTile(
-                label: 'Taux de ponte',
+                label: context.l10n.prodLayingRate,
                 value: latest.layingRatePercent == null
                     ? null
                     : formatDecimal(latest.layingRatePercent!, 1),
                 unit: '%',
               ),
               MetricTile(
-                label: 'Œufs cassés',
+                label: context.l10n.prodBrokenEggs,
                 value: formatInteger(latest.broken),
                 // Un oeuf casse EST produit : il compte dans le taux de
                 // ponte, mais pas dans ce qui se vend.
@@ -235,8 +233,8 @@ class _ProductionTrend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Évolution',
-      subtitle: 'Œufs par période',
+      title: context.l10n.prodTrend,
+      subtitle: context.l10n.prodEggsPerPeriod,
       onTap: () => context.go('/history'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,7 +253,7 @@ class _ProductionTrend extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  'Voir le détail jour par jour',
+                  context.l10n.prodSeeDaily,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -276,10 +274,9 @@ class _NoProduction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Aucune donnée sur cette période',
+      title: context.l10n.prodNoDataTitle,
       child: Text(
-        'Aucune collecte n’a été enregistrée. Une période sans donnée vaut '
-        'zéro, elle ne disparait pas du tableau.',
+        context.l10n.prodNoDataDescription,
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

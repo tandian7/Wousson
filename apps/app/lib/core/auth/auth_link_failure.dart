@@ -6,6 +6,8 @@
 /// inconnue et l'utilisateur ne sait pas ce qui a echoue.
 library;
 
+import '../i18n/l10n.dart';
+
 /// Code d'echec porte par [uri], ou `null` si le lien n'a pas echoue.
 ///
 /// Le flux PKCE le pose en parametres de requete, le flux implicite dans
@@ -36,9 +38,7 @@ String? _codeIn(Map<String, String> parameters) {
 /// la precedente, et certains antivirus de messagerie ouvrent le lien
 /// avant le destinataire.
 String authLinkFailureMessage(String code) => switch (code) {
-  'otp_expired' =>
-    'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau ci-dessous.',
-  'access_denied' =>
-    'Ce lien n’est plus valable. Demandez-en un nouveau ci-dessous.',
-  _ => 'Ce lien n’a pas pu être utilisé. Demandez-en un nouveau ci-dessous.',
+  'otp_expired' => currentL10n.authLinkExpired,
+  'access_denied' => currentL10n.authLinkInvalid,
+  _ => currentL10n.authLinkUnusable,
 };

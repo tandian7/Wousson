@@ -6,8 +6,10 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/auth/auth_repository.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/brand/wousson_logo.dart';
 import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_language_menu.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 
@@ -65,22 +67,33 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(WoussonSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const Center(child: WoussonLogo.vertical(height: 56)),
-                  const SizedBox(height: WoussonSpacing.lg),
-                  ..._body(context),
-                ],
+        child: Column(
+          children: <Widget>[
+            // Dans le coin, comme sur l’écran de connexion.
+            const Align(
+              alignment: Alignment.topRight,
+              child: WoussonLanguageMenu(),
+            ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(WoussonSpacing.lg),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const Center(child: WoussonLogo.vertical(height: 56)),
+                        const SizedBox(height: WoussonSpacing.lg),
+                        ..._body(context),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -103,7 +116,7 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
   }
 
   List<Widget> _enCours(BuildContext context) => <Widget>[
-    const WoussonLoader(message: 'Confirmation en cours'),
+    WoussonLoader(message: context.l10n.emailChangeConfirming),
   ];
 
   List<Widget> _reussi(BuildContext context, String? email) {
@@ -111,19 +124,19 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
 
     return <Widget>[
       WoussonNotification.success(
-        title: 'Adresse de connexion changée',
+        title: context.l10n.emailChangeDoneTitle,
         message: email == null
-            ? 'Votre compte utilise désormais votre nouvelle adresse. Vos '
-                  'données, votre rôle et vos accès sont inchangés.'
-            : 'Vous vous connectez désormais avec $email. Vos données, '
-                  'votre rôle et vos accès sont inchangés.',
+            ? context.l10n.emailChangeDoneNoEmail
+            : context.l10n.emailChangeDoneWithEmail(email),
       ),
       const SizedBox(height: WoussonSpacing.lg),
       // CE LIEN N'A OUVERT AUCUNE SESSION. Celui qui en avait deja une la
       // garde ; celui qui ouvre le courriel sur un autre appareil doit se
       // connecter, avec sa nouvelle adresse.
       WoussonButton.primary(
-        label: signedIn ? 'Continuer' : 'Se connecter',
+        label: signedIn
+            ? context.l10n.commonContinue
+            : context.l10n.signInButton,
         expanded: true,
         onPressed: () => context.go(signedIn ? '/' : '/sign-in'),
       ),
@@ -135,34 +148,27 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
   /// C'est le silence qui a coute le bogue. Le compte reste sur l'ancienne
   /// adresse, et rien nulle part ne disait qu'un second lien attendait.
   List<Widget> _moitie(BuildContext context) => <Widget>[
-    const WoussonNotification(
+    WoussonNotification(
       tone: WoussonNotificationTone.warning,
-      title: 'Encore un lien à ouvrir',
-      message:
-          'Cette moitié est confirmée. Votre organisation demande une '
-          'confirmation depuis chacune des deux boites : ouvrez le second '
-          'lien, envoyé à votre ancienne adresse, pour terminer. Jusque-là, '
-          'la connexion se fait avec l’ancienne adresse.',
+      title: context.l10n.emailChangeHalfTitle,
+      message: context.l10n.emailChangeHalfMessage,
     ),
     const SizedBox(height: WoussonSpacing.lg),
     WoussonButton.secondary(
-      label: 'Retour à la connexion',
+      label: context.l10n.authBackToSignIn,
       expanded: true,
       onPressed: () => context.go('/sign-in'),
     ),
   ];
 
   List<Widget> _invalide(BuildContext context) => <Widget>[
-    const WoussonNotification.error(
-      title: 'Lien invalide',
-      message:
-          'Ce lien a expiré ou a déjà servi. Votre adresse de connexion n’a '
-          'pas change : refaites la demande depuis Paramètres, rubrique '
-          'Sécurité.',
+    WoussonNotification.error(
+      title: context.l10n.authInvalidLinkTitle,
+      message: context.l10n.emailChangeInvalidMessage,
     ),
     const SizedBox(height: WoussonSpacing.lg),
     WoussonButton.primary(
-      label: 'Retour à la connexion',
+      label: context.l10n.authBackToSignIn,
       expanded: true,
       onPressed: () => context.go('/sign-in'),
     ),
@@ -173,12 +179,12 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
 
     return <Widget>[
       WoussonNotification.error(
-        title: 'Confirmation impossible',
+        title: context.l10n.emailChangeFailedTitle,
         message: reason,
       ),
       const SizedBox(height: WoussonSpacing.xs),
       Text(
-        'Votre adresse de connexion n’a pas changé.',
+        context.l10n.emailChangeUnchanged,
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall?.copyWith(
           color: WoussonColors.blueLight,
@@ -186,7 +192,7 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
       ),
       const SizedBox(height: WoussonSpacing.lg),
       WoussonButton.primary(
-        label: 'Réessayer',
+        label: context.l10n.commonRetry,
         expanded: true,
         onPressed: () {
           final token = widget.tokenHash;

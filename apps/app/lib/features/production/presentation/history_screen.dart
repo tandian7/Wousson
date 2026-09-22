@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
@@ -12,9 +13,11 @@ import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
+import '../../finance/domain/period_closure.dart';
 import '../../livestock/domain/livestock_event.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../domain/egg_collection.dart';
+import 'collection_labels.dart';
 import 'collection_providers.dart';
 import 'correct_collection_sheet.dart';
 
@@ -88,10 +91,8 @@ class _HistoryBodyState extends ConsumerState<_HistoryBody> {
           collections.when(
             loading: () => const WoussonLoader.inline(),
             error: (error, _) => WoussonErrorState(
-              title: 'Historique indisponible',
-              description:
-                  'Vos saisies n’ont pas pu être lues. Vérifiez votre '
-                  'connexion, puis réessayez.',
+              title: context.l10n.prodHistoryUnavailableTitle,
+              description: context.l10n.prodHistoryUnavailableDescription,
               details: '$error',
               onRetry: () => ref.invalidate(monthlyCollectionsProvider(query)),
             ),
@@ -121,21 +122,6 @@ class _MonthPicker extends StatelessWidget {
   final DateTime month;
   final ValueChanged<DateTime> onChanged;
 
-  static const List<String> _names = <String>[
-    'Janvier',
-    'Février',
-    'Mars',
-    'Avril',
-    'Mai',
-    'Juin',
-    'Juillet',
-    'Août',
-    'Septembre',
-    'Octobre',
-    'Novembre',
-    'Décembre',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
@@ -149,11 +135,11 @@ class _MonthPicker extends StatelessWidget {
             onPressed: () => onChanged(DateTime(month.year, month.month - 1)),
             icon: const Icon(Icons.chevron_left),
             color: WoussonColors.bluePrimary,
-            tooltip: 'Mois précédent',
+            tooltip: context.l10n.prodPreviousMonth,
           ),
           Expanded(
             child: Text(
-              '${_names[month.month - 1]} ${month.year}',
+              capitalized(formatMonth(month)),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
@@ -164,7 +150,7 @@ class _MonthPicker extends StatelessWidget {
                 : () => onChanged(DateTime(month.year, month.month + 1)),
             icon: const Icon(Icons.chevron_right),
             color: WoussonColors.bluePrimary,
-            tooltip: 'Mois suivant',
+            tooltip: context.l10n.prodNextMonth,
           ),
         ],
       ),
@@ -189,15 +175,12 @@ class _MonthContent extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (collections.isEmpty) {
-      return const WoussonEmptyState(
+      return WoussonEmptyState(
         icon: Icons.history_outlined,
-        title: 'Aucune saisie ce mois-ci',
+        title: context.l10n.prodNothingThisMonthTitle,
         // UN MOIS VIDE EXISTE ET VAUT ZERO. Il ne disparait pas du
         // tableau : c'est la regle de tout le suivi par periode.
-        description:
-            'Aucune collecte n’a été enregistrée pour ce mois. Choisissez un '
-            'autre mois, ou saisissez les journées manquantes depuis '
-            'l’onglet Collecte.',
+        description: context.l10n.prodNothingThisMonthDescription,
       );
     }
 
@@ -208,10 +191,10 @@ class _MonthContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         WoussonCard(
-          title: 'Total du mois',
+          title: context.l10n.prodMonthTotal,
           subtitle: collections.length > 1
-              ? '${collections.length} journées enregistrées'
-              : '1 journée enregistrée',
+              ? context.l10n.prodDaysRecorded(collections.length)
+              : context.l10n.prodOneDayRecorded,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
@@ -223,7 +206,7 @@ class _MonthContent extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
-                  'alvéoles et ${eggs % 30} œufs',
+                  context.l10n.prodTraysAndEggsTail(eggs % 30),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -236,9 +219,9 @@ class _MonthContent extends StatelessWidget {
         if (broken > 0) ...<Widget>[
           const SizedBox(height: WoussonSpacing.sm),
           Text(
-            'Dont $broken œuf${broken > 1 ? 's' : ''} cassé'
-            '${broken > 1 ? 's' : ''}, comptés dans la ponte mais pas dans '
-            'ce qui se vend.',
+            broken > 1
+                ? context.l10n.prodBrokenIncludedMany(broken)
+                : context.l10n.prodBrokenIncludedOne,
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
             ),
@@ -247,7 +230,7 @@ class _MonthContent extends StatelessWidget {
 
         const SizedBox(height: WoussonSpacing.lg),
         Text(
-          'Mes collectes',
+          context.l10n.prodMyCollections,
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -294,13 +277,11 @@ class _CollectionRow extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
-                  '${formatInteger(collection.totalEggs)} œufs',
+                  eggCount(collection.totalEggs, context.l10n),
                   style: theme.textTheme.bodyLarge,
                 ),
                 Text(
-                  '${collection.trays} alvéoles et ${collection.units} œufs'
-                  '${collection.broken > 0 ? ', ${collection.broken} cassés' : ''}'
-                  '${collection.dirty > 0 ? ', ${collection.dirty} sales' : ''}',
+                  collectionBreakdown(collection, context.l10n),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -353,7 +334,7 @@ class _Mortalities extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Mes déclarations de mortalité',
+          context.l10n.prodMyMortality,
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -376,8 +357,8 @@ class _Mortalities extends StatelessWidget {
                 Expanded(
                   child: Text(
                     event.notes == null || event.notes!.isEmpty
-                        ? 'Mortalité'
-                        : 'Mortalité : ${event.notes}',
+                        ? context.l10n.navMortality
+                        : context.l10n.prodMortalityWithNote(event.notes!),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),

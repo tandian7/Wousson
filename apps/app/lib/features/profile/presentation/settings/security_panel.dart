@@ -5,6 +5,7 @@ import '../../../../app/providers.dart';
 import '../../../../app/theme/wousson_theme.dart';
 import '../../../../core/auth/auth_repository.dart';
 import '../../../../core/errors/user_message.dart';
+import '../../../../core/i18n/l10n.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
 import '../../../../shared/widgets/wousson_text_field.dart';
@@ -88,7 +89,7 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         if (!mounted) return;
         setState(() {
           _busy = false;
-          _error = 'Le mot de passe actuel ne correspond pas.';
+          _error = context.l10n.passwordCurrentMismatch;
         });
         return;
       }
@@ -137,14 +138,11 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
       _busy = false;
       switch (result) {
         case EmailChangeRequested(:final pendingEmail):
-          _done =
-              'Un message de confirmation est parti vers $pendingEmail. '
-              'Ouvrez son lien pour terminer. Jusque-là, vous vous '
-              'connectez avec votre adresse actuelle.';
+          _done = context.l10n.emailConfirmationSentOpenLink(pendingEmail);
           _current.clear();
           _email.clear();
         case EmailChangePasswordRefused():
-          _error = 'Le mot de passe actuel ne correspond pas.';
+          _error = context.l10n.passwordCurrentMismatch;
         case EmailChangeAddressRefused(:final reason):
           _error = reason;
         case EmailChangeRequestUnavailable(:final reason):
@@ -161,9 +159,12 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
     if (text.contains('current password') ||
         text.contains('invalid') ||
         text.contains('credentials')) {
-      return 'Le mot de passe actuel ne correspond pas.';
+      return context.l10n.passwordCurrentMismatch;
     }
-    return describeFailure(error, action: 'L’opération a échoué.').message;
+    return describeFailure(
+      error,
+      action: context.l10n.commonOperationFailedAction,
+    ).message;
   }
 
   @override
@@ -177,22 +178,22 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const PanelHeader(title: 'Sécurité'),
+        PanelHeader(title: context.l10n.securityTitle),
 
         WoussonTextField(
           controller: _current,
-          label: 'Mot de passe actuel',
+          label: context.l10n.passwordCurrent,
           obscureText: true,
           enabled: !_busy,
           onChanged: (_) => setState(() {}),
         ),
 
         const SizedBox(height: WoussonSpacing.xl),
-        const PanelSection(label: 'Changer le mot de passe'),
+        PanelSection(label: context.l10n.passwordChange),
         WoussonTextField(
           controller: _password,
-          label: 'Nouveau mot de passe',
-          helper: '$_minimumLength caractères au minimum.',
+          label: context.l10n.passwordNew,
+          helper: context.l10n.newPasswordTooShort(_minimumLength),
           obscureText: true,
           enabled: !_busy,
           onChanged: (_) => setState(() {}),
@@ -200,11 +201,11 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _confirm,
-          label: 'Confirmer le nouveau mot de passe',
+          label: context.l10n.passwordConfirmNew,
           // La confirmation existe pour attraper une faute de frappe avant
           // qu'elle ne ferme le compte, pas pour faire joli.
           helper: _confirm.text.isNotEmpty && _confirm.text != _password.text
-              ? 'Les deux saisies different.'
+              ? context.l10n.passwordEntriesDiffer
               : null,
           obscureText: true,
           enabled: !_busy,
@@ -212,37 +213,33 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonButton.primary(
-          label: 'Changer le mot de passe',
+          label: context.l10n.passwordChange,
           loading: _busy,
           onPressed: _canChangePassword && !_busy
-              ? () => _run(
-                  () async {
-                    final auth = ref.read(authRepositoryProvider);
+              ? () => _run(() async {
+                  final auth = ref.read(authRepositoryProvider);
 
-                    // LE SERVEUR REVEUT L'ANCIEN, MEME APRES [_run]. La
-                    // verification faite ici ne vaut que pour nous ; GoTrue
-                    // exige `current_password` dans l'appel lui-meme, et
-                    // refusait l'ecriture en anglais dans le cas contraire.
-                    await auth.updatePassword(
-                      _password.text,
-                      currentPassword: _current.text,
-                    );
+                  // LE SERVEUR REVEUT L'ANCIEN, MEME APRES [_run]. La
+                  // verification faite ici ne vaut que pour nous ; GoTrue
+                  // exige `current_password` dans l'appel lui-meme, et
+                  // refusait l'ecriture en anglais dans le cas contraire.
+                  await auth.updatePassword(
+                    _password.text,
+                    currentPassword: _current.text,
+                  );
 
-                    // CHANGER SON MOT DE PASSE, C'EST REPRENDRE LA MAIN.
-                    // GoTrue ne ferme pas les autres sessions de lui-meme :
-                    // sans cet appel, quelqu'un qui change son mot de passe
-                    // parce qu'il le croit compromis laisserait l'intrus
-                    // connecte. On ne le suppose pas, on le fait.
-                    await auth.signOutOtherSessions();
-                  },
-                  'Votre mot de passe est changé et les autres appareils sont '
-                  'deconnectes. Vous restez connecte ici.',
-                )
+                  // CHANGER SON MOT DE PASSE, C'EST REPRENDRE LA MAIN.
+                  // GoTrue ne ferme pas les autres sessions de lui-meme :
+                  // sans cet appel, quelqu'un qui change son mot de passe
+                  // parce qu'il le croit compromis laisserait l'intrus
+                  // connecte. On ne le suppose pas, on le fait.
+                  await auth.signOutOtherSessions();
+                }, context.l10n.passwordChangedOthersSignedOut)
               : null,
         ),
 
         const SizedBox(height: WoussonSpacing.xl),
-        const PanelSection(label: 'Changer l’adresse de connexion'),
+        PanelSection(label: context.l10n.emailChangeSection),
 
         // CE QUI MANQUAIT LE JOUR OU QUELQU'UN S'EST RETROUVE BLOQUE.
         // Un changement a moitie confirme ne se voit nulle part : l'ecran
@@ -251,25 +248,25 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
         if (pending != null) ...<Widget>[
           WoussonNotification(
             tone: WoussonNotificationTone.warning,
-            title: 'Changement d’adresse en attente',
-            message:
-                'Ouvrez le lien de confirmation envoyé à $pending. Tant qu’il '
-                'n’est pas ouvert, connectez-vous avec '
-                '${current ?? 'votre adresse actuelle'}.',
+            title: context.l10n.emailPendingTitle,
+            message: context.l10n.emailPendingMessage(
+              pending,
+              current ?? context.l10n.emailYourCurrentAddress,
+            ),
           ),
           const SizedBox(height: WoussonSpacing.md),
         ],
 
         WoussonTextField(
           controller: _email,
-          label: 'Nouvelle adresse',
+          label: context.l10n.emailNew,
           keyboardType: TextInputType.emailAddress,
           enabled: !_busy,
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonButton.secondary(
-          label: 'Changer l’adresse',
+          label: context.l10n.emailChange,
           loading: _busy,
           onPressed: _canChangeEmail && !_busy ? _changeEmail : null,
         ),

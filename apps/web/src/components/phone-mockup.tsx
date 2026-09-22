@@ -8,7 +8,14 @@ import type { MockScreen } from '@/content/mockups';
  * et se lit comme une image : un lecteur d’écran entend `summary`, pas
  * trente fragments de chiffres.
  */
-export function PhoneMockup({ screen }: { screen: MockScreen }) {
+export function PhoneMockup({
+  screen,
+  caption,
+}: {
+  screen: MockScreen;
+  /** « Écran de l’application, données d’exemple », dans la langue de la page. */
+  caption: string;
+}) {
   const max = screen.chart ? Math.max(...screen.chart.values) : 0;
   const min = screen.chart ? Math.min(...screen.chart.values) : 0;
 
@@ -90,7 +97,7 @@ export function PhoneMockup({ screen }: { screen: MockScreen }) {
         </div>
       </div>
       <figcaption className="mt-3 text-center text-xs text-blue-primary/60">
-        Écran de l’application, données d’exemple
+        {caption}
       </figcaption>
     </figure>
   );

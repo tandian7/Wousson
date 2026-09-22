@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/providers.dart';
 import 'package:wousson/app/theme/wousson_theme.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/core/identity/user_context.dart';
 import 'package:wousson/core/permissions/roles.dart';
 import 'package:wousson/features/users/data/users_repository.dart';
@@ -10,6 +11,7 @@ import 'package:wousson/features/users/domain/invitation.dart';
 import 'package:wousson/features/users/domain/organization_member.dart';
 import 'package:wousson/features/users/presentation/users_providers.dart';
 import 'package:wousson/features/users/presentation/users_screen.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Depot sans reseau.
 class FakeUsersRepository implements UsersRepository {
@@ -152,6 +154,9 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const Scaffold(body: UsersScreen()),
         ),
@@ -403,11 +408,20 @@ void main() {
 
         final after = DateTime.utc(2026, 3);
         expect(invitation.isExpiredAt(after), isTrue);
-        expect(invitation.labelAt(after), 'Expirée');
+        expect(
+          invitation.labelAt(after, lookupAppLocalizations(const Locale('fr'))),
+          'Expirée',
+        );
         expect(invitation.canBeRevokedAt(after), isFalse);
 
         final before = DateTime.utc(2026, 1, 15);
-        expect(invitation.labelAt(before), 'En attente');
+        expect(
+          invitation.labelAt(
+            before,
+            lookupAppLocalizations(const Locale('fr')),
+          ),
+          'En attente',
+        );
         expect(invitation.canBeRevokedAt(before), isTrue);
       },
     );

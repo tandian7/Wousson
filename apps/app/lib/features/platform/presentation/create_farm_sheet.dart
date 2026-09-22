@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -64,7 +65,7 @@ class _CreateFarmSheetState extends ConsumerState<CreateFarmSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La ferme n’a pas pu être créée.',
+          action: context.l10n.platFarmCreateFailedAction,
         ).message;
       });
     }
@@ -87,7 +88,7 @@ class _CreateFarmSheetState extends ConsumerState<CreateFarmSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text(
-                'Nouvelle ferme',
+                context.l10n.platNewFarm,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: WoussonSpacing.xs),
@@ -97,12 +98,12 @@ class _CreateFarmSheetState extends ConsumerState<CreateFarmSheet> {
               ),
               const SizedBox(height: WoussonSpacing.lg),
               WoussonTextField(
-                label: 'Nom de la ferme',
+                label: context.l10n.platFarmName,
                 controller: _nameController,
                 enabled: !_submitting,
                 prefixIcon: Icons.agriculture_outlined,
                 validator: (value) => (value?.trim().isEmpty ?? true)
-                    ? 'Le nom de la ferme est obligatoire.'
+                    ? context.l10n.platFarmNameRequired
                     : null,
               ),
               if (_error != null) ...<Widget>[
@@ -114,7 +115,7 @@ class _CreateFarmSheetState extends ConsumerState<CreateFarmSheet> {
               ],
               const SizedBox(height: WoussonSpacing.lg),
               WoussonButton.primary(
-                label: 'Créer la ferme',
+                label: context.l10n.platCreateFarm,
                 icon: Icons.add_business_outlined,
                 expanded: true,
                 loading: _submitting,
@@ -122,7 +123,7 @@ class _CreateFarmSheetState extends ConsumerState<CreateFarmSheet> {
               ),
               const SizedBox(height: WoussonSpacing.sm),
               WoussonButton.secondary(
-                label: 'Annuler',
+                label: context.l10n.cancel,
                 expanded: true,
                 onPressed: _submitting
                     ? null

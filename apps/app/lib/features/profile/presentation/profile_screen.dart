@@ -8,6 +8,7 @@ import '../../../app/shell/navigation_layout.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/identity/user_context.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -50,10 +51,10 @@ class ProfileScreen extends ConsumerWidget {
     final contextAsync = ref.watch(userContextProvider);
 
     return contextAsync.when(
-      loading: () => const WoussonLoader(message: 'Chargement de votre profil'),
+      loading: () => WoussonLoader(message: context.l10n.profileLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Profil indisponible',
-        description: 'Vos informations n’ont pas pu être chargées.',
+        title: context.l10n.profileUnavailableTitle,
+        description: context.l10n.profileUnavailableDescription,
         details: '$error',
         onRetry: () => ref.invalidate(userContextProvider),
       ),
@@ -92,7 +93,7 @@ class _ProfileView extends ConsumerWidget {
         // rarement pour meriter un onglet.
         if (extras.isNotEmpty) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
-          const _SectionTitle('Autres fonctionnalités'),
+          _SectionTitle(buildContext.l10n.profileSectionMore),
           const SizedBox(height: WoussonSpacing.sm),
           _LinkGroup(entries: extras),
         ],
@@ -107,7 +108,7 @@ class _ProfileView extends ConsumerWidget {
         // session : les retirer la enfermerait l'utilisateur.
         if (!withSidebar) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
-          const _SectionTitle('Aide'),
+          _SectionTitle(buildContext.l10n.profileSectionHelp),
           const SizedBox(height: WoussonSpacing.sm),
           const WoussonSiteLinkGroup(entries: SiteSections.resources),
 
@@ -122,7 +123,7 @@ class _ProfileView extends ConsumerWidget {
           const WoussonSiteLinkGroup(entries: SiteSections.company),
 
           const SizedBox(height: WoussonSpacing.lg),
-          const _SectionTitle('Légal'),
+          _SectionTitle(buildContext.l10n.profileSectionLegal),
           const SizedBox(height: WoussonSpacing.sm),
           const WoussonSiteLinkGroup(entries: SiteSections.legal),
 
@@ -168,7 +169,7 @@ class _SignOutButtonState extends ConsumerState<_SignOutButton> {
         // repartirait en pensant sa session fermee.
         _error = describeFailure(
           error,
-          action: 'La déconnexion a échoué.',
+          action: context.l10n.commonSignOutFailedAction,
         ).message;
       });
     }
@@ -187,7 +188,7 @@ class _SignOutButtonState extends ConsumerState<_SignOutButton> {
           const SizedBox(height: WoussonSpacing.md),
         ],
         WoussonButton.secondary(
-          label: 'Se déconnecter',
+          label: context.l10n.commonSignOut,
           icon: Icons.logout_outlined,
           expanded: true,
           loading: _busy,
@@ -216,6 +217,7 @@ class _IdentityCard extends ConsumerWidget {
   @override
   Widget build(BuildContext buildContext, WidgetRef ref) {
     final theme = Theme.of(buildContext);
+    final l10n = buildContext.l10n;
     final url = ref.watch(avatarUrlProvider).value;
 
     return WoussonCard(
@@ -240,7 +242,7 @@ class _IdentityCard extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
-                  context.fullName ?? 'Sans nom',
+                  context.fullName ?? l10n.profileNoName,
                   style: theme.textTheme.titleMedium,
                 ),
                 if (context.email != null)
@@ -253,13 +255,13 @@ class _IdentityCard extends ConsumerWidget {
                 const SizedBox(height: WoussonSpacing.xs),
                 // L'equipe plateforme n'a pas de role d'organisation.
                 if (context.isPlatformAdmin)
-                  const WoussonBadge(
-                    label: 'Admin Wousson',
+                  WoussonBadge(
+                    label: l10n.profileWoussonAdmin,
                     icon: Icons.shield_outlined,
                     tone: WoussonBadgeTone.positive,
                   )
                 else
-                  WoussonBadge(label: roleLabel(context.role)),
+                  WoussonBadge(label: roleLabel(context.role, l10n)),
                 if (context.organizationName != null) ...<Widget>[
                   const SizedBox(height: WoussonSpacing.xs),
                   Text(
@@ -341,7 +343,7 @@ class _LinkRow extends StatelessWidget {
             const SizedBox(width: WoussonSpacing.md),
             Expanded(
               child: Text(
-                entry.label,
+                entry.label.of(context.l10n),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
@@ -358,8 +360,8 @@ class _LinkRow extends StatelessWidget {
 }
 
 /// Libelle lisible d'un role d'organisation.
-String roleLabel(OrgRole? role) => switch (role) {
-  OrgRole.farmManager => 'Responsable ferme',
-  OrgRole.farmOperator => 'Gestionnaire ferme',
-  null => 'Sans rôle',
+String roleLabel(OrgRole? role, AppLocalizations l) => switch (role) {
+  OrgRole.farmManager => l.roleFarmManager,
+  OrgRole.farmOperator => l.roleFarmOperator,
+  null => l.roleNone,
 };

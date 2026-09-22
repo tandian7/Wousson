@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/i18n/l10n.dart';
 import 'legal_identity.dart';
 
 /// Nature d'une piece.
@@ -8,21 +9,31 @@ import 'legal_identity.dart';
 /// numero, et l'ecran s'en sert pour reconnaitre une piece sans relire sa
 /// provenance. `app.next_document_number` en est la seule source.
 enum DocumentKind {
-  invoice('FA', 'Facture', 'FACTURE'),
-  receipt('RC', 'Reçu', 'REÇU DE PAIEMENT'),
-  entryVoucher('BE', 'Bon d’entrée', 'BON D’ENTRÉE'),
-  exitVoucher('BS', 'Bon de sortie', 'BON DE SORTIE');
+  invoice('FA'),
+  receipt('RC'),
+  entryVoucher('BE'),
+  exitVoucher('BS');
 
-  const DocumentKind(this.prefix, this.label, this.heading);
+  const DocumentKind(this.prefix);
 
   /// Deux lettres, celles que porte le numero.
   final String prefix;
 
-  /// Nom court, pour un bouton ou un menu.
-  final String label;
+  /// Nom court, pour un bouton ou un menu : « Facture », « Invoice ».
+  String labelIn(AppLocalizations l) => switch (this) {
+    DocumentKind.invoice => l.docInvoice,
+    DocumentKind.receipt => l.docReceipt,
+    DocumentKind.entryVoucher => l.docEntryVoucher,
+    DocumentKind.exitVoucher => l.docExitVoucher,
+  };
 
-  /// Titre imprime en tete de la piece.
-  final String heading;
+  /// Titre imprime en tete de la piece, dans la langue de celui qui l'emet.
+  String headingIn(AppLocalizations l) => switch (this) {
+    DocumentKind.invoice => l.docInvoiceHeading,
+    DocumentKind.receipt => l.docReceiptHeading,
+    DocumentKind.entryVoucher => l.docEntryHeading,
+    DocumentKind.exitVoucher => l.docExitHeading,
+  };
 
   /// Retrouve la nature depuis un numero emis.
   static DocumentKind fromNumber(String number) => values.firstWhere(

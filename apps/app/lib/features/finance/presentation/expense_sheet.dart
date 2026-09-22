@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -81,14 +82,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   Future<void> _submit({required bool confirm}) async {
     final amount = _amount;
     if (amount == null || amount <= 0) {
-      setState(() => _error = 'Indiquez le montant de la dépense.');
+      setState(() => _error = context.l10n.finExpEnterAmount);
       return;
     }
 
     final userContext = ref.read(userContextProvider).value;
     final organizationId = userContext?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = context.l10n.prodOrgUnknown);
       return;
     }
 
@@ -145,7 +146,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La dépense n’a pas pu être enregistrée.',
+          action: context.l10n.finExpSaveFailedAction,
         ).message;
       });
     }
@@ -177,13 +178,13 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              _isEditing ? 'Reprendre la dépense' : 'Nouvelle dépense',
+              _isEditing ? context.l10n.finExpResume : context.l10n.finExpNew,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
             Text(
-              'Catégorie',
+              context.l10n.finExpCategory,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -195,7 +196,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               children: <Widget>[
                 for (final category in ExpenseCategory.values)
                   ChoiceChip(
-                    label: Text(category.label),
+                    label: Text(category.labelIn(context.l10n)),
                     selected: _category == category,
                     onSelected: _submitting
                         ? null
@@ -206,21 +207,18 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             CategoryChoice(
-              label: 'Rattachée à',
+              label: context.l10n.finExpAttachedTo,
               value: _livestock,
-              sharedLabel: 'Commune',
+              sharedLabel: context.l10n.finExpShared,
               enabled: !_submitting,
               onChanged: (value) => setState(() => _livestock = value),
             ),
             const SizedBox(height: WoussonSpacing.xs),
             Text(
               switch (_livestock) {
-                LivestockCategory.chick =>
-                  'Coût d’élevage : hors du coût par alvéole.',
-                LivestockCategory.layer => 'Entre dans le coût par alvéole.',
-                null =>
-                  'Électricité, gardien, transport : ce qui sert à '
-                      'toute la ferme. Entre dans le coût par alvéole.',
+                LivestockCategory.chick => context.l10n.finExpHintChicks,
+                LivestockCategory.layer => context.l10n.finExpHintLayers,
+                null => context.l10n.finExpHintShared,
               },
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
@@ -229,7 +227,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonTextField.number(
-              label: 'Montant ($currency)',
+              label: context.l10n.finExpAmount(currency),
               controller: _amountController,
               enabled: !_submitting,
               onChanged: (_) => setState(() {}),
@@ -237,7 +235,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Fournisseur',
+              label: context.l10n.finExpSupplier,
               helper: 'Facultatif.',
               controller: _supplierController,
               enabled: !_submitting,
@@ -245,8 +243,8 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Description',
-              helper: 'Ce que couvre la dépense.',
+              label: context.l10n.finExpDescription,
+              helper: context.l10n.finExpDescriptionHelper,
               controller: _descriptionController,
               maxLines: 2,
               enabled: !_submitting,
@@ -254,7 +252,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonDateField(
-              label: 'Date de la dépense',
+              label: context.l10n.finExpDate,
               value: _incurredOn,
               enabled: !_submitting,
               onPicked: (d) => setState(() => _incurredOn = d),
@@ -263,9 +261,9 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             if (closedMonth) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               WoussonNotification(
-                message:
-                    '${formatMonth(_incurredOn)} est clôturé : aucune '
-                    'écriture n’y entre plus. Choisissez une autre date.',
+                message: context.l10n.finMonthClosedNoEntry(
+                  formatMonth(_incurredOn),
+                ),
               ),
             ],
 
@@ -284,14 +282,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             // entrer dans la marge et le cout par alveole. Aucune des deux
             // ne fige : c'est la cloture du mois qui fige (ADR-016).
             WoussonButton.primary(
-              label: 'Enregistrer en brouillon',
+              label: context.l10n.finSaveDraft,
               expanded: true,
               loading: _submitting,
               onPressed: blocked ? null : () => _submit(confirm: false),
             ),
             const SizedBox(height: WoussonSpacing.sm),
             WoussonButton.action(
-              label: 'Enregistrer et confirmer',
+              label: context.l10n.finSaveConfirm,
               icon: Icons.check,
               expanded: true,
               onPressed: blocked ? null : () => _submit(confirm: true),

@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/features/finance/domain/amount_entry.dart';
 import 'package:wousson/shared/models/measurement_unit.dart';
 
@@ -93,23 +95,38 @@ void main() {
   });
 
   group('Une quantité se lit avec son unité, et rien de plus', () {
+    final fr = lookupAppLocalizations(const Locale('fr'));
+    final en = lookupAppLocalizations(const Locale('en'));
+
     test('les alvéoles ne se traduisent pas en œufs', () {
       // La ferme vend des alveoles et les compte en alveoles. Ajouter
       // « soit 360 oeufs » obligerait le lecteur a choisir lequel des deux
       // nombres est celui qu'on lui demande.
-      expect(MeasurementUnit.describe(12, 'alveole'), '12 alvéoles');
-      expect(MeasurementUnit.describe(12, 'alveole'), isNot(contains('oeuf')));
+      expect(MeasurementUnit.describe(12, 'alveole', fr), '12 alvéoles');
+      expect(
+        MeasurementUnit.describe(12, 'alveole', fr),
+        isNot(contains('oeuf')),
+      );
     });
 
     test('le singulier est respecte', () {
-      expect(MeasurementUnit.describe(1, 'alveole'), '1 alvéole');
-      expect(MeasurementUnit.describe(1, 'poule'), '1 poule');
+      expect(MeasurementUnit.describe(1, 'alveole', fr), '1 alvéole');
+      expect(MeasurementUnit.describe(1, 'poule', fr), '1 poule');
+    });
+
+    test('en anglais, zéro et les décimales prennent le pluriel', () {
+      // « 0 alveole » en francais, « 0 trays » en anglais : la regle du
+      // pluriel change avec la langue, pas seulement le mot.
+      expect(MeasurementUnit.describe(1, 'alveole', en), '1 tray');
+      expect(MeasurementUnit.describe(0, 'alveole', en), '0 trays');
+      expect(MeasurementUnit.describe(0, 'alveole', fr), '0 alvéole');
+      expect(MeasurementUnit.describe(12, 'poule', en), '12 hens');
     });
 
     test('une unité inconnue s’affiche telle quelle', () {
       // Un article cree avant cette liste peut porter « cartons ». Il doit
       // rester lisible, pas etre remplace en silence.
-      expect(MeasurementUnit.describe(4, 'cartons'), '4 cartons');
+      expect(MeasurementUnit.describe(4, 'cartons', fr), '4 cartons');
     });
 
     test('une unité inconnue reste sélectionnable', () {

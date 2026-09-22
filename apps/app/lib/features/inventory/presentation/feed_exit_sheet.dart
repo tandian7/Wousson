@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
@@ -71,7 +72,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
 
     final organizationId = ref.read(userContextProvider).value?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = context.l10n.prodOrgUnknown);
       return;
     }
 
@@ -104,8 +105,11 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
 
       if (!mounted) return;
       Navigator.of(context).pop(
-        'Sortie de $_quantity ${line.item.unit} de ${line.item.name} '
-        'enregistree.',
+        context.l10n.feedExitSaved(
+          '$_quantity',
+          line.item.unit,
+          line.item.name,
+        ),
       );
     } on Object catch (error) {
       if (!mounted) return;
@@ -113,7 +117,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La sortie n’a pas pu être enregistrée.',
+          action: context.l10n.feedExitFailedAction,
         ).message;
       });
     }
@@ -137,23 +141,24 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Nouvelle sortie', style: theme.textTheme.titleMedium),
+            Text(context.l10n.feedNewExit, style: theme.textTheme.titleMedium),
             const SizedBox(height: WoussonSpacing.lg),
 
             DropdownButtonFormField<String>(
               initialValue: _itemId,
               isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Type d’aliment',
+              decoration: InputDecoration(
+                labelText: context.l10n.feedType,
                 border: OutlineInputBorder(),
               ),
-              hint: const Text('Choisir l’aliment'),
+              hint: Text(context.l10n.feedChoose),
               items: <DropdownMenuItem<String>>[
                 for (final line in widget.lines)
                   DropdownMenuItem<String>(
                     value: line.item.id,
                     child: Text(switch (line.item.livestockCategory) {
-                      final fed? => '${line.item.name}, ${fed.many}',
+                      final fed? =>
+                        '${line.item.name}, ${fed.manyIn(context.l10n)}',
                       null => line.item.name,
                     }, overflow: TextOverflow.ellipsis),
                   ),
@@ -174,7 +179,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonDateField(
-              label: 'Jour de la sortie',
+              label: context.l10n.feedExitDay,
               value: _occurredOn,
               enabled: !_submitting,
               onPicked: (day) => setState(() => _occurredOn = day),
@@ -183,8 +188,8 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
 
             WoussonCounter(
               label: selected == null
-                  ? 'Quantité sortie'
-                  : 'Quantité sortie (${selected.item.unit})',
+                  ? context.l10n.feedQuantityOut
+                  : context.l10n.feedQuantityOutUnit(selected.item.unit),
               value: _quantity,
               // Le pas de 1 conviendrait a des sacs, pas a des kilos. Dix
               // est le compromis : un sac pese 25 ou 50 kg, et atteindre 50
@@ -212,7 +217,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.action(
-              label: 'Enregistrer',
+              label: context.l10n.commonSave,
               icon: Icons.check,
               expanded: true,
               loading: _submitting,
@@ -240,7 +245,7 @@ class _AvailableStock extends StatelessWidget {
 
     if (current == null) {
       return Text(
-        'Choisissez l’aliment pour voir le stock disponible.',
+        context.l10n.feedChooseToSeeStock,
         style: theme.textTheme.bodySmall?.copyWith(
           color: WoussonColors.blueLight,
         ),
@@ -255,7 +260,7 @@ class _AvailableStock extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          'Stock disponible',
+          context.l10n.feedAvailableStock,
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -267,7 +272,9 @@ class _AvailableStock extends StatelessWidget {
             Text(
               // Un stock pas encore lu n'est pas un stock vide. « 0 »
               // ferait croire a une rupture.
-              quantity == null ? 'Inconnu' : formatInteger(quantity),
+              quantity == null
+                  ? context.l10n.invUnknown
+                  : formatInteger(quantity),
               style: theme.textTheme.headlineMedium?.copyWith(
                 color: low
                     ? WoussonColors.redAccent
@@ -289,7 +296,7 @@ class _AvailableStock extends StatelessWidget {
         if (low) ...<Widget>[
           const SizedBox(height: WoussonSpacing.xs),
           Text(
-            'Sous le seuil d’alerte.',
+            context.l10n.feedBelowThreshold,
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.redAccent,
             ),

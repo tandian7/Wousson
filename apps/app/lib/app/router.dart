@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../core/auth/auth_link_failure.dart';
 import '../core/auth/email_change_link.dart';
 import '../core/auth/recovery_link.dart';
+import '../core/i18n/l10n.dart';
 import '../core/permissions/access_control.dart';
 import '../features/auth/presentation/confirm_email_screen.dart';
 import '../features/auth/presentation/new_password_screen.dart';
@@ -274,11 +275,9 @@ class _UnknownLocationScreen extends StatelessWidget {
     return Scaffold(
       body: WoussonEmptyState(
         icon: Icons.link_off,
-        title: 'Adresse inconnue',
-        description:
-            'Cette adresse ne correspond à aucune page de Wousson. Le lien '
-            'est peut-être incomplet.',
-        actionLabel: 'Aller à la connexion',
+        title: context.l10n.routerUnknownTitle,
+        description: context.l10n.routerUnknownDescription,
+        actionLabel: context.l10n.routerUnknownAction,
         onAction: () => context.go(AppRoutes.signIn),
       ),
     );
@@ -297,11 +296,9 @@ class _NoAccessScreen extends ConsumerWidget {
     return Scaffold(
       body: WoussonEmptyState(
         icon: Icons.lock_outline,
-        title: 'Aucun accès',
-        description:
-            'Votre compte existe mais n’est rattaché à aucune ferme active. '
-            'Contactez le responsable de votre organisation.',
-        actionLabel: 'Se déconnecter',
+        title: context.l10n.routerNoAccessTitle,
+        description: context.l10n.routerNoAccessDescription,
+        actionLabel: context.l10n.commonSignOut,
         onAction: () => ref.read(authRepositoryProvider).signOut(),
       ),
     );

@@ -1,3 +1,4 @@
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/roles.dart';
 
 /// Etat d'une invitation.
@@ -5,15 +6,21 @@ import '../../../core/permissions/roles.dart';
 /// Correspond aux valeurs autorisees par la contrainte de la table
 /// `public.invitations`.
 enum InvitationStatus {
-  pending('pending', 'En attente'),
-  accepted('accepted', 'Acceptée'),
-  revoked('revoked', 'Révoquée'),
-  expired('expired', 'Expirée');
+  pending('pending'),
+  accepted('accepted'),
+  revoked('revoked'),
+  expired('expired');
 
-  const InvitationStatus(this.wireName, this.label);
+  const InvitationStatus(this.wireName);
 
   final String wireName;
-  final String label;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    InvitationStatus.pending => l.invStatusPending,
+    InvitationStatus.accepted => l.invStatusAccepted,
+    InvitationStatus.revoked => l.invStatusRevoked,
+    InvitationStatus.expired => l.invStatusExpired,
+  };
 
   static InvitationStatus? tryParse(String? value) {
     if (value == null) return null;
@@ -83,8 +90,9 @@ class Invitation {
       status == InvitationStatus.pending && expiresAt.isAfter(now);
 
   /// Etat affichable, expiration implicite comprise.
-  String labelAt(DateTime now) =>
-      isExpiredAt(now) ? InvitationStatus.expired.label : (status?.label ?? '');
+  String labelAt(DateTime now, AppLocalizations l) => isExpiredAt(now)
+      ? InvitationStatus.expired.labelIn(l)
+      : (status?.labelIn(l) ?? '');
 }
 
 /// Resultat de la creation d'une invitation.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
 
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../application/document_pdf.dart';
 import '../domain/business_document.dart';
 import '../domain/document_assembly.dart';
@@ -48,7 +49,7 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
   Widget build(BuildContext context) {
     if (widget.compact) {
       return IconButton(
-        tooltip: widget.kind.label,
+        tooltip: widget.kind.labelIn(context.l10n),
         icon: _busy
             ? const SizedBox(
                 width: 16,
@@ -62,12 +63,15 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
 
     return TextButton.icon(
       icon: const Icon(Icons.print_outlined, size: 18),
-      label: Text(_busy ? 'Préparation...' : widget.kind.label),
+      label: Text(
+        _busy ? context.l10n.docPreparing : widget.kind.labelIn(context.l10n),
+      ),
       onPressed: _busy ? null : _emit,
     );
   }
 
   Future<void> _emit() async {
+    final l10n = context.l10n;
     setState(() => _busy = true);
 
     try {
@@ -77,19 +81,12 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
       );
 
       if (issuer == null) {
-        _say(
-          'Aucune organisation rattachée à ce compte : il n’y a pas '
-          'd’émetteur à inscrire sur la pièce.',
-        );
+        _say(l10n.docNoIssuer);
         return;
       }
 
       if (!issuer.isComplete) {
-        _say(
-          'Pièce non émise : il manque ${_enumerate(issuer.missing)} à la '
-          'fiche de l’entreprise. Demandez à Wousson de compléter ces '
-          'mentions, sans lesquelles le document n’est pas opposable.',
-        );
+        _say(l10n.docMissingMentions(_enumerate(issuer.missingIn(l10n), l10n)));
         return;
       }
 
@@ -107,12 +104,7 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
     } on DocumentNotIssued catch (error) {
       _say(error.message);
     } on Object catch (error) {
-      _say(
-        describeFailure(
-          error,
-          action: 'La pièce n’a pas pu être émise.',
-        ).message,
-      );
+      _say(describeFailure(error, action: l10n.docIssueFailedAction).message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -127,8 +119,8 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
 
   /// « le NIF, le RCCM et l adresse ». Une enumeration lisible vaut mieux
   /// qu'une liste a puces dans un message court.
-  static String _enumerate(List<String> items) {
+  static String _enumerate(List<String> items, AppLocalizations l) {
     if (items.length == 1) return items.single;
-    return '${items.sublist(0, items.length - 1).join(', ')} et ${items.last}';
+    return l.docAnd(items.sublist(0, items.length - 1).join(', '), items.last);
   }
 }

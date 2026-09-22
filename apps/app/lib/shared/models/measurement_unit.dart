@@ -15,32 +15,51 @@
 /// rester lisible et selectionnable. C'est le role de [optionsWith].
 library;
 
+import '../../core/i18n/l10n.dart';
 import '../utils/french_number.dart';
 
 /// Une unite proposee au choix.
 enum MeasurementUnit {
   /// Trente oeufs. L'unite de vente reelle d'une ferme de pondeuses.
-  tray('alveole', 'Alvéole', 'Alvéoles'),
+  tray('alveole'),
 
-  piece('unite', 'Unité', 'Unités'),
-  hen('poule', 'Poule', 'Poules'),
-  bag('sac', 'Sac', 'Sacs'),
-  kilogram('kg', 'Kilogramme (kg)', 'kg'),
-  tonne('tonne', 'Tonne', 'Tonnes'),
-  litre('litre', 'Litre', 'Litres'),
-  dose('dose', 'Dose', 'Doses');
+  piece('unite'),
+  hen('poule'),
+  bag('sac'),
+  kilogram('kg'),
+  tonne('tonne'),
+  litre('litre'),
+  dose('dose');
 
-  const MeasurementUnit(this.wireName, this.label, this.plural);
+  const MeasurementUnit(this.wireName);
 
   /// Valeur ecrite en base. Volontairement en minuscules et sans accent :
   /// c'est une cle, pas un libelle.
   final String wireName;
 
-  /// Libelle du selecteur.
-  final String label;
+  /// Libelle du selecteur, dans la langue de l'interface.
+  String labelIn(AppLocalizations l) => switch (this) {
+    MeasurementUnit.tray => l.unitTray,
+    MeasurementUnit.piece => l.unitPiece,
+    MeasurementUnit.hen => l.unitHen,
+    MeasurementUnit.bag => l.unitBag,
+    MeasurementUnit.kilogram => l.unitKilogram,
+    MeasurementUnit.tonne => l.unitTonne,
+    MeasurementUnit.litre => l.unitLitre,
+    MeasurementUnit.dose => l.unitDose,
+  };
 
-  /// Forme employee apres un nombre : « 12 alveoles ».
-  final String plural;
+  /// Forme employee apres un nombre : « 12 alveoles », « 12 trays ».
+  String pluralIn(AppLocalizations l) => switch (this) {
+    MeasurementUnit.tray => l.unitTrayPlural,
+    MeasurementUnit.piece => l.unitPiecePlural,
+    MeasurementUnit.hen => l.unitHenPlural,
+    MeasurementUnit.bag => l.unitBagPlural,
+    MeasurementUnit.kilogram => l.unitKilogramPlural,
+    MeasurementUnit.tonne => l.unitTonnePlural,
+    MeasurementUnit.litre => l.unitLitrePlural,
+    MeasurementUnit.dose => l.unitDosePlural,
+  };
 
   static MeasurementUnit? fromWire(String value) {
     final needle = value.trim().toLowerCase();
@@ -56,7 +75,7 @@ enum MeasurementUnit {
   /// douze alveoles ne s'affichent jamais « 360 oeufs ». La ferme vend des
   /// alveoles, elle les compte en alveoles, et ajouter l'equivalent en
   /// oeufs oblige le lecteur a choisir lequel des deux nombres est le vrai.
-  static String describe(double quantity, String unit) {
+  static String describe(double quantity, String unit, AppLocalizations l) {
     final rounded = formatQuantity(quantity);
 
     final known = fromWire(unit);
@@ -65,9 +84,13 @@ enum MeasurementUnit {
     // Minuscule apres un nombre : « 12 alveoles », jamais « 12 Alveoles ».
     // Les libelles portent la majuscule parce qu'ils ouvrent une ligne de
     // selecteur ; ici ils sont au milieu d'une phrase.
-    return quantity > 1
-        ? '$rounded ${known.plural.toLowerCase()}'
-        : '$rounded ${known.label.toLowerCase()}';
+    //
+    // LE PLURIEL DEPEND DE LA LANGUE : « 0 alveole » mais « 0 trays »,
+    // « 1,5 alveoles » comme « 1.5 trays ».
+    final plural = l.localeName.startsWith('en') ? quantity != 1 : quantity > 1;
+    return plural
+        ? '$rounded ${known.pluralIn(l).toLowerCase()}'
+        : '$rounded ${known.labelIn(l).toLowerCase()}';
   }
 
   /// Les valeurs a proposer, en incluant [current] s'il est inconnu.
@@ -87,5 +110,6 @@ enum MeasurementUnit {
   }
 
   /// Libelle a afficher pour une valeur brute, connue ou non.
-  static String labelFor(String unit) => fromWire(unit)?.label ?? unit;
+  static String labelFor(String unit, AppLocalizations l) =>
+      fromWire(unit)?.labelIn(l) ?? unit;
 }

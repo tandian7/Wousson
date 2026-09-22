@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -130,14 +131,14 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
   /// qu'on lui demande.
   String get _quantityLabel {
     final unit = MeasurementUnit.fromWire(_unit);
-    if (unit == null) return 'Quantité';
+    if (unit == null) return context.l10n.finQuantity;
 
     return switch (unit) {
-      MeasurementUnit.tray => 'Nombre d’alvéoles',
-      MeasurementUnit.hen => 'Nombre de poules',
-      MeasurementUnit.bag => 'Nombre de sacs',
-      MeasurementUnit.piece => 'Nombre d’unités',
-      _ => 'Quantité',
+      MeasurementUnit.tray => context.l10n.finNumberOfTrays,
+      MeasurementUnit.hen => context.l10n.finNumberOfHens,
+      MeasurementUnit.bag => context.l10n.finNumberOfBags,
+      MeasurementUnit.piece => context.l10n.finNumberOfUnits,
+      _ => context.l10n.finQuantity,
     };
   }
 
@@ -150,14 +151,14 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
 
   Future<void> _submit() async {
     if (_quantity <= 0) {
-      setState(() => _error = 'Indiquez la quantité vendue.');
+      setState(() => _error = context.l10n.finEnterQuantitySold);
       return;
     }
 
     final userContext = ref.read(userContextProvider).value;
     final organizationId = userContext?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = context.l10n.prodOrgUnknown);
       return;
     }
 
@@ -229,8 +230,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
         _error = describeFailure(
           error,
           action: _isEditing
-              ? 'La vente n’a pas pu être corrigée.'
-              : 'La vente n’a pas pu être enregistrée.',
+              ? context.l10n.finSaleCorrectFailedAction
+              : context.l10n.finSaleSaveFailedAction,
         ).message;
       });
     }
@@ -262,12 +263,14 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              _isEditing ? 'Corriger la vente' : 'Nouvelle vente',
+              _isEditing
+                  ? context.l10n.finCorrectSale
+                  : context.l10n.finNewSale,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            _Label(text: 'Produit'),
+            _Label(text: context.l10n.finProduct),
             const SizedBox(height: WoussonSpacing.sm),
             Wrap(
               spacing: WoussonSpacing.sm,
@@ -275,7 +278,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               children: <Widget>[
                 for (final type in SaleType.values)
                   ChoiceChip(
-                    label: Text(type.label),
+                    label: Text(type.labelIn(context.l10n)),
                     selected: _type == type,
                     onSelected: _submitting
                         ? null
@@ -328,7 +331,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               children: <Widget>[
                 Expanded(
                   child: WoussonTextField.number(
-                    label: 'Prix unitaire ($currency)',
+                    label: context.l10n.finUnitPrice(currency),
                     controller: _priceController,
                     decimal: true,
                     enabled: !_submitting,
@@ -339,7 +342,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                 const SizedBox(width: WoussonSpacing.md),
                 Expanded(
                   child: WoussonTextField.number(
-                    label: 'Montant total ($currency)',
+                    label: context.l10n.finTotalAmount(currency),
                     controller: _totalController,
                     decimal: true,
                     enabled: !_submitting,
@@ -355,10 +358,10 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                     // Il vit maintenant sous le champ, et seulement quand
                     // l'ecart existe, c'est-a-dire rarement.
                     errorText: _amounts.hasDrift
-                        ? 'Sera enregistre '
-                              '${(_amounts.storedTotal ?? 0).round()} '
-                              '$currency : le prix unitaire déduit est '
-                              'arrondi au centième.'
+                        ? context.l10n.finStoredAs(
+                            (_amounts.storedTotal ?? 0).round(),
+                            currency,
+                          )
                         : null,
                     onChanged: (_) =>
                         setState(() => _derive(AmountField.total)),
@@ -368,18 +371,18 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            _Label(text: 'Client'),
+            _Label(text: context.l10n.finCustomer),
             const SizedBox(height: WoussonSpacing.sm),
             WoussonTextField(
-              label: 'Nom',
-              helper: 'Facultatif. Une vente au comptant peut rester anonyme.',
+              label: context.l10n.commonLastName,
+              helper: context.l10n.finCustomerNameHelper,
               controller: _customerNameController,
               enabled: !_submitting,
             ),
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField(
-              label: 'Téléphone',
-              helper: 'Utile pour relancer une créance.',
+              label: context.l10n.commonPhone,
+              helper: context.l10n.finCustomerPhoneHelper,
               controller: _customerPhoneController,
               keyboardType: TextInputType.phone,
               enabled: !_submitting,
@@ -387,11 +390,11 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             if (!_isEditing) ...<Widget>[
-              _Label(text: 'Règlement'),
+              _Label(text: context.l10n.finPaymentSection),
               const SizedBox(height: WoussonSpacing.sm),
               WoussonTextField.number(
-                label: 'Montant déjà réglé ($currency)',
-                helper: 'Laissez à zéro pour une vente entièrement à crédit.',
+                label: context.l10n.finAlreadyPaid(currency),
+                helper: context.l10n.finAlreadyPaidHelper,
                 controller: _paidController,
                 decimal: true,
                 enabled: !_submitting,
@@ -403,7 +406,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                 children: <Widget>[
                   for (final method in PaymentMethod.values)
                     ChoiceChip(
-                      label: Text(method.label),
+                      label: Text(method.labelIn(context.l10n)),
                       selected: _method == method,
                       onSelected: _submitting || _paid <= 0
                           ? null
@@ -416,8 +419,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                 const SizedBox(height: WoussonSpacing.md),
                 Text(
                   outstanding <= 0
-                      ? 'Vente entièrement réglée.'
-                      : 'Reste du : ${outstanding.round()} $currency',
+                      ? context.l10n.finFullyPaid
+                      : context.l10n.finStillDue(outstanding.round(), currency),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: outstanding <= 0
@@ -430,7 +433,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
 
             const SizedBox(height: WoussonSpacing.md),
             WoussonDateField(
-              label: 'Date de la vente',
+              label: context.l10n.finSaleDate,
               value: _occurredOn,
               enabled: !_submitting,
               onPicked: (d) => setState(() => _occurredOn = d),
@@ -439,9 +442,9 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             if (closedMonth) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               WoussonNotification(
-                message:
-                    '${formatMonth(_occurredOn)} est clôturé : aucune '
-                    'écriture n’y entre plus. Choisissez une autre date.',
+                message: context.l10n.finMonthClosedNoEntry(
+                  formatMonth(_occurredOn),
+                ),
               ),
             ],
 
@@ -456,8 +459,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.action(
               label: _isEditing
-                  ? 'Enregistrer la correction'
-                  : 'Enregistrer la vente',
+                  ? context.l10n.prodSaveCorrection
+                  : context.l10n.finSaveSale,
               icon: Icons.check,
               expanded: true,
               loading: _submitting,

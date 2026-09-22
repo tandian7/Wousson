@@ -10,7 +10,13 @@ import { type ReactNode, useEffect, useRef } from 'react';
  * L’en-tête ne se recharge pas d’une page à l’autre, et un menu resté
  * ouvert cacherait la page qu’on vient de demander.
  */
-export function MobileMenu({ children }: { children: ReactNode }) {
+export function MobileMenu({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const ref = useRef<HTMLDetailsElement>(null);
 
@@ -21,7 +27,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
   return (
     <details ref={ref} className="mobile-menu group md:hidden">
       <summary
-        aria-label="Menu"
+        aria-label={label}
         className="inline-flex size-11 cursor-pointer items-center justify-center rounded-control text-blue-primary transition-colors hover:bg-blue-lightest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-primary"
       >
         <svg

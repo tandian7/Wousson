@@ -1,3 +1,4 @@
+import '../../../core/i18n/l10n.dart';
 import '../../finance/domain/finance.dart';
 import '../../inventory/domain/inventory.dart';
 import 'business_document.dart';
@@ -40,10 +41,7 @@ BusinessDocument invoiceFor({
 }) {
   final number = sale.documentNumber;
   if (number == null) {
-    throw const DocumentNotIssued(
-      'Cette vente est un brouillon : elle n’a pas encore de numéro de '
-      'facture. Confirmez-là d’abord.',
-    );
+    throw DocumentNotIssued(currentL10n.docDraftSale);
   }
 
   return BusinessDocument(
@@ -52,14 +50,14 @@ BusinessDocument invoiceFor({
     issuedOn: sale.occurredOn,
     issuer: issuer,
     farmName: farmName,
-    counterpartyLabel: 'Client',
+    counterpartyLabel: currentL10n.docCustomer,
     // UNE VENTE COMPTANT N'A PAS DE NOM, et on ne lui en invente pas un.
     // « Client comptant » dit exactement ce qui s est passe.
-    counterpartyName: sale.customerName ?? 'Client comptant',
+    counterpartyName: sale.customerName ?? currentL10n.docCashCustomer,
     counterpartyPhone: sale.customerPhone,
     lines: <DocumentLine>[
       DocumentLine(
-        designation: sale.type.label,
+        designation: sale.type.labelIn(currentL10n),
         quantity: sale.quantity,
         unit: sale.unit,
         unitPrice: sale.unitPrice,
@@ -68,21 +66,22 @@ BusinessDocument invoiceFor({
     ],
     currency: sale.currency,
     total: sale.totalAmount,
-    totalLabel: 'Total',
+    totalLabel: currentL10n.docTotal,
     fields: <DocumentField>[
       if (balance != null) ...<DocumentField>[
         DocumentField(
-          'Montant réglé',
+          currentL10n.docAmountPaid,
           formatDocumentAmount(balance.paidAmount, sale.currency),
         ),
         DocumentField(
-          'Reste dû',
+          currentL10n.docAmountDue,
           balance.isSettled
-              ? 'Solde, plus rien du'
+              ? currentL10n.docSettled
               : formatDocumentAmount(balance.outstanding, sale.currency),
         ),
       ],
-      if (sale.notes != null) DocumentField('Observation', sale.notes!),
+      if (sale.notes != null)
+        DocumentField(currentL10n.docObservation, sale.notes!),
     ],
   );
 }
@@ -101,9 +100,7 @@ BusinessDocument receiptFor({
 }) {
   final number = payment.receiptNumber;
   if (number == null) {
-    throw const DocumentNotIssued(
-      'Cet encaissement n’a pas de numéro de reçu.',
-    );
+    throw DocumentNotIssued(currentL10n.docNoReceiptNumber);
   }
 
   return BusinessDocument(
@@ -112,29 +109,34 @@ BusinessDocument receiptFor({
     issuedOn: payment.paidOn,
     issuer: issuer,
     farmName: farmName,
-    counterpartyLabel: 'Reçu de',
-    counterpartyName: sale.customerName ?? 'Client comptant',
+    counterpartyLabel: currentL10n.docReceivedFrom,
+    counterpartyName: sale.customerName ?? currentL10n.docCashCustomer,
     counterpartyPhone: sale.customerPhone,
     lines: <DocumentLine>[
       DocumentLine(
         designation: sale.documentNumber == null
-            ? 'Règlement sur vente du ${formatDocumentDate(sale.occurredOn)}'
-            : 'Règlement de la facture ${sale.documentNumber}',
+            ? currentL10n.docPaymentForSaleOf(
+                formatDocumentDate(sale.occurredOn),
+              )
+            : currentL10n.docPaymentForInvoice(sale.documentNumber!),
         total: payment.amount,
       ),
     ],
     currency: payment.currency,
     total: payment.amount,
-    totalLabel: 'Montant reçu',
+    totalLabel: currentL10n.docAmountReceived,
     fields: <DocumentField>[
-      DocumentField('Mode de règlement', payment.method.label),
+      DocumentField(
+        currentL10n.docPaymentMethod,
+        payment.method.labelIn(currentL10n),
+      ),
       if (payment.externalReference != null)
-        DocumentField('Référence', payment.externalReference!),
+        DocumentField(currentL10n.docReference, payment.externalReference!),
       if (outstandingAfter != null)
         DocumentField(
-          'Reste dû',
+          currentL10n.docAmountDue,
           outstandingAfter <= 0
-              ? 'Solde, plus rien du'
+              ? currentL10n.docSettled
               : formatDocumentAmount(outstandingAfter, payment.currency),
         ),
     ],
@@ -154,10 +156,7 @@ BusinessDocument voucherFor({
 }) {
   final number = movement.voucherNumber;
   if (number == null) {
-    throw const DocumentNotIssued(
-      'Ce mouvement est antérieur à la numérotation des bons : il n’en a '
-      'pas.',
-    );
+    throw DocumentNotIssued(currentL10n.docVoucherBeforeNumbering);
   }
 
   final cost = movement.unitCost;
@@ -182,13 +181,18 @@ BusinessDocument voucherFor({
     ],
     currency: movement.currency,
     total: value,
-    totalLabel: value == null ? null : 'Valeur du mouvement',
+    totalLabel: value == null ? null : currentL10n.docMovementValue,
     fields: <DocumentField>[
-      DocumentField('Nature', movement.type.label),
+      DocumentField(currentL10n.docNature, movement.type.labelIn(currentL10n)),
       if (movement.isReversal)
-        const DocumentField('Correction', 'Annulé un mouvement antérieur'),
-      if (authorName != null) DocumentField('Saisi par', authorName),
-      if (movement.notes != null) DocumentField('Motif', movement.notes!),
+        DocumentField(
+          currentL10n.docCorrection,
+          currentL10n.docCancelledEarlier,
+        ),
+      if (authorName != null)
+        DocumentField(currentL10n.docEnteredBy, authorName),
+      if (movement.notes != null)
+        DocumentField(currentL10n.docReason, movement.notes!),
     ],
   );
 }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -104,7 +105,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'L’invitation n’a pas pu être envoyée.',
+          action: context.l10n.platReinviteFailedAction,
         ).message;
       });
     }
@@ -133,7 +134,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text(
-            'Réinviter le responsable',
+            context.l10n.platReinviteSupervisor,
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: WoussonSpacing.xs),
@@ -143,26 +144,25 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
           ),
           const SizedBox(height: WoussonSpacing.md),
           Text(
-            'L’invitation précédente pour cette adresse est révoquée : son '
-            'lien cesse de valoir des que le nouveau part.',
+            context.l10n.platReinviteRevokes,
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
           ),
           const SizedBox(height: WoussonSpacing.lg),
           WoussonTextField(
-            label: 'Adresse du responsable',
+            label: context.l10n.platSupervisorAddress,
             controller: _email,
             enabled: !_submitting,
             keyboardType: TextInputType.emailAddress,
             prefixIcon: Icons.alternate_email,
             validator: (value) {
               final saisie = value?.trim() ?? '';
-              if (saisie.isEmpty) return 'L’adresse est obligatoire.';
+              if (saisie.isEmpty) return context.l10n.platAddressRequired;
               // Meme regle que la fonction serveur : une adresse plausible.
               // La seule preuve qu'elle existe est qu'un courriel y arrive.
               if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(saisie)) {
-                return 'Cette adresse n’est pas valide.';
+                return context.l10n.platAddressInvalid;
               }
               return null;
             },
@@ -176,7 +176,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
           ],
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.primary(
-            label: 'Envoyer l’invitation',
+            label: context.l10n.invSend,
             icon: Icons.mail_outline,
             expanded: true,
             loading: _submitting,
@@ -184,7 +184,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
           ),
           const SizedBox(height: WoussonSpacing.sm),
           WoussonButton.secondary(
-            label: 'Annuler',
+            label: context.l10n.cancel,
             expanded: true,
             onPressed: _submitting ? null : () => Navigator.of(context).pop(),
           ),
@@ -207,19 +207,24 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
               ? WoussonNotificationTone.success
               : WoussonNotificationTone.warning,
           title: issued.deliveredByEmail
-              ? 'Invitation envoyée'
-              : 'Invitation créée, courriel non parti',
+              ? context.l10n.invSent
+              : context.l10n.platInvitationCreatedNotSent,
           message: issued.deliveredByEmail
-              ? 'Un courriel est parti vers ${issued.email}. Il porte le lien '
-                    'qui lui fera rejoindre ${widget.organizationName} comme '
-                    'responsable.'
-              : deliveryFailureMessage(issued.deliveryProblem, issued.email),
+              ? context.l10n.platReinviteEmailSent(
+                  issued.email,
+                  widget.organizationName,
+                )
+              : deliveryFailureMessage(
+                  issued.deliveryProblem,
+                  issued.email,
+                  context.l10n,
+                ),
         ),
         if (!issued.deliveredByEmail && issued.acceptUrl != null) ...<Widget>[
           DeliveryNote(note: issued.deliveryNote),
           const SizedBox(height: WoussonSpacing.md),
           Text(
-            'Ce lien ne sera plus affiché.',
+            context.l10n.platLinkShownOnce,
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -242,21 +247,21 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
           ),
           const SizedBox(height: WoussonSpacing.md),
           WoussonButton.primary(
-            label: 'Copier le lien',
+            label: context.l10n.invCopyLink,
             icon: Icons.copy_outlined,
             expanded: true,
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: issued.acceptUrl!));
               if (!context.mounted) return;
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(const SnackBar(content: Text('Lien copie')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(context.l10n.invLinkCopied)),
+              );
             },
           ),
         ],
         const SizedBox(height: WoussonSpacing.md),
         WoussonButton.secondary(
-          label: 'Terminer',
+          label: context.l10n.invDone,
           expanded: true,
           onPressed: () => Navigator.of(context).pop(),
         ),

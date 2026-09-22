@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
@@ -16,6 +17,7 @@ import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'category_card.dart';
 import 'initial_arrival_sheet.dart';
+import 'livestock_labels.dart';
 import 'livestock_providers.dart';
 
 /// Effectif : combien de poules, et ce qui les fait varier.
@@ -65,16 +67,14 @@ class LivestockScreen extends ConsumerWidget {
     final access = ref.watch(accessProvider);
 
     return population.when(
-      loading: () => const WoussonLoader(message: 'Chargement du cheptel'),
+      loading: () => WoussonLoader(message: context.l10n.lsLoading),
 
       // « Aucune poule » et « la lecture a echoue » se ressemblent a l'ecran
       // et n'ont rien a voir. Le premier invite a declarer la mise en
       // place ; le second demande de reessayer.
       error: (error, _) => WoussonErrorState(
-        title: 'Cheptel indisponible',
-        description:
-            'L’effectif n’a pas pu être lu. Vérifiez votre connexion, puis '
-            'reessayez.',
+        title: context.l10n.lsUnavailableTitle,
+        description: context.l10n.lsUnavailableDescription,
         details: '$error',
         onRetry: () => ref.invalidate(farmPopulationProvider(farmId)),
       ),
@@ -89,12 +89,10 @@ class LivestockScreen extends ConsumerWidget {
         if (current.total == 0 && !hasHistory) {
           return WoussonEmptyState(
             icon: Icons.pets_outlined,
-            title: 'Aucune poule',
-            description:
-                'Déclarez la mise en place du cheptel. C’est elle qui porte '
-                'l’effectif de départ, et tout se compte à partir d’elle.',
+            title: context.l10n.lsNoHenTitle,
+            description: context.l10n.lsNoHenDeclare,
             actionLabel: access.can(Permissions.livestockMovementCreate)
-                ? 'Déclarer la mise en place'
+                ? context.l10n.lsDeclarePlacement
                 : null,
             onAction: access.can(Permissions.livestockMovementCreate)
                 ? () => _openArrivalSheet(context, farmId)
@@ -136,7 +134,7 @@ class LivestockScreen extends ConsumerWidget {
               // porte l'eclosion, donc l'age.
               if (!current.hasChickHistory && canMove) ...<Widget>[
                 WoussonButton.secondary(
-                  label: 'Recevoir une bande de poussins',
+                  label: context.l10n.lsReceiveChicks,
                   icon: Icons.add,
                   expanded: true,
                   onPressed: () => _openArrivalSheet(
@@ -182,8 +180,7 @@ class _TotalLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'Total : ${formatInteger(population.total)} bêtes. Le taux de ponte ne compte que '
-      'les pondeuses.',
+      context.l10n.lsTotalAnimals(formatInteger(population.total)),
       style: Theme.of(
         context,
       ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -212,7 +209,7 @@ class _EventHistory extends StatelessWidget {
     return events.when(
       loading: () => const WoussonLoader.inline(),
       error: (error, _) => Text(
-        'Les mouvements n’ont pas pu être lus.',
+        context.l10n.lsMovementsUnreadable,
         style: theme.textTheme.bodySmall?.copyWith(
           color: WoussonColors.blueLight,
         ),
@@ -227,7 +224,7 @@ class _EventHistory extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             _MovementList(
-              title: 'Mouvements d’entrée',
+              title: context.l10n.lsMovementsIn,
               events: entering,
               entering: true,
               withCategory: withCategory,
@@ -235,7 +232,7 @@ class _EventHistory extends StatelessWidget {
             if (entering.isNotEmpty && leaving.isNotEmpty)
               const SizedBox(height: WoussonSpacing.lg),
             _MovementList(
-              title: 'Mouvements de sortie',
+              title: context.l10n.lsMovementsOut,
               events: leaving,
               entering: false,
               withCategory: withCategory,
@@ -302,7 +299,7 @@ class _MovementList extends StatelessWidget {
                 ),
                 Expanded(
                   child: Text(
-                    _describe(event, withCategory: withCategory),
+                    _describe(event, context.l10n, withCategory: withCategory),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
@@ -321,21 +318,17 @@ class _MovementList extends StatelessWidget {
     );
   }
 
-  static String _describe(LivestockEvent event, {required bool withCategory}) {
-    final label = switch (event.type) {
-      LivestockEventType.arrival =>
-        event.isInitial ? 'Mise en place' : 'Arrivage',
-      LivestockEventType.mortality => 'Mortalité',
-      LivestockEventType.culling => 'Réforme',
-      LivestockEventType.transferIn => 'Transfert entrant',
-      LivestockEventType.transferOut => 'Transfert sortant',
-      LivestockEventType.layingStartOut ||
-      LivestockEventType.layingStartIn => 'Mise en ponte',
-    };
-
-    final tagged = withCategory ? '$label, ${event.category.many}' : label;
+  static String _describe(
+    LivestockEvent event,
+    AppLocalizations l, {
+    required bool withCategory,
+  }) {
+    final label = eventLabel(event, l);
+    final tagged = withCategory ? '$label, ${event.category.manyIn(l)}' : label;
     final notes = event.notes;
-    return notes == null || notes.isEmpty ? tagged : '$tagged : $notes';
+    return notes == null || notes.isEmpty
+        ? tagged
+        : l.lsLabelWithNote(tagged, notes);
   }
 
   static String _shortDate(DateTime date) =>

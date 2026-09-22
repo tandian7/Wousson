@@ -1,10 +1,8 @@
 import type { MetadataRoute } from 'next';
 
-import { FEATURE_PAGES } from '@/content/features';
-import { GUIDE_JOURNEYS } from '@/content/guide';
-import { LEGAL_DOCUMENTS } from '@/content/legal';
-import { HELP_CATEGORIES } from '@/content/help';
+import { content, featurePages } from '@/content';
 import { SITE_URL } from '@/content/site';
+import { LOCALES, localePath } from '@/i18n/locale';
 
 // Sans serveur, ce fichier est produit une fois a la construction.
 // Next l’exige explicitement en export statique.
@@ -32,50 +30,68 @@ function canonicalUrl(path: string): string {
  *
  * `/informations-legales` y figure depuis que l’éditeur est identifié.
  * Elle porte une priorité basse : on la cherche, on ne tombe pas dessus.
+ *
+ * CHAQUE PAGE EXISTE DANS LES DEUX LANGUES (ADR-022), et chaque entrée
+ * annonce son équivalent. Les slugs étant communs, le contenu français
+ * suffit à lister les chemins ; `content/index.ts` garantit que l’anglais
+ * a les mêmes.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const fr = content('fr');
 
-  const staticPaths = [
-    { path: '/', priority: 1 },
-    { path: '/fonctionnalites', priority: 0.9 },
-    { path: '/ressources', priority: 0.8 },
-    { path: '/a-propos', priority: 0.7 },
-    { path: '/centre-aide', priority: 0.8 },
-    { path: '/guide', priority: 0.8 },
-    { path: '/informations-legales', priority: 0.3 },
-  ];
-
-  return [
-    ...staticPaths.map(({ path, priority }) => ({
-      url: canonicalUrl(path),
-      lastModified: now,
-      changeFrequency: 'monthly' as const,
-      priority,
-    })),
-    ...FEATURE_PAGES.map((group) => ({
-      url: canonicalUrl(`/fonctionnalites/${group.slug}`),
-      lastModified: now,
-      changeFrequency: 'monthly' as const,
+  const paths: {
+    path: string;
+    priority: number;
+    changeFrequency: 'monthly' | 'yearly';
+  }[] = [
+    { path: '/', priority: 1, changeFrequency: 'monthly' },
+    { path: '/fonctionnalites', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/ressources', priority: 0.8, changeFrequency: 'monthly' },
+    { path: '/a-propos', priority: 0.7, changeFrequency: 'monthly' },
+    { path: '/centre-aide', priority: 0.8, changeFrequency: 'monthly' },
+    { path: '/guide', priority: 0.8, changeFrequency: 'monthly' },
+    {
+      path: '/informations-legales',
+      priority: 0.3,
+      changeFrequency: 'monthly',
+    },
+    ...featurePages(fr).map((group) => ({
+      path: `/fonctionnalites/${group.slug}`,
       priority: 0.7,
+      changeFrequency: 'monthly' as const,
     })),
-    ...LEGAL_DOCUMENTS.map((doc) => ({
-      url: canonicalUrl(`/informations-legales/${doc.slug}`),
-      lastModified: now,
-      changeFrequency: 'yearly' as const,
+    ...fr.legalDocuments.map((doc) => ({
+      path: `/informations-legales/${doc.slug}`,
       priority: 0.2,
+      changeFrequency: 'yearly' as const,
     })),
-    ...HELP_CATEGORIES.map((category) => ({
-      url: canonicalUrl(`/centre-aide/${category.slug}`),
-      lastModified: now,
-      changeFrequency: 'monthly' as const,
+    ...fr.helpCategories.map((category) => ({
+      path: `/centre-aide/${category.slug}`,
       priority: 0.6,
+      changeFrequency: 'monthly' as const,
     })),
-    ...GUIDE_JOURNEYS.map((journey) => ({
-      url: canonicalUrl(`/guide/${journey.slug}`),
-      lastModified: now,
-      changeFrequency: 'monthly' as const,
+    ...fr.guideJourneys.map((journey) => ({
+      path: `/guide/${journey.slug}`,
       priority: 0.6,
+      changeFrequency: 'monthly' as const,
     })),
   ];
+
+  return paths.flatMap(({ path, priority, changeFrequency }) =>
+    LOCALES.map((locale) => ({
+      url: canonicalUrl(localePath(locale, path)),
+      lastModified: now,
+      changeFrequency,
+      priority,
+      alternates: {
+        languages: Object.fromEntries(
+          LOCALES.map((other) => [
+            other,
+            canonicalUrl(localePath(other, path)),
+          ]),
+        ),
+      },
+    })),
+  );
 }

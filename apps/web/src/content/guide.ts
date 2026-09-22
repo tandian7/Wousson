@@ -13,8 +13,13 @@
  * Ajouter un parcours, c’est ajouter un objet.
  */
 
-/** À qui ce parcours s’adresse. Sert d’étiquette, pas de filtre. */
-export type GuideAudience = 'Gestionnaire' | 'Responsable' | 'Tous';
+/**
+ * À qui ce parcours s’adresse. Sert d’étiquette, pas de filtre.
+ *
+ * Une clé, pas un libellé : elle est la même dans les deux langues, et
+ * `pages.ts` dit comment elle s’affiche.
+ */
+export type GuideAudience = 'all' | 'manager' | 'lead';
 
 export type GuideStep = {
   readonly title: string;
@@ -34,7 +39,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'bien-demarrer',
     title: 'Bien démarrer avec Wousson',
     summary: 'De la première connexion à la première saisie.',
-    audience: 'Tous',
+    audience: 'all',
     steps: [
       {
         title: 'Ouvrir votre compte',
@@ -73,7 +78,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'tableau-de-bord',
     title: 'Comprendre votre tableau de bord',
     summary: 'Ce que chaque onglet répond, et pourquoi dans cet ordre.',
-    audience: 'Tous',
+    audience: 'all',
     steps: [
       {
         title: 'Gestionnaire',
@@ -100,7 +105,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'gerer-le-cheptel',
     title: 'Gérer le cheptel',
     summary: 'Arrivages, transferts, et lecture de l’effectif.',
-    audience: 'Responsable',
+    audience: 'lead',
     steps: [
       {
         title: 'Enregistrer un événement, pas un effectif',
@@ -126,7 +131,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'enregistrer-les-mortalites',
     title: 'Enregistrer les mortalités',
     summary: 'Le geste quotidien, et pourquoi la cause compte.',
-    audience: 'Gestionnaire',
+    audience: 'manager',
     steps: [
       {
         title: 'Déclarer',
@@ -152,7 +157,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'enregistrer-les-collectes',
     title: 'Enregistrer les collectes',
     summary: 'Une par jour, en alvéoles, rattrapable.',
-    audience: 'Gestionnaire',
+    audience: 'manager',
     steps: [
       {
         title: 'Compter',
@@ -184,7 +189,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'suivre-la-production',
     title: 'Suivre la production',
     summary: 'Œufs, alvéoles, taux de ponte, par période.',
-    audience: 'Responsable',
+    audience: 'lead',
     steps: [
       {
         title: 'Choisir la maille',
@@ -207,7 +212,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'gerer-l-aliment',
     title: 'Gérer l’aliment',
     summary: 'Sorties quotidiennes, réceptions, autonomie.',
-    audience: 'Tous',
+    audience: 'all',
     steps: [
       {
         title: 'Sortir de l’aliment',
@@ -231,7 +236,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'gerer-les-ventes',
     title: 'Gérer les ventes',
     summary: 'Quantité, unité, montants, client, règlement.',
-    audience: 'Gestionnaire',
+    audience: 'manager',
     steps: [
       {
         title: 'Saisir une vente',
@@ -263,7 +268,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'gerer-les-depenses',
     title: 'Gérer les dépenses',
     summary: 'Brouillon, confirmation, justificatifs.',
-    audience: 'Gestionnaire',
+    audience: 'manager',
     steps: [
       {
         title: 'Brouillon puis confirmation',
@@ -286,7 +291,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'emettre-une-piece',
     title: 'Émettre une facture ou un reçu',
     summary: 'Quatre pièces, numérotées automatiquement, imprimées en PDF.',
-    audience: 'Gestionnaire',
+    audience: 'manager',
     steps: [
       {
         title: 'Depuis l’écriture, jamais depuis un formulaire',
@@ -323,7 +328,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'consulter-les-indicateurs',
     title: 'Consulter les indicateurs',
     summary: 'Lire les chiffres et ouvrir leur détail.',
-    audience: 'Responsable',
+    audience: 'lead',
     steps: [
       {
         title: 'Rien n’est stocké',
@@ -346,7 +351,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'comprendre-les-finances',
     title: 'Comprendre les finances',
     summary: 'Marge, coût par alvéole, créances.',
-    audience: 'Responsable',
+    audience: 'lead',
     steps: [
       {
         title: 'La marge',
@@ -368,7 +373,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'gerer-les-utilisateurs',
     title: 'Gérer les utilisateurs et permissions',
     summary: 'Inviter, rattacher, changer un rôle, désactiver.',
-    audience: 'Responsable',
+    audience: 'lead',
     steps: [
       {
         title: 'Inviter',
@@ -391,7 +396,3 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     ],
   },
 ];
-
-export function findGuideJourney(slug: string): GuideJourney | undefined {
-  return GUIDE_JOURNEYS.find((journey) => journey.slug === slug);
-}

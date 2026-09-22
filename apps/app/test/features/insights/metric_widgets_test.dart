@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/theme/wousson_theme.dart';
 import 'package:wousson/features/insights/presentation/metric_widgets.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Un chiffre ne doit jamais deborder de sa tuile.
 ///
@@ -18,6 +19,9 @@ void main() {
   }) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: WoussonTheme.light,
         home: Scaffold(
           body: Center(
@@ -84,6 +88,9 @@ void main() {
   testWidgets('une grille étroite tient sur deux colonnes', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: WoussonTheme.light,
         home: const Scaffold(
           body: SizedBox(

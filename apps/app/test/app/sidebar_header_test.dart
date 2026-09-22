@@ -8,6 +8,7 @@ import 'package:wousson/core/identity/user_context.dart';
 import 'package:wousson/core/permissions/roles.dart';
 import 'package:wousson/features/farms/domain/farm.dart';
 import 'package:wousson/features/farms/presentation/farm_selector.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 import 'package:wousson/shared/widgets/brand/wousson_logo.dart';
 
 /// L'en-tete de la sidebar, replie et deploye.
@@ -47,6 +48,9 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: Scaffold(
             body: WebSidebar(

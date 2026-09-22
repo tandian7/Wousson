@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
@@ -60,8 +61,8 @@ class CategoryCard extends ConsumerWidget {
         ref.watch(accessProvider).can(Permissions.livestockLayingStartCreate);
 
     return WoussonCard(
-      title: category.label,
-      subtitle: age == null ? null : '$age semaines',
+      title: category.labelIn(context.l10n),
+      subtitle: age == null ? null : context.l10n.lsAgeWeeks(age),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -80,10 +81,14 @@ class CategoryCard extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
                 child: Text(
                   switch ((category, count <= 1)) {
-                    (LivestockCategory.chick, true) => 'poussin présent',
-                    (LivestockCategory.chick, false) => 'poussins présents',
-                    (LivestockCategory.layer, true) => 'pondeuse présente',
-                    (LivestockCategory.layer, false) => 'pondeuses présentes',
+                    (LivestockCategory.chick, true) =>
+                      context.l10n.lsChickPresentOne,
+                    (LivestockCategory.chick, false) =>
+                      context.l10n.lsChickPresentMany,
+                    (LivestockCategory.layer, true) =>
+                      context.l10n.lsLayerPresentOne,
+                    (LivestockCategory.layer, false) =>
+                      context.l10n.lsLayerPresentMany,
                   },
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: WoussonColors.blueLight,
@@ -96,7 +101,7 @@ class CategoryCard extends ConsumerWidget {
           metrics.when(
             loading: () => const WoussonLoader.inline(),
             error: (error, _) => Text(
-              'Le taux de mortalité n’a pas pu être lu.',
+              context.l10n.lsMortalityRateUnreadable,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -108,7 +113,7 @@ class CategoryCard extends ConsumerWidget {
               return MetricGrid(
                 tiles: <Widget>[
                   MetricTile(
-                    label: 'Mortalité ce mois-ci',
+                    label: context.l10n.lsMortalityThisMonth,
                     // Un tiret, pas un zero, quand l'effectif est inconnu.
                     value: latest?.mortalityRatePercent == null
                         ? null
@@ -117,7 +122,7 @@ class CategoryCard extends ConsumerWidget {
                     tone: WoussonColors.redAccent,
                   ),
                   MetricTile(
-                    label: 'Morts ce mois-ci',
+                    label: context.l10n.lsDeathsThisMonth,
                     value: latest == null
                         ? null
                         : formatInteger(latest.mortalities),
@@ -130,7 +135,7 @@ class CategoryCard extends ConsumerWidget {
           if (canStartLaying) ...<Widget>[
             const SizedBox(height: WoussonSpacing.md),
             WoussonButton.secondary(
-              label: 'Mettre en ponte',
+              label: context.l10n.lsStartLaying,
               icon: Icons.egg_outlined,
               expanded: true,
               onPressed: () => _openLayingStart(context),

@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../documents/domain/business_document.dart';
 import '../../documents/domain/document_assembly.dart';
 import '../../documents/presentation/document_action.dart';
@@ -60,7 +61,12 @@ class _MovementLineState extends ConsumerState<MovementLine> {
     try {
       await ref
           .read(inventoryRepositoryProvider)
-          .reverse(widget.movement, reason: 'Annulation par le gestionnaire');
+          .reverse(
+            widget.movement,
+            // Une note comme une autre, ecrite par celui qui annule, dans
+            // sa langue.
+            reason: context.l10n.invReversalReason,
+          );
 
       final farmId = widget.farmId;
       ref
@@ -78,7 +84,10 @@ class _MovementLineState extends ConsumerState<MovementLine> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            describeFailure(error, action: 'L’annulation a échoué.').message,
+            describeFailure(
+              error,
+              action: context.l10n.invReversalFailedAction,
+            ).message,
           ),
         ),
       );
@@ -91,20 +100,16 @@ class _MovementLineState extends ConsumerState<MovementLine> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Annuler ce mouvement ?'),
-        content: const Text(
-          'Le mouvement reste dans l’historique. Un mouvement inverse sera '
-          'écrit à la date du jour pour le compenser : c’est ainsi qu’une '
-          'correction reste tracable.',
-        ),
+        title: Text(context.l10n.invReverseQuestion),
+        content: Text(context.l10n.invReverseExplanation),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Non'),
+            child: Text(context.l10n.commonNo),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Annuler le mouvement'),
+            child: Text(context.l10n.invReverseConfirm),
           ),
         ],
       ),
@@ -119,11 +124,12 @@ class _MovementLineState extends ConsumerState<MovementLine> {
     final m = widget.movement;
 
     final item = widget.item;
-    final label = m.isReversal ? '${m.type.label} (annulation)' : m.type.label;
+    final type = m.type.labelIn(context.l10n);
+    final label = m.isReversal ? context.l10n.invReversalSuffix(type) : type;
     final unit = widget.unit;
     final quantity =
         '${m.type.isEntry ? '+' : '−'}${formatStockAmount(m.quantity)}'
-        '${unit == null ? '' : ' ${stockUnitLabel(unit)}'}';
+        '${unit == null ? '' : ' ${stockUnitLabel(unit, context.l10n)}'}';
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.xs),
@@ -187,7 +193,7 @@ class _MovementLineState extends ConsumerState<MovementLine> {
                     )
                   : const Icon(Icons.undo, size: 18),
               color: WoussonColors.blueLight,
-              tooltip: 'Annuler ce mouvement',
+              tooltip: context.l10n.invReverseTooltip,
               onPressed: _busy ? null : _confirmReverse,
             )
           else

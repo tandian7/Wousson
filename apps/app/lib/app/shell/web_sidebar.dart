@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/i18n/l10n.dart';
 import '../../core/permissions/access_control.dart';
 import '../../core/permissions/permissions.dart';
 import '../../shared/widgets/brand/wousson_logo.dart';
@@ -93,7 +94,7 @@ class WebSidebar extends ConsumerWidget {
 /// Le profil, dernier de la barre.
 const AppTab sidebarProfileEntry = AppTab(
   path: '/account',
-  label: 'Mon profil',
+  label: NavLabel.myProfile,
   icon: Icons.person_outline,
   selectedIcon: Icons.person,
   permission: Permissions.profileRead,
@@ -139,7 +140,9 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final toggle = IconButton(
       onPressed: onToggle,
-      tooltip: collapsed ? 'Déployer le menu' : 'Réduire le menu',
+      tooltip: collapsed
+          ? context.l10n.navExpandMenu
+          : context.l10n.navCollapseMenu,
       iconSize: 20,
       icon: Icon(
         collapsed ? Icons.chevron_right : Icons.chevron_left,
@@ -206,29 +209,28 @@ class _Group extends StatelessWidget {
         // Replie, on remplace le titre par un filet : garder les mots
         // obligerait a elargir la barre, et les abreger les rendrait
         // illisibles.
-        if (group.label.isNotEmpty)
-          collapsed
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: WoussonSpacing.md,
-                    vertical: WoussonSpacing.sm,
-                  ),
-                  child: Divider(height: 1, color: WoussonColors.blueLight2),
-                )
-              : Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    WoussonSpacing.md,
-                    WoussonSpacing.md,
-                    WoussonSpacing.md,
-                    WoussonSpacing.xs,
-                  ),
-                  child: Text(
-                    group.label,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: WoussonColors.blueLight,
-                    ),
+        collapsed
+            ? const Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: WoussonSpacing.md,
+                  vertical: WoussonSpacing.sm,
+                ),
+                child: Divider(height: 1, color: WoussonColors.blueLight2),
+              )
+            : Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  WoussonSpacing.md,
+                  WoussonSpacing.md,
+                  WoussonSpacing.md,
+                  WoussonSpacing.xs,
+                ),
+                child: Text(
+                  group.label.of(context.l10n),
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: WoussonColors.blueLight,
                   ),
                 ),
+              ),
 
         for (final entry in group.entries)
           _Entry(
@@ -281,7 +283,7 @@ class _Entry extends ConsumerWidget {
             const SizedBox(width: WoussonSpacing.sm),
             Expanded(
               child: Text(
-                entry.label,
+                entry.label.of(context.l10n),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
@@ -308,7 +310,9 @@ class _Entry extends ConsumerWidget {
         child: InkWell(
           onTap: () => context.go(entry.path),
           borderRadius: WoussonRadius.controlBorder,
-          child: collapsed ? Tooltip(message: entry.label, child: row) : row,
+          child: collapsed
+              ? Tooltip(message: entry.label.of(context.l10n), child: row)
+              : row,
         ),
       ),
     );

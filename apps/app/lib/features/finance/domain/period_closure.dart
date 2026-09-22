@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../../shared/utils/french_number.dart';
 
 /// Un mois arrete par le responsable, pour une ferme.
 ///
@@ -93,24 +94,42 @@ class ClosureCalendar {
 
 /// « juillet 2026 ».
 String formatMonth(DateTime month) =>
-    '${_moisFrancais[month.month - 1]} '
+    '${_monthNames[month.month - 1]} '
     '${month.year}';
 
-/// « 3 octobre 2026 ».
+/// « 3 octobre 2026 », « 3 October 2026 ». L'anglais d'Afrique de l'Ouest
+/// met le jour avant le mois, comme le français.
 String formatLongDate(DateTime date) =>
-    '${date.day} ${_moisFrancais[date.month - 1]} ${date.year}';
+    '${date.day} ${_monthNames[date.month - 1]} ${date.year}';
+
+List<String> get _monthNames => englishNumbers ? _monthsEnglish : _moisFrancais;
+
+const List<String> _monthsEnglish = <String>[
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 const List<String> _moisFrancais = <String>[
   'janvier',
-  'fevrier',
+  'février',
   'mars',
   'avril',
   'mai',
   'juin',
   'juillet',
-  'aout',
+  'août',
   'septembre',
   'octobre',
   'novembre',
-  'decembre',
+  'décembre',
 ];

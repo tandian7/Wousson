@@ -84,15 +84,15 @@ void main() {
         accessFor(OrgRole.farmOperator),
       ).map((g) => g.label).toList();
 
-      expect(labels, contains('Finances'));
-      expect(labels, isNot(contains('Plateforme')));
+      expect(labels, contains(NavLabel.finances));
+      expect(labels, isNot(contains(NavLabel.platform)));
     });
 
     test('un client ne voit jamais le groupe Plateforme', () {
       for (final role in OrgRole.values) {
         expect(
           groupsFor(accessFor(role)).map((g) => g.label),
-          isNot(contains('Plateforme')),
+          isNot(contains(NavLabel.platform)),
           reason: '${role.wireName} ne doit pas voir la console interne',
         );
       }
@@ -102,10 +102,14 @@ void main() {
       // ADR-004 : creer des organisations n'ouvre aucune donnee metier.
       final labels = groupsFor(platformAccess).map((g) => g.label).toList();
 
-      for (final absent in <String>['Cheptel', 'Production', 'Stocks']) {
+      for (final absent in <NavLabel>[
+        NavLabel.livestock,
+        NavLabel.production,
+        NavLabel.stock,
+      ]) {
         expect(labels, isNot(contains(absent)));
       }
-      expect(labels, contains('Plateforme'));
+      expect(labels, contains(NavLabel.platform));
     });
 
     test('aucun groupe affiche n’est vide', () {

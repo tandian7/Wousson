@@ -6,6 +6,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -87,7 +88,7 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
         _saving = false;
         _error = describeFailure(
           error,
-          action: 'L’enregistrement a échoué.',
+          action: context.l10n.commonSaveFailedAction,
         ).message;
       });
     }
@@ -103,29 +104,29 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const PanelHeader(title: 'Mon profil'),
+        PanelHeader(title: context.l10n.navMyProfile),
 
         const _Avatar(),
         const SizedBox(height: WoussonSpacing.lg),
 
-        const PanelSection(label: 'Coordonnées'),
+        PanelSection(label: context.l10n.profileContactDetails),
         WoussonTextField(
           controller: _lastName,
-          label: 'Nom',
+          label: context.l10n.commonLastName,
           enabled: !_saving,
           onChanged: (_) => setState(() => _saved = false),
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _firstName,
-          label: 'Prénom',
+          label: context.l10n.commonFirstName,
           enabled: !_saving,
           onChanged: (_) => setState(() => _saved = false),
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _phone,
-          label: 'Téléphone',
+          label: context.l10n.commonPhone,
           keyboardType: TextInputType.phone,
           enabled: !_saving,
           onChanged: (_) => setState(() => _saved = false),
@@ -135,7 +136,10 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
         // L'ADRESSE DE CONNEXION N'EST PAS UNE COORDONNEE COMME LES
         // AUTRES. Elle ouvre le compte : la changer demande le mot de
         // passe, et passe donc par la rubrique Securite.
-        ReadOnlyField(label: 'Adresse de connexion', value: context$?.email),
+        ReadOnlyField(
+          label: context.l10n.profileSignInAddress,
+          value: context$?.email,
+        ),
 
         if (_error != null) ...<Widget>[
           WoussonNotification.error(
@@ -145,9 +149,9 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
           const SizedBox(height: WoussonSpacing.md),
         ],
         if (_saved) ...<Widget>[
-          const WoussonNotification(
+          WoussonNotification(
             tone: WoussonNotificationTone.success,
-            message: 'Vos informations sont enregistrées.',
+            message: context.l10n.profileSaved,
           ),
           const SizedBox(height: WoussonSpacing.md),
         ],
@@ -157,7 +161,7 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
         // laissait croire que « Enregistrer » les concernait aussi. Ils
         // viennent du serveur et ne se changent pas ici.
         WoussonButton.primary(
-          label: 'Enregistrer les modifications',
+          label: context.l10n.commonSaveChanges,
           loading: _saving,
           onPressed: _complete && !_saving ? _save : null,
         ),
@@ -266,14 +270,14 @@ class _AvatarState extends ConsumerState<_Avatar> {
   String _explain(Object error) {
     final text = '$error'.toLowerCase();
     if (text.contains('exceeded') || text.contains('too large')) {
-      return 'Image trop lourde. Deux mégaoctets au maximum.';
+      return context.l10n.profilePhotoTooHeavy;
     }
     if (text.contains('mime') || text.contains('type')) {
-      return 'Format refusé. JPEG, PNG ou WebP.';
+      return context.l10n.profilePhotoFormat;
     }
     return describeFailure(
       error,
-      action: 'La photo n’a pas pu être enregistrée.',
+      action: context.l10n.profilePhotoFailedAction,
     ).message;
   }
 
@@ -308,7 +312,9 @@ class _AvatarState extends ConsumerState<_Avatar> {
             ),
             const SizedBox(width: WoussonSpacing.md),
             WoussonButton.secondary(
-              label: url == null ? 'Ajouter une photo' : 'Changer',
+              label: url == null
+                  ? context.l10n.profilePhotoAdd
+                  : context.l10n.profilePhotoChange,
               icon: Icons.photo_camera_outlined,
               loading: _busy,
               onPressed: _busy ? null : _pick,
@@ -316,7 +322,7 @@ class _AvatarState extends ConsumerState<_Avatar> {
             if (url != null) ...<Widget>[
               const SizedBox(width: WoussonSpacing.sm),
               IconButton(
-                tooltip: 'Retirer la photo',
+                tooltip: context.l10n.profilePhotoRemove,
                 onPressed: _busy ? null : _remove,
                 icon: const Icon(
                   Icons.delete_outline,

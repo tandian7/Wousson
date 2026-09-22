@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/wousson_colors.dart';
 import '../../app/theme/wousson_theme.dart';
+import '../../core/i18n/l10n.dart';
 
 /// Indicateur de chargement.
 ///
@@ -33,7 +34,7 @@ class WoussonLoader extends StatelessWidget {
     if (compact) return indicator;
 
     return Semantics(
-      label: message ?? 'Chargement',
+      label: message ?? context.l10n.commonLoading,
       liveRegion: true,
       child: Center(
         child: Column(

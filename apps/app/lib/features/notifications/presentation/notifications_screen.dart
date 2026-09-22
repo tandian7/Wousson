@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/errors/server_messages.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
@@ -28,10 +30,10 @@ class NotificationsScreen extends ConsumerWidget {
     final notifications = ref.watch(notificationsProvider);
 
     return notifications.when(
-      loading: () => const WoussonLoader(message: 'Chargement des alertes'),
+      loading: () => WoussonLoader(message: context.l10n.notifLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Alertes indisponibles',
-        description: 'Vos alertes n’ont pas pu être chargées.',
+        title: context.l10n.notifUnavailableTitle,
+        description: context.l10n.notifUnavailableDescription,
         details: '$error',
         onRetry: () => ref.invalidate(notificationsProvider),
       ),
@@ -49,12 +51,10 @@ class _List extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (items.isEmpty) {
       return WoussonEmptyState(
-        title: 'Rien à signaler',
-        description:
-            'Wousson vous préviendra d’un stock sous son seuil, d’une '
-            'créance en retard ou d’une collecte non saisie.',
+        title: context.l10n.notifEmptyTitle,
+        description: context.l10n.notifEmptyDescription,
         icon: Icons.notifications_none,
-        actionLabel: 'Régler mes alertes',
+        actionLabel: context.l10n.notifSettings,
         onAction: () => context.go('/parametres?tab=notifications'),
       );
     }
@@ -77,8 +77,8 @@ class _List extends ConsumerWidget {
               alignment: Alignment.centerLeft,
               child: WoussonButton.secondary(
                 label: unread == 1
-                    ? 'Marquer la seule non lue'
-                    : 'Marquer les $unread non lues',
+                    ? context.l10n.notifMarkOneRead
+                    : context.l10n.notifMarkAllRead(unread),
                 icon: Icons.done_all,
                 onPressed: () async {
                   await ref.read(notificationsRepositoryProvider).markRead();
@@ -131,14 +131,14 @@ class _Card extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Text(
-                  notification.title,
+                  translateServerMessage(notification.title, context.l10n),
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: unread ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
                 const SizedBox(height: WoussonSpacing.xs),
                 Text(
-                  notification.body,
+                  translateServerMessage(notification.body, context.l10n),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -176,7 +176,9 @@ class NotificationBell extends ConsumerWidget {
     final unread = ref.watch(unreadNotificationsProvider);
 
     return IconButton(
-      tooltip: unread == 0 ? 'Alertes' : '$unread alerte(s) non lue(s)',
+      tooltip: unread == 0
+          ? context.l10n.navAlerts
+          : context.l10n.notifUnreadTooltip(unread),
       onPressed: () => context.go('/notifications'),
       icon: Stack(
         clipBehavior: Clip.none,

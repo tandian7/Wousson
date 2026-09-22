@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/theme/wousson_theme.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/features/finance/domain/finance.dart';
 import 'package:wousson/features/livestock/domain/farm_population.dart';
 import 'package:wousson/features/livestock/domain/livestock_category.dart';
 import 'package:wousson/features/livestock/presentation/livestock_providers.dart';
 import 'package:wousson/features/livestock/presentation/mortality_sheet.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Deux categories (ADR-021) cote application. Les chiffres se verifient
 /// sur la base, dans `supabase/tests/categories.test.mjs`.
@@ -61,9 +63,14 @@ void main() {
 
   group('Le vocabulaire', () {
     test('le singulier et le pluriel suivent le nombre', () {
-      expect(LivestockCategory.chick.count(1), '1 poussin');
-      expect(LivestockCategory.chick.count(450), '450 poussins');
-      expect(LivestockCategory.layer.count(0), '0 pondeuse');
+      final fr = lookupAppLocalizations(const Locale('fr'));
+      final en = lookupAppLocalizations(const Locale('en'));
+      expect(LivestockCategory.chick.countIn(1, fr), '1 poussin');
+      expect(LivestockCategory.chick.countIn(450, fr), '450 poussins');
+      expect(LivestockCategory.layer.countIn(0, fr), '0 pondeuse');
+      // Zero est pluriel en anglais.
+      expect(LivestockCategory.layer.countIn(0, en), '0 laying hens');
+      expect(LivestockCategory.chick.countIn(1, en), '1 chick');
     });
   });
 
@@ -129,6 +136,9 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('fr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: WoussonTheme.light,
             home: const Scaffold(body: MortalitySheet(farmId: 'f')),
           ),

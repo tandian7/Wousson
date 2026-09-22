@@ -1,0 +1,2123 @@
+{
+  "@@locale": "fr",
+  "settingsTabLanguage": "Langue",
+  "languageTitle": "Langue de l’application",
+  "languageNotSaved": "La langue a changé sur cet appareil, mais votre compte ne l’a pas enregistrée. Vérifiez votre connexion, puis choisissez-la de nouveau.",
+  "languageMenuTooltip": "Changer de langue",
+  "settingsTabProfile": "Mon profil",
+  "settingsTabSecurity": "Sécurité",
+  "settingsTabNotifications": "Notifications",
+  "settingsTabOperations": "Exploitation",
+  "settingsTabBilling": "Facturation",
+  "emailLabel": "Adresse e-mail",
+  "emailRequired": "Saisissez votre adresse.",
+  "emailInvalid": "Cette adresse ne semble pas valide.",
+  "passwordLabel": "Mot de passe",
+  "passwordRequired": "Saisissez votre mot de passe.",
+  "passwordShow": "Afficher",
+  "passwordHide": "Masquer",
+  "cancel": "Annuler",
+  "serverUnreachable": "Serveur injoignable. Vérifiez votre connexion et réessayez.",
+  "signInButton": "Se connecter",
+  "signInRejected": "Adresse ou mot de passe incorrect.",
+  "signInFailed": "Connexion impossible. {reason}",
+  "@signInFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "signInLinkUnusable": "Lien inutilisable",
+  "signInForgotPassword": "Mot de passe oublié ?",
+  "signInByInvitation": "L’accès à Wousson se fait par invitation. Contactez le responsable de votre ferme.",
+  "resetTitle": "Mot de passe oublié",
+  "resetIntro": "Saisissez l’adresse de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe.",
+  "resetSend": "Envoyer le lien",
+  "resetSentTitle": "Vérifiez vos courriels",
+  "resetSentMessage": "Si un compte existe pour {email}, un lien vient d’y être envoyé. Il expire au bout d’une heure.",
+  "@resetSentMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "resetSentDelay": "Le courriel peut mettre quelques minutes à arriver, et finir dans les indésirables.",
+  "resetDone": "Terminer",
+  "navAccount": "Compte",
+  "navCollection": "Collecte",
+  "navStock": "Stocks",
+  "navSales": "Ventes",
+  "navExpenses": "Dépenses",
+  "navFlock": "Effectif",
+  "navFinances": "Finances",
+  "navProduction": "Production",
+  "navCustomers": "Clients",
+  "navCustomer": "Client",
+  "navFarms": "Fermes",
+  "navSupport": "Support",
+  "navPayment": "Paiement",
+  "navSettings": "Paramètres",
+  "navHelpCentre": "Centre d’aide",
+  "navUserGuide": "Guide d’utilisation",
+  "navAboutWousson": "À propos de Wousson",
+  "navContact": "Contact",
+  "navLegalNotice": "Mentions légales",
+  "navPrivacy": "Confidentialité",
+  "navTermsShort": "Conditions générales",
+  "navLivestock": "Cheptel",
+  "navArrivals": "Arrivages",
+  "navMovements": "Mouvements",
+  "navLaying": "Ponte",
+  "navCollections": "Collectes",
+  "navHistory": "Historique",
+  "navDeaths": "Mortalités",
+  "navMortality": "Mortalité",
+  "navFeed": "Aliment",
+  "navInventory": "Inventaire",
+  "navOverview": "Vue d’ensemble",
+  "navReceivables": "Créances",
+  "navMargins": "Marges",
+  "navMonthlyReport": "Bilan mensuel",
+  "navOrganisation": "Organisation",
+  "navUsers": "Utilisateurs",
+  "navPlatform": "Plateforme",
+  "navSubscription": "Abonnement",
+  "navAlerts": "Alertes",
+  "navMyProfile": "Mon profil",
+  "navHelpAndSupport": "Aide et support",
+  "navPrivacyPolicy": "Politique de confidentialité",
+  "navTermsOfUse": "Conditions d’utilisation",
+  "navSignOut": "Déconnexion",
+  "navSignOutFailed": "La déconnexion a échoué.",
+  "navExpandMenu": "Déployer le menu",
+  "navCollapseMenu": "Réduire le menu",
+  "navContactWousson": "Contacter Wousson",
+  "commonRetry": "Réessayer",
+  "commonLoading": "Chargement",
+  "commonClose": "Fermer",
+  "commonDecrease": "Diminuer",
+  "commonIncrease": "Augmenter",
+  "commonPercent": "{value} %",
+  "@commonPercent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "commonSignOut": "Se déconnecter",
+  "routerUnknownTitle": "Adresse inconnue",
+  "routerUnknownDescription": "Cette adresse ne correspond à aucune page de Wousson. Le lien est peut-être incomplet.",
+  "routerUnknownAction": "Aller à la connexion",
+  "routerNoAccessTitle": "Aucun accès",
+  "routerNoAccessDescription": "Votre compte existe mais n’est rattaché à aucune ferme active. Contactez le responsable de votre organisation.",
+  "errorOfflineTitle": "Serveur injoignable",
+  "errorOfflineDescription": "L’application a besoin du réseau pour enregistrer. Vérifiez votre connexion, puis réessayez sans quitter cet écran.",
+  "errorTechnicalDetail": "Détail technique",
+  "errorServiceNoResponse": "{action} Le service n’a pas répondu.",
+  "@errorServiceNoResponse": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "errorFileNotProcessed": "{action} Le fichier n’a pas pu être traité.",
+  "@errorFileNotProcessed": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNetwork": "{action} Le serveur n’est pas joignable. Vérifiez votre connexion, puis réessayez.",
+  "@errorNetwork": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUnexpected": "{action} Réessayez ; si cela se reproduit, signalez-le à Wousson.",
+  "@errorUnexpected": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "errorForbidden": "Vous n’avez pas le droit d’effectuer cette opération.",
+  "errorConflict": "{action} Cet enregistrement existe déjà.",
+  "@errorConflict": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "errorMissing": "{action} L’élément visé n’existe pas, ou il est encore rattaché à autre chose.",
+  "@errorMissing": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "errorValidation": "{action} Une valeur saisie ne convient pas.",
+  "@errorValidation": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "errorBusinessRule": "{action} Une règle de gestion s’y oppose.",
+  "@errorBusinessRule": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "siteLinkNotOpened": "Page non ouverte",
+  "siteNotConfigured": "L’adresse du site Wousson n’est pas configurée dans cette installation. Signalez-le au responsable de votre organisation.",
+  "siteBrowserNotOpenedAt": "Le navigateur ne s’est pas ouvert. La page reste accessible à l’adresse {address}",
+  "@siteBrowserNotOpenedAt": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "siteBrowserNotOpened": "Le navigateur ne s’est pas ouvert. Réessayez.",
+  "unitTray": "Alvéole",
+  "unitTrayPlural": "Alvéoles",
+  "unitPiece": "Unité",
+  "unitPiecePlural": "Unités",
+  "unitHen": "Poule",
+  "unitHenPlural": "Poules",
+  "unitBag": "Sac",
+  "unitBagPlural": "Sacs",
+  "unitKilogram": "Kilogramme (kg)",
+  "unitKilogramPlural": "kg",
+  "unitTonne": "Tonne",
+  "unitTonnePlural": "Tonnes",
+  "unitLitre": "Litre",
+  "unitLitrePlural": "Litres",
+  "unitDose": "Dose",
+  "unitDosePlural": "Doses",
+  "unitFieldLabel": "Unité",
+  "authLinkExpired": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau ci-dessous.",
+  "authLinkInvalid": "Ce lien n’est plus valable. Demandez-en un nouveau ci-dessous.",
+  "authLinkUnusable": "Ce lien n’a pas pu être utilisé. Demandez-en un nouveau ci-dessous.",
+  "authSignInFailedAction": "La connexion a échoué.",
+  "authRequestNotSentAction": "La demande n’a pas pu être transmise.",
+  "authTooManyRequests": "Trop de demandes en peu de temps. Réessayez dans une heure.",
+  "authAddressInvalid": "Cette adresse ne semble pas valide.",
+  "authRequestNotSentLater": "La demande n’a pas pu être transmise. Réessayez dans un moment.",
+  "authPasswordRefused": "Ce mot de passe est refusé. Choisissez-en un autre.",
+  "authPasswordNotChanged": "Le mot de passe n’a pas pu être changé. Réessayez.",
+  "authPasswordNotChangedAction": "Le mot de passe n’a pas pu être changé.",
+  "authEmailInvalid": "Cette adresse n’est pas une adresse de courriel valide.",
+  "authEmailSame": "C’est déjà votre adresse de connexion.",
+  "authEmailTaken": "Cette adresse est déjà utilisée par un autre compte.",
+  "authTooManyEmails": "Trop d’envois en peu de temps. Réessayez dans une heure.",
+  "authTooManyAttempts": "Trop de tentatives en peu de temps. Réessayez dans un moment.",
+  "authSessionExpired": "Votre session a expiré. Reconnectez-vous, puis recommencez.",
+  "authRequestNotSent": "La demande n’a pas pu être transmise. Réessayez.",
+  "authChangeNotConfirmedAction": "Le changement n’a pas pu être confirmé.",
+  "authChangeNotConfirmed": "Le changement n’a pas pu être confirmé. Réessayez.",
+  "commonContinue": "Continuer",
+  "commonSave": "Enregistrer",
+  "commonConfirm": "Confirmer",
+  "authBackToSignIn": "Retour à la connexion",
+  "authInvalidLinkTitle": "Lien invalide",
+  "emailChangeConfirming": "Confirmation en cours",
+  "emailChangeDoneTitle": "Adresse de connexion changée",
+  "emailChangeDoneNoEmail": "Votre compte utilise désormais votre nouvelle adresse. Vos données, votre rôle et vos accès sont inchangés.",
+  "emailChangeDoneWithEmail": "Vous vous connectez désormais avec {email}. Vos données, votre rôle et vos accès sont inchangés.",
+  "@emailChangeDoneWithEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailChangeHalfTitle": "Encore un lien à ouvrir",
+  "emailChangeHalfMessage": "Cette moitié est confirmée. Votre organisation demande une confirmation depuis chacune des deux boîtes : ouvrez le second lien, envoyé à votre ancienne adresse, pour terminer. Jusque-là, la connexion se fait avec l’ancienne adresse.",
+  "emailChangeInvalidMessage": "Ce lien a expiré ou a déjà servi. Votre adresse de connexion n’a pas changé : refaites la demande depuis Paramètres, rubrique Sécurité.",
+  "emailChangeFailedTitle": "Confirmation impossible",
+  "emailChangeUnchanged": "Votre adresse de connexion n’a pas changé.",
+  "newPasswordFailedAction": "Le mot de passe n’a pas pu être changé. Le lien a peut-être expiré : demandez-en un nouveau.",
+  "newPasswordLinkUsed": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau depuis l’écran de connexion.",
+  "newPasswordDoneTitle": "Mot de passe changé",
+  "newPasswordDoneByToken": "Toutes les sessions du compte ont été fermées. Connectez-vous avec votre nouveau mot de passe.",
+  "newPasswordDoneInSession": "Vous pouvez désormais vous connecter avec ce mot de passe.",
+  "newPasswordTitle": "Nouveau mot de passe",
+  "newPasswordHint": "Choisissez un mot de passe d’au moins {count} caractères.",
+  "@newPasswordHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newPasswordTooShort": "{count} caractères au minimum.",
+  "@newPasswordTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newPasswordMismatch": "Les deux saisies ne correspondent pas.",
+  "commonSaveChanges": "Enregistrer les modifications",
+  "commonSaveFailedAction": "L’enregistrement a échoué.",
+  "commonSaveFailedCheckNetwork": "L’enregistrement a échoué. Vérifiez votre connexion, puis réessayez.",
+  "commonOperationFailedAction": "L’opération a échoué.",
+  "commonOperationFailedCheckNetwork": "L’opération a échoué. Vérifiez votre connexion, puis réessayez.",
+  "commonNotProvided": "Non renseigné",
+  "commonLastName": "Nom",
+  "commonFirstName": "Prénom",
+  "commonPhone": "Téléphone",
+  "commonSignOutFailedAction": "La déconnexion a échoué.",
+  "roleFarmManager": "Responsable ferme",
+  "roleFarmOperator": "Gestionnaire ferme",
+  "roleNone": "Sans rôle",
+  "passwordCurrent": "Mot de passe actuel",
+  "passwordCurrentWrong": "Mot de passe actuel incorrect.",
+  "passwordCurrentMismatch": "Le mot de passe actuel ne correspond pas.",
+  "passwordNew": "Nouveau mot de passe",
+  "passwordChanged": "Mot de passe modifié.",
+  "passwordChange": "Changer le mot de passe",
+  "passwordMinEight": "Huit caractères au minimum.",
+  "passwordConfirmNew": "Confirmer le nouveau mot de passe",
+  "passwordEntriesDiffer": "Les deux saisies diffèrent.",
+  "passwordChangedOthersSignedOut": "Votre mot de passe est changé et les autres appareils sont déconnectés. Vous restez connecté ici.",
+  "emailNewSignIn": "Nouvelle adresse de connexion",
+  "emailNew": "Nouvelle adresse",
+  "emailChange": "Changer l’adresse",
+  "emailChangeSection": "Changer l’adresse de connexion",
+  "emailConfirmationHint": "Un message de confirmation y sera envoyé. L’ancienne adresse reste valable jusque-là.",
+  "emailConfirmationSentUntilOpened": "Un message de confirmation a été envoyé à {email}. Votre adresse actuelle reste valable tant que vous ne l’avez pas ouvert.",
+  "@emailConfirmationSentUntilOpened": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailConfirmationSentOpenLink": "Un message de confirmation est parti vers {email}. Ouvrez son lien pour terminer. Jusque-là, vous vous connectez avec votre adresse actuelle.",
+  "@emailConfirmationSentOpenLink": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "emailPendingTitle": "Changement d’adresse en attente",
+  "emailPendingMessage": "Ouvrez le lien de confirmation envoyé à {pending}. Tant qu’il n’est pas ouvert, connectez-vous avec {current}.",
+  "@emailPendingMessage": {
+    "placeholders": {
+      "pending": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "emailYourCurrentAddress": "votre adresse actuelle",
+  "accountSettingsTitle": "Paramètres du compte",
+  "accountSegmentPassword": "Mot de passe",
+  "accountSegmentAddress": "Adresse",
+  "profileTitle": "Profil",
+  "profileContactDetails": "Coordonnées",
+  "profileSignInAddress": "Adresse de connexion",
+  "profileSaved": "Vos informations sont enregistrées.",
+  "profilePhotoTooHeavy": "Image trop lourde. Deux mégaoctets au maximum.",
+  "profilePhotoFormat": "Format refusé. JPEG, PNG ou WebP.",
+  "profilePhotoFailedAction": "La photo n’a pas pu être enregistrée.",
+  "profilePhotoAdd": "Ajouter une photo",
+  "profilePhotoChange": "Changer",
+  "profilePhotoRemove": "Retirer la photo",
+  "profileLoading": "Chargement de votre profil",
+  "profileUnavailableTitle": "Profil indisponible",
+  "profileUnavailableDescription": "Vos informations n’ont pas pu être chargées.",
+  "profileSectionMore": "Autres fonctionnalités",
+  "profileSectionHelp": "Aide",
+  "profileSectionLegal": "Légal",
+  "profileNoName": "Sans nom",
+  "profileWoussonAdmin": "Admin Wousson",
+  "settingsTitle": "Paramètres",
+  "opsTitle": "Exploitation",
+  "opsLateDelay": "Délai avant retard",
+  "opsSaved": "Les réglages sont enregistrés.",
+  "opsDays": "{days} jours",
+  "@opsDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "opsDaysAboutOneMonth": "{days} jours, environ un mois",
+  "@opsDaysAboutOneMonth": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "opsDaysAboutMonths": "{days} jours, environ {months} mois",
+  "@opsDaysAboutMonths": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "opsDaysAboutOneYear": "{days} jours, environ un an",
+  "@opsDaysAboutOneYear": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "opsDaysShort": "{days} j",
+  "@opsDaysShort": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "notifPrefsReadFailedAction": "Vos réglages n’ont pas pu être lus.",
+  "notifPrefSaveFailedAction": "Le réglage n’a pas pu être enregistré.",
+  "notifPrefsNoneForRole": "Aucune alerte ne concerne votre rôle pour le moment.",
+  "billingState": "État",
+  "billingPay": "Régler l’abonnement",
+  "billingSeeAll": "Voir les abonnements",
+  "securityTitle": "Sécurité",
+  "farmScopeLoading": "Résolution de votre périmètre",
+  "farmScopeUnavailableTitle": "Périmètre indisponible",
+  "farmScopeUnavailableDescription": "Vos fermes n’ont pas pu être déterminées. Sans elles, aucun écran métier ne peut s’afficher.",
+  "farmNoneTitle": "Aucune ferme",
+  "farmNoneAttached": "Votre compte n’est rattaché à aucune ferme. Contactez le responsable de votre organisation.",
+  "farmChange": "Changer de ferme",
+  "farmsLoading": "Chargement des fermes",
+  "farmsUnavailableTitle": "Fermes indisponibles",
+  "farmsUnavailableDescription": "La liste des fermes n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.",
+  "farmsNoneDescription": "Votre organisation n’a pas encore de ferme, ou aucune ne vous a été rattachée. Contactez Wousson pour en ouvrir une.",
+  "farmClosed": "Fermée",
+  "farmCurrent": "En cours",
+  "notifKindInventoryLow": "Rupture de stock",
+  "notifKindReceivableOverdue": "Créance en retard",
+  "notifKindCollectionMissing": "Collecte non saisie",
+  "notifChannelInApp": "Application",
+  "notifChannelEmail": "E-mail",
+  "notifChannelSms": "SMS",
+  "notifLoading": "Chargement des alertes",
+  "notifUnavailableTitle": "Alertes indisponibles",
+  "notifUnavailableDescription": "Vos alertes n’ont pas pu être chargées.",
+  "notifEmptyTitle": "Rien à signaler",
+  "notifEmptyDescription": "Wousson vous préviendra d’un stock sous son seuil, d’une créance en retard ou d’une collecte non saisie.",
+  "notifSettings": "Régler mes alertes",
+  "notifMarkOneRead": "Marquer la seule non lue",
+  "notifMarkAllRead": "Marquer les {count} non lues",
+  "@notifMarkAllRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notifUnreadTooltip": "{count} alerte(s) non lue(s)",
+  "@notifUnreadTooltip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "periodDay": "Jour",
+  "periodMonth": "Mois",
+  "periodYear": "Année",
+  "periodToday": "Aujourd’hui",
+  "periodThisMonth": "Ce mois-ci",
+  "periodThisYear": "Cette année",
+  "metricNotComputed": "Non calculé",
+  "prodTraysAndUnits": "{trays} alvéoles et {units} œufs",
+  "@prodTraysAndUnits": {
+    "placeholders": {
+      "trays": {
+        "type": "int"
+      },
+      "units": {
+        "type": "int"
+      }
+    }
+  },
+  "prodBrokenSuffix": ", {count} cassés",
+  "@prodBrokenSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prodDirtySuffix": ", {count} sales",
+  "@prodDirtySuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prodEggs": "{count} œufs",
+  "@prodEggs": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "prodLost": "{count} perdus",
+  "@prodLost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prodRecorded": "Collecte enregistrée",
+  "prodCollectionsSubtitle": "De la plus récente à la plus ancienne",
+  "prodHistoryUnreadable": "L’historique n’a pas pu être lu. Vous pouvez tout de même enregistrer une collecte.",
+  "prodNoCollectionYet": "Aucune collecte enregistrée pour le moment.",
+  "prodOrgUnknown": "Votre organisation n’a pas pu être déterminée.",
+  "prodEggsSaved": "{count} œufs enregistrés.",
+  "@prodEggsSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prodAlreadyTodayNoCount": "Une collecte est déjà enregistrée pour cette ferme aujourd’hui.",
+  "prodAlreadyThatDayNoCount": "Une collecte est déjà enregistrée pour cette ferme ce jour-là.",
+  "prodAlreadyToday": "Une collecte de {eggs} œufs est déjà enregistrée pour cette ferme aujourd’hui.",
+  "@prodAlreadyToday": {
+    "placeholders": {
+      "eggs": {
+        "type": "int"
+      }
+    }
+  },
+  "prodAlreadyThatDay": "Une collecte de {eggs} œufs est déjà enregistrée pour cette ferme ce jour-là.",
+  "@prodAlreadyThatDay": {
+    "placeholders": {
+      "eggs": {
+        "type": "int"
+      }
+    }
+  },
+  "prodSaveFailedAction": "La collecte n’a pas pu être enregistrée.",
+  "prodNewCollection": "Nouvelle collecte",
+  "prodTraysOf30": "Alvéoles de 30 œufs",
+  "prodLooseEggs": "Œufs à l’unité",
+  "prodTotal": "Total",
+  "prodBroken": "Cassés",
+  "prodDirty": "Sales",
+  "prodNoLayers": "Aucune pondeuse déclarée : pas de taux de ponte. La collecte s’enregistre quand même.",
+  "prodLayingRateOf": "Taux de ponte : {rate} % sur {layers} pondeuses",
+  "@prodLayingRateOf": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "layers": {
+        "type": "String"
+      }
+    }
+  },
+  "prodTodayCollection": "Collecte d’aujourd’hui",
+  "prodCatchUp": "Rattrapage du {date}",
+  "@prodCatchUp": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodChange": "Changer",
+  "prodMonthClosedTitle": "{month} est clôturé",
+  "@prodMonthClosedTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "prodMonthClosedMessage": "Ce mois a été arrêté par votre responsable : plus aucune collecte n’y entre. Choisissez une autre date, ou signalez-lui l’oubli.",
+  "prodAlreadyTitle": "Collecte déjà enregistrée",
+  "prodOnePerDay": "Une seule collecte par jour. Choisissez une autre journée, ou corrigez celle-ci depuis Historique si le compte n’est pas bon.",
+  "prodCorrectionFailedAction": "La correction n’a pas pu être enregistrée.",
+  "prodCorrectTitle": "Corriger la collecte du {date}",
+  "@prodCorrectTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodCorrectHint": "Saisie à {eggs} œufs. Ajustez ce qui ne correspond pas ; la saisie n’est jamais supprimée.",
+  "@prodCorrectHint": {
+    "placeholders": {
+      "eggs": {
+        "type": "int"
+      }
+    }
+  },
+  "prodNewTotal": "Nouveau total : {count} œufs",
+  "@prodNewTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prodSaveCorrection": "Enregistrer la correction",
+  "prodHistoryUnavailableTitle": "Historique indisponible",
+  "prodHistoryUnavailableDescription": "Vos saisies n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.",
+  "prodPreviousMonth": "Mois précédent",
+  "prodNextMonth": "Mois suivant",
+  "prodNothingThisMonthTitle": "Aucune saisie ce mois-ci",
+  "prodNothingThisMonthDescription": "Aucune collecte n’a été enregistrée pour ce mois. Choisissez un autre mois, ou saisissez les journées manquantes depuis l’onglet Collecte.",
+  "prodMonthTotal": "Total du mois",
+  "prodDaysRecorded": "{count} journées enregistrées",
+  "@prodDaysRecorded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prodOneDayRecorded": "1 journée enregistrée",
+  "prodTraysAndEggsTail": "alvéoles et {eggs} œufs",
+  "@prodTraysAndEggsTail": {
+    "placeholders": {
+      "eggs": {
+        "type": "int"
+      }
+    }
+  },
+  "prodBrokenIncludedOne": "Dont 1 œuf cassé, compté dans la ponte mais pas dans ce qui se vend.",
+  "prodBrokenIncludedMany": "Dont {count} œufs cassés, comptés dans la ponte mais pas dans ce qui se vend.",
+  "@prodBrokenIncludedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "prodMyCollections": "Mes collectes",
+  "prodMyMortality": "Mes déclarations de mortalité",
+  "prodMortalityWithNote": "Mortalité : {note}",
+  "@prodMortalityWithNote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "prodUnavailableTitle": "Production indisponible",
+  "prodUnavailableDescription": "Les chiffres n’ont pas pu être lus. Vérifiez votre connexion, puis réessayez.",
+  "prodTodayUnreadable": "La collecte du jour n’a pas pu être lue. Sans elle, impossible de dire si elle a déjà été saisie.",
+  "prodAlreadyRecordedShort": "Collecte déjà enregistrée",
+  "prodEggsCollected": "œufs ramassés",
+  "prodNoCollectionShort": "Aucune collecte enregistrée",
+  "prodEggsProduced": "Œufs produits",
+  "prodTrays": "Alvéoles",
+  "prodLayingRate": "Taux de ponte",
+  "prodBrokenEggs": "Œufs cassés",
+  "prodTrend": "Évolution",
+  "prodEggsPerPeriod": "Œufs par période",
+  "prodSeeDaily": "Voir le détail jour par jour",
+  "prodNoDataTitle": "Aucune donnée sur cette période",
+  "prodNoDataDescription": "Aucune collecte n’a été enregistrée. Une période sans donnée vaut zéro, elle ne disparaît pas du tableau.",
+  "catChicks": "Poussins",
+  "catLayers": "Pondeuses",
+  "catChickOne": "poussin",
+  "catChickMany": "poussins",
+  "catLayerOne": "pondeuse",
+  "catLayerMany": "pondeuses",
+  "catLabel": "Catégorie",
+  "lsEvInitial": "Mise en place",
+  "lsEvArrival": "Arrivage",
+  "lsEvMortality": "Mortalité",
+  "lsEvCulling": "Réforme",
+  "lsEvTransferIn": "Transfert entrant",
+  "lsEvTransferOut": "Transfert sortant",
+  "lsEvLayingStart": "Mise en ponte",
+  "lsNewArrival": "Nouvel arrivage",
+  "lsTransferOutTitle": "Transfert vers une autre ferme",
+  "lsHintArrival": "Renfort de poules ajouté au cheptel existant.",
+  "lsHintTransferIn": "Poules reçues d’une autre ferme.",
+  "lsHintTransferOut": "Les deux fermes sont mises à jour ensemble.",
+  "lsHintCulling": "Sortie de fin de cycle.",
+  "lsHintMortality": "Poules mortes.",
+  "lsHintLayingStart": "Des poussins passent en pondeuses.",
+  "lsActionIn": "Entrant",
+  "lsActionOut": "Sortant",
+  "lsMovementSaved": "{count} : {movement} enregistré.",
+  "@lsMovementSaved": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "movement": {
+        "type": "String"
+      }
+    }
+  },
+  "lsMovementFailedAction": "Le mouvement n’a pas pu être enregistré.",
+  "lsNumberOf": "Nombre de {animals}",
+  "@lsNumberOf": {
+    "placeholders": {
+      "animals": {
+        "type": "String"
+      }
+    }
+  },
+  "lsPresent": "Effectif présent : {count}.",
+  "@lsPresent": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lsPresentBoth": "Effectif présent : {layers}, {chicks}.",
+  "@lsPresentBoth": {
+    "placeholders": {
+      "layers": {
+        "type": "String"
+      },
+      "chicks": {
+        "type": "String"
+      }
+    }
+  },
+  "lsRemaining": "Effectif restant : {count}.",
+  "@lsRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lsNote": "Note",
+  "lsNoteHintOut": "Transporteur, motif.",
+  "lsNoteHintIn": "Provenance, race, motif.",
+  "lsNoOtherFarm": "Aucune autre ferme dans votre organisation.",
+  "lsDestination": "Ferme de destination",
+  "lsChooseFarm": "Choisir la ferme",
+  "lsSaved": "Enregistré",
+  "lsMovementsUnreadableCanRecord": "Les mouvements n’ont pas pu être lus. Vous pouvez tout de même en enregistrer un.",
+  "lsMovementsUnreadable": "Les mouvements n’ont pas pu être lus.",
+  "lsNoArrival": "Aucun arrivage enregistré. Le premier porte l’effectif de départ de la ferme.",
+  "lsNoTransfer": "Aucun transfert entre fermes enregistré.",
+  "lsLoading": "Chargement du cheptel",
+  "lsUnavailableTitle": "Cheptel indisponible",
+  "lsUnavailableDescription": "L’effectif n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
+  "lsNoHenTitle": "Aucune poule",
+  "lsNoHenDeclare": "Déclarez la mise en place du cheptel. C’est elle qui porte l’effectif de départ, et tout se compte à partir d’elle.",
+  "lsDeclarePlacement": "Déclarer la mise en place",
+  "lsReceiveChicks": "Recevoir une bande de poussins",
+  "lsTotalAnimals": "Total : {count} bêtes. Le taux de ponte ne compte que les pondeuses.",
+  "@lsTotalAnimals": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lsMovementsIn": "Mouvements d’entrée",
+  "lsMovementsOut": "Mouvements de sortie",
+  "lsAgeWeeks": "{count} semaines",
+  "@lsAgeWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lsChickPresentOne": "poussin présent",
+  "lsChickPresentMany": "poussins présents",
+  "lsLayerPresentOne": "pondeuse présente",
+  "lsLayerPresentMany": "pondeuses présentes",
+  "lsMortalityRateUnreadable": "Le taux de mortalité n’a pas pu être lu.",
+  "lsMortalityThisMonth": "Mortalité ce mois-ci",
+  "lsDeathsThisMonth": "Morts ce mois-ci",
+  "lsStartLaying": "Mettre en ponte",
+  "lsHowManyArrive": "Indiquez combien de {animals} arrivent.",
+  "@lsHowManyArrive": {
+    "placeholders": {
+      "animals": {
+        "type": "String"
+      }
+    }
+  },
+  "lsPlacementFailedAction": "La mise en place n’a pas pu être enregistrée.",
+  "lsPlacementLayers": "Mise en place des pondeuses",
+  "lsPlacementChicks": "Arrivée d’une bande de poussins",
+  "lsBreed": "Race",
+  "lsBreedHint": "Facultatif. Par exemple : Isa Brown.",
+  "lsPlacementDate": "Date de mise en place",
+  "lsHatchDate": "Date d’éclosion",
+  "lsHatchHint": "Donne l’âge du cheptel, qui interprète le taux de ponte.",
+  "lsNotProvidedFem": "Non renseignée",
+  "lsLayingStartSaved": "{chicks} mis en ponte. Pondeuses : {layers}.",
+  "@lsLayingStartSaved": {
+    "placeholders": {
+      "chicks": {
+        "type": "String"
+      },
+      "layers": {
+        "type": "int"
+      }
+    }
+  },
+  "lsLayingStartFailedAction": "La mise en ponte n’a pas pu être enregistrée.",
+  "lsChicksJoinLayers": "Les poussins rejoignent les pondeuses.",
+  "lsChicksPresentAndLayers": "{chicks} présents, {layers}.",
+  "@lsChicksPresentAndLayers": {
+    "placeholders": {
+      "chicks": {
+        "type": "String"
+      },
+      "layers": {
+        "type": "String"
+      }
+    }
+  },
+  "lsLayingStartDay": "Jour de la mise en ponte",
+  "lsHowManyChicksMove": "Combien de poussins passent en ponte",
+  "lsLayingRateFromThatDay": "Le taux de ponte les comptera à partir de ce jour.",
+  "lsDeclarationSaved": "Déclaration enregistrée",
+  "lsMortalitiesDeclared": "Mortalités déclarées",
+  "lsMortalityHistoryUnreadable": "L’historique n’a pas pu être lu. Vous pouvez tout de même déclarer une mortalité.",
+  "lsNoMortality": "Aucune mortalité déclarée. C’est la bonne nouvelle que cet écran peut donner.",
+  "lsCauseUnspecified": "Cause non précisée",
+  "lsNothingToDeclare": "Il n’y a rien à déclarer tant que la mise en place du cheptel n’est pas enregistrée.",
+  "lsMortalityFailedAction": "La déclaration n’a pas pu être enregistrée.",
+  "lsDeclareMortality": "Déclarer une mortalité",
+  "lsMortalityDay": "Jour de la mortalité",
+  "lsHowManyLayersDied": "Combien de pondeuses mortes",
+  "lsHowManyChicksDied": "Combien de poussins morts",
+  "lsSuspectedCause": "Cause présumée",
+  "lsDeclare": "Déclarer",
+  "lsLabelWithNote": "{label} : {note}",
+  "@lsLabelWithNote": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "invCatFeed": "Aliment",
+  "invCatHealth": "Santé animale",
+  "invCatEnergy": "Énergie",
+  "invCatEquipment": "Matériel",
+  "invCatPackaging": "Emballage",
+  "invCatOther": "Autre",
+  "invMvPurchase": "Achat",
+  "invMvAdjustmentIn": "Correction en hausse",
+  "invMvTransferIn": "Transfert entrant",
+  "invMvConsumption": "Consommation",
+  "invMvLoss": "Perte",
+  "invMvAdjustmentOut": "Correction en baisse",
+  "invMvTransferOut": "Transfert sortant",
+  "invStateAll": "Tous",
+  "invStateNormal": "Normal",
+  "invStateLow": "Sous le seuil",
+  "invUnknown": "Inconnu",
+  "invEntry": "Entrée",
+  "invExit": "Sortie",
+  "invCurrentStock": "Stock actuel",
+  "invCategory": "Catégorie",
+  "invState": "État",
+  "invAll": "Toutes",
+  "invArticle": "Article",
+  "invThreshold": "Seuil",
+  "invAlertThreshold": "Seuil d’alerte",
+  "invNoThreshold": "Aucun seuil",
+  "invWithoutThreshold": "Sans seuil",
+  "invNone": "Aucun",
+  "invNoneFem": "Aucune",
+  "feedExitSaved": "Sortie de {quantity} {unit} de {item} enregistrée.",
+  "@feedExitSaved": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "feedExitFailedAction": "La sortie n’a pas pu être enregistrée.",
+  "feedNewExit": "Nouvelle sortie",
+  "feedType": "Type d’aliment",
+  "feedChoose": "Choisir l’aliment",
+  "feedExitDay": "Jour de la sortie",
+  "feedQuantityOut": "Quantité sortie",
+  "feedQuantityOutUnit": "Quantité sortie ({unit})",
+  "@feedQuantityOutUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "feedChooseToSeeStock": "Choisissez l’aliment pour voir le stock disponible.",
+  "feedAvailableStock": "Stock disponible",
+  "feedBelowThreshold": "Sous le seuil d’alerte.",
+  "feedLoading": "Chargement de l’aliment",
+  "feedUnavailableTitle": "Aliment indisponible",
+  "feedUnavailableDescription": "La liste des aliments n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.",
+  "feedNoneTitle": "Aucun aliment en stock",
+  "feedNoneDescription": "Le gestionnaire n’a pas encore déclaré d’article d’aliment. Il n’y a donc rien à sortir.",
+  "feedExitsTitle": "Sorties d’aliment",
+  "feedHistoryUnreadable": "L’historique n’a pas pu être lu. Vous pouvez tout de même enregistrer une sortie.",
+  "feedNoExitYet": "Aucune sortie enregistrée pour le moment.",
+  "invLoading": "Chargement des stocks",
+  "invUnavailableTitle": "Stocks indisponibles",
+  "invUnavailableDescription": "Le stock n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
+  "invNoItemTitle": "Aucun article",
+  "invNoItemDescription": "Déclarez ce que la ferme tient en stock : aliment, produits vétérinaires, emballages.",
+  "invCreateItem": "Créer un article",
+  "invSearch": "Rechercher un article",
+  "invClearSearch": "Effacer la recherche",
+  "invFilter": "Filtrer",
+  "invBelowOnly": "Sous le seuil uniquement",
+  "invFilterTitle": "Filtrer les articles",
+  "invClearAll": "Tout effacer",
+  "invSeeItems": "Voir les articles",
+  "invActions": "Actions",
+  "invStockMovement": "Mouvement de stock",
+  "invNoneShown": "Aucun article affiché sur {total}",
+  "@invNoneShown": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invShowingOne": "Affichage de {from} à {to} sur {total} article",
+  "@invShowingOne": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invShowingMany": "Affichage de {from} à {to} sur {total} articles",
+  "@invShowingMany": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invPreviousPage": "Page précédente",
+  "invNextPage": "Page suivante",
+  "invPerPage": "{size} / page",
+  "@invPerPage": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "invNoMatch": "Aucun article ne correspond",
+  "invClearFilters": "Effacer les filtres",
+  "invCloseDetail": "Fermer le détail",
+  "invAutonomy": "Environ {days} jours d’autonomie pour {animals}",
+  "@invAutonomy": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "animals": {
+        "type": "String"
+      }
+    }
+  },
+  "invBirds": "{count} bêtes",
+  "@invBirds": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "invInformation": "Informations",
+  "invUnit": "Unité",
+  "invLastUpdate": "Dernière mise à jour",
+  "invFullHistory": "Historique complet",
+  "invRecentHistory": "Historique récent",
+  "invHistoryUnreadable": "L’historique n’a pas pu être lu. Le niveau ci-dessus, lui, est à jour.",
+  "invNoMovement": "Aucun mouvement sur cet article.",
+  "invSeeAllHistoryCount": "Voir tout l’historique ({count})",
+  "@invSeeAllHistoryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invSeeAllHistory": "Voir tout l’historique",
+  "invColDate": "Date",
+  "invColType": "Type",
+  "invColQuantity": "Quantité",
+  "invColUser": "Utilisateur",
+  "invReversalReason": "Annulation par le gestionnaire",
+  "invReversalFailedAction": "L’annulation a échoué.",
+  "invReverseQuestion": "Annuler ce mouvement ?",
+  "invReverseExplanation": "Le mouvement reste dans l’historique. Un mouvement inverse sera écrit à la date du jour pour le compenser : c’est ainsi qu’une correction reste traçable.",
+  "commonNo": "Non",
+  "invReverseConfirm": "Annuler le mouvement",
+  "invReversalSuffix": "{type} (annulation)",
+  "@invReversalSuffix": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "invEnterQuantity": "Indiquez la quantité.",
+  "invStockEntry": "Entrée de stock",
+  "invStockExit": "Sortie de stock",
+  "invQuantityIn": "Quantité en {unit}",
+  "@invQuantityIn": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "invUnitCost": "Coût unitaire ({currency})",
+  "@invUnitCost": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "invUnitCostHelper": "Facultatif, mais c’est lui qui alimente le coût de production par alvéole.",
+  "invNoteHelper": "Facultatif. Fournisseur, motif de la perte.",
+  "invMovementDate": "Date du mouvement",
+  "invNameRequired": "Donnez un nom à l’article.",
+  "invCreateFailedAction": "L’article n’a pas pu être créé.",
+  "invNewItem": "Nouvel article",
+  "invStockUnit": "Unité de tenue du stock",
+  "invThresholdHelper": "Facultatif. En dessous, l’écran prévient.",
+  "invFeeds": "Nourrit",
+  "invRationPerDay": "Ration par {animal} et par jour",
+  "@invRationPerDay": {
+    "placeholders": {
+      "animal": {
+        "type": "String"
+      }
+    }
+  },
+  "invRationHelper": "En unité de stock. Par exemple 0,12 kg pour une pondeuse, 0,045 kg pour un poussin. C’est elle qui donne l’autonomie en jours.",
+  "invCreate": "Créer l’article",
+  "invReverseTooltip": "Annuler ce mouvement",
+  "finStatusDraft": "Brouillon",
+  "finStatusConfirmed": "Confirmé",
+  "finStatusCancelled": "Annulé",
+  "finStatusReversed": "Contre-passé",
+  "finExpFeed": "Aliment",
+  "finExpHealth": "Santé animale",
+  "finExpEnergy": "Énergie",
+  "finExpStaff": "Personnel",
+  "finExpTransport": "Transport",
+  "finExpMaintenance": "Entretien",
+  "finExpOther": "Autre",
+  "finSaleEggs": "Œufs",
+  "finSaleCullHens": "Poules de réforme",
+  "finSaleManure": "Fiente",
+  "finSaleOther": "Autre",
+  "finPayCash": "Espèces",
+  "finPayOrangeMoney": "Orange Money",
+  "finPayMtnMoney": "MTN MoMo",
+  "finPayWave": "Wave",
+  "finPayMobileMoney": "Autre mobile money",
+  "finPayBankTransfer": "Virement",
+  "finPayOther": "Autre",
+  "finScopeAll": "Toutes",
+  "finScopeChicks": "Poussins",
+  "finScopeLayers": "Pondeuses",
+  "finScopeShared": "Communes",
+  "finEntryLockedExpense": "Cette dépense a été contre-passée. Elle ne se modifie plus : la contre-écriture qui la corrige en dépend.",
+  "finEntryLockedSale": "Cette vente a été contre-passée. Elle ne se modifie plus : la contre-écriture qui la corrige en dépend.",
+  "finSales": "Ventes",
+  "finExpenses": "Dépenses",
+  "finMargin": "Marge",
+  "finCollected": "Encaissé",
+  "finCostPerTray": "Coût par alvéole",
+  "finTraysProduced": "Alvéoles produites",
+  "finActions": "Actions",
+  "finCorrect": "Corriger",
+  "finRestore": "Rétablir",
+  "finGoBack": "Revenir",
+  "finCancel": "Annuler",
+  "finMonthClosed": "{month} est clôturé",
+  "@finMonthClosed": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finMonthClosedNoEntry": "{month} est clôturé : aucune écriture n’y entre plus. Choisissez une autre date.",
+  "@finMonthClosedNoEntry": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finCustomerUnknown": "Client non renseigné",
+  "finOutstanding": "Reste dû : {amount}",
+  "@finOutstanding": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finToday": "Aujourd’hui",
+  "finDayOne": "1 jour",
+  "finDaysMany": "{count} jours",
+  "@finDaysMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finNoMovementTitle": "Aucun mouvement",
+  "finExpEnterAmount": "Indiquez le montant de la dépense.",
+  "finExpSaveFailedAction": "La dépense n’a pas pu être enregistrée.",
+  "finExpResume": "Reprendre la dépense",
+  "finExpNew": "Nouvelle dépense",
+  "finExpCategory": "Catégorie",
+  "finExpAttachedTo": "Rattachée à",
+  "finExpShared": "Commune",
+  "finExpHintChicks": "Coût d’élevage : hors du coût par alvéole.",
+  "finExpHintLayers": "Entre dans le coût par alvéole.",
+  "finExpHintShared": "Électricité, gardien, transport : ce qui sert à toute la ferme. Entre dans le coût par alvéole.",
+  "finExpAmount": "Montant ({currency})",
+  "@finExpAmount": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finExpSupplier": "Fournisseur",
+  "finExpDescription": "Description",
+  "finExpDescriptionHelper": "Ce que couvre la dépense.",
+  "finExpDate": "Date de la dépense",
+  "finSaveDraft": "Enregistrer en brouillon",
+  "finSaveConfirm": "Enregistrer et confirmer",
+  "finExpLoading": "Chargement des dépenses",
+  "finExpUnavailableTitle": "Dépenses indisponibles",
+  "finExpUnavailableDescription": "Les dépenses n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.",
+  "finExpNoneChicks": "Aucune dépense poussins",
+  "finExpNoneLayers": "Aucune dépense pondeuses",
+  "finExpNoneShared": "Aucune dépense commune",
+  "finExpNone": "Aucune dépense",
+  "finExpOthersInAll": "Les autres dépenses de la ferme restent dans « Toutes ».",
+  "finExpNoneDescription": "Aliment, santé animale, personnel : ce que la ferme paie. C’est ce qui donne le coût de production par alvéole.",
+  "finExpRecord": "Enregistrer une dépense",
+  "finExpShort": "Dépense",
+  "finExpCancel": "Annuler la dépense",
+  "finExpCancelQuestion": "Annuler cette dépense ?",
+  "finExpCancelExplanation": "Elle sortira de la marge et du coût par alvéole. Elle restera visible dans la liste, barrée : une dépense ne s’efface pas.",
+  "finExpUpdateFailedAction": "La dépense n’a pas pu être modifiée.",
+  "finUnavailableTitle": "Finances indisponibles",
+  "finUnavailableDescription": "Les chiffres n’ont pas pu être lus. Vérifiez votre connexion, puis réessayez.",
+  "finReceivablesTotal": "Total des créances",
+  "finNoEntryYet": "Ni vente ni dépense enregistrée sur cette ferme",
+  "finFiguresWillAppear": "Les chiffres apparaîtront dès la première écriture du gestionnaire.",
+  "finMarginUnavailableTitle": "Marge indisponible",
+  "finMarginUnavailableDescription": "Le calcul n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
+  "finMarginIn": "Marge en {currency}",
+  "@finMarginIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finAlreadyCollected": "Dont déjà encaissé",
+  "finStillToCollect": "Reste à encaisser sur la période",
+  "finProductionCost": "Coût de production",
+  "finPerTray": "Par alvéole de 30 œufs",
+  "finCostUnreadable": "Le coût par alvéole n’a pas pu être lu.",
+  "finRearingCost": "Élevage des poussins : {amount}, hors du coût par alvéole.",
+  "@finRearingCost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finTrend": "Évolution",
+  "finMarginPerPeriod": "Marge par période, en {currency}",
+  "@finMarginPerPeriod": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finNoMarginTitle": "Aucune marge à calculer",
+  "finNoSaleOrExpense": "Ni vente ni dépense sur cette ferme",
+  "finMarginWillAppear": "La marge apparaîtra dès la première écriture.",
+  "finClosureUnreadable": "L’état de clôture de ce mois n’a pas pu être lu. Rafraîchissez pour réessayer.",
+  "finReportUnavailableTitle": "Bilan indisponible",
+  "finReportUnavailableDescription": "Les chiffres du mois n’ont pas pu être lus. Vérifiez votre connexion, puis réessayez.",
+  "finMonthClosedTitle": "Mois clôturé",
+  "finClosedOn": "Arrêté le {date}. Ces chiffres ne bougeront plus.",
+  "@finClosedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "finClosedBadge": "Clos",
+  "finMonthNotOver": "Ce mois n’est pas terminé. Il pourra être clôturé à partir du 1er {month}.",
+  "@finMonthNotOver": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finCloseMonth": "Clôturer {month}",
+  "@finCloseMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finCloseMonthQuestion": "Clôturer {month} ?",
+  "@finCloseMonthQuestion": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finCloseExplanation": "Plus aucune saisie ni correction n’entrera dans ce mois : ni collecte, ni mortalité, ni mouvement de stock, ni dépense, ni vente, ni encaissement.\n\nCette action est définitive. Une erreur découverte ensuite se répare par une écriture datée du mois en cours.",
+  "finCloseForGood": "Clôturer définitivement",
+  "finAlreadyClosed": "{month} était déjà clôturé.",
+  "@finAlreadyClosed": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finNowClosed": "{month} est clôturé.",
+  "@finNowClosed": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finCloseFailedAction": "Le mois n’a pas pu être clôturé.",
+  "finExpenseDetailUnreadable": "Le détail des dépenses n’a pas pu être lu. Les totaux ci-dessus restent justes.",
+  "finExpensesByItem": "Dépenses par poste",
+  "finExpensesByAttachment": "Dépenses par rattachement",
+  "finChicksOutsideCost": "Les poussins restent hors du coût par alvéole",
+  "finShared": "Communes",
+  "finOneDraft": "Une écriture de ce mois est encore en brouillon : elle ne compte dans aucun chiffre ci-dessus, et la clôture l’y laissera pour toujours.",
+  "finManyDrafts": "{count} écritures de ce mois sont encore en brouillon : elles ne comptent dans aucun chiffre ci-dessus, et la clôture les y laissera pour toujours.",
+  "@finManyDrafts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finNoEntryIn": "Ni vente ni dépense en {month}",
+  "@finNoEntryIn": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finEmptyMonthCanClose": "Un mois sans écriture peut tout de même être clôturé : c’est ce qui permet d’arrêter les mois suivants.",
+  "finPayEnterAmount": "Indiquez le montant réglé.",
+  "finPaySaveFailedAction": "Le règlement n’a pas pu être enregistré.",
+  "finPaymentsOfSale": "Règlements de cette vente",
+  "finRecordPayment": "Enregistrer un règlement",
+  "finSaleOf": "Vente du {date}, {amount}",
+  "@finSaleOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finSaleSettled": "Vente soldée",
+  "finAmountDue": "Reste dû",
+  "finAmountPaid": "Montant réglé ({currency})",
+  "@finAmountPaid": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finReference": "Référence",
+  "finReferenceHelper": "Numéro de transaction mobile money, bordereau. C’est ce qui permet de retrouver un règlement contesté.",
+  "finPaymentDate": "Date du règlement",
+  "finWillBeSettled": "La vente sera entièrement réglée.",
+  "finWillRemain": "Il restera {amount}.",
+  "@finWillRemain": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "finSavePayment": "Enregistrer le règlement",
+  "finPayments": "Règlements",
+  "finRecLoading": "Chargement des créances",
+  "finRecUnavailableTitle": "Créances indisponibles",
+  "finRecUnavailableDescription": "Les créances n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.",
+  "finRecNoneTitle": "Aucune créance",
+  "finRecNoneDescription": "Toutes les ventes confirmées sont réglées. C’est la bonne nouvelle que cet écran peut donner.",
+  "finTotalDue": "Total dû",
+  "finUnpaidSaleOne": "1 vente non soldée",
+  "finUnpaidSalesMany": "{count} ventes non soldées",
+  "@finUnpaidSalesMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finRecIn": "Créances en {currency}",
+  "@finRecIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finPaid": "Réglé",
+  "finRemaining": "Restant",
+  "finAge": "Durée",
+  "finCustomer": "Client",
+  "finQuantity": "Quantité",
+  "finNumberOfTrays": "Nombre d’alvéoles",
+  "finNumberOfHens": "Nombre de poules",
+  "finNumberOfBags": "Nombre de sacs",
+  "finNumberOfUnits": "Nombre d’unités",
+  "finEnterQuantitySold": "Indiquez la quantité vendue.",
+  "finSaleCorrectFailedAction": "La vente n’a pas pu être corrigée.",
+  "finSaleSaveFailedAction": "La vente n’a pas pu être enregistrée.",
+  "finCorrectSale": "Corriger la vente",
+  "finNewSale": "Nouvelle vente",
+  "finProduct": "Produit",
+  "finUnitPrice": "Prix unitaire ({currency})",
+  "@finUnitPrice": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finTotalAmount": "Montant total ({currency})",
+  "@finTotalAmount": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finStoredAs": "Sera enregistré {amount} {currency} : le prix unitaire déduit est arrondi au centième.",
+  "@finStoredAs": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finCustomerNameHelper": "Facultatif. Une vente au comptant peut rester anonyme.",
+  "finCustomerPhoneHelper": "Utile pour relancer une créance.",
+  "finPaymentSection": "Règlement",
+  "finAlreadyPaid": "Montant déjà réglé ({currency})",
+  "@finAlreadyPaid": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finAlreadyPaidHelper": "Laissez à zéro pour une vente entièrement à crédit.",
+  "finFullyPaid": "Vente entièrement réglée.",
+  "finStillDue": "Reste dû : {amount} {currency}",
+  "@finStillDue": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      },
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "finSaleDate": "Date de la vente",
+  "finSaveSale": "Enregistrer la vente",
+  "finSaleLoading": "Chargement des ventes",
+  "finSaleUnavailableTitle": "Ventes indisponibles",
+  "finSaleUnavailableDescription": "Les ventes n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.",
+  "finSaleNoneTitle": "Aucune vente",
+  "finSaleNoneDescription": "Œufs, poules de réforme, fiente. Le client se saisit au moment de la vente.",
+  "finRecordSale": "Enregistrer une vente",
+  "finSaleShort": "Vente",
+  "finSoldTo": ", vendu à {customer}",
+  "@finSoldTo": {
+    "placeholders": {
+      "customer": {
+        "type": "String"
+      }
+    }
+  },
+  "finCancelSale": "Annuler la vente",
+  "finCancelSaleQuestion": "Annuler cette vente ?",
+  "finCancelSaleExplanation": "Elle sortira du chiffre d’affaires et des créances. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.",
+  "finSaleUpdateFailedAction": "La vente n’a pas pu être modifiée.",
+  "finBadgeDraft": "Brouillon",
+  "finBadgePaid": "Payée",
+  "finBadgePartial": "Partielle",
+  "finBadgeCredit": "À crédit",
+  "finQuantityOf": "{quantity} de {product}",
+  "@finQuantityOf": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "finQuantityOfVowel": "{quantity} d’{product}",
+  "@finQuantityOfVowel": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "product": {
+        "type": "String"
+      }
+    }
+  },
+  "usrRoleSupervisor": "Responsable",
+  "usrRoleFarmManager": "Gestionnaire",
+  "usrRoleUnknown": "Rôle inconnu",
+  "usrStatusActive": "Actif",
+  "usrStatusInvited": "Invité",
+  "usrStatusSuspended": "Suspendu",
+  "usrStatusDisabled": "Désactivé",
+  "usrStatusUnknown": "Statut inconnu",
+  "invStatusPending": "En attente",
+  "invStatusAccepted": "Acceptée",
+  "invStatusRevoked": "Révoquée",
+  "invStatusExpired": "Expirée",
+  "usrNoName": "Membre sans nom",
+  "usrRepoSessionExpired": "Votre session a expiré. Reconnectez-vous pour inviter.",
+  "usrRepoInviteFailed": "L’invitation n’a pas pu être créée. Réessayez.",
+  "usrRepoUnreadable": "L’invitation a peut-être été créée, mais la réponse du serveur est illisible. Vérifiez la liste avant de recommencer.",
+  "accPasswordNotSaved": "Votre mot de passe n’a pas pu être enregistré. Réessayez : c’est lui qui vous permettra de revenir.",
+  "accNameNotSaved": "Votre nom n’a pas pu être enregistré. Réessayez : c’est lui qui signera vos saisies auprès de votre équipe.",
+  "accWrongAccount": "Cette invitation ne concerne pas ce compte, ou elle n’existe plus. Vérifiez que vous êtes connecté avec l’adresse invitée.",
+  "accExpired": "Cette invitation a expiré. Demandez-en une nouvelle au responsable de votre organisation.",
+  "accAlreadyUsed": "Cette invitation a déjà été utilisée. Vous êtes sans doute déjà membre : connectez-vous simplement.",
+  "accOtherOrganisation": "Ce compte appartient déjà à une autre organisation. Faites-vous retirer de celle-ci, ou utilisez une autre adresse.",
+  "accTitle": "Votre invitation",
+  "accAddress": "Adresse",
+  "accChecking": "Vérification de votre invitation",
+  "accSignInRequiredTitle": "Connexion requise",
+  "accSignInRequired": "Ce lien n’a pas ouvert de session. Connectez-vous avec l’adresse invitée : votre invitation vous attend.",
+  "accCreateAccount": "Créer votre compte",
+  "accPassword": "Mot de passe",
+  "accPasswordHelper": "{count} caractères au minimum. C’est lui qui vous permettra de revenir.",
+  "@accPasswordHelper": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accConfirmPassword": "Confirmer le mot de passe",
+  "accCreateMyAccount": "Créer mon compte",
+  "accJoin": "Rejoindre",
+  "accWelcome": "Bienvenue",
+  "accJoinedYours": "Vous avez rejoint votre organisation.",
+  "accJoinedNamed": "Vous avez rejoint {organisation}.",
+  "@accJoinedNamed": {
+    "placeholders": {
+      "organisation": {
+        "type": "String"
+      }
+    }
+  },
+  "accOpenSpace": "Ouvrir mon espace",
+  "accNotAccepted": "Invitation non acceptée",
+  "invRoleFarmManagerDescription": "Compte les œufs, tient les stocks, les ventes et les dépenses d’une ferme.",
+  "invRoleSupervisorDescription": "Lit les indicateurs de toutes les fermes, gère le cheptel et invite les membres.",
+  "invChooseFarm": "Choisissez la ferme de rattachement.",
+  "invFailedAction": "L’invitation n’a pas pu être créée.",
+  "invErrSession": "Votre session a expiré. Reconnectez-vous, puis réessayez.",
+  "invErrForbidden": "Vous n’avez pas le droit d’inviter dans cette organisation.",
+  "invErrAlreadyMember": "Cette adresse appartient déjà à un membre. Utilisez-en une autre, ou réactivez le compte existant depuis la liste.",
+  "invErrInvalidEmail": "Cette adresse n’est pas valide. Vérifiez la saisie.",
+  "invErrQuota": "Le quota de courriels est atteint pour le moment. Réessayez plus tard, ou transmettez le lien à la main.",
+  "invErrNotSent": "Le courriel n’a pas pu partir. Transmettez le lien à la main.",
+  "invErrProvider": "Le service d’envoi a refusé le message. Transmettez le lien à la main, et prévenez Wousson : le SMTP du projet est en cause.",
+  "invErrKey": "Le service d’envoi a refusé notre clé. Transmettez le lien à la main, et prévenez Wousson.",
+  "invErrLink": "L’adresse d’arrivée du lien n’est pas autorisée. Transmettez le lien à la main, et prévenez Wousson.",
+  "invErrMisconfigured": "Le service d’invitation n’est pas configuré. Prévenez Wousson : ce n’est pas quelque chose que vous pouvez corriger.",
+  "invErrServer": "L’invitation n’a pas pu être créée. Réessayez dans un moment.",
+  "invTitle": "Inviter un membre",
+  "invEnterAddress": "Saisissez une adresse.",
+  "invRole": "Rôle",
+  "invSupervisorCoversAll": "Un responsable couvre toutes les fermes de l’organisation.",
+  "invSend": "Envoyer l’invitation",
+  "invSent": "Invitation envoyée",
+  "invCreated": "Invitation créée",
+  "invEmailSent": "Un courriel a été envoyé à {email}. Il contient le lien pour rejoindre votre organisation.",
+  "@invEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invDone": "Terminer",
+  "invDelQuota": "Le quota de courriels est atteint : rien n’a été envoyé à {email}. L’invitation existe, transmettez le lien ci-dessous.",
+  "@invDelQuota": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invDelProvider": "Le service d’envoi a refusé le message : rien n’est parti vers {email}. Vérifiez le SMTP du projet et le modèle « Invite user ». L’invitation existe, transmettez le lien ci-dessous.",
+  "@invDelProvider": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invDelKey": "La clé serveur a été refusée : rien n’a été envoyé à {email}. L’invitation existe, transmettez le lien ci-dessous.",
+  "@invDelKey": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invDelLink": "L’adresse d’arrivée du lien n’est pas autorisée par le projet : rien n’a été envoyé à {email}. L’invitation existe, transmettez le lien ci-dessous.",
+  "@invDelLink": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invDelMisconfigured": "L’envoi de courriels n’est pas configuré : rien n’a été envoyé à {email}. L’invitation existe, transmettez le lien ci-dessous.",
+  "@invDelMisconfigured": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invDelOther": "Le courriel n’a pas pu partir vers {email}. L’invitation existe, transmettez le lien ci-dessous.",
+  "@invDelOther": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invLinkOnce": "Ce lien ne sera plus affiché. Il expire le {date} et ne fonctionne que pour {email}.",
+  "@invLinkOnce": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invCopyLink": "Copier le lien",
+  "invLinkCopied": "Lien copié",
+  "invFarmsUnreadable": "Les fermes n’ont pas pu être lues. Sans elles, impossible de rattacher ce membre.",
+  "invNoFarm": "Aucune ferme à proposer. Ouvrez-en une avant d’inviter un gestionnaire.",
+  "invAttachFarm": "Ferme de rattachement",
+  "mbrRemoveQuestion": "Retirer ce membre ?",
+  "mbrRemoveExplanation": "{name} sortira de votre organisation et perdra tout accès. Ses saisies passées gardent son nom.\n\nPour lui rendre l’accès, il faudra une nouvelle invitation.",
+  "@mbrRemoveExplanation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mbrRemove": "Retirer",
+  "mbrLastSupervisor": "Cette organisation doit garder au moins un responsable actif. Nommez-en un autre avant de retirer celui-ci.",
+  "mbrOwnAccess": "Vous ne pouvez pas réduire votre propre accès. Un autre responsable doit le faire.",
+  "mbrChangeFailedAction": "La modification a échoué.",
+  "mbrOwnAccessShort": "Vous ne pouvez pas réduire votre propre accès.",
+  "mbrLastSupervisorRole": "Dernier responsable actif : son rôle ne peut pas changer tant qu’un autre n’a pas été nommé.",
+  "mbrDeactivate": "Désactiver ce membre",
+  "mbrReactivate": "Réactiver ce membre",
+  "mbrRemoveFromOrg": "Retirer de l’organisation",
+  "mbrThisMember": "Ce membre",
+  "mbrFarms": "Fermes",
+  "mbrSupervisorSeesAll": "Un responsable voit toutes les fermes de son organisation, rattachement ou non.",
+  "mbrSeesCheckedOnly": "Ce membre ne voit que les fermes cochées ici.",
+  "teamLoading": "Chargement de votre équipe",
+  "teamContextUnavailableTitle": "Contexte indisponible",
+  "teamContextUnavailable": "Impossible de déterminer votre organisation. Vérifiez votre connexion et réessayez.",
+  "teamNoOrgTitle": "Aucune organisation",
+  "teamNoOrgPlatform": "Votre compte administre la plateforme Wousson. Il n’est rattaché à aucune organisation cliente, et n’a donc aucune équipe à afficher.",
+  "teamNoOrg": "Votre compte n’est rattaché à aucune organisation active. Contactez le responsable de votre ferme.",
+  "teamMembersLoading": "Chargement des membres",
+  "teamMembersUnavailableTitle": "Membres indisponibles",
+  "teamMembersUnavailable": "La liste n’a pas pu être chargée.",
+  "teamNoMemberTitle": "Aucun membre",
+  "teamInviteColleagues": "Invitez vos collègues pour qu’ils rejoignent {organisation}.",
+  "@teamInviteColleagues": {
+    "placeholders": {
+      "organisation": {
+        "type": "String"
+      }
+    }
+  },
+  "teamYourOrganisation": "votre organisation",
+  "teamNoActiveMember": "Votre organisation ne compte aucun membre actif.",
+  "teamInviteMember": "Inviter un membre",
+  "teamInvite": "Inviter",
+  "teamMemberOne": "1 membre",
+  "teamMembersMany": "{count} membres",
+  "@teamMembersMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamMemberSince": "Membre depuis le {date}",
+  "@teamMemberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teamInvitations": "Invitations",
+  "teamNothingToPurge": "Aucune invitation à effacer.",
+  "teamPurgedOne": "1 invitation effacée.",
+  "teamPurgedMany": "{count} invitations effacées.",
+  "@teamPurgedMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamPurgeFailedAction": "La purge a échoué.",
+  "teamPurgeClosed": "Effacer les {count} closes",
+  "@teamPurgeClosed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamInvitationExpires": "{role}, expire le {date}",
+  "@teamInvitationExpires": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "teamRevoke": "Révoquer",
+  "payStatusPending": "En attente",
+  "payStatusProcessing": "En cours",
+  "payStatusSucceeded": "Réglé",
+  "payStatusFailed": "Échoué",
+  "payStatusCancelled": "Annulé",
+  "payStatusRefunded": "Remboursé",
+  "payStatusExpired": "Expiré",
+  "billPrepareFailed": "Le paiement n’a pas pu être préparé.",
+  "billPrepareFailedAction": "Le règlement n’a pas pu être préparé.",
+  "billAbandonFailedAction": "La référence n’a pas pu être abandonnée.",
+  "billLoading": "Chargement de l’abonnement",
+  "billUnavailableTitle": "Abonnement indisponible",
+  "billUnavailableDescription": "L’état de votre abonnement n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
+  "billChooseMethod": "Choisir un moyen de paiement",
+  "billPayTitle": "Régler votre abonnement",
+  "billOnlineClosed": "Le paiement en ligne n’est pas encore ouvert. Pour régler ou prolonger votre abonnement, contactez l’équipe Wousson : la période est prolongée dès réception du règlement.",
+  "billMethodUnavailable": "{method}, indisponible",
+  "@billMethodUnavailable": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "billMethodPrice": "{method}, {price}",
+  "@billMethodPrice": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billNoneTitle": "Aucun abonnement",
+  "billNoneDescription": "Votre organisation n’a pas encore d’abonnement. La saisie reste ouverte.",
+  "billSubscription": "Abonnement",
+  "billEntrySuspended": "Saisie suspendue",
+  "billActive": "Actif",
+  "billPeriodEnded": "Période terminée le {date}",
+  "@billPeriodEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billValidUntil": "Valable jusqu’au {date}",
+  "@billValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billNoRenewal": "Vous avez demandé à ne pas renouveler. La période en cours va à son terme.",
+  "billDataReadable": "Vos données restent consultables. Réglez pour rouvrir la saisie.",
+  "billPendingTitle": "Règlement en attente",
+  "billReferenceHint": "Indiquez cette référence avec votre paiement. Elle vaut jusqu’au {date}.",
+  "@billReferenceHint": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billCopy": "Copier",
+  "billAbandon": "Abandonner",
+  "billHistory": "Historique",
+  "billPaymentOn": "{reference}, le {date}",
+  "@billPaymentOn": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docInvoice": "Facture",
+  "docReceipt": "Reçu",
+  "docEntryVoucher": "Bon d’entrée",
+  "docExitVoucher": "Bon de sortie",
+  "docInvoiceHeading": "FACTURE",
+  "docReceiptHeading": "REÇU DE PAIEMENT",
+  "docEntryHeading": "BON D’ENTRÉE",
+  "docExitHeading": "BON DE SORTIE",
+  "docDraftSale": "Cette vente est un brouillon : elle n’a pas encore de numéro de facture. Confirmez-la d’abord.",
+  "docCustomer": "Client",
+  "docCashCustomer": "Client comptant",
+  "docTotal": "Total",
+  "docAmountPaid": "Montant réglé",
+  "docAmountDue": "Reste dû",
+  "docSettled": "Soldé, plus rien dû",
+  "docObservation": "Observation",
+  "docNoReceiptNumber": "Cet encaissement n’a pas de numéro de reçu.",
+  "docReceivedFrom": "Reçu de",
+  "docPaymentForSaleOf": "Règlement sur vente du {date}",
+  "@docPaymentForSaleOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docPaymentForInvoice": "Règlement de la facture {number}",
+  "@docPaymentForInvoice": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "docAmountReceived": "Montant reçu",
+  "docPaymentMethod": "Mode de règlement",
+  "docReference": "Référence",
+  "docVoucherBeforeNumbering": "Ce mouvement est antérieur à la numérotation des bons : il n’en a pas.",
+  "docMovementValue": "Valeur du mouvement",
+  "docNature": "Nature",
+  "docCorrection": "Correction",
+  "docCancelledEarlier": "Annule un mouvement antérieur",
+  "docEnteredBy": "Saisi par",
+  "docReason": "Motif",
+  "docDateOn": "Le {date}",
+  "@docDateOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "docTaxId": "NIF : {value}",
+  "@docTaxId": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "docTradeRegister": "RCCM : {value}",
+  "@docTradeRegister": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "docTaxRegime": "Régime fiscal : {value}",
+  "@docTaxRegime": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "docFarm": "Ferme",
+  "docRecipient": "Destinataire",
+  "docDesignation": "Désignation",
+  "docQuantity": "Quantité",
+  "docUnitPrice": "Prix unitaire",
+  "docAmount": "Montant",
+  "docSignCustomer": "Le client",
+  "docSignDeliverer": "Le livreur",
+  "docSignReceiver": "Le receveur",
+  "docSignFarm": "Pour l’exploitation",
+  "docPageOf": "Page {page} sur {pages}",
+  "@docPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pages": {
+        "type": "int"
+      }
+    }
+  },
+  "docMissingLegalName": "la raison sociale",
+  "docMissingTaxId": "le NIF",
+  "docMissingTradeRegister": "le RCCM",
+  "docMissingAddress": "l’adresse",
+  "docPreparing": "Préparation…",
+  "docNoIssuer": "Aucune organisation rattachée à ce compte : il n’y a pas d’émetteur à inscrire sur la pièce.",
+  "docMissingMentions": "Pièce non émise : il manque {items} à la fiche de l’entreprise. Demandez à Wousson de compléter ces mentions, sans lesquelles le document n’est pas opposable.",
+  "@docMissingMentions": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "docIssueFailedAction": "La pièce n’a pas pu être émise.",
+  "docAnd": "{first} et {last}",
+  "@docAnd": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
+  "platRepoOpenFailed": "Le client n’a pas pu être ouvert. Réessayez.",
+  "platRepoUnreadable": "Le client a peut-être été ouvert, mais la réponse du serveur est illisible. Vérifiez la liste des clients avant de recommencer.",
+  "platNoNameAccount": "Compte sans nom",
+  "platFarmOne": "1 ferme",
+  "platFarmsMany": "{count} fermes",
+  "@platFarmsMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "platFarmsAndMembers": "{farms}, {members}",
+  "@platFarmsAndMembers": {
+    "placeholders": {
+      "farms": {
+        "type": "String"
+      },
+      "members": {
+        "type": "String"
+      }
+    }
+  },
+  "platFarmCreateFailedAction": "La ferme n’a pas pu être créée.",
+  "platNewFarm": "Nouvelle ferme",
+  "platFarmName": "Nom de la ferme",
+  "platFarmNameRequired": "Le nom de la ferme est obligatoire.",
+  "platCreateFarm": "Créer la ferme",
+  "platLegalSaveFailedAction": "L’identité légale n’a pas pu être enregistrée.",
+  "platLegalIdentity": "Identité légale",
+  "platLegalIntro": "Ces mentions s’impriment en tête des factures, des reçus et des bons de {organisation}. Tant que la raison sociale, le NIF, le RCCM et l’adresse manquent, le client ne peut émettre aucune pièce.",
+  "@platLegalIntro": {
+    "placeholders": {
+      "organisation": {
+        "type": "String"
+      }
+    }
+  },
+  "platLegalName": "Raison sociale",
+  "platLegalNameHelper": "Telle qu’elle figure au RCCM.",
+  "platLegalForm": "Forme juridique",
+  "platLegalFormHelper": "Entreprise individuelle, SARLU, SARL, GIE.",
+  "platTaxIdHelper": "Numéro d’identification fiscale.",
+  "platTaxRegime": "Régime fiscal",
+  "platTaxRegimeHelper": "Tel que le centre des impôts l’a notifié.",
+  "platAddress": "Adresse",
+  "platEmail": "Courriel",
+  "platClientLoading": "Chargement du client",
+  "platClientUnavailableTitle": "Client indisponible",
+  "platClientUnavailable": "La fiche n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.",
+  "platClientNotFoundTitle": "Client introuvable",
+  "platClientNotFound": "Cette organisation n’existe plus, ou vous n’y avez pas accès.",
+  "platNoFarmInOrg": "Aucune ferme. Une organisation sans ferme ne peut rien enregistrer.",
+  "platDeleteOrganisation": "Supprimer cette organisation",
+  "platFarm": "Ferme",
+  "platNameEmpty": "Le nom ne peut pas être vide.",
+  "platNameSaveFailedAction": "Le nom n’a pas pu être enregistré.",
+  "platOrganisationName": "Nom de l’organisation",
+  "platOrganisationNameHelper": "Il figure sur les documents et dans la facturation. Le changer ne renomme aucune ferme.",
+  "platEdit": "Modifier",
+  "platComplete": "Compléter",
+  "platCanIssue": "Ce client peut émettre des pièces opposables.",
+  "platCannotIssue": "Aucune pièce ne peut être émise : il manque {items}.",
+  "@platCannotIssue": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "platSupervisor": "Responsable",
+  "platSupervisorSubtitle": "Il pilote l’organisation et invite son équipe",
+  "platNoActiveSupervisor": "Aucun responsable actif. Personne ne peut inviter ni piloter cette organisation.",
+  "platReinviteSupervisor": "Réinviter le responsable",
+  "platActive": "Actif",
+  "platDisabled": "Désactivé",
+  "platCopyAddress": "Copier l’adresse",
+  "platAddressCopied": "Adresse copiée",
+  "platDeactivate": "Désactiver",
+  "platReactivate": "Réactiver",
+  "platFarmActive": "Active",
+  "platFarmClosed": "Fermée",
+  "platRename": "Renommer",
+  "platClose": "Fermer",
+  "platReopen": "Rouvrir",
+  "platDelete": "Supprimer",
+  "platOrganisation": "Organisation",
+  "platClientsLoading": "Chargement des clients",
+  "platOrgsUnavailableTitle": "Organisations indisponibles",
+  "platOrgsUnavailable": "La liste des clients n’a pas pu être chargée.",
+  "platNoClientTitle": "Aucun client",
+  "platNoClient": "Ouvrez une première organisation cliente : sa ferme et son responsable seront créés avec elle.",
+  "platClientOrgOne": "1 organisation cliente",
+  "platClientOrgsMany": "{count} organisations clientes",
+  "@platClientOrgsMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "platSeeFarmsAndSupervisor": "Voir les fermes et le responsable",
+  "platNoActiveSupervisorShort": "Aucun responsable actif. Personne ne peut inviter dans cette organisation.",
+  "platDeleteFailedAction": "La suppression a échoué.",
+  "platDeleteForever": "Supprimer définitivement",
+  "platDeleteFarmWarning": "Toutes les collectes, ventes, dépenses, mouvements de stock et mouvements de cheptel de cette ferme seront effacés. Rien ne peut être rétabli.",
+  "platDeleteOrgWarning": "Cette organisation, ses fermes et tous leurs enregistrements seront effacés. Les comptes des membres survivent, leur appartenance non. Rien ne peut être rétabli.",
+  "platRetypeFarmName": "Recopiez le nom de la ferme pour confirmer.",
+  "platRetypeOrgName": "Recopiez le nom de l’organisation pour confirmer.",
+  "platExactName": "Nom exact",
+  "platFarmsLoading": "Chargement des fermes",
+  "platFarmsUnavailableTitle": "Fermes indisponibles",
+  "platListUnavailable": "La liste n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.",
+  "platNoFarmTitle": "Aucune ferme",
+  "platNoFarmYet": "Aucune organisation cliente n’a encore de ferme. Ouvrez-en une depuis la fiche d’une organisation.",
+  "platFarmsOnPlatformOne": "1 ferme sur la plateforme",
+  "platFarmsOnPlatformMany": "{count} fermes sur la plateforme",
+  "@platFarmsOnPlatformMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "platPayment": "Paiement",
+  "platNoSupervisor": "Aucun responsable",
+  "platNoSubscription": "Aucun abonnement",
+  "platFarmActiveLong": "Ferme active",
+  "platFarmClosedLong": "Ferme fermée",
+  "platSubUpToDate": "À jour",
+  "platSubTrial": "Période d’essai",
+  "platSubLate": "En retard",
+  "platSubCancelled": "Résilié",
+  "platSubActive": "Actif",
+  "platSubUnpaid": "Impayé",
+  "platSubsLoading": "Chargement des abonnements",
+  "platSubsUnavailableTitle": "Abonnements indisponibles",
+  "platNoSubYet": "Aucune organisation cliente n’a encore d’abonnement enregistré.",
+  "platReadOnly": "Lecture seule. Un abonnement change quand un paiement aboutit, jamais depuis cet écran.",
+  "platUnnamedOrg": "Organisation sans nom",
+  "platTrial": "Essai",
+  "platPeriodUntil": "Période en cours jusqu’au {date}",
+  "@platPeriodUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "platAuditLoading": "Chargement du journal",
+  "platAuditUnavailableTitle": "Journal indisponible",
+  "platAuditUnavailable": "Le journal d’audit n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
+  "platAuditEmptyTitle": "Journal vide",
+  "platAuditEmpty": "Aucune écriture tracée pour le moment.",
+  "platAuditTitle": "Journal d’audit",
+  "platAuditLatest": "{count} dernières écritures",
+  "@platAuditLatest": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "platProvisionFailedAction": "L’organisation n’a pas pu être créée.",
+  "platOpenClient": "Ouvrir un client",
+  "platProvisionIntro": "L’organisation, sa première ferme et l’invitation de son responsable sont créées ensemble.",
+  "platOrgNameHint": "Ferme avicole de Coyah",
+  "platNameRequired": "Le nom est obligatoire.",
+  "platFirstFarm": "Première ferme",
+  "platFirstFarmHelper": "Facultatif. Le responsable pourra en créer d’autres.",
+  "platSupervisorAddress": "Adresse du responsable",
+  "platSupervisorAddressHelper": "Il recevra une invitation et gérera son équipe.",
+  "platOpenTheClient": "Ouvrir le client",
+  "platOrgOpened": "{organisation} est ouverte",
+  "@platOrgOpened": {
+    "placeholders": {
+      "organisation": {
+        "type": "String"
+      }
+    }
+  },
+  "platProvisionEmailSent": "Un courriel a été envoyé à {email}. Il contient le lien pour rejoindre son organisation comme responsable.",
+  "@platProvisionEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "platLinkShownOnce": "Ce lien ne sera plus affiché.",
+  "platReinviteFailedAction": "L’invitation n’a pas pu être envoyée.",
+  "platReinviteRevokes": "L’invitation précédente pour cette adresse est révoquée : son lien cesse de valoir dès que le nouveau part.",
+  "platAddressRequired": "L’adresse est obligatoire.",
+  "platAddressInvalid": "Cette adresse n’est pas valide.",
+  "platInvitationCreatedNotSent": "Invitation créée, courriel non parti",
+  "platReinviteEmailSent": "Un courriel est parti vers {email}. Il porte le lien qui lui fera rejoindre {organisation} comme responsable.",
+  "@platReinviteEmailSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      },
+      "organisation": {
+        "type": "String"
+      }
+    }
+  },
+  "authNoSession": "session absente de la réponse",
+  "billUnexpectedResponse": "réponse inattendue du service de paiement",
+  "errorServerGeneric": "Le serveur a refusé l’opération."
+}

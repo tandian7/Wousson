@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
@@ -77,10 +78,8 @@ class _FinanceBody extends ConsumerWidget {
               child: WoussonLoader.inline(),
             ),
             error: (error, _) => WoussonErrorState(
-              title: 'Finances indisponibles',
-              description:
-                  'Les chiffres n’ont pas pu être lus. Vérifiez votre '
-                  'connexion, puis réessayez.',
+              title: context.l10n.finUnavailableTitle,
+              description: context.l10n.finUnavailableDescription,
               details: '$error',
               onRetry: () => ref.invalidate(financeMetricsProvider(query)),
             ),
@@ -153,7 +152,7 @@ class _CurrencyBlock extends StatelessWidget {
         ],
 
         _IndicatorCard(
-          label: 'Ventes',
+          label: context.l10n.finSales,
           value: formatAmount(latest.sales, latest.currency),
           icon: Icons.receipt_long_outlined,
           path: '/sales',
@@ -161,7 +160,7 @@ class _CurrencyBlock extends StatelessWidget {
         const SizedBox(height: WoussonSpacing.md),
 
         _IndicatorCard(
-          label: 'Dépenses',
+          label: context.l10n.finExpenses,
           value: formatAmount(latest.expenses, latest.currency),
           icon: Icons.payments_outlined,
           path: '/expenses',
@@ -169,7 +168,7 @@ class _CurrencyBlock extends StatelessWidget {
         const SizedBox(height: WoussonSpacing.md),
 
         _IndicatorCard(
-          label: 'Marge',
+          label: context.l10n.finMargin,
           value: formatAmount(latest.margin, latest.currency),
           // Une marge negative n'est pas une erreur d'affichage : elle se
           // lit en rouge pour qu'on la voie, jamais masquee ni ramenee a
@@ -213,7 +212,7 @@ class _ReceivablesCard extends ConsumerWidget {
       // periode ; celle-ci porte un etat. Sans ce mot, « Creances 4 200 000 »
       // se lit comme « du mois », ce qui est faux, et c'est le genre de
       // faux qu'aucun ecran ne rattrape ensuite.
-      label: 'Total des créances',
+      label: context.l10n.finReceivablesTotal,
       value: outstanding == null ? null : formatAmount(outstanding, currency),
       tone: (outstanding ?? 0) > 0 ? WoussonColors.redAccent : null,
       icon: Icons.request_quote_outlined,
@@ -286,7 +285,7 @@ class _IndicatorCard extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      value ?? 'Non calculé',
+                      value ?? context.l10n.metricNotComputed,
                       maxLines: 1,
                       softWrap: false,
                       style: theme.textTheme.headlineSmall?.copyWith(
@@ -313,10 +312,10 @@ class _EmptyFinance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Aucun mouvement',
-      subtitle: 'Ni vente ni dépense enregistrée sur cette ferme',
+      title: context.l10n.finNoMovementTitle,
+      subtitle: context.l10n.finNoEntryYet,
       child: Text(
-        'Les chiffres apparaîtront dès la première écriture du gestionnaire.',
+        context.l10n.finFiguresWillAppear,
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

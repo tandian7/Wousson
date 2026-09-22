@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
@@ -61,12 +62,10 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
     final population = ref.watch(farmPopulationProvider(farmId));
 
     return population.when(
-      loading: () => const WoussonLoader(message: 'Chargement du cheptel'),
+      loading: () => WoussonLoader(message: context.l10n.lsLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Cheptel indisponible',
-        description:
-            'L’effectif n’a pas pu être lu. Vérifiez votre connexion, puis '
-            'reessayez.',
+        title: context.l10n.lsUnavailableTitle,
+        description: context.l10n.lsUnavailableDescription,
         details: '$error',
         onRetry: () => ref.invalidate(farmPopulationProvider(farmId)),
       ),
@@ -74,12 +73,10 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
         // Rien a declarer tant qu'aucune poule n'est entree. Le bouton
         // serait un piege : la contrainte refuserait la declaration.
         if (current.total == 0 && _confirmation == null) {
-          return const WoussonEmptyState(
+          return WoussonEmptyState(
             icon: Icons.pets_outlined,
-            title: 'Aucune poule',
-            description:
-                'Il n’y a rien à déclarer tant que la mise en place du '
-                'cheptel n’est pas enregistrée.',
+            title: context.l10n.lsNoHenTitle,
+            description: context.l10n.lsNothingToDeclare,
           );
         }
 
@@ -98,7 +95,7 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
               children: <Widget>[
                 if (_confirmation != null) ...<Widget>[
                   WoussonNotification.success(
-                    title: 'Déclaration enregistrée',
+                    title: context.l10n.lsDeclarationSaved,
                     message: _confirmation!,
                     onDismiss: () => setState(() => _confirmation = null),
                   ),
@@ -125,7 +122,7 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _openSheet(farmId),
             icon: const Icon(Icons.add),
-            label: const Text('Mortalité'),
+            label: Text(context.l10n.navMortality),
           ),
         );
       },
@@ -149,13 +146,12 @@ class _MortalityHistory extends ConsumerWidget {
     final events = ref.watch(livestockEventsProvider(farmId));
 
     return WoussonCard(
-      title: 'Mortalités déclarées',
-      subtitle: 'De la plus récente à la plus ancienne',
+      title: context.l10n.lsMortalitiesDeclared,
+      subtitle: context.l10n.prodCollectionsSubtitle,
       child: events.when(
         loading: () => const WoussonLoader.inline(),
         error: (error, _) => Text(
-          'L’historique n’a pas pu être lu. Vous pouvez tout de même '
-          'déclarer une mortalité.',
+          context.l10n.lsMortalityHistoryUnreadable,
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -172,8 +168,7 @@ class _MortalityHistory extends ConsumerWidget {
 
           if (deaths.isEmpty) {
             return Text(
-              'Aucune mortalité déclarée. C’est la bonne nouvelle que cet '
-              'écran peut donner.',
+              context.l10n.lsNoMortality,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -204,9 +199,9 @@ class _MortalityHistory extends ConsumerWidget {
                           // facultative : une poule morte se constate,
                           // savoir pourquoi vient parfois plus tard.
                           <String>[
-                            if (mixed) event.category.label,
+                            if (mixed) event.category.labelIn(context.l10n),
                             event.notes == null || event.notes!.isEmpty
-                                ? 'Cause non précisée'
+                                ? context.l10n.lsCauseUnspecified
                                 : event.notes!,
                           ].join(', '),
                           style: theme.textTheme.bodyMedium?.copyWith(

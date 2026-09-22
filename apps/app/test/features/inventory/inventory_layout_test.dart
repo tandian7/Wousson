@@ -10,6 +10,7 @@ import 'package:wousson/features/inventory/domain/inventory.dart';
 import 'package:wousson/features/inventory/presentation/inventory_screen.dart';
 import 'package:wousson/features/livestock/domain/farm_population.dart';
 import 'package:wousson/features/livestock/presentation/livestock_providers.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// La densite de l'ecran Stocks, et ce qu'il ne perd pas en chemin.
 ///
@@ -109,6 +110,9 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const InventoryScreen(),
         ),

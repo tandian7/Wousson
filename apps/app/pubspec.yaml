@@ -20,6 +20,11 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter:
     sdk: flutter
+  # Deux langues, francais et anglais (ADR-022). Fourni par le SDK : textes
+  # des widgets Material (selecteur de date, dialogues) dans la langue
+  # choisie.
+  flutter_localizations:
+    sdk: flutter
   flutter_riverpod: ^3.3.2
   # Fourni par le SDK, pas telecharge. Sert a une seule ligne de main.dart :
   # servir des adresses Web sans diese, sans quoi les liens d invitation et
@@ -33,8 +38,14 @@ dependencies:
   # `pdf` compose le document, `printing` l imprime et le partage -- et il
   # le fait sur les trois plateformes avec le meme appel. Une piece qui ne
   # sort pas de l ecran ne prouve rien a une banque ni a la DGI.
+  # Pluriels, nombres et dates selon la langue. `any` : la version est
+  # imposee par flutter_localizations, qui l epingle.
+  intl: any
   pdf: ^3.11.3
   printing: ^5.14.2
+  # La langue choisie, gardee par l appareil pour l ecran de connexion
+  # apres une deconnexion. Aucune donnee metier (ADR-022, ADR-008).
+  shared_preferences: ^2.5.5
   supabase_flutter: ^2.17.2
   # Ouvrir le site public depuis l application : guide, centre d aide,
   # informations legales, notes de plateforme. Ces textes vivent dans
@@ -52,6 +63,8 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  # Compile lib/l10n/*.arb en Dart (ADR-022). Voir l10n.yaml.
+  generate: true
   uses-material-design: true
 
   assets:

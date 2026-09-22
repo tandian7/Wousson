@@ -7,23 +7,34 @@
 /// permet d'en ajouter un quatrieme sans toucher a Flutter (ADR-019).
 library;
 
+import '../../../core/i18n/l10n.dart';
+
 /// Statut interne d'un reglement, independant de celui du fournisseur.
 ///
 /// La traduction depuis `checkout.session.completed`, `SUCCESSFUL` ou
 /// `PAYMENT.CAPTURE.COMPLETED` est faite par l'adaptateur, cote serveur.
 enum PaymentStatus {
-  pending('pending', 'En attente'),
-  processing('processing', 'En cours'),
-  succeeded('succeeded', 'Réglé'),
-  failed('failed', 'Échoué'),
-  cancelled('cancelled', 'Annulé'),
-  refunded('refunded', 'Remboursé'),
-  expired('expired', 'Expiré');
+  pending('pending'),
+  processing('processing'),
+  succeeded('succeeded'),
+  failed('failed'),
+  cancelled('cancelled'),
+  refunded('refunded'),
+  expired('expired');
 
-  const PaymentStatus(this.wireName, this.label);
+  const PaymentStatus(this.wireName);
 
   final String wireName;
-  final String label;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    PaymentStatus.pending => l.payStatusPending,
+    PaymentStatus.processing => l.payStatusProcessing,
+    PaymentStatus.succeeded => l.payStatusSucceeded,
+    PaymentStatus.failed => l.payStatusFailed,
+    PaymentStatus.cancelled => l.payStatusCancelled,
+    PaymentStatus.refunded => l.payStatusRefunded,
+    PaymentStatus.expired => l.payStatusExpired,
+  };
 
   /// Une valeur inconnue vaut `null` : on n'invente pas un statut de
   /// paiement, et surtout pas un statut favorable.

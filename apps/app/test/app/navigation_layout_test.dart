@@ -1,11 +1,14 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/shell/navigation_groups.dart';
 import 'package:wousson/app/shell/navigation_layout.dart';
 import 'package:wousson/app/shell/shell_routes.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/core/permissions/access_control.dart';
 import 'package:wousson/core/permissions/access_scope.dart';
 import 'package:wousson/core/permissions/permissions.dart';
 import 'package:wousson/core/permissions/roles.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Proprietes de l'ADR-005, verifiees plutot que relues.
 ///
@@ -66,10 +69,16 @@ void main() {
 
     for (final entry in NavigationLayouts.byRole.entries) {
       test(entry.key, () {
-        final tooLong = entry.value
-            .where((tab) => tab.label.length > maxTabLabel)
-            .map((tab) => '${tab.label} (${tab.label.length})')
-            .toList();
+        // Dans CHAQUE langue : « Production » tient en dix lettres dans
+        // les deux, « Receivables » n'en tiendrait pas.
+        final tooLong = <String>[
+          for (final locale in AppLocalizations.supportedLocales)
+            for (final tab in entry.value)
+              if (tab.label.of(lookupAppLocalizations(locale)).length >
+                  maxTabLabel)
+                '${tab.label.of(lookupAppLocalizations(locale))} '
+                    '(${locale.languageCode})',
+        ];
 
         expect(
           tooLong,
@@ -85,9 +94,10 @@ void main() {
     test('les entrées de la fiche Compte ne sont pas contraintes', () {
       // Verifie que la regle ci-dessus ne s'est pas etendue par accident au
       // reste : ces libelles ont le droit d etre explicites.
+      final fr = lookupAppLocalizations(const Locale('fr'));
       final labels = <String>[
-        for (final entry in AccountSections.all) entry.label,
-        for (final entry in SiteSections.all) entry.label,
+        for (final entry in AccountSections.all) entry.label.of(fr),
+        for (final entry in SiteSections.all) entry.label.of(fr),
       ];
 
       expect(labels.any((l) => l.length > maxTabLabel), isTrue);
@@ -259,7 +269,7 @@ void main() {
       test(role.wireName, () {
         final tabs = tabsFor(accessFor(role));
         expect(tabs.last.path, '/account');
-        expect(tabs.last.label, 'Compte');
+        expect(tabs.last.label, NavLabel.account);
       });
     }
 

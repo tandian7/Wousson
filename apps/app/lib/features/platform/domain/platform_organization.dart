@@ -1,3 +1,4 @@
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/roles.dart';
 import '../../users/domain/invitation.dart';
 
@@ -80,14 +81,18 @@ class PlatformOrganization {
   ///
   /// MEME LISTE QUE `LegalIdentity.missing`, et ce n'est pas un hasard : la
   /// console doit voir exactement ce que le client verra refuser.
-  List<String> get missingLegalMentions => <String>[
-    if (legalName == null) 'la raison sociale',
-    if (taxId == null) 'le NIF',
-    if (tradeRegister == null) 'le RCCM',
-    if (address == null) 'l’adresse',
+  List<String> missingLegalMentionsIn(AppLocalizations l) => <String>[
+    if (legalName == null) l.docMissingLegalName,
+    if (taxId == null) l.docMissingTaxId,
+    if (tradeRegister == null) l.docMissingTradeRegister,
+    if (address == null) l.docMissingAddress,
   ];
 
-  bool get canIssueDocuments => missingLegalMentions.isEmpty;
+  bool get canIssueDocuments =>
+      legalName != null &&
+      taxId != null &&
+      tradeRegister != null &&
+      address != null;
 
   /// Le ou les responsables de l'organisation.
   List<PlatformMember> get managers =>
@@ -150,10 +155,10 @@ class PlatformMember {
   final String? fullName;
   final DateTime? joinedAt;
 
-  String get displayName {
+  String displayNameIn(AppLocalizations l) {
     final name = fullName?.trim();
     if (name != null && name.isNotEmpty) return name;
-    return email?.trim().isNotEmpty ?? false ? email! : 'Compte sans nom';
+    return email?.trim().isNotEmpty ?? false ? email! : l.platNoNameAccount;
   }
 }
 

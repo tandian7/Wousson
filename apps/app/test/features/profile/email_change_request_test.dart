@@ -9,6 +9,7 @@ import 'package:wousson/core/auth/auth_repository.dart';
 import 'package:wousson/features/profile/data/profile_repository.dart';
 import 'package:wousson/features/profile/domain/user_profile.dart';
 import 'package:wousson/features/profile/presentation/settings/security_panel.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Ce que l'ecran envoie quand on demande une nouvelle adresse.
 ///
@@ -44,6 +45,9 @@ void main() {
           profileRepositoryProvider.overrideWithValue(profil),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const Scaffold(
             body: SingleChildScrollView(child: SecurityPanel()),
@@ -179,6 +183,9 @@ class _ProfilEspion implements ProfileRepository {
 
   @override
   Future<UserProfile?> current() async => null;
+
+  @override
+  Future<void> updateLocale(String code) async {}
 
   @override
   Future<void> updateIdentity({String? fullName, String? phone}) async {}

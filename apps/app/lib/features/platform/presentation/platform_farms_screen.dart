@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_card.dart';
@@ -93,23 +94,19 @@ class PlatformFarmsScreen extends ConsumerWidget {
     final farms = ref.watch(platformFarmsProvider);
 
     return farms.when(
-      loading: () => const WoussonLoader(message: 'Chargement des fermes'),
+      loading: () => WoussonLoader(message: context.l10n.platFarmsLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Fermes indisponibles',
-        description:
-            'La liste n’a pas pu être lue. Vérifiez votre connexion, puis '
-            'reessayez.',
+        title: context.l10n.platFarmsUnavailableTitle,
+        description: context.l10n.platListUnavailable,
         details: '$error',
         onRetry: () => ref.invalidate(platformFarmsProvider),
       ),
       data: (rows) {
         if (rows.isEmpty) {
-          return const WoussonEmptyState(
+          return WoussonEmptyState(
             icon: Icons.warehouse_outlined,
-            title: 'Aucune ferme',
-            description:
-                'Aucune organisation cliente n’à encore de ferme. Ouvrez-en '
-                'une depuis la fiche d’une organisation.',
+            title: context.l10n.platNoFarmTitle,
+            description: context.l10n.platNoFarmYet,
           );
         }
 
@@ -122,8 +119,9 @@ class PlatformFarmsScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(WoussonSpacing.lg),
             children: <Widget>[
               Text(
-                '${rows.length} ferme${rows.length > 1 ? 's' : ''} sur la '
-                'plateforme',
+                rows.length > 1
+                    ? context.l10n.platFarmsOnPlatformMany(rows.length)
+                    : context.l10n.platFarmsOnPlatformOne,
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -156,27 +154,31 @@ class _FarmRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           _Field(
-            label: 'Responsable',
+            label: context.l10n.platSupervisor,
             // SANS RESPONSABLE, L'ORGANISATION EST BLOQUEE : personne ne
             // peut inviter ni piloter. C'est la premiere anomalie que
             // l'equipe plateforme doit voir.
             value: row.managers.isEmpty
                 ? null
-                : row.managers.map((m) => m.displayName).join(', '),
-            missing: 'Aucun responsable',
+                : row.managers
+                      .map((m) => m.displayNameIn(context.l10n))
+                      .join(', '),
+            missing: context.l10n.platNoSupervisor,
           ),
           _Field(
-            label: 'Paiement',
+            label: context.l10n.platPayment,
             value: row.subscriptionStatus == null
                 ? null
-                : _statusLabel(row.subscriptionStatus!),
-            missing: 'Aucun abonnement',
+                : _statusLabel(row.subscriptionStatus!, context.l10n),
+            missing: context.l10n.platNoSubscription,
           ),
           const SizedBox(height: WoussonSpacing.xs),
           Row(
             children: <Widget>[
               WoussonBadge(
-                label: row.farm.isActive ? 'Ferme active' : 'Ferme fermée',
+                label: row.farm.isActive
+                    ? context.l10n.platFarmActiveLong
+                    : context.l10n.platFarmClosedLong,
                 tone: row.farm.isActive
                     ? WoussonBadgeTone.positive
                     : WoussonBadgeTone.pending,
@@ -184,7 +186,7 @@ class _FarmRow extends StatelessWidget {
               const SizedBox(width: WoussonSpacing.sm),
               if (row.subscriptionStatus != null)
                 WoussonBadge(
-                  label: _statusLabel(row.subscriptionStatus!),
+                  label: _statusLabel(row.subscriptionStatus!, context.l10n),
                   tone: _statusTone(row.subscriptionStatus!),
                 ),
             ],
@@ -194,13 +196,14 @@ class _FarmRow extends StatelessWidget {
     );
   }
 
-  static String _statusLabel(String status) => switch (status) {
-    'active' => 'À jour',
-    'trialing' => 'Période d’essai',
-    'past_due' => 'En retard',
-    'cancelled' || 'canceled' => 'Résilié',
-    final other => other,
-  };
+  static String _statusLabel(String status, AppLocalizations l) =>
+      switch (status) {
+        'active' => l.platSubUpToDate,
+        'trialing' => l.platSubTrial,
+        'past_due' => l.platSubLate,
+        'cancelled' || 'canceled' => l.platSubCancelled,
+        final other => other,
+      };
 
   static WoussonBadgeTone _statusTone(String status) => switch (status) {
     'active' => WoussonBadgeTone.positive,

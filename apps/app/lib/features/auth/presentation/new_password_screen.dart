@@ -7,8 +7,10 @@ import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/auth/auth_repository.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/brand/wousson_logo.dart';
 import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_language_menu.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 
@@ -91,9 +93,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action:
-              'Le mot de passe n’a pas pu être changé. Le lien a peut-être '
-              'expire : demandez-en un nouveau.',
+          action: context.l10n.newPasswordFailedAction,
         ).message;
       });
     }
@@ -118,9 +118,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
       _done = result is PasswordChanged;
       _error = switch (result) {
         PasswordChanged() => null,
-        PasswordChangeTokenRefused() =>
-          'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau depuis '
-              'l’écran de connexion.',
+        PasswordChangeTokenRefused() => context.l10n.newPasswordLinkUsed,
         PasswordChangeRejected(:final reason) => reason,
         PasswordChangeUnavailable(:final reason) => reason,
       };
@@ -133,48 +131,57 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(WoussonSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const Center(child: WoussonLogo.vertical(height: 56)),
-                  const SizedBox(height: WoussonSpacing.lg),
-                  if (_done)
-                    ..._success(context)
-                  // Le jeton se suffit : on n'attend aucune session, et
-                  // c'est tout l'objet du chemin sans session.
-                  else if (widget.tokenHash != null)
-                    ..._form(context)
-                  else if (session.isLoading)
-                    const Center(child: CircularProgressIndicator())
-                  else if (session.value == null)
-                    ..._expired(context)
-                  else
-                    ..._form(context),
-                ],
+        child: Column(
+          children: <Widget>[
+            // Dans le coin, comme sur l’écran de connexion.
+            const Align(
+              alignment: Alignment.topRight,
+              child: WoussonLanguageMenu(),
+            ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(WoussonSpacing.lg),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const Center(child: WoussonLogo.vertical(height: 56)),
+                        const SizedBox(height: WoussonSpacing.lg),
+                        if (_done)
+                          ..._success(context)
+                        // Le jeton se suffit : on n'attend aucune session, et
+                        // c'est tout l'objet du chemin sans session.
+                        else if (widget.tokenHash != null)
+                          ..._form(context)
+                        else if (session.isLoading)
+                          const Center(child: CircularProgressIndicator())
+                        else if (session.value == null)
+                          ..._expired(context)
+                        else
+                          ..._form(context),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 
   List<Widget> _expired(BuildContext context) => <Widget>[
-    const WoussonNotification.error(
-      title: 'Lien invalide',
-      message:
-          'Ce lien a expiré ou a déjà servi. Demandez-en un nouveau depuis '
-          'l’écran de connexion.',
+    WoussonNotification.error(
+      title: context.l10n.authInvalidLinkTitle,
+      message: context.l10n.newPasswordLinkUsed,
     ),
     const SizedBox(height: WoussonSpacing.lg),
     WoussonButton.primary(
-      label: 'Retour à la connexion',
+      label: context.l10n.authBackToSignIn,
       expanded: true,
       onPressed: () => context.go('/sign-in'),
     ),
@@ -187,15 +194,16 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
 
     return <Widget>[
       WoussonNotification.success(
-        title: 'Mot de passe change',
+        title: context.l10n.newPasswordDoneTitle,
         message: byToken
-            ? 'Toutes les sessions du compte ont été fermées. '
-                  'Connectez-vous avec votre nouveau mot de passe.'
-            : 'Vous pouvez désormais vous connecter avec.',
+            ? context.l10n.newPasswordDoneByToken
+            : context.l10n.newPasswordDoneInSession,
       ),
       const SizedBox(height: WoussonSpacing.lg),
       WoussonButton.primary(
-        label: byToken ? 'Se connecter' : 'Continuer',
+        label: byToken
+            ? context.l10n.signInButton
+            : context.l10n.commonContinue,
         expanded: true,
         onPressed: () => context.go(byToken ? '/sign-in' : '/'),
       ),
@@ -213,14 +221,13 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              'Nouveau mot de passe',
+              context.l10n.newPasswordTitle,
               style: theme.textTheme.titleMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: WoussonSpacing.xs),
             Text(
-              'Choisissez un mot de passe d’au moins $_minimumLength '
-              'caracteres.',
+              context.l10n.newPasswordHint(_minimumLength),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
@@ -229,7 +236,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonTextField(
-              label: 'Nouveau mot de passe',
+              label: context.l10n.newPasswordTitle,
               controller: _passwordController,
               enabled: !_submitting,
               obscureText: _obscure,
@@ -243,13 +250,15 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
                       : Icons.visibility_off_outlined,
                   size: 20,
                 ),
-                tooltip: _obscure ? 'Afficher' : 'Masquer',
+                tooltip: _obscure
+                    ? context.l10n.passwordShow
+                    : context.l10n.passwordHide,
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
               validator: (value) {
                 final text = value ?? '';
                 if (text.length < _minimumLength) {
-                  return '$_minimumLength caractères au minimum.';
+                  return context.l10n.newPasswordTooShort(_minimumLength);
                 }
                 return null;
               },
@@ -257,7 +266,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Confirmer',
+              label: context.l10n.commonConfirm,
               controller: _confirmController,
               enabled: !_submitting,
               obscureText: _obscure,
@@ -269,7 +278,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
               // celui qu'on vient de laisser rentrer.
               validator: (value) => value == _passwordController.text
                   ? null
-                  : 'Les deux saisies ne correspondent pas.',
+                  : context.l10n.newPasswordMismatch,
             ),
 
             if (_error != null) ...<Widget>[
@@ -282,7 +291,7 @@ class _NewPasswordScreenState extends ConsumerState<NewPasswordScreen> {
 
             const SizedBox(height: WoussonSpacing.lg),
             WoussonButton.primary(
-              label: 'Enregistrer',
+              label: context.l10n.commonSave,
               onPressed: _submit,
               loading: _submitting,
               expanded: true,

@@ -1,21 +1,43 @@
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 
 /// Poussin ou pondeuse. Miroir de l'enum PostgreSQL `livestock_category`.
 ///
 /// La poulette compte en poussin jusqu'a sa mise en ponte (ADR-021).
 enum LivestockCategory {
-  chick('chick', 'Poussins', 'poussin', 'poussins'),
-  layer('layer', 'Pondeuses', 'pondeuse', 'pondeuses');
+  chick('chick'),
+  layer('layer');
 
-  const LivestockCategory(this.wireName, this.label, this.one, this.many);
+  const LivestockCategory(this.wireName);
 
   final String wireName;
-  final String label;
-  final String one;
-  final String many;
 
-  /// « 1 poussin », « 3 183 poussins ».
-  String count(int n) => '${formatInteger(n)} ${n.abs() <= 1 ? one : many}';
+  /// « Poussins », « Pondeuses ».
+  String labelIn(AppLocalizations l) => switch (this) {
+    LivestockCategory.chick => l.catChicks,
+    LivestockCategory.layer => l.catLayers,
+  };
+
+  String oneIn(AppLocalizations l) => switch (this) {
+    LivestockCategory.chick => l.catChickOne,
+    LivestockCategory.layer => l.catLayerOne,
+  };
+
+  String manyIn(AppLocalizations l) => switch (this) {
+    LivestockCategory.chick => l.catChickMany,
+    LivestockCategory.layer => l.catLayerMany,
+  };
+
+  /// « 1 poussin », « 3 183 poussins », « 0 chicks ».
+  ///
+  /// Le singulier ne couvre pas les memes nombres : zero est singulier en
+  /// francais, pluriel en anglais.
+  String countIn(int n, AppLocalizations l) {
+    final singular = l.localeName.startsWith('en')
+        ? n.abs() == 1
+        : n.abs() <= 1;
+    return '${formatInteger(n)} ${singular ? oneIn(l) : manyIn(l)}';
+  }
 
   static LivestockCategory fromWire(String value) => values.firstWhere(
     (category) => category.wireName == value,
