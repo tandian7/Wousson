@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/i18n/l10n.dart';
+
 /// L'identite legale de l'exploitation, telle qu'elle doit figurer en tete
 /// de chaque piece qu'elle emet.
 ///
@@ -65,14 +67,18 @@ class LegalIdentity {
   /// identifiable ni NIF n'est pas une facture allegee : c'est un bout de
   /// papier. On les nomme une par une pour que l'ecran dise quoi demander a
   /// Wousson, plutot qu'un refus global que personne ne sait lever.
-  List<String> get missing => <String>[
-    if (legalName == null) 'la raison sociale',
-    if (taxId == null) 'le NIF',
-    if (tradeRegister == null) 'le RCCM',
-    if (address == null) 'l’adresse',
+  List<String> missingIn(AppLocalizations l) => <String>[
+    if (legalName == null) l.docMissingLegalName,
+    if (taxId == null) l.docMissingTaxId,
+    if (tradeRegister == null) l.docMissingTradeRegister,
+    if (address == null) l.docMissingAddress,
   ];
 
-  bool get isComplete => missing.isEmpty;
+  bool get isComplete =>
+      legalName != null &&
+      taxId != null &&
+      tradeRegister != null &&
+      address != null;
 
   static String? _clean(Object? value) {
     if (value is! String) return null;

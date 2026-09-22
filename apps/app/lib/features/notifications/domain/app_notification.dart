@@ -1,28 +1,27 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/i18n/l10n.dart';
+
 /// Ce qui declenche une alerte.
 ///
 /// LES TROIS VALEURS SONT CELLES DE POSTGRESQL, au caractere pres. Le type
 /// `notification_kind` les borne cote serveur ; ici on ne fait que les
 /// nommer pour l'ecran.
 enum NotificationKind {
-  inventoryLow('inventory_low', 'Rupture de stock', Icons.inventory_2_outlined),
-  receivableOverdue(
-    'receivable_overdue',
-    'Créance en retard',
-    Icons.request_quote_outlined,
-  ),
-  collectionMissing(
-    'collection_missing',
-    'Collecte non saisie',
-    Icons.egg_outlined,
-  );
+  inventoryLow('inventory_low', Icons.inventory_2_outlined),
+  receivableOverdue('receivable_overdue', Icons.request_quote_outlined),
+  collectionMissing('collection_missing', Icons.egg_outlined);
 
-  const NotificationKind(this.wireName, this.label, this.icon);
+  const NotificationKind(this.wireName, this.icon);
 
   final String wireName;
-  final String label;
   final IconData icon;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    NotificationKind.inventoryLow => l.notifKindInventoryLow,
+    NotificationKind.receivableOverdue => l.notifKindReceivableOverdue,
+    NotificationKind.collectionMissing => l.notifKindCollectionMissing,
+  };
 
   /// Lit une valeur venue de l'API.
   ///
@@ -39,14 +38,19 @@ enum NotificationKind {
 
 /// Par ou l'alerte part.
 enum NotificationChannel {
-  inApp('in_app', 'Application'),
-  email('email', 'E-mail'),
-  sms('sms', 'SMS');
+  inApp('in_app'),
+  email('email'),
+  sms('sms');
 
-  const NotificationChannel(this.wireName, this.label);
+  const NotificationChannel(this.wireName);
 
   final String wireName;
-  final String label;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    NotificationChannel.inApp => l.notifChannelInApp,
+    NotificationChannel.email => l.notifChannelEmail,
+    NotificationChannel.sms => l.notifChannelSms,
+  };
 
   /// Seul le canal interne est en service.
   ///

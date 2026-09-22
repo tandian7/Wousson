@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/wousson_colors.dart';
 import '../../app/theme/wousson_theme.dart';
+import '../../core/i18n/l10n.dart';
 
 /// Compteur a gros boutons, pour la saisie de terrain.
 ///
@@ -146,7 +147,8 @@ class _WoussonCounterState extends State<WoussonCounter> {
             _CounterButton(
               icon: Icons.remove,
               dimension: w.size.button,
-              semanticLabel: 'Diminuer${w.label == null ? '' : ' ${w.label}'}',
+              semanticLabel:
+                  '${context.l10n.commonDecrease}${w.label == null ? '' : ' ${w.label}'}',
               onPressed: w.enabled && w.value - w.step >= w.minimum
                   ? () => w.onChanged(w.value - w.step)
                   : null,
@@ -182,7 +184,8 @@ class _WoussonCounterState extends State<WoussonCounter> {
             _CounterButton(
               icon: Icons.add,
               dimension: w.size.button,
-              semanticLabel: 'Augmenter${w.label == null ? '' : ' ${w.label}'}',
+              semanticLabel:
+                  '${context.l10n.commonIncrease}${w.label == null ? '' : ' ${w.label}'}',
               onPressed: w.enabled && w.value + w.step <= w.maximum
                   ? () => w.onChanged(w.value + w.step)
                   : null,

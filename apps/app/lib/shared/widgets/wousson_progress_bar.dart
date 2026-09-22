@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/wousson_colors.dart';
 import '../../app/theme/wousson_theme.dart';
+import '../../core/i18n/l10n.dart';
 
 /// Barre de progression.
 ///
@@ -55,7 +56,7 @@ class WoussonProgressBar extends StatelessWidget {
                   ),
                 if (_determinate && showPercentage)
                   Text(
-                    '${(clamped! * 100).round()} %',
+                    context.l10n.commonPercent((clamped! * 100).round()),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: color,
                       fontWeight: FontWeight.w600,

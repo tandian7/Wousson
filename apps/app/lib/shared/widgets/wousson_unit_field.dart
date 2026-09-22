@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/i18n/l10n.dart';
 import '../models/measurement_unit.dart';
 
 /// Choix d'une unite de mesure.
@@ -17,7 +18,7 @@ class WoussonUnitField extends StatelessWidget {
   const WoussonUnitField({
     required this.value,
     required this.onChanged,
-    this.label = 'Unité',
+    this.label,
     this.enabled = true,
     super.key,
   });
@@ -26,7 +27,9 @@ class WoussonUnitField extends StatelessWidget {
   final String value;
 
   final ValueChanged<String> onChanged;
-  final String label;
+
+  /// `null` : « Unité », dans la langue de l'interface.
+  final String? label;
   final bool enabled;
 
   @override
@@ -37,7 +40,7 @@ class WoussonUnitField extends StatelessWidget {
       initialValue: options.contains(value) ? value : options.first,
       isExpanded: true,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: label ?? context.l10n.unitFieldLabel,
         border: const OutlineInputBorder(),
       ),
       items: <DropdownMenuItem<String>>[
@@ -45,7 +48,7 @@ class WoussonUnitField extends StatelessWidget {
           DropdownMenuItem<String>(
             value: option,
             child: Text(
-              MeasurementUnit.labelFor(option),
+              MeasurementUnit.labelFor(option, context.l10n),
               overflow: TextOverflow.ellipsis,
             ),
           ),

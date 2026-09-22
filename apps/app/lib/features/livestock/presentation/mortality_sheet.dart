@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -61,7 +62,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
   Future<void> _submit() async {
     final organizationId = ref.read(userContextProvider).value?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = context.l10n.prodOrgUnknown);
       return;
     }
 
@@ -91,8 +92,9 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
 
       if (!mounted) return;
       Navigator.of(context).pop(
-        'Effectif restant : '
-        '${_category.count(population.countOf(_category))}.',
+        context.l10n.lsRemaining(
+          _category.countIn(population.countOf(_category), context.l10n),
+        ),
       );
     } on Object catch (error) {
       if (!mounted) return;
@@ -100,7 +102,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La déclaration n’a pas pu être enregistrée.',
+          action: context.l10n.lsMortalityFailedAction,
         ).message;
       });
     }
@@ -127,12 +129,19 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Déclarer une mortalité', style: theme.textTheme.titleMedium),
+            Text(
+              context.l10n.lsDeclareMortality,
+              style: theme.textTheme.titleMedium,
+            ),
             if (population != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
-                'Effectif présent : '
-                '${_category.count(population.countOf(_category))}.',
+                context.l10n.lsPresent(
+                  _category.countIn(
+                    population.countOf(_category),
+                    context.l10n,
+                  ),
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -153,7 +162,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
             ],
 
             WoussonDateField(
-              label: 'Jour de la mortalité',
+              label: context.l10n.lsMortalityDay,
               value: _occurredOn,
               enabled: !_submitting,
               onPicked: (day) => setState(() => _occurredOn = day),
@@ -162,8 +171,8 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
 
             WoussonCounter(
               label: switch (_category) {
-                LivestockCategory.layer => 'Combien de pondeuses mortes',
-                LivestockCategory.chick => 'Combien de poussins morts',
+                LivestockCategory.layer => context.l10n.lsHowManyLayersDied,
+                LivestockCategory.chick => context.l10n.lsHowManyChicksDied,
               },
               value: _quantity,
               // Declarer zero mortalite n'est pas une declaration.
@@ -180,7 +189,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
             if (causes.isNotEmpty) ...<Widget>[
               const SizedBox(height: WoussonSpacing.lg),
               Text(
-                'Cause présumée',
+                context.l10n.lsSuspectedCause,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -213,7 +222,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.action(
-              label: 'Déclarer',
+              label: context.l10n.lsDeclare,
               icon: Icons.check,
               expanded: true,
               loading: _submitting,

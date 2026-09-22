@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/i18n/l10n.dart';
+
 /// Maille d'agregation : jour, semaine, mois, annee.
 ///
 /// Miroir de l'enum PostgreSQL `period_grain`. Voir ADR-010.
@@ -14,20 +16,28 @@ import 'package:flutter/foundation.dart';
 /// l'application ne l'envoie simplement plus. Le jour ou la semaine
 /// reviendrait, il suffirait de rajouter la ligne ci-dessous.
 enum PeriodGrain {
-  day('day', 'Jour', 'Aujourd’hui'),
-  month('month', 'Mois', 'Ce mois-ci'),
-  year('year', 'Année', 'Cette année');
+  day('day'),
+  month('month'),
+  year('year');
 
-  const PeriodGrain(this.wireName, this.label, this.currentLabel);
+  const PeriodGrain(this.wireName);
 
   /// Nom attendu par PostgreSQL. Une divergence ferait echouer l'appel.
   final String wireName;
 
-  /// Libelle du selecteur : « Jour », « Semaine »...
-  final String label;
+  /// Libelle du selecteur : « Jour », « Mois »...
+  String labelIn(AppLocalizations l) => switch (this) {
+    PeriodGrain.day => l.periodDay,
+    PeriodGrain.month => l.periodMonth,
+    PeriodGrain.year => l.periodYear,
+  };
 
-  /// Libelle de la periode en cours : « Aujourd hui », « Cette semaine »...
-  final String currentLabel;
+  /// Libelle de la periode en cours : « Aujourd hui », « Ce mois-ci »...
+  String currentLabelIn(AppLocalizations l) => switch (this) {
+    PeriodGrain.day => l.periodToday,
+    PeriodGrain.month => l.periodThisMonth,
+    PeriodGrain.year => l.periodThisYear,
+  };
 
   static PeriodGrain fromWire(String value) => values.firstWhere(
     (grain) => grain.wireName == value,

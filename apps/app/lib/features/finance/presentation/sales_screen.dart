@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -53,12 +54,10 @@ class _SalesBody extends ConsumerWidget {
 
     return Scaffold(
       body: sales.when(
-        loading: () => const WoussonLoader(message: 'Chargement des ventes'),
+        loading: () => WoussonLoader(message: context.l10n.finSaleLoading),
         error: (error, _) => WoussonErrorState(
-          title: 'Ventes indisponibles',
-          description:
-              'Les ventes n’ont pas pu être lues. Vérifiez votre connexion, '
-              'puis réessayez.',
+          title: context.l10n.finSaleUnavailableTitle,
+          description: context.l10n.finSaleUnavailableDescription,
           details: '$error',
           onRetry: () => ref.invalidate(salesProvider(farmId)),
         ),
@@ -66,11 +65,9 @@ class _SalesBody extends ConsumerWidget {
           if (list.isEmpty) {
             return WoussonEmptyState(
               icon: Icons.receipt_long_outlined,
-              title: 'Aucune vente',
-              description:
-                  'Œufs, poules de réforme, fiente. Le client se saisit au '
-                  'moment de la vente.',
-              actionLabel: canWrite ? 'Enregistrer une vente' : null,
+              title: context.l10n.finSaleNoneTitle,
+              description: context.l10n.finSaleNoneDescription,
+              actionLabel: canWrite ? context.l10n.finRecordSale : null,
               onAction: canWrite ? () => _open(context, farmId) : null,
             );
           }
@@ -103,7 +100,7 @@ class _SalesBody extends ConsumerWidget {
           ? FloatingActionButton.extended(
               onPressed: () => _open(context, farmId),
               icon: const Icon(Icons.add),
-              label: const Text('Vente'),
+              label: Text(context.l10n.finSaleShort),
             )
           : null,
     );
@@ -166,7 +163,7 @@ class _SaleCard extends StatelessWidget {
                   // separateur et de « Oeufs ». L'unite dit deja ce qui
                   // est vendu quand elle lui est propre ; repeter le
                   // produit ajoutait un mot sans ajouter une information.
-                  _describeSale(sale),
+                  _describeSale(sale, context.l10n),
                   style: theme.textTheme.bodyLarge,
                 ),
               ),
@@ -190,7 +187,7 @@ class _SaleCard extends StatelessWidget {
               if (sale.customerName != null)
                 Expanded(
                   child: Text(
-                    ', vendu à ${sale.customerName}',
+                    context.l10n.finSoldTo(sale.customerName!),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -240,7 +237,7 @@ class _SaleCard extends StatelessWidget {
                 ),
                 const SizedBox(width: WoussonSpacing.xs),
                 Text(
-                  '${formatMonth(sale.occurredOn)} est clôturé',
+                  context.l10n.finMonthClosed(formatMonth(sale.occurredOn)),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -251,8 +248,9 @@ class _SaleCard extends StatelessWidget {
           if (owing) ...<Widget>[
             const SizedBox(height: WoussonSpacing.xs),
             Text(
-              'Reste dû : '
-              '${formatAmount(balance!.outstanding, balance!.currency)}',
+              context.l10n.finOutstanding(
+                formatAmount(balance!.outstanding, balance!.currency),
+              ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.redAccent,
               ),
@@ -304,7 +302,7 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
     final cancelled = widget.sale.status == FinancialStatus.cancelled;
 
     return PopupMenuButton<_SaleAction>(
-      tooltip: 'Actions',
+      tooltip: context.l10n.finActions,
       icon: const Icon(
         Icons.more_vert,
         size: 20,
@@ -312,19 +310,19 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
       ),
       onSelected: _run,
       itemBuilder: (context) => <PopupMenuEntry<_SaleAction>>[
-        const PopupMenuItem<_SaleAction>(
+        PopupMenuItem<_SaleAction>(
           value: _SaleAction.edit,
-          child: Text('Corriger'),
+          child: Text(context.l10n.finCorrect),
         ),
         if (cancelled)
-          const PopupMenuItem<_SaleAction>(
+          PopupMenuItem<_SaleAction>(
             value: _SaleAction.restore,
-            child: Text('Rétablir'),
+            child: Text(context.l10n.finRestore),
           )
         else
-          const PopupMenuItem<_SaleAction>(
+          PopupMenuItem<_SaleAction>(
             value: _SaleAction.cancel,
-            child: Text('Annuler la vente'),
+            child: Text(context.l10n.finCancelSale),
           ),
       ],
     );
@@ -344,20 +342,16 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
       final accepted = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Annuler cette vente ?'),
-          content: const Text(
-            'Elle sortira du chiffre d’affaires et des créances. Elle '
-            'restera visible dans la liste : une vente ne s’efface pas, et '
-            'son numéro de facture reste émis.',
-          ),
+          title: Text(context.l10n.finCancelSaleQuestion),
+          content: Text(context.l10n.finCancelSaleExplanation),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Revenir'),
+              child: Text(context.l10n.finGoBack),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Annuler la vente'),
+              child: Text(context.l10n.finCancelSale),
             ),
           ],
         ),
@@ -388,7 +382,7 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
           content: Text(
             describeFailure(
               error,
-              action: 'La vente n’a pas pu être modifiée.',
+              action: context.l10n.finSaleUpdateFailedAction,
             ).message,
           ),
         ),
@@ -416,26 +410,26 @@ class _SettlementBadge extends StatelessWidget {
     // Pas de solde : la vente est en brouillon, donc absente de la vue des
     // creances. On ne dit ni « payee » ni « due », on dit ce qu'elle est.
     if (b == null) {
-      return const WoussonBadge(
-        label: 'Brouillon',
+      return WoussonBadge(
+        label: context.l10n.finBadgeDraft,
         tone: WoussonBadgeTone.neutral,
       );
     }
 
     if (b.isSettled) {
-      return const WoussonBadge(
-        label: 'Payée',
+      return WoussonBadge(
+        label: context.l10n.finBadgePaid,
         tone: WoussonBadgeTone.positive,
       );
     }
     if (b.isPartial) {
-      return const WoussonBadge(
-        label: 'Partielle',
+      return WoussonBadge(
+        label: context.l10n.finBadgePartial,
         tone: WoussonBadgeTone.pending,
       );
     }
-    return const WoussonBadge(
-      label: 'À crédit',
+    return WoussonBadge(
+      label: context.l10n.finBadgeCredit,
       tone: WoussonBadgeTone.critical,
     );
   }
@@ -447,8 +441,8 @@ class _SettlementBadge extends StatelessWidget {
 /// « poules » designent deja ce qui est vendu ; « 40 kg », non, il faut
 /// alors dire de quoi. La regle est la meme partout : on n'ecrit pas deux
 /// fois la meme information de part et d'autre d'un separateur.
-String _describeSale(Sale sale) {
-  final quantity = MeasurementUnit.describe(sale.quantity, sale.unit);
+String _describeSale(Sale sale, AppLocalizations l) {
+  final quantity = MeasurementUnit.describe(sale.quantity, sale.unit, l);
   final unit = MeasurementUnit.fromWire(sale.unit);
 
   final speaksForItself =
@@ -456,10 +450,13 @@ String _describeSale(Sale sale) {
 
   if (speaksForItself) return quantity;
 
-  // « 40 kg d oeufs », pas « 40 kg de oeufs ». L'elision se fait ici parce
-  // que le libelle du produit vient d'un enum, pas d'une phrase.
-  final produit = sale.type.label.toLowerCase();
-  final elide = <String>['a', 'e', 'i', 'o', 'u', 'y'].contains(produit[0]);
+  // « 40 kg d’œufs », pas « 40 kg de œufs ». L'elision se fait ici parce
+  // que le libelle du produit vient d'un enum, pas d'une phrase ; en
+  // anglais, les deux cles disent « of ».
+  final produit = sale.type.labelIn(l).toLowerCase();
+  final elide = 'aeiouyœéèêàâh'.contains(produit[0]);
 
-  return '$quantity ${elide ? "d" : "de"} $produit';
+  return elide
+      ? l.finQuantityOfVowel(quantity, produit)
+      : l.finQuantityOf(quantity, produit);
 }

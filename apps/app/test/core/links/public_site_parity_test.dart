@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/core/i18n/app_language.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/core/links/public_site.dart';
 
 /// Contrat entre l'application et le site public.
@@ -173,7 +175,11 @@ void main() {
     const site = PublicSite(baseUrl: 'https://wousson.com');
 
     expect(
-      site.explain(PublicSiteFailure.notOpened, PublicSitePage.legal),
+      site.explain(
+        PublicSiteFailure.notOpened,
+        PublicSitePage.legal,
+        lookupAppLocalizations(const Locale('fr')),
+      ),
       contains('https://wousson.com/informations-legales'),
     );
   });

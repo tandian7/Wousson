@@ -8,6 +8,7 @@ import '../../../app/providers.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/brand/wousson_logo.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_loader.dart';
@@ -197,6 +198,7 @@ class _AcceptInvitationScreenState
   /// parcours interrompu avant d'aboutir : tant que `accept_invitation`
   /// n'a pas repondu, elle reste `pending` et le lien reste bon.
   Future<void> _submit() async {
+    final l10n = context.l10n;
     setState(() {
       _submitting = true;
       _error = null;
@@ -206,10 +208,7 @@ class _AcceptInvitationScreenState
       try {
         await ref.read(authRepositoryProvider).updatePassword(_password.text);
       } on Object {
-        _stop(
-          'Votre mot de passe n’a pas pu être enregistré. Réessayez : c’est '
-          'lui qui vous permettra de revenir.',
-        );
+        _stop(l10n.accPasswordNotSaved);
         return;
       }
 
@@ -221,10 +220,7 @@ class _AcceptInvitationScreenState
               phone: _phone.text,
             );
       } on Object {
-        _stop(
-          'Votre nom n’a pas pu être enregistré. Réessayez : c’est lui qui '
-          'signera vos saisies aupres de votre équipe.',
-        );
+        _stop(l10n.accNameNotSaved);
         return;
       }
     }
@@ -265,22 +261,14 @@ class _AcceptInvitationScreenState
   }
 
   /// Ce que l'invite doit faire, pas seulement ce qui a rate.
-  static String _explain(InvitationRefusal reason) => switch (reason) {
-    InvitationRefusal.unknownOrOtherAccount =>
-      'Cette invitation ne concerne pas ce compte, ou elle n’existe plus. '
-          'Vérifiez que vous êtes connecte avec l’adresse invitée.',
-    InvitationRefusal.expired =>
-      'Cette invitation a expiré. Demandez-en une nouvelle au responsable '
-          'de votre organisation.',
-    InvitationRefusal.alreadyUsed =>
-      'Cette invitation a déjà été utilisée. Vous êtes sans doute déjà '
-          'membre : connectez-vous simplement.',
-    InvitationRefusal.otherOrganization =>
-      'Ce compte appartient déjà à une autre organisation. Faites-vous '
-          'retirer de celle-ci, ou utilisez une autre adresse.',
-    InvitationRefusal.unavailable =>
-      'Serveur injoignable. Vérifiez votre connexion et réessayez.',
-  };
+  static String _explain(InvitationRefusal reason, AppLocalizations l) =>
+      switch (reason) {
+        InvitationRefusal.unknownOrOtherAccount => l.accWrongAccount,
+        InvitationRefusal.expired => l.accExpired,
+        InvitationRefusal.alreadyUsed => l.accAlreadyUsed,
+        InvitationRefusal.otherOrganization => l.accOtherOrganisation,
+        InvitationRefusal.unavailable => l.serverUnreachable,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -339,14 +327,14 @@ class _AcceptInvitationScreenState
     final invitation = _invitation!;
     final lines = <String>[
       if (invitation.organizationName != null) invitation.organizationName!,
-      roleLabel(invitation.role),
+      roleLabel(invitation.role, context.l10n),
       if (invitation.farmName != null) invitation.farmName!,
     ];
 
     // Ton neutre par defaut : ce n'est ni un succes ni un echec, c'est ce
     // qu'on lui propose.
     return WoussonNotification(
-      title: 'Votre invitation',
+      title: context.l10n.accTitle,
       message: lines.join(' - '),
     );
   }
@@ -360,7 +348,7 @@ class _AcceptInvitationScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Adresse',
+          context.l10n.accAddress,
           style: theme.textTheme.labelMedium?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -373,8 +361,8 @@ class _AcceptInvitationScreenState
 
   List<Widget> _body(BuildContext context) {
     return switch (_step) {
-      _Step.reading => const <Widget>[
-        WoussonLoader(message: 'Vérification de votre invitation'),
+      _Step.reading => <Widget>[
+        WoussonLoader(message: context.l10n.accChecking),
       ],
 
       // Le lien n'a pas ouvert de session : deja consomme par un antivirus
@@ -383,15 +371,13 @@ class _AcceptInvitationScreenState
       // et le routeur ramene ici juste apres.
       _Step.signInFirst => <Widget>[
         WoussonNotification.error(
-          title: 'Connexion requise',
-          message:
-              'Ce lien n’a pas ouvert de session. Connectez-vous avec l '
-              'adresse invitée : votre invitation vous attend.',
+          title: context.l10n.accSignInRequiredTitle,
+          message: context.l10n.accSignInRequired,
         ),
         const SizedBox(height: WoussonSpacing.lg),
         if (widget.token != null && widget.token!.isNotEmpty)
           WoussonButton.primary(
-            label: 'Se connecter',
+            label: context.l10n.signInButton,
             expanded: true,
             onPressed: () => context.go(signInWithInvitation(widget.token!)),
           ),
@@ -401,7 +387,7 @@ class _AcceptInvitationScreenState
         _offer(),
         const SizedBox(height: WoussonSpacing.lg),
         Text(
-          'Créer votre compte',
+          context.l10n.accCreateAccount,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: WoussonSpacing.md),
@@ -409,21 +395,21 @@ class _AcceptInvitationScreenState
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _firstName,
-          label: 'Prénom',
+          label: context.l10n.commonFirstName,
           enabled: !_submitting,
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _lastName,
-          label: 'Nom',
+          label: context.l10n.commonLastName,
           enabled: !_submitting,
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _phone,
-          label: 'Téléphone',
+          label: context.l10n.commonPhone,
           helper: 'Facultatif.',
           keyboardType: TextInputType.phone,
           enabled: !_submitting,
@@ -431,10 +417,8 @@ class _AcceptInvitationScreenState
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _password,
-          label: 'Mot de passe',
-          helper:
-              '$_minimumPassword caractères au minimum. C’est lui qui vous '
-              'permettra de revenir.',
+          label: context.l10n.accPassword,
+          helper: context.l10n.accPasswordHelper(_minimumPassword),
           obscureText: true,
           enabled: !_submitting,
           onChanged: (_) => setState(() {}),
@@ -442,8 +426,8 @@ class _AcceptInvitationScreenState
         const SizedBox(height: WoussonSpacing.md),
         WoussonTextField(
           controller: _passwordAgain,
-          label: 'Confirmer le mot de passe',
-          helper: _passwordsDiffer ? 'Les deux saisies different.' : null,
+          label: context.l10n.accConfirmPassword,
+          helper: _passwordsDiffer ? context.l10n.passwordEntriesDiffer : null,
           obscureText: true,
           enabled: !_submitting,
           onChanged: (_) => setState(() {}),
@@ -454,7 +438,7 @@ class _AcceptInvitationScreenState
         ],
         const SizedBox(height: WoussonSpacing.lg),
         WoussonButton.primary(
-          label: 'Créer mon compte',
+          label: context.l10n.accCreateMyAccount,
           expanded: true,
           loading: _submitting,
           onPressed: _formComplete && !_submitting ? _submit : null,
@@ -473,7 +457,7 @@ class _AcceptInvitationScreenState
         ],
         const SizedBox(height: WoussonSpacing.lg),
         WoussonButton.primary(
-          label: 'Rejoindre',
+          label: context.l10n.accJoin,
           expanded: true,
           loading: _submitting,
           onPressed: _submitting ? null : _submit,
@@ -482,14 +466,14 @@ class _AcceptInvitationScreenState
 
       _Step.joined => <Widget>[
         WoussonNotification.success(
-          title: 'Bienvenue',
+          title: context.l10n.accWelcome,
           message: _organizationJoined == null
-              ? 'Vous avez rejoint votre organisation.'
-              : 'Vous avez rejoint $_organizationJoined.',
+              ? context.l10n.accJoinedYours
+              : context.l10n.accJoinedNamed(_organizationJoined!),
         ),
         const SizedBox(height: WoussonSpacing.lg),
         WoussonButton.primary(
-          label: 'Ouvrir mon espace',
+          label: context.l10n.accOpenSpace,
           expanded: true,
           onPressed: () => context.go(AppRoutes.root),
         ),
@@ -497,12 +481,15 @@ class _AcceptInvitationScreenState
 
       _Step.failed => <Widget>[
         WoussonNotification.error(
-          title: 'Invitation non acceptée',
-          message: _explain(_refusal ?? InvitationRefusal.unavailable),
+          title: context.l10n.accNotAccepted,
+          message: _explain(
+            _refusal ?? InvitationRefusal.unavailable,
+            context.l10n,
+          ),
         ),
         const SizedBox(height: WoussonSpacing.lg),
         WoussonButton.secondary(
-          label: 'Aller à la connexion',
+          label: context.l10n.routerUnknownAction,
           expanded: true,
           onPressed: () => context.go(AppRoutes.signIn),
         ),

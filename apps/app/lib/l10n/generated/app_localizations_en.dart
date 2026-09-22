@@ -109,4 +109,3529 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetDone => 'Done';
+
+  @override
+  String get navAccount => 'Account';
+
+  @override
+  String get navCollection => 'Collection';
+
+  @override
+  String get navStock => 'Stock';
+
+  @override
+  String get navSales => 'Sales';
+
+  @override
+  String get navExpenses => 'Expenses';
+
+  @override
+  String get navFlock => 'Flock';
+
+  @override
+  String get navFinances => 'Finances';
+
+  @override
+  String get navProduction => 'Production';
+
+  @override
+  String get navCustomers => 'Customers';
+
+  @override
+  String get navCustomer => 'Customer';
+
+  @override
+  String get navFarms => 'Farms';
+
+  @override
+  String get navSupport => 'Support';
+
+  @override
+  String get navPayment => 'Payment';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get navHelpCentre => 'Help centre';
+
+  @override
+  String get navUserGuide => 'User guide';
+
+  @override
+  String get navAboutWousson => 'About Wousson';
+
+  @override
+  String get navContact => 'Contact';
+
+  @override
+  String get navLegalNotice => 'Legal notice';
+
+  @override
+  String get navPrivacy => 'Privacy';
+
+  @override
+  String get navTermsShort => 'Terms of use';
+
+  @override
+  String get navLivestock => 'Livestock';
+
+  @override
+  String get navArrivals => 'Arrivals';
+
+  @override
+  String get navMovements => 'Movements';
+
+  @override
+  String get navLaying => 'Laying';
+
+  @override
+  String get navCollections => 'Collections';
+
+  @override
+  String get navHistory => 'History';
+
+  @override
+  String get navDeaths => 'Deaths';
+
+  @override
+  String get navMortality => 'Mortality';
+
+  @override
+  String get navFeed => 'Feed';
+
+  @override
+  String get navInventory => 'Inventory';
+
+  @override
+  String get navOverview => 'Overview';
+
+  @override
+  String get navReceivables => 'Receivables';
+
+  @override
+  String get navMargins => 'Margins';
+
+  @override
+  String get navMonthlyReport => 'Monthly report';
+
+  @override
+  String get navOrganisation => 'Organisation';
+
+  @override
+  String get navUsers => 'Users';
+
+  @override
+  String get navPlatform => 'Platform';
+
+  @override
+  String get navSubscription => 'Subscription';
+
+  @override
+  String get navAlerts => 'Alerts';
+
+  @override
+  String get navMyProfile => 'My profile';
+
+  @override
+  String get navHelpAndSupport => 'Help and support';
+
+  @override
+  String get navPrivacyPolicy => 'Privacy policy';
+
+  @override
+  String get navTermsOfUse => 'Terms of use';
+
+  @override
+  String get navSignOut => 'Sign out';
+
+  @override
+  String get navSignOutFailed => 'Signing out failed.';
+
+  @override
+  String get navExpandMenu => 'Expand the menu';
+
+  @override
+  String get navCollapseMenu => 'Collapse the menu';
+
+  @override
+  String get navContactWousson => 'Contact Wousson';
+
+  @override
+  String get commonRetry => 'Try again';
+
+  @override
+  String get commonLoading => 'Loading';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonDecrease => 'Decrease';
+
+  @override
+  String get commonIncrease => 'Increase';
+
+  @override
+  String commonPercent(int value) {
+    return '$value%';
+  }
+
+  @override
+  String get commonSignOut => 'Sign out';
+
+  @override
+  String get routerUnknownTitle => 'Unknown address';
+
+  @override
+  String get routerUnknownDescription =>
+      'This address does not match any Wousson page. The link may be incomplete.';
+
+  @override
+  String get routerUnknownAction => 'Go to sign in';
+
+  @override
+  String get routerNoAccessTitle => 'No access';
+
+  @override
+  String get routerNoAccessDescription =>
+      'Your account exists but is not attached to any active farm. Contact your organisation’s supervisor.';
+
+  @override
+  String get errorOfflineTitle => 'Server unreachable';
+
+  @override
+  String get errorOfflineDescription =>
+      'The app needs the network to save. Check your connection, then try again without leaving this screen.';
+
+  @override
+  String get errorTechnicalDetail => 'Technical details';
+
+  @override
+  String errorServiceNoResponse(String action) {
+    return '$action The service did not respond.';
+  }
+
+  @override
+  String errorFileNotProcessed(String action) {
+    return '$action The file could not be processed.';
+  }
+
+  @override
+  String errorNetwork(String action) {
+    return '$action The server cannot be reached. Check your connection, then try again.';
+  }
+
+  @override
+  String errorUnexpected(String action) {
+    return '$action Try again; if it happens again, report it to Wousson.';
+  }
+
+  @override
+  String get errorForbidden => 'You are not allowed to perform this action.';
+
+  @override
+  String errorConflict(String action) {
+    return '$action This record already exists.';
+  }
+
+  @override
+  String errorMissing(String action) {
+    return '$action The item does not exist, or it is still linked to something else.';
+  }
+
+  @override
+  String errorValidation(String action) {
+    return '$action One of the values entered is not valid.';
+  }
+
+  @override
+  String errorBusinessRule(String action) {
+    return '$action A business rule does not allow it.';
+  }
+
+  @override
+  String get siteLinkNotOpened => 'Page not opened';
+
+  @override
+  String get siteNotConfigured =>
+      'The Wousson website address is not configured in this installation. Tell your organisation’s supervisor.';
+
+  @override
+  String siteBrowserNotOpenedAt(String address) {
+    return 'The browser did not open. The page is still available at $address';
+  }
+
+  @override
+  String get siteBrowserNotOpened => 'The browser did not open. Try again.';
+
+  @override
+  String get unitTray => 'Tray';
+
+  @override
+  String get unitTrayPlural => 'Trays';
+
+  @override
+  String get unitPiece => 'Unit';
+
+  @override
+  String get unitPiecePlural => 'Units';
+
+  @override
+  String get unitHen => 'Hen';
+
+  @override
+  String get unitHenPlural => 'Hens';
+
+  @override
+  String get unitBag => 'Bag';
+
+  @override
+  String get unitBagPlural => 'Bags';
+
+  @override
+  String get unitKilogram => 'Kilogram (kg)';
+
+  @override
+  String get unitKilogramPlural => 'kg';
+
+  @override
+  String get unitTonne => 'Tonne';
+
+  @override
+  String get unitTonnePlural => 'Tonnes';
+
+  @override
+  String get unitLitre => 'Litre';
+
+  @override
+  String get unitLitrePlural => 'Litres';
+
+  @override
+  String get unitDose => 'Dose';
+
+  @override
+  String get unitDosePlural => 'Doses';
+
+  @override
+  String get unitFieldLabel => 'Unit';
+
+  @override
+  String get authLinkExpired =>
+      'This link has expired or has already been used. Request a new one below.';
+
+  @override
+  String get authLinkInvalid =>
+      'This link is no longer valid. Request a new one below.';
+
+  @override
+  String get authLinkUnusable =>
+      'This link could not be used. Request a new one below.';
+
+  @override
+  String get authSignInFailedAction => 'Sign-in failed.';
+
+  @override
+  String get authRequestNotSentAction => 'The request could not be sent.';
+
+  @override
+  String get authTooManyRequests =>
+      'Too many requests in a short time. Try again in an hour.';
+
+  @override
+  String get authAddressInvalid => 'This address does not look valid.';
+
+  @override
+  String get authRequestNotSentLater =>
+      'The request could not be sent. Try again in a moment.';
+
+  @override
+  String get authPasswordRefused =>
+      'This password is not accepted. Choose another one.';
+
+  @override
+  String get authPasswordNotChanged =>
+      'The password could not be changed. Try again.';
+
+  @override
+  String get authPasswordNotChangedAction =>
+      'The password could not be changed.';
+
+  @override
+  String get authEmailInvalid => 'This is not a valid email address.';
+
+  @override
+  String get authEmailSame => 'This is already your sign-in address.';
+
+  @override
+  String get authEmailTaken =>
+      'This address is already used by another account.';
+
+  @override
+  String get authTooManyEmails =>
+      'Too many emails sent in a short time. Try again in an hour.';
+
+  @override
+  String get authTooManyAttempts =>
+      'Too many attempts in a short time. Try again in a moment.';
+
+  @override
+  String get authSessionExpired =>
+      'Your session has expired. Sign in again, then start over.';
+
+  @override
+  String get authRequestNotSent => 'The request could not be sent. Try again.';
+
+  @override
+  String get authChangeNotConfirmedAction =>
+      'The change could not be confirmed.';
+
+  @override
+  String get authChangeNotConfirmed =>
+      'The change could not be confirmed. Try again.';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get authBackToSignIn => 'Back to sign in';
+
+  @override
+  String get authInvalidLinkTitle => 'Invalid link';
+
+  @override
+  String get emailChangeConfirming => 'Confirming';
+
+  @override
+  String get emailChangeDoneTitle => 'Sign-in address changed';
+
+  @override
+  String get emailChangeDoneNoEmail =>
+      'Your account now uses your new address. Your data, your role and your access are unchanged.';
+
+  @override
+  String emailChangeDoneWithEmail(String email) {
+    return 'You now sign in with $email. Your data, your role and your access are unchanged.';
+  }
+
+  @override
+  String get emailChangeHalfTitle => 'One more link to open';
+
+  @override
+  String get emailChangeHalfMessage =>
+      'This half is confirmed. Your organisation requires a confirmation from both inboxes: open the second link, sent to your old address, to finish. Until then, you sign in with the old address.';
+
+  @override
+  String get emailChangeInvalidMessage =>
+      'This link has expired or has already been used. Your sign-in address has not changed: make the request again from Settings, Security section.';
+
+  @override
+  String get emailChangeFailedTitle => 'Confirmation failed';
+
+  @override
+  String get emailChangeUnchanged => 'Your sign-in address has not changed.';
+
+  @override
+  String get newPasswordFailedAction =>
+      'The password could not be changed. The link may have expired: request a new one.';
+
+  @override
+  String get newPasswordLinkUsed =>
+      'This link has expired or has already been used. Request a new one from the sign-in screen.';
+
+  @override
+  String get newPasswordDoneTitle => 'Password changed';
+
+  @override
+  String get newPasswordDoneByToken =>
+      'All of the account’s sessions have been closed. Sign in with your new password.';
+
+  @override
+  String get newPasswordDoneInSession =>
+      'You can now sign in with this password.';
+
+  @override
+  String get newPasswordTitle => 'New password';
+
+  @override
+  String newPasswordHint(int count) {
+    return 'Choose a password of at least $count characters.';
+  }
+
+  @override
+  String newPasswordTooShort(int count) {
+    return 'At least $count characters.';
+  }
+
+  @override
+  String get newPasswordMismatch => 'The two entries do not match.';
+
+  @override
+  String get commonSaveChanges => 'Save changes';
+
+  @override
+  String get commonSaveFailedAction => 'Saving failed.';
+
+  @override
+  String get commonSaveFailedCheckNetwork =>
+      'Saving failed. Check your connection, then try again.';
+
+  @override
+  String get commonOperationFailedAction => 'The operation failed.';
+
+  @override
+  String get commonOperationFailedCheckNetwork =>
+      'The operation failed. Check your connection, then try again.';
+
+  @override
+  String get commonNotProvided => 'Not provided';
+
+  @override
+  String get commonLastName => 'Last name';
+
+  @override
+  String get commonFirstName => 'First name';
+
+  @override
+  String get commonPhone => 'Phone';
+
+  @override
+  String get commonSignOutFailedAction => 'Signing out failed.';
+
+  @override
+  String get roleFarmManager => 'Supervisor';
+
+  @override
+  String get roleFarmOperator => 'Farm manager';
+
+  @override
+  String get roleNone => 'No role';
+
+  @override
+  String get passwordCurrent => 'Current password';
+
+  @override
+  String get passwordCurrentWrong => 'Current password is incorrect.';
+
+  @override
+  String get passwordCurrentMismatch => 'The current password does not match.';
+
+  @override
+  String get passwordNew => 'New password';
+
+  @override
+  String get passwordChanged => 'Password changed.';
+
+  @override
+  String get passwordChange => 'Change password';
+
+  @override
+  String get passwordMinEight => 'At least eight characters.';
+
+  @override
+  String get passwordConfirmNew => 'Confirm the new password';
+
+  @override
+  String get passwordEntriesDiffer => 'The two entries differ.';
+
+  @override
+  String get passwordChangedOthersSignedOut =>
+      'Your password has been changed and your other devices have been signed out. You stay signed in here.';
+
+  @override
+  String get emailNewSignIn => 'New sign-in address';
+
+  @override
+  String get emailNew => 'New address';
+
+  @override
+  String get emailChange => 'Change address';
+
+  @override
+  String get emailChangeSection => 'Change sign-in address';
+
+  @override
+  String get emailConfirmationHint =>
+      'A confirmation message will be sent there. The old address stays valid until then.';
+
+  @override
+  String emailConfirmationSentUntilOpened(String email) {
+    return 'A confirmation message has been sent to $email. Your current address stays valid until you open it.';
+  }
+
+  @override
+  String emailConfirmationSentOpenLink(String email) {
+    return 'A confirmation message has been sent to $email. Open its link to finish. Until then, you sign in with your current address.';
+  }
+
+  @override
+  String get emailPendingTitle => 'Address change pending';
+
+  @override
+  String emailPendingMessage(String pending, String current) {
+    return 'Open the confirmation link sent to $pending. Until it is opened, sign in with $current.';
+  }
+
+  @override
+  String get emailYourCurrentAddress => 'your current address';
+
+  @override
+  String get accountSettingsTitle => 'Account settings';
+
+  @override
+  String get accountSegmentPassword => 'Password';
+
+  @override
+  String get accountSegmentAddress => 'Address';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileContactDetails => 'Contact details';
+
+  @override
+  String get profileSignInAddress => 'Sign-in address';
+
+  @override
+  String get profileSaved => 'Your details have been saved.';
+
+  @override
+  String get profilePhotoTooHeavy => 'Image too large. Two megabytes at most.';
+
+  @override
+  String get profilePhotoFormat => 'Format not accepted. JPEG, PNG or WebP.';
+
+  @override
+  String get profilePhotoFailedAction => 'The photo could not be saved.';
+
+  @override
+  String get profilePhotoAdd => 'Add a photo';
+
+  @override
+  String get profilePhotoChange => 'Change';
+
+  @override
+  String get profilePhotoRemove => 'Remove the photo';
+
+  @override
+  String get profileLoading => 'Loading your profile';
+
+  @override
+  String get profileUnavailableTitle => 'Profile unavailable';
+
+  @override
+  String get profileUnavailableDescription =>
+      'Your details could not be loaded.';
+
+  @override
+  String get profileSectionMore => 'More features';
+
+  @override
+  String get profileSectionHelp => 'Help';
+
+  @override
+  String get profileSectionLegal => 'Legal';
+
+  @override
+  String get profileNoName => 'No name';
+
+  @override
+  String get profileWoussonAdmin => 'Wousson admin';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get opsTitle => 'Farm settings';
+
+  @override
+  String get opsLateDelay => 'Time before overdue';
+
+  @override
+  String get opsSaved => 'Your settings have been saved.';
+
+  @override
+  String opsDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String opsDaysAboutOneMonth(int days) {
+    return '$days days, about a month';
+  }
+
+  @override
+  String opsDaysAboutMonths(int days, int months) {
+    return '$days days, about $months months';
+  }
+
+  @override
+  String opsDaysAboutOneYear(int days) {
+    return '$days days, about a year';
+  }
+
+  @override
+  String opsDaysShort(int days) {
+    return '$days d';
+  }
+
+  @override
+  String get notifPrefsReadFailedAction => 'Your settings could not be read.';
+
+  @override
+  String get notifPrefSaveFailedAction => 'The setting could not be saved.';
+
+  @override
+  String get notifPrefsNoneForRole =>
+      'No alert concerns your role at the moment.';
+
+  @override
+  String get billingState => 'Status';
+
+  @override
+  String get billingPay => 'Pay the subscription';
+
+  @override
+  String get billingSeeAll => 'See subscriptions';
+
+  @override
+  String get securityTitle => 'Security';
+
+  @override
+  String get farmScopeLoading => 'Resolving your scope';
+
+  @override
+  String get farmScopeUnavailableTitle => 'Scope unavailable';
+
+  @override
+  String get farmScopeUnavailableDescription =>
+      'Your farms could not be determined. Without them, no business screen can be shown.';
+
+  @override
+  String get farmNoneTitle => 'No farm';
+
+  @override
+  String get farmNoneAttached =>
+      'Your account is not attached to any farm. Contact your organisation’s supervisor.';
+
+  @override
+  String get farmChange => 'Change farm';
+
+  @override
+  String get farmsLoading => 'Loading farms';
+
+  @override
+  String get farmsUnavailableTitle => 'Farms unavailable';
+
+  @override
+  String get farmsUnavailableDescription =>
+      'The list of farms could not be read. Check your connection, then try again.';
+
+  @override
+  String get farmsNoneDescription =>
+      'Your organisation has no farm yet, or none has been attached to you. Contact Wousson to open one.';
+
+  @override
+  String get farmClosed => 'Closed';
+
+  @override
+  String get farmCurrent => 'Current';
+
+  @override
+  String get notifKindInventoryLow => 'Low stock';
+
+  @override
+  String get notifKindReceivableOverdue => 'Overdue receivable';
+
+  @override
+  String get notifKindCollectionMissing => 'Collection not entered';
+
+  @override
+  String get notifChannelInApp => 'App';
+
+  @override
+  String get notifChannelEmail => 'Email';
+
+  @override
+  String get notifChannelSms => 'SMS';
+
+  @override
+  String get notifLoading => 'Loading alerts';
+
+  @override
+  String get notifUnavailableTitle => 'Alerts unavailable';
+
+  @override
+  String get notifUnavailableDescription => 'Your alerts could not be loaded.';
+
+  @override
+  String get notifEmptyTitle => 'Nothing to report';
+
+  @override
+  String get notifEmptyDescription =>
+      'Wousson will warn you about stock below its threshold, an overdue receivable or a collection not entered.';
+
+  @override
+  String get notifSettings => 'Set my alerts';
+
+  @override
+  String get notifMarkOneRead => 'Mark the only unread one';
+
+  @override
+  String notifMarkAllRead(int count) {
+    return 'Mark the $count unread';
+  }
+
+  @override
+  String notifUnreadTooltip(int count) {
+    return '$count unread alert(s)';
+  }
+
+  @override
+  String get periodDay => 'Day';
+
+  @override
+  String get periodMonth => 'Month';
+
+  @override
+  String get periodYear => 'Year';
+
+  @override
+  String get periodToday => 'Today';
+
+  @override
+  String get periodThisMonth => 'This month';
+
+  @override
+  String get periodThisYear => 'This year';
+
+  @override
+  String get metricNotComputed => 'Not calculated';
+
+  @override
+  String prodTraysAndUnits(int trays, int units) {
+    return '$trays trays and $units eggs';
+  }
+
+  @override
+  String prodBrokenSuffix(int count) {
+    return ', $count broken';
+  }
+
+  @override
+  String prodDirtySuffix(int count) {
+    return ', $count dirty';
+  }
+
+  @override
+  String prodEggs(String count) {
+    return '$count eggs';
+  }
+
+  @override
+  String prodLost(int count) {
+    return '$count lost';
+  }
+
+  @override
+  String get prodRecorded => 'Collection saved';
+
+  @override
+  String get prodCollectionsSubtitle => 'From newest to oldest';
+
+  @override
+  String get prodHistoryUnreadable =>
+      'The history could not be read. You can still record a collection.';
+
+  @override
+  String get prodNoCollectionYet => 'No collection recorded yet.';
+
+  @override
+  String get prodOrgUnknown => 'Your organisation could not be determined.';
+
+  @override
+  String prodEggsSaved(int count) {
+    return '$count eggs saved.';
+  }
+
+  @override
+  String get prodAlreadyTodayNoCount =>
+      'A collection has already been recorded for this farm today.';
+
+  @override
+  String get prodAlreadyThatDayNoCount =>
+      'A collection has already been recorded for this farm on that day.';
+
+  @override
+  String prodAlreadyToday(int eggs) {
+    return 'A collection of $eggs eggs has already been recorded for this farm today.';
+  }
+
+  @override
+  String prodAlreadyThatDay(int eggs) {
+    return 'A collection of $eggs eggs has already been recorded for this farm on that day.';
+  }
+
+  @override
+  String get prodSaveFailedAction => 'The collection could not be saved.';
+
+  @override
+  String get prodNewCollection => 'New collection';
+
+  @override
+  String get prodTraysOf30 => 'Trays of 30 eggs';
+
+  @override
+  String get prodLooseEggs => 'Loose eggs';
+
+  @override
+  String get prodTotal => 'Total';
+
+  @override
+  String get prodBroken => 'Broken';
+
+  @override
+  String get prodDirty => 'Dirty';
+
+  @override
+  String get prodNoLayers =>
+      'No laying hens recorded: no laying rate. The collection is still saved.';
+
+  @override
+  String prodLayingRateOf(String rate, String layers) {
+    return 'Laying rate: $rate% of $layers laying hens';
+  }
+
+  @override
+  String get prodTodayCollection => 'Today’s collection';
+
+  @override
+  String prodCatchUp(String date) {
+    return 'Catch-up for $date';
+  }
+
+  @override
+  String get prodChange => 'Change';
+
+  @override
+  String prodMonthClosedTitle(String month) {
+    return '$month is closed';
+  }
+
+  @override
+  String get prodMonthClosedMessage =>
+      'This month has been closed by your supervisor: no more collections can go into it. Choose another date, or tell them what was missed.';
+
+  @override
+  String get prodAlreadyTitle => 'Collection already recorded';
+
+  @override
+  String get prodOnePerDay =>
+      'Only one collection per day. Choose another day, or correct this one from History if the count is wrong.';
+
+  @override
+  String get prodCorrectionFailedAction => 'The correction could not be saved.';
+
+  @override
+  String prodCorrectTitle(String date) {
+    return 'Correct the collection of $date';
+  }
+
+  @override
+  String prodCorrectHint(int eggs) {
+    return 'Recorded at $eggs eggs. Adjust what does not match; the entry is never deleted.';
+  }
+
+  @override
+  String prodNewTotal(int count) {
+    return 'New total: $count eggs';
+  }
+
+  @override
+  String get prodSaveCorrection => 'Save the correction';
+
+  @override
+  String get prodHistoryUnavailableTitle => 'History unavailable';
+
+  @override
+  String get prodHistoryUnavailableDescription =>
+      'Your entries could not be read. Check your connection, then try again.';
+
+  @override
+  String get prodPreviousMonth => 'Previous month';
+
+  @override
+  String get prodNextMonth => 'Next month';
+
+  @override
+  String get prodNothingThisMonthTitle => 'No entries this month';
+
+  @override
+  String get prodNothingThisMonthDescription =>
+      'No collection has been recorded for this month. Choose another month, or enter the missing days from the Collection tab.';
+
+  @override
+  String get prodMonthTotal => 'Month total';
+
+  @override
+  String prodDaysRecorded(int count) {
+    return '$count days recorded';
+  }
+
+  @override
+  String get prodOneDayRecorded => '1 day recorded';
+
+  @override
+  String prodTraysAndEggsTail(int eggs) {
+    return 'trays and $eggs eggs';
+  }
+
+  @override
+  String get prodBrokenIncludedOne =>
+      'Including 1 broken egg, counted in production but not in what is sold.';
+
+  @override
+  String prodBrokenIncludedMany(int count) {
+    return 'Including $count broken eggs, counted in production but not in what is sold.';
+  }
+
+  @override
+  String get prodMyCollections => 'My collections';
+
+  @override
+  String get prodMyMortality => 'My death records';
+
+  @override
+  String prodMortalityWithNote(String note) {
+    return 'Mortality: $note';
+  }
+
+  @override
+  String get prodUnavailableTitle => 'Production unavailable';
+
+  @override
+  String get prodUnavailableDescription =>
+      'The figures could not be read. Check your connection, then try again.';
+
+  @override
+  String get prodTodayUnreadable =>
+      'Today’s collection could not be read. Without it, there is no way to tell whether it has already been entered.';
+
+  @override
+  String get prodAlreadyRecordedShort => 'Collection already recorded';
+
+  @override
+  String get prodEggsCollected => 'eggs collected';
+
+  @override
+  String get prodNoCollectionShort => 'No collection recorded';
+
+  @override
+  String get prodEggsProduced => 'Eggs produced';
+
+  @override
+  String get prodTrays => 'Trays';
+
+  @override
+  String get prodLayingRate => 'Laying rate';
+
+  @override
+  String get prodBrokenEggs => 'Broken eggs';
+
+  @override
+  String get prodTrend => 'Trend';
+
+  @override
+  String get prodEggsPerPeriod => 'Eggs per period';
+
+  @override
+  String get prodSeeDaily => 'See the day-by-day detail';
+
+  @override
+  String get prodNoDataTitle => 'No data for this period';
+
+  @override
+  String get prodNoDataDescription =>
+      'No collection has been recorded. A period with no data counts as zero; it does not disappear from the table.';
+
+  @override
+  String get catChicks => 'Chicks';
+
+  @override
+  String get catLayers => 'Laying hens';
+
+  @override
+  String get catChickOne => 'chick';
+
+  @override
+  String get catChickMany => 'chicks';
+
+  @override
+  String get catLayerOne => 'laying hen';
+
+  @override
+  String get catLayerMany => 'laying hens';
+
+  @override
+  String get catLabel => 'Category';
+
+  @override
+  String get lsEvInitial => 'Initial placement';
+
+  @override
+  String get lsEvArrival => 'Arrival';
+
+  @override
+  String get lsEvMortality => 'Mortality';
+
+  @override
+  String get lsEvCulling => 'Culling';
+
+  @override
+  String get lsEvTransferIn => 'Incoming transfer';
+
+  @override
+  String get lsEvTransferOut => 'Outgoing transfer';
+
+  @override
+  String get lsEvLayingStart => 'Start of lay';
+
+  @override
+  String get lsNewArrival => 'New arrival';
+
+  @override
+  String get lsTransferOutTitle => 'Transfer to another farm';
+
+  @override
+  String get lsHintArrival => 'Hens added to the existing flock.';
+
+  @override
+  String get lsHintTransferIn => 'Hens received from another farm.';
+
+  @override
+  String get lsHintTransferOut => 'Both farms are updated together.';
+
+  @override
+  String get lsHintCulling => 'End-of-cycle exit.';
+
+  @override
+  String get lsHintMortality => 'Dead hens.';
+
+  @override
+  String get lsHintLayingStart => 'Chicks become laying hens.';
+
+  @override
+  String get lsActionIn => 'Incoming';
+
+  @override
+  String get lsActionOut => 'Outgoing';
+
+  @override
+  String lsMovementSaved(String count, String movement) {
+    return '$count: $movement saved.';
+  }
+
+  @override
+  String get lsMovementFailedAction => 'The movement could not be saved.';
+
+  @override
+  String lsNumberOf(String animals) {
+    return 'Number of $animals';
+  }
+
+  @override
+  String lsPresent(String count) {
+    return 'Flock present: $count.';
+  }
+
+  @override
+  String lsPresentBoth(String layers, String chicks) {
+    return 'Flock present: $layers, $chicks.';
+  }
+
+  @override
+  String lsRemaining(String count) {
+    return 'Flock remaining: $count.';
+  }
+
+  @override
+  String get lsNote => 'Note';
+
+  @override
+  String get lsNoteHintOut => 'Carrier, reason.';
+
+  @override
+  String get lsNoteHintIn => 'Origin, breed, reason.';
+
+  @override
+  String get lsNoOtherFarm => 'No other farm in your organisation.';
+
+  @override
+  String get lsDestination => 'Destination farm';
+
+  @override
+  String get lsChooseFarm => 'Choose the farm';
+
+  @override
+  String get lsSaved => 'Saved';
+
+  @override
+  String get lsMovementsUnreadableCanRecord =>
+      'The movements could not be read. You can still record one.';
+
+  @override
+  String get lsMovementsUnreadable => 'The movements could not be read.';
+
+  @override
+  String get lsNoArrival =>
+      'No arrival recorded. The first one sets the farm’s starting flock.';
+
+  @override
+  String get lsNoTransfer => 'No transfer between farms recorded.';
+
+  @override
+  String get lsLoading => 'Loading the flock';
+
+  @override
+  String get lsUnavailableTitle => 'Flock unavailable';
+
+  @override
+  String get lsUnavailableDescription =>
+      'The flock could not be read. Check your connection, then try again.';
+
+  @override
+  String get lsNoHenTitle => 'No hens';
+
+  @override
+  String get lsNoHenDeclare =>
+      'Record the initial placement of the flock. It sets the starting flock, and everything is counted from it.';
+
+  @override
+  String get lsDeclarePlacement => 'Record the initial placement';
+
+  @override
+  String get lsReceiveChicks => 'Receive a batch of chicks';
+
+  @override
+  String lsTotalAnimals(String count) {
+    return 'Total: $count birds. The laying rate only counts laying hens.';
+  }
+
+  @override
+  String get lsMovementsIn => 'Incoming movements';
+
+  @override
+  String get lsMovementsOut => 'Outgoing movements';
+
+  @override
+  String lsAgeWeeks(int count) {
+    return '$count weeks';
+  }
+
+  @override
+  String get lsChickPresentOne => 'chick present';
+
+  @override
+  String get lsChickPresentMany => 'chicks present';
+
+  @override
+  String get lsLayerPresentOne => 'laying hen present';
+
+  @override
+  String get lsLayerPresentMany => 'laying hens present';
+
+  @override
+  String get lsMortalityRateUnreadable =>
+      'The mortality rate could not be read.';
+
+  @override
+  String get lsMortalityThisMonth => 'Mortality this month';
+
+  @override
+  String get lsDeathsThisMonth => 'Deaths this month';
+
+  @override
+  String get lsStartLaying => 'Start laying';
+
+  @override
+  String lsHowManyArrive(String animals) {
+    return 'Enter how many $animals are arriving.';
+  }
+
+  @override
+  String get lsPlacementFailedAction =>
+      'The initial placement could not be saved.';
+
+  @override
+  String get lsPlacementLayers => 'Initial placement of laying hens';
+
+  @override
+  String get lsPlacementChicks => 'Arrival of a batch of chicks';
+
+  @override
+  String get lsBreed => 'Breed';
+
+  @override
+  String get lsBreedHint => 'Optional. For example: Isa Brown.';
+
+  @override
+  String get lsPlacementDate => 'Placement date';
+
+  @override
+  String get lsHatchDate => 'Hatch date';
+
+  @override
+  String get lsHatchHint =>
+      'Gives the age of the flock, which is needed to read the laying rate.';
+
+  @override
+  String get lsNotProvidedFem => 'Not provided';
+
+  @override
+  String lsLayingStartSaved(String chicks, int layers) {
+    return '$chicks moved to laying. Laying hens: $layers.';
+  }
+
+  @override
+  String get lsLayingStartFailedAction =>
+      'The start of lay could not be saved.';
+
+  @override
+  String get lsChicksJoinLayers => 'The chicks join the laying hens.';
+
+  @override
+  String lsChicksPresentAndLayers(String chicks, String layers) {
+    return '$chicks present, $layers.';
+  }
+
+  @override
+  String get lsLayingStartDay => 'Start of lay date';
+
+  @override
+  String get lsHowManyChicksMove => 'How many chicks start laying';
+
+  @override
+  String get lsLayingRateFromThatDay =>
+      'The laying rate will count them from that day.';
+
+  @override
+  String get lsDeclarationSaved => 'Record saved';
+
+  @override
+  String get lsMortalitiesDeclared => 'Recorded deaths';
+
+  @override
+  String get lsMortalityHistoryUnreadable =>
+      'The history could not be read. You can still record a death.';
+
+  @override
+  String get lsNoMortality =>
+      'No death recorded. That is the good news this screen can give.';
+
+  @override
+  String get lsCauseUnspecified => 'Cause not specified';
+
+  @override
+  String get lsNothingToDeclare =>
+      'There is nothing to record until the initial placement of the flock has been saved.';
+
+  @override
+  String get lsMortalityFailedAction => 'The record could not be saved.';
+
+  @override
+  String get lsDeclareMortality => 'Record a death';
+
+  @override
+  String get lsMortalityDay => 'Date of death';
+
+  @override
+  String get lsHowManyLayersDied => 'How many laying hens died';
+
+  @override
+  String get lsHowManyChicksDied => 'How many chicks died';
+
+  @override
+  String get lsSuspectedCause => 'Suspected cause';
+
+  @override
+  String get lsDeclare => 'Record';
+
+  @override
+  String lsLabelWithNote(String label, String note) {
+    return '$label: $note';
+  }
+
+  @override
+  String get invCatFeed => 'Feed';
+
+  @override
+  String get invCatHealth => 'Animal health';
+
+  @override
+  String get invCatEnergy => 'Energy';
+
+  @override
+  String get invCatEquipment => 'Equipment';
+
+  @override
+  String get invCatPackaging => 'Packaging';
+
+  @override
+  String get invCatOther => 'Other';
+
+  @override
+  String get invMvPurchase => 'Purchase';
+
+  @override
+  String get invMvAdjustmentIn => 'Upward correction';
+
+  @override
+  String get invMvTransferIn => 'Incoming transfer';
+
+  @override
+  String get invMvConsumption => 'Consumption';
+
+  @override
+  String get invMvLoss => 'Loss';
+
+  @override
+  String get invMvAdjustmentOut => 'Downward correction';
+
+  @override
+  String get invMvTransferOut => 'Outgoing transfer';
+
+  @override
+  String get invStateAll => 'All';
+
+  @override
+  String get invStateNormal => 'Normal';
+
+  @override
+  String get invStateLow => 'Below threshold';
+
+  @override
+  String get invUnknown => 'Unknown';
+
+  @override
+  String get invEntry => 'Entry';
+
+  @override
+  String get invExit => 'Exit';
+
+  @override
+  String get invCurrentStock => 'Current stock';
+
+  @override
+  String get invCategory => 'Category';
+
+  @override
+  String get invState => 'Status';
+
+  @override
+  String get invAll => 'All';
+
+  @override
+  String get invArticle => 'Item';
+
+  @override
+  String get invThreshold => 'Threshold';
+
+  @override
+  String get invAlertThreshold => 'Alert threshold';
+
+  @override
+  String get invNoThreshold => 'No threshold';
+
+  @override
+  String get invWithoutThreshold => 'No threshold';
+
+  @override
+  String get invNone => 'None';
+
+  @override
+  String get invNoneFem => 'None';
+
+  @override
+  String feedExitSaved(String quantity, String unit, String item) {
+    return '$quantity $unit of $item handed out.';
+  }
+
+  @override
+  String get feedExitFailedAction => 'The feed hand-out could not be saved.';
+
+  @override
+  String get feedNewExit => 'New hand-out';
+
+  @override
+  String get feedType => 'Feed type';
+
+  @override
+  String get feedChoose => 'Choose the feed';
+
+  @override
+  String get feedExitDay => 'Hand-out date';
+
+  @override
+  String get feedQuantityOut => 'Quantity handed out';
+
+  @override
+  String feedQuantityOutUnit(String unit) {
+    return 'Quantity handed out ($unit)';
+  }
+
+  @override
+  String get feedChooseToSeeStock =>
+      'Choose the feed to see the available stock.';
+
+  @override
+  String get feedAvailableStock => 'Available stock';
+
+  @override
+  String get feedBelowThreshold => 'Below the alert threshold.';
+
+  @override
+  String get feedLoading => 'Loading feed';
+
+  @override
+  String get feedUnavailableTitle => 'Feed unavailable';
+
+  @override
+  String get feedUnavailableDescription =>
+      'The list of feeds could not be read. Check your connection, then try again.';
+
+  @override
+  String get feedNoneTitle => 'No feed in stock';
+
+  @override
+  String get feedNoneDescription =>
+      'The farm manager has not yet recorded any feed item. So there is nothing to hand out.';
+
+  @override
+  String get feedExitsTitle => 'Feed hand-outs';
+
+  @override
+  String get feedHistoryUnreadable =>
+      'The history could not be read. You can still record a hand-out.';
+
+  @override
+  String get feedNoExitYet => 'No hand-out recorded yet.';
+
+  @override
+  String get invLoading => 'Loading stock';
+
+  @override
+  String get invUnavailableTitle => 'Stock unavailable';
+
+  @override
+  String get invUnavailableDescription =>
+      'The stock could not be read. Check your connection, then try again.';
+
+  @override
+  String get invNoItemTitle => 'No item';
+
+  @override
+  String get invNoItemDescription =>
+      'Record what the farm keeps in stock: feed, veterinary products, packaging.';
+
+  @override
+  String get invCreateItem => 'Create an item';
+
+  @override
+  String get invSearch => 'Search for an item';
+
+  @override
+  String get invClearSearch => 'Clear the search';
+
+  @override
+  String get invFilter => 'Filter';
+
+  @override
+  String get invBelowOnly => 'Below threshold only';
+
+  @override
+  String get invFilterTitle => 'Filter items';
+
+  @override
+  String get invClearAll => 'Clear all';
+
+  @override
+  String get invSeeItems => 'See items';
+
+  @override
+  String get invActions => 'Actions';
+
+  @override
+  String get invStockMovement => 'Stock movement';
+
+  @override
+  String invNoneShown(int total) {
+    return 'No item shown out of $total';
+  }
+
+  @override
+  String invShowingOne(int from, int to, int total) {
+    return 'Showing $from to $to of $total item';
+  }
+
+  @override
+  String invShowingMany(int from, int to, int total) {
+    return 'Showing $from to $to of $total items';
+  }
+
+  @override
+  String get invPreviousPage => 'Previous page';
+
+  @override
+  String get invNextPage => 'Next page';
+
+  @override
+  String invPerPage(int size) {
+    return '$size / page';
+  }
+
+  @override
+  String get invNoMatch => 'No item matches';
+
+  @override
+  String get invClearFilters => 'Clear filters';
+
+  @override
+  String get invCloseDetail => 'Close details';
+
+  @override
+  String invAutonomy(int days, String animals) {
+    return 'About $days days of stock for $animals';
+  }
+
+  @override
+  String invBirds(String count) {
+    return '$count birds';
+  }
+
+  @override
+  String get invInformation => 'Information';
+
+  @override
+  String get invUnit => 'Unit';
+
+  @override
+  String get invLastUpdate => 'Last update';
+
+  @override
+  String get invFullHistory => 'Full history';
+
+  @override
+  String get invRecentHistory => 'Recent history';
+
+  @override
+  String get invHistoryUnreadable =>
+      'The history could not be read. The level above is up to date.';
+
+  @override
+  String get invNoMovement => 'No movement on this item.';
+
+  @override
+  String invSeeAllHistoryCount(int count) {
+    return 'See the full history ($count)';
+  }
+
+  @override
+  String get invSeeAllHistory => 'See the full history';
+
+  @override
+  String get invColDate => 'Date';
+
+  @override
+  String get invColType => 'Type';
+
+  @override
+  String get invColQuantity => 'Quantity';
+
+  @override
+  String get invColUser => 'User';
+
+  @override
+  String get invReversalReason => 'Cancelled by the farm manager';
+
+  @override
+  String get invReversalFailedAction => 'The cancellation failed.';
+
+  @override
+  String get invReverseQuestion => 'Cancel this movement?';
+
+  @override
+  String get invReverseExplanation =>
+      'The movement stays in the history. An opposite movement will be recorded with today’s date to offset it: that is how a correction stays traceable.';
+
+  @override
+  String get commonNo => 'No';
+
+  @override
+  String get invReverseConfirm => 'Cancel the movement';
+
+  @override
+  String invReversalSuffix(String type) {
+    return '$type (cancellation)';
+  }
+
+  @override
+  String get invEnterQuantity => 'Enter the quantity.';
+
+  @override
+  String get invStockEntry => 'Stock entry';
+
+  @override
+  String get invStockExit => 'Stock exit';
+
+  @override
+  String invQuantityIn(String unit) {
+    return 'Quantity in $unit';
+  }
+
+  @override
+  String invUnitCost(String currency) {
+    return 'Unit cost ($currency)';
+  }
+
+  @override
+  String get invUnitCostHelper =>
+      'Optional, but it is what feeds the production cost per tray.';
+
+  @override
+  String get invNoteHelper => 'Optional. Supplier, reason for the loss.';
+
+  @override
+  String get invMovementDate => 'Movement date';
+
+  @override
+  String get invNameRequired => 'Give the item a name.';
+
+  @override
+  String get invCreateFailedAction => 'The item could not be created.';
+
+  @override
+  String get invNewItem => 'New item';
+
+  @override
+  String get invStockUnit => 'Stock unit';
+
+  @override
+  String get invThresholdHelper => 'Optional. Below it, the screen warns you.';
+
+  @override
+  String get invFeeds => 'Feeds';
+
+  @override
+  String invRationPerDay(String animal) {
+    return 'Ration per $animal per day';
+  }
+
+  @override
+  String get invRationHelper =>
+      'In the stock unit. For example 0.12 kg for a laying hen, 0.045 kg for a chick. It is what gives the number of days left.';
+
+  @override
+  String get invCreate => 'Create the item';
+
+  @override
+  String get invReverseTooltip => 'Cancel this movement';
+
+  @override
+  String get finStatusDraft => 'Draft';
+
+  @override
+  String get finStatusConfirmed => 'Confirmed';
+
+  @override
+  String get finStatusCancelled => 'Cancelled';
+
+  @override
+  String get finStatusReversed => 'Reversed';
+
+  @override
+  String get finExpFeed => 'Feed';
+
+  @override
+  String get finExpHealth => 'Animal health';
+
+  @override
+  String get finExpEnergy => 'Energy';
+
+  @override
+  String get finExpStaff => 'Staff';
+
+  @override
+  String get finExpTransport => 'Transport';
+
+  @override
+  String get finExpMaintenance => 'Maintenance';
+
+  @override
+  String get finExpOther => 'Other';
+
+  @override
+  String get finSaleEggs => 'Eggs';
+
+  @override
+  String get finSaleCullHens => 'Culled hens';
+
+  @override
+  String get finSaleManure => 'Manure';
+
+  @override
+  String get finSaleOther => 'Other';
+
+  @override
+  String get finPayCash => 'Cash';
+
+  @override
+  String get finPayOrangeMoney => 'Orange Money';
+
+  @override
+  String get finPayMtnMoney => 'MTN MoMo';
+
+  @override
+  String get finPayWave => 'Wave';
+
+  @override
+  String get finPayMobileMoney => 'Other mobile money';
+
+  @override
+  String get finPayBankTransfer => 'Bank transfer';
+
+  @override
+  String get finPayOther => 'Other';
+
+  @override
+  String get finScopeAll => 'All';
+
+  @override
+  String get finScopeChicks => 'Chicks';
+
+  @override
+  String get finScopeLayers => 'Laying hens';
+
+  @override
+  String get finScopeShared => 'Shared';
+
+  @override
+  String get finEntryLockedExpense =>
+      'This expense has been reversed. It can no longer be edited: the reversing entry that corrects it depends on it.';
+
+  @override
+  String get finEntryLockedSale =>
+      'This sale has been reversed. It can no longer be edited: the reversing entry that corrects it depends on it.';
+
+  @override
+  String get finSales => 'Sales';
+
+  @override
+  String get finExpenses => 'Expenses';
+
+  @override
+  String get finMargin => 'Margin';
+
+  @override
+  String get finCollected => 'Collected';
+
+  @override
+  String get finCostPerTray => 'Cost per tray';
+
+  @override
+  String get finTraysProduced => 'Trays produced';
+
+  @override
+  String get finActions => 'Actions';
+
+  @override
+  String get finCorrect => 'Correct';
+
+  @override
+  String get finRestore => 'Restore';
+
+  @override
+  String get finGoBack => 'Go back';
+
+  @override
+  String get finCancel => 'Cancel';
+
+  @override
+  String finMonthClosed(String month) {
+    return '$month is closed';
+  }
+
+  @override
+  String finMonthClosedNoEntry(String month) {
+    return '$month is closed: no more entries can go into it. Choose another date.';
+  }
+
+  @override
+  String get finCustomerUnknown => 'Customer not provided';
+
+  @override
+  String finOutstanding(String amount) {
+    return 'Amount due: $amount';
+  }
+
+  @override
+  String get finToday => 'Today';
+
+  @override
+  String get finDayOne => '1 day';
+
+  @override
+  String finDaysMany(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get finNoMovementTitle => 'No movement';
+
+  @override
+  String get finExpEnterAmount => 'Enter the amount of the expense.';
+
+  @override
+  String get finExpSaveFailedAction => 'The expense could not be saved.';
+
+  @override
+  String get finExpResume => 'Edit the expense';
+
+  @override
+  String get finExpNew => 'New expense';
+
+  @override
+  String get finExpCategory => 'Category';
+
+  @override
+  String get finExpAttachedTo => 'Attached to';
+
+  @override
+  String get finExpShared => 'Shared';
+
+  @override
+  String get finExpHintChicks =>
+      'Rearing cost: not included in the cost per tray.';
+
+  @override
+  String get finExpHintLayers => 'Included in the cost per tray.';
+
+  @override
+  String get finExpHintShared =>
+      'Electricity, guard, transport: what serves the whole farm. Included in the cost per tray.';
+
+  @override
+  String finExpAmount(String currency) {
+    return 'Amount ($currency)';
+  }
+
+  @override
+  String get finExpSupplier => 'Supplier';
+
+  @override
+  String get finExpDescription => 'Description';
+
+  @override
+  String get finExpDescriptionHelper => 'What the expense covers.';
+
+  @override
+  String get finExpDate => 'Expense date';
+
+  @override
+  String get finSaveDraft => 'Save as draft';
+
+  @override
+  String get finSaveConfirm => 'Save and confirm';
+
+  @override
+  String get finExpLoading => 'Loading expenses';
+
+  @override
+  String get finExpUnavailableTitle => 'Expenses unavailable';
+
+  @override
+  String get finExpUnavailableDescription =>
+      'The expenses could not be read. Check your connection, then try again.';
+
+  @override
+  String get finExpNoneChicks => 'No chick expenses';
+
+  @override
+  String get finExpNoneLayers => 'No laying hen expenses';
+
+  @override
+  String get finExpNoneShared => 'No shared expenses';
+
+  @override
+  String get finExpNone => 'No expenses';
+
+  @override
+  String get finExpOthersInAll =>
+      'The farm’s other expenses remain under “All”.';
+
+  @override
+  String get finExpNoneDescription =>
+      'Feed, animal health, staff: what the farm pays. It is what gives the production cost per tray.';
+
+  @override
+  String get finExpRecord => 'Record an expense';
+
+  @override
+  String get finExpShort => 'Expense';
+
+  @override
+  String get finExpCancel => 'Cancel the expense';
+
+  @override
+  String get finExpCancelQuestion => 'Cancel this expense?';
+
+  @override
+  String get finExpCancelExplanation =>
+      'It will be removed from the margin and the cost per tray. It will stay visible in the list, crossed out: an expense is never erased.';
+
+  @override
+  String get finExpUpdateFailedAction => 'The expense could not be updated.';
+
+  @override
+  String get finUnavailableTitle => 'Finances unavailable';
+
+  @override
+  String get finUnavailableDescription =>
+      'The figures could not be read. Check your connection, then try again.';
+
+  @override
+  String get finReceivablesTotal => 'Total receivables';
+
+  @override
+  String get finNoEntryYet => 'No sale or expense recorded on this farm';
+
+  @override
+  String get finFiguresWillAppear =>
+      'The figures will appear with the farm manager’s first entry.';
+
+  @override
+  String get finMarginUnavailableTitle => 'Margin unavailable';
+
+  @override
+  String get finMarginUnavailableDescription =>
+      'The calculation could not be read. Check your connection, then try again.';
+
+  @override
+  String finMarginIn(String currency) {
+    return 'Margin in $currency';
+  }
+
+  @override
+  String get finAlreadyCollected => 'Of which already collected';
+
+  @override
+  String get finStillToCollect => 'Still to collect for the period';
+
+  @override
+  String get finProductionCost => 'Production cost';
+
+  @override
+  String get finPerTray => 'Per tray of 30 eggs';
+
+  @override
+  String get finCostUnreadable => 'The cost per tray could not be read.';
+
+  @override
+  String finRearingCost(String amount) {
+    return 'Raising the chicks: $amount, not included in the cost per tray.';
+  }
+
+  @override
+  String get finTrend => 'Trend';
+
+  @override
+  String finMarginPerPeriod(String currency) {
+    return 'Margin per period, in $currency';
+  }
+
+  @override
+  String get finNoMarginTitle => 'No margin to calculate';
+
+  @override
+  String get finNoSaleOrExpense => 'No sale or expense on this farm';
+
+  @override
+  String get finMarginWillAppear =>
+      'The margin will appear with the first entry.';
+
+  @override
+  String get finClosureUnreadable =>
+      'The closing status of this month could not be read. Refresh to try again.';
+
+  @override
+  String get finReportUnavailableTitle => 'Report unavailable';
+
+  @override
+  String get finReportUnavailableDescription =>
+      'The month’s figures could not be read. Check your connection, then try again.';
+
+  @override
+  String get finMonthClosedTitle => 'Month closed';
+
+  @override
+  String finClosedOn(String date) {
+    return 'Closed on $date. These figures will not change any more.';
+  }
+
+  @override
+  String get finClosedBadge => 'Closed';
+
+  @override
+  String finMonthNotOver(String month) {
+    return 'This month is not over. It can be closed from 1 $month.';
+  }
+
+  @override
+  String finCloseMonth(String month) {
+    return 'Close $month';
+  }
+
+  @override
+  String finCloseMonthQuestion(String month) {
+    return 'Close $month?';
+  }
+
+  @override
+  String get finCloseExplanation =>
+      'No more entries or corrections will go into this month: no collection, death, stock movement, expense, sale or payment.\n\nThis action is final. A mistake found later is fixed with an entry dated in the current month.';
+
+  @override
+  String get finCloseForGood => 'Close for good';
+
+  @override
+  String finAlreadyClosed(String month) {
+    return '$month was already closed.';
+  }
+
+  @override
+  String finNowClosed(String month) {
+    return '$month is closed.';
+  }
+
+  @override
+  String get finCloseFailedAction => 'The month could not be closed.';
+
+  @override
+  String get finExpenseDetailUnreadable =>
+      'The expense detail could not be read. The totals above are still correct.';
+
+  @override
+  String get finExpensesByItem => 'Expenses by item';
+
+  @override
+  String get finExpensesByAttachment => 'Expenses by population';
+
+  @override
+  String get finChicksOutsideCost => 'Chicks stay outside the cost per tray';
+
+  @override
+  String get finShared => 'Shared';
+
+  @override
+  String get finOneDraft =>
+      'One entry this month is still a draft: it does not count in any figure above, and closing will leave it there for good.';
+
+  @override
+  String finManyDrafts(int count) {
+    return '$count entries this month are still drafts: they do not count in any figure above, and closing will leave them there for good.';
+  }
+
+  @override
+  String finNoEntryIn(String month) {
+    return 'No sale or expense in $month';
+  }
+
+  @override
+  String get finEmptyMonthCanClose =>
+      'A month with no entry can still be closed: that is what allows the following months to be closed.';
+
+  @override
+  String get finPayEnterAmount => 'Enter the amount paid.';
+
+  @override
+  String get finPaySaveFailedAction => 'The payment could not be saved.';
+
+  @override
+  String get finPaymentsOfSale => 'Payments for this sale';
+
+  @override
+  String get finRecordPayment => 'Record a payment';
+
+  @override
+  String finSaleOf(String date, String amount) {
+    return 'Sale of $date, $amount';
+  }
+
+  @override
+  String get finSaleSettled => 'Sale paid in full';
+
+  @override
+  String get finAmountDue => 'Amount due';
+
+  @override
+  String finAmountPaid(String currency) {
+    return 'Amount paid ($currency)';
+  }
+
+  @override
+  String get finReference => 'Reference';
+
+  @override
+  String get finReferenceHelper =>
+      'Mobile money transaction number, bank slip. It is what lets you find a disputed payment.';
+
+  @override
+  String get finPaymentDate => 'Payment date';
+
+  @override
+  String get finWillBeSettled => 'The sale will be paid in full.';
+
+  @override
+  String finWillRemain(String amount) {
+    return '$amount will remain.';
+  }
+
+  @override
+  String get finSavePayment => 'Save the payment';
+
+  @override
+  String get finPayments => 'Payments';
+
+  @override
+  String get finRecLoading => 'Loading receivables';
+
+  @override
+  String get finRecUnavailableTitle => 'Receivables unavailable';
+
+  @override
+  String get finRecUnavailableDescription =>
+      'The receivables could not be read. Check your connection, then try again.';
+
+  @override
+  String get finRecNoneTitle => 'No receivables';
+
+  @override
+  String get finRecNoneDescription =>
+      'All confirmed sales are paid. That is the good news this screen can give.';
+
+  @override
+  String get finTotalDue => 'Total due';
+
+  @override
+  String get finUnpaidSaleOne => '1 unpaid sale';
+
+  @override
+  String finUnpaidSalesMany(int count) {
+    return '$count unpaid sales';
+  }
+
+  @override
+  String finRecIn(String currency) {
+    return 'Receivables in $currency';
+  }
+
+  @override
+  String get finPaid => 'Paid';
+
+  @override
+  String get finRemaining => 'Remaining';
+
+  @override
+  String get finAge => 'Age';
+
+  @override
+  String get finCustomer => 'Customer';
+
+  @override
+  String get finQuantity => 'Quantity';
+
+  @override
+  String get finNumberOfTrays => 'Number of trays';
+
+  @override
+  String get finNumberOfHens => 'Number of hens';
+
+  @override
+  String get finNumberOfBags => 'Number of bags';
+
+  @override
+  String get finNumberOfUnits => 'Number of units';
+
+  @override
+  String get finEnterQuantitySold => 'Enter the quantity sold.';
+
+  @override
+  String get finSaleCorrectFailedAction => 'The sale could not be corrected.';
+
+  @override
+  String get finSaleSaveFailedAction => 'The sale could not be saved.';
+
+  @override
+  String get finCorrectSale => 'Correct the sale';
+
+  @override
+  String get finNewSale => 'New sale';
+
+  @override
+  String get finProduct => 'Product';
+
+  @override
+  String finUnitPrice(String currency) {
+    return 'Unit price ($currency)';
+  }
+
+  @override
+  String finTotalAmount(String currency) {
+    return 'Total amount ($currency)';
+  }
+
+  @override
+  String finStoredAs(int amount, String currency) {
+    return 'Will be saved as $amount $currency: the derived unit price is rounded to two decimals.';
+  }
+
+  @override
+  String get finCustomerNameHelper =>
+      'Optional. A cash sale can remain anonymous.';
+
+  @override
+  String get finCustomerPhoneHelper => 'Useful to chase a receivable.';
+
+  @override
+  String get finPaymentSection => 'Payment';
+
+  @override
+  String finAlreadyPaid(String currency) {
+    return 'Amount already paid ($currency)';
+  }
+
+  @override
+  String get finAlreadyPaidHelper =>
+      'Leave at zero for a sale entirely on credit.';
+
+  @override
+  String get finFullyPaid => 'Sale paid in full.';
+
+  @override
+  String finStillDue(int amount, String currency) {
+    return 'Amount due: $amount $currency';
+  }
+
+  @override
+  String get finSaleDate => 'Sale date';
+
+  @override
+  String get finSaveSale => 'Save the sale';
+
+  @override
+  String get finSaleLoading => 'Loading sales';
+
+  @override
+  String get finSaleUnavailableTitle => 'Sales unavailable';
+
+  @override
+  String get finSaleUnavailableDescription =>
+      'The sales could not be read. Check your connection, then try again.';
+
+  @override
+  String get finSaleNoneTitle => 'No sales';
+
+  @override
+  String get finSaleNoneDescription =>
+      'Eggs, culled hens, manure. The customer is entered at the time of sale.';
+
+  @override
+  String get finRecordSale => 'Record a sale';
+
+  @override
+  String get finSaleShort => 'Sale';
+
+  @override
+  String finSoldTo(String customer) {
+    return ', sold to $customer';
+  }
+
+  @override
+  String get finCancelSale => 'Cancel the sale';
+
+  @override
+  String get finCancelSaleQuestion => 'Cancel this sale?';
+
+  @override
+  String get finCancelSaleExplanation =>
+      'It will be removed from revenue and receivables. It will stay visible in the list: a sale is never erased, and its invoice number stays issued.';
+
+  @override
+  String get finSaleUpdateFailedAction => 'The sale could not be updated.';
+
+  @override
+  String get finBadgeDraft => 'Draft';
+
+  @override
+  String get finBadgePaid => 'Paid';
+
+  @override
+  String get finBadgePartial => 'Partial';
+
+  @override
+  String get finBadgeCredit => 'On credit';
+
+  @override
+  String finQuantityOf(String quantity, String product) {
+    return '$quantity of $product';
+  }
+
+  @override
+  String finQuantityOfVowel(String quantity, String product) {
+    return '$quantity of $product';
+  }
+
+  @override
+  String get usrRoleSupervisor => 'Supervisor';
+
+  @override
+  String get usrRoleFarmManager => 'Farm manager';
+
+  @override
+  String get usrRoleUnknown => 'Unknown role';
+
+  @override
+  String get usrStatusActive => 'Active';
+
+  @override
+  String get usrStatusInvited => 'Invited';
+
+  @override
+  String get usrStatusSuspended => 'Suspended';
+
+  @override
+  String get usrStatusDisabled => 'Disabled';
+
+  @override
+  String get usrStatusUnknown => 'Unknown status';
+
+  @override
+  String get invStatusPending => 'Pending';
+
+  @override
+  String get invStatusAccepted => 'Accepted';
+
+  @override
+  String get invStatusRevoked => 'Revoked';
+
+  @override
+  String get invStatusExpired => 'Expired';
+
+  @override
+  String get usrNoName => 'Unnamed member';
+
+  @override
+  String get usrRepoSessionExpired =>
+      'Your session has expired. Sign in again to invite.';
+
+  @override
+  String get usrRepoInviteFailed =>
+      'The invitation could not be created. Try again.';
+
+  @override
+  String get usrRepoUnreadable =>
+      'The invitation may have been created, but the server’s response could not be read. Check the list before trying again.';
+
+  @override
+  String get accPasswordNotSaved =>
+      'Your password could not be saved. Try again: it is what will let you come back.';
+
+  @override
+  String get accNameNotSaved =>
+      'Your name could not be saved. Try again: it is what signs your entries for your team.';
+
+  @override
+  String get accWrongAccount =>
+      'This invitation is not for this account, or it no longer exists. Check that you are signed in with the invited address.';
+
+  @override
+  String get accExpired =>
+      'This invitation has expired. Ask your organisation’s supervisor for a new one.';
+
+  @override
+  String get accAlreadyUsed =>
+      'This invitation has already been used. You are probably already a member: just sign in.';
+
+  @override
+  String get accOtherOrganisation =>
+      'This account already belongs to another organisation. Ask to be removed from it, or use another address.';
+
+  @override
+  String get accTitle => 'Your invitation';
+
+  @override
+  String get accAddress => 'Address';
+
+  @override
+  String get accChecking => 'Checking your invitation';
+
+  @override
+  String get accSignInRequiredTitle => 'Sign-in required';
+
+  @override
+  String get accSignInRequired =>
+      'This link did not open a session. Sign in with the invited address: your invitation is waiting for you.';
+
+  @override
+  String get accCreateAccount => 'Create your account';
+
+  @override
+  String get accPassword => 'Password';
+
+  @override
+  String accPasswordHelper(int count) {
+    return 'At least $count characters. It is what will let you come back.';
+  }
+
+  @override
+  String get accConfirmPassword => 'Confirm the password';
+
+  @override
+  String get accCreateMyAccount => 'Create my account';
+
+  @override
+  String get accJoin => 'Join';
+
+  @override
+  String get accWelcome => 'Welcome';
+
+  @override
+  String get accJoinedYours => 'You have joined your organisation.';
+
+  @override
+  String accJoinedNamed(String organisation) {
+    return 'You have joined $organisation.';
+  }
+
+  @override
+  String get accOpenSpace => 'Open my space';
+
+  @override
+  String get accNotAccepted => 'Invitation not accepted';
+
+  @override
+  String get invRoleFarmManagerDescription =>
+      'Counts the eggs, keeps the stock, sales and expenses of one farm.';
+
+  @override
+  String get invRoleSupervisorDescription =>
+      'Reads the indicators of all farms, manages the flock and invites members.';
+
+  @override
+  String get invChooseFarm => 'Choose the farm to attach the person to.';
+
+  @override
+  String get invFailedAction => 'The invitation could not be created.';
+
+  @override
+  String get invErrSession =>
+      'Your session has expired. Sign in again, then try again.';
+
+  @override
+  String get invErrForbidden =>
+      'You are not allowed to invite people into this organisation.';
+
+  @override
+  String get invErrAlreadyMember =>
+      'This address already belongs to a member. Use another one, or reactivate the existing account from the list.';
+
+  @override
+  String get invErrInvalidEmail =>
+      'This address is not valid. Check what you typed.';
+
+  @override
+  String get invErrQuota =>
+      'The email quota has been reached for now. Try again later, or pass the link on yourself.';
+
+  @override
+  String get invErrNotSent =>
+      'The email could not be sent. Pass the link on yourself.';
+
+  @override
+  String get invErrProvider =>
+      'The sending service refused the message. Pass the link on yourself, and tell Wousson: the project’s SMTP is at fault.';
+
+  @override
+  String get invErrKey =>
+      'The sending service refused our key. Pass the link on yourself, and tell Wousson.';
+
+  @override
+  String get invErrLink =>
+      'The link’s destination address is not allowed. Pass the link on yourself, and tell Wousson.';
+
+  @override
+  String get invErrMisconfigured =>
+      'The invitation service is not configured. Tell Wousson: it is not something you can fix.';
+
+  @override
+  String get invErrServer =>
+      'The invitation could not be created. Try again in a moment.';
+
+  @override
+  String get invTitle => 'Invite a member';
+
+  @override
+  String get invEnterAddress => 'Enter an address.';
+
+  @override
+  String get invRole => 'Role';
+
+  @override
+  String get invSupervisorCoversAll =>
+      'A supervisor covers all of the organisation’s farms.';
+
+  @override
+  String get invSend => 'Send the invitation';
+
+  @override
+  String get invSent => 'Invitation sent';
+
+  @override
+  String get invCreated => 'Invitation created';
+
+  @override
+  String invEmailSent(String email) {
+    return 'An email has been sent to $email. It contains the link to join your organisation.';
+  }
+
+  @override
+  String get invDone => 'Done';
+
+  @override
+  String invDelQuota(String email) {
+    return 'The email quota has been reached: nothing was sent to $email. The invitation exists, pass on the link below.';
+  }
+
+  @override
+  String invDelProvider(String email) {
+    return 'The sending service refused the message: nothing was sent to $email. Check the project’s SMTP and the “Invite user” template. The invitation exists, pass on the link below.';
+  }
+
+  @override
+  String invDelKey(String email) {
+    return 'The server key was refused: nothing was sent to $email. The invitation exists, pass on the link below.';
+  }
+
+  @override
+  String invDelLink(String email) {
+    return 'The link’s destination address is not allowed by the project: nothing was sent to $email. The invitation exists, pass on the link below.';
+  }
+
+  @override
+  String invDelMisconfigured(String email) {
+    return 'Email sending is not configured: nothing was sent to $email. The invitation exists, pass on the link below.';
+  }
+
+  @override
+  String invDelOther(String email) {
+    return 'The email could not be sent to $email. The invitation exists, pass on the link below.';
+  }
+
+  @override
+  String invLinkOnce(String date, String email) {
+    return 'This link will not be shown again. It expires on $date and only works for $email.';
+  }
+
+  @override
+  String get invCopyLink => 'Copy the link';
+
+  @override
+  String get invLinkCopied => 'Link copied';
+
+  @override
+  String get invFarmsUnreadable =>
+      'The farms could not be read. Without them, this member cannot be attached.';
+
+  @override
+  String get invNoFarm =>
+      'No farm to offer. Open one before inviting a farm manager.';
+
+  @override
+  String get invAttachFarm => 'Farm';
+
+  @override
+  String get mbrRemoveQuestion => 'Remove this member?';
+
+  @override
+  String mbrRemoveExplanation(String name) {
+    return '$name will leave your organisation and lose all access. Their past entries keep their name.\n\nTo give them access again, a new invitation will be needed.';
+  }
+
+  @override
+  String get mbrRemove => 'Remove';
+
+  @override
+  String get mbrLastSupervisor =>
+      'This organisation must keep at least one active supervisor. Appoint another one before removing this one.';
+
+  @override
+  String get mbrOwnAccess =>
+      'You cannot reduce your own access. Another supervisor must do it.';
+
+  @override
+  String get mbrChangeFailedAction => 'The change failed.';
+
+  @override
+  String get mbrOwnAccessShort => 'You cannot reduce your own access.';
+
+  @override
+  String get mbrLastSupervisorRole =>
+      'Last active supervisor: their role cannot change until another one has been appointed.';
+
+  @override
+  String get mbrDeactivate => 'Deactivate this member';
+
+  @override
+  String get mbrReactivate => 'Reactivate this member';
+
+  @override
+  String get mbrRemoveFromOrg => 'Remove from the organisation';
+
+  @override
+  String get mbrThisMember => 'This member';
+
+  @override
+  String get mbrFarms => 'Farms';
+
+  @override
+  String get mbrSupervisorSeesAll =>
+      'A supervisor sees all of their organisation’s farms, attached or not.';
+
+  @override
+  String get mbrSeesCheckedOnly =>
+      'This member only sees the farms ticked here.';
+
+  @override
+  String get teamLoading => 'Loading your team';
+
+  @override
+  String get teamContextUnavailableTitle => 'Context unavailable';
+
+  @override
+  String get teamContextUnavailable =>
+      'Your organisation could not be determined. Check your connection and try again.';
+
+  @override
+  String get teamNoOrgTitle => 'No organisation';
+
+  @override
+  String get teamNoOrgPlatform =>
+      'Your account administers the Wousson platform. It is not attached to any customer organisation, so it has no team to show.';
+
+  @override
+  String get teamNoOrg =>
+      'Your account is not attached to any active organisation. Contact your farm’s supervisor.';
+
+  @override
+  String get teamMembersLoading => 'Loading members';
+
+  @override
+  String get teamMembersUnavailableTitle => 'Members unavailable';
+
+  @override
+  String get teamMembersUnavailable => 'The list could not be loaded.';
+
+  @override
+  String get teamNoMemberTitle => 'No members';
+
+  @override
+  String teamInviteColleagues(String organisation) {
+    return 'Invite your colleagues to join $organisation.';
+  }
+
+  @override
+  String get teamYourOrganisation => 'your organisation';
+
+  @override
+  String get teamNoActiveMember => 'Your organisation has no active members.';
+
+  @override
+  String get teamInviteMember => 'Invite a member';
+
+  @override
+  String get teamInvite => 'Invite';
+
+  @override
+  String get teamMemberOne => '1 member';
+
+  @override
+  String teamMembersMany(int count) {
+    return '$count members';
+  }
+
+  @override
+  String teamMemberSince(String date) {
+    return 'Member since $date';
+  }
+
+  @override
+  String get teamInvitations => 'Invitations';
+
+  @override
+  String get teamNothingToPurge => 'No invitation to clear.';
+
+  @override
+  String get teamPurgedOne => '1 invitation cleared.';
+
+  @override
+  String teamPurgedMany(int count) {
+    return '$count invitations cleared.';
+  }
+
+  @override
+  String get teamPurgeFailedAction => 'Clearing failed.';
+
+  @override
+  String teamPurgeClosed(int count) {
+    return 'Clear the $count closed ones';
+  }
+
+  @override
+  String teamInvitationExpires(String role, String date) {
+    return '$role, expires on $date';
+  }
+
+  @override
+  String get teamRevoke => 'Revoke';
+
+  @override
+  String get payStatusPending => 'Pending';
+
+  @override
+  String get payStatusProcessing => 'Processing';
+
+  @override
+  String get payStatusSucceeded => 'Paid';
+
+  @override
+  String get payStatusFailed => 'Failed';
+
+  @override
+  String get payStatusCancelled => 'Cancelled';
+
+  @override
+  String get payStatusRefunded => 'Refunded';
+
+  @override
+  String get payStatusExpired => 'Expired';
+
+  @override
+  String get billPrepareFailed => 'The payment could not be prepared.';
+
+  @override
+  String get billPrepareFailedAction => 'The payment could not be prepared.';
+
+  @override
+  String get billAbandonFailedAction => 'The reference could not be abandoned.';
+
+  @override
+  String get billLoading => 'Loading the subscription';
+
+  @override
+  String get billUnavailableTitle => 'Subscription unavailable';
+
+  @override
+  String get billUnavailableDescription =>
+      'Your subscription status could not be read. Check your connection, then try again.';
+
+  @override
+  String get billChooseMethod => 'Choose a payment method';
+
+  @override
+  String get billPayTitle => 'Pay your subscription';
+
+  @override
+  String get billOnlineClosed =>
+      'Online payment is not open yet. To pay for or extend your subscription, contact the Wousson team: the period is extended as soon as the payment is received.';
+
+  @override
+  String billMethodUnavailable(String method) {
+    return '$method, unavailable';
+  }
+
+  @override
+  String billMethodPrice(String method, String price) {
+    return '$method, $price';
+  }
+
+  @override
+  String get billNoneTitle => 'No subscription';
+
+  @override
+  String get billNoneDescription =>
+      'Your organisation has no subscription yet. Data entry remains open.';
+
+  @override
+  String get billSubscription => 'Subscription';
+
+  @override
+  String get billEntrySuspended => 'Data entry suspended';
+
+  @override
+  String get billActive => 'Active';
+
+  @override
+  String billPeriodEnded(String date) {
+    return 'Period ended on $date';
+  }
+
+  @override
+  String billValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String get billNoRenewal =>
+      'You asked not to renew. The current period runs to its end.';
+
+  @override
+  String get billDataReadable =>
+      'Your data stays available. Pay to reopen data entry.';
+
+  @override
+  String get billPendingTitle => 'Payment pending';
+
+  @override
+  String billReferenceHint(String date) {
+    return 'Give this reference with your payment. It is valid until $date.';
+  }
+
+  @override
+  String get billCopy => 'Copy';
+
+  @override
+  String get billAbandon => 'Abandon';
+
+  @override
+  String get billHistory => 'History';
+
+  @override
+  String billPaymentOn(String reference, String date) {
+    return '$reference, on $date';
+  }
+
+  @override
+  String get docInvoice => 'Invoice';
+
+  @override
+  String get docReceipt => 'Receipt';
+
+  @override
+  String get docEntryVoucher => 'Goods received note';
+
+  @override
+  String get docExitVoucher => 'Goods issued note';
+
+  @override
+  String get docInvoiceHeading => 'INVOICE';
+
+  @override
+  String get docReceiptHeading => 'PAYMENT RECEIPT';
+
+  @override
+  String get docEntryHeading => 'GOODS RECEIVED NOTE';
+
+  @override
+  String get docExitHeading => 'GOODS ISSUED NOTE';
+
+  @override
+  String get docDraftSale =>
+      'This sale is a draft: it has no invoice number yet. Confirm it first.';
+
+  @override
+  String get docCustomer => 'Customer';
+
+  @override
+  String get docCashCustomer => 'Cash customer';
+
+  @override
+  String get docTotal => 'Total';
+
+  @override
+  String get docAmountPaid => 'Amount paid';
+
+  @override
+  String get docAmountDue => 'Amount due';
+
+  @override
+  String get docSettled => 'Paid in full, nothing due';
+
+  @override
+  String get docObservation => 'Remarks';
+
+  @override
+  String get docNoReceiptNumber => 'This payment has no receipt number.';
+
+  @override
+  String get docReceivedFrom => 'Received from';
+
+  @override
+  String docPaymentForSaleOf(String date) {
+    return 'Payment for the sale of $date';
+  }
+
+  @override
+  String docPaymentForInvoice(String number) {
+    return 'Payment of invoice $number';
+  }
+
+  @override
+  String get docAmountReceived => 'Amount received';
+
+  @override
+  String get docPaymentMethod => 'Payment method';
+
+  @override
+  String get docReference => 'Reference';
+
+  @override
+  String get docVoucherBeforeNumbering =>
+      'This movement predates the numbering of notes: it has none.';
+
+  @override
+  String get docMovementValue => 'Movement value';
+
+  @override
+  String get docNature => 'Type';
+
+  @override
+  String get docCorrection => 'Correction';
+
+  @override
+  String get docCancelledEarlier => 'Cancels an earlier movement';
+
+  @override
+  String get docEnteredBy => 'Entered by';
+
+  @override
+  String get docReason => 'Reason';
+
+  @override
+  String docDateOn(String date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String docTaxId(String value) {
+    return 'Tax ID (NIF): $value';
+  }
+
+  @override
+  String docTradeRegister(String value) {
+    return 'Trade register (RCCM): $value';
+  }
+
+  @override
+  String docTaxRegime(String value) {
+    return 'Tax regime: $value';
+  }
+
+  @override
+  String get docFarm => 'Farm';
+
+  @override
+  String get docRecipient => 'Recipient';
+
+  @override
+  String get docDesignation => 'Description';
+
+  @override
+  String get docQuantity => 'Quantity';
+
+  @override
+  String get docUnitPrice => 'Unit price';
+
+  @override
+  String get docAmount => 'Amount';
+
+  @override
+  String get docSignCustomer => 'The customer';
+
+  @override
+  String get docSignDeliverer => 'Delivered by';
+
+  @override
+  String get docSignReceiver => 'Received by';
+
+  @override
+  String get docSignFarm => 'For the farm';
+
+  @override
+  String docPageOf(int page, int pages) {
+    return 'Page $page of $pages';
+  }
+
+  @override
+  String get docMissingLegalName => 'the registered name';
+
+  @override
+  String get docMissingTaxId => 'the tax ID (NIF)';
+
+  @override
+  String get docMissingTradeRegister => 'the trade register number (RCCM)';
+
+  @override
+  String get docMissingAddress => 'the address';
+
+  @override
+  String get docPreparing => 'Preparing…';
+
+  @override
+  String get docNoIssuer =>
+      'No organisation is attached to this account: there is no issuer to print on the document.';
+
+  @override
+  String docMissingMentions(String items) {
+    return 'Document not issued: $items is missing from the company record. Ask Wousson to complete these details, without which the document is not legally valid.';
+  }
+
+  @override
+  String get docIssueFailedAction => 'The document could not be issued.';
+
+  @override
+  String docAnd(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String get platRepoOpenFailed =>
+      'The customer could not be opened. Try again.';
+
+  @override
+  String get platRepoUnreadable =>
+      'The customer may have been opened, but the server’s response could not be read. Check the customer list before trying again.';
+
+  @override
+  String get platNoNameAccount => 'Unnamed account';
+
+  @override
+  String get platFarmOne => '1 farm';
+
+  @override
+  String platFarmsMany(int count) {
+    return '$count farms';
+  }
+
+  @override
+  String platFarmsAndMembers(String farms, String members) {
+    return '$farms, $members';
+  }
+
+  @override
+  String get platFarmCreateFailedAction => 'The farm could not be created.';
+
+  @override
+  String get platNewFarm => 'New farm';
+
+  @override
+  String get platFarmName => 'Farm name';
+
+  @override
+  String get platFarmNameRequired => 'The farm name is required.';
+
+  @override
+  String get platCreateFarm => 'Create the farm';
+
+  @override
+  String get platLegalSaveFailedAction =>
+      'The legal identity could not be saved.';
+
+  @override
+  String get platLegalIdentity => 'Legal identity';
+
+  @override
+  String platLegalIntro(String organisation) {
+    return 'These details are printed at the top of $organisation’s invoices, receipts and notes. As long as the registered name, tax ID (NIF), trade register number (RCCM) and address are missing, the customer cannot issue any document.';
+  }
+
+  @override
+  String get platLegalName => 'Registered name';
+
+  @override
+  String get platLegalNameHelper =>
+      'As it appears in the trade register (RCCM).';
+
+  @override
+  String get platLegalForm => 'Legal form';
+
+  @override
+  String get platLegalFormHelper => 'Sole proprietorship, SARLU, SARL, GIE.';
+
+  @override
+  String get platTaxIdHelper => 'Tax identification number.';
+
+  @override
+  String get platTaxRegime => 'Tax regime';
+
+  @override
+  String get platTaxRegimeHelper => 'As notified by the tax office.';
+
+  @override
+  String get platAddress => 'Address';
+
+  @override
+  String get platEmail => 'Email';
+
+  @override
+  String get platClientLoading => 'Loading the customer';
+
+  @override
+  String get platClientUnavailableTitle => 'Customer unavailable';
+
+  @override
+  String get platClientUnavailable =>
+      'The record could not be read. Check your connection, then try again.';
+
+  @override
+  String get platClientNotFoundTitle => 'Customer not found';
+
+  @override
+  String get platClientNotFound =>
+      'This organisation no longer exists, or you do not have access to it.';
+
+  @override
+  String get platNoFarmInOrg =>
+      'No farm. An organisation without a farm cannot record anything.';
+
+  @override
+  String get platDeleteOrganisation => 'Delete this organisation';
+
+  @override
+  String get platFarm => 'Farm';
+
+  @override
+  String get platNameEmpty => 'The name cannot be empty.';
+
+  @override
+  String get platNameSaveFailedAction => 'The name could not be saved.';
+
+  @override
+  String get platOrganisationName => 'Organisation name';
+
+  @override
+  String get platOrganisationNameHelper =>
+      'It appears on documents and in billing. Changing it does not rename any farm.';
+
+  @override
+  String get platEdit => 'Edit';
+
+  @override
+  String get platComplete => 'Complete';
+
+  @override
+  String get platCanIssue => 'This customer can issue legally valid documents.';
+
+  @override
+  String platCannotIssue(String items) {
+    return 'No document can be issued: $items is missing.';
+  }
+
+  @override
+  String get platSupervisor => 'Supervisor';
+
+  @override
+  String get platSupervisorSubtitle =>
+      'Runs the organisation and invites its team';
+
+  @override
+  String get platNoActiveSupervisor =>
+      'No active supervisor. Nobody can invite people or run this organisation.';
+
+  @override
+  String get platReinviteSupervisor => 'Re-invite the supervisor';
+
+  @override
+  String get platActive => 'Active';
+
+  @override
+  String get platDisabled => 'Disabled';
+
+  @override
+  String get platCopyAddress => 'Copy the address';
+
+  @override
+  String get platAddressCopied => 'Address copied';
+
+  @override
+  String get platDeactivate => 'Deactivate';
+
+  @override
+  String get platReactivate => 'Reactivate';
+
+  @override
+  String get platFarmActive => 'Active';
+
+  @override
+  String get platFarmClosed => 'Closed';
+
+  @override
+  String get platRename => 'Rename';
+
+  @override
+  String get platClose => 'Close';
+
+  @override
+  String get platReopen => 'Reopen';
+
+  @override
+  String get platDelete => 'Delete';
+
+  @override
+  String get platOrganisation => 'Organisation';
+
+  @override
+  String get platClientsLoading => 'Loading customers';
+
+  @override
+  String get platOrgsUnavailableTitle => 'Organisations unavailable';
+
+  @override
+  String get platOrgsUnavailable => 'The customer list could not be loaded.';
+
+  @override
+  String get platNoClientTitle => 'No customers';
+
+  @override
+  String get platNoClient =>
+      'Open a first customer organisation: its farm and its supervisor will be created with it.';
+
+  @override
+  String get platClientOrgOne => '1 customer organisation';
+
+  @override
+  String platClientOrgsMany(int count) {
+    return '$count customer organisations';
+  }
+
+  @override
+  String get platSeeFarmsAndSupervisor => 'See the farms and the supervisor';
+
+  @override
+  String get platNoActiveSupervisorShort =>
+      'No active supervisor. Nobody can invite people into this organisation.';
+
+  @override
+  String get platDeleteFailedAction => 'Deletion failed.';
+
+  @override
+  String get platDeleteForever => 'Delete permanently';
+
+  @override
+  String get platDeleteFarmWarning =>
+      'All of this farm’s collections, sales, expenses, stock movements and flock movements will be erased. Nothing can be restored.';
+
+  @override
+  String get platDeleteOrgWarning =>
+      'This organisation, its farms and all their records will be erased. Members’ accounts remain, their membership does not. Nothing can be restored.';
+
+  @override
+  String get platRetypeFarmName => 'Type the farm’s name to confirm.';
+
+  @override
+  String get platRetypeOrgName => 'Type the organisation’s name to confirm.';
+
+  @override
+  String get platExactName => 'Exact name';
+
+  @override
+  String get platFarmsLoading => 'Loading farms';
+
+  @override
+  String get platFarmsUnavailableTitle => 'Farms unavailable';
+
+  @override
+  String get platListUnavailable =>
+      'The list could not be read. Check your connection, then try again.';
+
+  @override
+  String get platNoFarmTitle => 'No farm';
+
+  @override
+  String get platNoFarmYet =>
+      'No customer organisation has a farm yet. Open one from an organisation’s record.';
+
+  @override
+  String get platFarmsOnPlatformOne => '1 farm on the platform';
+
+  @override
+  String platFarmsOnPlatformMany(int count) {
+    return '$count farms on the platform';
+  }
+
+  @override
+  String get platPayment => 'Payment';
+
+  @override
+  String get platNoSupervisor => 'No supervisor';
+
+  @override
+  String get platNoSubscription => 'No subscription';
+
+  @override
+  String get platFarmActiveLong => 'Active farm';
+
+  @override
+  String get platFarmClosedLong => 'Closed farm';
+
+  @override
+  String get platSubUpToDate => 'Up to date';
+
+  @override
+  String get platSubTrial => 'Trial period';
+
+  @override
+  String get platSubLate => 'Overdue';
+
+  @override
+  String get platSubCancelled => 'Cancelled';
+
+  @override
+  String get platSubActive => 'Active';
+
+  @override
+  String get platSubUnpaid => 'Unpaid';
+
+  @override
+  String get platSubsLoading => 'Loading subscriptions';
+
+  @override
+  String get platSubsUnavailableTitle => 'Subscriptions unavailable';
+
+  @override
+  String get platNoSubYet =>
+      'No customer organisation has a recorded subscription yet.';
+
+  @override
+  String get platReadOnly =>
+      'Read only. A subscription changes when a payment goes through, never from this screen.';
+
+  @override
+  String get platUnnamedOrg => 'Unnamed organisation';
+
+  @override
+  String get platTrial => 'Trial';
+
+  @override
+  String platPeriodUntil(String date) {
+    return 'Current period until $date';
+  }
+
+  @override
+  String get platAuditLoading => 'Loading the log';
+
+  @override
+  String get platAuditUnavailableTitle => 'Log unavailable';
+
+  @override
+  String get platAuditUnavailable =>
+      'The audit log could not be read. Check your connection, then try again.';
+
+  @override
+  String get platAuditEmptyTitle => 'Empty log';
+
+  @override
+  String get platAuditEmpty => 'No logged entry yet.';
+
+  @override
+  String get platAuditTitle => 'Audit log';
+
+  @override
+  String platAuditLatest(int count) {
+    return 'Latest $count entries';
+  }
+
+  @override
+  String get platProvisionFailedAction =>
+      'The organisation could not be created.';
+
+  @override
+  String get platOpenClient => 'Open a customer';
+
+  @override
+  String get platProvisionIntro =>
+      'The organisation, its first farm and its supervisor’s invitation are created together.';
+
+  @override
+  String get platOrgNameHint => 'Coyah poultry farm';
+
+  @override
+  String get platNameRequired => 'The name is required.';
+
+  @override
+  String get platFirstFarm => 'First farm';
+
+  @override
+  String get platFirstFarmHelper =>
+      'Optional. The supervisor will be able to create more.';
+
+  @override
+  String get platSupervisorAddress => 'Supervisor’s address';
+
+  @override
+  String get platSupervisorAddressHelper =>
+      'They will receive an invitation and manage their team.';
+
+  @override
+  String get platOpenTheClient => 'Open the customer';
+
+  @override
+  String platOrgOpened(String organisation) {
+    return '$organisation is open';
+  }
+
+  @override
+  String platProvisionEmailSent(String email) {
+    return 'An email has been sent to $email. It contains the link to join their organisation as supervisor.';
+  }
+
+  @override
+  String get platLinkShownOnce => 'This link will not be shown again.';
+
+  @override
+  String get platReinviteFailedAction => 'The invitation could not be sent.';
+
+  @override
+  String get platReinviteRevokes =>
+      'The previous invitation for this address is revoked: its link stops working as soon as the new one is sent.';
+
+  @override
+  String get platAddressRequired => 'The address is required.';
+
+  @override
+  String get platAddressInvalid => 'This address is not valid.';
+
+  @override
+  String get platInvitationCreatedNotSent =>
+      'Invitation created, email not sent';
+
+  @override
+  String platReinviteEmailSent(String email, String organisation) {
+    return 'An email has been sent to $email. It carries the link that will let them join $organisation as supervisor.';
+  }
+
+  @override
+  String get authNoSession => 'no session in the response';
+
+  @override
+  String get billUnexpectedResponse =>
+      'unexpected response from the payment service';
+
+  @override
+  String get errorServerGeneric => 'The server refused the operation.';
 }

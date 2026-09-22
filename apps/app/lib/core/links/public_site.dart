@@ -16,23 +16,23 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config/app_config.dart';
 import '../i18n/app_language.dart';
+import '../i18n/l10n.dart';
 import '../i18n/language_controller.dart';
 
 /// Une page du site public. Le chemin peut porter une ancre.
 enum PublicSitePage {
-  guide('/guide', 'Guide d’utilisation'),
-  help('/centre-aide', 'Centre d’aide'),
-  resources('/ressources', 'Aide et support'),
-  about('/a-propos', 'A propos de Wousson'),
-  contact('/a-propos#contact', 'Contact'),
-  legal('/informations-legales/mentions-legales', 'Mentions légales'),
-  privacy('/informations-legales/confidentialite', 'Confidentialité'),
-  terms('/informations-legales/conditions-generales', 'Conditions générales');
+  guide('/guide'),
+  help('/centre-aide'),
+  resources('/ressources'),
+  about('/a-propos'),
+  contact('/a-propos#contact'),
+  legal('/informations-legales/mentions-legales'),
+  privacy('/informations-legales/confidentialite'),
+  terms('/informations-legales/conditions-generales');
 
-  const PublicSitePage(this.path, this.label);
+  const PublicSitePage(this.path);
 
   final String path;
-  final String label;
 }
 
 /// Pourquoi une ouverture n'a pas abouti.
@@ -96,19 +96,18 @@ class PublicSite {
   ///
   /// L'ADRESSE EST DONNEE : sans navigateur par defaut, savoir ou aller
   /// vaut mieux qu'apprendre que ca n'a pas marche.
-  String explain(PublicSiteFailure failure, PublicSitePage page) {
+  String explain(
+    PublicSiteFailure failure,
+    PublicSitePage page,
+    AppLocalizations l,
+  ) {
     final address = uriFor(page)?.toString();
 
     return switch (failure) {
-      PublicSiteFailure.notConfigured =>
-        'L’adresse du site Wousson n’est pas configurée dans cette '
-            'installation. Signalez-le au responsable de votre '
-            'organisation.',
+      PublicSiteFailure.notConfigured => l.siteNotConfigured,
       PublicSiteFailure.notOpened when address != null =>
-        'Le navigateur ne s’est pas ouvert. La page reste accessible a '
-            'l’adresse $address',
-      PublicSiteFailure.notOpened =>
-        'Le navigateur ne s’est pas ouvert. Réessayez.',
+        l.siteBrowserNotOpenedAt(address),
+      PublicSiteFailure.notOpened => l.siteBrowserNotOpened,
     };
   }
 

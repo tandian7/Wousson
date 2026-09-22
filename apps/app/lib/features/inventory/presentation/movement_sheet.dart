@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -86,14 +87,14 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
 
   Future<void> _submit() async {
     if (_quantity <= 0) {
-      setState(() => _error = 'Indiquez la quantité.');
+      setState(() => _error = context.l10n.invEnterQuantity);
       return;
     }
 
     final userContext = ref.read(userContextProvider).value;
     final organizationId = userContext?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = context.l10n.prodOrgUnknown);
       return;
     }
 
@@ -143,7 +144,7 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'Le mouvement n’a pas pu être enregistré.',
+          action: context.l10n.lsMovementFailedAction,
         ).message;
       });
     }
@@ -167,7 +168,9 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              widget.entry ? 'Entrée de stock' : 'Sortie de stock',
+              widget.entry
+                  ? context.l10n.invStockEntry
+                  : context.l10n.invStockExit,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: WoussonSpacing.xs),
@@ -185,7 +188,7 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
               children: <Widget>[
                 for (final type in _options)
                   ChoiceChip(
-                    label: Text(type.label),
+                    label: Text(type.labelIn(context.l10n)),
                     selected: _type == type,
                     onSelected: _submitting
                         ? null
@@ -203,8 +206,12 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
               // sans qu'aucun controle ne s'en apercoive.
               //
               // Elle est donc RAPPELEE, pas proposee.
-              label:
-                  'Quantité en ${MeasurementUnit.labelFor(widget.item.unit).toLowerCase()}',
+              label: context.l10n.invQuantityIn(
+                MeasurementUnit.labelFor(
+                  widget.item.unit,
+                  context.l10n,
+                ).toLowerCase(),
+              ),
               controller: _quantityController,
               decimal: true,
               enabled: !_submitting,
@@ -214,10 +221,8 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
             if (_type == InventoryMovementType.purchase) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               WoussonTextField.number(
-                label: 'Coût’unitaire ($currency)',
-                helper:
-                    'Facultatif, mais c’est lui qui alimente le coût de '
-                    'production par alvéole.',
+                label: context.l10n.invUnitCost(currency),
+                helper: context.l10n.invUnitCostHelper,
                 controller: _costController,
                 decimal: true,
                 enabled: !_submitting,
@@ -226,15 +231,15 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
 
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField(
-              label: 'Note',
-              helper: 'Facultatif. Fournisseur, motif de la perte.',
+              label: context.l10n.lsNote,
+              helper: context.l10n.invNoteHelper,
               controller: _notesController,
               enabled: !_submitting,
             ),
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonDateField(
-              label: 'Date du mouvement',
+              label: context.l10n.invMovementDate,
               value: _occurredOn,
               enabled: !_submitting,
               onPicked: (d) => setState(() => _occurredOn = d),
@@ -250,7 +255,7 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.action(
-              label: 'Enregistrer',
+              label: context.l10n.commonSave,
               icon: Icons.check,
               expanded: true,
               loading: _submitting,
@@ -306,14 +311,14 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
   Future<void> _submit() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'Donnez un nom à l’article.');
+      setState(() => _error = context.l10n.invNameRequired);
       return;
     }
 
     final userContext = ref.read(userContextProvider).value;
     final organizationId = userContext?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = context.l10n.prodOrgUnknown);
       return;
     }
 
@@ -355,7 +360,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'L’article n’a pas pu être créé.',
+          action: context.l10n.invCreateFailedAction,
         ).message;
       });
     }
@@ -377,7 +382,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text('Nouvel article', style: theme.textTheme.titleMedium),
+            Text(context.l10n.invNewItem, style: theme.textTheme.titleMedium),
             const SizedBox(height: WoussonSpacing.lg),
 
             Wrap(
@@ -386,7 +391,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
               children: <Widget>[
                 for (final category in InventoryCategory.values)
                   ChoiceChip(
-                    label: Text(category.label),
+                    label: Text(category.labelIn(context.l10n)),
                     selected: _category == category,
                     onSelected: _submitting
                         ? null
@@ -397,22 +402,22 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonTextField(
-              label: 'Nom',
+              label: context.l10n.commonLastName,
               controller: _nameController,
               enabled: !_submitting,
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: WoussonSpacing.md),
             WoussonUnitField(
-              label: 'Unité de tenue du stock',
+              label: context.l10n.invStockUnit,
               value: _unit,
               enabled: !_submitting,
               onChanged: (unit) => setState(() => _unit = unit),
             ),
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField.number(
-              label: 'Seuil d’alerte',
-              helper: 'Facultatif. En dessous, l’écran prévient.',
+              label: context.l10n.invAlertThreshold,
+              helper: context.l10n.invThresholdHelper,
               controller: _thresholdController,
               decimal: true,
               enabled: !_submitting,
@@ -421,7 +426,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
             if (_category == InventoryCategory.feed) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               CategoryChoice(
-                label: 'Nourrit',
+                label: context.l10n.invFeeds,
                 value: _fed,
                 enabled: !_submitting,
                 onChanged: (value) =>
@@ -429,11 +434,8 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
               ),
               const SizedBox(height: WoussonSpacing.md),
               WoussonTextField.number(
-                label: 'Ration par ${_fed.one} et par jour',
-                helper:
-                    'En unité de stock. Par exemple 0,12 kg pour une pondeuse, '
-                    '0,045 kg pour un poussin. C’est elle qui '
-                    'donne l’autonomie en jours.',
+                label: context.l10n.invRationPerDay(_fed.oneIn(context.l10n)),
+                helper: context.l10n.invRationHelper,
                 controller: _rationController,
                 decimal: true,
                 enabled: !_submitting,
@@ -450,7 +452,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.primary(
-              label: 'Créer l’article',
+              label: context.l10n.invCreate,
               expanded: true,
               loading: _submitting,
               onPressed: _submitting ? null : _submit,

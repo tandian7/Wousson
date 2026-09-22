@@ -352,7 +352,7 @@ void main() {
       // de quelqu'un qui n'a aucune autre cle.
       await fillForm(tester, confirmation: 'autre-chose');
       expect(tester.widget<FilledButton>(bouton).onPressed, isNull);
-      expect(find.text('Les deux saisies different.'), findsOneWidget);
+      expect(find.text('Les deux saisies diffèrent.'), findsOneWidget);
 
       // Trop court : meme regle que le serveur, huit caracteres.
       await fillForm(tester, password: 'court');

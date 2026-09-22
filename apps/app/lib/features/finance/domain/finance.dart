@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/i18n/l10n.dart';
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show asDate;
 import 'period_closure.dart' show ClosureCalendar;
@@ -16,15 +17,21 @@ import 'period_closure.dart' show ClosureCalendar;
 /// elle vit dans [ClosureCalendar] : ces deux conditions se combinent a
 /// l'ecran, elles ne se remplacent pas.
 enum FinancialStatus {
-  draft('draft', 'Brouillon'),
-  confirmed('confirmed', 'Confirmé'),
-  cancelled('cancelled', 'Annulé'),
-  reversed('reversed', 'Contre-passé');
+  draft('draft'),
+  confirmed('confirmed'),
+  cancelled('cancelled'),
+  reversed('reversed');
 
-  const FinancialStatus(this.wireName, this.label);
+  const FinancialStatus(this.wireName);
 
   final String wireName;
-  final String label;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    FinancialStatus.draft => l.finStatusDraft,
+    FinancialStatus.confirmed => l.finStatusConfirmed,
+    FinancialStatus.cancelled => l.finStatusCancelled,
+    FinancialStatus.reversed => l.finStatusReversed,
+  };
 
   /// Une contre-passee reste immuable, et c'est la seule.
   ///
@@ -45,18 +52,27 @@ enum FinancialStatus {
 
 /// Nature d'une depense.
 enum ExpenseCategory {
-  feed('feed', 'Aliment'),
-  health('health', 'Santé animale'),
-  energy('energy', 'Énergie'),
-  staff('staff', 'Personnel'),
-  transport('transport', 'Transport'),
-  maintenance('maintenance', 'Entretien'),
-  other('other', 'Autre');
+  feed('feed'),
+  health('health'),
+  energy('energy'),
+  staff('staff'),
+  transport('transport'),
+  maintenance('maintenance'),
+  other('other');
 
-  const ExpenseCategory(this.wireName, this.label);
+  const ExpenseCategory(this.wireName);
 
   final String wireName;
-  final String label;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    ExpenseCategory.feed => l.finExpFeed,
+    ExpenseCategory.health => l.finExpHealth,
+    ExpenseCategory.energy => l.finExpEnergy,
+    ExpenseCategory.staff => l.finExpStaff,
+    ExpenseCategory.transport => l.finExpTransport,
+    ExpenseCategory.maintenance => l.finExpMaintenance,
+    ExpenseCategory.other => l.finExpOther,
+  };
 
   static ExpenseCategory fromWire(String value) => values.firstWhere(
     (c) => c.wireName == value,
@@ -67,15 +83,21 @@ enum ExpenseCategory {
 
 /// Ce qu'on vend.
 enum SaleType {
-  eggs('eggs', 'Œufs', 'alveole'),
-  cullHens('cull_hens', 'Poules de réforme', 'poule'),
-  manure('manure', 'Fiente', 'sac'),
-  other('other', 'Autre', 'unite');
+  eggs('eggs', 'alveole'),
+  cullHens('cull_hens', 'poule'),
+  manure('manure', 'sac'),
+  other('other', 'unite');
 
-  const SaleType(this.wireName, this.label, this.defaultUnit);
+  const SaleType(this.wireName, this.defaultUnit);
 
   final String wireName;
-  final String label;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    SaleType.eggs => l.finSaleEggs,
+    SaleType.cullHens => l.finSaleCullHens,
+    SaleType.manure => l.finSaleManure,
+    SaleType.other => l.finSaleOther,
+  };
 
   /// Unite proposee par defaut. L'oeuf se vend a l'alveole de 30, la poule
   /// de reforme a la piece : proposer la bonne evite une saisie a corriger.
@@ -97,18 +119,27 @@ enum SaleType {
 /// `mobileMoney` RESTE, pour un operateur qu'on n'a pas encore distingue.
 /// Sans lui, encaisser chez un nouveau venu demanderait une migration.
 enum PaymentMethod {
-  cash('cash', 'Espèces'),
-  orangeMoney('orange_money', 'Orange Money'),
-  mtnMoney('mtn_money', 'MTN MoMo'),
-  wave('wave', 'Wave'),
-  mobileMoney('mobile_money', 'Autre mobile money'),
-  bankTransfer('bank_transfer', 'Virement'),
-  other('other', 'Autre');
+  cash('cash'),
+  orangeMoney('orange_money'),
+  mtnMoney('mtn_money'),
+  wave('wave'),
+  mobileMoney('mobile_money'),
+  bankTransfer('bank_transfer'),
+  other('other');
 
-  const PaymentMethod(this.wireName, this.label);
+  const PaymentMethod(this.wireName);
 
   final String wireName;
-  final String label;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    PaymentMethod.cash => l.finPayCash,
+    PaymentMethod.orangeMoney => l.finPayOrangeMoney,
+    PaymentMethod.mtnMoney => l.finPayMtnMoney,
+    PaymentMethod.wave => l.finPayWave,
+    PaymentMethod.mobileMoney => l.finPayMobileMoney,
+    PaymentMethod.bankTransfer => l.finPayBankTransfer,
+    PaymentMethod.other => l.finPayOther,
+  };
 
   static PaymentMethod fromWire(String value) => values.firstWhere(
     (m) => m.wireName == value,
@@ -201,14 +232,17 @@ class Expense {
 
 /// Filtre de la liste des depenses.
 enum ExpenseScope {
-  all('Toutes'),
-  chicks('Poussins'),
-  layers('Pondeuses'),
-  shared('Communes');
+  all,
+  chicks,
+  layers,
+  shared;
 
-  const ExpenseScope(this.label);
-
-  final String label;
+  String labelIn(AppLocalizations l) => switch (this) {
+    ExpenseScope.all => l.finScopeAll,
+    ExpenseScope.chicks => l.finScopeChicks,
+    ExpenseScope.layers => l.finScopeLayers,
+    ExpenseScope.shared => l.finScopeShared,
+  };
 
   bool admits(Expense expense) => switch (this) {
     ExpenseScope.all => true,

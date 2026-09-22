@@ -114,7 +114,10 @@ class _TabColumn extends StatelessWidget {
             WoussonSpacing.sm,
             WoussonSpacing.md,
           ),
-          child: Text('Paramètres', style: theme.textTheme.titleLarge),
+          child: Text(
+            context.l10n.settingsTitle,
+            style: theme.textTheme.titleLarge,
+          ),
         ),
         for (final tab in tabs)
           Padding(

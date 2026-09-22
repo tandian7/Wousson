@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
+import '../errors/server_messages.dart';
 import '../errors/user_message.dart';
+import '../i18n/l10n.dart';
 import 'auth_repository.dart';
 import 'auth_trace.dart';
 
@@ -41,7 +43,7 @@ class SupabaseAuthRepository implements AuthRepository {
       );
       final user = _toUser(response.user);
       return user == null
-          ? const SignInFailed('session absente de la réponse')
+          ? SignInFailed(currentL10n.authNoSession)
           : SignInSucceeded(user);
     } on supabase.AuthApiException catch (error) {
       // 400 et 401 couvrent les identifiants refuses et le compte non
@@ -61,7 +63,10 @@ class SupabaseAuthRepository implements AuthRepository {
       // pas un jour, et y ranger `toString()` serait y ranger une fuite
       // en attente.
       return SignInUnavailable(
-        describeFailure(error, action: 'La connexion a échoué.').message,
+        describeFailure(
+          error,
+          action: currentL10n.authSignInFailedAction,
+        ).message,
       );
     }
   }
@@ -97,7 +102,7 @@ class SupabaseAuthRepository implements AuthRepository {
       return PasswordResetUnavailable(
         describeFailure(
           error,
-          action: 'La demande n’a pas pu être transmise.',
+          action: currentL10n.authRequestNotSentAction,
         ).message,
       );
     }
@@ -115,15 +120,13 @@ class SupabaseAuthRepository implements AuthRepository {
     final code = data is Map ? data['code'] as String? : null;
 
     return switch (code) {
-      'rate_limited' => const PasswordResetUnavailable(
-        'Trop de demandes en peu de temps. Réessayez dans une heure.',
+      'rate_limited' => PasswordResetUnavailable(
+        currentL10n.authTooManyRequests,
       ),
-      'invalid_request' => const PasswordResetUnavailable(
-        'Cette adresse ne semble pas valide.',
+      'invalid_request' => PasswordResetUnavailable(
+        currentL10n.authAddressInvalid,
       ),
-      _ => const PasswordResetUnavailable(
-        'La demande n’a pas pu être transmise. Réessayez dans un moment.',
-      ),
+      _ => PasswordResetUnavailable(currentL10n.authRequestNotSentLater),
     };
   }
 
@@ -150,10 +153,14 @@ class SupabaseAuthRepository implements AuthRepository {
         'invalid_token' ||
         'invalid_request' => const PasswordChangeTokenRefused(),
         'weak_password' => PasswordChangeRejected(
-          message ?? 'Ce mot de passe est refusé. Choisissez-en un autre.',
+          message == null
+              ? currentL10n.authPasswordRefused
+              : translateServerMessage(message, currentL10n),
         ),
         _ => PasswordChangeUnavailable(
-          message ?? 'Le mot de passe n’a pas pu être changé. Réessayez.',
+          message == null
+              ? currentL10n.authPasswordNotChanged
+              : translateServerMessage(message, currentL10n),
         ),
       };
     } on supabase.FunctionException catch (error) {
@@ -167,17 +174,21 @@ class SupabaseAuthRepository implements AuthRepository {
         'invalid_token' ||
         'invalid_request' => const PasswordChangeTokenRefused(),
         'weak_password' => PasswordChangeRejected(
-          message ?? 'Ce mot de passe est refusé. Choisissez-en un autre.',
+          message == null
+              ? currentL10n.authPasswordRefused
+              : translateServerMessage(message, currentL10n),
         ),
         _ => PasswordChangeUnavailable(
-          message ?? 'Le mot de passe n’a pas pu être changé. Réessayez.',
+          message == null
+              ? currentL10n.authPasswordNotChanged
+              : translateServerMessage(message, currentL10n),
         ),
       };
     } on Object catch (error) {
       return PasswordChangeUnavailable(
         describeFailure(
           error,
-          action: 'Le mot de passe n’a pas pu être changé.',
+          action: currentL10n.authPasswordNotChangedAction,
         ).message,
       );
     }
@@ -240,7 +251,7 @@ class SupabaseAuthRepository implements AuthRepository {
       return EmailChangeRequestUnavailable(
         describeFailure(
           error,
-          action: 'La demande n’a pas pu être transmise.',
+          action: currentL10n.authRequestNotSentAction,
         ).message,
       );
     }
@@ -258,26 +269,24 @@ class SupabaseAuthRepository implements AuthRepository {
 
     return switch (code) {
       'invalid_password' => const EmailChangePasswordRefused(),
-      'invalid_email' => const EmailChangeAddressRefused(
-        'Cette adresse n’est pas une adresse de courriel valide.',
+      'invalid_email' => EmailChangeAddressRefused(
+        currentL10n.authEmailInvalid,
       ),
-      'same_email' => const EmailChangeAddressRefused(
-        'C’est déjà votre adresse de connexion.',
+      'same_email' => EmailChangeAddressRefused(currentL10n.authEmailSame),
+      'email_taken' => EmailChangeAddressRefused(currentL10n.authEmailTaken),
+      'email_rate_limited' => EmailChangeRequestUnavailable(
+        currentL10n.authTooManyEmails,
       ),
-      'email_taken' => const EmailChangeAddressRefused(
-        'Cette adresse est déjà utilisée par un autre compte.',
+      'rate_limited' => EmailChangeRequestUnavailable(
+        currentL10n.authTooManyAttempts,
       ),
-      'email_rate_limited' => const EmailChangeRequestUnavailable(
-        'Trop d’envois en peu de temps. Réessayez dans une heure.',
-      ),
-      'rate_limited' => const EmailChangeRequestUnavailable(
-        'Trop de tentatives en peu de temps. Réessayez dans un moment.',
-      ),
-      'unauthenticated' => const EmailChangeRequestUnavailable(
-        'Votre session a expiré. Reconnectez-vous, puis recommencez.',
+      'unauthenticated' => EmailChangeRequestUnavailable(
+        currentL10n.authSessionExpired,
       ),
       _ => EmailChangeRequestUnavailable(
-        message ?? 'La demande n’a pas pu être transmise. Réessayez.',
+        message == null
+            ? currentL10n.authRequestNotSent
+            : translateServerMessage(message, currentL10n),
       ),
     };
   }
@@ -319,7 +328,7 @@ class SupabaseAuthRepository implements AuthRepository {
       return EmailChangeConfirmUnavailable(
         describeFailure(
           error,
-          action: 'Le changement n’a pas pu être confirmé.',
+          action: currentL10n.authChangeNotConfirmedAction,
         ).message,
       );
     }
@@ -357,7 +366,9 @@ class SupabaseAuthRepository implements AuthRepository {
       'pending_other_confirmation' => const EmailChangeAwaitingOther(),
       'invalid_token' || 'invalid_request' => const EmailChangeTokenRefused(),
       _ => EmailChangeConfirmUnavailable(
-        message ?? 'Le changement n’a pas pu être confirmé. Réessayez.',
+        message == null
+            ? currentL10n.authChangeNotConfirmed
+            : translateServerMessage(message, currentL10n),
       ),
     };
   }

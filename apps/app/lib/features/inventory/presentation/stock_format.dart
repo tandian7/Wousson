@@ -1,3 +1,4 @@
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/utils/french_number.dart';
 
@@ -11,8 +12,8 @@ String formatStockAmount(double quantity) => formatQuantity(quantity);
 ///
 /// `inventory_items.unit` est un texte libre : une valeur absente de la
 /// liste est rendue telle quelle plutot que remplacee.
-String stockUnitLabel(String unit) =>
-    MeasurementUnit.fromWire(unit)?.plural.toLowerCase() ?? unit;
+String stockUnitLabel(String unit, AppLocalizations l) =>
+    MeasurementUnit.fromWire(unit)?.pluralIn(l).toLowerCase() ?? unit;
 
 /// « 02/09/2025 ».
 String formatStockDate(DateTime date) =>

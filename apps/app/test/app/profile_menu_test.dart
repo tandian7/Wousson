@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/app/shell/nav_label.dart';
 import 'package:wousson/app/shell/profile_menu.dart';
 import 'package:wousson/app/shell/shell_routes.dart';
 import 'package:wousson/core/links/public_site.dart';
@@ -18,9 +19,9 @@ void main() {
   });
 
   test('le compte d’abord', () {
-    expect(profileMenuBlocks[0].map((e) => e.label), <String>[
-      'Mon profil',
-      'Paramètres',
+    expect(profileMenuBlocks[0].map((e) => e.label), <NavLabel>[
+      NavLabel.myProfile,
+      NavLabel.settings,
     ]);
   });
 
@@ -54,18 +55,18 @@ void main() {
   });
 
   test('puis l’aide et le droit', () {
-    expect(profileMenuBlocks[1].map((e) => e.label), <String>[
-      'Aide et support',
-      'Politique de confidentialité',
-      'Mentions légales',
-      'Conditions d’utilisation',
+    expect(profileMenuBlocks[1].map((e) => e.label), <NavLabel>[
+      NavLabel.helpAndSupport,
+      NavLabel.privacyPolicy,
+      NavLabel.legalNotice,
+      NavLabel.termsOfUse,
     ]);
   });
 
   test('la déconnexion ferme le menu, seule et en rouge', () {
     final last = profileMenuBlocks[2].single;
 
-    expect(last.label, 'Déconnexion');
+    expect(last.label, NavLabel.signOut);
     expect(last.action, isA<SignOut>());
     expect(last.destructive, isTrue);
 

@@ -5,10 +5,12 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../domain/egg_collection.dart';
+import 'collection_labels.dart';
 import 'collection_providers.dart';
 
 /// Correction d'une collecte deja enregistree.
@@ -84,7 +86,7 @@ class _CorrectCollectionSheetState
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La correction n’a pas pu être enregistrée.',
+          action: context.l10n.prodCorrectionFailedAction,
         ).message;
       });
     }
@@ -108,15 +110,12 @@ class _CorrectCollectionSheetState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              'Corriger la collecte du '
-              '${date.day.toString().padLeft(2, '0')}/'
-              '${date.month.toString().padLeft(2, '0')}',
+              context.l10n.prodCorrectTitle(shortDate(date)),
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: WoussonSpacing.xs),
             Text(
-              'Saisie à ${widget.collection.totalEggs} œufs. Ajustez ce qui '
-              'ne correspond pas ; la saisie n’est jamais supprimée.',
+              context.l10n.prodCorrectHint(widget.collection.totalEggs),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -124,14 +123,14 @@ class _CorrectCollectionSheetState
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonCounter(
-              label: 'Alvéoles de 30 œufs',
+              label: context.l10n.prodTraysOf30,
               value: _trays,
               enabled: !_submitting,
               onChanged: (v) => setState(() => _trays = v),
             ),
             const SizedBox(height: WoussonSpacing.lg),
             WoussonCounter(
-              label: 'Œufs à l’unité',
+              label: context.l10n.prodLooseEggs,
               value: _units,
               maximum: 29,
               enabled: !_submitting,
@@ -144,7 +143,7 @@ class _CorrectCollectionSheetState
               children: <Widget>[
                 Expanded(
                   child: WoussonCounter(
-                    label: 'Cassés',
+                    label: context.l10n.prodBroken,
                     value: _broken,
                     size: WoussonCounterSize.compact,
                     maximum: _total,
@@ -155,7 +154,7 @@ class _CorrectCollectionSheetState
                 const SizedBox(width: WoussonSpacing.md),
                 Expanded(
                   child: WoussonCounter(
-                    label: 'Sales',
+                    label: context.l10n.prodDirty,
                     value: _dirty,
                     size: WoussonCounterSize.compact,
                     maximum: _total - _broken,
@@ -168,7 +167,7 @@ class _CorrectCollectionSheetState
 
             const SizedBox(height: WoussonSpacing.md),
             Text(
-              'Nouveau total : $_total œufs',
+              context.l10n.prodNewTotal(_total),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: WoussonColors.bluePrimary,
@@ -185,7 +184,7 @@ class _CorrectCollectionSheetState
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.primary(
-              label: 'Enregistrer la correction',
+              label: context.l10n.prodSaveCorrection,
               expanded: true,
               loading: _submitting,
               // Inerte tant que rien n'a bouge : reecrire les memes chiffres

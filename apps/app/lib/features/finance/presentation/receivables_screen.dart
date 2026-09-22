@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
@@ -44,23 +45,19 @@ class _ReceivablesBody extends ConsumerWidget {
     final canWrite = ref.watch(accessProvider).can(Permissions.financeCreate);
 
     return receivables.when(
-      loading: () => const WoussonLoader(message: 'Chargement des créances'),
+      loading: () => WoussonLoader(message: context.l10n.finRecLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Créances indisponibles',
-        description:
-            'Les créances n’ont pas pu être lues. Vérifiez votre connexion, '
-            'puis réessayez.',
+        title: context.l10n.finRecUnavailableTitle,
+        description: context.l10n.finRecUnavailableDescription,
         details: '$error',
         onRetry: () => ref.invalidate(receivablesProvider(farmId)),
       ),
       data: (list) {
         if (list.isEmpty) {
-          return const WoussonEmptyState(
+          return WoussonEmptyState(
             icon: Icons.verified_outlined,
-            title: 'Aucune créance',
-            description:
-                'Toutes les ventes confirmées sont réglées. C’est la bonne '
-                'nouvelle que cet écran peut donner.',
+            title: context.l10n.finRecNoneTitle,
+            description: context.l10n.finRecNoneDescription,
           );
         }
 
@@ -125,10 +122,10 @@ class _Total extends StatelessWidget {
     final theme = Theme.of(context);
 
     return WoussonCard(
-      title: 'Total dû',
-      subtitle:
-          '$count vente${count > 1 ? 's' : ''} non soldée'
-          '${count > 1 ? 's' : ''}',
+      title: context.l10n.finTotalDue,
+      subtitle: count > 1
+          ? context.l10n.finUnpaidSalesMany(count)
+          : context.l10n.finUnpaidSaleOne,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -180,7 +177,7 @@ class _ReceivableTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Créances en $currency',
+      title: context.l10n.finRecIn(currency),
       child: LayoutBuilder(
         builder: (context, constraints) {
           // La largeur du tableau aligne : client, deux montants, duree.
@@ -268,7 +265,7 @@ class _ReceivableBlock extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(
-              balance.customerName ?? 'Client non renseigné',
+              balance.customerName ?? context.l10n.finCustomerUnknown,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyLarge?.copyWith(
@@ -291,20 +288,22 @@ class _ReceivableBlock extends StatelessWidget {
             // a cote, les libelles etaient trop courts pour qu'on sache
             // lequel allait avec quel nombre.
             _Figure(
-              label: 'Réglé',
+              label: context.l10n.finPaid,
               value: _plain(balance.paidAmount),
               tone: WoussonColors.blueLight,
             ),
             _Figure(
-              label: 'Restant',
+              label: context.l10n.finRemaining,
               value: _plain(balance.outstanding),
               tone: WoussonColors.redAccent,
             ),
             _Figure(
-              label: 'Durée',
+              label: context.l10n.finAge,
               value: ageInDays == 0
-                  ? 'Aujourd’hui'
-                  : '$ageInDays jour${ageInDays > 1 ? 's' : ''}',
+                  ? context.l10n.finToday
+                  : ageInDays > 1
+                  ? context.l10n.finDaysMany(ageInDays)
+                  : context.l10n.finDayOne,
               tone: late ? WoussonColors.redAccent : WoussonColors.blueLight,
             ),
             const Divider(height: WoussonSpacing.lg),
@@ -403,19 +402,31 @@ class _TableHeader extends StatelessWidget {
       children: <Widget>[
         SizedBox(
           width: _clientWidth,
-          child: Text('Client', style: style),
+          child: Text(context.l10n.finCustomer, style: style),
         ),
         SizedBox(
           width: _amountWidth,
-          child: Text('Réglé', style: style, textAlign: TextAlign.end),
+          child: Text(
+            context.l10n.finPaid,
+            style: style,
+            textAlign: TextAlign.end,
+          ),
         ),
         SizedBox(
           width: _amountWidth,
-          child: Text('Restant', style: style, textAlign: TextAlign.end),
+          child: Text(
+            context.l10n.finRemaining,
+            style: style,
+            textAlign: TextAlign.end,
+          ),
         ),
         SizedBox(
           width: _ageWidth,
-          child: Text('Durée', style: style, textAlign: TextAlign.end),
+          child: Text(
+            context.l10n.finAge,
+            style: style,
+            textAlign: TextAlign.end,
+          ),
         ),
       ],
     );
@@ -468,7 +479,7 @@ class _ReceivableRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    balance.customerName ?? 'Client non renseigné',
+                    balance.customerName ?? context.l10n.finCustomerUnknown,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -518,8 +529,10 @@ class _ReceivableRow extends StatelessWidget {
                 // L'AGE, PAS LA DATE. « 47 jours » dit tout de suite s'il
                 // faut relancer ; une date oblige a compter de tete.
                 ageInDays == 0
-                    ? 'Aujourd’hui'
-                    : '$ageInDays jour${ageInDays > 1 ? 's' : ''}',
+                    ? context.l10n.finToday
+                    : ageInDays > 1
+                    ? context.l10n.finDaysMany(ageInDays)
+                    : context.l10n.finDayOne,
                 textAlign: TextAlign.end,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: late

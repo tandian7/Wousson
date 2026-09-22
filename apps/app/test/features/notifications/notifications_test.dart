@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/theme/wousson_theme.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/features/notifications/data/notifications_repository.dart';
 import 'package:wousson/features/notifications/domain/app_notification.dart';
 import 'package:wousson/features/notifications/presentation/notifications_providers.dart';
@@ -376,8 +377,9 @@ void main() {
       await pump(tester, repository, screen: const NotificationsPanel());
 
       expect(find.byType(SwitchListTile), findsOneWidget);
-      expect(find.text(NotificationChannel.email.label), findsNothing);
-      expect(find.text(NotificationChannel.sms.label), findsNothing);
+      final fr = lookupAppLocalizations(const Locale('fr'));
+      expect(find.text(NotificationChannel.email.labelIn(fr)), findsNothing);
+      expect(find.text(NotificationChannel.sms.labelIn(fr)), findsNothing);
     });
 
     // LE PANNEAU NE PORTE QUE SES INTERRUPTEURS. Pas de bouton vers la

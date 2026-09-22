@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -66,18 +67,19 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
   int? get _count => int.tryParse(_countController.text.trim());
 
   Future<void> _submit() async {
+    // `context` designe plus bas le contexte utilisateur : les textes se
+    // lisent ici, sur celui du widget.
+    final l10n = this.context.l10n;
     final count = _count;
     if (count == null || count <= 0) {
-      setState(
-        () => _error = 'Indiquez combien de ${_category.many} arrivent.',
-      );
+      setState(() => _error = l10n.lsHowManyArrive(_category.manyIn(l10n)));
       return;
     }
 
     final context = ref.read(userContextProvider).value;
     final organizationId = context?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = l10n.prodOrgUnknown);
       return;
     }
 
@@ -113,7 +115,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La mise en place n’a pas pu être enregistrée.',
+          action: l10n.lsPlacementFailedAction,
         ).message;
       });
     }
@@ -153,8 +155,8 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(switch (_category) {
-              LivestockCategory.layer => 'Mise en place des pondeuses',
-              LivestockCategory.chick => 'Arrivée d’une bande de poussins',
+              LivestockCategory.layer => context.l10n.lsPlacementLayers,
+              LivestockCategory.chick => context.l10n.lsPlacementChicks,
             }, style: theme.textTheme.titleMedium),
             const SizedBox(height: WoussonSpacing.lg),
 
@@ -167,7 +169,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonTextField.number(
-              label: 'Nombre de ${_category.many}',
+              label: context.l10n.lsNumberOf(_category.manyIn(context.l10n)),
               controller: _countController,
               enabled: !_submitting,
               onChanged: (_) => setState(() {}),
@@ -175,15 +177,15 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: 'Race',
-              helper: 'Facultatif. Par exemple : Isa Brown.',
+              label: context.l10n.lsBreed,
+              helper: context.l10n.lsBreedHint,
               controller: _breedController,
               enabled: !_submitting,
             ),
             const SizedBox(height: WoussonSpacing.md),
 
             _DateRow(
-              label: 'Date de mise en place',
+              label: context.l10n.lsPlacementDate,
               value: _startedOn,
               enabled: !_submitting,
               onTap: () => _pickDate(
@@ -194,9 +196,8 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
             const SizedBox(height: WoussonSpacing.sm),
 
             _DateRow(
-              label: 'Date d’éclosion',
-              helper:
-                  'Donne l’age du cheptel, qui interprète le taux de ponte.',
+              label: context.l10n.lsHatchDate,
+              helper: context.l10n.lsHatchHint,
               value: _hatchDate,
               enabled: !_submitting,
               onTap: () => _pickDate(
@@ -215,7 +216,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.primary(
-              label: 'Enregistrer',
+              label: context.l10n.commonSave,
               expanded: true,
               loading: _submitting,
               onPressed: _submitting || (_count ?? 0) <= 0 ? null : _submit,
@@ -273,7 +274,7 @@ class _DateRow extends StatelessWidget {
               // « Non renseignee » plutot qu'une date d'aujourd'hui posee
               // par defaut : une eclosion inventee donnerait un age faux,
               // et un age faux fait mal juger un taux de ponte.
-              value == null ? 'Non renseignée' : _format(value!),
+              value == null ? context.l10n.lsNotProvidedFem : _format(value!),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: value == null
                     ? WoussonColors.blueLight

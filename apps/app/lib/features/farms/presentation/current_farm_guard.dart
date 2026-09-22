@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
@@ -38,14 +39,11 @@ class CurrentFarmGuard extends ConsumerWidget {
     final scope = ref.watch(accessScopeProvider);
 
     return scope.when(
-      loading: () =>
-          const WoussonLoader(message: 'Résolution de votre périmètre'),
+      loading: () => WoussonLoader(message: context.l10n.farmScopeLoading),
 
       error: (error, stack) => WoussonErrorState(
-        title: 'Périmètre indisponible',
-        description:
-            'Vos fermes n’ont pas pu être déterminées. Sans elles, aucun '
-            'écran métier ne peut s’afficher.',
+        title: context.l10n.farmScopeUnavailableTitle,
+        description: context.l10n.farmScopeUnavailableDescription,
         details: '$error',
         onRetry: () => ref.invalidate(userContextProvider),
       ),
@@ -54,12 +52,10 @@ class CurrentFarmGuard extends ConsumerWidget {
         final farmId = ref.watch(currentFarmIdProvider);
 
         return farmId == null
-            ? const WoussonEmptyState(
+            ? WoussonEmptyState(
                 icon: Icons.warehouse_outlined,
-                title: 'Aucune ferme',
-                description:
-                    'Votre compte n’est rattaché à aucune ferme. Contactez '
-                    'le responsable de votre organisation.',
+                title: context.l10n.farmNoneTitle,
+                description: context.l10n.farmNoneAttached,
               )
             : builder(context, farmId);
       },

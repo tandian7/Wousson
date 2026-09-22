@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -63,8 +64,10 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
 
       if (!mounted) return;
       Navigator.of(context).pop(
-        '${LivestockCategory.chick.count(quantity)} mis en ponte. '
-        'Pondeuses : ${population.layers}.',
+        context.l10n.lsLayingStartSaved(
+          LivestockCategory.chick.countIn(quantity, context.l10n),
+          population.layers,
+        ),
       );
     } on Object catch (error) {
       if (!mounted) return;
@@ -72,7 +75,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'La mise en ponte n’a pas pu être enregistrée.',
+          action: context.l10n.lsLayingStartFailedAction,
         ).message;
       });
     }
@@ -99,13 +102,21 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Mettre en ponte', style: theme.textTheme.titleMedium),
+            Text(
+              context.l10n.lsStartLaying,
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: WoussonSpacing.xs),
             Text(
               population == null
-                  ? 'Les poussins rejoignent les pondeuses.'
-                  : '${LivestockCategory.chick.count(chicks)} présents, '
-                        '${LivestockCategory.layer.count(population.layers)}.',
+                  ? context.l10n.lsChicksJoinLayers
+                  : context.l10n.lsChicksPresentAndLayers(
+                      LivestockCategory.chick.countIn(chicks, context.l10n),
+                      LivestockCategory.layer.countIn(
+                        population.layers,
+                        context.l10n,
+                      ),
+                    ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -113,7 +124,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonDateField(
-              label: 'Jour de la mise en ponte',
+              label: context.l10n.lsLayingStartDay,
               value: _occurredOn,
               enabled: !_submitting,
               onPicked: (day) => setState(() => _occurredOn = day),
@@ -121,7 +132,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonCounter(
-              label: 'Combien de poussins passent en ponte',
+              label: context.l10n.lsHowManyChicksMove,
               value: quantity,
               minimum: 1,
               // Indicatif : le serveur compte aussi les mortalites
@@ -132,7 +143,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
             ),
             const SizedBox(height: WoussonSpacing.md),
             Text(
-              'Le taux de ponte les comptera à partir de ce jour.',
+              context.l10n.lsLayingRateFromThatDay,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -148,7 +159,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.action(
-              label: 'Mettre en ponte',
+              label: context.l10n.lsStartLaying,
               icon: Icons.egg_outlined,
               expanded: true,
               loading: _submitting,

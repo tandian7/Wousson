@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:wousson/features/documents/application/document_pdf.dart';
 import 'package:wousson/features/documents/domain/business_document.dart';
 import 'package:wousson/features/documents/domain/document_format.dart';
@@ -61,7 +62,16 @@ void main() {
   }
 
   for (final kind in DocumentKind.values) {
-    test('${kind.label} : le fichier est un PDF valide', () async {
+    test('${kind.name} : le fichier est un PDF valide', () async {
+      final bytes = await buildDocumentPdf(document(kind: kind));
+      expectPdf(bytes);
+    });
+
+    // La piece sort dans la langue de celui qui l'emet (ADR-022) : ses
+    // textes viennent de l'autre catalogue, et le rendu ne doit pas casser.
+    test('${kind.name} : la piece se construit aussi en anglais', () async {
+      Intl.defaultLocale = 'en';
+      addTearDown(() => Intl.defaultLocale = null);
       final bytes = await buildDocumentPdf(document(kind: kind));
       expectPdf(bytes);
     });

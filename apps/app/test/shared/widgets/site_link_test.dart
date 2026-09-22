@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/shell/navigation_layout.dart';
 import 'package:wousson/app/theme/wousson_theme.dart';
+import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/core/links/public_site.dart';
 import 'package:wousson/l10n/generated/app_localizations.dart';
 import 'package:wousson/shared/widgets/wousson_site_link.dart';
@@ -26,7 +27,7 @@ Widget host(Widget child, PublicSite site) => ProviderScope(
 void main() {
   const guide = SiteEntry(
     page: PublicSitePage.guide,
-    label: 'Guide d’utilisation',
+    label: NavLabel.userGuide,
     icon: Icons.menu_book_outlined,
   );
 
@@ -97,7 +98,10 @@ void main() {
     );
 
     for (final entry in SiteSections.legal) {
-      expect(find.text(entry.label), findsOneWidget);
+      expect(
+        find.text(entry.label.of(lookupAppLocalizations(const Locale('fr')))),
+        findsOneWidget,
+      );
     }
   });
 
@@ -112,7 +116,7 @@ void main() {
         const WoussonSiteLink(
           entry: SiteEntry(
             page: PublicSitePage.contact,
-            label: 'Contact',
+            label: NavLabel.contact,
             icon: Icons.mail_outline,
           ),
         ),
@@ -140,7 +144,7 @@ void main() {
         const WoussonSiteLink(
           entry: SiteEntry(
             page: PublicSitePage.privacy,
-            label: 'Confidentialité',
+            label: NavLabel.privacy,
             icon: Icons.privacy_tip_outlined,
           ),
         ),

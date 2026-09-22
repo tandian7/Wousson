@@ -6,6 +6,7 @@ import '../../../../app/providers.dart';
 import '../../../../app/theme/wousson_colors.dart';
 import '../../../../app/theme/wousson_theme.dart';
 import '../../../../core/errors/user_message.dart';
+import '../../../../core/i18n/l10n.dart';
 import '../../../../core/permissions/permissions.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
@@ -36,7 +37,7 @@ class NotificationsPanel extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const PanelHeader(title: 'Notifications'),
+        PanelHeader(title: context.l10n.settingsTabNotifications),
 
         preferences.when(
           loading: () => const Padding(
@@ -46,7 +47,7 @@ class NotificationsPanel extends ConsumerWidget {
           error: (error, _) => WoussonNotification.error(
             message: describeFailure(
               error,
-              action: 'Vos réglages n’ont pas pu être lus.',
+              action: context.l10n.notifPrefsReadFailedAction,
             ).message,
             onDismiss: () => ref.invalidate(notificationPreferencesProvider),
           ),
@@ -95,7 +96,7 @@ class _MatrixState extends ConsumerState<_Matrix> {
       setState(
         () => _error = describeFailure(
           error,
-          action: 'Le réglage n’a pas pu être enregistré.',
+          action: context.l10n.notifPrefSaveFailedAction,
         ).message,
       );
     } finally {
@@ -115,7 +116,7 @@ class _MatrixState extends ConsumerState<_Matrix> {
 
     if (mine.isEmpty) {
       return Text(
-        'Aucune alerte ne concerne votre rôle pour le moment.',
+        context.l10n.notifPrefsNoneForRole,
         style: theme.textTheme.bodySmall?.copyWith(
           color: WoussonColors.blueLight,
         ),
@@ -139,7 +140,10 @@ class _MatrixState extends ConsumerState<_Matrix> {
             onChanged: _saving == null
                 ? (value) => _toggle(row.kind, value)
                 : null,
-            title: Text(row.kind.label, style: theme.textTheme.bodyLarge),
+            title: Text(
+              row.kind.labelIn(context.l10n),
+              style: theme.textTheme.bodyLarge,
+            ),
             secondary: Icon(
               row.kind.icon,
               color: WoussonColors.blueLight,
@@ -164,12 +168,12 @@ class BillingPanel extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const PanelHeader(title: 'Facturation'),
+        PanelHeader(title: context.l10n.settingsTabBilling),
 
         // LE FRONTEND N'EST JAMAIS SOURCE DE VERITE D'UN ABONNEMENT.
         // `CLAUDE.md` l'interdit nommement : ce qui s'affiche ici sert a
         // LIRE, jamais a decider qu'une fonctionnalite s'ouvre.
-        const ReadOnlyField(label: 'État', value: null),
+        ReadOnlyField(label: context.l10n.billingState, value: null),
 
         // DEUX ECRANS, DEUX PUBLICS. `billing.pay` mene a l'abonnement de
         // SON organisation, avec de quoi le regler ; `billing.manage` a la
@@ -178,7 +182,7 @@ class BillingPanel extends ConsumerWidget {
         if (access.can(Permissions.billingPay)) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.secondary(
-            label: 'Régler l’abonnement',
+            label: context.l10n.billingPay,
             icon: Icons.credit_card_outlined,
             onPressed: () => context.go('/subscription'),
           ),
@@ -187,7 +191,7 @@ class BillingPanel extends ConsumerWidget {
         if (access.can(Permissions.billingManage)) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.secondary(
-            label: 'Voir les abonnements',
+            label: context.l10n.billingSeeAll,
             icon: Icons.credit_card_outlined,
             onPressed: () => context.go('/subscriptions'),
           ),

@@ -5,6 +5,7 @@ import '../../../../app/providers.dart';
 import '../../../../app/theme/wousson_colors.dart';
 import '../../../../app/theme/wousson_theme.dart';
 import '../../../../core/errors/user_message.dart';
+import '../../../../core/i18n/l10n.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
 import 'settings_shared.dart';
@@ -60,9 +61,9 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const PanelHeader(title: 'Exploitation'),
+        PanelHeader(title: context.l10n.opsTitle),
 
-        const PanelSection(label: 'Délai avant retard'),
+        PanelSection(label: context.l10n.opsLateDelay),
         _DaySlider(
           value: due,
           minimum: _dueMin,
@@ -84,15 +85,15 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
         ],
         if (_saved) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),
-          const WoussonNotification(
+          WoussonNotification(
             tone: WoussonNotificationTone.success,
-            message: 'Les réglages sont enregistrés.',
+            message: context.l10n.opsSaved,
           ),
         ],
 
         const SizedBox(height: WoussonSpacing.lg),
         WoussonButton.primary(
-          label: 'Enregistrer les modifications',
+          label: context.l10n.commonSaveChanges,
           loading: _saving,
           onPressed: _saving ? null : _save,
         ),
@@ -102,14 +103,17 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
 
   /// Un nombre de jours parle mal ; sa duree parle.
   String _months(int days) {
-    if (days < 31) return '$days jours';
+    final l10n = context.l10n;
+    if (days < 31) return l10n.opsDays(days);
 
     if (days < 365) {
       final months = (days / 30.4).round();
-      return '$days jours, environ ${months == 1 ? 'un mois' : '$months mois'}';
+      return months == 1
+          ? l10n.opsDaysAboutOneMonth(days)
+          : l10n.opsDaysAboutMonths(days, months);
     }
 
-    return '$days jours, environ un an';
+    return l10n.opsDaysAboutOneYear(days);
   }
 
   Future<void> _save() async {
@@ -140,7 +144,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
         _saving = false;
         _error = describeFailure(
           error,
-          action: 'L’enregistrement a échoué.',
+          action: context.l10n.commonSaveFailedAction,
         ).message;
       });
     }
@@ -193,13 +197,13 @@ class _DaySlider extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
             Text(
-              '$minimum j',
+              context.l10n.opsDaysShort(minimum),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
             ),
             Text(
-              '$maximum j',
+              context.l10n.opsDaysShort(maximum),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),

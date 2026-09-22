@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../../core/i18n/l10n.dart';
+import '../../../shared/models/measurement_unit.dart';
 import '../domain/business_document.dart';
 import '../domain/document_format.dart';
 import '../domain/legal_identity.dart';
@@ -110,7 +112,7 @@ pw.Widget _header(BusinessDocument document) {
           crossAxisAlignment: pw.CrossAxisAlignment.end,
           children: <pw.Widget>[
             pw.Text(
-              document.kind.heading,
+              document.kind.headingIn(currentL10n),
               style: pw.TextStyle(
                 fontSize: 12,
                 fontWeight: pw.FontWeight.bold,
@@ -124,7 +126,7 @@ pw.Widget _header(BusinessDocument document) {
             ),
             pw.SizedBox(height: 2),
             pw.Text(
-              'Le ${formatDocumentDate(document.issuedOn)}',
+              currentL10n.docDateOn(formatDocumentDate(document.issuedOn)),
               style: const pw.TextStyle(fontSize: 9, color: _muted),
             ),
           ],
@@ -146,23 +148,30 @@ List<String> _issuerLines(LegalIdentity issuer) => <String>[
       if (issuer.phone != null) issuer.phone!,
       if (issuer.contactEmail != null) issuer.contactEmail!,
     ].join('  -  '),
-  if (issuer.taxId != null) 'NIF : ${issuer.taxId}',
-  if (issuer.tradeRegister != null) 'RCCM : ${issuer.tradeRegister}',
-  if (issuer.taxRegime != null) 'Régime fiscal : ${issuer.taxRegime}',
+  if (issuer.taxId != null) currentL10n.docTaxId(issuer.taxId!),
+  if (issuer.tradeRegister != null)
+    currentL10n.docTradeRegister(issuer.tradeRegister!),
+  if (issuer.taxRegime != null) currentL10n.docTaxRegime(issuer.taxRegime!),
 ];
 
 pw.Widget _parties(BusinessDocument document) {
   return pw.Row(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: <pw.Widget>[
-      pw.Expanded(child: _block('Ferme', <String>[document.farmName])),
+      pw.Expanded(
+        child: _block(currentL10n.docFarm, <String>[document.farmName]),
+      ),
       if (document.counterpartyName != null) ...<pw.Widget>[
         pw.SizedBox(width: 16),
         pw.Expanded(
-          child: _block(document.counterpartyLabel ?? 'Destinataire', <String>[
-            document.counterpartyName!,
-            if (document.counterpartyPhone != null) document.counterpartyPhone!,
-          ]),
+          child: _block(
+            document.counterpartyLabel ?? currentL10n.docRecipient,
+            <String>[
+              document.counterpartyName!,
+              if (document.counterpartyPhone != null)
+                document.counterpartyPhone!,
+            ],
+          ),
         ),
       ],
     ],
@@ -206,10 +215,18 @@ pw.Widget _lines(BusinessDocument document) {
       pw.TableRow(
         decoration: const pw.BoxDecoration(color: _wash),
         children: <pw.Widget>[
-          _cell('Désignation', header: true),
-          _cell(quantified ? 'Quantité' : '', header: true, right: true),
-          _cell(priced ? 'Prix unitaire' : '', header: true, right: true),
-          _cell('Montant', header: true, right: true),
+          _cell(currentL10n.docDesignation, header: true),
+          _cell(
+            quantified ? currentL10n.docQuantity : '',
+            header: true,
+            right: true,
+          ),
+          _cell(
+            priced ? currentL10n.docUnitPrice : '',
+            header: true,
+            right: true,
+          ),
+          _cell(currentL10n.docAmount, header: true, right: true),
         ],
       ),
       ...document.lines.map(
@@ -220,7 +237,7 @@ pw.Widget _lines(BusinessDocument document) {
               line.quantity == null
                   ? ''
                   : '${formatDocumentQuantity(line.quantity!)}'
-                        '${line.unit == null ? '' : ' ${line.unit}'}',
+                        '${line.unit == null ? '' : ' ${MeasurementUnit.fromWire(line.unit!)?.pluralIn(currentL10n).toLowerCase() ?? line.unit}'}',
               right: true,
             ),
             _cell(
@@ -270,7 +287,7 @@ pw.Widget _total(BusinessDocument document) {
           mainAxisSize: pw.MainAxisSize.min,
           children: <pw.Widget>[
             pw.Text(
-              '${document.totalLabel ?? 'Total'}  ',
+              '${document.totalLabel ?? currentL10n.docTotal}  ',
               style: const pw.TextStyle(fontSize: 10, color: _muted),
             ),
             pw.Text(
@@ -323,15 +340,15 @@ pw.Widget _fields(List<DocumentField> fields) => pw.Column(
 /// pas la remise, et c'est precisement ce qu'on demande a un bon.
 pw.Widget _signatures(BusinessDocument document) {
   final droite = switch (document.kind) {
-    DocumentKind.invoice => 'Le client',
-    DocumentKind.receipt => 'Le client',
-    DocumentKind.entryVoucher => 'Le livreur',
-    DocumentKind.exitVoucher => 'Le receveur',
+    DocumentKind.invoice => currentL10n.docSignCustomer,
+    DocumentKind.receipt => currentL10n.docSignCustomer,
+    DocumentKind.entryVoucher => currentL10n.docSignDeliverer,
+    DocumentKind.exitVoucher => currentL10n.docSignReceiver,
   };
 
   return pw.Row(
     children: <pw.Widget>[
-      pw.Expanded(child: _signature('Pour l’exploitation')),
+      pw.Expanded(child: _signature(currentL10n.docSignFarm)),
       pw.SizedBox(width: 40),
       pw.Expanded(child: _signature(droite)),
     ],
@@ -353,11 +370,11 @@ pw.Widget _footer(pw.Context context, BusinessDocument document) => pw.Padding(
     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
     children: <pw.Widget>[
       pw.Text(
-        '${document.kind.heading} ${document.number}',
+        '${document.kind.headingIn(currentL10n)} ${document.number}',
         style: const pw.TextStyle(fontSize: 8, color: _muted),
       ),
       pw.Text(
-        'Page ${context.pageNumber} sur ${context.pagesCount}',
+        currentL10n.docPageOf(context.pageNumber, context.pagesCount),
         style: const pw.TextStyle(fontSize: 8, color: _muted),
       ),
     ],

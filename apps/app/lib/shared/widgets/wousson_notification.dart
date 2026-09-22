@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/wousson_colors.dart';
 import '../../app/theme/wousson_theme.dart';
+import '../../core/i18n/l10n.dart';
 
 /// Nature d'une notification.
 enum WoussonNotificationTone {
@@ -144,7 +145,7 @@ class WoussonNotification extends StatelessWidget {
                 icon: const Icon(Icons.close, size: 18),
                 color: foreground,
                 onPressed: onDismiss,
-                tooltip: 'Fermer',
+                tooltip: context.l10n.commonClose,
                 visualDensity: VisualDensity.compact,
               ),
           ],

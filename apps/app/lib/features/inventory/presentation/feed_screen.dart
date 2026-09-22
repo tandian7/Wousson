@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
@@ -67,26 +68,22 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
     final stock = ref.watch(feedStockProvider(farmId));
 
     return stock.when(
-      loading: () => const WoussonLoader(message: 'Chargement de l’aliment'),
+      loading: () => WoussonLoader(message: context.l10n.feedLoading),
       // L'ECHEC EST PLEINE PAGE, et c'est voulu. Sans la liste des articles
       // d'aliment, il n'y a ni nom a mettre sur l'historique ni choix a
       // proposer dans la saisie : l'onglet n'a plus rien a offrir.
       error: (error, _) => WoussonErrorState(
-        title: 'Aliment indisponible',
-        description:
-            'La liste des aliments n’a pas pu être lue. Vérifiez votre '
-            'connexion, puis réessayez.',
+        title: context.l10n.feedUnavailableTitle,
+        description: context.l10n.feedUnavailableDescription,
         details: '$error',
         onRetry: () => ref.invalidate(feedStockProvider(farmId)),
       ),
       data: (lines) {
         if (lines.isEmpty) {
-          return const WoussonEmptyState(
+          return WoussonEmptyState(
             icon: Icons.grain_outlined,
-            title: 'Aucun aliment en stock',
-            description:
-                'Le gestionnaire n’a pas encore déclaré d’article d’aliment. '
-                'Il n’y a donc rien à sortir.',
+            title: context.l10n.feedNoneTitle,
+            description: context.l10n.feedNoneDescription,
           );
         }
 
@@ -105,7 +102,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               children: <Widget>[
                 if (_confirmation != null) ...<Widget>[
                   WoussonNotification.success(
-                    title: 'Enregistre',
+                    title: context.l10n.lsSaved,
                     message: _confirmation!,
                     onDismiss: () => setState(() => _confirmation = null),
                   ),
@@ -124,7 +121,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => _openExitSheet(farmId, lines),
             icon: const Icon(Icons.add),
-            label: const Text('Sortie'),
+            label: Text(context.l10n.invExit),
           ),
         );
       },
@@ -155,13 +152,12 @@ class _ExitHistory extends ConsumerWidget {
     };
 
     return WoussonCard(
-      title: 'Sorties d’aliment',
-      subtitle: 'De la plus récente à la plus ancienne',
+      title: context.l10n.feedExitsTitle,
+      subtitle: context.l10n.prodCollectionsSubtitle,
       child: movements.when(
         loading: () => const WoussonLoader.inline(),
         error: (error, _) => Text(
-          'L’historique n’a pas pu être lu. Vous pouvez tout de même '
-          'enregistrer une sortie.',
+          context.l10n.feedHistoryUnreadable,
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -169,7 +165,7 @@ class _ExitHistory extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return Text(
-              'Aucune sortie enregistrée pour le moment.',
+              context.l10n.feedNoExitYet,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -198,7 +194,7 @@ class _ExitHistory extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Text(
-                              names[movement.itemId] ?? 'Aliment',
+                              names[movement.itemId] ?? context.l10n.invCatFeed,
                               style: theme.textTheme.bodyMedium,
                             ),
                             // Une perte n'est pas une distribution. Les
@@ -207,7 +203,7 @@ class _ExitHistory extends ConsumerWidget {
                             if (movement.type !=
                                 InventoryMovementType.consumption)
                               Text(
-                                movement.type.label,
+                                movement.type.labelIn(context.l10n),
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: WoussonColors.redAccent,
                                 ),

@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -33,12 +34,10 @@ class UsersScreen extends ConsumerWidget {
     final contextAsync = ref.watch(userContextProvider);
 
     return contextAsync.when(
-      loading: () => const WoussonLoader(message: 'Chargement de votre équipe'),
+      loading: () => WoussonLoader(message: context.l10n.teamLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Contexte indisponible',
-        description:
-            'Impossible de déterminer votre organisation. Vérifiez votre '
-            'connexion et réessayez.',
+        title: context.l10n.teamContextUnavailableTitle,
+        description: context.l10n.teamContextUnavailable,
         details: '$error',
         onRetry: () => ref.invalidate(userContextProvider),
       ),
@@ -48,13 +47,10 @@ class UsersScreen extends ConsumerWidget {
         if (!userContext.isOrganizationMember) {
           return WoussonEmptyState(
             icon: Icons.apartment_outlined,
-            title: 'Aucune organisation',
+            title: context.l10n.teamNoOrgTitle,
             description: userContext.isPlatformAdmin
-                ? 'Votre compte administre la plateforme Wousson. Il n’est '
-                      'rattaché à aucune organisation cliente, et n’a donc '
-                      'aucune équipe à afficher.'
-                : 'Votre compte n’est rattaché à aucune organisation active. '
-                      'Contactez le responsable de votre ferme.',
+                ? context.l10n.teamNoOrgPlatform
+                : context.l10n.teamNoOrg,
           );
         }
 
@@ -76,10 +72,10 @@ class _MembersView extends ConsumerWidget {
     final canManage = access.can(Permissions.usersManage);
 
     return membersAsync.when(
-      loading: () => const WoussonLoader(message: 'Chargement des membres'),
+      loading: () => WoussonLoader(message: context.l10n.teamMembersLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Membres indisponibles',
-        description: 'La liste n’a pas pu être chargée.',
+        title: context.l10n.teamMembersUnavailableTitle,
+        description: context.l10n.teamMembersUnavailable,
         details: '$error',
         onRetry: () => ref.invalidate(organizationMembersProvider),
       ),
@@ -88,12 +84,13 @@ class _MembersView extends ConsumerWidget {
         if (members.isEmpty) {
           return WoussonEmptyState(
             icon: Icons.group_outlined,
-            title: 'Aucun membre',
+            title: context.l10n.teamNoMemberTitle,
             description: canManage
-                ? 'Invitez vos collègues pour qu’ils rejoignent '
-                      '${organizationName ?? 'votre organisation'}.'
-                : 'Votre organisation ne compte aucun membre actif.',
-            actionLabel: canManage ? 'Inviter un membre' : null,
+                ? context.l10n.teamInviteColleagues(
+                    organizationName ?? context.l10n.teamYourOrganisation,
+                  )
+                : context.l10n.teamNoActiveMember,
+            actionLabel: canManage ? context.l10n.teamInviteMember : null,
             onAction: canManage ? () => _openInvite(context) : null,
           );
         }
@@ -146,7 +143,7 @@ class _MembersView extends ConsumerWidget {
               ? FloatingActionButton.extended(
                   onPressed: () => _openInvite(context),
                   icon: const Icon(Icons.person_add_outlined),
-                  label: const Text('Inviter'),
+                  label: Text(context.l10n.teamInvite),
                 )
               : null,
         );
@@ -176,7 +173,9 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      '$memberCount membre${memberCount > 1 ? 's' : ''}',
+      memberCount > 1
+          ? context.l10n.teamMembersMany(memberCount)
+          : context.l10n.teamMemberOne,
       style: Theme.of(
         context,
       ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -219,7 +218,7 @@ class _MemberCard extends StatelessWidget {
           CircleAvatar(
             backgroundColor: WoussonColors.blueLightest,
             child: Text(
-              member.displayName.characters.first.toUpperCase(),
+              member.displayNameIn(context.l10n).characters.first.toUpperCase(),
               style: const TextStyle(
                 color: WoussonColors.bluePrimary,
                 fontWeight: FontWeight.w600,
@@ -232,7 +231,10 @@ class _MemberCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(member.displayName, style: theme.textTheme.titleSmall),
+                Text(
+                  member.displayNameIn(context.l10n),
+                  style: theme.textTheme.titleSmall,
+                ),
                 if (member.email != null)
                   Text(
                     member.email!,
@@ -242,7 +244,7 @@ class _MemberCard extends StatelessWidget {
                   ),
                 const SizedBox(height: WoussonSpacing.xs),
                 Text(
-                  'Membre depuis le ${_formatDate(member.joinedAt)}',
+                  context.l10n.teamMemberSince(_formatDate(member.joinedAt)),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -255,10 +257,10 @@ class _MemberCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              WoussonBadge(label: roleLabel(member.role)),
+              WoussonBadge(label: roleLabel(member.role, context.l10n)),
               const SizedBox(height: WoussonSpacing.xs),
               WoussonBadge(
-                label: statusLabel(member.status),
+                label: statusLabel(member.status, context.l10n),
                 tone: member.isActive
                     ? WoussonBadgeTone.positive
                     : WoussonBadgeTone.critical,
@@ -315,7 +317,7 @@ class _InvitationsSection extends ConsumerWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'Invitations',
+                    context.l10n.teamInvitations,
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
@@ -359,6 +361,7 @@ class _PurgeButtonState extends ConsumerState<_PurgeButton> {
   Future<void> _purge() async {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = context.l10n;
 
     try {
       final removed = await ref
@@ -370,9 +373,10 @@ class _PurgeButtonState extends ConsumerState<_PurgeButton> {
         SnackBar(
           content: Text(
             removed == 0
-                ? 'Aucune invitation à effacer.'
-                : '$removed invitation${removed > 1 ? 's' : ''} effacée'
-                      '${removed > 1 ? 's' : ''}.',
+                ? l10n.teamNothingToPurge
+                : removed > 1
+                ? l10n.teamPurgedMany(removed)
+                : l10n.teamPurgedOne,
           ),
         ),
       );
@@ -380,7 +384,7 @@ class _PurgeButtonState extends ConsumerState<_PurgeButton> {
       messenger?.showSnackBar(
         SnackBar(
           content: Text(
-            describeFailure(error, action: 'La purge a échoué.').message,
+            describeFailure(error, action: l10n.teamPurgeFailedAction).message,
           ),
         ),
       );
@@ -392,7 +396,7 @@ class _PurgeButtonState extends ConsumerState<_PurgeButton> {
   @override
   Widget build(BuildContext context) {
     return WoussonButton.secondary(
-      label: 'Effacer les ${widget.count} closes',
+      label: context.l10n.teamPurgeClosed(widget.count),
       icon: Icons.delete_sweep_outlined,
       loading: _busy,
       onPressed: _busy ? null : _purge,
@@ -423,8 +427,10 @@ class _InvitationCard extends ConsumerWidget {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 Text(
-                  '${roleLabel(invitation.role)}, expire le '
-                  '${_formatDate(invitation.expiresAt)}',
+                  context.l10n.teamInvitationExpires(
+                    roleLabel(invitation.role, context.l10n),
+                    _formatDate(invitation.expiresAt),
+                  ),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -433,13 +439,13 @@ class _InvitationCard extends ConsumerWidget {
             ),
           ),
           WoussonBadge(
-            label: invitation.labelAt(now),
+            label: invitation.labelAt(now, context.l10n),
             tone: pending ? WoussonBadgeTone.pending : WoussonBadgeTone.neutral,
           ),
           if (pending)
             IconButton(
               icon: const Icon(Icons.cancel_outlined, size: 20),
-              tooltip: 'Révoquer',
+              tooltip: context.l10n.teamRevoke,
               color: WoussonColors.redAccent,
               onPressed: () async {
                 await ref

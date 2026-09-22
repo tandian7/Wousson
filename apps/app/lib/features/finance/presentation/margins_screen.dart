@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
@@ -73,10 +74,8 @@ class _MarginsBody extends ConsumerWidget {
               child: WoussonLoader.inline(),
             ),
             error: (error, _) => WoussonErrorState(
-              title: 'Marge indisponible',
-              description:
-                  'Le calcul n’a pas pu être lu. Vérifiez votre connexion, '
-                  'puis réessayez.',
+              title: context.l10n.finMarginUnavailableTitle,
+              description: context.l10n.finMarginUnavailableDescription,
               details: '$error',
               onRetry: () => ref.invalidate(financeMetricsProvider(query)),
             ),
@@ -119,21 +118,21 @@ class _MarginBreakdown extends StatelessWidget {
     final negative = latest.margin < 0;
 
     return WoussonCard(
-      title: 'Marge en ${latest.currency}',
+      title: context.l10n.finMarginIn(latest.currency),
       child: Column(
         children: <Widget>[
           _Line(
-            label: 'Ventes',
+            label: context.l10n.finSales,
             amount: formatAmount(latest.sales, latest.currency),
           ),
           _Line(
-            label: 'Dépenses',
+            label: context.l10n.finExpenses,
             amount: '− ${formatAmount(latest.expenses, latest.currency)}',
             tone: WoussonColors.redAccent,
           ),
           const Divider(height: WoussonSpacing.lg),
           _Line(
-            label: 'Marge',
+            label: context.l10n.finMargin,
             amount: formatAmount(latest.margin, latest.currency),
             tone: negative ? WoussonColors.redAccent : null,
             emphasis: true,
@@ -144,12 +143,12 @@ class _MarginBreakdown extends StatelessWidget {
           // question suivante. Une vente comptee non encore payee est un
           // revenu ; c'est la creance qui porte le decalage.
           _Line(
-            label: 'Dont déjà encaisse',
+            label: context.l10n.finAlreadyCollected,
             amount: formatAmount(latest.collected, latest.currency),
             secondary: true,
           ),
           _Line(
-            label: 'Reste à encaisser sur la période',
+            label: context.l10n.finStillToCollect,
             amount: formatAmount(
               latest.sales - latest.collected,
               latest.currency,
@@ -173,21 +172,21 @@ class _CostPerTray extends ConsumerWidget {
     final cost = ref.watch(productionCostProvider(query));
 
     return WoussonCard(
-      title: 'Coût de production',
+      title: context.l10n.finProductionCost,
       // « Par alveole de 30 oeufs » reste : c'est l'UNITE du chiffre, pas
       // une note de periode. Sans elle, « 4 200 GNF » ne veut rien dire.
-      subtitle: 'Par alvéole de 30 œufs',
+      subtitle: context.l10n.finPerTray,
       child: cost.when(
         loading: () => const WoussonLoader.inline(),
         error: (error, _) => Text(
-          'Le coût par alvéole n’a pas pu être lu.',
+          context.l10n.finCostUnreadable,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
         ),
         data: (rows) {
           if (rows.isEmpty) {
-            return const MetricTile(label: 'Coût par alvéole', value: null);
+            return MetricTile(label: context.l10n.finCostPerTray, value: null);
           }
 
           final latest = rows.last;
@@ -200,7 +199,7 @@ class _CostPerTray extends ConsumerWidget {
           final grid = MetricGrid(
             tiles: <Widget>[
               MetricTile(
-                label: 'Coût par alvéole',
+                label: context.l10n.finCostPerTray,
                 // Null et non zero quand rien n'a ete produit : un cout de
                 // zero laisserait croire a une production gratuite.
                 value: latest.costPerTray == null
@@ -208,7 +207,7 @@ class _CostPerTray extends ConsumerWidget {
                     : formatAmount(latest.costPerTray!, latest.currency),
               ),
               MetricTile(
-                label: 'Alvéoles produites',
+                label: context.l10n.finTraysProduced,
                 value: formatInteger(latest.traysProduced),
               ),
             ],
@@ -224,9 +223,9 @@ class _CostPerTray extends ConsumerWidget {
               grid,
               const SizedBox(height: WoussonSpacing.sm),
               Text(
-                'Élevage des poussins : '
-                '${formatAmount(latest.rearingCost, latest.currency)}, '
-                'hors du coût par alvéole.',
+                context.l10n.finRearingCost(
+                  formatAmount(latest.rearingCost, latest.currency),
+                ),
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
@@ -263,8 +262,8 @@ class _MarginTrend extends StatelessWidget {
         .toList(growable: false);
 
     return WoussonCard(
-      title: 'Évolution',
-      subtitle: 'Marge par période, en $currency',
+      title: context.l10n.finTrend,
+      subtitle: context.l10n.finMarginPerPeriod(currency),
       child: Column(
         children: <Widget>[
           for (final row in series.reversed)
@@ -354,10 +353,10 @@ class _NoMargin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Aucune marge à calculer',
-      subtitle: 'Ni vente ni dépense sur cette ferme',
+      title: context.l10n.finNoMarginTitle,
+      subtitle: context.l10n.finNoSaleOrExpense,
       child: Text(
-        'La marge apparaîtra dès la première écriture.',
+        context.l10n.finMarginWillAppear,
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

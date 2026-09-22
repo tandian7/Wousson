@@ -4,6 +4,9 @@ import '../../core/links/public_site.dart';
 import '../../core/permissions/access_control.dart';
 import '../../core/permissions/permissions.dart';
 import '../../core/permissions/roles.dart';
+import 'nav_label.dart';
+
+export 'nav_label.dart';
 
 /// Un onglet de la navigation principale.
 ///
@@ -23,7 +26,7 @@ class AppTab {
   });
 
   final String path;
-  final String label;
+  final NavLabel label;
   final IconData icon;
   final IconData selectedIcon;
 
@@ -65,7 +68,7 @@ abstract final class NavigationLayouts {
   /// repere partage de tout le produit.
   static const AppTab _account = AppTab(
     path: '/account',
-    label: 'Compte',
+    label: NavLabel.account,
     icon: Icons.person_outline,
     selectedIcon: Icons.person,
     permission: Permissions.profileRead,
@@ -97,28 +100,28 @@ abstract final class NavigationLayouts {
   static const List<AppTab> farmOperator = <AppTab>[
     AppTab(
       path: '/collection',
-      label: 'Collecte',
+      label: NavLabel.collection,
       icon: Icons.egg_outlined,
       selectedIcon: Icons.egg,
       permission: Permissions.productionCreate,
     ),
     AppTab(
       path: '/inventory',
-      label: 'Stocks',
+      label: NavLabel.stock,
       icon: Icons.inventory_2_outlined,
       selectedIcon: Icons.inventory_2,
       permission: Permissions.inventoryCreate,
     ),
     AppTab(
       path: '/sales',
-      label: 'Ventes',
+      label: NavLabel.sales,
       icon: Icons.receipt_long_outlined,
       selectedIcon: Icons.receipt_long,
       permission: Permissions.financeCreate,
     ),
     AppTab(
       path: '/expenses',
-      label: 'Dépenses',
+      label: NavLabel.expenses,
       icon: Icons.payments_outlined,
       selectedIcon: Icons.payments,
       permission: Permissions.financeCreate,
@@ -146,21 +149,21 @@ abstract final class NavigationLayouts {
   static const List<AppTab> farmManager = <AppTab>[
     AppTab(
       path: '/livestock',
-      label: 'Effectif',
+      label: NavLabel.flock,
       icon: Icons.pets_outlined,
       selectedIcon: Icons.pets,
       permission: Permissions.livestockRead,
     ),
     AppTab(
       path: '/finance',
-      label: 'Finances',
+      label: NavLabel.finances,
       icon: Icons.account_balance_wallet_outlined,
       selectedIcon: Icons.account_balance_wallet,
       permission: Permissions.financeRead,
     ),
     AppTab(
       path: '/production',
-      label: 'Production',
+      label: NavLabel.production,
       icon: Icons.egg_outlined,
       selectedIcon: Icons.egg,
       // `production.read` et non `reports.read` : cet onglet montre la
@@ -198,14 +201,14 @@ abstract final class NavigationLayouts {
       // reellement, « combien de clients ? ». La table reste
       // `organizations`, la route aussi : le vocabulaire de l'interface n'a
       // pas a copier celui du schema.
-      label: 'Clients',
+      label: NavLabel.customers,
       icon: Icons.apartment_outlined,
       selectedIcon: Icons.apartment,
       permission: Permissions.organizationsManage,
     ),
     AppTab(
       path: '/platform/farms',
-      label: 'Fermes',
+      label: NavLabel.farms,
       icon: Icons.warehouse_outlined,
       selectedIcon: Icons.warehouse,
       // `organizations.manage` : seule l'equipe plateforme la possede.
@@ -215,7 +218,7 @@ abstract final class NavigationLayouts {
     ),
     AppTab(
       path: '/support',
-      label: 'Support',
+      label: NavLabel.support,
       icon: Icons.support_agent_outlined,
       selectedIcon: Icons.support_agent,
       // Et non `audit.read`, que le responsable client possede aussi pour
@@ -228,7 +231,7 @@ abstract final class NavigationLayouts {
       // encore. Le mot du domaine reste « abonnement » dans le schema et
       // dans `docs/finance-billing.md` ; c'est le libelle de barre qui
       // plie, parce que c'est lui qui manque de place.
-      label: 'Paiement',
+      label: NavLabel.payment,
       icon: Icons.credit_card_outlined,
       selectedIcon: Icons.credit_card,
       permission: Permissions.billingManage,
@@ -257,7 +260,7 @@ abstract final class AccountSections {
   static const List<AppTab> settings = <AppTab>[
     AppTab(
       path: '/parametres',
-      label: 'Paramètres',
+      label: NavLabel.settings,
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
       permission: Permissions.profileRead,
@@ -280,7 +283,7 @@ class SiteEntry {
   });
 
   final PublicSitePage page;
-  final String label;
+  final NavLabel label;
   final IconData icon;
 }
 
@@ -293,12 +296,12 @@ abstract final class SiteSections {
   static const List<SiteEntry> resources = <SiteEntry>[
     SiteEntry(
       page: PublicSitePage.help,
-      label: 'Centre d’aide',
+      label: NavLabel.helpCentre,
       icon: Icons.help_outline,
     ),
     SiteEntry(
       page: PublicSitePage.guide,
-      label: 'Guide d’utilisation',
+      label: NavLabel.userGuide,
       icon: Icons.menu_book_outlined,
     ),
   ];
@@ -307,12 +310,12 @@ abstract final class SiteSections {
   static const List<SiteEntry> company = <SiteEntry>[
     SiteEntry(
       page: PublicSitePage.about,
-      label: 'A propos de Wousson',
+      label: NavLabel.aboutWousson,
       icon: Icons.info_outline,
     ),
     SiteEntry(
       page: PublicSitePage.contact,
-      label: 'Contact',
+      label: NavLabel.contact,
       icon: Icons.mail_outline,
     ),
   ];
@@ -321,17 +324,17 @@ abstract final class SiteSections {
   static const List<SiteEntry> legal = <SiteEntry>[
     SiteEntry(
       page: PublicSitePage.legal,
-      label: 'Mentions légales',
+      label: NavLabel.legalNotice,
       icon: Icons.gavel_outlined,
     ),
     SiteEntry(
       page: PublicSitePage.privacy,
-      label: 'Confidentialité',
+      label: NavLabel.privacy,
       icon: Icons.privacy_tip_outlined,
     ),
     SiteEntry(
       page: PublicSitePage.terms,
-      label: 'Conditions générales',
+      label: NavLabel.termsShort,
       icon: Icons.description_outlined,
     ),
   ];

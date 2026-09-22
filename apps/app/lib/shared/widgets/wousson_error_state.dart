@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/wousson_colors.dart';
 import '../../app/theme/wousson_theme.dart';
+import '../../core/i18n/l10n.dart';
 import 'wousson_button.dart';
 
 /// Etat d'erreur pleine page.
@@ -18,7 +19,7 @@ class WoussonErrorState extends StatelessWidget {
     required this.description,
     this.details,
     this.onRetry,
-    this.retryLabel = 'Réessayer',
+    this.retryLabel,
     this.icon = Icons.error_outline,
     super.key,
   });
@@ -35,24 +36,24 @@ class WoussonErrorState extends StatelessWidget {
     VoidCallback? onRetry,
     Key? key,
   }) : this(
-         title: 'Serveur injoignable',
-         description:
-             'L’application a besoin du réseau pour enregistrer. Vérifiez '
-             'votre connexion, puis réessayez sans quitter cet écran.',
+         title: null,
+         description: null,
          details: details,
          onRetry: onRetry,
          icon: Icons.cloud_off_outlined,
          key: key,
        );
 
-  final String title;
-  final String description;
+  /// `null` pour la variante hors ligne : son texte se lit au moment
+  /// d'afficher, dans la langue de l'interface.
+  final String? title;
+  final String? description;
 
   /// Message technique, replie par defaut.
   final String? details;
 
   final VoidCallback? onRetry;
-  final String retryLabel;
+  final String? retryLabel;
   final IconData icon;
 
   @override
@@ -70,13 +71,13 @@ class WoussonErrorState extends StatelessWidget {
               Icon(icon, size: 48, color: WoussonColors.redAccent),
               const SizedBox(height: WoussonSpacing.md),
               Text(
-                title,
+                title ?? context.l10n.errorOfflineTitle,
                 style: theme.textTheme.titleMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: WoussonSpacing.sm),
               Text(
-                description,
+                description ?? context.l10n.errorOfflineDescription,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: WoussonColors.blueLight,
@@ -85,7 +86,7 @@ class WoussonErrorState extends StatelessWidget {
               if (onRetry != null) ...<Widget>[
                 const SizedBox(height: WoussonSpacing.lg),
                 WoussonButton.primary(
-                  label: retryLabel,
+                  label: retryLabel ?? context.l10n.commonRetry,
                   icon: Icons.refresh,
                   onPressed: onRetry,
                 ),
@@ -113,7 +114,7 @@ class _Details extends StatelessWidget {
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
       child: ExpansionTile(
         title: Text(
-          'Détail technique',
+          context.l10n.errorTechnicalDetail,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
@@ -45,24 +46,19 @@ class FarmsScreen extends ConsumerWidget {
     final currentFarmId = ref.watch(currentFarmIdProvider);
 
     return farms.when(
-      loading: () => const WoussonLoader(message: 'Chargement des fermes'),
+      loading: () => WoussonLoader(message: context.l10n.farmsLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Fermes indisponibles',
-        description:
-            'La liste des fermes n’a pas pu être lue. Vérifiez votre '
-            'connexion, puis réessayez.',
+        title: context.l10n.farmsUnavailableTitle,
+        description: context.l10n.farmsUnavailableDescription,
         details: '$error',
         onRetry: () => ref.invalidate(accessibleFarmsProvider),
       ),
       data: (list) {
         if (list.isEmpty) {
-          return const WoussonEmptyState(
+          return WoussonEmptyState(
             icon: Icons.warehouse_outlined,
-            title: 'Aucune ferme',
-            description:
-                'Votre organisation n’a pas encore de ferme, ou aucune ne '
-                'vous a été rattachée. Contactez Wousson pour en ouvrir '
-                'une.',
+            title: context.l10n.farmNoneTitle,
+            description: context.l10n.farmsNoneDescription,
           );
         }
 
@@ -120,10 +116,13 @@ class _FarmCard extends StatelessWidget {
           // Une ferme fermee n'est pas une ferme absente : elle garde son
           // historique, et le dire evite de croire a une disparition.
           if (!farm.isActive)
-            const WoussonBadge(label: 'Fermée', tone: WoussonBadgeTone.pending)
+            WoussonBadge(
+              label: context.l10n.farmClosed,
+              tone: WoussonBadgeTone.pending,
+            )
           else if (isCurrent)
-            const WoussonBadge(
-              label: 'En cours',
+            WoussonBadge(
+              label: context.l10n.farmCurrent,
               tone: WoussonBadgeTone.positive,
             ),
         ],

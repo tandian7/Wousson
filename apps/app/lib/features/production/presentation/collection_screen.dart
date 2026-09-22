@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
-import '../../../shared/utils/french_number.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../farms/presentation/current_farm_guard.dart';
+import 'collection_labels.dart';
 import 'collection_providers.dart';
 import 'collection_sheet.dart';
 
@@ -72,7 +73,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
           children: <Widget>[
             if (_confirmation != null) ...<Widget>[
               WoussonNotification.success(
-                title: 'Collecte enregistrée',
+                title: context.l10n.prodRecorded,
                 message: _confirmation!,
                 onDismiss: () => setState(() => _confirmation = null),
               ),
@@ -90,7 +91,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openSheet(farmId),
         icon: const Icon(Icons.add),
-        label: const Text('Collecte'),
+        label: Text(context.l10n.navCollection),
       ),
     );
   }
@@ -112,13 +113,12 @@ class _RecentCollections extends ConsumerWidget {
     final recent = ref.watch(recentCollectionsProvider(farmId));
 
     return WoussonCard(
-      title: 'Collectes',
-      subtitle: 'De la plus récente à la plus ancienne',
+      title: context.l10n.navCollections,
+      subtitle: context.l10n.prodCollectionsSubtitle,
       child: recent.when(
         loading: () => const WoussonLoader.inline(),
         error: (error, _) => Text(
-          'L’historique n’a pas pu être lu. Vous pouvez tout de même '
-          'enregistrer une collecte.',
+          context.l10n.prodHistoryUnreadable,
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -126,7 +126,7 @@ class _RecentCollections extends ConsumerWidget {
         data: (list) {
           if (list.isEmpty) {
             return Text(
-              'Aucune collecte enregistrée pour le moment.',
+              context.l10n.prodNoCollectionYet,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -156,12 +156,14 @@ class _RecentCollections extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Text(
-                              '${formatInteger(collection.totalEggs)} œufs',
+                              eggCount(collection.totalEggs, context.l10n),
                               style: theme.textTheme.bodyMedium,
                             ),
                             Text(
-                              '${collection.trays} alvéoles et '
-                              '${collection.units} œufs',
+                              context.l10n.prodTraysAndUnits(
+                                collection.trays,
+                                collection.units,
+                              ),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: WoussonColors.blueLight,
                               ),
@@ -174,7 +176,9 @@ class _RecentCollections extends ConsumerWidget {
                       // donc a part, jamais deduit du total en silence.
                       if (collection.broken + collection.dirty > 0)
                         Text(
-                          '${collection.broken + collection.dirty} perdus',
+                          context.l10n.prodLost(
+                            collection.broken + collection.dirty,
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: WoussonColors.redAccent,
                           ),

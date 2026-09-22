@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/shell/navigation_layout.dart';
 import '../../app/theme/wousson_colors.dart';
 import '../../app/theme/wousson_theme.dart';
+import '../../core/i18n/l10n.dart';
 import '../../core/links/public_site.dart';
 import 'wousson_card.dart';
 import 'wousson_notification.dart';
@@ -98,7 +99,7 @@ class _WoussonSiteLinkState extends ConsumerState<WoussonSiteLink> {
                 const SizedBox(width: WoussonSpacing.md),
                 Expanded(
                   child: Text(
-                    widget.entry.label,
+                    widget.entry.label.of(context.l10n),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
@@ -120,10 +121,10 @@ class _WoussonSiteLinkState extends ConsumerState<WoussonSiteLink> {
               WoussonSpacing.md,
             ),
             child: WoussonNotification.error(
-              title: 'Page non ouverte',
+              title: context.l10n.siteLinkNotOpened,
               message: ref
                   .read(publicSiteProvider)
-                  .explain(failure, widget.entry.page),
+                  .explain(failure, widget.entry.page, context.l10n),
               onDismiss: () => setState(() => _failure = null),
             ),
           ),

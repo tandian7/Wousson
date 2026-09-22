@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -105,20 +106,16 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Retirer ce membre ?'),
-        content: Text(
-          '$name sortira de votre organisation et perdra tout accès. Ses '
-          'saisies passees gardent son nom.\n\n'
-          'Pour lui rendre l’accès, il faudra une nouvelle invitation.',
-        ),
+        title: Text(context.l10n.mbrRemoveQuestion),
+        content: Text(context.l10n.mbrRemoveExplanation(name)),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Retirer'),
+            child: Text(context.l10n.mbrRemove),
           ),
         ],
       ),
@@ -140,14 +137,15 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
   String _explain(Object error) {
     final text = '$error';
     if (text.contains('dernier responsable')) {
-      return 'Cette organisation doit garder au moins un responsable actif. '
-          'Nommez-en un autre avant de retirer celui-ci.';
+      return context.l10n.mbrLastSupervisor;
     }
     if (text.contains('propre')) {
-      return 'Vous ne pouvez pas réduire votre propre accès. '
-          'Un autre responsable doit le faire.';
+      return context.l10n.mbrOwnAccess;
     }
-    return describeFailure(error, action: 'La modification a échoué.').message;
+    return describeFailure(
+      error,
+      action: context.l10n.mbrChangeFailedAction,
+    ).message;
   }
 
   @override
@@ -168,7 +166,10 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(member.displayName, style: theme.textTheme.titleMedium),
+            Text(
+              member.displayNameIn(context.l10n),
+              style: theme.textTheme.titleMedium,
+            ),
             if (member.email != null)
               Text(
                 member.email!,
@@ -179,7 +180,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             Text(
-              'Rôle',
+              context.l10n.invRole,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -191,7 +192,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
               children: <Widget>[
                 for (final role in OrgRole.values)
                   ChoiceChip(
-                    label: Text(roleLabel(role)),
+                    label: Text(roleLabel(role, context.l10n)),
                     selected: member.role == role,
                     // On ne propose pas de se retrograder soi-meme, ni de
                     // retirer le dernier responsable : le serveur
@@ -216,7 +217,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             if (widget.isSelf) ...<Widget>[
               const SizedBox(height: WoussonSpacing.sm),
               Text(
-                'Vous ne pouvez pas réduire votre propre accès.',
+                context.l10n.mbrOwnAccessShort,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -224,8 +225,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             ] else if (_isLastManager) ...<Widget>[
               const SizedBox(height: WoussonSpacing.sm),
               Text(
-                'Dernier responsable actif : son rôle ne peut pas changer '
-                'tant qu’un autre n’a pas été nommé.',
+                context.l10n.mbrLastSupervisorRole,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -255,8 +255,8 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             if (!widget.isSelf && !_isLastManager) ...<Widget>[
               WoussonButton.secondary(
                 label: member.isActive
-                    ? 'Désactiver ce membre'
-                    : 'Réactiver ce membre',
+                    ? context.l10n.mbrDeactivate
+                    : context.l10n.mbrReactivate,
                 icon: member.isActive ? Icons.block : Icons.check,
                 expanded: true,
                 loading: _busy,
@@ -275,14 +275,16 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
               const Divider(height: 1, color: WoussonColors.blueLight2),
               const SizedBox(height: WoussonSpacing.md),
               WoussonButton.action(
-                label: 'Retirer de l’organisation',
+                label: context.l10n.mbrRemoveFromOrg,
                 icon: Icons.person_remove_outlined,
                 expanded: true,
                 loading: _busy,
                 onPressed: _busy
                     ? null
                     : () => _confirmRemoval(
-                        member.fullName ?? member.email ?? 'Ce membre',
+                        member.fullName ??
+                            member.email ??
+                            context.l10n.mbrThisMember,
                       ),
               ),
             ],
@@ -324,7 +326,7 @@ class _FarmAssignment extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         Text(
-          'Fermes',
+          context.l10n.mbrFarms,
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -336,9 +338,8 @@ class _FarmAssignment extends ConsumerWidget {
               // qu'il voit : `has_farm_access` lui ouvre toute son
               // organisation. Le taire ferait croire a un reglage qui ne
               // fait rien.
-              ? 'Un responsable voit toutes les fermes de son organisation, '
-                    'rattachement ou non.'
-              : 'Ce membre ne voit que les fermes cochees ici.',
+              ? context.l10n.mbrSupervisorSeesAll
+              : context.l10n.mbrSeesCheckedOnly,
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),

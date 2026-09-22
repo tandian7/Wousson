@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
@@ -45,13 +46,15 @@ class InventoryScreen extends ConsumerWidget {
 
 /// Etat d'un article, tel que le filtre le nomme.
 enum _StockState {
-  all('Tous'),
-  normal('Normal'),
-  low('Sous le seuil');
+  all,
+  normal,
+  low;
 
-  const _StockState(this.label);
-
-  final String label;
+  String labelIn(AppLocalizations l) => switch (this) {
+    _StockState.all => l.invStateAll,
+    _StockState.normal => l.invStateNormal,
+    _StockState.low => l.invStateLow,
+  };
 }
 
 /// Colonne de tri.
@@ -173,16 +176,14 @@ class _InventoryBodyState extends ConsumerState<_InventoryBody> {
           ? FloatingActionButton.extended(
               onPressed: () => showNewItemSheet(context, farmId: farmId),
               icon: const Icon(Icons.add),
-              label: const Text('Article'),
+              label: Text(context.l10n.invArticle),
             )
           : null,
       body: stock.when(
-        loading: () => const WoussonLoader(message: 'Chargement des stocks'),
+        loading: () => WoussonLoader(message: context.l10n.invLoading),
         error: (error, _) => WoussonErrorState(
-          title: 'Stocks indisponibles',
-          description:
-              'Le stock n’a pas pu être lu. Vérifiez votre connexion, puis '
-              'reessayez.',
+          title: context.l10n.invUnavailableTitle,
+          description: context.l10n.invUnavailableDescription,
           details: '$error',
           onRetry: () => ref.invalidate(stockProvider(farmId)),
         ),
@@ -346,11 +347,9 @@ class _TableSide extends StatelessWidget {
     if (lines.isEmpty) {
       return WoussonEmptyState(
         icon: Icons.inventory_2_outlined,
-        title: 'Aucun article',
-        description:
-            'Déclarez ce que la ferme tient en stock : aliment, produits '
-            'veterinaires, emballages.',
-        actionLabel: canWrite ? 'Créer un article' : null,
+        title: context.l10n.invNoItemTitle,
+        description: context.l10n.invNoItemDescription,
+        actionLabel: canWrite ? context.l10n.invCreateItem : null,
         onAction: canWrite ? onNewItem : null,
       );
     }
@@ -491,13 +490,13 @@ class _FilterBar extends StatelessWidget {
       (category == null ? 0 : 1) + (state == _StockState.all ? 0 : 1);
 
   Widget _search(BuildContext context) => WoussonTextField.search(
-    label: 'Rechercher un article',
+    label: context.l10n.invSearch,
     controller: controller,
     suffix: query.isEmpty
         ? null
         : IconButton(
             icon: const Icon(Icons.close, size: 20),
-            tooltip: 'Effacer la recherche',
+            tooltip: context.l10n.invClearSearch,
             onPressed: () {
               controller.clear();
               onQuery('');
@@ -528,7 +527,7 @@ class _FilterBar extends StatelessWidget {
             Expanded(child: _search(context)),
             const SizedBox(width: WoussonSpacing.sm),
             IconButton(
-              tooltip: 'Filtrer',
+              tooltip: context.l10n.invFilter,
               // Un point sur l'icone quand un filtre est pose : sinon une
               // liste filtree ressemble a une liste vide.
               icon: Badge(
@@ -577,15 +576,15 @@ class _FilterBar extends StatelessWidget {
               // `isExpanded` : sans lui, « Sante animale » impose sa
               // largeur naturelle a la boite et deborde de la barre.
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Catégorie'),
+              decoration: InputDecoration(labelText: context.l10n.invCategory),
               items: <DropdownMenuItem<InventoryCategory?>>[
-                const DropdownMenuItem<InventoryCategory?>(
-                  child: Text('Toutes'),
+                DropdownMenuItem<InventoryCategory?>(
+                  child: Text(context.l10n.invAll),
                 ),
                 for (final c in present)
                   DropdownMenuItem<InventoryCategory?>(
                     value: c,
-                    child: Text(c.label),
+                    child: Text(c.labelIn(context.l10n)),
                   ),
               ],
               onChanged: onCategory,
@@ -596,10 +595,13 @@ class _FilterBar extends StatelessWidget {
             child: DropdownButtonFormField<_StockState>(
               initialValue: state,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'État'),
+              decoration: InputDecoration(labelText: context.l10n.invState),
               items: <DropdownMenuItem<_StockState>>[
                 for (final s in _StockState.values)
-                  DropdownMenuItem<_StockState>(value: s, child: Text(s.label)),
+                  DropdownMenuItem<_StockState>(
+                    value: s,
+                    child: Text(s.labelIn(context.l10n)),
+                  ),
               ],
               onChanged: (value) => onState(value ?? _StockState.all),
             ),
@@ -617,7 +619,7 @@ class _FilterBar extends StatelessWidget {
                 const SizedBox(width: WoussonSpacing.sm),
                 Flexible(
                   child: Text(
-                    'Sous le seuil uniquement',
+                    context.l10n.invBelowOnly,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
@@ -667,22 +669,25 @@ class _FiltersSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('Filtrer les articles', style: theme.textTheme.titleMedium),
+            Text(
+              context.l10n.invFilterTitle,
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            title('Catégorie'),
+            title(context.l10n.invCategory),
             Wrap(
               spacing: WoussonSpacing.sm,
               runSpacing: WoussonSpacing.sm,
               children: <Widget>[
                 ChoiceChip(
-                  label: const Text('Toutes'),
+                  label: Text(context.l10n.invAll),
                   selected: category == null,
                   onSelected: (_) => onCategory(null),
                 ),
                 for (final c in present)
                   ChoiceChip(
-                    label: Text(c.label),
+                    label: Text(c.labelIn(context.l10n)),
                     selected: category == c,
                     onSelected: (on) => onCategory(on ? c : null),
                   ),
@@ -690,14 +695,14 @@ class _FiltersSheet extends StatelessWidget {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            title('État'),
+            title(context.l10n.invState),
             Wrap(
               spacing: WoussonSpacing.sm,
               runSpacing: WoussonSpacing.sm,
               children: <Widget>[
                 for (final s in _StockState.values)
                   ChoiceChip(
-                    label: Text(s.label),
+                    label: Text(s.labelIn(context.l10n)),
                     selected: state == s,
                     onSelected: (_) => onState(s),
                   ),
@@ -715,12 +720,12 @@ class _FiltersSheet extends StatelessWidget {
                   onCategory(null);
                   onState(_StockState.all);
                 },
-                child: const Text('Tout effacer'),
+                child: Text(context.l10n.invClearAll),
               ),
             ),
             const SizedBox(height: WoussonSpacing.sm),
             WoussonButton.primary(
-              label: 'Voir les articles',
+              label: context.l10n.invSeeItems,
               expanded: true,
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -778,28 +783,36 @@ class _TableHeader extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: _SortableLabel(
-              label: 'Article',
+              label: context.l10n.invArticle,
               active: sortBy == _SortBy.name,
               ascending: ascending,
               onTap: () => onSort(_SortBy.name),
               style: style,
             ),
           ),
-          _HeaderCell('Catégorie', width: _categoryWidth, style: style),
+          _HeaderCell(
+            context.l10n.invCategory,
+            width: _categoryWidth,
+            style: style,
+          ),
           SizedBox(
             width: _quantityWidth,
             child: _SortableLabel(
-              label: 'Stock actuel',
+              label: context.l10n.invCurrentStock,
               active: sortBy == _SortBy.quantity,
               ascending: ascending,
               onTap: () => onSort(_SortBy.quantity),
               style: style,
             ),
           ),
-          _HeaderCell('Seuil', width: _thresholdWidth, style: style),
-          _HeaderCell('État', width: _stateWidth, style: style),
           _HeaderCell(
-            'Actions',
+            context.l10n.invThreshold,
+            width: _thresholdWidth,
+            style: style,
+          ),
+          _HeaderCell(context.l10n.invState, width: _stateWidth, style: style),
+          _HeaderCell(
+            context.l10n.invActions,
             width: _actionsWidth,
             style: style,
             align: TextAlign.end,
@@ -942,7 +955,7 @@ class _StockRow extends StatelessWidget {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: WoussonBadge(
-                    label: line.item.category.label,
+                    label: line.item.category.labelIn(context.l10n),
                     tone: WoussonBadgeTone.positive,
                   ),
                 ),
@@ -955,9 +968,9 @@ class _StockRow extends StatelessWidget {
                 width: _thresholdWidth,
                 child: Text(
                   threshold == null
-                      ? 'Aucun seuil'
+                      ? context.l10n.invNoThreshold
                       : '${formatStockAmount(threshold)} '
-                            '${stockUnitLabel(line.item.unit)}',
+                            '${stockUnitLabel(line.item.unit, context.l10n)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -1057,14 +1070,16 @@ class _Quantity extends StatelessWidget {
         children: <InlineSpan>[
           TextSpan(
             // Un stock pas encore lu n'est pas un stock vide.
-            text: quantity == null ? 'Inconnu' : formatStockAmount(quantity),
+            text: quantity == null
+                ? context.l10n.invUnknown
+                : formatStockAmount(quantity),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: low ? WoussonColors.redAccent : WoussonColors.bluePrimary,
             ),
           ),
           TextSpan(
-            text: ' ${stockUnitLabel(line.item.unit)}',
+            text: ' ${stockUnitLabel(line.item.unit, context.l10n)}',
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
             ),
@@ -1090,16 +1105,16 @@ class _State extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (line.isBelowThreshold) {
-      true => const WoussonBadge(
-        label: 'Sous le seuil',
+      true => WoussonBadge(
+        label: context.l10n.invStateLow,
         tone: WoussonBadgeTone.critical,
       ),
-      false => const WoussonBadge(
-        label: 'Normal',
+      false => WoussonBadge(
+        label: context.l10n.invStateNormal,
         tone: WoussonBadgeTone.positive,
       ),
-      null => const WoussonBadge(
-        label: 'Sans seuil',
+      null => WoussonBadge(
+        label: context.l10n.invWithoutThreshold,
         tone: WoussonBadgeTone.pending,
       ),
     };
@@ -1118,7 +1133,7 @@ class _RowActions extends StatelessWidget {
     // UN ENFANT, PAS `icon`. La variante `icon` construit un `IconButton`,
     // dont la taille minimale de 48 px imposerait sa hauteur a la ligne.
     return PopupMenuButton<bool>(
-      tooltip: 'Mouvement de stock',
+      tooltip: context.l10n.invStockMovement,
       padding: EdgeInsets.zero,
       onSelected: (entry) => showMovementSheet(
         context,
@@ -1126,9 +1141,9 @@ class _RowActions extends StatelessWidget {
         item: line.item,
         entry: entry,
       ),
-      itemBuilder: (context) => const <PopupMenuEntry<bool>>[
-        PopupMenuItem<bool>(value: true, child: Text('Entrée')),
-        PopupMenuItem<bool>(value: false, child: Text('Sortie')),
+      itemBuilder: (context) => <PopupMenuEntry<bool>>[
+        PopupMenuItem<bool>(value: true, child: Text(context.l10n.invEntry)),
+        PopupMenuItem<bool>(value: false, child: Text(context.l10n.invExit)),
       ],
       child: const SizedBox(
         height: WoussonTheme.minimumTouchTarget,
@@ -1187,9 +1202,10 @@ class _Pagination extends StatelessWidget {
         children: <Widget>[
           Text(
             shown == 0
-                ? 'Aucun article affiché sur $total'
-                : 'Affichage de ${start + 1} à ${start + shown} sur $total '
-                      'article${total > 1 ? 's' : ''}',
+                ? context.l10n.invNoneShown(total)
+                : total > 1
+                ? context.l10n.invShowingMany(start + 1, start + shown, total)
+                : context.l10n.invShowingOne(start + 1, start + shown, total),
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
             ),
@@ -1206,7 +1222,7 @@ class _Pagination extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.chevron_left),
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'Page précédente',
+                    tooltip: context.l10n.invPreviousPage,
                     onPressed: page == 0 ? null : () => onPage(page - 1),
                   ),
                   Text(
@@ -1216,7 +1232,7 @@ class _Pagination extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.chevron_right),
                     visualDensity: VisualDensity.compact,
-                    tooltip: 'Page suivante',
+                    tooltip: context.l10n.invNextPage,
                     onPressed: page >= pageCount - 1
                         ? null
                         : () => onPage(page + 1),
@@ -1231,7 +1247,7 @@ class _Pagination extends StatelessWidget {
                   for (final size in sizes)
                     DropdownMenuItem<int>(
                       value: size,
-                      child: Text('$size / page'),
+                      child: Text(context.l10n.invPerPage(size)),
                     ),
                 ],
                 onChanged: (value) => onPageSize(value ?? sizes.first),
@@ -1259,7 +1275,7 @@ class _NoMatch extends StatelessWidget {
       child: Column(
         children: <Widget>[
           Text(
-            'Aucun article ne correspond',
+            context.l10n.invNoMatch,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: WoussonColors.blueLight,
@@ -1268,7 +1284,7 @@ class _NoMatch extends StatelessWidget {
           const SizedBox(height: WoussonSpacing.sm),
           TextButton(
             onPressed: onClear,
-            child: const Text('Effacer les filtres'),
+            child: Text(context.l10n.invClearFilters),
           ),
         ],
       ),

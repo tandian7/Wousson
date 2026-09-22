@@ -270,7 +270,7 @@ void main() {
 
       await saisirEtValider(tester, 'nouveaumotdepasse');
 
-      expect(find.text('Mot de passe change'), findsOneWidget);
+      expect(find.text('Mot de passe changé'), findsOneWidget);
       expect(
         find.textContaining('sessions du compte ont été fermées'),
         findsOneWidget,
@@ -287,7 +287,7 @@ void main() {
       await saisirEtValider(tester, 'nouveaumotdepasse');
 
       expect(find.textContaining('a expiré ou a déjà servi'), findsOneWidget);
-      expect(find.text('Mot de passe change'), findsNothing);
+      expect(find.text('Mot de passe changé'), findsNothing);
     });
 
     testWidgets('sans jeton ni session, rien n’est propose', (tester) async {

@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
@@ -63,12 +64,10 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
 
     return Scaffold(
       body: expenses.when(
-        loading: () => const WoussonLoader(message: 'Chargement des dépenses'),
+        loading: () => WoussonLoader(message: context.l10n.finExpLoading),
         error: (error, _) => WoussonErrorState(
-          title: 'Dépenses indisponibles',
-          description:
-              'Les dépenses n’ont pas pu être lues. Vérifiez votre connexion, '
-              'puis réessayez.',
+          title: context.l10n.finExpUnavailableTitle,
+          description: context.l10n.finExpUnavailableDescription,
           details: '$error',
           onRetry: () => ref.invalidate(expensesProvider(query)),
         ),
@@ -87,13 +86,12 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
                 WoussonEmptyState(
                   icon: Icons.filter_alt_outlined,
                   title: switch (_scope) {
-                    ExpenseScope.chicks => 'Aucune dépense poussins',
-                    ExpenseScope.layers => 'Aucune dépense pondeuses',
-                    ExpenseScope.shared => 'Aucune dépense commune',
-                    ExpenseScope.all => 'Aucune dépense',
+                    ExpenseScope.chicks => context.l10n.finExpNoneChicks,
+                    ExpenseScope.layers => context.l10n.finExpNoneLayers,
+                    ExpenseScope.shared => context.l10n.finExpNoneShared,
+                    ExpenseScope.all => context.l10n.finExpNone,
                   },
-                  description:
-                      'Les autres dépenses de la ferme restent dans « Toutes ».',
+                  description: context.l10n.finExpOthersInAll,
                 ),
               ],
             );
@@ -102,11 +100,9 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
           if (list.isEmpty) {
             return WoussonEmptyState(
               icon: Icons.payments_outlined,
-              title: 'Aucune dépense',
-              description:
-                  'Aliment, santé animale, personnel : ce que la ferme paie. '
-                  'C’est ce qui donne le coût de production par alvéole.',
-              actionLabel: canWrite ? 'Enregistrer une dépense' : null,
+              title: context.l10n.finExpNone,
+              description: context.l10n.finExpNoneDescription,
+              actionLabel: canWrite ? context.l10n.finExpRecord : null,
               onAction: canWrite ? () => _open(context, farmId) : null,
             );
           }
@@ -142,7 +138,7 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
           ? FloatingActionButton.extended(
               onPressed: () => _open(context, farmId),
               icon: const Icon(Icons.add),
-              label: const Text('Dépense'),
+              label: Text(context.l10n.finExpShort),
             )
           : null,
     );
@@ -190,7 +186,10 @@ class _ExpenseCard extends ConsumerWidget {
           Row(
             children: <Widget>[
               Expanded(
-                child: Text(_title(expense), style: theme.textTheme.bodyLarge),
+                child: Text(
+                  _title(expense, context.l10n),
+                  style: theme.textTheme.bodyLarge,
+                ),
               ),
               Text(
                 formatAmount(expense.amount, expense.currency),
@@ -233,7 +232,7 @@ class _ExpenseCard extends ConsumerWidget {
                 const SizedBox(width: WoussonSpacing.sm),
               ],
               WoussonBadge(
-                label: expense.status.label,
+                label: expense.status.labelIn(context.l10n),
                 tone: switch (expense.status) {
                   FinancialStatus.confirmed => WoussonBadgeTone.positive,
                   FinancialStatus.cancelled ||
@@ -260,7 +259,7 @@ class _ExpenseCard extends ConsumerWidget {
                 ),
                 const SizedBox(width: WoussonSpacing.xs),
                 Text(
-                  '${formatMonth(expense.incurredOn)} est clôturé',
+                  context.l10n.finMonthClosed(formatMonth(expense.incurredOn)),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,
                   ),
@@ -325,7 +324,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
     }
 
     return PopupMenuButton<_ExpenseAction>(
-      tooltip: 'Actions',
+      tooltip: context.l10n.finActions,
       icon: const Icon(
         Icons.more_vert,
         size: 20,
@@ -335,17 +334,17 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
       itemBuilder: (context) => <PopupMenuEntry<_ExpenseAction>>[
         PopupMenuItem<_ExpenseAction>(
           value: _ExpenseAction.edit,
-          child: const Text('Corriger'),
+          child: Text(context.l10n.finCorrect),
         ),
         if (cancelled)
-          const PopupMenuItem<_ExpenseAction>(
+          PopupMenuItem<_ExpenseAction>(
             value: _ExpenseAction.restore,
-            child: Text('Rétablir'),
+            child: Text(context.l10n.finRestore),
           )
         else
-          const PopupMenuItem<_ExpenseAction>(
+          PopupMenuItem<_ExpenseAction>(
             value: _ExpenseAction.cancel,
-            child: Text('Annuler la dépense'),
+            child: Text(context.l10n.finExpCancel),
           ),
       ],
     );
@@ -365,19 +364,16 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
       final accepted = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Annuler cette dépense ?'),
-          content: const Text(
-            'Elle sortira de la marge et du coût par alvéole. Elle restera '
-            'visible dans la liste, barrée : une dépense ne s’efface pas.',
-          ),
+          title: Text(context.l10n.finExpCancelQuestion),
+          content: Text(context.l10n.finExpCancelExplanation),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Revenir'),
+              child: Text(context.l10n.finGoBack),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Annuler la dépense'),
+              child: Text(context.l10n.finExpCancel),
             ),
           ],
         ),
@@ -405,7 +401,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
           content: Text(
             describeFailure(
               error,
-              action: 'La dépense n’a pas pu être modifiée.',
+              action: context.l10n.finExpUpdateFailedAction,
             ).message,
           ),
         ),
@@ -417,11 +413,11 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
 enum _ExpenseAction { edit, cancel, restore }
 
 /// Nature de la depense, suivie de sa categorie si elle n'est pas commune.
-String _title(Expense expense) {
+String _title(Expense expense, AppLocalizations l) {
   final category = expense.livestockCategory;
   return category == null
-      ? expense.category.label
-      : '${expense.category.label}, ${category.many}';
+      ? expense.category.labelIn(l)
+      : '${expense.category.labelIn(l)}, ${category.manyIn(l)}';
 }
 
 class _ScopeFilter extends StatelessWidget {
@@ -437,7 +433,10 @@ class _ScopeFilter extends StatelessWidget {
       child: SegmentedButton<ExpenseScope>(
         segments: <ButtonSegment<ExpenseScope>>[
           for (final scope in ExpenseScope.values)
-            ButtonSegment<ExpenseScope>(value: scope, label: Text(scope.label)),
+            ButtonSegment<ExpenseScope>(
+              value: scope,
+              label: Text(scope.labelIn(context.l10n)),
+            ),
         ],
         selected: <ExpenseScope>{value},
         showSelectedIcon: false,

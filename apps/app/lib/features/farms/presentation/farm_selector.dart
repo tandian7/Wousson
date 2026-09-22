@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../domain/farm.dart';
 
 /// Choix de la ferme de travail.
@@ -51,7 +52,7 @@ class FarmSelector extends ConsumerWidget {
     if (current == null) return const SizedBox.shrink();
 
     return PopupMenuButton<String>(
-      tooltip: 'Changer de ferme',
+      tooltip: context.l10n.farmChange,
       initialValue: current.id,
       onSelected: (farmId) =>
           ref.read(currentFarmIdProvider.notifier).select(farmId),

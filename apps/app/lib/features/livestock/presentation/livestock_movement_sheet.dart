@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
@@ -16,6 +17,7 @@ import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'category_choice.dart';
+import 'livestock_labels.dart';
 import 'livestock_providers.dart';
 
 /// Enregistrement d'un mouvement de cheptel.
@@ -88,31 +90,29 @@ class _LivestockMovementSheetState
       widget.type == LivestockEventType.transferIn;
 
   String get _title => switch (widget.type) {
-    LivestockEventType.arrival => 'Nouvel arrivage',
-    LivestockEventType.transferIn => 'Transfert entrant',
-    LivestockEventType.transferOut => 'Transfert vers une autre ferme',
-    LivestockEventType.culling => 'Réforme',
-    LivestockEventType.mortality => 'Mortalité',
+    LivestockEventType.arrival => context.l10n.lsNewArrival,
+    LivestockEventType.transferIn => context.l10n.lsEvTransferIn,
+    LivestockEventType.transferOut => context.l10n.lsTransferOutTitle,
+    LivestockEventType.culling => context.l10n.lsEvCulling,
+    LivestockEventType.mortality => context.l10n.lsEvMortality,
     LivestockEventType.layingStartOut ||
-    LivestockEventType.layingStartIn => 'Mise en ponte',
+    LivestockEventType.layingStartIn => context.l10n.lsEvLayingStart,
   };
 
   String get _hint => switch (widget.type) {
-    LivestockEventType.arrival =>
-      'Renfort de poules ajoute au cheptel existant.',
-    LivestockEventType.transferIn => 'Poules reçues d’une autre ferme.',
-    LivestockEventType.transferOut =>
-      'Les deux fermes sont mises à jour ensemble.',
-    LivestockEventType.culling => 'Sortie de fin de cycle.',
-    LivestockEventType.mortality => 'Poules mortes.',
+    LivestockEventType.arrival => context.l10n.lsHintArrival,
+    LivestockEventType.transferIn => context.l10n.lsHintTransferIn,
+    LivestockEventType.transferOut => context.l10n.lsHintTransferOut,
+    LivestockEventType.culling => context.l10n.lsHintCulling,
+    LivestockEventType.mortality => context.l10n.lsHintMortality,
     LivestockEventType.layingStartOut ||
-    LivestockEventType.layingStartIn => 'Des poussins passent en pondeuses.',
+    LivestockEventType.layingStartIn => context.l10n.lsHintLayingStart,
   };
 
   Future<void> _submit() async {
     final organizationId = ref.read(userContextProvider).value?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = context.l10n.prodOrgUnknown);
       return;
     }
 
@@ -162,16 +162,19 @@ class _LivestockMovementSheetState
       }
 
       if (!mounted) return;
-      Navigator.of(
-        context,
-      ).pop('${_category.count(_quantity)} : $_title enregistré.');
+      Navigator.of(context).pop(
+        context.l10n.lsMovementSaved(
+          _category.countIn(_quantity, context.l10n),
+          _title,
+        ),
+      );
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'Le mouvement n’a pas pu être enregistré.',
+          action: context.l10n.lsMovementFailedAction,
         ).message;
       });
     }
@@ -238,7 +241,7 @@ class _LivestockMovementSheetState
             ],
 
             WoussonCounter(
-              label: 'Nombre de ${_category.many}',
+              label: context.l10n.lsNumberOf(_category.manyIn(context.l10n)),
               value: _quantity,
               // Le pas de dix : un arrivage se compte en centaines, et
               // atteindre 600 par pas de 1 demanderait six cents appuis.
@@ -251,8 +254,12 @@ class _LivestockMovementSheetState
             if (!_isEntry && population != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.xs),
               Text(
-                'Effectif présent : '
-                '${_category.count(population.countOf(_category))}.',
+                context.l10n.lsPresent(
+                  _category.countIn(
+                    population.countOf(_category),
+                    context.l10n,
+                  ),
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -268,10 +275,10 @@ class _LivestockMovementSheetState
 
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField(
-              label: 'Note',
+              label: context.l10n.lsNote,
               helper: _isTransfer
-                  ? 'Transporteur, motif.'
-                  : 'Provenance, race, motif.',
+                  ? context.l10n.lsNoteHintOut
+                  : context.l10n.lsNoteHintIn,
               controller: _notesController,
               enabled: !_submitting,
             ),
@@ -286,7 +293,7 @@ class _LivestockMovementSheetState
 
             const SizedBox(height: WoussonSpacing.xl),
             WoussonButton.primary(
-              label: 'Enregistrer',
+              label: context.l10n.commonSave,
               expanded: true,
               loading: _submitting,
               // Un mouvement de zero poule n'est pas un mouvement.
@@ -336,7 +343,7 @@ class _DestinationField extends ConsumerWidget {
 
     if (others.isEmpty) {
       return Text(
-        'Aucune autre ferme dans votre organisation.',
+        context.l10n.lsNoOtherFarm,
         style: theme.textTheme.bodySmall?.copyWith(
           color: WoussonColors.blueLight,
         ),
@@ -346,11 +353,11 @@ class _DestinationField extends ConsumerWidget {
     return DropdownButtonFormField<String>(
       initialValue: value,
       isExpanded: true,
-      decoration: const InputDecoration(
-        labelText: 'Ferme de destination',
+      decoration: InputDecoration(
+        labelText: context.l10n.lsDestination,
         border: OutlineInputBorder(),
       ),
-      hint: const Text('Choisir la ferme'),
+      hint: Text(context.l10n.lsChooseFarm),
       items: <DropdownMenuItem<String>>[
         for (final farm in others)
           DropdownMenuItem<String>(
@@ -407,7 +414,7 @@ class _DateField extends StatelessWidget {
               ),
             ),
             Text(
-              'Changer',
+              context.l10n.prodChange,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.blueLight,
               ),
@@ -492,7 +499,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
           children: <Widget>[
             if (_confirmation != null) ...<Widget>[
               WoussonNotification.success(
-                title: 'Enregistre',
+                title: context.l10n.lsSaved,
                 message: _confirmation!,
                 onDismiss: () => setState(() => _confirmation = null),
               ),
@@ -502,11 +509,22 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
             if (population != null)
               Text(
                 population.hasChicks
-                    ? 'Effectif présent : '
-                          '${LivestockCategory.layer.count(population.layers)}, '
-                          '${LivestockCategory.chick.count(population.chicks)}.'
-                    : 'Effectif présent : '
-                          '${LivestockCategory.layer.count(population.layers)}.',
+                    ? context.l10n.lsPresentBoth(
+                        LivestockCategory.layer.countIn(
+                          population.layers,
+                          context.l10n,
+                        ),
+                        LivestockCategory.chick.countIn(
+                          population.chicks,
+                          context.l10n,
+                        ),
+                      )
+                    : context.l10n.lsPresent(
+                        LivestockCategory.layer.countIn(
+                          population.layers,
+                          context.l10n,
+                        ),
+                      ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -519,8 +537,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (error, _) => Text(
-                'Les mouvements n’ont pas pu être lus. Vous pouvez tout de '
-                'même en enregistrer un.',
+                context.l10n.lsMovementsUnreadableCanRecord,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: WoussonColors.blueLight,
                 ),
@@ -562,7 +579,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
           ? FloatingActionButton.extended(
               onPressed: () => _open(widget.actions.first),
               icon: const Icon(Icons.add),
-              label: Text(_actionLabel(widget.actions.first)),
+              label: Text(_actionLabel(widget.actions.first, context.l10n)),
             )
           : Column(
               mainAxisSize: MainAxisSize.min,
@@ -577,7 +594,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
                           ? Icons.south_west
                           : Icons.north_east,
                     ),
-                    label: Text(_actionLabel(type)),
+                    label: Text(_actionLabel(type, context.l10n)),
                   ),
                   const SizedBox(height: WoussonSpacing.sm),
                 ],
@@ -586,15 +603,16 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
     );
   }
 
-  static String _actionLabel(LivestockEventType type) => switch (type) {
-    LivestockEventType.arrival => 'Arrivage',
-    LivestockEventType.transferIn => 'Entrant',
-    LivestockEventType.transferOut => 'Sortant',
-    LivestockEventType.culling => 'Réforme',
-    LivestockEventType.mortality => 'Mortalité',
-    LivestockEventType.layingStartOut ||
-    LivestockEventType.layingStartIn => 'Mise en ponte',
-  };
+  static String _actionLabel(LivestockEventType type, AppLocalizations l) =>
+      switch (type) {
+        LivestockEventType.arrival => l.lsEvArrival,
+        LivestockEventType.transferIn => l.lsActionIn,
+        LivestockEventType.transferOut => l.lsActionOut,
+        LivestockEventType.culling => l.lsEvCulling,
+        LivestockEventType.mortality => l.lsEvMortality,
+        LivestockEventType.layingStartOut ||
+        LivestockEventType.layingStartIn => l.lsEvLayingStart,
+      };
 }
 
 class _EventRow extends StatelessWidget {
@@ -633,8 +651,9 @@ class _EventRow extends StatelessWidget {
               children: <Widget>[
                 Text(
                   withCategory
-                      ? '${_describe(event)}, ${event.category.many}'
-                      : _describe(event),
+                      ? '${eventLabel(event, context.l10n)}, '
+                            '${event.category.manyIn(context.l10n)}'
+                      : eventLabel(event, context.l10n),
                   style: theme.textTheme.bodyMedium,
                 ),
                 if (event.notes != null && event.notes!.isNotEmpty)
@@ -659,17 +678,6 @@ class _EventRow extends StatelessWidget {
       ),
     );
   }
-
-  static String _describe(LivestockEvent event) => switch (event.type) {
-    LivestockEventType.arrival =>
-      event.isInitial ? 'Mise en place' : 'Arrivage',
-    LivestockEventType.mortality => 'Mortalité',
-    LivestockEventType.culling => 'Réforme',
-    LivestockEventType.transferIn => 'Transfert entrant',
-    LivestockEventType.transferOut => 'Transfert sortant',
-    LivestockEventType.layingStartOut ||
-    LivestockEventType.layingStartIn => 'Mise en ponte',
-  };
 }
 
 /// Arrivages : les poules qui entrent dans la ferme.
@@ -687,9 +695,7 @@ class ArrivalsScreen extends StatelessWidget {
       builder: (farmId) => LivestockEventList(
         farmId: farmId,
         types: const <LivestockEventType>{LivestockEventType.arrival},
-        emptyMessage:
-            'Aucun arrivage enregistre. Le premier porte l’effectif de '
-            'départ de la ferme.',
+        emptyMessage: context.l10n.lsNoArrival,
         actions: const <LivestockEventType>[LivestockEventType.arrival],
       ),
     );
@@ -719,7 +725,7 @@ class MovementsScreen extends StatelessWidget {
           LivestockEventType.transferIn,
           LivestockEventType.transferOut,
         },
-        emptyMessage: 'Aucun transfert entre fermes enregistre.',
+        emptyMessage: context.l10n.lsNoTransfer,
         actions: const <LivestockEventType>[LivestockEventType.transferOut],
       ),
     );

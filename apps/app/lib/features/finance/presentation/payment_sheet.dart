@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -70,14 +71,14 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
 
   Future<void> _submit() async {
     if (_amount <= 0) {
-      setState(() => _error = 'Indiquez le montant réglé.');
+      setState(() => _error = context.l10n.finPayEnterAmount);
       return;
     }
 
     final userContext = ref.read(userContextProvider).value;
     final organizationId = userContext?.organizationId;
     if (organizationId == null) {
-      setState(() => _error = 'Votre organisation n’a pas pu être déterminée.');
+      setState(() => _error = context.l10n.prodOrgUnknown);
       return;
     }
 
@@ -114,7 +115,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'Le règlement n’a pas pu être enregistré.',
+          action: context.l10n.finPaySaveFailedAction,
         ).message;
       });
     }
@@ -141,21 +142,26 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
           children: <Widget>[
             Text(
               settled
-                  ? 'Règlements de cette vente'
-                  : 'Enregistrer un règlement',
+                  ? context.l10n.finPaymentsOfSale
+                  : context.l10n.finRecordPayment,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonCard(
-              title: widget.balance.customerName ?? 'Client non renseigné',
-              subtitle:
-                  'Vente du ${_shortDate(widget.sale.occurredOn)}, '
-                  '${formatAmount(widget.balance.totalAmount, currency)}',
+              title:
+                  widget.balance.customerName ??
+                  context.l10n.finCustomerUnknown,
+              subtitle: context.l10n.finSaleOf(
+                _shortDate(widget.sale.occurredOn),
+                formatAmount(widget.balance.totalAmount, currency),
+              ),
               child: Row(
                 children: <Widget>[
                   Text(
-                    settled ? 'Vente soldée' : 'Reste dû',
+                    settled
+                        ? context.l10n.finSaleSettled
+                        : context.l10n.finAmountDue,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: WoussonColors.blueLight,
                     ),
@@ -184,7 +190,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
               const SizedBox.shrink()
             else ...<Widget>[
               WoussonTextField.number(
-                label: 'Montant réglé ($currency)',
+                label: context.l10n.finAmountPaid(currency),
                 controller: _amountController,
                 decimal: true,
                 enabled: !_submitting,
@@ -198,7 +204,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                 children: <Widget>[
                   for (final method in PaymentMethod.values)
                     ChoiceChip(
-                      label: Text(method.label),
+                      label: Text(method.labelIn(context.l10n)),
                       selected: _method == method,
                       onSelected: _submitting
                           ? null
@@ -209,17 +215,15 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
               const SizedBox(height: WoussonSpacing.md),
 
               WoussonTextField(
-                label: 'Référence',
-                helper:
-                    'Numéro de transaction mobile money, bordereau. '
-                    'C’est ce qui permet de retrouver un règlement conteste.',
+                label: context.l10n.finReference,
+                helper: context.l10n.finReferenceHelper,
                 controller: _referenceController,
                 enabled: !_submitting,
               ),
               const SizedBox(height: WoussonSpacing.md),
 
               WoussonDateField(
-                label: 'Date du règlement',
+                label: context.l10n.finPaymentDate,
                 value: _paidOn,
                 enabled: !_submitting,
                 onPicked: (d) => setState(() => _paidOn = d),
@@ -229,8 +233,10 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                 const SizedBox(height: WoussonSpacing.md),
                 Text(
                   remaining <= 0
-                      ? 'La vente sera entièrement réglée.'
-                      : 'Il restera ${formatAmount(remaining, currency)}.',
+                      ? context.l10n.finWillBeSettled
+                      : context.l10n.finWillRemain(
+                          formatAmount(remaining, currency),
+                        ),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: remaining <= 0
@@ -250,7 +256,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
 
               const SizedBox(height: WoussonSpacing.xl),
               WoussonButton.action(
-                label: 'Enregistrer le règlement',
+                label: context.l10n.finSavePayment,
                 icon: Icons.check,
                 expanded: true,
                 loading: _submitting,
@@ -306,7 +312,7 @@ class _Receipts extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(
-          'Règlements',
+          context.l10n.finPayments,
           style: theme.textTheme.labelSmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
@@ -317,7 +323,7 @@ class _Receipts extends ConsumerWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  '${_shortDay(payment.paidOn)}, ${payment.method.label}'
+                  '${_shortDay(payment.paidOn)}, ${payment.method.labelIn(context.l10n)}'
                   '${payment.receiptNumber == null ? '' : '\n${payment.receiptNumber}'}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,

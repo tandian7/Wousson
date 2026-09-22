@@ -25,6 +25,7 @@ import '../../features/production/presentation/production_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/profile/presentation/settings_screen.dart';
 import '../../features/users/presentation/users_screen.dart';
+import 'nav_label.dart';
 
 /// Une route de la coquille.
 ///
@@ -77,7 +78,7 @@ class ShellRouteSpec {
 
   /// Titre affiche dans la barre haute. Peut differer du libelle de
   /// l'onglet, plus court par contrainte de place.
-  final String title;
+  final NavLabel title;
 
   /// Permission requise. Une URL forcee sans elle renvoie a l'accueil.
   final String permission;
@@ -101,7 +102,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // --- Equipe plateforme -------------------------------------------------
   ShellRouteSpec(
     path: '/organizations',
-    title: 'Clients',
+    title: NavLabel.customers,
     permission: Permissions.organizationsManage,
     builder: OrganizationsScreen.new,
   ),
@@ -110,19 +111,19 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // droit a ete retire au responsable en meme temps que la policy.
   ShellRouteSpec(
     path: '/farms',
-    title: 'Fermes',
+    title: NavLabel.farms,
     permission: Permissions.farmsUpdate,
     builder: FarmsScreen.new,
   ),
   ShellRouteSpec(
     path: '/users',
-    title: 'Utilisateurs',
+    title: NavLabel.users,
     permission: Permissions.usersManage,
     builder: UsersScreen.new,
   ),
   ShellRouteSpec(
     path: '/subscriptions',
-    title: 'Paiement',
+    title: NavLabel.payment,
     permission: Permissions.billingManage,
     builder: SubscriptionsScreen.new,
   ),
@@ -135,7 +136,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // publics, deux permissions, deux ecrans.
   ShellRouteSpec(
     path: '/subscription',
-    title: 'Abonnement',
+    title: NavLabel.subscription,
     permission: Permissions.billingPay,
     builder: SubscriptionScreen.new,
   ),
@@ -156,20 +157,20 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // organisation.
   ShellRouteSpec(
     path: '/organizations/:id',
-    title: 'Client',
+    title: NavLabel.customer,
     permission: Permissions.organizationsManage,
     paramBuilder: (params) =>
         OrganizationDetailScreen(organizationId: params['id']!),
   ),
   ShellRouteSpec(
     path: '/platform/farms',
-    title: 'Fermes',
+    title: NavLabel.farms,
     permission: Permissions.organizationsManage,
     builder: PlatformFarmsScreen.new,
   ),
   ShellRouteSpec(
     path: '/support',
-    title: 'Support',
+    title: NavLabel.support,
     permission: Permissions.organizationsManage,
     builder: SupportScreen.new,
   ),
@@ -187,7 +188,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // n'ont pas bouge, mais plus aucun ecran ne les affiche pour lui.
   ShellRouteSpec(
     path: '/production',
-    title: 'Production',
+    title: NavLabel.production,
     // `production.read` et non `reports.read` : ce n'est plus une synthese
     // parmi d'autres, mais l'ecran de la production de la ferme.
     permission: Permissions.productionRead,
@@ -195,13 +196,13 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   ),
   ShellRouteSpec(
     path: '/livestock',
-    title: 'Cheptel',
+    title: NavLabel.livestock,
     permission: Permissions.livestockRead,
     builder: LivestockScreen.new,
   ),
   ShellRouteSpec(
     path: '/finance',
-    title: 'Finances',
+    title: NavLabel.finances,
     permission: Permissions.financeRead,
     builder: FinanceScreen.new,
   ),
@@ -209,7 +210,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // --- Gestionnaire ferme ------------------------------------------------
   ShellRouteSpec(
     path: '/inventory',
-    title: 'Stocks',
+    title: NavLabel.stock,
     permission: Permissions.inventoryCreate,
     builder: InventoryScreen.new,
   ),
@@ -227,14 +228,14 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // geste de vendre, pas la consultation d'un historique.
   ShellRouteSpec(
     path: '/sales',
-    title: 'Ventes',
+    title: NavLabel.sales,
     permission: Permissions.financeRead,
     builder: SalesScreen.new,
     parentTab: '/finance',
   ),
   ShellRouteSpec(
     path: '/expenses',
-    title: 'Dépenses',
+    title: NavLabel.expenses,
     permission: Permissions.financeRead,
     builder: ExpensesScreen.new,
     parentTab: '/finance',
@@ -243,26 +244,26 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // --- Gestes de terrain ---------------------------------------------------
   ShellRouteSpec(
     path: '/collection',
-    title: 'Collecte',
+    title: NavLabel.collection,
     permission: Permissions.productionCreate,
     builder: CollectionScreen.new,
     parentTab: '/production',
   ),
   ShellRouteSpec(
     path: '/mortality',
-    title: 'Mortalité',
+    title: NavLabel.mortality,
     permission: Permissions.livestockMortalityCreate,
     builder: MortalityScreen.new,
   ),
   ShellRouteSpec(
     path: '/feed',
-    title: 'Aliment',
+    title: NavLabel.feed,
     permission: Permissions.inventoryConsume,
     builder: FeedScreen.new,
   ),
   ShellRouteSpec(
     path: '/history',
-    title: 'Historique',
+    title: NavLabel.history,
     permission: Permissions.productionRead,
     builder: HistoryScreen.new,
     parentTab: '/production',
@@ -284,26 +285,26 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // Cheptel, et le marqueur suit la correspondance directe.
   ShellRouteSpec(
     path: '/arrivals',
-    title: 'Arrivages',
+    title: NavLabel.arrivals,
     permission: Permissions.livestockMovementCreate,
     builder: ArrivalsScreen.new,
   ),
   ShellRouteSpec(
     path: '/movements',
-    title: 'Mouvements',
+    title: NavLabel.movements,
     permission: Permissions.livestockMovementCreate,
     builder: MovementsScreen.new,
   ),
   ShellRouteSpec(
     path: '/receivables',
-    title: 'Créances',
+    title: NavLabel.receivables,
     permission: Permissions.financeRead,
     builder: ReceivablesScreen.new,
     parentTab: '/finance',
   ),
   ShellRouteSpec(
     path: '/margins',
-    title: 'Marges',
+    title: NavLabel.margins,
     permission: Permissions.reportsRead,
     builder: MarginsScreen.new,
     parentTab: '/finance',
@@ -315,7 +316,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // bouton, lui, est gouverne a l'interieur sur `finance.close`.
   ShellRouteSpec(
     path: '/bilan',
-    title: 'Bilan mensuel',
+    title: NavLabel.monthlyReport,
     permission: Permissions.reportsRead,
     builder: MonthlyReportScreen.new,
     parentTab: '/finance',
@@ -327,13 +328,13 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // comprise.
   ShellRouteSpec(
     path: '/account',
-    title: 'Compte',
+    title: NavLabel.account,
     permission: Permissions.profileRead,
     builder: ProfileScreen.new,
   ),
   ShellRouteSpec(
     path: '/parametres',
-    title: 'Paramètres',
+    title: NavLabel.settings,
     permission: Permissions.profileRead,
     builder: SettingsScreen.new,
   ),
@@ -341,7 +342,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // authentifie a la sienne, et n'y lit que la sienne.
   ShellRouteSpec(
     path: '/notifications',
-    title: 'Alertes',
+    title: NavLabel.alerts,
     permission: Permissions.profileRead,
     builder: NotificationsScreen.new,
   ),

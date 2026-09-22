@@ -1,3 +1,4 @@
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/roles.dart';
 
 /// Un membre d'une organisation, avec son profil.
@@ -44,12 +45,12 @@ class OrganizationMember {
   final String? email;
 
   /// Nom affichable, avec repli sur l'adresse puis sur un libelle neutre.
-  String get displayName {
+  String displayNameIn(AppLocalizations l) {
     final name = fullName?.trim();
     if (name != null && name.isNotEmpty) return name;
     final address = email?.trim();
     if (address != null && address.isNotEmpty) return address;
-    return 'Membre sans nom';
+    return l.usrNoName;
   }
 
   /// Le membre a-t-il acces aux donnees ?

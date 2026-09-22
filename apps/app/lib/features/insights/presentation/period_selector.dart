@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../domain/period.dart';
 import 'insights_providers.dart';
 
@@ -30,7 +31,7 @@ class PeriodSelector extends ConsumerWidget {
             for (final grain in PeriodGrain.values)
               ButtonSegment<PeriodGrain>(
                 value: grain,
-                label: Text(grain.label),
+                label: Text(grain.labelIn(context.l10n)),
               ),
           ],
           selected: <PeriodGrain>{selected},

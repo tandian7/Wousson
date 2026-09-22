@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_badge.dart';
@@ -96,9 +97,7 @@ class _ReportBody extends ConsumerWidget {
             error: (error, _) => Padding(
               padding: const EdgeInsets.only(bottom: WoussonSpacing.md),
               child: WoussonNotification.error(
-                message:
-                    'L’état de clôture de ce mois n’a pas pu être lu. '
-                    'Rafraîchissez pour réessayer.',
+                message: context.l10n.finClosureUnreadable,
               ),
             ),
             data: (calendar) => _ClosureBanner(
@@ -115,10 +114,8 @@ class _ReportBody extends ConsumerWidget {
               child: WoussonLoader.inline(),
             ),
             error: (error, _) => WoussonErrorState(
-              title: 'Bilan indisponible',
-              description:
-                  'Les chiffres du mois n’ont pas pu être lus. Vérifiez '
-                  'votre connexion, puis réessayez.',
+              title: context.l10n.finReportUnavailableTitle,
+              description: context.l10n.finReportUnavailableDescription,
               details: '$error',
               onRetry: () => ref.invalidate(financeMetricsProvider(insights)),
             ),
@@ -168,7 +165,7 @@ class _MonthNavigator extends ConsumerWidget {
     return Row(
       children: <Widget>[
         IconButton(
-          tooltip: 'Mois précédent',
+          tooltip: context.l10n.prodPreviousMonth,
           icon: const Icon(Icons.chevron_left),
           onPressed: () =>
               ref.read(selectedReportMonthProvider.notifier).shift(-1),
@@ -183,7 +180,7 @@ class _MonthNavigator extends ConsumerWidget {
           ),
         ),
         IconButton(
-          tooltip: 'Mois suivant',
+          tooltip: context.l10n.prodNextMonth,
           icon: const Icon(Icons.chevron_right),
           onPressed: atCurrentMonth
               ? null
@@ -226,11 +223,15 @@ class _ClosureBanner extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text('Mois clôturé', style: theme.textTheme.bodyLarge),
+                    Text(
+                      context.l10n.finMonthClosedTitle,
+                      style: theme.textTheme.bodyLarge,
+                    ),
                     const SizedBox(height: WoussonSpacing.xs),
                     Text(
-                      'Arrête le ${formatLongDate(closure.closedAt)}. Ces chiffres '
-                      'ne bougeront plus.',
+                      context.l10n.finClosedOn(
+                        formatLongDate(closure.closedAt),
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: WoussonColors.blueLight,
                       ),
@@ -247,8 +248,8 @@ class _ClosureBanner extends ConsumerWidget {
                   ],
                 ),
               ),
-              const WoussonBadge(
-                label: 'Clos',
+              WoussonBadge(
+                label: context.l10n.finClosedBadge,
                 tone: WoussonBadgeTone.positive,
               ),
             ],
@@ -268,9 +269,9 @@ class _ClosureBanner extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.only(bottom: WoussonSpacing.md),
         child: WoussonNotification(
-          message:
-              'Ce mois n’est pas terminé. Il pourra être clôturé à partir '
-              'du 1er ${formatMonth(DateTime(month.year, month.month + 1))}.',
+          message: context.l10n.finMonthNotOver(
+            formatMonth(DateTime(month.year, month.month + 1)),
+          ),
         ),
       );
     }
@@ -307,7 +308,7 @@ class _CloseButtonState extends ConsumerState<_CloseButton> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         WoussonButton.action(
-          label: 'Clôturer ${formatMonth(widget.month)}',
+          label: context.l10n.finCloseMonth(formatMonth(widget.month)),
           icon: Icons.lock_outline,
           expanded: true,
           onPressed: _submitting ? null : _confirm,
@@ -327,22 +328,18 @@ class _CloseButtonState extends ConsumerState<_CloseButton> {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Clôturer ${formatMonth(widget.month)} ?'),
-        content: const Text(
-          'Plus aucune saisie ni correction n’entrera dans ce mois : ni '
-          'collecte, ni mortalité, ni mouvement de stock, ni dépense, ni '
-          'vente, ni encaissement.\n\n'
-          'Cette action est définitive. Une erreur découverte ensuite se '
-          'répare par une écriture datée du mois en cours.',
+        title: Text(
+          context.l10n.finCloseMonthQuestion(formatMonth(widget.month)),
         ),
+        content: Text(context.l10n.finCloseExplanation),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annuler'),
+            child: Text(context.l10n.finCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Clôturer définitivement'),
+            child: Text(context.l10n.finCloseForGood),
           ),
         ],
       ),
@@ -371,8 +368,8 @@ class _CloseButtonState extends ConsumerState<_CloseButton> {
         SnackBar(
           content: Text(
             outcome.alreadyClosed
-                ? '${formatMonth(widget.month)} était déjà clôturé.'
-                : '${formatMonth(widget.month)} est clôturé.',
+                ? context.l10n.finAlreadyClosed(formatMonth(widget.month))
+                : context.l10n.finNowClosed(formatMonth(widget.month)),
           ),
         ),
       );
@@ -382,7 +379,7 @@ class _CloseButtonState extends ConsumerState<_CloseButton> {
         _submitting = false;
         _error = describeFailure(
           error,
-          action: 'Le mois n’a pas pu être clôturé.',
+          action: context.l10n.finCloseFailedAction,
         ).message;
       });
     }
@@ -427,24 +424,24 @@ class _CurrencySummary extends ConsumerWidget {
           child: MetricGrid(
             tiles: <Widget>[
               MetricTile(
-                label: 'Ventes',
+                label: context.l10n.finSales,
                 value: formatAmount(row.sales, row.currency),
               ),
               MetricTile(
-                label: 'Dépenses',
+                label: context.l10n.finExpenses,
                 value: formatAmount(row.expenses, row.currency),
               ),
               MetricTile(
-                label: 'Marge',
+                label: context.l10n.finMargin,
                 value: formatAmount(row.margin, row.currency),
                 tone: row.margin < 0 ? WoussonColors.redAccent : null,
               ),
               MetricTile(
-                label: 'Encaisse',
+                label: context.l10n.finCollected,
                 value: formatAmount(row.collected, row.currency),
               ),
               MetricTile(
-                label: 'Coût par alvéole',
+                label: context.l10n.finCostPerTray,
                 // Null, et non zero : un cout par alveole de zero
                 // laisserait croire a une production gratuite.
                 value: switch (cost?.costPerTray) {
@@ -453,7 +450,7 @@ class _CurrencySummary extends ConsumerWidget {
                 },
               ),
               MetricTile(
-                label: 'Alvéoles produites',
+                label: context.l10n.finTraysProduced,
                 value: cost == null ? null : formatInteger(cost.traysProduced),
               ),
             ],
@@ -481,9 +478,7 @@ class _ExpenseBreakdown extends ConsumerWidget {
     return expenses.when(
       loading: () => const WoussonLoader.inline(),
       error: (error, _) => WoussonNotification.error(
-        message:
-            'Le détail des dépenses n’a pas pu être lu. Les totaux '
-            'ci-dessus restent justes.',
+        message: context.l10n.finExpenseDetailUnreadable,
       ),
       data: (list) {
         final counted = list
@@ -505,13 +500,13 @@ class _ExpenseBreakdown extends ConsumerWidget {
         final currency = counted.first.currency;
 
         return WoussonCard(
-          title: 'Dépenses par poste',
+          title: context.l10n.finExpensesByItem,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               for (final entry in ordered)
                 _AmountLine(
-                  label: entry.key.label,
+                  label: entry.key.labelIn(context.l10n),
                   amount: formatAmount(entry.value, currency),
                 ),
             ],
@@ -552,21 +547,21 @@ class _ExpenseByCategory extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: WoussonSpacing.lg),
       child: WoussonCard(
-        title: 'Dépenses par rattachement',
-        subtitle: 'Les poussins restent hors du coût par alvéole',
+        title: context.l10n.finExpensesByAttachment,
+        subtitle: context.l10n.finChicksOutsideCost,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             _AmountLine(
-              label: LivestockCategory.layer.label,
+              label: LivestockCategory.layer.labelIn(context.l10n),
               amount: formatAmount(sumOf(LivestockCategory.layer), currency),
             ),
             _AmountLine(
-              label: LivestockCategory.chick.label,
+              label: LivestockCategory.chick.labelIn(context.l10n),
               amount: formatAmount(sumOf(LivestockCategory.chick), currency),
             ),
             _AmountLine(
-              label: 'Communes',
+              label: context.l10n.finShared,
               amount: formatAmount(sumOf(null), currency),
             ),
           ],
@@ -628,12 +623,8 @@ class _PendingDrafts extends ConsumerWidget {
 
     return WoussonNotification(
       message: drafts == 1
-          ? 'Une écriture de ce mois est encore en brouillon : elle ne '
-                'compte dans aucun chiffre ci-dessus, et la clôture l’y '
-                'laissera pour toujours.'
-          : '$drafts écritures de ce mois sont encore en brouillon : elles '
-                'ne comptent dans aucun chiffre ci-dessus, et la clôture '
-                'les y laissera pour toujours.',
+          ? context.l10n.finOneDraft
+          : context.l10n.finManyDrafts(drafts),
     );
   }
 }
@@ -646,11 +637,10 @@ class _EmptyMonth extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WoussonCard(
-      title: 'Aucun mouvement',
-      subtitle: 'Ni vente ni dépense en ${formatMonth(month)}',
+      title: context.l10n.finNoMovementTitle,
+      subtitle: context.l10n.finNoEntryIn(formatMonth(month)),
       child: Text(
-        'Un mois sans écriture peut tout de même être clôturé : c’est ce '
-        'qui permet d’arreter les mois suivants.',
+        context.l10n.finEmptyMonthCanClose,
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/i18n/l10n.dart';
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show asDate;
 
@@ -7,17 +8,25 @@ import '../../livestock/domain/livestock_event.dart' show asDate;
 ///
 /// Miroir de l'enum PostgreSQL `inventory_category`.
 enum InventoryCategory {
-  feed('feed', 'Aliment'),
-  health('health', 'Santé animale'),
-  energy('energy', 'Énergie'),
-  equipment('equipment', 'Matériel'),
-  packaging('packaging', 'Emballage'),
-  other('other', 'Autre');
+  feed('feed'),
+  health('health'),
+  energy('energy'),
+  equipment('equipment'),
+  packaging('packaging'),
+  other('other');
 
-  const InventoryCategory(this.wireName, this.label);
+  const InventoryCategory(this.wireName);
 
   final String wireName;
-  final String label;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    InventoryCategory.feed => l.invCatFeed,
+    InventoryCategory.health => l.invCatHealth,
+    InventoryCategory.energy => l.invCatEnergy,
+    InventoryCategory.equipment => l.invCatEquipment,
+    InventoryCategory.packaging => l.invCatPackaging,
+    InventoryCategory.other => l.invCatOther,
+  };
 
   static InventoryCategory fromWire(String value) => values.firstWhere(
     (c) => c.wireName == value,
@@ -35,18 +44,27 @@ enum InventoryCategory {
 /// Le calcul du niveau, lui, vit dans la vue `inventory_levels` : c'est elle
 /// qui fait autorite. [isEntry] ne sert qu'a l'affichage d'une liste.
 enum InventoryMovementType {
-  purchase('purchase', 'Achat', true),
-  adjustmentIn('adjustment_in', 'Correction en hausse', true),
-  transferIn('transfer_in', 'Transfert entrant', true),
-  consumption('consumption', 'Consommation', false),
-  loss('loss', 'Perte', false),
-  adjustmentOut('adjustment_out', 'Correction en baisse', false),
-  transferOut('transfer_out', 'Transfert sortant', false);
+  purchase('purchase', true),
+  adjustmentIn('adjustment_in', true),
+  transferIn('transfer_in', true),
+  consumption('consumption', false),
+  loss('loss', false),
+  adjustmentOut('adjustment_out', false),
+  transferOut('transfer_out', false);
 
-  const InventoryMovementType(this.wireName, this.label, this.isEntry);
+  const InventoryMovementType(this.wireName, this.isEntry);
 
   final String wireName;
-  final String label;
+
+  String labelIn(AppLocalizations l) => switch (this) {
+    InventoryMovementType.purchase => l.invMvPurchase,
+    InventoryMovementType.adjustmentIn => l.invMvAdjustmentIn,
+    InventoryMovementType.transferIn => l.invMvTransferIn,
+    InventoryMovementType.consumption => l.invMvConsumption,
+    InventoryMovementType.loss => l.invMvLoss,
+    InventoryMovementType.adjustmentOut => l.invMvAdjustmentOut,
+    InventoryMovementType.transferOut => l.invMvTransferOut,
+  };
 
   /// Le mouvement fait-il entrer de la marchandise ? Affichage seulement.
   final bool isEntry;

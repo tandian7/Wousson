@@ -180,7 +180,7 @@ void main() {
       );
 
       final reste = document.fields.firstWhere((f) => f.label == 'Reste dû');
-      expect(reste.value, 'Solde, plus rien du');
+      expect(reste.value, 'Soldé, plus rien dû');
     });
 
     test('sans balance connue, la facture ne prétend rien du solde', () {
@@ -252,7 +252,7 @@ void main() {
       );
 
       final reste = document.fields.firstWhere((f) => f.label == 'Reste dû');
-      expect(reste.value, 'Solde, plus rien du');
+      expect(reste.value, 'Soldé, plus rien dû');
     });
   });
 

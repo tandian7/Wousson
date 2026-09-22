@@ -1,6 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../core/config/app_config.dart';
+import '../../../core/errors/server_messages.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/roles.dart';
 import '../domain/invitation.dart';
 import '../domain/organization_member.dart';
@@ -226,9 +228,9 @@ class SupabaseUsersRepository implements UsersRepository {
     // meme qu'il y en a une : un 401 apres un aller-retour reseau est un
     // moins bon message qu'un refus immediat.
     if (_client.auth.currentSession == null) {
-      throw const InvitationFailure(
+      throw InvitationFailure(
         InvitationError.unauthenticated,
-        'Votre session a expiré. Reconnectez-vous pour inviter.',
+        currentL10n.usrRepoSessionExpired,
       );
     }
 
@@ -269,8 +271,9 @@ class SupabaseUsersRepository implements UsersRepository {
       throw InvitationFailure(
         InvitationError.fromCode(corps['code'] as String?) ??
             InvitationError.serverError,
-        corps['error']?.toString() ??
-            'L’invitation n’a pas pu être créée. Réessayez.',
+        corps['error'] == null
+            ? currentL10n.usrRepoInviteFailed
+            : translateServerMessage(corps['error'].toString(), currentL10n),
       );
     } on Object {
       // Aucune reponse exploitable, et pas meme un statut a lire.
@@ -291,10 +294,9 @@ class SupabaseUsersRepository implements UsersRepository {
 
     final invitationId = payload['invitation_id'] as String?;
     if (invitationId == null) {
-      throw const InvitationFailure(
+      throw InvitationFailure(
         InvitationError.serverError,
-        'L’invitation a peut-être été créée, mais la réponse du serveur est '
-        'illisible. Vérifiez la liste avant de recommencer.',
+        currentL10n.usrRepoUnreadable,
       );
     }
 

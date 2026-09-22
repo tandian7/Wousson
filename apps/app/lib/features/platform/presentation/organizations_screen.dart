@@ -1,16 +1,18 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../data/platform_repository.dart';
 import '../domain/platform_organization.dart';
+import 'platform_labels.dart';
 import 'provision_organization_sheet.dart';
 
 final platformRepositoryProvider = Provider<PlatformRepository>((ref) {
@@ -47,7 +49,7 @@ class OrganizationsScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openProvision(context),
         icon: const Icon(Icons.add),
-        label: const Text('Organisation'),
+        label: Text(context.l10n.platOrganisation),
       ),
       body: _body(context, ref, organizationsAsync),
     );
@@ -59,21 +61,19 @@ class OrganizationsScreen extends ConsumerWidget {
     AsyncValue<List<PlatformOrganization>> organizationsAsync,
   ) {
     return organizationsAsync.when(
-      loading: () => const WoussonLoader(message: 'Chargement des clients'),
+      loading: () => WoussonLoader(message: context.l10n.platClientsLoading),
       error: (error, _) => WoussonErrorState(
-        title: 'Organisations indisponibles',
-        description: 'La liste des clients n’a pas pu être chargée.',
+        title: context.l10n.platOrgsUnavailableTitle,
+        description: context.l10n.platOrgsUnavailable,
         details: '$error',
         onRetry: () => ref.invalidate(platformOrganizationsProvider),
       ),
       data: (organizations) {
         if (organizations.isEmpty) {
-          return const WoussonEmptyState(
+          return WoussonEmptyState(
             icon: Icons.apartment_outlined,
-            title: 'Aucun client',
-            description:
-                'Ouvrez une première organisation cliente : sa ferme et son '
-                'responsable seront créés’avec elle.',
+            title: context.l10n.platNoClientTitle,
+            description: context.l10n.platNoClient,
           );
         }
 
@@ -86,9 +86,9 @@ class OrganizationsScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(WoussonSpacing.lg),
             children: <Widget>[
               Text(
-                '${organizations.length} organisation'
-                '${organizations.length > 1 ? 's' : ''} cliente'
-                '${organizations.length > 1 ? 's' : ''}',
+                organizations.length > 1
+                    ? context.l10n.platClientOrgsMany(organizations.length)
+                    : context.l10n.platClientOrgOne,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: WoussonSpacing.lg),
@@ -139,9 +139,7 @@ class _OrganizationCard extends StatelessWidget {
 
     return WoussonCard(
       title: organization.name,
-      subtitle:
-          '$farmCount ferme${farmCount > 1 ? 's' : ''}, '
-          '$memberCount membre${memberCount > 1 ? 's' : ''}',
+      subtitle: farmsAndMembers(farmCount, memberCount, context.l10n),
       emphasis: organization.hasActiveManager
           ? WoussonCardEmphasis.neutral
           : WoussonCardEmphasis.alert,
@@ -151,7 +149,7 @@ class _OrganizationCard extends StatelessWidget {
           Expanded(
             child: organization.hasActiveManager
                 ? Text(
-                    'Voir les fermes et le responsable',
+                    context.l10n.platSeeFarmsAndSupervisor,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: WoussonColors.blueLight,
                     ),
@@ -166,8 +164,7 @@ class _OrganizationCard extends StatelessWidget {
                       const SizedBox(width: WoussonSpacing.xs),
                       Expanded(
                         child: Text(
-                          'Aucun responsable actif. Personne ne peut '
-                          'inviter dans cette organisation.',
+                          context.l10n.platNoActiveSupervisorShort,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: WoussonColors.redAccent,
                           ),

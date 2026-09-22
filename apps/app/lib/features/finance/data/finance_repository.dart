@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:uuid/uuid.dart';
 
+import '../../../core/i18n/l10n.dart';
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show asDate, productionDay;
 import '../domain/finance.dart';
@@ -156,10 +157,7 @@ class FinanceRepository {
     ({LivestockCategory? value})? livestockCategory,
   }) async {
     if (!expense.isEditable) {
-      throw const FinanceEntryLocked(
-        'Cette dépense a été contre-passée. Elle ne se modifie plus : '
-        'la contre-écriture qui la corrige en dépend.',
-      );
+      throw FinanceEntryLocked(currentL10n.finEntryLockedExpense);
     }
 
     final updated = await _client
@@ -404,10 +402,7 @@ class FinanceRepository {
     String? notes,
   }) async {
     if (!sale.isEditable) {
-      throw const FinanceEntryLocked(
-        'Cette vente a été contre-passée. Elle ne se modifie plus : '
-        'la contre-écriture qui la corrige en dépend.',
-      );
+      throw FinanceEntryLocked(currentL10n.finEntryLockedSale);
     }
     if (quantity != null && quantity <= 0) {
       throw ArgumentError.value(

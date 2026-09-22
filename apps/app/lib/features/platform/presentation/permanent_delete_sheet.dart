@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -12,13 +13,15 @@ import 'organizations_screen.dart'
 
 /// Ce qu'on supprime.
 enum PermanentTarget {
-  farm('cette ferme', 'la ferme'),
-  organization('cette organisation', 'l’organisation');
+  farm,
+  organization;
 
-  const PermanentTarget(this.demonstrative, this.definite);
-
-  final String demonstrative;
-  final String definite;
+  /// « Recopiez le nom de la ferme… » : une phrase entiere par cible, la
+  /// grammaire ne se recompose pas d une langue a l autre.
+  String retypeIn(AppLocalizations l) => switch (this) {
+    PermanentTarget.farm => l.platRetypeFarmName,
+    PermanentTarget.organization => l.platRetypeOrgName,
+  };
 }
 
 /// Suppression definitive, reservee a l'equipe Wousson.
@@ -98,7 +101,7 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
         _busy = false;
         _error = describeFailure(
           error,
-          action: 'La suppression a échoué.',
+          action: context.l10n.platDeleteFailedAction,
         ).message;
       });
     }
@@ -119,20 +122,18 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('Supprimer définitivement', style: theme.textTheme.titleMedium),
+          Text(
+            context.l10n.platDeleteForever,
+            style: theme.textTheme.titleMedium,
+          ),
           const SizedBox(height: WoussonSpacing.md),
 
           WoussonNotification(
             tone: WoussonNotificationTone.error,
             title: widget.name,
             message: widget.target == PermanentTarget.farm
-                ? 'Toutes les collectes, ventes, dépenses, mouvements de '
-                      'stock et mouvements de cheptel de cette ferme seront '
-                      'effacés. Rien ne peut être rétabli.'
-                : 'Cette organisation, ses fermes et tous leurs '
-                      'enregistrements seront effacés. Les comptes des '
-                      'membres survivent, leur appartenance non. Rien ne '
-                      'peut être rétabli.',
+                ? context.l10n.platDeleteFarmWarning
+                : context.l10n.platDeleteOrgWarning,
           ),
 
           if (widget.subtitle != null) ...<Widget>[
@@ -147,13 +148,13 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
 
           const SizedBox(height: WoussonSpacing.lg),
           Text(
-            'Recopiez le nom de ${widget.target.definite} pour confirmer.',
+            widget.target.retypeIn(context.l10n),
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(height: WoussonSpacing.sm),
           WoussonTextField(
             controller: _confirm,
-            label: 'Nom exact',
+            label: context.l10n.platExactName,
             enabled: !_busy,
             onChanged: (_) => setState(() {}),
           ),
@@ -165,7 +166,7 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
 
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.action(
-            label: 'Supprimer définitivement',
+            label: context.l10n.platDeleteForever,
             icon: Icons.delete_forever_outlined,
             expanded: true,
             loading: _busy,
@@ -173,7 +174,7 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
           ),
           const SizedBox(height: WoussonSpacing.sm),
           WoussonButton.secondary(
-            label: 'Annuler',
+            label: context.l10n.cancel,
             expanded: true,
             onPressed: _busy ? null : () => Navigator.of(context).pop(false),
           ),

@@ -1,6 +1,8 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../core/config/app_config.dart';
+import '../../../core/errors/server_messages.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../users/domain/invitation.dart';
 import '../domain/platform_organization.dart';
 
@@ -174,8 +176,9 @@ class SupabasePlatformRepository implements PlatformRepository {
       throw InvitationFailure(
         InvitationError.fromCode(corps['code'] as String?) ??
             InvitationError.serverError,
-        corps['error']?.toString() ??
-            'Le client n’a pas pu être ouvert. Réessayez.',
+        corps['error'] == null
+            ? currentL10n.platRepoOpenFailed
+            : translateServerMessage(corps['error'].toString(), currentL10n),
       );
     } on Object {
       // Aucune reponse exploitable, et pas meme un statut a lire.
@@ -193,10 +196,9 @@ class SupabasePlatformRepository implements PlatformRepository {
 
     final organizationId = payload['organization_id'] as String?;
     if (organizationId == null) {
-      throw const InvitationFailure(
+      throw InvitationFailure(
         InvitationError.serverError,
-        'Le client a peut-être été ouvert, mais la réponse du serveur est '
-        'illisible. Vérifiez la liste des clients avant de recommencer.',
+        currentL10n.platRepoUnreadable,
       );
     }
 

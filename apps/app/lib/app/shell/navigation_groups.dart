@@ -42,7 +42,7 @@ class NavigationGroup {
   });
 
   /// Titre de section. Vide pour les entrees isolees, en tete de barre.
-  final String label;
+  final NavLabel label;
 
   final IconData? icon;
 
@@ -81,28 +81,28 @@ abstract final class NavigationGroups {
     // que rien n'atteint est du code mort, et le test « aucune route ne
     // reste injoignable » le refuse.
     NavigationGroup(
-      label: 'Cheptel',
+      label: NavLabel.livestock,
       icon: Icons.pets_outlined,
       entries: <AppTab>[
         AppTab(
           // « Effectif » et non « Lots » : la ferme porte le cheptel, il
           // n'y a plus de lot a lister. Voir ADR-009.
           path: '/livestock',
-          label: 'Effectif',
+          label: NavLabel.flock,
           icon: Icons.pets_outlined,
           selectedIcon: Icons.pets,
           permission: Permissions.livestockRead,
         ),
         AppTab(
           path: '/arrivals',
-          label: 'Arrivages',
+          label: NavLabel.arrivals,
           icon: Icons.move_to_inbox_outlined,
           selectedIcon: Icons.move_to_inbox,
           permission: Permissions.livestockMovementCreate,
         ),
         AppTab(
           path: '/movements',
-          label: 'Mouvements',
+          label: NavLabel.movements,
           icon: Icons.swap_horiz_outlined,
           selectedIcon: Icons.swap_horiz,
           permission: Permissions.livestockMovementCreate,
@@ -111,12 +111,12 @@ abstract final class NavigationGroups {
     ),
 
     NavigationGroup(
-      label: 'Production',
+      label: NavLabel.production,
       icon: Icons.egg_outlined,
       entries: <AppTab>[
         AppTab(
           path: '/production',
-          label: 'Ponte',
+          label: NavLabel.laying,
           icon: Icons.show_chart_outlined,
           selectedIcon: Icons.show_chart,
           // `reports.read` alors que la ROUTE `/production` exige
@@ -132,14 +132,14 @@ abstract final class NavigationGroups {
         ),
         AppTab(
           path: '/collection',
-          label: 'Collectes',
+          label: NavLabel.collections,
           icon: Icons.egg_outlined,
           selectedIcon: Icons.egg,
           permission: Permissions.productionCreate,
         ),
         AppTab(
           path: '/history',
-          label: 'Historique',
+          label: NavLabel.history,
           icon: Icons.history_outlined,
           selectedIcon: Icons.history,
           // `production.create` alors que la ROUTE exige `production.read`,
@@ -151,7 +151,7 @@ abstract final class NavigationGroups {
         ),
         AppTab(
           path: '/mortality',
-          label: 'Mortalités',
+          label: NavLabel.deaths,
           icon: Icons.heart_broken_outlined,
           selectedIcon: Icons.heart_broken,
           permission: Permissions.livestockMortalityCreate,
@@ -160,19 +160,19 @@ abstract final class NavigationGroups {
     ),
 
     NavigationGroup(
-      label: 'Stocks',
+      label: NavLabel.stock,
       icon: Icons.inventory_2_outlined,
       entries: <AppTab>[
         AppTab(
           path: '/feed',
-          label: 'Aliment',
+          label: NavLabel.feed,
           icon: Icons.grain_outlined,
           selectedIcon: Icons.grain,
           permission: Permissions.inventoryConsume,
         ),
         AppTab(
           path: '/inventory',
-          label: 'Inventaire',
+          label: NavLabel.inventory,
           icon: Icons.inventory_2_outlined,
           selectedIcon: Icons.inventory_2,
           // `inventory.create` et non `inventory.read` : tenir l'inventaire
@@ -185,12 +185,12 @@ abstract final class NavigationGroups {
     ),
 
     NavigationGroup(
-      label: 'Finances',
+      label: NavLabel.finances,
       icon: Icons.account_balance_wallet_outlined,
       entries: <AppTab>[
         AppTab(
           path: '/finance',
-          label: 'Vue d’ensemble',
+          label: NavLabel.overview,
           icon: Icons.account_balance_wallet_outlined,
           selectedIcon: Icons.account_balance_wallet,
           // `reports.read` alors que la ROUTE exige `finance.read`, plus
@@ -202,21 +202,21 @@ abstract final class NavigationGroups {
         ),
         AppTab(
           path: '/expenses',
-          label: 'Dépenses',
+          label: NavLabel.expenses,
           icon: Icons.payments_outlined,
           selectedIcon: Icons.payments,
           permission: Permissions.financeCreate,
         ),
         AppTab(
           path: '/sales',
-          label: 'Ventes',
+          label: NavLabel.sales,
           icon: Icons.receipt_long_outlined,
           selectedIcon: Icons.receipt_long,
           permission: Permissions.financeCreate,
         ),
         AppTab(
           path: '/receivables',
-          label: 'Créances',
+          label: NavLabel.receivables,
           icon: Icons.request_quote_outlined,
           selectedIcon: Icons.request_quote,
           permission: Permissions.financeRead,
@@ -232,14 +232,14 @@ abstract final class NavigationGroups {
         ),
         AppTab(
           path: '/margins',
-          label: 'Marges',
+          label: NavLabel.margins,
           icon: Icons.trending_up_outlined,
           selectedIcon: Icons.trending_up,
           permission: Permissions.reportsRead,
         ),
         AppTab(
           path: '/bilan',
-          label: 'Bilan mensuel',
+          label: NavLabel.monthlyReport,
           icon: Icons.event_available_outlined,
           selectedIcon: Icons.event_available,
           // `finance.close` : l'entree de menu designe le GESTE d'arreter
@@ -264,19 +264,19 @@ abstract final class NavigationGroups {
     // Le groupe doit nommer ce que l'utilisateur fait, pas d'ou vient le
     // droit.
     NavigationGroup(
-      label: 'Organisation',
+      label: NavLabel.organisation,
       icon: Icons.corporate_fare_outlined,
       entries: <AppTab>[
         AppTab(
           path: '/farms',
-          label: 'Fermes',
+          label: NavLabel.farms,
           icon: Icons.warehouse_outlined,
           selectedIcon: Icons.warehouse,
           permission: Permissions.farmsUpdate,
         ),
         AppTab(
           path: '/users',
-          label: 'Utilisateurs',
+          label: NavLabel.users,
           icon: Icons.group_outlined,
           selectedIcon: Icons.group,
           permission: Permissions.usersManage,
@@ -289,33 +289,33 @@ abstract final class NavigationGroups {
     // `billing.manage`, absentes des trois matrices clientes.
     NavigationGroup(
       scope: NavigationScope.platform,
-      label: 'Plateforme',
+      label: NavLabel.platform,
       icon: Icons.apartment_outlined,
       entries: <AppTab>[
         AppTab(
           path: '/organizations',
-          label: 'Clients',
+          label: NavLabel.customers,
           icon: Icons.apartment_outlined,
           selectedIcon: Icons.apartment,
           permission: Permissions.organizationsManage,
         ),
         AppTab(
           path: '/platform/farms',
-          label: 'Fermes',
+          label: NavLabel.farms,
           icon: Icons.warehouse_outlined,
           selectedIcon: Icons.warehouse,
           permission: Permissions.organizationsManage,
         ),
         AppTab(
           path: '/subscriptions',
-          label: 'Paiement',
+          label: NavLabel.payment,
           icon: Icons.credit_card_outlined,
           selectedIcon: Icons.credit_card,
           permission: Permissions.billingManage,
         ),
         AppTab(
           path: '/support',
-          label: 'Support',
+          label: NavLabel.support,
           icon: Icons.support_agent_outlined,
           selectedIcon: Icons.support_agent,
           permission: Permissions.organizationsManage,

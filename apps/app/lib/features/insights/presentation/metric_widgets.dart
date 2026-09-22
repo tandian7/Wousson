@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../domain/period.dart';
 import '../domain/period_metrics.dart';
@@ -55,7 +56,7 @@ class MetricTile extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  value ?? 'Non calculé',
+                  value ?? context.l10n.metricNotComputed,
                   maxLines: 1,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: value == null

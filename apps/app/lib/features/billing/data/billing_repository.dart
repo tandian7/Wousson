@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
+import '../../../core/i18n/l10n.dart';
 import '../domain/billing.dart';
 
 /// Acces a l'abonnement et a son reglement.
@@ -122,7 +123,7 @@ class SupabaseBillingRepository implements BillingRepository {
     if (data is! Map) {
       throw supabase.FunctionException(
         status: response.status,
-        details: 'réponse inattendue du service de paiement',
+        details: currentL10n.billUnexpectedResponse,
       );
     }
 
@@ -135,7 +136,7 @@ class SupabaseBillingRepository implements BillingRepository {
     if (response.status >= 400) {
       throw supabase.FunctionException(
         status: response.status,
-        details: json['error'] ?? 'Le paiement n’a pas pu être préparé.',
+        details: json['error'] ?? currentL10n.billPrepareFailed,
       );
     }
 
