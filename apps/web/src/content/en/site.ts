@@ -7,8 +7,7 @@ import { type FooterColumn, type NavLink, trialUrl } from '../site';
  * path of a French page is always its translation (ADR-022).
  */
 
-export const SITE_DESCRIPTION =
-  'Management software for laying hen farms in Guinea and West Africa.';
+export const SITE_DESCRIPTION = 'Management software for laying hen farms.';
 
 export const MAIN_NAV: readonly NavLink[] = [
   { href: '/fonctionnalites', label: 'Features' },

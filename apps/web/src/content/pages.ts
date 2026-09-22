@@ -138,9 +138,7 @@ export const PAGES: PageTexts = {
     menu: 'Menu',
     signIn: 'Se connecter',
     tryWousson: 'Essayer Wousson',
-    footerTagline:
-      'Gestion de fermes avicoles pondeuses, pour la Guinée et l’Afrique de ' +
-      'l’Ouest.',
+    footerTagline: 'Le logiciel de gestion des fermes avicoles pondeuses.',
     footerWhatsapp: 'Nous écrire sur WhatsApp',
     publishedBy: 'édité par',
     breadcrumb: 'Fil d’Ariane',
@@ -156,7 +154,8 @@ export const PAGES: PageTexts = {
       title: 'Wousson : gestion de fermes avicoles pondeuses',
       description:
         'Suivez le cheptel, la ponte, les stocks et les marges de votre ' +
-        'ferme avicole. Conçu pour la Guinée et l’Afrique de l’Ouest.',
+        'ferme de pondeuses. Le coût de production par alvéole et la marge ' +
+        'nette en moins de trois clics.',
     },
     heroTitle: 'Savoir ce que votre ferme produit, et ce qu’elle vous rapporte',
     heroLead:
@@ -234,9 +233,7 @@ export const PAGES: PageTexts = {
         'contacter.',
     },
     title: 'À propos de Wousson',
-    lead:
-      'Un logiciel de gestion pour les fermes avicoles pondeuses de Guinée ' +
-      'et d’Afrique de l’Ouest.',
+    lead: 'Un logiciel de gestion pour les fermes avicoles pondeuses.',
     forWhomTitle: 'Pour qui',
     forWhomLead:
       'Une exploitation avicole où plusieurs personnes travaillent, avec des ' +

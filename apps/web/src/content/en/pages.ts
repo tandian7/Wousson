@@ -9,8 +9,7 @@ export const PAGES: PageTexts = {
     menu: 'Menu',
     signIn: 'Sign in',
     tryWousson: 'Try Wousson',
-    footerTagline:
-      'Management software for laying hen farms, for Guinea and West Africa.',
+    footerTagline: 'The management software for laying hen farms.',
     footerWhatsapp: 'Message us on WhatsApp',
     publishedBy: 'published by',
     breadcrumb: 'Breadcrumb',
@@ -25,8 +24,9 @@ export const PAGES: PageTexts = {
     meta: {
       title: 'Wousson: management software for laying hen farms',
       description:
-        'Track your flock, egg production, stock and margins. Built for ' +
-        'poultry farms in Guinea and West Africa.',
+        'Track the flock, egg production, stock and margins of your laying ' +
+        'hen farm. The production cost per tray and the net margin in less ' +
+        'than three clicks.',
     },
     heroTitle: 'Know what your farm produces, and what it earns you',
     heroLead:
@@ -99,7 +99,7 @@ export const PAGES: PageTexts = {
         'Who Wousson is built for, what it guarantees, and how to contact us.',
     },
     title: 'About Wousson',
-    lead: 'Management software for laying hen farms in Guinea and West Africa.',
+    lead: 'Management software for laying hen farms.',
     forWhomTitle: 'Who it is for',
     forWhomLead:
       'A poultry farm where several people work, with different ' +
