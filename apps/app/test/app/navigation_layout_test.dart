@@ -457,7 +457,10 @@ void main() {
         final reachable = <String>{
           ...onTabBar,
           for (final extra in extrasFor(access)) extra.path,
-          for (final section in AccountSections.all) section.path,
+          // `?tab=` designe une rubrique DANS un ecran : l'ecran compte, pas
+          // la rubrique.
+          for (final section in AccountSections.all)
+            section.path.split('?').first,
           // UN ECRAN RATTACHE A UN ONGLET S ATTEINT DEPUIS CET ONGLET, et
           // non depuis la fiche Compte. Le compter ici est ce qui permet
           // de le retirer d « Autres fonctionnalites » sans le perdre.

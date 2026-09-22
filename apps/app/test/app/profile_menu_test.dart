@@ -13,7 +13,7 @@ import 'package:wousson/features/profile/domain/settings_tab.dart';
 void main() {
   test('trois blocs, dans l’ordre demande', () {
     expect(profileMenuBlocks, hasLength(3));
-    expect(profileMenuBlocks[0], hasLength(2));
+    expect(profileMenuBlocks[0], hasLength(3));
     expect(profileMenuBlocks[1], hasLength(4));
     expect(profileMenuBlocks[2], hasLength(1));
   });
@@ -22,20 +22,26 @@ void main() {
     expect(profileMenuBlocks[0].map((e) => e.label), <NavLabel>[
       NavLabel.myProfile,
       NavLabel.settings,
+      NavLabel.language,
     ]);
   });
 
-  // DEUX PORTES, PAS QUATRE. Le profil a son ecran, les reglages le leur.
-  // Lister ici la securite, les notifications et l'affichage les montrait
-  // deux fois, et laissait deviner lequel des deux faisait foi.
-  test('le compte mène à deux destinations distinctes', () {
-    final paths = profileMenuBlocks[0]
+  // DEUX ECRANS, PAS QUATRE. Le profil a son ecran, les reglages le leur.
+  // Lister ici la securite et les notifications les montrait deux fois, et
+  // laissait deviner lequel des deux faisait foi.
+  //
+  // LA LANGUE EST L'EXCEPTION, et une seule. Celui qui a bascule par erreur
+  // dans une langue qu'il ne lit pas doit la retrouver a son icone, sans
+  // avoir a deviner quel intitule mene aux parametres. Elle ouvre la
+  // rubrique Langue de ce meme ecran, pas un troisieme.
+  test('le compte mène à deux écrans distincts', () {
+    final routes = profileMenuBlocks[0]
         .map((e) => e.action)
         .whereType<OpenRoute>()
-        .map((a) => a.path)
-        .toList();
+        .map((a) => a.route)
+        .toSet();
 
-    expect(paths, <String>['/account', '/parametres']);
+    expect(routes, <String>{'/account', '/parametres'});
   });
 
   // LE PROFIL N'EST PLUS UNE RUBRIQUE DES PARAMETRES : aucune entree ne
