@@ -69,7 +69,7 @@ class DocumentField {
 ///
 /// ELLE NE CALCULE RIEN. Le numero vient du serveur, les montants viennent
 /// des ecritures deja enregistrees. Un document qui recalculerait son total
-/// finirait par afficher autre chose que ce que la base a retenu -- et c'est
+/// finirait par afficher autre chose que ce que la base a retenu, et c'est
 /// la version imprimee que le client garde.
 @immutable
 class BusinessDocument {

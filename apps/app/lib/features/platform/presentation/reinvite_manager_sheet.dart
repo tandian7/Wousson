@@ -20,7 +20,7 @@ import 'organizations_screen.dart';
 /// SANS RESPONSABLE ACTIF, UN CLIENT EST UN CUL-DE-SAC : seul un
 /// responsable peut inviter, donc personne ne peut plus rien y faire. La
 /// console le signalait en rouge sans rien proposer, et le seul geste
-/// disponible etait d'ouvrir un SECOND client -- avec le doublon que cela
+/// disponible etait d'ouvrir un SECOND client, avec le doublon que cela
 /// suppose.
 ///
 /// L'AUTORISATION RESTE CELLE DU SERVEUR. L'ecran n'envoie qu'une adresse
@@ -41,7 +41,7 @@ class ReinviteManagerSheet extends ConsumerStatefulWidget {
   final String organizationId;
   final String organizationName;
 
-  /// Adresse deja connue -- celle d'un responsable devenu inactif. Vide
+  /// Adresse deja connue, celle d'un responsable devenu inactif. Vide
   /// quand l'organisation n'a jamais eu que son invitation.
   final String? initialEmail;
 

@@ -75,7 +75,7 @@ const Code = {
  * ON NE RENVOIE JAMAIS SON TEXTE. Il nomme des adresses (« User already
  * registered »), parfois des reglages ; l'audit API-1 l'a retire de la
  * reponse. Ce qui sort ici est une CATEGORIE, choisie sur le statut HTTP
- * et sur le code de GoTrue -- assez pour savoir quoi corriger, jamais
+ * et sur le code de GoTrue, assez pour savoir quoi corriger, jamais
  * assez pour apprendre qui a un compte.
  */
 function classerEchecEnvoi(
@@ -143,7 +143,7 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
  *
  * `SUPABASE_SECRET_KEYS` et `SUPABASE_PUBLISHABLE_KEYS` sont du JSON, pas
  * des chaines : les lire brut donnerait une cle invalide sans rien dire.
- * Un contenu illisible retombe sur l'ancienne cle plutot que de jeter --
+ * Un contenu illisible retombe sur l'ancienne cle plutot que de jeter,
  * la panne se verrait alors a l'invitation, pas au demarrage.
  */
 function keyFrom(dictName: string, legacyName: string): string | undefined {
@@ -156,7 +156,7 @@ function keyFrom(dictName: string, legacyName: string): string | undefined {
       // UNE CLE EST UNE CHAINE, ET RIEN D'AUTRE. `if (parsed.default)` a
       // laissait passer un objet : le client posait alors
       // `apikey: [object Object]`, et GoTrue repondait « Invalid API key »
-      // -- une panne qui ne se voit qu'a l'envoi, et qui ressemble a tout
+      // une panne qui ne se voit qu'a l'envoi, et qui ressemble a tout
       // sauf a un probleme de configuration. Le dictionnaire peut aussi
       // envelopper la valeur : on lit les deux formes, et on retombe sur
       // l'ancienne cle pour le reste.
@@ -215,7 +215,7 @@ Deno.serve(async (request) => {
   // TypeScript qui ne verifie rien a l'execution. Une cle absente donnait
   // `createClient(url, undefined)` : le client n'envoyait alors AUCUN
   // en-tete `apikey`, et l'appel a `/auth/v1/invite` echouait sur
-  // « No apikey request header or url param was found » -- un message qui
+  // « No apikey request header or url param was found », un message qui
   // ne dit pas qu'un secret manque.
   //
   // On le dit maintenant, et sans jamais nommer de valeur.
@@ -420,7 +420,7 @@ Deno.serve(async (request) => {
     // --- L'ADRESSE A DEJA UN COMPTE ---------------------------------------
     //
     // `inviteUserByEmail` CREE le compte : elle refuse donc de servir deux
-    // fois. C'etait un cul-de-sac -- toute reinvitation d'une adresse deja
+    // fois. C'etait un cul-de-sac, toute reinvitation d'une adresse deja
     // invitee echouait, et la seule issue etait de recopier un lien que le
     // destinataire ne pouvait de toute facon pas ouvrir : sans mot de
     // passe et sans inscription libre, il n'avait aucun moyen d'ouvrir la
@@ -481,7 +481,7 @@ Deno.serve(async (request) => {
   // LE JETON NE SORT QUE SI LE COURRIEL N'EST PAS PARTI.
   //
   // Il figurait dans TOUTES les reponses, succes compris. L'application
-  // ne l'affichait qu'en cas d'echec, mais il transitait quand meme --
+  // ne l'affichait qu'en cas d'echec, mais il transitait quand meme,
   // dans une reponse HTTP, donc potentiellement dans un journal
   // d'intermediaire, un cache ou un outil de diagnostic. Un audit l'a
   // releve (API-2).

@@ -22,7 +22,7 @@ import 'inventory_providers.dart';
 ///
 /// LE TYPE D'ALIMENT EST OBLIGATOIRE, meme s'il n'y en a qu'un. Preselec-
 /// tionner le premier article ferait sortir du mauvais le jour ou la ferme
-/// en tient deux -- ponte et demarrage -- sans que rien ne le signale, et
+/// en tient deux, ponte et demarrage, sans que rien ne le signale, et
 /// deux stocks seraient faux en meme temps.
 ///
 /// LE STOCK SUIT LE CHOIX. Il s'affiche des qu'un aliment est selectionne,
@@ -153,7 +153,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
                   DropdownMenuItem<String>(
                     value: line.item.id,
                     child: Text(switch (line.item.livestockCategory) {
-                      final fed? => '${line.item.name} · ${fed.label}',
+                      final fed? => '${line.item.name}, ${fed.many}',
                       null => line.item.name,
                     }, overflow: TextOverflow.ellipsis),
                   ),
@@ -267,7 +267,7 @@ class _AvailableStock extends StatelessWidget {
             Text(
               // Un stock pas encore lu n'est pas un stock vide. « 0 »
               // ferait croire a une rupture.
-              quantity == null ? '—' : formatInteger(quantity),
+              quantity == null ? 'Inconnu' : formatInteger(quantity),
               style: theme.textTheme.headlineMedium?.copyWith(
                 color: low
                     ? WoussonColors.redAccent

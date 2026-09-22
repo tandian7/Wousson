@@ -2,7 +2,7 @@
 //
 // CE QUE CES TESTS FIGENT : une piece emise porte un numero que le serveur
 // seul attribue, qui ne se repete pas, ne saute pas, et ne se modifie
-// jamais. C'est la seule chose qui rend une liasse opposable -- un numero
+// jamais. C'est la seule chose qui rend une liasse opposable, un numero
 // que le client pourrait choisir ne prouve rien, et une suite trouee se
 // fait refuser telle quelle.
 //

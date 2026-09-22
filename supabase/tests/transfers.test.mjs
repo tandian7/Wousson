@@ -111,7 +111,7 @@ export async function run(client) {
 
   // RESEAU COUPE AU MAUVAIS MOMENT, BOUTON TOUCHE DEUX FOIS. Sans cette
   // garde, quarante poules seraient comptees deux fois dans les deux
-  // fermes -- et l'effectif de l'organisation deviendrait faux sans que
+  // fermes, et l'effectif de l'organisation deviendrait faux sans que
   // rien ne le signale.
   const rejeu = await asUser(client, ids.aManager, () =>
     transfer(client, ids.farmA1, ids.farmA2, 40, operation),

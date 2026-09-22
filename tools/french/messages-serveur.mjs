@@ -9,7 +9,7 @@
 // POURQUOI L'OUTIL LIT LA BASE, PAS LES MIGRATIONS. Une signature a pu
 // etre remplacee, supprimee, recreee : les 47 migrations ne disent pas ce
 // qui vit aujourd'hui. `pg_get_functiondef` le dit. La migration produite
-// recree donc l'etat reel, accents en plus -- et un depot rejoue depuis
+// recree donc l'etat reel, accents en plus, et un depot rejoue depuis
 // zero arrive au meme endroit, puisque les migrations anterieures ont deja
 // pose ces memes corps.
 //
@@ -96,7 +96,7 @@ try {
   } else {
     // L'ORDRE PRIME SUR L'HEURE. Une migration se joue dans l'ordre de son
     // nom ; l'heure courante peut tomber AVANT la derniere posee, et la
-    // nouvelle s'appliquerait alors trop tot -- sur des fonctions qui
+    // nouvelle s'appliquerait alors trop tot, sur des fonctions qui
     // n'existent pas encore.
     const dossier = join(ici, '..', '..', 'supabase', 'migrations');
     const existantes = readdirSync(dossier)

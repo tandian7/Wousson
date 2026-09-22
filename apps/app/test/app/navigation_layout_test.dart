@@ -76,7 +76,7 @@ void main() {
           isEmpty,
           reason:
               'un libellé d’onglet tient en un mot court. Au-delà de '
-              '$maxTabLabel caractères, raccourcir le mot — pas élargir la '
+              '$maxTabLabel caractères, raccourcir le mot plutôt qu’élargir la '
               'barre : c’est le téléphone qui commande, pas l’inverse',
         );
       });
@@ -109,8 +109,8 @@ void main() {
     // l'equipe d'une ferme et la liste des fermes d'un client ne le
     // regardent pas.
     //
-    // Ses permissions n'ont pas bouge pour autant -- il garde
-    // `users.manage` pour designer un responsable -- et c'est le test
+    // Ses permissions n'ont pas bouge pour autant, il garde
+    // `users.manage` pour designer un responsable, et c'est le test
     // suivant qui le verifie.
     final cases = <(String, AccessControl, String, String)>[
       (
@@ -122,7 +122,7 @@ void main() {
         //
         // `/farms` illustre desormais la regle : consulter et renommer ses
         // fermes est rare, cela n'a jamais eu sa place dans une barre
-        // parcourue chaque jour, et `farms.update` reste accorde --
+        // parcourue chaque jour, et `farms.update` reste accorde,
         // PostgreSQL l'autorise.
         //
         // `farms.create`, LUI, A ETE RETIRE, matrice et policy ensemble :
@@ -172,8 +172,8 @@ void main() {
 
   group('L’administrateur Wousson n’est pas un utilisateur de ferme', () {
     // ADR-004 : il n'appartient a aucune organisation. Ce qui l'en separe
-    // n'est pas un droit -- il possede `users.manage`, il lui faut
-    // designer un responsable -- mais un PERIMETRE, declare dans
+    // n'est pas un droit, il possede `users.manage`, il lui faut
+    // designer un responsable, mais un PERIMETRE, declare dans
     // `NavigationScope`.
     const interdits = <String>[
       '/users', // l equipe d une organisation
@@ -289,7 +289,7 @@ void main() {
       //
       // Le danger est qu'un onglet s'affiche et que la redirection du
       // routeur le refuse juste apres : l'utilisateur clique et revient a
-      // l'accueil, sans explication. Cela n'arrive que dans UN sens --
+      // l'accueil, sans explication. Cela n'arrive que dans UN sens,
       // quand l'onglet est plus permissif que sa route.
       //
       // L'inverse est legitime et desormais employe. `/sales` exige
@@ -345,14 +345,14 @@ void main() {
 
         // LE PANNEAU FACTURATION EN EST UNE CINQUIEME. Le bouton
         // « Regler l abonnement » y est gate sur `billing.pay`, donc
-        // invisible a qui ne l'a pas -- c'est ce que `AccountSections`,
+        // invisible a qui ne l'a pas, c'est ce que `AccountSections`,
         // qui ne filtre rien, ne saurait pas faire.
         '/subscription',
       };
 
       // UNE FICHE DE DETAIL N'EST PAS UN ORPHELIN. `/organizations/:id`
       // s'ouvre en touchant une ligne de la liste Clients, jamais depuis
-      // un menu -- on ne met pas dans une barre une entree par client.
+      // un menu, on ne met pas dans une barre une entree par client.
       //
       // Le reste de la regle tient : la fiche porte une permission, la
       // redirection du routeur la verifie, et RLS refuserait les donnees.
@@ -373,7 +373,7 @@ void main() {
     // aussi d'ici, donc du diff.
     //
     // C'est la contrepartie de l'ADR-005. Un onglet en trop se voit tout
-    // de suite a l'ecran ; un chemin PERDU ne se voit jamais — la
+    // de suite a l'ecran ; un chemin PERDU ne se voit jamais, la
     // permission reste accordee, PostgreSQL continue d'autoriser, et
     // l'interface ne le propose plus nulle part. C'est ce qui est arrive a
     // l'ecran Utilisateurs quand son onglet a quitte la barre de l'admin.
@@ -398,7 +398,7 @@ void main() {
           // Onglets : la collecte du soir, les stocks, les deux ecritures.
           '/collection', '/inventory', '/sales', '/expenses', '/account',
           // Hors onglets : les gestes de terrain qui n'ont pas trouve de
-          // place -- sortir l'aliment, relire ses saisies, declarer une
+          // place, sortir l'aliment, relire ses saisies, declarer une
           // mortalite --, les creances qu'il relance, le cheptel qu'il
           // consulte, et les mouvements qu'il enregistre.
           '/feed', '/history', '/mortality',
@@ -415,7 +415,7 @@ void main() {
           //
           // `/collection` n y figure PLUS : la saisie lui avait ete
           // ouverte (ADR-011) puis reprise. Trois entrees ont par ailleurs
-          // ete retirees du produit, pas seulement de cette liste --
+          // ete retirees du produit, pas seulement de cette liste,
           // « Accueil » (/dashboard, avec son ecran), « Indicateurs »
           // (/reports) et « Reformes » (/culling).
           '/arrivals', '/movements',

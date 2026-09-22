@@ -24,7 +24,7 @@ import 'finance_providers.dart';
 ///
 /// CONFIRMER NE FIGE PLUS (ADR-016). C'est la cloture du mois qui fige, et
 /// elle appartient au responsable. Une depense confirmee reste donc
-/// reprenable ici tant que son mois est ouvert -- et la feuille refuse
+/// reprenable ici tant que son mois est ouvert, et la feuille refuse
 /// d'envoyer vers un mois clos, plutot que de laisser le serveur le dire
 /// apres coup.
 ///

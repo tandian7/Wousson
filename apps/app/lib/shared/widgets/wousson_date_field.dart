@@ -8,8 +8,8 @@ import '../../features/livestock/domain/livestock_event.dart'
 /// Le plancher du calendrier, et rien d'autre.
 ///
 /// `showDatePicker` EXIGE UNE PREMIERE DATE : il n'existe pas de calendrier
-/// sans debut. Ce n'est pas une regle metier -- le serveur n'en tient plus,
-/// voir ADR-015 -- mais la borne d'un widget, posee assez loin pour qu'aucun
+/// sans debut. Ce n'est pas une regle metier, le serveur n'en tient plus,
+/// voir ADR-015, mais la borne d'un widget, posee assez loin pour qu'aucun
 /// cahier de ferme ne la rencontre.
 final DateTime woussonCalendarFloor = DateTime(2000);
 

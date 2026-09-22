@@ -13,7 +13,7 @@ import 'package:wousson/features/users/domain/invitation.dart';
 ///
 /// POURQUOI CES TESTS EXISTENT. Le 4 septembre 2026, ouvrir un client a
 /// cree DEUX organisations du meme nom, a une seconde d intervalle, en
-/// annoncant que le courriel n etait pas parti -- alors qu il l etait.
+/// annoncant que le courriel n etait pas parti, alors qu il l etait.
 ///
 /// La fonction ne renvoie le jeton QUE lorsque l envoi a echoue (audit
 /// API-2). Les deux depots le lisaient en champ obligatoire : sur le

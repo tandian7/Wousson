@@ -37,7 +37,7 @@ final organizationInvitationsProvider = FutureProvider<List<Invitation>>((
 ///
 /// UN RESPONSABLE N'APPARAIT PAS FORCEMENT ICI, et ce n'est pas un oubli :
 /// il voit toute son organisation sans rattachement explicite. Le
-/// rattachement sert a BORNER -- un gestionnaire ne voit que les fermes ou
+/// rattachement sert a BORNER, un gestionnaire ne voit que les fermes ou
 /// il figure.
 final farmAssignmentsProvider = FutureProvider<Map<String, Set<String>>>((
   ref,

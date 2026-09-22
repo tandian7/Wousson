@@ -7,13 +7,13 @@ import '../../app/theme/wousson_theme.dart';
 ///
 /// `docs/roles-access.md` demande pour les ecrans de saisie : « gros boutons,
 /// aucun clavier obligatoire quand c'est evitable ». La raison est
-/// concrete -- on saisit debout dans un poulailler, parfois sous la pluie,
+/// concrete, on saisit debout dans un poulailler, parfois sous la pluie,
 /// avec des mains sales.
 ///
 /// Les cibles font 56 px, bien au-dela des 44 px minimum du design system.
 ///
 /// DEUX FACONS DE SAISIR, et il en faut deux. Les boutons `+` et `−`
-/// conviennent a un ajustement -- une poule morte de plus, deux alveoles
+/// conviennent a un ajustement, une poule morte de plus, deux alveoles
 /// de moins. Ils ne conviennent PAS a une valeur precise : atteindre 340 kg
 /// par pas de dix demanderait trente-quatre appuis.
 ///
@@ -78,7 +78,7 @@ class _WoussonCounterState extends State<WoussonCounter> {
     super.initState();
     // A la sortie du champ, on remet ce que le parent a reellement accepte.
     // Sans cela, une saisie hors bornes resterait affichee alors qu'elle a
-    // ete ramenee -- l'utilisateur croirait avoir saisi 500 quand la valeur
+    // ete ramenee, l'utilisateur croirait avoir saisi 500 quand la valeur
     // retenue est 340.
     _focus.addListener(() {
       if (!_focus.hasFocus) _syncFromWidget();

@@ -58,7 +58,7 @@ export const DOMAIN_SCREENS: Readonly<Record<string, MockScreen>> = {
   },
   production: {
     title: 'Collecte',
-    subtitle: `${FARM} · aujourd’hui`,
+    subtitle: `${FARM}, aujourd’hui`,
     summary:
       'Exemple de collecte : 271 alvéoles et 6 œufs, soit un taux de ponte ' +
       'de 86 %, avec les œufs cassés et sales comptés à part.',
@@ -99,7 +99,7 @@ export const DOMAIN_SCREENS: Readonly<Record<string, MockScreen>> = {
   },
   'depenses-ventes': {
     title: 'Finances',
-    subtitle: `${FARM} · septembre`,
+    subtitle: `${FARM}, septembre`,
     summary:
       'Exemple d’écran des finances du mois : 280 millions de francs ' +
       'guinéens de ventes pour 212 millions de dépenses.',
@@ -157,12 +157,12 @@ export const DOMAIN_SCREENS: Readonly<Record<string, MockScreen>> = {
         value: '1 400 000',
       },
       { label: 'Déjà réglé', value: '700 000' },
-      { label: 'Imprimer en PDF', value: '→' },
+      { label: 'Imprimer en PDF', value: 'PDF' },
     ],
   },
   indicateurs: {
     title: 'Marges',
-    subtitle: `${FARM} · septembre`,
+    subtitle: `${FARM}, septembre`,
     summary:
       'Exemple d’écran des marges : 68 millions de francs guinéens de marge ' +
       'nette et un coût de production de 25 200 GNF par alvéole.',

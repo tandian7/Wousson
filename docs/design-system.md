@@ -58,6 +58,8 @@ Tailles minimales : cible tactile 44 px sur mobile.
 
 Rédaction simple et sobre. Pas de tirets cadratins ni de flèches comme séparateurs décoratifs, pas d'explications évidentes, pas de texte qui répète ce que la mise en page dit déjà. Chaque élément affiché a une utilité claire.
 
+Aucun symbole ne remplace un mot : ni flèche, ni tiret cadratin ou demi-cadratin, ni point médian, ni puce, ni coche, ni emoji. Une valeur absente se dit en toutes lettres (« Non calculé », « Non renseigné », « Aucun seuil »), jamais par un tiret. Deux informations se séparent par une virgule. Les guillemets « » restent : ils sont du français. `francais_correct_test.dart` échoue si l'un de ces symboles entre dans un texte affiché, dans l'application comme sur le site.
+
 ## Densité par plateforme
 
 Un même composant s'adapte sans changer de sens : navigation basse sur mobile, navigation intermédiaire sur tablette, sidebar et contenu large sur desktop.

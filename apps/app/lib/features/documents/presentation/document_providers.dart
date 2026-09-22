@@ -11,7 +11,7 @@ final documentsRepositoryProvider = Provider<DocumentsRepository>((ref) {
 /// Identite legale de l'organisation courante.
 ///
 /// `null` quand personne n'est connecte ou que l'utilisateur n'appartient a
-/// aucune organisation -- l'equipe plateforme, notamment, qui n'imprime
+/// aucune organisation, l'equipe plateforme, notamment, qui n'imprime
 /// aucune piece de client (ADR-004).
 final legalIdentityProvider = FutureProvider<LegalIdentity?>((ref) async {
   final context = await ref.watch(userContextProvider.future);

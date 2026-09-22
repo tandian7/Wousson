@@ -13,7 +13,7 @@ import 'settings_shared.dart';
 /// Ce qui ouvre le compte.
 ///
 /// LE MOT DE PASSE ACTUEL EST EXIGE. Sans lui, un poste laisse deverrouille
-/// dix minutes suffirait a prendre le compte -- et en Guinee, un telephone
+/// dix minutes suffirait a prendre le compte, et en Guinee, un telephone
 /// se prete.
 ///
 /// L'ADRESSE NE CHANGE PAS TOUT DE SUITE. Un message part vers la NOUVELLE
@@ -23,7 +23,7 @@ import 'settings_shared.dart';
 ///
 /// DEUX PREUVES, DANS CET ORDRE : le mot de passe d'abord, puis l'acces a
 /// la nouvelle boite. Pour l'adresse, c'est le SERVEUR qui verifie le mot
-/// de passe -- `request-email-change` le fait sans ouvrir de session, la ou
+/// de passe, `request-email-change` le fait sans ouvrir de session, la ou
 /// [_run] en ouvrait une a chaque tentative. Voir ADR-017.
 ///
 /// L'ATTENTE SE VOIT. Une demande envoyee et pas encore confirmee
@@ -70,7 +70,7 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
   ///
   /// UN SEUL APPELANT DESORMAIS : le changement de mot de passe. Le
   /// changement d'adresse passe par [_changeEmail], ou c'est le serveur qui
-  /// verifie -- cette methode-ci OUVRE une session pour verifier, et
+  /// verifie, cette methode-ci OUVRE une session pour verifier, et
   /// remplacait donc les jetons de l'appareil a chaque tentative.
   Future<void> _run(Future<void> Function() action, String done) async {
     setState(() {

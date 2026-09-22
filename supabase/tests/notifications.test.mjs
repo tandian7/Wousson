@@ -251,7 +251,7 @@ export async function run(client) {
   });
 
   // La condition n'a pas change : la vente reste impayee. On efface les
-  // lignes deja produites -- role de session, hors RLS -- pour que seule
+  // lignes deja produites, role de session, hors RLS, pour que seule
   // la preference decide de ce que le passage suivant recree.
   await client.query(
     `delete from public.notifications

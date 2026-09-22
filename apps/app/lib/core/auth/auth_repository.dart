@@ -106,7 +106,7 @@ class PasswordChanged extends PasswordChangeResult {
 
 /// Jeton expire, deja consomme, ou inexistant.
 ///
-/// Les trois se reparent de la meme facon -- redemander un courriel -- et
+/// Les trois se reparent de la meme facon, redemander un courriel, et
 /// les distinguer renseignerait qui essaie des jetons.
 class PasswordChangeTokenRefused extends PasswordChangeResult {
   const PasswordChangeTokenRefused();
@@ -208,7 +208,7 @@ abstract interface class AuthRepository {
   ///
   /// Une telle session ressemble a toutes les autres : rien dans
   /// [userChanges] ne la distingue. Sans ce signal, le porteur du lien est
-  /// mene a son accueil comme un utilisateur ordinaire -- et il y est
+  /// mene a son accueil comme un utilisateur ordinaire, et il y est
   /// coince, puisque changer son mot de passe depuis son compte exige
   /// l'ancien, celui qu'il ne connait plus.
   Stream<void> get passwordRecoveries;
@@ -222,7 +222,7 @@ abstract interface class AuthRepository {
   ///
   /// Le lien authentifie temporairement son porteur, qui peut alors definir
   /// un nouveau mot de passe via [updatePassword]. Le mot de passe actuel
-  /// n'est jamais demande -- c'est justement celui qui est oublie.
+  /// n'est jamais demande, c'est justement celui qui est oublie.
   Future<PasswordResetResult> requestPasswordReset(String email);
 
   /// Change le mot de passe a partir du jeton recu par courriel.
@@ -242,8 +242,8 @@ abstract interface class AuthRepository {
   /// arrive d'un lien de reinitialisation, qui en ouvre une.
   ///
   /// [currentPassword] EST EXIGE DU COMPTE QUI EN A DEJA UN. GoTrue refuse
-  /// l'ecriture sans lui -- « Current password required when setting new
-  /// password » -- des que
+  /// l'ecriture sans lui, « Current password required when setting new
+  /// password », des que
   /// `GOTRUE_SECURITY_UPDATE_PASSWORD_REQUIRE_CURRENT_PASSWORD` est actif,
   /// et il l'est sur le projet heberge. Le verifier cote client ne dispense
   /// pas de le transmettre : le serveur le reclame dans le meme appel.
@@ -285,14 +285,14 @@ abstract interface class AuthRepository {
   /// Ferme toutes les sessions SAUF celle-ci.
   ///
   /// C'EST LE GESTE D'UN COMPTE COMPROMIS. Se deconnecter ne ferme que
-  /// l'appareil courant -- c'est le defaut de GoTrue, et il est juste :
+  /// l'appareil courant, c'est le defaut de GoTrue, et il est juste :
   /// quitter l'application sur son telephone ne doit pas deconnecter son
   /// collegue. Mais quelqu'un dont le mot de passe a fuite n'avait alors
   /// aucun moyen d'expulser l'intrus. Un audit l'a releve (AUTH-1).
   ///
   /// UN SEUL APPELANT : le changement de mot de passe, qui la declenche
   /// sans la demander. C'est le seul chemin qui expulse un intrus, et il
-  /// est le bon -- laisser l'intrus dehors sans changer le mot de passe
+  /// est le bon, laisser l'intrus dehors sans changer le mot de passe
   /// qu'il connait ne le tiendrait qu'une minute.
   ///
   /// `others` PLUTOT QUE `global` : l'utilisateur reste connecte la ou il

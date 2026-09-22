@@ -16,24 +16,24 @@ import 'inventory_providers.dart';
 
 /// Aliment : ce qui est sorti, et le geste pour en sortir.
 ///
-/// L'ECRAN SE LIT, LA SAISIE S'OUVRE. Il repond a une seule question --
-/// « qu'ai-je distribue » -- et « Nouvelle sortie » ouvre le formulaire
+/// L'ECRAN SE LIT, LA SAISIE S'OUVRE. Il repond a une seule question,
+/// « qu'ai-je distribue », et « Nouvelle sortie » ouvre le formulaire
 /// par-dessus.
 ///
 /// LE STOCK N'EST PAS ICI, IL EST DANS LA SAISIE. Il y figurait en
 /// permanence ; il en a ete retire. Un niveau de stock ne sert qu'au
 /// moment ou l'on decide d'une quantite, et c'est exactement la que la
-/// feuille l'affiche -- pour l'aliment choisi, avant le compteur. Le
+/// feuille l'affiche, pour l'aliment choisi, avant le compteur. Le
 /// montrer aussi sur l'ecran d'accueil de l'onglet le repetait sans
 /// l'eclairer, et occupait la place de l'historique.
 ///
-/// Le stock reste donc LU par cet ecran -- il faut savoir quels articles
-/// existent, et l'historique en tire les noms et les unites -- mais il
+/// Le stock reste donc LU par cet ecran, il faut savoir quels articles
+/// existent, et l'historique en tire les noms et les unites, mais il
 /// n'est plus AFFICHE.
 ///
 /// C'EST UNE SORTIE, JAMAIS UNE ENTREE. Cet ecran distribue l'aliment aux
 /// poules ; l'achat et la reception se saisissent depuis Stocks.
-/// L'historique ne montre donc que des sorties -- il repond a « qu'ai-je
+/// L'historique ne montre donc que des sorties, il repond a « qu'ai-je
 /// distribue », pas a « qu'est-il arrive au magasin ».
 ///
 /// LIT SUPABASE (ADR-008). Sans reseau, l'ecran ne montre rien et le dit.

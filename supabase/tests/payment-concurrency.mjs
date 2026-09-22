@@ -3,17 +3,17 @@
 // POURQUOI CE FICHIER EST SEPARE DE LA SUITE. Le harnais principal fait
 // tout dans UNE transaction annulee : c'est ce qui lui permet de tourner
 // contre la base reelle sans rien y laisser. Une course entre deux
-// transactions ne peut pas s'observer de l'interieur d'une seule -- il
+// transactions ne peut pas s'observer de l'interieur d'une seule, il
 // faut deux connexions qui valident vraiment.
 //
-// CE SCRIPT ECRIT DONC EN BASE, puis efface ce qu'il a cree -- une vente
+// CE SCRIPT ECRIT DONC EN BASE, puis efface ce qu'il a cree, une vente
 // de 100 et ses paiements, supprimes dans un `finally`. Il n'est pas
 // enregistre dans `run.mjs` : on le lance a la main.
 //
 // TROIS PREREQUIS, et ils expliquent pourquoi il ne tourne pas dans la
 // verification ordinaire :
 //
-//   1. la migration `20260901114345` doit etre APPLIQUEE -- un
+//   1. la migration `20260901114345` doit etre APPLIQUEE, un
 //      declencheur ne s'installe pas dans une transaction annulee que
 //      l'autre connexion ne verrait pas ;
 //   2. les fixtures doivent exister VRAIMENT dans la base visee, et non
@@ -31,8 +31,8 @@
 // `SUPABASE_DB_URL` n'a pas de valeur par defaut : sans elle le script
 // viserait la production, et c'est precisement ce qu'on evite.
 //
-// La primitive sur laquelle tout repose -- `for no key update` serialise
-// deux transactions sur la meme ligne -- se verifie, elle, SANS rien
+// La primitive sur laquelle tout repose, `for no key update` serialise
+// deux transactions sur la meme ligne, se verifie, elle, SANS rien
 // ecrire : deux connexions prennent le verrou sur une ligne existante, la
 // seconde attend, et les deux transactions sont annulees.
 //

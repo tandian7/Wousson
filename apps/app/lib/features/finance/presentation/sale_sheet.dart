@@ -25,7 +25,7 @@ import 'finance_providers.dart';
 ///
 /// PAYE OU CREDIT N'EST PAS UN INTERRUPTEUR. C'est le montant deja regle
 /// qui le decide : zero fait une creance, le total fait une vente payee, et
-/// entre les deux un reglement partiel -- le cas le plus frequent sur un
+/// entre les deux un reglement partiel, le cas le plus frequent sur un
 /// marche. Un statut stocke mentirait des le premier versement.
 ///
 /// UNE CORRECTION NE TOUCHE PAS AUX REGLEMENTS. En reprise, la section
@@ -201,7 +201,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
 
         // Le reglement est facultatif : une vente a credit n'en a pas. Le
         // saisir ici evite au gestionnaire de rouvrir la vente juste apres
-        // l'avoir enregistree, pour le cas le plus courant -- payee au
+        // l'avoir enregistree, pour le cas le plus courant, payee au
         // comptant.
         if (_paid > 0) {
           await repository.recordPayment(
@@ -353,7 +353,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                     // Une carte « Total enregistre » portait ce message ;
                     // elle repetait un chiffre deja saisi juste au-dessus.
                     // Il vit maintenant sous le champ, et seulement quand
-                    // l'ecart existe -- c'est-a-dire rarement.
+                    // l'ecart existe, c'est-a-dire rarement.
                     errorText: _amounts.hasDrift
                         ? 'Sera enregistre '
                               '${(_amounts.storedTotal ?? 0).round()} '

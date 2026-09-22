@@ -14,7 +14,7 @@ final stockProvider = FutureProvider.family<List<StockLine>, String>((
 /// Aliment seulement.
 ///
 /// L'ecran Aliment ne sort que de l'aliment. Y montrer le materiel et les
-/// produits veterinaires allongerait la liste sans rien apporter -- et on
+/// produits veterinaires allongerait la liste sans rien apporter, et on
 /// saisit debout, dans un poulailler.
 final feedStockProvider = FutureProvider.family<List<StockLine>, String>((
   ref,
@@ -38,7 +38,7 @@ final movementsProvider =
 ///
 ///   les ARTICLES d'aliment  cote serveur, avant la limite de cinquante,
 ///                           sinon du materiel occuperait toute la liste ;
-///   les SORTIES             cote client, sur `isEntry` -- l'enum Dart
+///   les SORTIES             cote client, sur `isEntry`, l'enum Dart
 ///                           porte deja le sens, et le refaire en SQL
 ///                           donnerait deux definitions du mot « sortie ».
 ///
@@ -68,7 +68,7 @@ final feedMovementsProvider =
 ///
 /// Le filtre part au serveur. Reprendre [movementsProvider] et trier apres
 /// coup donnerait la part d'un article dans les cinquante derniers
-/// mouvements de la ferme -- soit rien du tout des qu'un autre article
+/// mouvements de la ferme, soit rien du tout des qu'un autre article
 /// bouge souvent.
 final itemMovementsProvider =
     FutureProvider.family<

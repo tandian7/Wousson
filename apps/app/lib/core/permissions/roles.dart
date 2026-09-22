@@ -22,7 +22,7 @@ enum OrgRole {
   farmManager('farm_manager'),
 
   /// Gestionnaire ferme. Fait tourner la ferme : il produit la donnee de
-  /// base -- collecte, mortalite, sortie d'aliment -- et tient les stocks
+  /// base, collecte, mortalite, sortie d'aliment, et tient les stocks
   /// et les comptes.
   farmOperator('farm_operator');
 
@@ -54,7 +54,7 @@ enum OrgRole {
   /// savoir pourquoi.
   ///
   /// LE RESPONSABLE, LUI, EST AU NIVEAU DE L'ORGANISATION. Il arbitre entre
-  /// ses fermes, en ouvre, y affecte ses equipes -- l'enfermer dans une
+  /// ses fermes, en ouvre, y affecte ses equipes, l'enfermer dans une
   /// seule lui retirerait ce qui fait son role.
   ///
   /// C'est une regle de PRODUIT, ecrite ici une fois. L'interface s'en sert

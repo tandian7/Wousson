@@ -306,7 +306,7 @@ export async function run(client) {
 
   // Sous l'identite du GESTIONNAIRE : depuis la separation des roles, lui
   // seul tient les ecritures financieres. Ce groupe verifie l'immuabilite
-  // -- un evenement ne se corrige pas, une contre-passee non plus -- et il
+  // un evenement ne se corrige pas, une contre-passee non plus, et il
   // lui faut donc une identite qui aurait le droit d'ecrire. Le tester
   // avec un role qui n'a de toute facon pas ce droit ne prouverait rien.
   await asUser(client, ids.aOperator, async () => {
@@ -507,7 +507,7 @@ export async function run(client) {
 
   // Sous l'identite d'un GESTIONNAIRE : depuis l'ADR-020, lui seul
   // enregistre une collecte. Ces tests portent sur les contraintes metier
-  // -- une par jour, idempotence, cle etrangere -- pas sur les droits ; il
+  // une par jour, idempotence, cle etrangere, pas sur les droits ; il
   // leur faut simplement une identite autorisee a ecrire.
   await asUser(client, ids.aOperator2, async () => {
     // Une collecte par jour et par ferme.

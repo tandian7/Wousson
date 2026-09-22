@@ -23,7 +23,7 @@ abstract interface class UsersRepository {
   /// [organizationId] N'EST HONORE QUE POUR L'EQUIPE PLATEFORME, et le
   /// serveur en juge seul : `create_invitation` ignore ce parametre pour
   /// tout autre appelant, au profit de sa propre organisation. Il sert a
-  /// reinviter le responsable d'un client depuis la console -- la
+  /// reinviter le responsable d'un client depuis la console, la
   /// plateforme n'appartenant a aucune organisation, sans lui la fonction
   /// refusait « aucune organisation active ».
   Future<IssuedInvitation> invite({
@@ -72,7 +72,7 @@ abstract interface class UsersRepository {
   /// `app.guard_member_self_demotion` empeche de reduire son propre acces,
   /// et `app.guard_last_active_manager` empeche de retirer le dernier
   /// responsable actif. Une organisation sans responsable serait
-  /// definitivement bloquee -- personne ne pourrait plus inviter.
+  /// definitivement bloquee, personne ne pourrait plus inviter.
   Future<void> changeRole({required String userId, required OrgRole role});
 
   /// Desactive ou reactive un membre.
@@ -133,14 +133,14 @@ class SupabaseUsersRepository implements UsersRepository {
   ///
   /// DEUX REQUETES PLUTOT QU'UNE JOINTURE POSTGREST, et c'est un choix.
   ///
-  /// La version imbriquee -- `select('..., profiles(full_name, email)')` --
+  /// La version imbriquee, `select('..., profiles(full_name, email)')`,
   /// ne chargeait rien : PostgREST ne devine pas un rapprochement, il le lit
   /// dans les cles etrangeres, et `organization_members.user_id` reference
   /// `auth.users`, pas `public.profiles`. La requete echouait sur
   /// « Could not find a relationship between 'organization_members' and
   /// 'profiles' », et l'ecran Utilisateurs restait vide pour tout le monde.
   ///
-  /// On pourrait rebrancher la cle etrangere sur `profiles` -- c'est meme la
+  /// On pourrait rebrancher la cle etrangere sur `profiles`, c'est meme la
   /// relation la plus juste. Mais l'ecran dependrait alors de la TOPOLOGIE
   /// des cles pour afficher un nom, ce qui est exactement la fragilite qui
   /// vient de le casser : une contrainte deplacee, et l'ecran retombe.
@@ -211,12 +211,12 @@ class SupabaseUsersRepository implements UsersRepository {
     // Elle est deployee. Mais un deploiement n'est pas une garantie : une
     // fonction se supprime, un projet se recree, et le repli couvre aussi
     // le reseau coupe. Sans lui, inviter quelqu'un echouerait purement et
-    // simplement -- le responsable ne pourrait constituer aucune equipe,
+    // simplement, le responsable ne pourrait constituer aucune equipe,
     // alors que PostgreSQL, lui, est pret a enregistrer l'invitation.
     //
     // Le repli appelle donc `create_invitation` directement. C'est la MEME
     // fonction que celle employee par l'Edge Function, avec les memes
-    // controles cote serveur -- elle est `security definer` et deduit
+    // controles cote serveur, elle est `security definer` et deduit
     // l'organisation de l'appelant. Rien n'est contourne : seul l'ENVOI du
     // courriel manque, et c'est dit.
     //
@@ -235,7 +235,7 @@ class SupabaseUsersRepository implements UsersRepository {
     // LE REPLI NE COUVRE QUE L'ABSENCE DE REPONSE, et cette limite est
     // tout l'objet de la structure ci-dessous. Il englobait auparavant la
     // LECTURE de la reponse : une invitation partie normalement, dont le
-    // client trebuchait a la relire, etait donc recreee -- et l'ecran
+    // client trebuchait a la relire, etait donc recreee, et l'ecran
     // annoncait un envoi manque alors que le courriel etait parti.
     final supabase.FunctionResponse reponse;
     try {
@@ -322,7 +322,7 @@ class SupabaseUsersRepository implements UsersRepository {
 
   /// Cree l'invitation sans passer par l'Edge Function.
   ///
-  /// Le lien se transmet alors a la main -- la feuille propose de le copier.
+  /// Le lien se transmet alors a la main, la feuille propose de le copier.
   /// En Guinee, c'est souvent ainsi que ca se passe de toute facon : le
   /// jeton part par messagerie instantanee, pas par courriel.
   Future<IssuedInvitation> _inviteWithoutEmail({
@@ -368,7 +368,7 @@ class SupabaseUsersRepository implements UsersRepository {
   Future<void> removeMember(String userId) async {
     // RETIRER N'EST PAS DESACTIVER. Desactiver garde le membre dans la
     // liste et se defait ; retirer le fait sortir de l'organisation. Les
-    // deux refus qui comptent -- soi-meme, dernier responsable actif --
+    // deux refus qui comptent, soi-meme, dernier responsable actif,
     // sont tenus par la fonction, pas par cet ecran.
     await _client.rpc<Map<String, Object?>>(
       'remove_member',

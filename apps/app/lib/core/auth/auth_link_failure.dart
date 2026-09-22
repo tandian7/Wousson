@@ -32,7 +32,7 @@ String? _codeIn(Map<String, String> parameters) {
 /// Message affichable pour un code d'echec.
 ///
 /// `otp_expired` couvre deux situations que GoTrue ne distingue pas : le
-/// delai depasse, et le lien deja consomme -- une nouvelle demande annule
+/// delai depasse, et le lien deja consomme, une nouvelle demande annule
 /// la precedente, et certains antivirus de messagerie ouvrent le lien
 /// avant le destinataire.
 String authLinkFailureMessage(String code) => switch (code) {

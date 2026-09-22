@@ -20,7 +20,7 @@ import '../../../shared/widgets/wousson_notification.dart';
 /// CE N'EST PAS UN ECRAN DE CONNEXION, et c'est tout l'objet de l'ADR-017.
 /// Le lien confirmait auparavant le jeton dans le navigateur, qui repartait
 /// avec une session : on cliquait sur une confirmation, on obtenait une
-/// connexion -- et l'adresse, elle, ne bougeait pas.
+/// connexion, et l'adresse, elle, ne bougeait pas.
 ///
 /// AUCUNE SESSION N'EST REQUISE. Le lien s'ouvre dans une boite aux
 /// lettres, souvent depuis un autre appareil que celui de la demande.

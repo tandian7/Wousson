@@ -8,7 +8,7 @@ import 'package:wousson/features/profile/domain/settings_tab.dart';
 /// Les rubriques de la page Parametres.
 ///
 /// CE QUI EST VERIFIE ICI, c'est que l'URL designe une rubrique et qu'un
-/// slug abime ne laisse pas un ecran vide. Le reste -- la mise en page --
+/// slug abime ne laisse pas un ecran vide. Le reste, la mise en page,
 /// se voit a l'oeil ; ceci ne se voit pas.
 void main() {
   AccessControl accessFor(OrgRole role) => AccessControl(
@@ -45,7 +45,7 @@ void main() {
 
   // UN LIEN ABIME NE CASSE RIEN. Un `?tab=` mal recopie, ou une rubrique
   // renommee depuis qu'un favori a ete pose, doit ouvrir la premiere
-  // rubrique -- jamais un panneau vide.
+  // rubrique, jamais un panneau vide.
   test('un slug inconnu ou absent retombe sur la première rubrique', () {
     expect(
       SettingsTab.resolve(null, manager, withSidebar: true),
@@ -103,7 +103,7 @@ void main() {
 
   // LA FACTURATION SUIT `billing.read`, QUE LES DEUX ROLES CLIENTS ONT.
   // Le responsable regle l'abonnement (`billing.pay`), le gestionnaire le
-  // consulte seulement -- c'est le panneau qui distingue les deux, pas sa
+  // consulte seulement, c'est le panneau qui distingue les deux, pas sa
   // presence dans la colonne.
   //
   // Ce test avait un role sans `billing.read` a lui opposer : l'agent

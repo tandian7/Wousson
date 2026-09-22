@@ -34,7 +34,7 @@ import 'livestock_providers.dart';
 ///
 /// LA SORTIE EST PLAFONNEE PAR L'EFFECTIF. On ne transfere pas plus de
 /// poules qu'il n'y en a : le serveur laisserait passer, et l'effectif
-/// deviendrait negatif -- ce qui n'a aucun sens et fausse le taux de ponte
+/// deviendrait negatif, ce qui n'a aucun sens et fausse le taux de ponte
 /// de toute la ferme.
 class LivestockMovementSheet extends ConsumerStatefulWidget {
   const LivestockMovementSheet({
@@ -67,7 +67,7 @@ class _LivestockMovementSheetState
   /// La ferme qui recoit. Ne concerne que le transfert.
   ///
   /// LA DESTINATION EST UN CHAMP, PAS UNE NOTE. Elle etait demandee dans
-  /// « Ferme de destination, transporteur, motif » -- du texte libre, que
+  /// « Ferme de destination, transporteur, motif », du texte libre, que
   /// rien ne reliait a une ferme reelle. Les poules partaient de nulle
   /// part vers nulle part, et l'effectif de l'organisation baissait sans
   /// explication.
@@ -433,7 +433,7 @@ class _DateField extends StatelessWidget {
 /// Ecran commun aux arrivages et aux transferts.
 ///
 /// UN SEUL ECRAN, DEUX SENS. Arrivages et Mouvements posent la meme
-/// question -- qu'est-ce qui est entre ou sorti, et quand -- et se lisent
+/// question, qu'est-ce qui est entre ou sorti, et quand, et se lisent
 /// de la meme facon. Les ecrire deux fois donnerait deux endroits ou
 /// corriger la meme chose.
 class LivestockEventList extends ConsumerStatefulWidget {
@@ -633,7 +633,7 @@ class _EventRow extends StatelessWidget {
               children: <Widget>[
                 Text(
                   withCategory
-                      ? '${_describe(event)} · ${event.category.label}'
+                      ? '${_describe(event)}, ${event.category.many}'
                       : _describe(event),
                   style: theme.textTheme.bodyMedium,
                 ),
@@ -698,8 +698,8 @@ class ArrivalsScreen extends StatelessWidget {
 
 /// Mouvements : les transferts entre fermes.
 ///
-/// UN SEUL BOUTON, ET IL PART D'ICI. La liste montre les deux sens --
-/// depart et arrivee -- mais on n'enregistre qu'un envoi, depuis la ferme
+/// UN SEUL BOUTON, ET IL PART D'ICI. La liste montre les deux sens,
+/// depart et arrivee, mais on n'enregistre qu'un envoi, depuis la ferme
 /// qu'on regarde vers une autre. Le serveur ecrit les deux cotes ensemble.
 ///
 /// L'ARRIVEE NE SE SAISIT PLUS A LA MAIN, et c'est ce qui change tout.

@@ -10,10 +10,10 @@ import 'package:wousson/features/livestock/domain/livestock_category.dart';
 ///
 /// Deux proprietes, et elles ne se voient pas a la lecture de l'ecran :
 ///
-///   1. il ne montre QUE des sorties -- une reception du gestionnaire n'a
+///   1. il ne montre QUE des sorties, une reception du gestionnaire n'a
 ///      rien a faire dans « qu'ai-je distribue » ;
 ///   2. il ne demande QUE les articles d'aliment, et il les demande au
-///      serveur -- filtrer apres coup laisserait la limite de cinquante
+///      serveur, filtrer apres coup laisserait la limite de cinquante
 ///      tomber sur du materiel, et l'ecran montrerait une liste vide alors
 ///      que de l'aliment est sorti ce matin.
 void main() {

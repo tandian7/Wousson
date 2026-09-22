@@ -61,7 +61,7 @@ class ShellRouteSpec {
   ///
   /// LE MARQUEUR DOIT RESTER OU L'UTILISATEUR CROIT ETRE. Ouvrir le detail
   /// des ventes depuis l'onglet Finances faisait sauter le marqueur sur
-  /// Effectif -- le premier onglet -- parce que `/sales` ne correspondait a
+  /// Effectif, le premier onglet, parce que `/sales` ne correspondait a
   /// aucun onglet et que la coquille repliait alors sur l'indice zero. On
   /// se retrouvait « dans Effectif » en lisant des ventes.
   ///
@@ -85,7 +85,7 @@ class ShellRouteSpec {
   /// Ecran sans parametre : le cas courant.
   final Widget Function()? builder;
 
-  /// Ecran qui lit un segment de son chemin -- `/organizations/:id`.
+  /// Ecran qui lit un segment de son chemin, `/organizations/:id`.
   ///
   /// SEPARE DU BUILDER ORDINAIRE, pour que les vingt-cinq autres routes
   /// n'aient pas a declarer une map qu'elles n'emploient jamais.
@@ -144,8 +144,8 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // ecran-ci est la console de support de la plateforme. Les gater sur la
   // meme permission ferait apparaitre « Support » chez un client.
   //
-  // TODO(PRODUCTION): le journal d'activite cote client — « qui a saisi
-  // quoi, quand, depuis quel appareil » — reste a construire. Il portera
+  // TODO(PRODUCTION): le journal d'activite cote client, « qui a saisi
+  // quoi, quand, depuis quel appareil », reste a construire. Il portera
   // `audit.read`, qui n'a aujourd'hui aucun ecran.
   // Annuaire de PLATEFORME : toutes les fermes, toutes organisations
   // confondues. A ne pas confondre avec `/farms`, l'ecran du responsable
@@ -183,8 +183,8 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   //
   // Ce qu'elle portait et qui n'a pas de nouveau foyer : la consommation
   // d'aliment par poule et le stock disponible cote responsable. Les deux
-  // se lisent toujours en base -- `feed_by_period` et `inventory_levels`
-  // n'ont pas bouge -- mais plus aucun ecran ne les affiche pour lui.
+  // se lisent toujours en base, `feed_by_period` et `inventory_levels`
+  // n'ont pas bouge, mais plus aucun ecran ne les affiche pour lui.
   ShellRouteSpec(
     path: '/production',
     title: 'Production',
@@ -277,8 +277,8 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // telephone ces deux ecrans s'ouvrent depuis « Autres fonctionnalites »,
   // donc depuis Compte, ou le marqueur doit rester : c'est litteralement
   // d'ou l'on vient. Les rattacher a Effectif les faisait disparaitre de
-  // cette liste -- `extrasFor` ecarte ce dont l'onglet parent est deja
-  // dans la barre -- et l'ecran Effectif ne les propose plus.
+  // cette liste, `extrasFor` ecarte ce dont l'onglet parent est deja
+  // dans la barre, et l'ecran Effectif ne les propose plus.
   //
   // Sur grand ecran rien ne change : la sidebar les porte nommement sous
   // Cheptel, et le marqueur suit la correspondance directe.
@@ -309,8 +309,8 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     parentTab: '/finance',
   ),
   // `reports.read` et NON `finance.close` : le bilan se LIT sans pouvoir
-  // etre arrete. Le gestionnaire n'a ni l'un ni l'autre -- il a Ventes et
-  // Depenses, qui sont ses gestes -- mais le jour ou un role lirait les
+  // etre arrete. Le gestionnaire n'a ni l'un ni l'autre, il a Ventes et
+  // Depenses, qui sont ses gestes, mais le jour ou un role lirait les
   // resultats sans prononcer la cloture, l'ecran doit tenir sans lui. Le
   // bouton, lui, est gouverne a l'interieur sur `finance.close`.
   ShellRouteSpec(

@@ -16,7 +16,7 @@ import '../domain/farm.dart';
 /// SON PERIMETRE, PAS L'ANNUAIRE. La liste vient de `accessibleFarms()`,
 /// donc de ce que les politiques RLS laissent passer : un responsable voit
 /// les fermes de SON organisation, jamais celles du voisin. Aucun filtre
-/// n'est pose ici -- l'ajouter laisserait croire que c'est lui qui protege,
+/// n'est pose ici, l'ajouter laisserait croire que c'est lui qui protege,
 /// et masquerait une faille de policy au lieu de la reveler.
 ///
 /// LA FERME COURANTE EST MARQUEE. C'est elle que lisent tous les autres
@@ -28,8 +28,8 @@ import '../domain/farm.dart';
 /// policy : le droit existait sans le geste, aucun ecran ne le proposait.
 ///
 /// LA DECISION EST PRISE, ce n'est plus une etape en attente. Une ferme
-/// neuve doit etre MISE EN SERVICE -- effectif de depart, perimetre,
-/// membres -- sans quoi elle entre dans les moyennes de l'organisation
+/// neuve doit etre MISE EN SERVICE, effectif de depart, perimetre,
+/// membres, sans quoi elle entre dans les moyennes de l'organisation
 /// avec un effectif nul et un taux de ponte inexistant. Ce n'est pas un
 /// formulaire a deux champs, et c'est Wousson qui s'en charge depuis sa
 /// console.

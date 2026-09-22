@@ -78,7 +78,7 @@ abstract final class AppConfig {
   /// legales et les notes de plateforme : ces textes n'ont qu'un seul
   /// exemplaire, dans `apps/web`. Voir `core/links/public_site.dart`.
   ///
-  /// Publique par nature -- c'est une adresse qu'on lit dans un navigateur.
+  /// Publique par nature, c'est une adresse qu'on lit dans un navigateur.
   static const String publicSiteUrl = String.fromEnvironment(
     'PUBLIC_SITE_URL',
     defaultValue: 'https://wousson.com',
@@ -91,7 +91,7 @@ abstract final class AppConfig {
   /// « Copier le lien », et le destinataire recevait une suite hexadecimale
   /// dont il ne pouvait rien faire.
   ///
-  /// Publique par nature -- c'est l'adresse qu'on lit dans la barre du
+  /// Publique par nature, c'est l'adresse qu'on lit dans la barre du
   /// navigateur en se servant du produit.
   static const String appUrl = String.fromEnvironment(
     'APP_URL',

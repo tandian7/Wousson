@@ -5,8 +5,8 @@
 // liste, chacune de son cote, a partir du seul secret `APP_URL`. Ce secret
 // a derive : le 4 septembre 2026, aucune des trois ne repondait
 // d'`Access-Control-Allow-Origin` a `https://app.wousson.com`. Le
-// navigateur bloquait donc toutes les reponses -- invitation, demande de
-// reinitialisation, changement de mot de passe -- sans qu'aucune fonction
+// navigateur bloquait donc toutes les reponses, invitation, demande de
+// reinitialisation, changement de mot de passe, sans qu'aucune fonction
 // ne soit en faute, et sans que rien dans le depot ne puisse le dire.
 //
 // L'ORIGINE DU PRODUIT N'EST PAS UN SECRET. C'est une adresse qu'on lit
@@ -16,7 +16,7 @@
 //
 // LA LISTE FERMEE VIENT D'UN AUDIT (M-5). `invite-user` repondait `*` a
 // tout le monde. L'autorisation reelle venait du JWT, donc l'exploitation
-// supposait un jeton deja vole -- mais rien ne justifiait d'ouvrir
+// supposait un jeton deja vole, mais rien ne justifiait d'ouvrir
 // l'invocation a n'importe quelle origine.
 
 /** L'application, en production. C'est la que menent les liens envoyes. */
@@ -61,7 +61,7 @@ const ORIGINES = new Set(
  * plutot que d'en renvoyer un qui autorise.
  *
  * Sans en-tete `Origin`, la requete ne vient pas d'un navigateur : curl, un
- * script, un client mobile. Il n'y a rien a autoriser, et rien a refuser --
+ * script, un client mobile. Il n'y a rien a autoriser, et rien a refuser,
  * le CORS n'est pas un controle d'acces, c'est une regle de navigateur.
  *
  * `Vary: Origin` est indispensable des lors que l'en-tete depend de la
@@ -89,11 +89,11 @@ export function cors(request: Request): Record<string, string> {
  *
  * UN LIEN DE COURRIEL NE PEUT PAS POINTER SUR LOCALHOST. Son destinataire
  * l'ouvre sur son telephone, ou `http://localhost:8080` designe son propre
- * appareil -- et rien n'y ecoute.
+ * appareil, et rien n'y ecoute.
  *
  * C'est pourtant ce que `APP_URL` valait le 4 septembre 2026. GoTrue
  * n'honore qu'une redirection de sa liste : il deposait donc l'invite sur
- * la Site URL, c'est-a-dire l'accueil, ou il lisait « Aucun acces » -- son
+ * la Site URL, c'est-a-dire l'accueil, ou il lisait « Aucun acces », son
  * invitation jamais acceptee, et rien nulle part pour dire pourquoi.
  *
  * Une adresse locale n'est retenue que si le BACKEND est local lui aussi.

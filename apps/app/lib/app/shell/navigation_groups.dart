@@ -8,14 +8,14 @@ import 'shell_routes.dart';
 /// A qui un domaine s'adresse.
 ///
 /// LA PERMISSION NE SUFFIT PAS A SEPARER LES DEUX MONDES. L'equipe
-/// plateforme possede `users.manage` -- il lui faut designer le
-/// responsable d'une ferme -- exactement comme un responsable client. Le
+/// plateforme possede `users.manage`, il lui faut designer le
+/// responsable d'une ferme, exactement comme un responsable client. Le
 /// filtrage par permission lui montrait donc « Utilisateurs », l'ecran
 /// d'equipe d'une organisation, alors qu'elle n'appartient a aucune.
 ///
 /// L'ADR-004 est claire : l'administrateur Wousson n'est pas un
 /// utilisateur d'organisation. Ce qui l'en distingue n'est pas un droit,
-/// c'est un PERIMETRE -- et un perimetre se declare.
+/// c'est un PERIMETRE, et un perimetre se declare.
 enum NavigationScope {
   /// Ce que fait une ferme : cheptel, production, stocks, finances,
   /// equipe.
@@ -57,7 +57,7 @@ class NavigationGroup {
 ///
 /// Declaree une seule fois, pour TOUS les roles : c'est la carte du
 /// produit, pas celle d'un metier. Le filtrage par permission fait le reste
-/// -- un gestionnaire n'y verra ni marges ni utilisateurs, sans qu'aucun
+/// un gestionnaire n'y verra ni marges ni utilisateurs, sans qu'aucun
 /// role ne soit nomme ici.
 ///
 /// Chaque entree pointe vers une route de `shell_routes.dart` et reprend sa
@@ -74,7 +74,7 @@ abstract final class NavigationGroups {
     // dimensions ; le responsable a desormais Effectif, Finances et
     // Production, qui repondent chacun a une question au lieu de les
     // empiler. « Activite » listait la collecte manquante, le stock sous
-    // le seuil et la creance en retard -- exactement ce que la cloche des
+    // le seuil et la creance en retard, exactement ce que la cloche des
     // notifications signale, et depuis la meme donnee.
     //
     // Les routes et les ecrans sont partis avec les entrees : une route
@@ -196,7 +196,7 @@ abstract final class NavigationGroups {
           // `reports.read` alors que la ROUTE exige `finance.read`, plus
           // large : c'est l'ecran de synthese du responsable, celui dont
           // chaque indicateur ouvre un detail. Le gestionnaire a Ventes et
-          // Depenses, qui sont ses deux gestes -- une synthese de plus
+          // Depenses, qui sont ses deux gestes, une synthese de plus
           // n'ajouterait rien a sa journee.
           permission: Permissions.reportsRead,
         ),
@@ -245,7 +245,7 @@ abstract final class NavigationGroups {
           // `finance.close` : l'entree de menu designe le GESTE d'arreter
           // un mois, comme « Ventes » designe celui de vendre. Un role qui
           // lirait le bilan sans pouvoir le clore atteindrait quand meme
-          // l'ecran -- la route, elle, ne demande que `reports.read`.
+          // l'ecran, la route, elle, ne demande que `reports.read`.
           permission: Permissions.financeClose,
           // Cloturer se va chercher une fois par mois, a une date qu'on
           // decide : ce n'est pas un chiffre qu'on croise en passant, donc
@@ -258,7 +258,7 @@ abstract final class NavigationGroups {
     // La STRUCTURE d'une organisation : ses fermes, ses comptes.
     //
     // Separe de « Plateforme » a dessein. Un responsable client possede
-    // `farms.create` sur SES fermes -- c'est dans sa matrice, et c'est
+    // `farms.create` sur SES fermes, c'est dans sa matrice, et c'est
     // legitime. Les deux entrees reunies sous le titre « Plateforme » lui
     // auraient fait croire qu'il touche a la console interne de Wousson.
     // Le groupe doit nommer ce que l'utilisateur fait, pas d'ou vient le
@@ -350,7 +350,7 @@ List<NavigationGroup> groupsFor(AccessControl access) {
   final visible = <NavigationGroup>[];
 
   // DEUX MONDES QUI NE SE CROISENT PAS. L'equipe plateforme ne voit aucun
-  // domaine client -- ni cheptel, ni production, ni equipe d'organisation.
+  // domaine client, ni cheptel, ni production, ni equipe d'organisation.
   // Un client ne voit aucun domaine plateforme. Ce n'est pas une question
   // de droits : c'est que ces ecrans ne parlent pas de son travail.
   final wanted = access.scope.isPlatformAdmin && access.scope.isSignedIn
@@ -382,7 +382,7 @@ List<NavigationGroup> groupsFor(AccessControl access) {
 /// C'est ce qui garantit, PAR CONSTRUCTION, la promesse de
 /// `docs/architecture.md` : « le metier reste identique quelle que soit la
 /// taille d'ecran, seule l'UI change ». Un ecran atteignable depuis la
-/// sidebar l'est aussi depuis un telephone -- en deux touches au lieu
+/// sidebar l'est aussi depuis un telephone, en deux touches au lieu
 /// d'une, mais il l'est.
 ///
 /// Une liste ecrite a la main a ete essayee puis abandonnee : elle montrait
@@ -396,7 +396,7 @@ List<AppTab> extrasFor(AccessControl access) {
   return <AppTab>[
     for (final group in groupsFor(access))
       for (final entry in group.entries)
-        // UN ECRAN RATTACHE A UN ONGLET N'EST PAS UN « AUTRE » -- A
+        // UN ECRAN RATTACHE A UN ONGLET N'EST PAS UN « AUTRE », A
         // CONDITION QUE CE ROLE AIT L'ONGLET. Le repeter donnait a un
         // responsable six entrees dont quatre menaient a ce qu'il avait
         // deja sous la main. Mais un gestionnaire n'a pas d'onglet

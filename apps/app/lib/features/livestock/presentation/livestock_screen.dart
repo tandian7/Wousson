@@ -23,7 +23,7 @@ import 'livestock_providers.dart';
 /// PREMIER ONGLET DU RESPONSABLE. C'est la question qui precede toutes les
 /// autres : un cheptel qui fond invalide le taux de ponte comme la marge.
 /// L'ecran sert aussi au gestionnaire, qui l'atteint depuis sa fiche
-/// Compte -- un seul ecran, deux chemins, aucun duplicata.
+/// Compte, un seul ecran, deux chemins, aucun duplicata.
 ///
 /// DEUX CHOSES, ET RIEN D'AUTRE : l'effectif du moment, et le taux de
 /// mortalite, par categorie. L'ecran ne renvoie vers aucun autre ; Arrivages et
@@ -33,7 +33,7 @@ import 'livestock_providers.dart';
 ///
 /// L'EFFECTIF EST UN ETAT, LE RESTE EST UN FLUX. Le nombre de poules
 /// presentes ne depend d'aucune periode : c'est vrai maintenant. Les
-/// mouvements et le taux de mortalite, eux, se comptent sur une duree --
+/// mouvements et le taux de mortalite, eux, se comptent sur une duree,
 /// ici le mois en cours, et l'ecran le dit plutot que de laisser deviner.
 ///
 /// LA FERME PORTE LE CHEPTEL (ADR-009). Il n'y a ni lot ni batiment : ce
@@ -46,7 +46,7 @@ import 'livestock_providers.dart';
 /// prevenir.
 ///
 /// Aucun effectif n'est stocke. Le nombre affiche ici vient de la vue
-/// `farm_populations`, somme des evenements — `ADR-003`.
+/// `farm_populations`, somme des evenements, `ADR-003`.
 class LivestockScreen extends ConsumerWidget {
   const LivestockScreen({super.key});
 
@@ -81,8 +81,8 @@ class LivestockScreen extends ConsumerWidget {
 
       data: (current) {
         // Effectif nul ET aucun mouvement : la ferme n'a jamais recu de
-        // poules. Effectif nul APRES des mouvements, c'est autre chose --
-        // un cheptel entierement sorti — et cela se dit differemment.
+        // poules. Effectif nul APRES des mouvements, c'est autre chose,
+        // un cheptel entierement sorti, et cela se dit differemment.
         final hasHistory =
             (events.value ?? const <LivestockEvent>[]).isNotEmpty;
 
@@ -333,7 +333,7 @@ class _MovementList extends StatelessWidget {
       LivestockEventType.layingStartIn => 'Mise en ponte',
     };
 
-    final tagged = withCategory ? '$label · ${event.category.label}' : label;
+    final tagged = withCategory ? '$label, ${event.category.many}' : label;
     final notes = event.notes;
     return notes == null || notes.isEmpty ? tagged : '$tagged : $notes';
   }

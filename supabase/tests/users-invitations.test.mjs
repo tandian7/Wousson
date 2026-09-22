@@ -66,7 +66,7 @@ export async function run(client) {
   // de membre. PostgREST ne devine pas un rapprochement : il le lit dans les
   // cles etrangeres, et `organization_members.user_id` reference
   // `auth.users`, pas `public.profiles`. Aucun chemin n'existait, la requete
-  // echouait, et rien ne s'affichait -- sans qu'aucune donnee soit en cause.
+  // echouait, et rien ne s'affichait, sans qu'aucune donnee soit en cause.
   //
   // L'ecran lit desormais les profils separement. Ce qui suit verifie que
   // cette seconde lecture rend bien ce qu'il faut, et RIEN DE PLUS : c'est
@@ -110,13 +110,13 @@ export async function run(client) {
   // EST une ferme, et `app.current_user_farm_ids()` le lit dans
   // `farm_members`. Sans rattachement, cette liste est vide, RLS ne leur
   // accorde aucune ligne, et ils ouvrent un produit entierement vide sans
-  // comprendre pourquoi -- un silence, pas un refus lisible.
+  // comprendre pourquoi, un silence, pas un refus lisible.
   //
   // Le responsable, lui, arbitre ENTRE ses fermes. Le rattacher a une seule
   // le DIMINUERAIT : il perdrait la lecture des autres.
   //
   // L'interface demande deja la ferme a l'invitation. Elle ne peut pas le
-  // garantir -- un appel direct passerait a cote. C'est le trigger
+  // garantir, un appel direct passerait a cote. C'est le trigger
   // `invitations_scope_guard` qui tient la regle.
 
   await asUser(client, ids.aManager, async () => {
@@ -560,7 +560,7 @@ export async function run(client) {
   // ===================================================================
   //
   // CE GROUPE REJOUE CE QUE VIT L INVITE, et il existe parce que le
-  // symptome etait toujours le meme -- « Aucun acces » -- quelle que soit
+  // symptome etait toujours le meme, « Aucun acces », quelle que soit
   // l etape qui avait manque. Chaque parcours va donc jusqu au CONTEXTE :
   // c est lui que le routeur lit pour choisir un ecran d accueil, et un
   // contexte sans organisation est exactement ce qui produit cet ecran.
@@ -659,7 +659,7 @@ export async function run(client) {
   // --- Parcours 2 : le responsable constitue son equipe -----------------
   //
   // Le seul role de terrain depuis l'ADR-020, et le seul qui se rattache
-  // a une ferme -- le point qui decide de tout dans ce parcours.
+  // a une ferme, le point qui decide de tout dans ce parcours.
   for (const [role, libelle] of [
     ['farm_operator', 'gestionnaire de ferme'],
   ]) {
@@ -711,7 +711,7 @@ export async function run(client) {
     });
 
     // HORS IMPERSONATION : `invitations` est reservee au responsable, un
-    // gestionnaire qui la lirait n obtiendrait aucune ligne -- pas parce que la
+    // gestionnaire qui la lirait n obtiendrait aucune ligne, pas parce que la
     // lecture aurait consomme l invitation, mais parce que RLS la lui
     // cache. On la relit donc avec le role de session.
     const encorePending = await client.query(

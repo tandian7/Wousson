@@ -68,7 +68,7 @@ function absentes(paires: [string, string | undefined][]): string[] {
  * Ce qui manque pour agir sans utilisateur : un webhook, une tache.
  *
  * LA CLE PUBLIABLE N'Y FIGURE PAS. L'exiger ferait repondre 503 a un
- * webhook parfaitement capable de travailler -- il n'a personne au nom de
+ * webhook parfaitement capable de travailler, il n'a personne au nom de
  * qui agir.
  */
 export function missingServer(): string[] {

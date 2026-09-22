@@ -21,13 +21,13 @@ import 'stock_format.dart';
 /// Stocks : articles, niveaux, mouvements.
 ///
 /// LE NIVEAU N'EST PAS STOCKE. Il vient de la vue `inventory_levels`, somme
-/// des mouvements -- meme regle que l'effectif du cheptel (ADR-003). Un
+/// des mouvements, meme regle que l'effectif du cheptel (ADR-003). Un
 /// compteur derive au premier mouvement contre-passe.
 ///
 /// UNE LIGNE PAR ARTICLE. Une ferme tient couramment plusieurs dizaines de
 /// references : en cartes, on en voyait quatre par ecran et il fallait
 /// defiler pour savoir s'il manquait quelque chose. L'ecran repond d'abord
-/// a « qu'est-ce qui est sous le seuil » -- une question qui se lit en
+/// a « qu'est-ce qui est sous le seuil », une question qui se lit en
 /// balayant une colonne.
 ///
 /// LA SAISIE VIT DANS LE DETAIL : panneau lateral quand la largeur le
@@ -455,7 +455,7 @@ const double _dropdownWidth = 176;
 ///
 /// DEUX BARRES, LES MEMES FILTRES. Sur telephone, trois commandes cote a
 /// cote ne tiennent pas : la recherche garde la ligne, et le reste part
-/// derriere un bouton. Les valeurs, elles, restent celles de l'ecran --
+/// derriere un bouton. Les valeurs, elles, restent celles de l'ecran,
 /// une seule source, deux presentations.
 ///
 /// LE COMMUTATEUR EST RESERVE A LA BARRE LARGE. Sur telephone, il dirait
@@ -634,7 +634,7 @@ class _FilterBar extends StatelessWidget {
 ///
 /// LES DEUX CHOIX VIVENT DANS L'ECRAN, pas ici : la feuille les repercute
 /// aussitot. Garder une copie locale jusqu'a un bouton « Appliquer »
-/// donnerait deux verites -- celle qu'on lit derriere la feuille et celle
+/// donnerait deux verites, celle qu'on lit derriere la feuille et celle
 /// qu'on vient de toucher.
 class _FiltersSheet extends StatelessWidget {
   const _FiltersSheet({
@@ -955,7 +955,7 @@ class _StockRow extends StatelessWidget {
                 width: _thresholdWidth,
                 child: Text(
                   threshold == null
-                      ? '—'
+                      ? 'Aucun seuil'
                       : '${formatStockAmount(threshold)} '
                             '${stockUnitLabel(line.item.unit)}',
                   maxLines: 1,
@@ -1057,7 +1057,7 @@ class _Quantity extends StatelessWidget {
         children: <InlineSpan>[
           TextSpan(
             // Un stock pas encore lu n'est pas un stock vide.
-            text: quantity == null ? '—' : formatStockAmount(quantity),
+            text: quantity == null ? 'Inconnu' : formatStockAmount(quantity),
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w600,
               color: low ? WoussonColors.redAccent : WoussonColors.bluePrimary,

@@ -4,7 +4,7 @@
 // utilise le flux PKCE : `resetPasswordForEmail` cree un etat de flux et
 // GoTrue range alors le jeton prefixe `pkce_`. Le verifier suppose le
 // `code_verifier`, qui vit dans le navigateur AYANT FAIT LA DEMANDE. Un
-// serveur ne peut donc pas verifier un tel jeton -- et c'est justement ce
+// serveur ne peut donc pas verifier un tel jeton, et c'est justement ce
 // que `reset-password` doit faire pour n'ouvrir aucune session.
 //
 // Le client JS, lui, est en flux implicite par defaut : le jeton range est
@@ -15,7 +15,7 @@
 // AUCUN COURRIEL N'EST ENVOYE D'ICI. C'est GoTrue qui envoie, par le SMTP
 // configure au niveau du projet. Cette fonction ne fait que demander.
 //
-// CE QU'ELLE OUVRE, ET CE QU'ELLE N'OUVRE PAS. Elle repond sans JWT --
+// CE QU'ELLE OUVRE, ET CE QU'ELLE N'OUVRE PAS. Elle repond sans JWT,
 // quelqu'un qui a oublie son mot de passe n'a pas de session. N'importe
 // qui peut donc declencher l'envoi d'un courriel a une adresse
 // quelconque : exactement ce que permet deja `/auth/v1/recover`, ouvert

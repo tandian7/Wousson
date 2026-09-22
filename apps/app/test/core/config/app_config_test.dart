@@ -5,7 +5,7 @@ void main() {
   group('AppConfig', () {
     // `APP_ENV` est lu a la compilation : ce test visait le defaut du code
     // et mesurait la configuration du build. Il echouait donc en CI, qui
-    // passe la configuration livree -- APP_ENV=production -- et il n avait
+    // passe la configuration livree, APP_ENV=production, et il n avait
     // jamais ete vert depuis le premier commit.
     test('un environnement non renseigné donne local', () {
       expect(AppEnvironment.fromName(''), AppEnvironment.local);

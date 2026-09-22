@@ -4,7 +4,7 @@
 // seulement ceux que l'utilisateur lit. Ce qu'il ne touche jamais : les
 // cles de base (`wireName`), les chemins de route, les noms de colonne,
 // les variables d'environnement et les messages que PostgreSQL redige en
-// anglais -- ceux-la sont compares octet pour octet.
+// anglais, ceux-la sont compares octet pour octet.
 //
 // Le vocabulaire vit dans `vocabulaire.mjs`, partage avec les messages du
 // serveur. Ecrit avec --write, sinon rend un rapport et ne modifie rien.
@@ -24,8 +24,8 @@ function technique(s) {
   if (INTOUCHABLE.has(s) || GARDER.has(s)) return true;
   if (/^[a-z0-9_]+$/.test(s)) return true; // cle, wireName
   // Une variable d'environnement porte un tiret bas. Sans cette condition,
-  // « DEPENSES » -- un en-tete de colonne passe en majuscules par le code
-  // -- serait pris pour une cle et resterait seul sans accent.
+  // « DEPENSES », un en-tete de colonne passe en majuscules par le code
+  // serait pris pour une cle et resterait seul sans accent.
   if (/^[A-Z0-9]+(_[A-Z0-9]+)+$/.test(s)) return true;
   // Un chemin de fichier, meme construit par interpolation :
   // `${Directory.current.path}/../web/src/content/legal.ts`.

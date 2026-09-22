@@ -5,12 +5,12 @@
 /// PostgrestException(message: new row violates row-level security policy
 /// for table "expenses", code: 42501, details: Failing row contains (...)) ».
 /// Deux problemes dans la meme ligne. L'exploitant ne comprend rien, et le
-/// champ `details` de PostgreSQL recopie la ligne refusee -- donc des
-/// valeurs reelles -- a l'ecran.
+/// champ `details` de PostgreSQL recopie la ligne refusee, donc des
+/// valeurs reelles, a l'ecran.
 ///
 /// LA REGLE TIENT EN UNE PHRASE : un message ecrit par une fonction de ce
 /// projet s'affiche, un message ecrit par PostgreSQL se remplace. Ce n'est
-/// pas le code SQLSTATE qui les separe -- `42501` porte aussi bien un refus
+/// pas le code SQLSTATE qui les separe, `42501` porte aussi bien un refus
 /// RLS anonyme que « abonnement echu : la saisie est suspendue », et perdre
 /// la seconde phrase priverait l'exploitant de la seule information qui lui
 /// permette d'agir. Voir [_ecritParPostgres] pour ce qui les distingue.
@@ -63,8 +63,8 @@ class Failure {
 
 /// Traduit une erreur en quelque chose de lisible.
 ///
-/// `action` decrit au passe ce qui a echoue -- « La depense n a pas pu etre
-/// enregistree. » -- ponctuation comprise. Le message final le reprend et y
+/// `action` decrit au passe ce qui a echoue, « La depense n a pas pu etre
+/// enregistree. », ponctuation comprise. Le message final le reprend et y
 /// ajoute la cause, jamais la trace.
 Failure describeFailure(Object error, {required String action}) {
   final technical = error.toString();
@@ -149,7 +149,7 @@ Failure _inattendu(String action, String technical) => Failure(
 /// `new row violates row-level security policy for table "expenses"`,
 /// `duplicate key value violates unique constraint "invitations_email_key"`,
 /// `null value in column "amount" of relation "sales"`. Les fonctions de ce
-/// projet n'ecrivent jamais de guillemet double -- elles parlent francais et
+/// projet n'ecrivent jamais de guillemet double, elles parlent francais et
 /// ne nomment aucune table.
 ///
 /// Restent les rares messages sans nom d'objet : `permission denied to set

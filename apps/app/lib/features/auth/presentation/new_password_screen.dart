@@ -20,7 +20,7 @@ import '../../../shared/widgets/wousson_text_field.dart';
 /// DEUX CHEMINS, ET LE PREMIER EST LE BON. Avec un jeton dans l'adresse,
 /// rien n'est verifie ici : le jeton part vers l'Edge Function, qui ecrit
 /// le mot de passe et ferme toutes les sessions. Aucune session n'est
-/// ouverte dans le navigateur -- c'est l'ADR-014.
+/// ouverte dans le navigateur, c'est l'ADR-014.
 ///
 /// Sans jeton, l'ecran retombe sur la session ouverte par un ancien lien.
 /// Ce chemin sert le temps que les courriels deja partis expirent.

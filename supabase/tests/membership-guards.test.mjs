@@ -238,7 +238,7 @@ export async function run(client) {
   // `public.org_role` contient toujours `field_agent` : `audit_log`
   // porte des lignes qui le nomment, et un journal n'efface pas ce qui
   // etait vrai. La valeur reste donc ACCEPTEE PAR LE TYPE, ce qui rend ce
-  // garde-fou necessaire -- sans lui, un appel direct recreerait un compte
+  // garde-fou necessaire, sans lui, un appel direct recreerait un compte
   // qu'aucune policy ne reconnait, donc un produit vide sans message.
   //
   // Le refus doit valoir sur les deux chemins : l'appartenance et

@@ -13,7 +13,7 @@
 // cle serveur. C'est ce qui fait qu'elle ne peut pas ouvrir une intention
 // chez le voisin : `start_subscription_checkout` lit `auth.uid()` et exige
 // le role responsable, exactement comme si l'application l'avait appelee
-// directement. La cle serveur ne sert qu'a une chose ici -- enregistrer
+// directement. La cle serveur ne sert qu'a une chose ici, enregistrer
 // l'adresse rendue par le fournisseur.
 
 import { APP_ORIGIN, cors } from '../_shared/origins.ts';
@@ -108,7 +108,7 @@ Deno.serve(async (request) => {
   if (error) {
     console.error(`start_subscription_checkout : ${error.code} ${error.message}`);
     // `42501` vient du controle de role, `22023` d'une offre ou d'un
-    // fournisseur qui ne convient pas -- et son message est ecrit pour
+    // fournisseur qui ne convient pas, et son message est ecrit pour
     // etre lu : « PayPal ne regle pas en GNF. »
     if (error.code === '42501') {
       return fail(Code.forbidden, error.message, 403);

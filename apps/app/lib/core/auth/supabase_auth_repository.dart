@@ -70,7 +70,7 @@ class SupabaseAuthRepository implements AuthRepository {
   ///
   /// Le SDK Dart est en flux PKCE : `resetPasswordForEmail` range un jeton
   /// prefixe `pkce_`, que seul le navigateur ayant fait la demande peut
-  /// verifier -- il detient le `code_verifier`. Un serveur ne le peut pas,
+  /// verifier, il detient le `code_verifier`. Un serveur ne le peut pas,
   /// et c'est justement ce que `reset-password` doit faire pour n'ouvrir
   /// aucune session. La demande passe donc par le serveur, dont le client
   /// JS est en flux implicite et range un condensat nu.

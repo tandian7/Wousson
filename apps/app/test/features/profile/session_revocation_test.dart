@@ -22,7 +22,7 @@ import 'package:wousson/features/profile/presentation/settings/security_panel.da
 ///
 /// CE FICHIER FIGE LE COMPORTEMENT REEL plutot que de le supposer : GoTrue
 /// v2.196 ne ferme pas les autres sessions lors d'un changement de mot de
-/// passe, et l'application ne s'en remet pas a lui -- elle le demande.
+/// passe, et l'application ne s'en remet pas a lui, elle le demande.
 class _AuthEspion implements AuthRepository {
   int motsDePasseChanges = 0;
   int autresSessionsFermees = 0;

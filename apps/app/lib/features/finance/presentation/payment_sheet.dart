@@ -21,7 +21,7 @@ import 'finance_providers.dart';
 ///
 /// LE MONTANT N'EST PAS PLAFONNE AU RESTE DU. Un client peut payer d'avance,
 /// ou arrondir a la hausse. Refuser le trop-percu obligerait a mentir sur ce
-/// qui est reellement entre en caisse -- et la caisse, elle, ne ment pas.
+/// qui est reellement entre en caisse, et la caisse, elle, ne ment pas.
 ///
 /// LA DEVISE EST CELLE DE LA VENTE, et PostgreSQL le verrouille par une cle
 /// etrangere : un reglement en euros sur une vente en francs guineens est
@@ -179,7 +179,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
             if (settled)
               // RIEN A ENCAISSER, DONC PAS DE FORMULAIRE. Le laisser
               // ouvert inviterait a un reglement que le serveur refuserait
-              // -- `payments_within_sale_total` interdit de depasser le
+              // `payments_within_sale_total` interdit de depasser le
               // total de la vente.
               const SizedBox.shrink()
             else ...<Widget>[
@@ -317,7 +317,7 @@ class _Receipts extends ConsumerWidget {
             children: <Widget>[
               Expanded(
                 child: Text(
-                  '${_shortDay(payment.paidOn)} — ${payment.method.label}'
+                  '${_shortDay(payment.paidOn)}, ${payment.method.label}'
                   '${payment.receiptNumber == null ? '' : '\n${payment.receiptNumber}'}',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: WoussonColors.blueLight,

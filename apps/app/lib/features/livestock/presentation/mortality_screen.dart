@@ -22,7 +22,7 @@ import 'mortality_sheet.dart';
 /// MEME FORME QUE COLLECTE ET ALIMENT. L'ecran portait le formulaire en
 /// plein : on arrivait sur un compteur a un, sans voir ce qui avait ete
 /// declare les jours precedents. Or c'est ce voisinage qui dit si la
-/// journee est anormale -- trois poules un mardi n'a pas le meme sens
+/// journee est anormale, trois poules un mardi n'a pas le meme sens
 /// apres une semaine a zero qu'apres une semaine a trente.
 ///
 /// L'EFFECTIF EN TETE, PARCE QUE C'EST LA REFERENCE. Une mortalite ne se
@@ -208,7 +208,7 @@ class _MortalityHistory extends ConsumerWidget {
                             event.notes == null || event.notes!.isEmpty
                                 ? 'Cause non précisée'
                                 : event.notes!,
-                          ].join(' · '),
+                          ].join(', '),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: event.notes == null || event.notes!.isEmpty
                                 ? WoussonColors.blueLight

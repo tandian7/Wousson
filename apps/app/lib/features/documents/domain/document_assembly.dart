@@ -7,8 +7,8 @@ import 'legal_identity.dart';
 /// Composition des pieces, a partir d'ecritures deja enregistrees.
 ///
 /// FONCTIONS PURES, SANS RESEAU. Une piece se compose entierement a partir
-/// de ce que l'ecran a deja en main ; ce qui manque -- l'identite legale, le
-/// nom de la ferme -- lui est passe. C'est ce qui rend la mise en page
+/// de ce que l'ecran a deja en main ; ce qui manque, l'identite legale, le
+/// nom de la ferme, lui est passe. C'est ce qui rend la mise en page
 /// verifiable par un test sans base de donnees.
 ///
 /// AUCUN RECALCUL. Le numero vient du serveur, les montants viennent des
@@ -28,7 +28,7 @@ class DocumentNotIssued implements Exception {
 
 /// Facture d'une vente confirmee.
 ///
-/// [balance] porte l'etat net de la transaction -- ce qui est deja regle et
+/// [balance] porte l'etat net de la transaction, ce qui est deja regle et
 /// ce qui reste du. Sans lui, la piece ne montre que ce qui a ete vendu ; un
 /// client credite au moment de l'impression n'a pas a decouvrir sa dette
 /// autrement que sur la facture elle-meme.
@@ -143,7 +143,7 @@ BusinessDocument receiptFor({
 
 /// Bon d'entree ou de sortie d'un mouvement de stock.
 ///
-/// Le sens vient du type du mouvement, jamais du signe de la quantite --
+/// Le sens vient du type du mouvement, jamais du signe de la quantite,
 /// meme regle que dans la base.
 BusinessDocument voucherFor({
   required InventoryMovement movement,

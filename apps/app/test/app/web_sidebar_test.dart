@@ -11,13 +11,13 @@ import 'package:wousson/core/permissions/roles.dart';
 ///
 /// CE TEST EXISTE PARCE QUE LE COMPTE MANQUAIT ENTIEREMENT. La sidebar ne
 /// montrait que les groupes metier : profil, parametres, guide, aide,
-/// mentions legales et notes de plateforme n'y figuraient pas -- et la
+/// mentions legales et notes de plateforme n'y figuraient pas, et la
 /// deconnexion non plus, alors que l'ADR-005 en fait le SEUL chemin de
 /// sortie du produit. Un utilisateur sur navigateur ne pouvait pas se
 /// deconnecter, et rien ne le signalait.
 ///
-/// La promesse de `docs/architecture.md` -- « le metier reste identique
-/// quelle que soit la taille d'ecran, seule l'UI change » -- se verifie
+/// La promesse de `docs/architecture.md`, « le metier reste identique
+/// quelle que soit la taille d'ecran, seule l'UI change », se verifie
 /// donc dans les deux sens.
 void main() {
   AccessControl accessFor(OrgRole role) => AccessControl(

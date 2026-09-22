@@ -28,7 +28,7 @@ enum InventoryCategory {
 
 /// Sens d'un mouvement de stock.
 ///
-/// LE SENS VIT DANS LE TYPE, jamais dans le signe de la quantite -- qui est
+/// LE SENS VIT DANS LE TYPE, jamais dans le signe de la quantite, qui est
 /// toujours positive. « Moins trois sacs » n'aurait aucun sens, et une
 /// saisie negative passerait inapercue.
 ///
@@ -173,7 +173,7 @@ class StockLine {
   /// Jours d'autonomie restants au rythme de la ration.
   ///
   /// `CLAUDE.md` : « consommation d'aliment deductible automatiquement d'un
-  /// ratio ». C'est le chiffre qui dit a l'exploitant quand commander --
+  /// ratio ». C'est le chiffre qui dit a l'exploitant quand commander,
   /// « 340 kg » ne lui apprend rien, « onze jours » si.
   int? autonomyInDays(int hensPresent) {
     final ration = item.dailyRationPerHen;
@@ -284,7 +284,7 @@ class InventoryMovement {
 
 /// PostgreSQL rend les `numeric` sous forme de chaine pour ne pas perdre de
 /// precision. Les lire comme des nombres directement donnerait `null` en
-/// silence -- donc un stock vide sans erreur.
+/// silence, donc un stock vide sans erreur.
 double? _num(Object? value) => switch (value) {
   null => null,
   final num n => n.toDouble(),

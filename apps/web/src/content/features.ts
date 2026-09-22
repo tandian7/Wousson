@@ -504,7 +504,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       'en moins de trois clics.',
     page: {
       lead:
-        'Le calcul n’est pas difficile, il est fastidieux — et donc il ' +
+        'Le calcul n’est pas difficile, il est fastidieux, et donc il ' +
         'n’est pas fait. L’exploitant sait combien il vend, rarement ' +
         'combien il gagne. Ces écrans existent pour cela.',
       rules: [

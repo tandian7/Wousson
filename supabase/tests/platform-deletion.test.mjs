@@ -265,7 +265,7 @@ export async function run(client) {
   // ===================================================================
 
   // CONSTAT D'AUDIT H-1. Ces quatre fonctions accordaient EXECUTE a
-  // `anon` -- le role des requetes NON AUTHENTIFIEES, celui que porte la
+  // `anon`, le role des requetes NON AUTHENTIFIEES, celui que porte la
   // cle publiable embarquee dans le client. Leurs gardes internes les
   // refusaient deja ; le droit lui-meme manquait d'etre retire.
   //
@@ -314,7 +314,7 @@ export async function run(client) {
   // LES FONCTIONS `security invoker` SONT HORS PERIMETRE, et ce n'est pas
   // une tolerance : RLS s applique a elles normalement. Les six agregats
   // de periode (`production_by_period` et ses voisines) accordent EXECUTE
-  // a anon et ne rendent rien -- les politiques filtrent. Les inclure ici
+  // a anon et ne rendent rien, les politiques filtrent. Les inclure ici
   // ferait un test qui echoue sans qu aucune donnee ne soit en jeu.
   const ouvertes = await client.query(`
     select p.oid::regprocedure::text as signature

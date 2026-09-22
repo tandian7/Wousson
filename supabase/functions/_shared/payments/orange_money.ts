@@ -4,7 +4,7 @@
 // GNF. C'est aussi celui qui pose le probleme que la carte ne pose pas :
 // une notification arrive avec un montant, un numero d'appelant et un
 // identifiant de transaction. RIEN LA-DEDANS NE NOMME L'ORGANISATION QUI
-// VIENT DE PAYER -- le comptable paie depuis son numero, le responsable
+// VIENT DE PAYER, le comptable paie depuis son numero, le responsable
 // depuis un autre. D'ou la reference (ADR-018), que le client fait voyager
 // avec son argent et qui, elle, designe l'organisation.
 //

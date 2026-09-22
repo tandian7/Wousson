@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 ///
 /// Miroir de l'enum PostgreSQL `period_grain`. Voir ADR-010.
 /// TROIS MAILLES, PAS QUATRE. La semaine a ete retiree du selecteur : elle
-/// donnait des libelles de barres illisibles -- douze « 14/03 » a la
-/// suite, impossibles a distinguer d'une maille jour -- et personne ne
+/// donnait des libelles de barres illisibles, douze « 14/03 » a la
+/// suite, impossibles a distinguer d'une maille jour, et personne ne
 /// pilote une ferme a la semaine. On compte la journee, on arbitre au mois,
 /// on compare a l'annee.
 ///
@@ -60,8 +60,8 @@ enum PeriodGrain {
 /// Fenetre demandee : une maille et deux bornes, toutes deux incluses.
 ///
 /// La convention de bornes est celle des fonctions PostgreSQL (ADR-010) :
-/// `from` et `to` sont incluses, et portent sur la DATE METIER --
-/// `collection_date`, `occurred_on`, `incurred_on` -- jamais sur
+/// `from` et `to` sont incluses, et portent sur la DATE METIER,
+/// `collection_date`, `occurred_on`, `incurred_on`, jamais sur
 /// l'horodatage d'enregistrement. Une saisie faite lundi pour la journee de
 /// dimanche appartient a dimanche.
 @immutable

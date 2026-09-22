@@ -220,7 +220,7 @@ class _Field extends StatelessWidget {
   final String label;
   final String? value;
 
-  /// Ce qu'on ecrit quand la valeur manque -- et c'est une INFORMATION,
+  /// Ce qu'on ecrit quand la valeur manque, et c'est une INFORMATION,
   /// pas un tiret : « aucun responsable » est une anomalie a traiter.
   final String missing;
 

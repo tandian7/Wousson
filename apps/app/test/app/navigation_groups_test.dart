@@ -48,7 +48,7 @@ void main() {
       // IMPLICATION, PAS EGALITE. Voir le meme controle dans
       // `navigation_layout_test.dart` : l'entree qui s'affiche puis rebondit
       // n'existe que si elle est PLUS PERMISSIVE que sa route. Une entree
-      // plus stricte est legitime -- « Ventes » designe le geste de vendre
+      // plus stricte est legitime, « Ventes » designe le geste de vendre
       // dans un menu, quand la route porte l'historique que le responsable
       // consulte.
       for (final role in OrgRole.values) {
@@ -240,7 +240,7 @@ void main() {
         // PAS UN ONGLET, ET PAS UNE LIGNE DU MENU COMPTE. Un onglet
         // prendrait une des quatre places de l'ADR-005 pour un geste qui
         // revient une fois par mois ; et `AccountSections` n'est pas
-        // filtre par permission -- l'entree apparaitrait au gestionnaire,
+        // filtre par permission, l'entree apparaitrait au gestionnaire,
         // qui n'a pas `billing.pay` et tomberait sur un refus.
         '/subscription',
       };

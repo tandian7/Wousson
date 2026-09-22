@@ -14,7 +14,7 @@ import 'package:wousson/features/livestock/presentation/livestock_providers.dart
 /// La densite de l'ecran Stocks, et ce qu'il ne perd pas en chemin.
 ///
 /// CE TEST EXISTE PARCE QUE LA DENSITE SE PERD SANS BRUIT. Une carte par
-/// article passait la revue de code -- elle est jolie sur trois references
+/// article passait la revue de code, elle est jolie sur trois references
 /// et inutilisable sur cinquante. Rien dans la compilation ne dit qu'un
 /// ecran ne montre plus que quatre lignes.
 /// Hauteur a partir de laquelle un texte a forcement passe a la ligne.
@@ -166,7 +166,7 @@ void main() {
     await pumpAt(tester, const Size(1400, 900), stock: many);
 
     // LE PAS DE LA LISTE, separateur compris. Il ne descend pas sous la
-    // cible tactile -- on saisit debout -- et il ne monte pas au-dessus
+    // cible tactile, on saisit debout, et il ne monte pas au-dessus
     // de 64 : c'est ce plafond qui separe une liste dense d'une pile de
     // cartes.
     final pitch =
@@ -327,7 +327,7 @@ void main() {
     expect(find.text('Mamadou Bah'), findsOneWidget);
 
     // UNE LIGNE D'HISTORIQUE TIENT SUR UNE LIGNE. La date repliee en deux
-    // faisait grandir la rangee, et le type -- centre par defaut -- passait
+    // faisait grandir la rangee, et le type, centre par defaut, passait
     // sous la date au lieu d'etre a cote.
     final date = find.text('02/09/2026');
     expect(tester.getSize(date).height, lessThan(_twoLines));

@@ -66,7 +66,7 @@ export async function run(client) {
   // ===================================================================
 
   // Les fixtures posent un abonnement actif ; on l'efface pour observer le
-  // cas qui compte vraiment -- une organisation qui n'a jamais rien
+  // cas qui compte vraiment, une organisation qui n'a jamais rien
   // souscrit, ce qui est l'etat de la seule organisation en production.
   await client.query(
     'delete from public.subscriptions where organization_id = $1',
@@ -343,8 +343,8 @@ export async function run(client) {
   );
   // `23503` ET NON `23514` DEPUIS L'ADR-019 : la liste etait une contrainte
   // de verification dupliquee sur deux tables, elle est devenue une cle
-  // etrangere vers `payment_providers`. La propriete testee ne bouge pas --
-  // la liste reste fermee -- seul le mecanisme qui la ferme a change.
+  // etrangere vers `payment_providers`. La propriete testee ne bouge pas,
+  // la liste reste fermee, seul le mecanisme qui la ferme a change.
   check(
     'un fournisseur inconnu est refuse',
     !inconnu.ok && inconnu.code === '23503',

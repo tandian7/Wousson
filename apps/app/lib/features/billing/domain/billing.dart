@@ -100,7 +100,7 @@ class PlanPrice {
 ///
 /// DEUX PRIX, PARCE QU'IL Y A DEUX PUBLICS : 150 000 GNF chez Orange Money,
 /// 17 EUR chez PayPal et Stripe. Ce ne sont pas deux ecritures d'un meme
-/// montant -- aucune conversion n'a lieu nulle part.
+/// montant, aucune conversion n'a lieu nulle part.
 class PlanOffer {
   const PlanOffer({
     required this.code,
@@ -133,8 +133,8 @@ class PlanOffer {
   /// Ce que coutera un reglement chez un fournisseur donne.
   ///
   /// POUR L'AFFICHAGE SEULEMENT. La regle est la meme que celle de
-  /// `start_subscription_checkout` -- la premiere devise du fournisseur qui
-  /// a un tarif publie -- mais c'est le serveur qui arrete le montant
+  /// `start_subscription_checkout`, la premiere devise du fournisseur qui
+  /// a un tarif publie, mais c'est le serveur qui arrete le montant
   /// facture. Ici, il s'agit de ne pas envoyer quelqu'un vers une page de
   /// paiement sans lui avoir dit ce qu'il allait payer.
   PlanPrice? priceFor(PaymentMethodOption method) {

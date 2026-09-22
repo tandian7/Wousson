@@ -405,7 +405,7 @@ export async function run(client) {
   //
   // Ce groupe opposait l'agent terrain aux finances : il n'y avait acces
   // sous aucun angle. L'ADR-020 l'a retire, et le gestionnaire qui herite
-  // de ses gestes tient justement les comptes -- la separation qui reste
+  // de ses gestes tient justement les comptes, la separation qui reste
   // n'est plus celle des roles, c'est celle des STATUTS. Un gestionnaire
   // suspendu garde son role et ne lit plus rien.
 

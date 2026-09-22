@@ -421,7 +421,7 @@ String _title(Expense expense) {
   final category = expense.livestockCategory;
   return category == null
       ? expense.category.label
-      : '${expense.category.label} · ${category.label}';
+      : '${expense.category.label}, ${category.many}';
 }
 
 class _ScopeFilter extends StatelessWidget {

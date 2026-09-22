@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// francais.
 ///
 /// POURQUOI IL EXISTE. Pendant longtemps, les 1348 litteraux de `lib/` ne
-/// portaient pas un seul accent. Ce n'etait pas une perte d'encodage --
+/// portaient pas un seul accent. Ce n'etait pas une perte d'encodage,
 /// base, connexion et colonnes sont en UTF-8, et `supabase/tests/
 /// unicode-francais.test.mjs` le mesure a chaque passage. C'etait une
 /// habitude d'ecriture, que rien n'arretait : « Securite », « Parametres »,
@@ -21,7 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// route, les noms de colonne, les variables d'environnement et les
 /// fragments que PostgreSQL redige en anglais. Ceux-la sont compares octet
 /// pour octet a l'autre bout : un accent les casserait. La separation est
-/// deja dans le code -- un enum porte `wireName` ET `label` -- et ce test
+/// deja dans le code, un enum porte `wireName` ET `label`, et ce test
 /// s'appuie dessus plutot que de la deviner.
 void main() {
   final racine = Directory('${Directory.current.path}/lib');
@@ -69,8 +69,8 @@ void main() {
 
   test('aucune apostrophe droite ne circule dans un texte affiché', () {
     // `'` est la touche du clavier, `’` celle du francais. Laisser les deux
-    // circuler met deux libelles voisins en desaccord -- « Centre d'aide »
-    // sous « Guide d’utilisation » -- et une recherche sur l'un ne trouve
+    // circuler met deux libelles voisins en desaccord, « Centre d'aide »
+    // sous « Guide d’utilisation », et une recherche sur l'un ne trouve
     // pas l'autre.
     final fautes = <String>[];
     final droite = RegExp(r"[A-Za-zÀ-ÿ]'[A-Za-zÀ-ÿ]");
@@ -99,7 +99,7 @@ void main() {
     //
     // Une apostrophe droite entre deux lettres ne peut pas etre un
     // delimiteur TypeScript. Echappee (`l\'adresse`) ou non, elle est du
-    // texte -- et c'est la mauvaise.
+    // texte, et c'est la mauvaise.
     final site = Directory('${Directory.current.path}/../web/src');
     expect(site.existsSync(), isTrue, reason: 'apps/web/src introuvable');
 
@@ -150,6 +150,56 @@ void main() {
           );
         }
       }
+    }
+
+    expect(fautes, isEmpty, reason: fautes.join('\n'));
+  });
+
+  test('aucun symbole décoratif ne remplace un mot', () {
+    // Une flèche pour « ouvrir », un tiret pour « aucune valeur », un point
+    // médian pour « et » : le lecteur doit deviner ce que le symbole veut
+    // dire. Le mot le dit. Les guillemets « » restent, ils sont du
+    // français.
+    final decoratif = RegExp('[→←↑↓—–•·✓✔✕✗⚡✨🚀]');
+    final fautes = <String>[];
+
+    void lire(File fichier, String nom, {required bool toutLeTexte}) {
+      final lignes = fichier.readAsLinesSync();
+      for (var i = 0; i < lignes.length; i++) {
+        final nu = lignes[i].trimLeft();
+        if (nu.startsWith('//') || nu.startsWith('*') || nu.startsWith('/*')) {
+          continue;
+        }
+        // Dans Dart, seul le texte entre guillemets s'affiche. Dans le
+        // site, le texte JSX n'a pas de guillemets : toute la ligne compte.
+        final textes = toutLeTexte
+            ? <String>[lignes[i]]
+            : RegExp(
+                "'([^'\\n]*)'|\"([^\"\\n]*)\"",
+              ).allMatches(lignes[i]).map((m) => m.group(0)!);
+        for (final texte in textes) {
+          final trouve = decoratif.firstMatch(texte);
+          if (trouve == null) continue;
+          fautes.add('$nom:${i + 1}  « ${trouve.group(0)} » dans : $texte');
+        }
+      }
+    }
+
+    for (final fichier in fichiers) {
+      lire(fichier, _court(fichier.path), toutLeTexte: false);
+    }
+
+    final site = Directory('${Directory.current.path}/../web/src');
+    for (final fichier
+        in site
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.ts') || f.path.endsWith('.tsx'))) {
+      lire(
+        fichier,
+        fichier.path.replaceAll('\\', '/').split('/web/').last,
+        toutLeTexte: true,
+      );
     }
 
     expect(fautes, isEmpty, reason: fautes.join('\n'));

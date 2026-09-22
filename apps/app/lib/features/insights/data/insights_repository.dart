@@ -14,7 +14,7 @@ import '../domain/period_metrics.dart';
 ///
 /// Ces fonctions sont en `security invoker` : elles lisent avec les droits
 /// de l'appelant, donc RLS s'applique. Le `farm_id` transmis borne le
-/// volume, il ne garde aucun secret -- une ferme hors perimetre renverrait
+/// volume, il ne garde aucun secret, une ferme hors perimetre renverrait
 /// des periodes vides, pas les donnees du voisin.
 class InsightsRepository {
   const InsightsRepository(this._client);

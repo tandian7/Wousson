@@ -9,14 +9,14 @@ import 'package:wousson/core/config/app_config.dart';
 /// responsable portait `https://wousson-app.netlify.app/accept-invitation`.
 /// L'hebergeur avait change ; l'adresse, elle, dormait dans un secret
 /// d'Edge Function pose une semaine plus tot. Rien ne pouvait le dire : ni
-/// la compilation, ni les tests, ni la relecture -- l'ancien domaine
+/// la compilation, ni les tests, ni la relecture, l'ancien domaine
 /// n'apparaissait nulle part dans le depot, et repondait 404 chez son
 /// destinataire.
 ///
 /// Le lien d'invitation est la SEULE piece du produit qu'un inconnu recoit
 /// avant d'avoir un compte. S'il tombe a cote, il n'a aucun moyen de
 /// revenir : ni session, ni mot de passe, et l'inscription libre est
-/// fermee. D'ou ces deux verifications, qui tiennent en une phrase --
+/// fermee. D'ou ces deux verifications, qui tiennent en une phrase,
 /// l'application vise `app.wousson.com`, et le code ne connait aucun
 /// ancien hebergeur.
 void main() {

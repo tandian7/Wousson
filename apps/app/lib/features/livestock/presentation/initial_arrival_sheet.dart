@@ -19,7 +19,7 @@ import 'livestock_providers.dart';
 /// C'EST L'EVENEMENT FONDATEUR. `docs/architecture/ADR-003` interdit de
 /// stocker un effectif : il n'existe que comme somme d'evenements, et
 /// celui-ci est le premier. Une ferme sans mise en place a un effectif de
-/// zero -- ce qui n'est pas « inconnu » mais « toutes les poules sont
+/// zero, ce qui n'est pas « inconnu » mais « toutes les poules sont
 /// mortes ».
 ///
 /// UNE SEULE PAR FERME. L'index `livestock_events_one_initial_per_farm`

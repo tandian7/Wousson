@@ -5,8 +5,8 @@
 //   1. TANT QUE LE MOIS EST OUVERT, le gestionnaire corrige et annule ses
 //      ecritures, confirmees comprises. C'est l'inverse de ce que la base
 //      faisait : `status = 'draft'` figeait une ligne des sa confirmation.
-//   2. UNE FOIS LE MOIS CLOS, plus rien n'y entre -- ni saisie, ni
-//      correction, ni deplacement d'une date vers lui -- et sur les SIX
+//   2. UNE FOIS LE MOIS CLOS, plus rien n'y entre, ni saisie, ni
+//      correction, ni deplacement d'une date vers lui, et sur les SIX
 //      tables datees, pas seulement les trois financieres. Verrouiller la
 //      finance en laissant la collecte ouverte ferait bouger le cout par
 //      alveole d'un mois deja valide.
@@ -421,7 +421,7 @@ export async function run(client) {
 
   // Le paiement ne porte pas de ferme : la sienne se lit sur sa vente.
   // Une vente du mois OUVERT, reglee dans le mois CLOS, doit etre refusee
-  // -- c'est la date du reglement qui compte.
+  // c'est la date du reglement qui compte.
   const venteOuverte = await client.query(
     `insert into public.sales
        (organization_id, farm_id, sale_type, quantity, unit, unit_price,

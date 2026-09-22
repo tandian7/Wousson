@@ -12,9 +12,9 @@ import '../../../shared/widgets/wousson_loader.dart';
 /// `ref.watch(currentFarmIdProvider).value` et traitaient `null` comme
 /// « aucune ferme ». Or `null` couvre trois situations sans rapport :
 ///
-///   * le perimetre n'est pas encore resolu -- normal au demarrage, le
+///   * le perimetre n'est pas encore resolu, normal au demarrage, le
 ///     temps de lire la session puis le reglage local ;
-///   * la resolution a ECHOUE -- base locale illisible, serveur
+///   * la resolution a ECHOUE, base locale illisible, serveur
 ///     injoignable, session expiree ;
 ///   * l'utilisateur n'a reellement aucune ferme.
 ///
@@ -33,7 +33,7 @@ class CurrentFarmGuard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Le perimetre vient du contexte serveur. Tant qu'il n'est pas resolu,
-    // on ne peut pas dire si l'utilisateur a une ferme -- et on ne le
+    // on ne peut pas dire si l'utilisateur a une ferme, et on ne le
     // pretend pas.
     final scope = ref.watch(accessScopeProvider);
 

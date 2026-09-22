@@ -12,7 +12,7 @@ import 'package:wousson/core/auth/supabase_auth_repository.dart';
 /// LE DEFAUT ETAIT INVISIBLE AUX TESTS D'ECRAN. Ceux-ci passent par un faux
 /// depot : ils ne diraient rien si l'implementation reelle appelait
 /// `updateUser(UserAttributes(email:))`. C'est pourtant exactement ce qui
-/// cassait le parcours -- le SDK Dart y joint un defi PKCE, et le jeton
+/// cassait le parcours, le SDK Dart y joint un defi PKCE, et le jeton
 /// `pkce_...` que GoTrue range n'est verifiable par aucun serveur.
 ///
 /// On monte donc un vrai serveur HTTP local et on regarde ce que le depot

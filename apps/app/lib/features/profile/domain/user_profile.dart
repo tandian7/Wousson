@@ -4,13 +4,13 @@ import 'package:flutter/foundation.dart';
 /// lui-meme.
 ///
 /// A NE PAS CONFONDRE AVEC `UserContext`. Celui-ci porte l'organisation, le
-/// role et le perimetre ferme -- des donnees resolues par le serveur, que le
+/// role et le perimetre ferme, des donnees resolues par le serveur, que le
 /// client ne modifie jamais. Le profil, lui, est la seule ligne que
 /// l'utilisateur a le droit de reecrire : `profiles_update` la borne a
 /// `id = auth.uid()`.
 ///
 /// L'ADRESSE DE CONNEXION N'EST PAS ICI. Elle vit dans Supabase Auth, pas
-/// dans `profiles` -- la colonne `email` de la table n'en est qu'un reflet,
+/// dans `profiles`, la colonne `email` de la table n'en est qu'un reflet,
 /// tenu a jour par le trigger `app.sync_profile_email`. La changer passe
 /// donc par Auth, jamais par un `update` sur cette table.
 @immutable

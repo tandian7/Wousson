@@ -11,7 +11,7 @@ import 'package:wousson/core/auth/supabase_auth_repository.dart';
 ///
 /// Les tests d'ecran passent par un faux depot : ils ne diraient rien si
 /// l'implementation reelle appelait `resetPasswordForEmail` du SDK. C'est
-/// pourtant exactement le defaut corrige ici -- le SDK Dart est en flux
+/// pourtant exactement le defaut corrige ici, le SDK Dart est en flux
 /// PKCE, et le jeton `pkce_...` qu'il fait ranger n'est verifiable par
 /// aucun serveur.
 ///

@@ -23,7 +23,7 @@ import 'package:wousson/core/permissions/roles.dart';
 /// Depend du jeu de demonstration : `node supabase/tools/seed-demo.mjs`.
 ///
 /// LE MOT DE PASSE N'EST PAS DANS CE FICHIER. Il y etait ecrit en clair,
-/// avec les adresses correspondantes -- et ces comptes existaient en
+/// avec les adresses correspondantes, et ces comptes existaient en
 /// production, dont celui de l'administrateur plateforme. Un audit l'a
 /// releve (CRIT-1). Il se passe desormais au build :
 ///

@@ -155,7 +155,7 @@ void main() {
   ///
   /// C'est la fenetre ou la navigation reste une liste d'onglets. Au-dela,
   /// la sidebar groupee prend le relais et n'affiche plus des onglets mais
-  /// la carte du produit -- voir ADR-007.
+  /// la carte du produit, voir ADR-007.
   const railSize = Size(1000, 900);
 
   /// Libelles des onglets reellement affiches, dans l'ordre.
@@ -372,7 +372,7 @@ void main() {
 
     testWidgets('grand écran : sidebar groupée', (tester) async {
       // 1400 px : la sidebar remplace les onglets. Ce n'est pas la meme
-      // navigation, et c'est delibere -- ADR-007.
+      // navigation, et c'est delibere, ADR-007.
       await pumpApp(
         tester,
         user: _user,

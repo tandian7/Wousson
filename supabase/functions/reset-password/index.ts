@@ -130,7 +130,7 @@ Deno.serve(async (request) => {
   // entre cette fonction et le flux par defaut.
   //
   // `persistSession: false` evite d'ecrire quoi que ce soit dans le
-  // stockage de l'instance -- une fonction sert plusieurs appels.
+  // stockage de l'instance, une fonction sert plusieurs appels.
   const verificateur = createClient(SUPABASE_URL!, CLIENT_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

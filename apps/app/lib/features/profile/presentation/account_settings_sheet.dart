@@ -15,7 +15,7 @@ import 'settings_screen.dart';
 ///
 /// RE-AUTHENTIFICATION OBLIGATOIRE. Le mot de passe actuel est demande
 /// avant tout changement. Sans cela, un telephone deverrouille pose sur une
-/// table pendant dix minutes suffirait a prendre le compte -- et en Guinee,
+/// table pendant dix minutes suffirait a prendre le compte, et en Guinee,
 /// l'appareil est souvent partage.
 ///
 /// LE CHANGEMENT D'ADRESSE N'EST PAS IMMEDIAT, et l'ecran le dit. Un
@@ -25,7 +25,7 @@ import 'settings_screen.dart';
 ///
 /// PERSONNE N'OUVRE CETTE FEUILLE. `SecurityPanel` porte les deux memes
 /// operations dans l'ecran Parametres, et c'est lui qui est cable. Ce
-/// fichier reste au meme niveau que lui -- une copie laissee en arriere
+/// fichier reste au meme niveau que lui, une copie laissee en arriere
 /// reviendrait un jour avec le defaut qu'on vient de corriger.
 ///
 /// UNE OPERATION A LA FOIS. Changer l'adresse ET le mot de passe dans le

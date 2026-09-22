@@ -26,7 +26,7 @@ import 'finance_providers.dart';
 /// Bilan mensuel du responsable, et le geste qui l'arrete (ADR-016).
 ///
 /// UN MOIS, PAS UNE FENETRE. Le reste du produit se lit au selecteur de
-/// maille partage -- jour, mois, annee sur douze periodes. Ici on regarde
+/// maille partage, jour, mois, annee sur douze periodes. Ici on regarde
 /// UN mois et on decide de lui : melanger les deux ferait cloturer « la
 /// periode affichee », ce qui ne veut rien dire quand elle en compte douze.
 ///
@@ -36,8 +36,8 @@ import 'finance_providers.dart';
 /// emporter la marge, qui, elle, se lit.
 ///
 /// AUCUN CALCUL DE TOTAL ICI. Ventes, depenses, marge et cout par alveole
-/// viennent de PostgreSQL (ADR-010). Ce que l'ecran compte lui-meme -- la
-/// repartition par categorie, le nombre de brouillons -- ne rentre dans
+/// viennent de PostgreSQL (ADR-010). Ce que l'ecran compte lui-meme, la
+/// repartition par categorie, le nombre de brouillons, ne rentre dans
 /// aucun agregat officiel et ne peut donc pas en diverger.
 class MonthlyReportScreen extends ConsumerWidget {
   const MonthlyReportScreen({super.key});

@@ -101,7 +101,7 @@ void main() {
     });
 
     // IL NE CREE PAS DE FERME. Une ferme neuve doit etre mise en service
-    // -- effectif de depart, perimetre, membres -- sans quoi elle entre
+    // effectif de depart, perimetre, membres, sans quoi elle entre
     // dans les moyennes de l'organisation avec un effectif nul. C'est
     // Wousson qui s'en charge, et la policy le refuse aussi.
     test('il n’ouvre pas de ferme', () {
@@ -258,7 +258,7 @@ void main() {
     // Deux tests affirmaient ici l'inverse : agent ⊂ gestionnaire ⊂
     // responsable. Ce modele hierarchique donnait au responsable tous les
     // droits de ses equipes, et produisait trois profils aux perimetres
-    // presque identiques -- 21 entrees de navigation contre 18 contre 9,
+    // presque identiques, 21 entrees de navigation contre 18 contre 9,
     // avec un recouvrement quasi total.
     //
     // Le modele retenu repartit par GESTE : qui fait quoi, et non qui est
@@ -344,8 +344,8 @@ void main() {
     test('le mouvement de cheptel se partage, la mortalité jamais', () {
       // LA MORTALITE RESTE HORS DE PORTEE DU RESPONSABLE : constater une
       // mort est un geste de terrain, et c'est le gestionnaire qui est sur
-      // le terrain. Le mouvement, lui, est une ecriture administrative --
-      // elle accompagne une facture ou une vente -- et les deux l'ont.
+      // le terrain. Le mouvement, lui, est une ecriture administrative,
+      // elle accompagne une facture ou une vente, et les deux l'ont.
       for (final role in <OrgRole>[OrgRole.farmManager, OrgRole.farmOperator]) {
         expect(
           PermissionMatrix.forOrgRole(role),

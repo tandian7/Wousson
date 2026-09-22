@@ -42,7 +42,7 @@ const String _linkFailureParameter = 'lien';
 /// Parametre qui transporte un jeton d'invitation A TRAVERS la connexion.
 ///
 /// UNE INVITATION SURVIT A SON LIEN. Le lien de courriel ne vaut qu'une
-/// fois -- un antivirus de messagerie l'ouvre parfois avant son
+/// fois, un antivirus de messagerie l'ouvre parfois avant son
 /// destinataire, et Supabase renvoie alors `otp_expired`. L'invitation,
 /// elle, reste valable une semaine ou deux. Sans ce parametre, le jeton
 /// disparaissait au premier detour par l'ecran de connexion, et il ne
@@ -105,7 +105,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // UN LIEN DE REINITIALISATION NE MENE QU'A UN SEUL ECRAN. La session
       // qu'il ouvre est vraie, donc le routeur menait son porteur a
-      // l'accueil comme n'importe qui -- et l'y laissait sans issue :
+      // l'accueil comme n'importe qui, et l'y laissait sans issue :
       // changer son mot de passe depuis son compte exige l'ancien, celui
       // qu'il ne connait plus.
       //
@@ -153,7 +153,7 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Connecte, avec une invitation en attente : on la termine AVANT
       // toute autre chose. Le perimetre n'est pas encore consulte, et
-      // c'est voulu -- l'invite n'en a justement pas, et le renvoyer vers
+      // c'est voulu, l'invite n'en a justement pas, et le renvoyer vers
       // « Aucun acces » lui retirerait la cle qu'il tient en main.
       final pending = state.uri.queryParameters[_invitationParameter];
       if (path == AppRoutes.signIn && pending != null && pending.isNotEmpty) {

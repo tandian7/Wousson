@@ -171,8 +171,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               child: _BoutonMoyen(
                 methode: methode,
                 // LE PRIX SUR LE BOUTON, ET NON APRES LA REDIRECTION.
-                // L'offre a deux tarifs -- 150 000 GNF chez Orange Money,
-                // 17 EUR chez PayPal et Stripe -- et personne ne doit
+                // L'offre a deux tarifs, 150 000 GNF chez Orange Money,
+                // 17 EUR chez PayPal et Stripe, et personne ne doit
                 // decouvrir lequel le concerne sur la page du fournisseur.
                 prix: offre.value?.priceFor(methode),
                 enCours: _enCours == methode.code,
@@ -252,12 +252,12 @@ class _BoutonMoyen extends StatelessWidget {
     final tarif = prix;
 
     // SANS TARIF PUBLIE DANS SA DEVISE, LE BOUTON EST ETEINT ET LE DIT.
-    // Le serveur refuserait de toute facon -- ni PayPal ni Stripe ne
-    // facturent en francs guineens -- mais un bouton vif menant a un refus
+    // Le serveur refuserait de toute facon, ni PayPal ni Stripe ne
+    // facturent en francs guineens, mais un bouton vif menant a un refus
     // vaut moins qu'un bouton mort qui explique.
     if (tarif == null) {
       return WoussonButton.secondary(
-        label: '${methode.label} — indisponible',
+        label: '${methode.label}, indisponible',
         icon: _icone(methode.kind),
         expanded: true,
         onPressed: null,
@@ -265,7 +265,7 @@ class _BoutonMoyen extends StatelessWidget {
     }
 
     return WoussonButton.secondary(
-      label: '${methode.label} — ${formatAmount(tarif.amount, tarif.currency)}',
+      label: '${methode.label}, ${formatAmount(tarif.amount, tarif.currency)}',
       icon: _icone(methode.kind),
       expanded: true,
       loading: enCours,
@@ -428,7 +428,8 @@ class _HistoriqueSection extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
             child: WoussonCard(
               title: formatAmount(paiement.amount, paiement.currency),
-              subtitle: '${paiement.reference} — ${_jour(paiement.createdAt)}',
+              subtitle:
+                  '${paiement.reference}, le ${_jour(paiement.createdAt)}',
               trailing: WoussonBadge(
                 label: paiement.status.label,
                 tone: switch (paiement.status) {

@@ -181,7 +181,7 @@ export function report() {
 /// POUR LE CONTROLE DE MUTATION, et pour lui seul. Il rejoue la suite une
 /// fois par faille injectee ; sans remise a zero, les echecs s'accumulent
 /// et la faille numero deux herite du decompte de la faille numero un.
-/// Une mutation NON detectee passerait alors pour detectee -- le
+/// Une mutation NON detectee passerait alors pour detectee, le
 /// controleur cesserait de controler, en silence.
 export function reset() {
   results.length = 0;

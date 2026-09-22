@@ -7,7 +7,7 @@ import 'package:wousson/features/documents/domain/legal_identity.dart';
 /// Le rendu PDF.
 ///
 /// CE QUE CES TESTS FIGENT : les quatre pieces se composent sans lever, y
-/// compris les cas maigres -- pas de client, pas de prix, aucune mention
+/// compris les cas maigres, pas de client, pas de prix, aucune mention
 /// complementaire. Une piece qui echoue au moment de l'impression echoue
 /// devant le client, comptoir ouvert.
 void main() {

@@ -19,8 +19,8 @@ import 'payment_sheet.dart';
 ///
 /// LA PLUS ANCIENNE EN PREMIER, et c'est ce qui distingue cet ecran de la
 /// liste des ventes. Une creance de trois mois se relance avant une creance
-/// d'hier, et le tri par date de vente decroissant -- celui de l'ecran
-/// Ventes -- la mettrait en dernier.
+/// d'hier, et le tri par date de vente decroissant, celui de l'ecran
+/// Ventes, la mettrait en dernier.
 class ReceivablesScreen extends ConsumerWidget {
   const ReceivablesScreen({super.key});
 
@@ -89,7 +89,7 @@ class _ReceivablesBody extends ConsumerWidget {
 
               // UN TABLEAU PAR DEVISE. Elle passe en tete plutot que d'etre
               // repetee sur chaque montant, et deux monnaies ne se
-              // retrouvent jamais dans une meme colonne -- elles s'y
+              // retrouvent jamais dans une meme colonne, elles s'y
               // compareraient a l'oeil sans etre comparables.
               for (final currency in byCurrency.keys) ...<Widget>[
                 _ReceivableTable(
@@ -149,12 +149,12 @@ class _Total extends StatelessWidget {
 /// Les creances en colonnes : client, regle, restant, duree.
 ///
 /// UN TABLEAU PLUTOT QUE DES CARTES. Relancer un client, c'est comparer des
-/// lignes entre elles -- qui doit le plus, qui attend depuis le plus
+/// lignes entre elles, qui doit le plus, qui attend depuis le plus
 /// longtemps. Des cartes empilees obligent a relire quatre libelles avant
 /// d'atteindre le chiffre suivant.
 ///
 /// DEUX PRESENTATIONS, LES MEMES QUATRE FAITS. Les colonnes alignees ne
-/// tiennent pas dans 360 px. Elles ont d'abord glisse horizontalement --
+/// tiennent pas dans 360 px. Elles ont d'abord glisse horizontalement,
 /// et c'etait un defaut : rien n'indique qu'un tableau defile, si bien que
 /// « regle », « restant » et « duree » restaient invisibles sur un
 /// telephone. Or c'est precisement ce qu'on vient lire.
@@ -226,7 +226,7 @@ class _ReceivableTable extends StatelessWidget {
 /// Une creance sur telephone : le client, puis ses trois chiffres.
 ///
 /// LES QUATRE FAITS SONT VISIBLES D'UN COUP. C'est la seule exigence de cet
-/// ecran -- savoir qui doit, combien il a deja verse, ce qu'il reste et
+/// ecran, savoir qui doit, combien il a deja verse, ce qu'il reste et
 /// depuis quand. Aucun des trois chiffres ne se merite en faisant glisser
 /// quoi que ce soit.
 ///

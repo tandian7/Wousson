@@ -8,7 +8,7 @@ import 'package:wousson/features/insights/presentation/metric_widgets.dart';
 /// UNE TUILE FAIT LA MOITIE D'UN TELEPHONE. `MetricGrid` pose deux colonnes
 /// sous 640 px, soit environ 160 px par tuile sur un ecran de 360. Un
 /// montant en francs guineens y depasse vite : « 4 200 000 GNF » debordait
-/// par la droite, et le debordement ne se voit qu'a l'ecran -- jamais dans
+/// par la droite, et le debordement ne se voit qu'a l'ecran, jamais dans
 /// un diff.
 void main() {
   Future<void> pumpTile(
@@ -68,17 +68,18 @@ void main() {
     expect(find.text('%'), findsOneWidget);
   });
 
-  testWidgets('une donnée absente affiche un tiret, jamais un zéro', (
-    tester,
-  ) async {
-    // Une donnee absente et une valeur nulle appellent des reactions
-    // opposees : commander de l'aliment, ou comprendre pourquoi la ferme
-    // ne produit plus.
-    await pumpTile(tester, const MetricTile(label: 'Coût', value: null));
+  testWidgets(
+    'une donnée absente se dit en toutes lettres, jamais par un zéro',
+    (tester) async {
+      // Une donnee absente et une valeur nulle appellent des reactions
+      // opposees : commander de l'aliment, ou comprendre pourquoi la ferme
+      // ne produit plus.
+      await pumpTile(tester, const MetricTile(label: 'Coût', value: null));
 
-    expect(find.text('—'), findsOneWidget);
-    expect(find.text('0'), findsNothing);
-  });
+      expect(find.text('Non calculé'), findsOneWidget);
+      expect(find.text('0'), findsNothing);
+    },
+  );
 
   testWidgets('une grille étroite tient sur deux colonnes', (tester) async {
     await tester.pumpWidget(

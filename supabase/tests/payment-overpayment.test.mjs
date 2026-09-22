@@ -272,7 +272,7 @@ export async function run(client) {
     parLeResponsable.code ?? 'ACCEPTE',
   );
 
-  // Le gestionnaire, lui, encaisse -- et reste borne.
+  // Le gestionnaire, lui, encaisse, et reste borne.
   const parLeGestionnaire = await asUser(client, ids.aOperator, () =>
     regler(client, v9, 100),
   );

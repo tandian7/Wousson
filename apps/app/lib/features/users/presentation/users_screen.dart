@@ -140,7 +140,7 @@ class _MembersView extends ConsumerWidget {
           ),
           // MEME GESTE QUE « COLLECTE » ET « SORTIE » : l'action principale
           // d'un ecran vit en bas a droite, au pouce. Elle etait ici en
-          // haut, a cote du titre -- une place differente pour un geste de
+          // haut, a cote du titre, une place differente pour un geste de
           // meme nature, et l'utilisateur devait la chercher.
           floatingActionButton: canManage
               ? FloatingActionButton.extended(

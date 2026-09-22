@@ -206,8 +206,8 @@ class _SignOutButtonState extends ConsumerState<_SignOutButton> {
 /// l'impression que le depot n'avait pas pris.
 ///
 /// L'INITIALE RESTE DESSOUS. Elle s'affiche pendant le chargement de
-/// l'image, et si celui-ci echoue -- une URL signee expire, un reseau
-/// tombe -- plutot qu'un cercle vide.
+/// l'image, et si celui-ci echoue, une URL signee expire, un reseau
+/// tombe, plutot qu'un cercle vide.
 class _IdentityCard extends ConsumerWidget {
   const _IdentityCard({required this.context});
 

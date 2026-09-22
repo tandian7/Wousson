@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// Volontairement pauvre : seuls l'identifiant et le nom servent
 /// aujourd'hui, pour designer la ferme sur laquelle on travaille. La
-/// configuration d'une ferme -- fuseau, ratio d'aliment, seuils -- viendra
+/// configuration d'une ferme, fuseau, ratio d'aliment, seuils, viendra
 /// avec l'ecran qui la gere.
 @immutable
 class Farm {
