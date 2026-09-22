@@ -7,6 +7,7 @@ import 'package:wousson/features/livestock/domain/farm_population.dart';
 import 'package:wousson/features/livestock/domain/livestock_category.dart';
 import 'package:wousson/features/livestock/presentation/livestock_providers.dart';
 import 'package:wousson/features/livestock/presentation/mortality_sheet.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Deux categories (ADR-021) cote application. Les chiffres se verifient
 /// sur la base, dans `supabase/tests/categories.test.mjs`.
@@ -129,6 +130,9 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('fr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: WoussonTheme.light,
             home: const Scaffold(body: MortalitySheet(farmId: 'f')),
           ),

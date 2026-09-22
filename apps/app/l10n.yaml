@@ -1,0 +1,11 @@
+# Catalogues de textes (ADR-022). Le francais est le modele : une cle
+# absente en anglais est signalee par la generation et par
+# test/core/i18n/catalogues_test.dart.
+arb-dir: lib/l10n
+template-arb-file: app_fr.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+output-dir: lib/l10n/generated
+nullable-getter: false
+required-resource-attributes: false
+format: true

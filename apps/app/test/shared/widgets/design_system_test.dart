@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/theme/wousson_colors.dart';
 import 'package:wousson/app/theme/wousson_theme.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 import 'package:wousson/shared/widgets/wousson_badge.dart';
 import 'package:wousson/shared/widgets/wousson_button.dart';
 import 'package:wousson/shared/widgets/wousson_card.dart';
@@ -14,6 +15,9 @@ import 'package:wousson/shared/widgets/wousson_progress_bar.dart';
 import 'package:wousson/shared/widgets/wousson_text_field.dart';
 
 Widget host(Widget child) => MaterialApp(
+  locale: const Locale('fr'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
   theme: WoussonTheme.light,
   home: Scaffold(body: Center(child: child)),
 );

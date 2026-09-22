@@ -11,6 +11,7 @@ import 'package:wousson/features/users/data/users_repository.dart';
 import 'package:wousson/features/users/domain/invitation.dart';
 import 'package:wousson/features/users/domain/organization_member.dart';
 import 'package:wousson/features/users/presentation/users_providers.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Reinviter le responsable d'un client.
 ///
@@ -119,6 +120,9 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const Scaffold(
             body: ReinviteManagerSheet(
@@ -289,6 +293,9 @@ void main() {
             ),
           ],
           child: MaterialApp(
+            locale: const Locale('fr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: WoussonTheme.light,
             home: const OrganizationDetailScreen(organizationId: 'org-a'),
           ),

@@ -7,6 +7,7 @@ import 'package:wousson/features/notifications/domain/app_notification.dart';
 import 'package:wousson/features/notifications/presentation/notifications_providers.dart';
 import 'package:wousson/features/notifications/presentation/notifications_screen.dart';
 import 'package:wousson/features/profile/presentation/settings/other_panels.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Depot sans reseau.
 class FakeNotificationsRepository implements NotificationsRepository {
@@ -103,6 +104,9 @@ void main() {
           notificationsRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: Scaffold(body: screen),
         ),

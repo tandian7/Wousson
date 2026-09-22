@@ -30,6 +30,9 @@ void main() {
       .listSync(recursive: true)
       .whereType<File>()
       .where((f) => f.path.endsWith('.dart'))
+      // Le catalogue anglais : « account’s » n'est pas une élision
+      // française. Le catalogue français, lui, reste lu (ADR-022).
+      .where((f) => !f.path.endsWith('app_localizations_en.dart'))
       .toList();
 
   test('le repertoire lib est bien celui qu’on croit', () {

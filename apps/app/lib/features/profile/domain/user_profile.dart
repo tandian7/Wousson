@@ -20,6 +20,7 @@ class UserProfile {
     this.fullName,
     this.phone,
     this.avatarPath,
+    this.locale = 'fr',
   });
 
   factory UserProfile.fromRow(Map<String, dynamic> row) => UserProfile(
@@ -27,6 +28,7 @@ class UserProfile {
     fullName: row['full_name'] as String?,
     phone: row['phone'] as String?,
     avatarPath: row['avatar_path'] as String?,
+    locale: row['locale'] as String? ?? 'fr',
   );
 
   final String id;
@@ -48,6 +50,10 @@ class UserProfile {
   /// Le premier segment du chemin est l'identifiant du compte : c'est lui
   /// que les policies du bucket comparent.
   final String? avatarPath;
+
+  /// Langue du compte, `fr` ou `en` (ADR-022). Elle fait foi sur la copie
+  /// que l'appareil garde pour l'écran de connexion.
+  final String locale;
 
   /// Prenom : le premier mot de `full_name`.
   ///
@@ -79,6 +85,7 @@ class UserProfile {
     fullName: fullName ?? this.fullName,
     phone: phone ?? this.phone,
     avatarPath: avatarPath,
+    locale: locale,
   );
 
   @override
@@ -87,8 +94,9 @@ class UserProfile {
       other.id == id &&
       other.fullName == fullName &&
       other.phone == phone &&
-      other.avatarPath == avatarPath;
+      other.avatarPath == avatarPath &&
+      other.locale == locale;
 
   @override
-  int get hashCode => Object.hash(id, fullName, phone, avatarPath);
+  int get hashCode => Object.hash(id, fullName, phone, avatarPath, locale);
 }

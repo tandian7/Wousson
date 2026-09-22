@@ -11,6 +11,7 @@ import 'package:wousson/features/finance/presentation/finance_screen.dart';
 import 'package:wousson/features/insights/data/insights_repository.dart';
 import 'package:wousson/features/insights/domain/period.dart';
 import 'package:wousson/features/insights/domain/period_metrics.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Les quatre montants de l'onglet Finances tiennent sur une ligne.
 ///
@@ -56,6 +57,9 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const Scaffold(body: FinanceScreen()),
         ),

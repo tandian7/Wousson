@@ -1,0 +1,44 @@
+{
+  "@@locale": "fr",
+  "settingsTabLanguage": "Langue",
+  "languageTitle": "Langue de l’application",
+  "languageNotSaved": "La langue a changé sur cet appareil, mais votre compte ne l’a pas enregistrée. Vérifiez votre connexion, puis choisissez-la de nouveau.",
+  "languageMenuTooltip": "Changer de langue",
+  "settingsTabProfile": "Mon profil",
+  "settingsTabSecurity": "Sécurité",
+  "settingsTabNotifications": "Notifications",
+  "settingsTabOperations": "Exploitation",
+  "settingsTabBilling": "Facturation",
+  "emailLabel": "Adresse e-mail",
+  "emailRequired": "Saisissez votre adresse.",
+  "emailInvalid": "Cette adresse ne semble pas valide.",
+  "passwordLabel": "Mot de passe",
+  "passwordRequired": "Saisissez votre mot de passe.",
+  "passwordShow": "Afficher",
+  "passwordHide": "Masquer",
+  "cancel": "Annuler",
+  "serverUnreachable": "Serveur injoignable. Vérifiez votre connexion et réessayez.",
+  "signInButton": "Se connecter",
+  "signInRejected": "Adresse ou mot de passe incorrect.",
+  "signInFailed": "Connexion impossible. {reason}",
+  "@signInFailed": {
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "signInLinkUnusable": "Lien inutilisable",
+  "signInForgotPassword": "Mot de passe oublié ?",
+  "signInByInvitation": "L’accès à Wousson se fait par invitation. Contactez le responsable de votre ferme.",
+  "resetTitle": "Mot de passe oublié",
+  "resetIntro": "Saisissez l’adresse de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe.",
+  "resetSend": "Envoyer le lien",
+  "resetSentTitle": "Vérifiez vos courriels",
+  "resetSentMessage": "Si un compte existe pour {email}, un lien vient d’y être envoyé. Il expire au bout d’une heure.",
+  "@resetSentMessage": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "resetSentDelay": "Le courriel peut mettre quelques minutes à arriver, et finir dans les indésirables.",
+  "resetDone": "Terminer"
+}

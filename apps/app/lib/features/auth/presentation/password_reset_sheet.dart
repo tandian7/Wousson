@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/auth/auth_repository.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
@@ -95,11 +96,10 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text('Mot de passe oublié', style: theme.textTheme.titleMedium),
+          Text(context.l10n.resetTitle, style: theme.textTheme.titleMedium),
           const SizedBox(height: WoussonSpacing.xs),
           Text(
-            'Saisissez l’adresse de votre compte. Vous recevrez un lien pour '
-            'choisir un nouveau mot de passe.',
+            context.l10n.resetIntro,
             style: theme.textTheme.bodySmall?.copyWith(
               color: WoussonColors.blueLight,
             ),
@@ -107,7 +107,7 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
           const SizedBox(height: WoussonSpacing.lg),
 
           WoussonTextField(
-            label: 'Adresse e-mail',
+            label: context.l10n.emailLabel,
             controller: _controller,
             enabled: !_submitting,
             autofocus: widget.email.isEmpty,
@@ -118,9 +118,9 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
             onSubmitted: (_) => _submit(),
             validator: (value) {
               final text = value?.trim() ?? '';
-              if (text.isEmpty) return 'Saisissez votre adresse.';
+              if (text.isEmpty) return context.l10n.emailRequired;
               if (!text.contains('@') || text.length < 5) {
-                return 'Cette adresse ne semble pas valide.';
+                return context.l10n.emailInvalid;
               }
               return null;
             },
@@ -136,14 +136,14 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
 
           const SizedBox(height: WoussonSpacing.lg),
           WoussonButton.primary(
-            label: 'Envoyer le lien',
+            label: context.l10n.resetSend,
             onPressed: _submit,
             loading: _submitting,
             expanded: true,
           ),
           const SizedBox(height: WoussonSpacing.sm),
           WoussonButton.secondary(
-            label: 'Annuler',
+            label: context.l10n.cancel,
             onPressed: _submitting ? null : () => Navigator.of(context).pop(),
             expanded: true,
           ),
@@ -159,26 +159,23 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text('Vérifiez vos courriels', style: theme.textTheme.titleMedium),
+        Text(context.l10n.resetSentTitle, style: theme.textTheme.titleMedium),
         const SizedBox(height: WoussonSpacing.md),
         WoussonNotification(
           // Formulation conditionnelle, et c'est le point : elle ne confirme
           // pas que le compte existe.
-          message:
-              'Si un compte existe pour ${_controller.text.trim()}, un lien '
-              'vient d’y être envoyé. Il expire au bout d’une heure.',
+          message: context.l10n.resetSentMessage(_controller.text.trim()),
         ),
         const SizedBox(height: WoussonSpacing.md),
         Text(
-          'Le courriel peut mettre quelques minutes à arriver, et finir dans '
-          'les indésirables.',
+          context.l10n.resetSentDelay,
           style: theme.textTheme.bodySmall?.copyWith(
             color: WoussonColors.blueLight,
           ),
         ),
         const SizedBox(height: WoussonSpacing.lg),
         WoussonButton.primary(
-          label: 'Terminer',
+          label: context.l10n.resetDone,
           expanded: true,
           onPressed: () => Navigator.of(context).pop(),
         ),

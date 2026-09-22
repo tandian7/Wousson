@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:wousson/features/finance/domain/period_closure.dart';
+import 'package:wousson/features/insights/presentation/metric_widgets.dart';
 import 'package:wousson/shared/utils/french_number.dart';
 
 /// Les nombres qu'affichait l'application avant ce formateur : « 3183 »
@@ -54,6 +57,35 @@ void main() {
 
     test('fractionnaire, deux décimales', () {
       expect(formatQuantity(12.5), '12,50');
+    });
+  });
+
+  group('En anglais (ADR-022)', () {
+    setUp(() => Intl.defaultLocale = 'en');
+    tearDown(() => Intl.defaultLocale = null);
+
+    test('la virgule sépare les milliers, le point les décimales', () {
+      expect(formatInteger(15929), '15,929');
+      expect(formatDecimal(0.06, 2), '0.06');
+      expect(formatDecimal(1250.5, 2), '1,250.50');
+      expect(formatQuantity(12.5), '12.50');
+    });
+
+    test('un montant garde sa devise', () {
+      expect(formatAmount(1400000, 'GNF'), '1,400,000 GNF');
+    });
+
+    test('les mois s’écrivent en anglais, le jour avant le mois', () {
+      expect(formatMonth(DateTime(2026, 8)), 'August 2026');
+      expect(formatLongDate(DateTime(2026, 10, 3)), '3 October 2026');
+    });
+  });
+
+  group('Les mois en français portent leurs accents', () {
+    test('février, août, décembre', () {
+      expect(formatMonth(DateTime(2026, 2)), 'février 2026');
+      expect(formatMonth(DateTime(2026, 8)), 'août 2026');
+      expect(formatMonth(DateTime(2026, 12)), 'décembre 2026');
     });
   });
 }

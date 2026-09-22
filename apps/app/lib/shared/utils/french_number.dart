@@ -6,7 +6,16 @@
 ///
 /// Les milliers se séparent par une espace, comme les montants de
 /// `formatAmount` : deux écritures du même nombre feraient douter.
+///
+/// En anglais (ADR-022), la virgule sépare les milliers et le point les
+/// décimales : « 15,929 », « 0.06 ». La langue est celle de l'interface,
+/// posée dans `Intl.defaultLocale` par `LanguageController`.
 library;
+
+import 'package:intl/intl.dart';
+
+/// L'interface est-elle en anglais ?
+bool get englishNumbers => Intl.defaultLocale?.startsWith('en') ?? false;
 
 /// « 15 929 ». Arrondi à l'unité.
 String formatInteger(num value) {
@@ -24,7 +33,8 @@ String formatDecimal(num value, int fractionDigits) {
   final whole = _group(parts.first);
   final negative = value < 0 && fixed.contains(RegExp('[1-9]'));
   final sign = negative ? '-' : '';
-  return parts.length == 1 ? '$sign$whole' : '$sign$whole,${parts[1]}';
+  final decimal = englishNumbers ? '.' : ',';
+  return parts.length == 1 ? '$sign$whole' : '$sign$whole$decimal${parts[1]}';
 }
 
 /// Une quantité sans décimale inutile : « 340 », « 12,50 ».
@@ -38,7 +48,9 @@ String formatQuantity(num value) => value == value.roundToDouble()
 String _group(String digits) {
   final buffer = StringBuffer();
   for (var i = 0; i < digits.length; i++) {
-    if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(' ');
+    if (i > 0 && (digits.length - i) % 3 == 0) {
+      buffer.write(englishNumbers ? ',' : ' ');
+    }
     buffer.write(digits[i]);
   }
   return buffer.toString();

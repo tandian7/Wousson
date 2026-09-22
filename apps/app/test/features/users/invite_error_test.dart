@@ -11,6 +11,7 @@ import 'package:wousson/features/users/domain/invitation.dart';
 import 'package:wousson/features/users/domain/organization_member.dart';
 import 'package:wousson/features/users/presentation/invite_member_sheet.dart';
 import 'package:wousson/features/users/presentation/users_providers.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// L-2 residuel : ce que la feuille d'invitation montre quand ca rate.
 ///
@@ -114,6 +115,9 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const Scaffold(
             body: SingleChildScrollView(child: InviteMemberSheet()),

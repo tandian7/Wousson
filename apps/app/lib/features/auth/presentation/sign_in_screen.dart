@@ -5,8 +5,10 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/auth/auth_repository.dart';
+import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/brand/wousson_logo.dart';
 import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_language_menu.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import 'password_reset_sheet.dart';
@@ -80,10 +82,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         // Volontairement identique pour une adresse inconnue et un mot de
         // passe faux : distinguer les deux renseignerait un attaquant sur
         // les comptes existants.
-        SignInRejected() => 'Adresse ou mot de passe incorrect.',
-        SignInUnavailable() =>
-          'Serveur injoignable. Vérifiez votre connexion et réessayez.',
-        SignInFailed(:final reason) => 'Connexion impossible. $reason',
+        SignInRejected() => context.l10n.signInRejected,
+        SignInUnavailable() => context.l10n.serverUnreachable,
+        SignInFailed(:final reason) => context.l10n.signInFailed(reason),
       };
     });
   }
@@ -94,117 +95,136 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(WoussonSpacing.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    Center(
-                      child: WoussonLogo.vertical(
-                        height: layout.isMobile ? 56 : 72,
-                      ),
-                    ),
-                    // Au-dessus du formulaire : c'est l'explication de ce
-                    // qui vient d'echouer, elle precede la reponse.
-                    if (widget.notice != null && !_noticeDismissed) ...<Widget>[
-                      const SizedBox(height: WoussonSpacing.lg),
-                      WoussonNotification(
-                        title: 'Lien inutilisable',
-                        message: widget.notice!,
-                        onDismiss: () =>
-                            setState(() => _noticeDismissed = true),
-                      ),
-                    ],
-                    const SizedBox(height: WoussonSpacing.lg),
-                    WoussonTextField(
-                      label: 'Adresse e-mail',
-                      controller: _emailController,
-                      enabled: !_submitting,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      prefixIcon: Icons.mail_outline,
-                      autofillHints: const <String>[AutofillHints.email],
-                      validator: (value) {
-                        final text = value?.trim() ?? '';
-                        if (text.isEmpty) return 'Saisissez votre adresse.';
-                        if (!text.contains('@') || text.length < 5) {
-                          return 'Cette adresse ne semble pas valide.';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: WoussonSpacing.md),
-                    WoussonTextField(
-                      label: 'Mot de passe',
-                      controller: _passwordController,
-                      enabled: !_submitting,
-                      obscureText: _obscurePassword,
-                      textInputAction: TextInputAction.done,
-                      prefixIcon: Icons.lock_outline,
-                      autofillHints: const <String>[AutofillHints.password],
-                      onSubmitted: (_) => _submit(),
-                      suffix: IconButton(
-                        icon: Icon(
-                          _obscurePassword
-                              ? Icons.visibility_outlined
-                              : Icons.visibility_off_outlined,
-                          size: 20,
-                        ),
-                        tooltip: _obscurePassword ? 'Afficher' : 'Masquer',
-                        onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword,
-                        ),
-                      ),
-                      validator: (value) => (value?.isEmpty ?? true)
-                          ? 'Saisissez votre mot de passe.'
-                          : null,
-                    ),
-                    if (_error != null) ...<Widget>[
-                      const SizedBox(height: WoussonSpacing.md),
-                      WoussonNotification.error(
-                        message: _error!,
-                        onDismiss: () => setState(() => _error = null),
-                      ),
-                    ],
-                    const SizedBox(height: WoussonSpacing.lg),
-                    WoussonButton.primary(
-                      label: 'Se connecter',
-                      onPressed: _submit,
-                      loading: _submitting,
-                      expanded: true,
-                    ),
+        child: Column(
+          children: <Widget>[
+            // Dans le coin, comme sur la plupart des sites : on le trouve
+            // quand on le cherche, il ne s'impose pas à qui lit déjà.
+            const Align(
+              alignment: Alignment.topRight,
+              child: WoussonLanguageMenu(),
+            ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(WoussonSpacing.lg),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          Center(
+                            child: WoussonLogo.vertical(
+                              height: layout.isMobile ? 56 : 72,
+                            ),
+                          ),
+                          // Au-dessus du formulaire : c'est l'explication de ce
+                          // qui vient d'echouer, elle precede la reponse.
+                          if (widget.notice != null &&
+                              !_noticeDismissed) ...<Widget>[
+                            const SizedBox(height: WoussonSpacing.lg),
+                            WoussonNotification(
+                              title: context.l10n.signInLinkUnusable,
+                              message: widget.notice!,
+                              onDismiss: () =>
+                                  setState(() => _noticeDismissed = true),
+                            ),
+                          ],
+                          const SizedBox(height: WoussonSpacing.lg),
+                          WoussonTextField(
+                            label: context.l10n.emailLabel,
+                            controller: _emailController,
+                            enabled: !_submitting,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            prefixIcon: Icons.mail_outline,
+                            autofillHints: const <String>[AutofillHints.email],
+                            validator: (value) {
+                              final text = value?.trim() ?? '';
+                              if (text.isEmpty) {
+                                return context.l10n.emailRequired;
+                              }
+                              if (!text.contains('@') || text.length < 5) {
+                                return context.l10n.emailInvalid;
+                              }
+                              return null;
+                            },
+                          ),
+                          const SizedBox(height: WoussonSpacing.md),
+                          WoussonTextField(
+                            label: context.l10n.passwordLabel,
+                            controller: _passwordController,
+                            enabled: !_submitting,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            prefixIcon: Icons.lock_outline,
+                            autofillHints: const <String>[
+                              AutofillHints.password,
+                            ],
+                            onSubmitted: (_) => _submit(),
+                            suffix: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                size: 20,
+                              ),
+                              tooltip: _obscurePassword
+                                  ? context.l10n.passwordShow
+                                  : context.l10n.passwordHide,
+                              onPressed: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                            ),
+                            validator: (value) => (value?.isEmpty ?? true)
+                                ? context.l10n.passwordRequired
+                                : null,
+                          ),
+                          if (_error != null) ...<Widget>[
+                            const SizedBox(height: WoussonSpacing.md),
+                            WoussonNotification.error(
+                              message: _error!,
+                              onDismiss: () => setState(() => _error = null),
+                            ),
+                          ],
+                          const SizedBox(height: WoussonSpacing.lg),
+                          WoussonButton.primary(
+                            label: context.l10n.signInButton,
+                            onPressed: _submit,
+                            loading: _submitting,
+                            expanded: true,
+                          ),
 
-                    // Sous le bouton, pas au-dessus : on n'y arrive
-                    // qu'apres avoir essaye. Le placer plus haut le mettrait
-                    // sur le chemin de ceux qui se souviennent.
-                    const SizedBox(height: WoussonSpacing.sm),
-                    Center(
-                      child: TextButton(
-                        onPressed: _submitting ? null : _openPasswordReset,
-                        child: const Text('Mot de passe oublié ?'),
-                      ),
-                    ),
+                          // Sous le bouton, pas au-dessus : on n'y arrive
+                          // qu'apres avoir essaye. Le placer plus haut le mettrait
+                          // sur le chemin de ceux qui se souviennent.
+                          const SizedBox(height: WoussonSpacing.sm),
+                          Center(
+                            child: TextButton(
+                              onPressed: _submitting
+                                  ? null
+                                  : _openPasswordReset,
+                              child: Text(context.l10n.signInForgotPassword),
+                            ),
+                          ),
 
-                    const SizedBox(height: WoussonSpacing.sm),
-                    Text(
-                      'L’accès’à Wousson se fait par invitation. '
-                      'Contactez le responsable de votre ferme.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: WoussonColors.blueLight,
+                          const SizedBox(height: WoussonSpacing.sm),
+                          Text(
+                            context.l10n.signInByInvitation,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: WoussonColors.blueLight),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

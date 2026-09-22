@@ -5,6 +5,7 @@ import 'package:wousson/app/providers.dart';
 import 'package:wousson/core/auth/auth_repository.dart';
 import 'package:wousson/features/auth/presentation/new_password_screen.dart';
 import 'package:wousson/features/auth/presentation/password_reset_sheet.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Le parcours « mot de passe oublie ».
 ///
@@ -94,6 +95,9 @@ void main() {
       ProviderScope(
         overrides: [authRepositoryProvider.overrideWithValue(auth)],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: PasswordResetSheet(email: email)),
         ),
       ),
@@ -212,7 +216,12 @@ void main() {
           // AUCUNE SESSION. C est le point : l ecran doit fonctionner sans.
           authUserProvider.overrideWith((ref) => Stream<AuthUser?>.value(null)),
         ],
-        child: MaterialApp(home: NewPasswordScreen(tokenHash: tokenHash)),
+        child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: NewPasswordScreen(tokenHash: tokenHash),
+        ),
       ),
     );
     await tester.pumpAndSettle();

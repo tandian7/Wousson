@@ -25,6 +25,7 @@ Un ecran choisit un composant et un etat. Il ne restyle jamais.
 | `WoussonDateField` | le jour de ce qu on saisit | passe ouvert, jamais demain |
 | `WoussonUnitField` | choisir une unite de mesure | liste proposee, valeur hors liste conservee |
 | `WoussonSiteLink` | ouvrir une page du site public | normal, en cours, echec |
+| `WoussonLanguageMenu` | changer de langue avant la connexion | coin des ecrans d accueil, jamais dans l application connectee |
 | `WoussonLogo` | la marque | voir `brand/` |
 
 ## Regles portees par le code

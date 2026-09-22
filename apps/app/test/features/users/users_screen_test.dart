@@ -10,6 +10,7 @@ import 'package:wousson/features/users/domain/invitation.dart';
 import 'package:wousson/features/users/domain/organization_member.dart';
 import 'package:wousson/features/users/presentation/users_providers.dart';
 import 'package:wousson/features/users/presentation/users_screen.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Depot sans reseau.
 class FakeUsersRepository implements UsersRepository {
@@ -152,6 +153,9 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const Scaffold(body: UsersScreen()),
         ),

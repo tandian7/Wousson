@@ -28,7 +28,7 @@ class ProfileRepository {
 
     final row = await _client
         .from('profiles')
-        .select('id, full_name, phone, avatar_path')
+        .select('id, full_name, phone, avatar_path, locale')
         .eq('id', userId)
         .maybeSingle();
 
@@ -49,6 +49,17 @@ class ProfileRepository {
           'full_name': _blankToNull(fullName),
           'phone': _blankToNull(phone),
         })
+        .eq('id', userId);
+  }
+
+  /// Enregistre la langue du compte (ADR-022). `profiles_update` borne
+  /// l'ecriture a son propre profil, et une contrainte a `fr` ou `en`.
+  Future<void> updateLocale(String code) async {
+    final userId = _requireUser();
+
+    await _client
+        .from('profiles')
+        .update(<String, Object?>{'locale': code})
         .eq('id', userId);
   }
 

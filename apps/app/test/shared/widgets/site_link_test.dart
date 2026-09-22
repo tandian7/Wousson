@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/shell/navigation_layout.dart';
 import 'package:wousson/app/theme/wousson_theme.dart';
 import 'package:wousson/core/links/public_site.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 import 'package:wousson/shared/widgets/wousson_site_link.dart';
 
 /// Les renvois vers le site public.
@@ -14,6 +15,9 @@ import 'package:wousson/shared/widgets/wousson_site_link.dart';
 Widget host(Widget child, PublicSite site) => ProviderScope(
   overrides: [publicSiteProvider.overrideWithValue(site)],
   child: MaterialApp(
+    locale: const Locale('fr'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     theme: WoussonTheme.light,
     home: Scaffold(body: ListView(children: <Widget>[child])),
   ),

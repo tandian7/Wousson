@@ -9,6 +9,7 @@ import 'package:wousson/core/auth/auth_repository.dart';
 import 'package:wousson/features/profile/data/profile_repository.dart';
 import 'package:wousson/features/profile/domain/user_profile.dart';
 import 'package:wousson/features/profile/presentation/settings/security_panel.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Un changement d'adresse a moitie confirme se dit.
 ///
@@ -42,6 +43,9 @@ void main() {
           profileRepositoryProvider.overrideWithValue(_ProfilMuet()),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const Scaffold(
             body: SingleChildScrollView(child: SecurityPanel()),
@@ -101,6 +105,9 @@ class _ProfilMuet implements ProfileRepository {
 
   @override
   Future<UserProfile?> current() async => null;
+
+  @override
+  Future<void> updateLocale(String code) async {}
 
   @override
   Future<void> updateIdentity({String? fullName, String? phone}) async {}

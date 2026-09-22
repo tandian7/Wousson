@@ -8,6 +8,7 @@ import 'package:wousson/core/permissions/roles.dart';
 import 'package:wousson/features/finance/data/finance_repository.dart';
 import 'package:wousson/features/finance/domain/finance.dart';
 import 'package:wousson/features/finance/presentation/receivables_screen.dart';
+import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Les quatre faits d'une creance sont visibles, quelle que soit la
 /// largeur.
@@ -53,6 +54,9 @@ void main() {
           ),
         ],
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
           home: const Scaffold(body: ReceivablesScreen()),
         ),
