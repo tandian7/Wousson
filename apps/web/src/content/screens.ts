@@ -1,8 +1,6 @@
 import type { StaticImageData } from 'next/image';
 
-import collecte from '@/assets/screens/collecte.webp';
 import connexion from '@/assets/screens/connexion.webp';
-import historique from '@/assets/screens/historique.webp';
 
 /**
  * Captures de l’application, telle qu’elle s’affiche dans un navigateur.
@@ -21,7 +19,7 @@ export type Screenshot = {
   readonly caption: string;
 };
 
-const SOURCES = { collecte, historique, connexion } as const;
+const SOURCES = { connexion } as const;
 
 export type ScreenKey = keyof typeof SOURCES;
 
@@ -38,19 +36,6 @@ export function screenSet(
 }
 
 export const SCREENSHOTS = screenSet({
-  collecte: {
-    alt:
-      'Écran Collecte de Wousson : la liste des collectes des derniers ' +
-      'jours et la fenêtre Nouvelle collecte, avec des compteurs pour les ' +
-      'alvéoles de 30 œufs, les œufs à l’unité, les cassés et les sales.',
-    caption: 'La collecte du jour, en alvéoles puis à l’unité.',
-  },
-  historique: {
-    alt:
-      'Écran Historique de Wousson : le total du mois en alvéoles, puis ' +
-      'chaque collecte datée, modifiable.',
-    caption: 'L’historique du mois, collecte par collecte.',
-  },
   connexion: {
     alt:
       'Page de connexion de Wousson : adresse électronique, mot de passe, ' +

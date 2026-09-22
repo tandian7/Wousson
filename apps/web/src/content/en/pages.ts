@@ -14,7 +14,6 @@ export const PAGES: PageTexts = {
     footerWhatsapp: 'Message us on WhatsApp',
     publishedBy: 'published by',
     breadcrumb: 'Breadcrumb',
-    mockupCaption: 'App screen, sample data',
     pending: 'To be provided',
     languageName: 'English',
     languageSwitch: 'Language',
@@ -36,46 +35,9 @@ export const PAGES: PageTexts = {
       'net margin are less than three clicks away.',
     heroDevices: 'One app for the phone, the tablet and the computer.',
     seeFeatures: 'See the features',
-    problemsTitle: 'What Wousson solves',
-    problemsLead:
-      'Four situations every laying hen farm knows, and that the product ' +
-      'takes off your hands.',
-    problems: [
-      {
-        title: 'The notebook does not say whether the farm makes money',
-        body:
-          'Eggs get written down, sometimes expenses too. But the real cost ' +
-          'of a tray takes a calculation nobody redoes every week.',
-      },
-      {
-        title: 'A copied headcount drifts',
-        body:
-          'Every time a total is copied, it can go wrong. Six months later, ' +
-          'nobody knows where the gap appeared, or how many hens there ' +
-          'really are.',
-      },
-      {
-        title: 'What is owed ends up forgotten',
-        body:
-          'A sale on credit at the market is kept in your head. Old debts ' +
-          'get lost, and cash runs short without anyone knowing where it ' +
-          'went.',
-      },
-      {
-        title: 'Who counted, and when',
-        body:
-          'When several people record data, a correction sometimes wipes ' +
-          'out someone else’s work. Without a trace, a disagreement cannot ' +
-          'be settled.',
-      },
-    ],
     trackTitle: 'What you track',
-    trackLead:
-      'Seven connected areas: what the farm produces sits next to what it ' +
-      'costs. Here are five of them.',
+    trackLead: 'Seven areas, from collection to margin. Here are five of them.',
     allFeatures: 'See all features',
-    appTitle: 'In the app',
-    appLead: 'The screen as your team uses it.',
     ctaTitle: 'Get started with Wousson',
     ctaBody:
       'Message us on WhatsApp: we set up your organisation and your farms, ' +
@@ -93,9 +55,7 @@ export const PAGES: PageTexts = {
         'receivables, documents, indicators and margins: what Wousson ' +
         'actually tracks.',
     },
-    lead:
-      'Seven connected areas: what the farm produces sits next to what it ' +
-      'costs.',
+    lead: 'Seven areas, from collection to margin.',
     trackTitle: 'What you track',
     trackLead:
       'The order follows a farm’s day: the flock first, what it produces, ' +
@@ -103,9 +63,7 @@ export const PAGES: PageTexts = {
     count: (n) => `${n} features`,
     doTitle: 'What you do',
     rulesTitle: 'The rules Wousson applies',
-    rulesLead:
-      'They are not just advice on screen: an entry that breaks them is ' +
-      'refused, with the reason.',
+    rulesLead: 'An entry that breaks them is refused, with the reason.',
     allDomains: 'All areas',
     notFound: 'Area not found',
   },
@@ -116,71 +74,45 @@ export const PAGES: PageTexts = {
       description:
         'The user guide to learn Wousson, the help centre to get unstuck.',
     },
-    lead:
-      'Two documents, two uses. Knowing which one to open saves more time ' +
-      'than searching both.',
+    lead: 'Two documents, two uses.',
     guideDescription:
       'How to use Wousson, from the first screen to the result. Thirteen ' +
       'walkthroughs, each written for the role that carries it out: ' +
       'farm manager or supervisor.',
     guideCount: (n) => `${n} walkthroughs`,
     helpDescription:
-      'An action is refused, a screen stays empty, an amount does not ' +
-      'match. Short answers, sorted by situation, that also say why the ' +
-      'product refuses.',
+      'An action is refused, a screen stays empty, an amount does not match. ' +
+      'Short answers, sorted by situation.',
     helpCount: (n) => `${n} answers`,
     beginnerTitle: 'You are just starting',
     beginnerBody:
       'Begin with the “Getting started” walkthrough, then read the one for ' +
-      'your role. Half an hour is enough to cover a farm manager’s typical ' +
-      'day.',
+      'your role.',
     beginnerAction: 'Getting started',
     stuckTitle: 'Something does not go through',
     stuckBody:
-      'Most of Wousson’s refusals are deliberate and can be explained: one ' +
-      'collection per day, a headcount that cannot be typed in, a confirmed ' +
-      'expense that is locked. The help centre tells you which one you hit.',
-    fromAppTitle: 'From the app',
-    fromAppLead:
-      'Your profile menu in Wousson opens these same pages. They are kept ' +
-      'up to date here, in one place: what you read from the app is always ' +
-      'the latest version.',
+      'Some entries are refused on purpose: one collection per day, a ' +
+      'headcount that cannot be typed in, a confirmed expense that is ' +
+      'locked. The help centre explains each of these refusals.',
   },
 
   about: {
     meta: {
       title: 'About',
       description:
-        'Why Wousson exists, who the product is built for, and how it is ' +
-        'built.',
+        'Who Wousson is built for, what it guarantees, and how to contact us.',
     },
     title: 'About Wousson',
     lead: 'Management software for laying hen farms in Guinea and West Africa.',
-    whyTitle: 'Why the product exists',
-    why: [
-      'A laying hen farm produces figures every day: eggs collected, feed ' +
-        'handed out, hens lost, sales paid for or noted for later. These ' +
-        'figures almost always exist. What is missing is what they say once ' +
-        'they are put side by side.',
-      'The real cost of a tray means combining the feed eaten, the flock ' +
-        'present and the eggs laid over the period. The calculation is not ' +
-        'hard, it is tedious, so it does not get done. Farmers know how much ' +
-        'they sell, rarely how much they earn.',
-      'Wousson does that work. Recording stays the gesture the team already ' +
-        'makes, when it makes it. The product does the rest: relating, ' +
-        'comparing, and telling you what the period cost and earned.',
-    ],
     forWhomTitle: 'Who it is for',
     forWhomLead:
-      'The product is designed for a farm where several people work, with ' +
-      'different responsibilities.',
+      'A farm where several people work, with different responsibilities.',
     roles: [
       {
         title: 'The farm manager',
         body:
           'Runs a farm: counts eggs and deaths, keeps the stock, sales and ' +
-          'expenses. The data entry screens take a few taps, standing up, ' +
-          'inside a hen house.',
+          'expenses.',
       },
       {
         title: 'The supervisor',
@@ -190,40 +122,30 @@ export const PAGES: PageTexts = {
       },
     ],
     promiseTitle: 'What Wousson guarantees',
-    promiseLead: 'Four commitments that decide what the software guarantees.',
+    promiseLead: 'Four commitments.',
     principles: [
       {
         title: 'Your data stays yours',
-        body:
-          'Each organisation only sees its own farms. This separation does ' +
-          'not depend on the screen being shown: no mistake can open another ' +
-          'farm’s figures.',
+        body: 'Each organisation only sees its own farms.',
       },
       {
-        title: 'Figures that do not drift',
+        title: 'Recalculated figures',
         body:
           'The headcount, the laying rate and the margins are recalculated ' +
-          'from what your team recorded. A figure on screen is always the ' +
-          'sum of what was recorded, never a copied value.',
+          'from what your team recorded.',
       },
       {
         title: 'The same tool on all your screens',
         body:
           'The phone, the tablet and the computer open the same app, with ' +
-          'the same figures. An improvement reaches every device on the ' +
-          'same day.',
+          'the same figures.',
       },
       {
         title: 'The product says when it cannot',
-        body:
-          'Without a network, the app says so and saves nothing. It never ' +
-          'pretends to have saved, because an entry lost without knowing ' +
-          'costs more than an entry refused.',
+        body: 'Without a network, the app says so and saves nothing.',
       },
     ],
     contactTitle: 'Contact us',
-    contactLead:
-      'Depending on what you are looking for, the right door differs.',
     usersTitle: 'You already use Wousson',
     usersBody:
       'The help centre covers the situations that come up again and again. ' +
@@ -249,7 +171,7 @@ export const PAGES: PageTexts = {
     title: 'User guide',
     lead:
       'Thirteen walkthroughs, each taken from the first screen to the ' +
-      'result. They describe the product as it works, not as it should.',
+      'result.',
     audiences: {
       all: { label: 'Everyone', intro: 'Read this first, whatever your role.' },
       manager: {
@@ -275,9 +197,7 @@ export const PAGES: PageTexts = {
         'collection, stock, finances, users.',
     },
     title: 'Help centre',
-    lead: (n) =>
-      `${n} answers, sorted by situation. Each one describes what the ` +
-      'product really does, including when it refuses an action.',
+    lead: (n) => `${n} answers, sorted by situation.`,
     answers: (n) => `${n} answer${n > 1 ? 's' : ''}`,
     notFoundTitle: 'Cannot find your answer?',
     notFoundLead:

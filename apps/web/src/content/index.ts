@@ -15,7 +15,6 @@ import * as enFeatures from './en/features';
 import * as enGuide from './en/guide';
 import * as enHelp from './en/help';
 import * as enLegal from './en/legal';
-import * as enMockups from './en/mockups';
 import * as enPages from './en/pages';
 import * as enPhotos from './en/photos';
 import * as enScreens from './en/screens';
@@ -28,11 +27,9 @@ import * as frHelp from './help';
 import type { HelpCategory } from './help';
 import * as frLegal from './legal';
 import type { LegalDocument } from './legal';
-import * as frMockups from './mockups';
-import type { MockScreen } from './mockups';
 import * as frPages from './pages';
 import type { PageTexts } from './pages';
-import { DOMAIN_PHOTOS, type Photo, type PhotoSet } from './photos';
+import type { PhotoSet } from './photos';
 import * as frPhotos from './photos';
 import type { ScreenSet } from './screens';
 import * as frScreens from './screens';
@@ -49,7 +46,6 @@ export type SiteContent = {
   readonly helpCategories: readonly HelpCategory[];
   readonly legalDocuments: readonly LegalDocument[];
   readonly publisherPlace: string;
-  readonly domainScreens: Readonly<Record<string, MockScreen>>;
   readonly photos: PhotoSet;
   readonly screenshots: ScreenSet;
   readonly pages: PageTexts;
@@ -66,7 +62,6 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     helpCategories: frHelp.HELP_CATEGORIES,
     legalDocuments: frLegal.LEGAL_DOCUMENTS,
     publisherPlace: frLegal.PUBLISHER.place,
-    domainScreens: frMockups.DOMAIN_SCREENS,
     photos: frPhotos.PHOTOS,
     screenshots: frScreens.SCREENSHOTS,
     pages: frPages.PAGES,
@@ -81,7 +76,6 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     helpCategories: enHelp.HELP_CATEGORIES,
     legalDocuments: enLegal.LEGAL_DOCUMENTS,
     publisherPlace: enLegal.PUBLISHER_PLACE,
-    domainScreens: enMockups.DOMAIN_SCREENS,
     photos: enPhotos.PHOTOS,
     screenshots: enScreens.SCREENSHOTS,
     pages: enPages.PAGES,
@@ -119,11 +113,6 @@ export function findHelpCategory(c: SiteContent, slug: string) {
 
 export function findLegalDocument(c: SiteContent, slug: string) {
   return c.legalDocuments.find((doc) => doc.slug === slug);
-}
-
-export function domainPhoto(c: SiteContent, slug: string): Photo | undefined {
-  const key = DOMAIN_PHOTOS[slug];
-  return key ? c.photos[key] : undefined;
 }
 
 /** Les faits juridiques que l’éditeur n’a pas encore communiqués. */
@@ -189,7 +178,6 @@ function checkParity(): void {
     fr.legalDocuments.map((d) => `${d.slug}:${d.articles.length}`),
     en.legalDocuments.map((d) => `${d.slug}:${d.articles.length}`),
   );
-  same('écrans', Object.keys(fr.domainScreens), Object.keys(en.domainScreens));
 
   if (errors.length > 0) {
     throw new Error(

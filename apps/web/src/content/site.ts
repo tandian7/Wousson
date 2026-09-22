@@ -77,7 +77,7 @@ export const TRIAL_URL = trialUrl(
 );
 
 /**
- * Pied de page, en quatre colonnes.
+ * Pied de page, en trois colonnes.
  *
  * IL PORTE CE QUE LA BARRE NE PORTE PAS : les ressources nommément, le
  * contact, et les rubriques légales. Ce sont des liens qu’on cherche quand
@@ -93,10 +93,6 @@ export type FooterColumn = {
 };
 
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
-  {
-    title: 'Produit',
-    links: [{ href: '/fonctionnalites', label: 'Fonctionnalités' }],
-  },
   {
     title: 'Ressources',
     links: [

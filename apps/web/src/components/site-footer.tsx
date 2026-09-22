@@ -6,13 +6,7 @@ import { PUBLISHER } from '@/content/legal';
 import { APP_URL, SITE_NAME } from '@/content/site';
 import { type Locale, localePath } from '@/i18n/locale';
 
-/**
- * Pied de page.
- *
- * QUATRE COLONNES : le produit, les ressources, l’entreprise, le légal.
- * Une liste plate obligeait à lire dix libellés pour en trouver un ; des
- * en-têtes permettent de viser la bonne colonne d’abord.
- */
+/** Pied de page : les ressources, l’entreprise, le légal. */
 export function SiteFooter({ locale }: { locale: Locale }) {
   const year = new Date().getFullYear();
   const c = content(locale);
@@ -21,7 +15,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   return (
     <footer className="border-t border-blue-light-2 bg-blue-lightest">
       <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
             <p className="text-lg font-bold">{SITE_NAME}</p>
             <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">

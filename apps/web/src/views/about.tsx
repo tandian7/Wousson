@@ -29,18 +29,6 @@ export function AboutPage({ locale }: { locale: Locale }) {
     <>
       <PageHeader title={t.title} lead={t.lead} photo={c.photos.eleveuse} />
 
-      <Section>
-        <SectionHeading title={t.whyTitle} />
-        <div
-          className="mt-8 max-w-3xl space-y-4 leading-relaxed text-blue-primary/80"
-          data-reveal=""
-        >
-          {t.why.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
-      </Section>
-
       <Section tone="tinted">
         <SectionHeading title={t.forWhomTitle} lead={t.forWhomLead} />
         <div className="mt-10 grid gap-6 sm:grid-cols-2" data-reveal-group="">
@@ -72,7 +60,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
       {/* --- Contact ----------------------------------------------------- */}
       <Section>
         <div id="contact" className="scroll-mt-24">
-          <SectionHeading title={t.contactTitle} lead={t.contactLead} />
+          <SectionHeading title={t.contactTitle} />
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             <Card>
               <h3 className="font-bold">{t.usersTitle}</h3>

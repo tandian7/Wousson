@@ -41,8 +41,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           'Depuis l’écran de connexion, demandez la réinitialisation. Un ' +
             'lien vous est envoyé à votre adresse de connexion ; il ouvre ' +
             'directement l’écran de choix d’un nouveau mot de passe.',
-          'Le mot de passe actuel ne vous est pas demandé : c’est justement ' +
-            'celui que vous avez oublié.',
+          'Le mot de passe actuel ne vous est pas demandé.',
         ],
       },
       {
@@ -50,9 +49,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'Je me connecte, mais je ne vois aucune donnée',
         answer: [
           'Le plus souvent, le compte n’est rattaché à aucune ferme. Un ' +
-            'gestionnaire travaille DANS une ferme : son périmètre est ' +
-            'cette ferme, et sans rattachement il n’en voit aucune ' +
-            'donnée.',
+            'gestionnaire ne voit que les données de sa ferme.',
           'Le responsable de votre organisation peut le corriger depuis ' +
             'l’écran Utilisateurs.',
         ],
@@ -61,9 +58,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'compte-suspendu',
         question: 'Mon compte affiche « aucun accès »',
         answer: [
-          'Votre compte existe mais a été suspendu ou désactivé. Ce n’est ' +
-            'pas une suppression : votre historique de saisies reste ' +
-            'attribuable, et une réactivation vous rend vos accès intacts.',
+          'Votre compte existe mais a été suspendu ou désactivé. Votre ' +
+            'historique de saisies est conservé, et une réactivation vous rend ' +
+            'vos accès.',
           'Contactez le responsable de votre organisation.',
         ],
       },
@@ -79,8 +76,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'Comment changer mon adresse de connexion',
         answer: [
           'Paramètres, rubrique Sécurité. Votre mot de passe actuel est ' +
-            'demandé : sans cela, un téléphone déverrouillé posé sur une ' +
-            'table suffirait à prendre le compte.',
+            'demandé.',
           'Le changement n’est pas immédiat. Un message de confirmation ' +
             'part vers la NOUVELLE adresse ; tant qu’il n’est pas ouvert, ' +
             'la connexion se fait toujours avec l’ancienne.',
@@ -107,20 +103,14 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       {
         slug: 'ouvrir-ferme',
         question: 'Comment ouvrir une nouvelle ferme',
-        answer: [
-          'L’ouverture d’une ferme se fait avec Wousson. C’est un acte de ' +
-            'structure : il engage votre organisation, et une ferme sans ' +
-            'cheptel fausse les moyennes tant qu’aucun arrivage n’y est ' +
-            'enregistré.',
-        ],
+        answer: ['L’ouverture d’une ferme se fait avec Wousson.'],
       },
       {
         slug: 'fermer-ferme',
         question: 'Peut-on supprimer une ferme',
         answer: [
-          'Non, et c’est volontaire. Une ferme porte des collectes, des ' +
-            'mortalités et des ventes : des années de saisies. La ' +
-            'supprimer les emporterait.',
+          'Non. Une ferme conserve ses collectes, ses mortalités et ses ' +
+            'ventes.',
           'Une ferme se FERME. Elle quitte le travail quotidien et garde ' +
             'son histoire lisible. Elle peut être rouverte.',
         ],
@@ -166,9 +156,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Il n’y a qu’une collecte par ferme et par jour. Si la journée ' +
             'est déjà enregistrée, quelqu’un a compté avant vous.',
-          'Ce n’est pas un refus de droits : la journée existe déjà. ' +
-            'Corrigez-la depuis Historique plutôt que d’en créer une ' +
-            'seconde.',
+          'Corrigez-la depuis Historique.',
         ],
       },
       {
@@ -177,9 +165,6 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Choisissez la date d’hier dans le sélecteur : une journée ' +
             'manquée reste rattrapable, quelle que soit sa date.',
-          'Le sélecteur remonte sans limite, pour rattraper un oubli comme ' +
-            'pour reprendre l’historique d’une ferme qui arrive sur Wousson ' +
-            'avec des années de cahier.',
           'Seules deux dates sont refusées : une date future, et une date ' +
             'dans un mois déjà clôturé.',
         ],
@@ -190,8 +175,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Un gestionnaire de la ferme. Le responsable lit la collecte, il ' +
             'ne peut pas réécrire ses chiffres.',
-          'Chaque collecte garde le nom de celui qui l’a saisie : la ' +
-            'question « qui a compté ces œufs » a toujours une réponse.',
+          'Chaque collecte garde le nom de celui qui l’a saisie.',
         ],
       },
     ],
@@ -205,10 +189,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'unite-figee',
         question: 'Je ne peux pas changer l’unité d’une sortie',
         answer: [
-          'L’unité est celle de l’article, fixée à sa création. Pouvoir ' +
-            'sortir « 5 sacs » d’un stock tenu en kilos ferait baisser le ' +
-            'niveau de cinq, et l’inventaire serait faux sans qu’aucun ' +
-            'contrôle ne s’en aperçoive.',
+          'L’unité est celle de l’article, fixée à sa création.',
           'Pour changer d’unité, il faut changer l’article.',
         ],
       },
@@ -218,8 +199,6 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Un mouvement ne se modifie pas : il se contre-passe par un ' +
             'mouvement inverse, et les deux traces restent.',
-          'C’est ce qui permet de retrouver ce qui s’est réellement passé, ' +
-            'plutôt qu’un chiffre qui a changé sans explication.',
         ],
       },
     ],
@@ -242,8 +221,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'depense-figee',
         question: 'Je ne peux plus modifier une dépense',
         answer: [
-          'Une dépense confirmée est figée. Sans cela, une marge déjà lue ' +
-            'pourrait changer après coup.',
+          'Une dépense confirmée est figée.',
           'Un brouillon, lui, se reprend librement.',
         ],
       },
@@ -251,10 +229,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'deux-devises',
         question: 'Pourquoi mes montants ne sont pas additionnés',
         answer: [
-          'Deux devises ne s’additionnent pas. Un total mélangeant francs ' +
-            'guinéens et euros aurait l’air juste et serait faux, sans que ' +
-            'rien ne le signale.',
-          'Chaque devise a donc son bloc et son total.',
+          'Deux devises ne s’additionnent pas.',
+          'Chaque devise a son bloc et son total.',
         ],
       },
     ],
@@ -268,13 +244,10 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'piece-refusee',
         question: 'Le bouton refuse d’imprimer ma facture',
         answer: [
-          'Il nomme ce qui manque à l’en-tête : raison sociale, NIF, RCCM ' +
-            'ou adresse. Sans ces mentions, la pièce aurait l’air ' +
-            'officielle sans l’être.',
-          'Ces informations sont saisies par Wousson et non dans ' +
-            'l’application : elles engagent toutes les pièces déjà ' +
-            'remises, et un NIF corrigé après coup contredirait celles qui ' +
-            'sont sorties avant.',
+          'Il nomme ce qui manque à l’en-tête : raison sociale, NIF, RCCM ou ' +
+            'adresse.',
+          'Ces informations sont saisies par Wousson, et non dans ' +
+            'l’application : demandez-les-nous.',
         ],
       },
       {
@@ -330,8 +303,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'Comment retirer quelqu’un de mon équipe',
         answer: [
           'On désactive un membre, on ne le supprime pas. Ses saisies ' +
-            'gardent son nom : « collecte créée par Mamadou » doit rester ' +
-            'lisible après son départ.',
+            'gardent son nom.',
           'Un membre désactivé perd tout accès immédiatement.',
         ],
       },
@@ -357,9 +329,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'saisie-suspendue',
         question: 'On me dit que la saisie est suspendue',
         answer: [
-          'L’abonnement de votre organisation est échu. La lecture n’est ' +
-            'jamais coupée : vos chiffres restent consultables, seule ' +
-            'l’écriture est suspendue.',
+          'L’abonnement de votre organisation est échu. Vos chiffres restent ' +
+            'consultables ; seule la saisie est suspendue.',
           'La saisie reprend dès que la période est prolongée. Aucune ' +
             'donnée n’est perdue entre-temps.',
         ],
@@ -375,9 +346,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'ecran-indisponible',
         question: 'Un écran affiche « indisponible »',
         answer: [
-          'L’application affiche toujours les chiffres du moment et n’en ' +
-            'garde aucune copie sur l’appareil. Sans réseau, elle le dit ' +
-            'plutôt que de montrer des chiffres d’avant-hier.',
+          'Sans réseau, l’application ne peut pas afficher les chiffres, et ' +
+            'le signale.',
           'Tirez l’écran vers le bas pour réessayer.',
         ],
       },

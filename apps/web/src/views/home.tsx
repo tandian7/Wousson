@@ -4,10 +4,8 @@ import Image from 'next/image';
 import { BrowserFrame } from '@/components/browser-frame';
 import {
   ActionLink,
-  Card,
   Container,
   LinkCard,
-  PhotoFrame,
   Section,
   SectionHeading,
 } from '@/components/ui';
@@ -70,36 +68,9 @@ export function HomePage({ locale }: { locale: Locale }) {
                 </ActionLink>
               </div>
             </div>
-
-            <div className="mt-14 animate-rise [animation-delay:200ms]">
-              <BrowserFrame screen={c.screenshots.collecte} priority onDark />
-            </div>
           </div>
         </Container>
       </section>
-
-      {/* --- Le problème ------------------------------------------------ */}
-      <Section>
-        <SectionHeading title={t.problemsTitle} lead={t.problemsLead} />
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-5">
-          <div className="lg:sticky lg:top-24 lg:col-span-2" data-reveal="">
-            <PhotoFrame photo={c.photos.eleveuse} ratio="portrait" />
-          </div>
-          <ul
-            className="grid gap-6 sm:grid-cols-2 lg:col-span-3"
-            data-reveal-group=""
-          >
-            {t.problems.map((problem) => (
-              <Card key={problem.title} as="li">
-                <h3 className="text-lg font-bold">{problem.title}</h3>
-                <p className="mt-2 leading-relaxed text-blue-primary/75">
-                  {problem.body}
-                </p>
-              </Card>
-            ))}
-          </ul>
-        </div>
-      </Section>
 
       {/* --- Fonctionnalités principales -------------------------------- */}
       <Section tone="tinted">
@@ -122,14 +93,6 @@ export function HomePage({ locale }: { locale: Locale }) {
           <ActionLink href={l('/fonctionnalites')} variant="secondary">
             {t.allFeatures}
           </ActionLink>
-        </div>
-      </Section>
-
-      {/* --- L’application ---------------------------------------------- */}
-      <Section>
-        <SectionHeading title={t.appTitle} lead={t.appLead} />
-        <div className="mt-10 max-w-4xl" data-reveal="">
-          <BrowserFrame screen={c.screenshots.historique} />
         </div>
       </Section>
 

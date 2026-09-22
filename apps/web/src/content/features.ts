@@ -30,59 +30,43 @@ export type FeatureGroup = {
    * est ce qui justifie l’existence de la page.
    */
   readonly page?: {
-    /** Chapeau de la sous-page. Autre angle que `intro`, pas une redite. */
-    readonly lead: string;
     /** Les règles métier que ce domaine applique réellement. */
     readonly rules: readonly { title: string; body: string }[];
   };
 };
 
 export const FEATURE_GROUPS: readonly FeatureGroup[] = [
-  // -------------------------------------------------------------------
   {
     slug: 'cheptel',
     title: 'Gestion du cheptel',
     intro:
-      'L’effectif se déduit des mouvements enregistrés, jamais d’un total ' +
-      'recopié. Il ne peut donc pas dériver en silence, et chaque ' +
-      'variation garde sa raison.',
+      'L’effectif se déduit des mouvements enregistrés : arrivages, ' +
+      'mortalités, réformes et transferts.',
     page: {
-      lead:
-        'La ferme porte l’effectif, en deux populations : les poussins et ' +
-        'les pondeuses. Rien d’autre à créer avant de compter le premier ' +
-        'œuf, et une bande de poussins devient pondeuse d’un seul geste, ' +
-        'le jour de sa mise en ponte.',
       rules: [
         {
           title: 'L’effectif se refait à chaque consultation',
           body:
             'Le nombre affiché vient des mouvements enregistrés, pour les ' +
-            'poussins comme pour les pondeuses. « Il y a 9 400 poules » ' +
-            'n’est écrit nulle part : ' +
-            'cette phrase serait vraie un jour et fausse le lendemain.',
+            'poussins comme pour les pondeuses.',
         },
         {
           title: 'On enregistre un événement, jamais un total',
           body:
-            '« 600 poules sont arrivées le 12 mars » se saisit ; « il y a ' +
-            'maintenant 9 400 poules » ne se saisit pas. C’est ce qui ' +
-            'permet de répondre à « pourquoi », et pas seulement à ' +
-            '« combien ».',
+            'Un arrivage, une mortalité ou une réforme se saisit avec sa ' +
+            'date. L’effectif, lui, ne se saisit pas.',
         },
         {
           title: 'Une sortie ne peut pas dépasser ce qui est présent',
           body:
             'Wousson refuse une mortalité ou une réforme supérieure à ' +
-            'l’effectif du jour. Un refus signale presque toujours un ' +
-            'arrivage oublié, et vaut mieux qu’un effectif négatif que ' +
-            'personne ne remarque.',
+            'l’effectif du jour.',
         },
         {
           title: 'Rien ne se supprime',
           body:
-            'Une erreur se corrige, elle ne s’efface pas. L’historique ' +
-            'reste attribuable : on peut toujours dire qui a enregistré ' +
-            'quoi, et quand.',
+            'Une erreur se corrige, elle ne s’efface pas. Chaque saisie ' +
+            'garde son auteur et sa date.',
         },
       ],
     },
@@ -91,8 +75,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         slug: 'effectif',
         title: 'Effectif en temps réel',
         summary:
-          'Combien de poussins et de pondeuses sont présents, et ce qui ' +
-          'fait bouger ces nombres.',
+          'Le nombre de poussins et de pondeuses présents, et les ' +
+          'mouvements qui le font varier.',
         details: [
           'Effectif du moment par catégorie, âge du cheptel en semaines.',
           'Taux de mortalité du mois, par catégorie.',
@@ -102,71 +86,55 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       {
         slug: 'mouvements',
         title: 'Arrivages, transferts, réformes',
-        summary:
-          'Chaque variation du cheptel est un événement daté, jamais une ' +
-          'correction d’effectif.',
+        summary: 'Chaque variation du cheptel est un événement daté.',
         details: [
           'Mise en place initiale, renforts, transferts entre fermes, mise ' +
             'en ponte des poussins.',
           'Une sortie ne peut pas dépasser l’effectif présent.',
-          'Le sens du mouvement se choisit avant la saisie : un transfert ' +
-            'enregistré à l’envers fausse deux fermes à la fois.',
+          'Le sens du mouvement se choisit avant la saisie.',
         ],
       },
       {
         slug: 'mortalite',
         title: 'Déclaration de mortalité',
         summary:
-          'Le geste quotidien du gestionnaire, avec la cause présumée quand ' +
+          'Saisie quotidienne du gestionnaire, avec la cause présumée quand ' +
           'elle est connue.',
         details: [
-          'Compteurs à grands boutons : on saisit debout, dans un poulailler.',
+          'Compteurs à grands boutons.',
           'Causes proposées par organisation, et modifiables.',
-          'Historique des déclarations, pour situer la journée.',
+          'Historique des déclarations.',
         ],
       },
     ],
   },
 
-  // -------------------------------------------------------------------
   {
     slug: 'production',
     title: "Production d'œufs",
-    intro:
-      'Une collecte par ferme et par jour, sans contrainte d’horaire : ' +
-      'on ramasse quand on ramasse.',
+    intro: 'Une collecte par ferme et par jour, sans contrainte d’horaire.',
     page: {
-      lead:
-        'La saisie suit le geste réel : des alvéoles de 30 œufs, puis les ' +
-        'œufs à l’unité. Le produit s’adapte au métier, et non l’inverse.',
       rules: [
         {
           title: 'Une collecte par ferme et par jour',
           body:
-            'Pas d’horaire imposé, pas de collecte du matin et du soir à ' +
-            'réconcilier. Si la journée est déjà enregistrée, quelqu’un a ' +
-            'compté avant vous : on la corrige, on n’en crée pas une ' +
-            'seconde.',
+            'Aucun horaire imposé. Une journée déjà enregistrée se corrige ; ' +
+            'elle ne se saisit pas une seconde fois.',
         },
         {
           title: 'Le taux de ponte s’affiche pendant la saisie',
-          body:
-            '« 907 œufs » ne dit rien à qui ne connaît pas son effectif de ' +
-            'mémoire ; « 85 % » se juge immédiatement.',
+          body: 'Il apparaît dès que les œufs sont comptés.',
         },
         {
           title: 'Les cassés et les sales comptent à part',
-          body:
-            'Ils se notent à la collecte, séparément de ce qui part à la ' +
-            'vente.',
+          body: 'Ils se notent à la collecte, séparément des œufs vendables.',
         },
         {
           title: 'Le cahier se reprend en entier',
           body:
-            'Une journée manquée reste enregistrable, quelle que soit sa ' +
-            'date : une exploitation qui arrive avec des années de cahier ' +
-            'les reprend toutes. Seules une date future et un mois déjà ' +
-            'clôturé sont refusés.',
+            'Une journée passée reste enregistrable, quelle que soit sa ' +
+            'date. Seules une date future et un mois déjà clôturé sont ' +
+            'refusés.',
         },
       ],
     },
@@ -176,10 +144,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         title: 'Collecte quotidienne',
         summary: 'Saisie en alvéoles de 30 œufs, plus les œufs à l’unité.',
         details: [
-          'Taux de ponte calculé pendant la saisie : 907 œufs ne dit rien, ' +
-            '85 % si.',
-          'Œufs cassés et sales comptés à part : ils sont produits, mais ne ' +
-            'se vendent pas.',
+          'Taux de ponte affiché pendant la saisie.',
+          'Œufs cassés et sales comptés à part.',
           'Une journée manquée reste enregistrable, et le cahier des ' +
             'années précédentes se reprend.',
         ],
@@ -191,30 +157,23 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'Œufs, alvéoles, taux de ponte et pertes, par jour, par mois ou ' +
           'par année.',
         details: [
-          'Une période sans donnée vaut zéro et reste au tableau : elle ne ' +
-            'disparaît pas.',
+          'Une période sans donnée vaut zéro et reste au tableau.',
           'Seul le gestionnaire saisit et corrige une collecte ; le ' +
-            'responsable la lit. Chaque saisie garde le nom de son auteur.',
+            'responsable la consulte. Chaque saisie garde le nom de son ' +
+            'auteur.',
         ],
       },
     ],
   },
 
-  // -------------------------------------------------------------------
   {
     slug: 'aliment-stocks',
     title: 'Aliment et stocks',
-    intro:
-      'L’aliment est le premier poste de dépense d’une ferme de pondeuses. ' +
-      'Le suivre, c’est suivre la marge.',
+    intro: 'Les sorties, les réceptions et le stock restant de chaque article.',
     page: {
-      lead:
-        'Ce qui compte n’est pas le niveau du stock, c’est le temps qu’il ' +
-        'reste avant la rupture. « 340 kg » n’apprend rien ; « onze jours » ' +
-        'dit quand commander.',
       rules: [
         {
-          title: 'L’autonomie se calcule, elle ne s’estime pas',
+          title: 'L’autonomie s’affiche en jours',
           body:
             'Chaque aliment affiche les jours qui restent avant la rupture, ' +
             'tenus à jour avec l’effectif de la ferme.',
@@ -222,25 +181,20 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         {
           title: 'L’unité est celle de l’article',
           body:
-            'Elle est fixée à sa création. Sortir « 5 sacs » d’un stock ' +
-            'tenu en kilos ferait baisser le niveau de cinq, et ' +
-            'l’inventaire serait faux sans qu’aucun contrôle ne s’en ' +
-            'aperçoive.',
+            'Elle est fixée à la création de l’article et vaut pour chacun ' +
+            'de ses mouvements.',
         },
         {
           title: 'Un mouvement se contre-passe, il ne se modifie pas',
           body:
             'La correction est un mouvement inverse, et les deux traces ' +
-            'restent. C’est ce qui permet de retrouver ce qui s’est ' +
-            'réellement passé, plutôt qu’un chiffre qui a changé sans ' +
-            'explication.',
+            'restent.',
         },
         {
-          title: 'Le stock se voit au moment de décider',
+          title: 'Le stock s’affiche avant la saisie',
           body:
             'Le gestionnaire voit ce qui reste du type choisi avant de ' +
-            'saisir sa quantité : on décide de ce qu’on distribue en ' +
-            'sachant ce qu’il reste.',
+            'saisir sa quantité.',
         },
       ],
     },
@@ -252,11 +206,9 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'Ce que le gestionnaire distribue, avec le stock restant affiché ' +
           'avant la saisie.',
         details: [
-          'L’unité est celle de l’article : on ne sort pas des sacs d’un ' +
-            'stock tenu en kilos.',
+          'L’unité est celle de l’article.',
           'Historique des sorties, du plus récent au plus ancien.',
-          'L’écran de sortie ne fait que sortir ; les réceptions ' +
-            's’enregistrent depuis les stocks.',
+          'Les réceptions s’enregistrent depuis les stocks.',
         ],
       },
       {
@@ -264,8 +216,6 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         title: 'Inventaire et réceptions',
         summary: 'Achats, pertes et corrections, tenus par le gestionnaire.',
         details: [
-          'Autonomie en jours : « 340 kg » n’apprend rien, « onze jours » ' +
-            'dit quand commander.',
           'Un mouvement ne se modifie pas : il se contre-passe, et les deux ' +
             'traces restent.',
         ],
@@ -273,39 +223,27 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
     ],
   },
 
-  // -------------------------------------------------------------------
   {
     slug: 'depenses-ventes',
     title: 'Dépenses et ventes',
     intro:
-      'Ce qui entre et ce qui sort, saisi au moment où ça se passe, avec ' +
-      'les justificatifs.',
+      'Les ventes et les dépenses, saisies au moment où elles ont lieu, ' +
+      'avec les justificatifs.',
     page: {
-      lead:
-        'La saisie est calquée sur la façon dont une vente se conclut ' +
-        'réellement : on annonce un total pour une quantité, et le prix ' +
-        'unitaire, on ne le calcule pas.',
       rules: [
         {
           title: 'Deux des trois montants suffisent',
-          body:
-            'Quantité, prix unitaire, total : le troisième se déduit. Sur ' +
-            'un marché on dit « douze alvéoles pour 240 000 », pas « douze ' +
-            'alvéoles à 20 000 pièce ».',
+          body: 'Quantité, prix unitaire, total : le troisième se déduit.',
         },
         {
           title: 'Une dépense confirmée est figée',
           body:
-            'Un brouillon se reprend librement ; une dépense confirmée ne ' +
-            'change plus. Sans cela, une marge déjà lue et communiquée ' +
-            'pourrait changer après coup.',
+            'Un brouillon se modifie librement ; une dépense confirmée ne ' +
+            'change plus.',
         },
         {
           title: 'Deux devises ne s’additionnent pas',
-          body:
-            'Un total mélangeant francs guinéens et euros aurait l’air ' +
-            'juste et serait faux, sans que rien ne le signale. Chaque ' +
-            'devise a son bloc et son total.',
+          body: 'Chaque devise a son bloc et son total.',
         },
       ],
     },
@@ -317,12 +255,10 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'Œufs, poules de réforme, fiente. Le client se saisit au moment ' +
           'de la vente.',
         details: [
-          'Quantité, unité, puis deux des trois montants : le troisième se ' +
-            'déduit.',
-          'Pas de répertoire de clients à tenir : le nom s’écrit au moment ' +
-            'de la vente.',
-          'Règlement partiel accepté : c’est le cas le plus fréquent sur un ' +
-            'marché.',
+          'Quantité, unité, puis deux des trois montants.',
+          'Le nom du client s’écrit au moment de la vente, sans répertoire ' +
+            'à tenir.',
+          'Règlement partiel accepté.',
         ],
       },
       {
@@ -331,16 +267,13 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         summary:
           'Aliment, vétérinaire, transport, personnel, avec justificatifs.',
         details: [
-          'Un brouillon se reprend, une dépense confirmée est figée : une ' +
-            'marge ne change pas après coup.',
-          'Justificatifs conservés de façon privée : seule votre ' +
-            'organisation les voit.',
+          'Un brouillon se modifie, une dépense confirmée est figée.',
+          'Justificatifs visibles de votre seule organisation.',
         ],
       },
     ],
   },
 
-  // -------------------------------------------------------------------
   {
     slug: 'creances',
     title: 'Créances',
@@ -348,31 +281,24 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       'Ce qui a été vendu mais pas encore encaissé, avec le détail par ' +
       'client et la durée du retard.',
     page: {
-      lead:
-        'Une vente à crédit sur un marché se retient de tête, puis ' +
-        's’oublie. La trésorerie manque sans qu’on sache où elle est ' +
-        'passée : les créances existent pour que la réponse soit lisible.',
       rules: [
         {
-          title: 'Le règlement partiel est la norme',
+          title: 'Le règlement partiel est accepté',
           body:
-            'On encaisse rarement la totalité au moment de la vente. Ce qui ' +
-            'reste dû devient une créance ; le reste est déjà en caisse, et ' +
-            'les deux se lisent séparément.',
+            'Ce qui reste dû devient une créance. Ce qui est encaissé et ce ' +
+            'qui reste dû se lisent séparément.',
         },
         {
           title: 'La plus ancienne en premier',
           body:
-            'C’est l’ordre de relance, et c’est celui de la liste. Trier ' +
-            'par montant mettrait en avant une créance récente au détriment ' +
-            'de celle qui traîne depuis quatre mois.',
+            'La liste est triée de la plus ancienne créance à la plus ' +
+            'récente.',
         },
         {
           title: 'Nom, réglé, restant, durée',
           body:
-            'Quatre colonnes, et rien de plus. Pour appeler un client, il ' +
-            'faut savoir qui, combien il a déjà versé, ce qu’il doit ' +
-            'encore, et depuis quand.',
+            'Pour chaque créance : le client, ce qu’il a déjà versé, ce ' +
+            'qu’il doit encore, et depuis quand.',
         },
       ],
     },
@@ -386,8 +312,8 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         details: [
           'Nom du client, montant réglé, montant restant, durée de la ' +
             'créance.',
-          'Triées de la plus ancienne à la plus récente, ordre de relance.',
-          'Le total dû est lisible à côté des ventes et des dépenses de la ' +
+          'Triées de la plus ancienne à la plus récente.',
+          'Le total dû se lit à côté des ventes et des dépenses de la ' +
             'période.',
         ],
       },
@@ -397,14 +323,12 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         summary: 'Toucher une créance ouvre son règlement, total ou partiel.',
         details: [
           'Un versement partiel réduit le restant dû sans clore la créance.',
-          'Chaque encaissement est un événement daté : on sait quand le ' +
-            'client a payé.',
+          'Chaque encaissement est daté.',
         ],
       },
     ],
   },
 
-  // -------------------------------------------------------------------
   {
     slug: 'pieces',
     title: 'Pièces et documents',
@@ -413,42 +337,31 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       'automatiquement et imprimés depuis l’écran où l’écriture existe ' +
       'déjà.',
     page: {
-      lead:
-        'Un document qui ne quitte pas l’écran ne prouve rien à une banque ' +
-        'ni à la DGI. Les quatre pièces sortent des écritures déjà ' +
-        'saisies : elles ne recalculent rien, et ne se ressaisissent nulle ' +
-        'part.',
       rules: [
         {
           title: 'Une numérotation sans doublon ni trou',
           body:
             'Chaque nature de pièce a sa suite, par organisation et par ' +
-            'exercice. Le numéro est attribué à la confirmation : deux ' +
-            'téléphones qui confirment au même instant obtiennent deux ' +
-            'numéros distincts.',
+            'exercice. Le numéro est attribué à la confirmation.',
         },
         {
           title: 'La suite repart au 1er janvier',
           body:
             'L’exercice est l’année civile. Un brouillon ne reçoit pas de ' +
-            'numéro : le lui donner ouvrirait un trou dans la suite le ' +
-            'jour où il est abandonné, et une suite trouée se fait rejeter ' +
-            'en bloc.',
+            'numéro.',
         },
         {
           title: 'Rien ne s’imprime sans émetteur identifiable',
           body:
             'Tant que l’organisation n’a pas sa raison sociale, son NIF, ' +
             'son RCCM et son adresse, l’application refuse d’émettre et ' +
-            'nomme ce qui manque. Ces mentions sont saisies par Wousson : ' +
-            'un NIF corrigé après coup contredirait les pièces déjà ' +
-            'remises.',
+            'nomme ce qui manque. Ces mentions sont saisies par Wousson.',
         },
         {
           title: 'C’est le gestionnaire qui émet',
           body:
-            'Le responsable lit les mêmes écritures mais n’émet aucune ' +
-            'pièce : ce n’est pas lui qui les a enregistrées.',
+            'Le responsable consulte les mêmes écritures, mais n’émet ' +
+            'aucune pièce.',
         },
       ],
     },
@@ -459,12 +372,10 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
         summary:
           'Une vente confirmée donne sa facture, un encaissement son reçu.',
         details: [
-          'La facture porte l’état net de la vente : ce qui a été vendu, ce ' +
-            'qui est déjà réglé, et le reste dû.',
-          'Les montants viennent des écritures. Une pièce qui recalculerait ' +
-            'son total finirait par contredire vos comptes.',
-          'Le même bouton imprime sur le téléphone, la tablette et le ' +
-            'navigateur.',
+          'La facture porte ce qui a été vendu, ce qui est déjà réglé, et ' +
+            'le reste dû.',
+          'Les montants viennent des écritures.',
+          'Impression depuis le téléphone, la tablette et le navigateur.',
         ],
       },
       {
@@ -474,8 +385,7 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'Chaque mouvement de stock sort son bon, avec l’auteur de la ' +
           'saisie.',
         details: [
-          'Le sens du bon vient du type du mouvement, jamais du signe de ' +
-            'la quantité.',
+          'Le sens du bon vient du type du mouvement.',
           'Le bon nomme la ferme, l’article, la quantité et son unité.',
         ],
       },
@@ -486,16 +396,15 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'Raison sociale, forme juridique, NIF, RCCM, régime fiscal, ' +
           'adresse et contacts.',
         details: [
-          'Saisie par Wousson à l’ouverture de l’organisation, lisible par ' +
-            'le client.',
-          'Un bouton qui refuse d’imprimer dit exactement quelle mention ' +
-            'manque, et à qui la demander.',
+          'Saisie par Wousson à l’ouverture de l’organisation, consultable ' +
+            'par le client.',
+          'Si une mention manque, l’impression est refusée et la mention ' +
+            'est nommée.',
         ],
       },
     ],
   },
 
-  // -------------------------------------------------------------------
   {
     slug: 'indicateurs',
     title: 'Indicateurs et marges',
@@ -503,38 +412,26 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
       'Le coût de production réel par alvéole et la marge nette se lisent ' +
       'en moins de trois clics.',
     page: {
-      lead:
-        'Le calcul n’est pas difficile, il est fastidieux, et donc il ' +
-        'n’est pas fait. L’exploitant sait combien il vend, rarement ' +
-        'combien il gagne. Ces écrans existent pour cela.',
       rules: [
         {
           title: 'Chaque chiffre se recalcule',
           body:
             'Effectifs, taux et marges se refont depuis les saisies à ' +
-            'chaque consultation. Un chiffre affiché est toujours la somme ' +
-            'de ce qui a été saisi, jamais une valeur recopiée qui aurait ' +
-            'pu dériver.',
+            'chaque consultation.',
         },
         {
           title: 'Jour, mois, année',
           body:
-            'La maille choisie vaut pour la production comme pour les ' +
-            'finances : on compare une période, pas un écran.',
+            'La période choisie vaut pour la production comme pour les ' +
+            'finances.',
         },
         {
           title: 'Une période sans donnée vaut zéro et reste au tableau',
-          body:
-            'Elle ne disparaît pas. Ce zéro n’est vrai que si personne n’a ' +
-            'ramassé : le laisser par oubli fausse le taux de ponte de ' +
-            'toute la semaine, et il vaut mieux le voir.',
+          body: 'Elle s’affiche à zéro au lieu de disparaître.',
         },
         {
           title: 'Le détail est ouvrable',
-          body:
-            'Toucher un indicateur ouvre ce qui le compose : les ventes ' +
-            'derrière le total des ventes, le calcul derrière la marge. Un ' +
-            'chiffre qu’on ne peut pas refaire ne se vérifie pas.',
+          body: 'Toucher un indicateur ouvre ce qui le compose.',
         },
       ],
     },
@@ -546,26 +443,19 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'Ce que la période a rapporté, avec le détail derrière le chiffre.',
         details: [
           'Sur la période choisie : jour, mois ou année.',
-          'Plusieurs devises restent séparées : additionner deux monnaies ' +
-            'produit un nombre qui n’existe pas.',
+          'Chaque devise reste séparée.',
         ],
       },
       {
         slug: 'cout-alveole',
         title: 'Coût de production par alvéole',
-        summary:
-          'Le chiffre qui dit si la ferme gagne de l’argent, et sur quoi.',
-        details: [
-          'Sur la période choisie : jour, mois ou année.',
-          'Le calcul que personne ne refait chaque semaine à la main.',
-        ],
+        summary: 'Le coût réel d’une alvéole sur la période.',
+        details: ['Sur la période choisie : jour, mois ou année.'],
       },
       {
         slug: 'periodes',
         title: 'Suivi par période',
-        summary:
-          'Production et finances lues à la même maille, pour être ' +
-          'comparables.',
+        summary: 'Production et finances lues sur la même période.',
         details: [
           'Jour, mois ou année, le choix vaut pour les deux domaines.',
           'Une période sans donnée vaut zéro et reste au tableau.',
@@ -578,34 +468,28 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'Un stock sous son seuil, une créance en retard, une collecte ' +
           'non saisie.',
         details: [
-          'Une alerte n’atteint que son destinataire : personne ne lit la ' +
-            'boîte d’un autre.',
-          'Vous choisissez ce dont vous voulez être prévenu, et le réglage ' +
-            'coupe l’alerte à la source.',
+          'Une alerte ne s’adresse qu’à son destinataire.',
+          'Vous choisissez les alertes que vous recevez.',
         ],
       },
     ],
   },
 
-  // -------------------------------------------------------------------
   {
     slug: 'organisation',
     title: 'Fermes, équipes et permissions',
-    intro:
-      'Une organisation, plusieurs fermes, et des rôles qui suivent le ' +
-      'geste plutôt que le rang.',
+    intro: 'Une organisation, plusieurs fermes, et un rôle pour chaque membre.',
     features: [
       {
         slug: 'roles',
-        title: 'Trois rôles, trois métiers',
+        title: 'Trois rôles',
         summary: 'Gestionnaire, responsable, et l’équipe Wousson.',
         details: [
-          'Un geste appartient à un seul rôle : le gestionnaire compte et ' +
-            'tient les comptes, le responsable décide.',
+          'Le gestionnaire saisit et tient les comptes ; le responsable ' +
+            'consulte et décide.',
           'Un gestionnaire est rattaché à une ferme ; le responsable ' +
             'couvre l’organisation.',
-          'Personne ne se supprime : un membre qui part est désactivé, ses ' +
-            'saisies gardent son nom.',
+          'Un membre qui part est désactivé ; ses saisies gardent son nom.',
         ],
       },
       {
@@ -615,10 +499,9 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
           'Le plan, la période en cours et l’état du compte se lisent dans ' +
           'l’application.',
         details: [
-          'Un abonnement échu suspend la saisie, jamais la lecture : les ' +
-            'chiffres déjà enregistrés restent consultables.',
-          'Quand une saisie est refusée, l’application dit pourquoi, au ' +
-            'lieu d’une erreur muette.',
+          'Un abonnement échu suspend la saisie ; la consultation reste ' +
+            'possible.',
+          'Une saisie refusée affiche sa raison.',
         ],
       },
       {

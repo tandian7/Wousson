@@ -10,16 +10,8 @@ const FOCUS =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-primary';
 
 /**
- * Navigation publique.
- *
- * DEUX ACTIONS À DROITE, ET UNE SEULE EST PLEINE. « Essayer Wousson » est
- * la marche suivante pour qui découvre ; « Se connecter » sert à qui a déjà
- * un compte, et n’a pas besoin d’être criée.
- *
- * Sous 768 px, la navigation passe dans un menu qui s’ouvre sans script ;
- * l’essai reste visible, c’est lui que cherche qui découvre. Le choix de la
- * langue suit le même partage : dans la barre au-dessus, dans le menu
- * en dessous.
+ * Navigation publique. Sous 768 px, elle passe dans un menu qui s’ouvre
+ * sans script, avec le choix de la langue.
  */
 export function SiteHeader({ locale }: { locale: Locale }) {
   const c = content(locale);
@@ -63,14 +55,6 @@ export function SiteHeader({ locale }: { locale: Locale }) {
               className={`hidden min-h-11 items-center rounded-control px-3 text-sm font-medium text-blue-primary transition-colors hover:bg-blue-lightest md:inline-flex ${FOCUS}`}
             >
               {t.signIn}
-            </a>
-            <a
-              href={c.trialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex min-h-11 items-center rounded-control bg-blue-primary px-4 text-sm font-medium whitespace-nowrap text-surface transition-all hover:-translate-y-0.5 hover:bg-blue-primary/90 hover:shadow-raised ${FOCUS}`}
-            >
-              {t.tryWousson}
             </a>
 
             <MobileMenu label={t.menu}>
