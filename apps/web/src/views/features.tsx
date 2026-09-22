@@ -35,7 +35,7 @@ export function FeaturesPage({ locale }: { locale: Locale }) {
       <PageHeader title={t.meta.title} lead={t.lead} />
 
       <Section>
-        <SectionHeading title={t.trackTitle} lead={t.trackLead} />
+        <SectionHeading title={t.trackTitle} />
         <ul
           className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3"
           data-reveal-group=""

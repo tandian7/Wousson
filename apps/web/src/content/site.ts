@@ -11,8 +11,7 @@ import { PUBLISHER } from './legal';
 export const SITE_NAME = 'Wousson';
 
 export const SITE_DESCRIPTION =
-  'Logiciel de gestion de fermes avicoles pondeuses pour la Guinée et ' +
-  'l’Afrique de l’Ouest.';
+  'Logiciel de gestion de fermes avicoles pondeuses.';
 
 /**
  * Où vit le site public.

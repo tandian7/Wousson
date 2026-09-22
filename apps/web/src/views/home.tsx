@@ -59,11 +59,12 @@ export function HomePage({ locale }: { locale: Locale }) {
                 {t.heroDevices}
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-3">
-                <ActionLink href={c.trialUrl} variant="inverse" external>
-                  {c.pages.chrome.tryWousson}
-                </ActionLink>
-                <ActionLink href={l('/fonctionnalites')} variant="ghost">
+              {/*
+                Un seul bouton ici, vers le catalogue : l’appel WhatsApp
+                est en bas de page, là où se trouve ce qu’il déclenche.
+              */}
+              <div className="mt-8">
+                <ActionLink href={l('/fonctionnalites')} variant="inverse">
                   {t.seeFeatures}
                 </ActionLink>
               </div>
@@ -72,7 +73,11 @@ export function HomePage({ locale }: { locale: Locale }) {
         </Container>
       </section>
 
-      {/* --- Fonctionnalités principales -------------------------------- */}
+      {/*
+        --- Quelques domaines --------------------------------------------
+        Un aperçu, pas le catalogue : le décompte des fonctionnalités et
+        les sept domaines appartiennent à la page Fonctionnalités.
+      */}
       <Section tone="tinted">
         <SectionHeading title={t.trackTitle} lead={t.trackLead} />
         <ul
@@ -85,15 +90,9 @@ export function HomePage({ locale }: { locale: Locale }) {
               href={l(`/fonctionnalites/${group.slug}`)}
               title={group.title}
               description={group.intro}
-              meta={c.pages.features.count(group.features.length)}
             />
           ))}
         </ul>
-        <div className="mt-8" data-reveal="">
-          <ActionLink href={l('/fonctionnalites')} variant="secondary">
-            {t.allFeatures}
-          </ActionLink>
-        </div>
       </Section>
 
       {/* --- Appel à l’action ------------------------------------------- */}

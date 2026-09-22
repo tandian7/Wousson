@@ -9,8 +9,7 @@ export const PAGES: PageTexts = {
     menu: 'Menu',
     signIn: 'Sign in',
     tryWousson: 'Try Wousson',
-    footerTagline:
-      'Management software for laying hen farms, for Guinea and West Africa.',
+    footerTagline: 'The management software for laying hen farms.',
     footerWhatsapp: 'Message us on WhatsApp',
     publishedBy: 'published by',
     breadcrumb: 'Breadcrumb',
@@ -25,8 +24,9 @@ export const PAGES: PageTexts = {
     meta: {
       title: 'Wousson: management software for laying hen farms',
       description:
-        'Track your flock, egg production, stock and margins. Built for ' +
-        'poultry farms in Guinea and West Africa.',
+        'Track the flock, egg production, stock and margins of your laying ' +
+        'hen farm. The production cost per tray and the net margin in less ' +
+        'than three clicks.',
     },
     heroTitle: 'Know what your farm produces, and what it earns you',
     heroLead:
@@ -34,10 +34,9 @@ export const PAGES: PageTexts = {
       'the stock and the money. The real production cost per tray and the ' +
       'net margin are less than three clicks away.',
     heroDevices: 'One app for the phone, the tablet and the computer.',
-    seeFeatures: 'See the features',
-    trackTitle: 'What you track',
-    trackLead: 'Seven areas, from collection to margin. Here are five of them.',
-    allFeatures: 'See all features',
+    seeFeatures: 'Explore the features',
+    trackTitle: 'What Wousson covers',
+    trackLead: 'Five areas out of seven, from the flock to the margin.',
     ctaTitle: 'Get started with Wousson',
     ctaBody:
       'Message us on WhatsApp: we set up your organisation and your farms, ' +
@@ -55,11 +54,10 @@ export const PAGES: PageTexts = {
         'receivables, documents, indicators and margins: what Wousson ' +
         'actually tracks.',
     },
-    lead: 'Seven areas, from collection to margin.',
+    lead:
+      'Seven areas, in the order of a farm’s day: the flock first, what it ' +
+      'produces, what it eats, then the money.',
     trackTitle: 'What you track',
-    trackLead:
-      'The order follows a farm’s day: the flock first, what it produces, ' +
-      'what it eats, then the money.',
     count: (n) => `${n} features`,
     doTitle: 'What you do',
     rulesTitle: 'The rules Wousson applies',
@@ -74,11 +72,10 @@ export const PAGES: PageTexts = {
       description:
         'The user guide to learn Wousson, the help centre to get unstuck.',
     },
-    lead: 'Two documents, two uses.',
+    lead: 'How to use Wousson: two documents, two uses.',
     guideDescription:
-      'How to use Wousson, from the first screen to the result. Thirteen ' +
-      'walkthroughs, each written for the role that carries it out: ' +
-      'farm manager or supervisor.',
+      'From the first screen to the result. Each walkthrough is written for ' +
+      'the role that carries it out: farm manager or supervisor.',
     guideCount: (n) => `${n} walkthroughs`,
     helpDescription:
       'An action is refused, a screen stays empty, an amount does not match. ' +
@@ -91,9 +88,8 @@ export const PAGES: PageTexts = {
     beginnerAction: 'Getting started',
     stuckTitle: 'Something does not go through',
     stuckBody:
-      'Some entries are refused on purpose: one collection per day, a ' +
-      'headcount that cannot be typed in, a confirmed expense that is ' +
-      'locked. The help centre explains each of these refusals.',
+      'Some entries are refused on purpose. The help centre explains each of ' +
+      'these refusals; the Features page carries the rules behind them.',
   },
 
   about: {
@@ -103,26 +99,15 @@ export const PAGES: PageTexts = {
         'Who Wousson is built for, what it guarantees, and how to contact us.',
     },
     title: 'About Wousson',
-    lead: 'Management software for laying hen farms in Guinea and West Africa.',
+    lead: 'Management software for laying hen farms.',
     forWhomTitle: 'Who it is for',
     forWhomLead:
-      'A farm where several people work, with different responsibilities.',
-    roles: [
-      {
-        title: 'The farm manager',
-        body:
-          'Runs a farm: counts eggs and deaths, keeps the stock, sales and ' +
-          'expenses.',
-      },
-      {
-        title: 'The supervisor',
-        body:
-          'Oversees all of the organisation’s farms, invites members and ' +
-          'reads the consolidated indicators.',
-      },
-    ],
+      'A poultry farm where several people work, with different ' +
+      'responsibilities: the farm manager runs a farm day by day, the ' +
+      'supervisor oversees the organisation and its farms.',
+    forWhomLink: 'Farms, teams and permissions',
     promiseTitle: 'What Wousson guarantees',
-    promiseLead: 'Four commitments.',
+    promiseLead: 'Three commitments.',
     principles: [
       {
         title: 'Your data stays yours',
@@ -135,12 +120,6 @@ export const PAGES: PageTexts = {
           'from what your team recorded.',
       },
       {
-        title: 'The same tool on all your screens',
-        body:
-          'The phone, the tablet and the computer open the same app, with ' +
-          'the same figures.',
-      },
-      {
         title: 'The product says when it cannot',
         body: 'Without a network, the app says so and saves nothing.',
       },
@@ -148,9 +127,8 @@ export const PAGES: PageTexts = {
     contactTitle: 'Contact us',
     usersTitle: 'You already use Wousson',
     usersBody:
-      'The help centre covers the situations that come up again and again. ' +
-      'From the app, the Help centre screen also lets you report a problem ' +
-      'to the platform administrator.',
+      'The help centre covers the situations that come up again and again, ' +
+      'and the app lets you report a problem to the platform administrator.',
     billingTitle: 'Your subscription',
     billingBody: [
       'To pay for or extend a subscription, message us on WhatsApp at ',
