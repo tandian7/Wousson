@@ -62,6 +62,12 @@ void main() {
               // Le GESTIONNAIRE : c'est lui qui tient les ecritures, donc
               // lui qui doit voir le menu, ou son absence.
               role: OrgRole.farmOperator,
+              duties: <MemberDuty>{
+                MemberDuty.collection,
+                MemberDuty.inventory,
+                MemberDuty.sales,
+                MemberDuty.expenses,
+              },
               status: MemberStatus.active,
               farmIds: <String>{'farm-1'},
             ),

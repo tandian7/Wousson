@@ -22,9 +22,12 @@ class UserContext {
     this.organizationCurrency,
     this.receivableDueDays = 30,
     this.role,
+    this.duties = const <MemberDuty>{},
     this.status,
     this.memberSince,
     this.farmIds = const <String>{},
+    this.legalPending = false,
+    this.canCreateOrganization = false,
   });
 
   /// Aucune session. Etat initial et etat apres deconnexion.
@@ -38,9 +41,12 @@ class UserContext {
       organizationCurrency = null,
       receivableDueDays = 30,
       role = null,
+      duties = const <MemberDuty>{},
       status = null,
       memberSince = null,
-      farmIds = const <String>{};
+      farmIds = const <String>{},
+      legalPending = false,
+      canCreateOrganization = false;
 
   /// Lit la reponse de `public.current_user_context()`.
   ///
@@ -60,11 +66,14 @@ class UserContext {
       organizationCurrency: json['organization_currency'] as String?,
       receivableDueDays: (json['receivable_due_days'] as num?)?.toInt() ?? 30,
       role: OrgRole.tryParse(json['role'] as String?),
+      duties: MemberDuty.parseAll(json['duties']),
       status: MemberStatus.tryParse(json['status'] as String?),
       memberSince: DateTime.tryParse(json['member_since'] as String? ?? ''),
       farmIds: farms is List
           ? <String>{for (final id in farms) id.toString()}
           : const <String>{},
+      legalPending: json['legal_pending'] == true,
+      canCreateOrganization: json['can_create_organization'] == true,
     );
   }
 
@@ -90,11 +99,22 @@ class UserContext {
   final int receivableDueDays;
 
   final OrgRole? role;
+
+  /// Blocs de gestes attribues par le responsable (ADR-027).
+  final Set<MemberDuty> duties;
+
   final MemberStatus? status;
   final DateTime? memberSince;
 
   /// Fermes accessibles, telles que resolues par le serveur.
   final Set<String> farmIds;
+
+  /// Une version des conditions d'utilisation reste a accepter (ADR-023).
+  final bool legalPending;
+
+  /// Compte sans aucune appartenance, quel qu'en soit le statut : il peut
+  /// creer son organisation. Un membre suspendu, lui, ne le peut pas.
+  final bool canCreateOrganization;
 
   // --- Les trois etats possibles ----------------------------------------
   //

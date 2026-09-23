@@ -251,6 +251,8 @@ Deno.serve(async (request) => {
     email?: string;
     role?: string;
     farm_id?: string;
+    /** Blocs de gestes (ADR-027). Absents : ceux du role par defaut. */
+    duties?: string[];
     name?: string;
     manager_email?: string;
     farm_name?: string;
@@ -335,6 +337,7 @@ Deno.serve(async (request) => {
       p_role: payload.role,
       p_farm_id: payload.farm_id ?? null,
       p_organization_id: payload.organization_id ?? null,
+      p_duties: payload.duties ?? null,
       // MEME DUREE QU'A L'OUVERTURE DU CLIENT quand c'est la plateforme
       // qui pose l'invitation : reinviter un responsable est le meme
       // geste que l'inviter la premiere fois, et lui laisser deux
@@ -497,6 +500,8 @@ Deno.serve(async (request) => {
     invitation_id: invitation.invitation_id,
     email: invitation.email,
     role: invitation.role,
+    // Le client verifie que les blocs demandes sont ceux enregistres.
+    duties: invitation.duties ?? null,
     expires_at: invitation.expires_at,
     delivered_by_email: delivered,
     delivery_code: deliveryCode,

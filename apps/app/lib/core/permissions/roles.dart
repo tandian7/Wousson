@@ -100,3 +100,42 @@ enum MemberStatus {
     return null;
   }
 }
+
+/// Bloc de gestes attribue par le responsable (ADR-027).
+///
+/// Le role dit qui decide ; les blocs disent qui fait quoi. Un bloc
+/// s'attribue en entier : les permissions qu'il ouvre sont fixees dans
+/// `PermissionMatrix`, une fois.
+enum MemberDuty {
+  /// Collecte et cheptel.
+  collection('collection'),
+
+  /// Aliment et stocks.
+  inventory('inventory'),
+
+  /// Ventes et encaissements.
+  sales('sales'),
+
+  /// Depenses.
+  expenses('expenses');
+
+  const MemberDuty(this.wireName);
+
+  /// Valeur du type PostgreSQL `member_duty`.
+  final String wireName;
+
+  /// Une valeur inconnue donne `null` : un bloc qu'on ne sait pas lire
+  /// n'ouvre rien.
+  static MemberDuty? tryParse(String? value) {
+    for (final duty in MemberDuty.values) {
+      if (duty.wireName == value) return duty;
+    }
+    return null;
+  }
+
+  /// Lit une liste venue de l'API, en ecartant ce qu'on ne connait pas.
+  static Set<MemberDuty> parseAll(Object? values) => <MemberDuty>{
+    if (values is List)
+      for (final value in values) ?tryParse(value?.toString()),
+  };
+}

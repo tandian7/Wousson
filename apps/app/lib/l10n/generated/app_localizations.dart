@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInByInvitation.
   ///
   /// In fr, this message translates to:
-  /// **'L’accès à Wousson se fait par invitation. Contactez le responsable de votre ferme.'**
+  /// **'Invité par votre responsable ? Ouvrez le lien reçu par courriel.'**
   String get signInByInvitation;
 
   /// No description provided for @resetTitle.
@@ -4586,6 +4586,54 @@ abstract class AppLocalizations {
   /// **'L’invitation a peut-être été créée, mais la réponse du serveur est illisible. Vérifiez la liste avant de recommencer.'**
   String get usrRepoUnreadable;
 
+  /// No description provided for @usrRepoDutiesNotRecorded.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’invitation a été annulée : le serveur n’a pas enregistré les gestes choisis. La fonction d’invitation doit être mise à jour avant de recommencer.'**
+  String get usrRepoDutiesNotRecorded;
+
+  /// No description provided for @dutiesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestes de saisie'**
+  String get dutiesTitle;
+
+  /// No description provided for @dutiesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque bloc ouvre ses gestes de saisie. Tout membre lit les données de ses fermes.'**
+  String get dutiesHint;
+
+  /// No description provided for @dutiesNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun geste de saisie : ce membre lit sans rien enregistrer.'**
+  String get dutiesNone;
+
+  /// No description provided for @dutyCollection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecte et cheptel'**
+  String get dutyCollection;
+
+  /// No description provided for @dutyInventory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aliment et stocks'**
+  String get dutyInventory;
+
+  /// No description provided for @dutySales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes et encaissements'**
+  String get dutySales;
+
+  /// No description provided for @dutyExpenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses'**
+  String get dutyExpenses;
+
   /// No description provided for @accPasswordNotSaved.
   ///
   /// In fr, this message translates to:
@@ -6457,6 +6505,222 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Le serveur a refusé l’opération.'**
   String get errorServerGeneric;
+
+  /// No description provided for @signInCreateAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
+  String get signInCreateAccount;
+
+  /// No description provided for @signupTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer votre compte'**
+  String get signupTitle;
+
+  /// No description provided for @signupTrialHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'14 jours d’essai, sans carte bancaire.'**
+  String get signupTrialHint;
+
+  /// No description provided for @signupPasswordTooShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au moins {count} caractères.'**
+  String signupPasswordTooShort(int count);
+
+  /// No description provided for @signupAcceptTerms.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’accepte les conditions générales et la politique de confidentialité.'**
+  String get signupAcceptTerms;
+
+  /// No description provided for @signupAcceptRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptez les conditions d’utilisation pour créer votre compte.'**
+  String get signupAcceptRequired;
+
+  /// No description provided for @signupButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get signupButton;
+
+  /// No description provided for @signupHaveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai déjà un compte'**
+  String get signupHaveAccount;
+
+  /// No description provided for @signupSentTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifiez votre boîte'**
+  String get signupSentTitle;
+
+  /// No description provided for @signupSentMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si {email} n’a pas encore de compte confirmé, un lien de confirmation vient d’y partir. Ouvrez-le, puis connectez-vous avec votre mot de passe.'**
+  String signupSentMessage(String email);
+
+  /// No description provided for @signupTermsOutdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les conditions d’utilisation ont changé pendant que vous remplissiez le formulaire. Relisez-les, puis acceptez-les de nouveau.'**
+  String get signupTermsOutdated;
+
+  /// No description provided for @signupPasswordRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mot de passe est refusé. Choisissez-en un autre.'**
+  String get signupPasswordRefused;
+
+  /// No description provided for @signupNotSentAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’inscription n’a pas pu être envoyée.'**
+  String get signupNotSentAction;
+
+  /// No description provided for @signupNotSentLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’inscription n’a pas pu aboutir. Réessayez dans un moment.'**
+  String get signupNotSentLater;
+
+  /// No description provided for @signupConfirming.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmation de votre adresse…'**
+  String get signupConfirming;
+
+  /// No description provided for @signupConfirmedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse confirmée'**
+  String get signupConfirmedTitle;
+
+  /// No description provided for @signupConfirmedMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous avec votre mot de passe pour créer votre ferme.'**
+  String get signupConfirmedMessage;
+
+  /// No description provided for @signupInvalidLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce lien a expiré ou a déjà servi. Connectez-vous : si votre adresse est déjà confirmée, vous entrerez. Sinon, inscrivez-vous de nouveau avec la même adresse, un nouveau lien partira.'**
+  String get signupInvalidLink;
+
+  /// No description provided for @signupConfirmFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La confirmation a échoué.'**
+  String get signupConfirmFailedAction;
+
+  /// No description provided for @signupConfirmLater.
+  ///
+  /// In fr, this message translates to:
+  /// **'La confirmation n’a pas pu aboutir. Réessayez dans un moment.'**
+  String get signupConfirmLater;
+
+  /// No description provided for @legalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d’utilisation'**
+  String get legalTitle;
+
+  /// No description provided for @legalMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour continuer, lisez et acceptez les conditions générales et la politique de confidentialité en vigueur.'**
+  String get legalMessage;
+
+  /// No description provided for @legalAccept.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’accepte'**
+  String get legalAccept;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre ferme'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux noms, et vous saisissez. Vos 14 jours d’essai commencent maintenant.'**
+  String get onboardingHint;
+
+  /// No description provided for @onboardingOrganizationName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de votre exploitation'**
+  String get onboardingOrganizationName;
+
+  /// No description provided for @onboardingFarmName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la ferme'**
+  String get onboardingFarmName;
+
+  /// No description provided for @onboardingFieldRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce champ est obligatoire.'**
+  String get onboardingFieldRequired;
+
+  /// No description provided for @onboardingCreate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer'**
+  String get onboardingCreate;
+
+  /// No description provided for @onboardingCreateFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La ferme n’a pas pu être créée.'**
+  String get onboardingCreateFailedAction;
+
+  /// No description provided for @firstStepsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Premiers pas'**
+  String get firstStepsTitle;
+
+  /// No description provided for @firstStepsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux gestes, et vos indicateurs se remplissent.'**
+  String get firstStepsSubtitle;
+
+  /// No description provided for @firstStepsFlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer votre cheptel de départ'**
+  String get firstStepsFlock;
+
+  /// No description provided for @firstStepsCollection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir votre première collecte'**
+  String get firstStepsCollection;
+
+  /// No description provided for @firstStepsTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inviter votre équipe'**
+  String get firstStepsTeam;
+
+  /// No description provided for @firstStepsOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif, si quelqu’un saisit avec vous'**
+  String get firstStepsOptional;
 }
 
 class _AppLocalizationsDelegate

@@ -12,6 +12,7 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../domain/invitation.dart';
+import 'duty_picker.dart';
 import 'member_labels.dart';
 import 'users_providers.dart';
 
@@ -33,6 +34,14 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
   final _emailController = TextEditingController();
 
   OrgRole _role = OrgRole.farmOperator;
+
+  /// Blocs de gestes (ADR-027). Un gestionnaire les recoit tous par
+  /// defaut, un responsable aucun : le responsable decoche ce que la
+  /// personne ne fera pas.
+  Set<MemberDuty> _duties = _defaultDuties(OrgRole.farmOperator);
+
+  static Set<MemberDuty> _defaultDuties(OrgRole role) =>
+      role == OrgRole.farmOperator ? MemberDuty.values.toSet() : <MemberDuty>{};
 
   /// Ferme de rattachement. Obligatoire sauf pour le responsable.
   String? _farmId;
@@ -85,6 +94,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             // l'acceptation, `accept_invitation` cree la ligne
             // `farm_members` correspondante.
             farmId: _role.needsFarm ? _farmId : null,
+            duties: _duties,
           );
 
       if (!mounted) return;
@@ -223,7 +233,11 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             onChanged: _submitting
                 ? null
                 : (chosen) {
-                    if (chosen != null) setState(() => _role = chosen);
+                    if (chosen == null) return;
+                    setState(() {
+                      _role = chosen;
+                      _duties = _defaultDuties(chosen);
+                    });
                   },
           ),
           const SizedBox(height: WoussonSpacing.sm),
@@ -253,6 +267,14 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
               ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
             ),
           ],
+
+          const SizedBox(height: WoussonSpacing.lg),
+          DutyPicker(
+            selected: _duties,
+            onChanged: _submitting
+                ? null
+                : (duties) => setState(() => _duties = duties),
+          ),
 
           if (_error != null) ...<Widget>[
             const SizedBox(height: WoussonSpacing.md),

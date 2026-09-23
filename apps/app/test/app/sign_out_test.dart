@@ -110,6 +110,12 @@ UserContext _memberContext() => const UserContext(
   organizationId: 'org-a',
   organizationName: 'Ferme Demo',
   role: OrgRole.farmOperator,
+  duties: <MemberDuty>{
+    MemberDuty.collection,
+    MemberDuty.inventory,
+    MemberDuty.sales,
+    MemberDuty.expenses,
+  },
   status: MemberStatus.active,
   // Sans ferme, volontairement. Ce fichier verifie la deconnexion, pas la
   // collecte : donner un perimetre lancerait les requetes Supabase de

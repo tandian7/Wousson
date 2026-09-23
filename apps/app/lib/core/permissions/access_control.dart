@@ -2,7 +2,7 @@
 ///
 /// ```dart
 /// if (access.can(Permissions.productionCreate)) { ... }
-/// if (access.canInFarm(Permissions.financeCreate, farmId)) { ... }
+/// if (access.canInFarm(Permissions.salesCreate, farmId)) { ... }
 /// ```
 ///
 /// `docs/roles-access.md` l'exige : aucun test de role disperse dans le
@@ -79,7 +79,7 @@ class AccessControl {
     final granted = <String>{};
 
     if (scope.isActiveMember) {
-      granted.addAll(PermissionMatrix.forOrgRole(scope.role!));
+      granted.addAll(PermissionMatrix.forMember(scope.role!, scope.duties));
     }
     if (scope.isPlatformAdmin) {
       granted.addAll(PermissionMatrix.forPlatformAdmin);
@@ -100,6 +100,7 @@ class AccessControl {
           other.scope.userId == scope.userId &&
           other.scope.organizationId == scope.organizationId &&
           other.scope.role == scope.role &&
+          setEquals(other.scope.duties, scope.duties) &&
           other.scope.status == scope.status &&
           other.scope.isPlatformAdmin == scope.isPlatformAdmin &&
           setEquals(other.scope.farmIds, scope.farmIds);
@@ -109,6 +110,7 @@ class AccessControl {
     scope.userId,
     scope.organizationId,
     scope.role,
+    Object.hashAllUnordered(scope.duties),
     scope.status,
     scope.isPlatformAdmin,
     Object.hashAllUnordered(scope.farmIds),

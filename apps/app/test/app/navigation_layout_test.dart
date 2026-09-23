@@ -22,6 +22,11 @@ void main() {
       userId: 'u',
       organizationId: 'org',
       role: role,
+      // Un gestionnaire porte ses quatre blocs, comme apres la migration
+      // de l'ADR-027.
+      duties: role == OrgRole.farmOperator
+          ? MemberDuty.values.toSet()
+          : const <MemberDuty>{},
       status: MemberStatus.active,
       farmIds: const <String>{'farm'},
     ),
@@ -43,6 +48,19 @@ void main() {
         expect(tabsFor(accessFor(role)), hasLength(expected[role.wireName]));
       });
     }
+
+    test('responsable qui prend la collecte : 5 onglets, elle en premier', () {
+      // ADR-027 : le geste du soir d'abord, puis ses trois questions.
+      final access = AccessControl(
+        accessFor(
+          OrgRole.farmManager,
+        ).scope.copyWith(duties: <MemberDuty>{MemberDuty.collection}),
+      );
+      final tabs = tabsFor(access);
+      expect(tabs, hasLength(5));
+      expect(tabs.first.path, '/collection');
+      expect(homePathFor(access), '/collection');
+    });
 
     test('platform_admin : 5 onglets', () {
       // Clients, Fermes, Support, Paiement, Compte : ses quatre
@@ -241,11 +259,7 @@ void main() {
     // fonction. Ce test attrape l'ecart des deux cotes a la fois.
     for (final entry in NavigationLayouts.byRole.entries) {
       test('${entry.key} : chaque onglet est couvert par une permission', () {
-        final granted = entry.key == 'platform_admin'
-            ? PermissionMatrix.forPlatformAdmin
-            : PermissionMatrix.forOrgRole(
-                OrgRole.values.firstWhere((r) => r.wireName == entry.key),
-              );
+        final granted = PermissionMatrix.asMap[entry.key]!;
 
         final orphans = entry.value
             .where((tab) => !granted.contains(tab.permission))

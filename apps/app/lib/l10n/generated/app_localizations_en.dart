@@ -83,7 +83,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInByInvitation =>
-      'Access to Wousson is by invitation only. Contact your farm’s supervisor.';
+      'Invited by your supervisor? Open the link you received by email.';
 
   @override
   String get resetTitle => 'Forgot password';
@@ -2549,6 +2549,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'The invitation may have been created, but the server’s response could not be read. Check the list before trying again.';
 
   @override
+  String get usrRepoDutiesNotRecorded =>
+      'The invitation was cancelled: the server did not record the chosen tasks. The invitation function must be updated before trying again.';
+
+  @override
+  String get dutiesTitle => 'Entry tasks';
+
+  @override
+  String get dutiesHint =>
+      'Each group opens its entry tasks. Every member reads their farms’ data.';
+
+  @override
+  String get dutiesNone =>
+      'No entry tasks: this member reads without recording anything.';
+
+  @override
+  String get dutyCollection => 'Collection and flock';
+
+  @override
+  String get dutyInventory => 'Feed and stock';
+
+  @override
+  String get dutySales => 'Sales and payments';
+
+  @override
+  String get dutyExpenses => 'Expenses';
+
+  @override
   String get accPasswordNotSaved =>
       'Your password could not be saved. Try again: it is what will let you come back.';
 
@@ -3634,4 +3661,127 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorServerGeneric => 'The server refused the operation.';
+
+  @override
+  String get signInCreateAccount => 'Create an account';
+
+  @override
+  String get signupTitle => 'Create your account';
+
+  @override
+  String get signupTrialHint => '14-day trial, no card required.';
+
+  @override
+  String signupPasswordTooShort(int count) {
+    return 'At least $count characters.';
+  }
+
+  @override
+  String get signupAcceptTerms =>
+      'I accept the terms of use and the privacy policy.';
+
+  @override
+  String get signupAcceptRequired =>
+      'Accept the terms of use to create your account.';
+
+  @override
+  String get signupButton => 'Create my account';
+
+  @override
+  String get signupHaveAccount => 'I already have an account';
+
+  @override
+  String get signupSentTitle => 'Check your inbox';
+
+  @override
+  String signupSentMessage(String email) {
+    return 'If $email does not have a confirmed account yet, a confirmation link has just been sent. Open it, then sign in with your password.';
+  }
+
+  @override
+  String get signupTermsOutdated =>
+      'The terms of use changed while you were filling in the form. Read them again, then accept them.';
+
+  @override
+  String get signupPasswordRefused =>
+      'This password is refused. Choose another one.';
+
+  @override
+  String get signupNotSentAction => 'The sign-up could not be sent.';
+
+  @override
+  String get signupNotSentLater =>
+      'The sign-up could not be completed. Try again in a moment.';
+
+  @override
+  String get signupConfirming => 'Confirming your address…';
+
+  @override
+  String get signupConfirmedTitle => 'Address confirmed';
+
+  @override
+  String get signupConfirmedMessage =>
+      'Sign in with your password to create your farm.';
+
+  @override
+  String get signupInvalidLink =>
+      'This link has expired or has already been used. Sign in: if your address is already confirmed, you will get in. Otherwise, sign up again with the same address and a new link will be sent.';
+
+  @override
+  String get signupConfirmFailedAction => 'The confirmation failed.';
+
+  @override
+  String get signupConfirmLater =>
+      'The confirmation could not be completed. Try again in a moment.';
+
+  @override
+  String get legalTitle => 'Terms of use';
+
+  @override
+  String get legalMessage =>
+      'To continue, read and accept the current terms of use and privacy policy.';
+
+  @override
+  String get legalAccept => 'I accept';
+
+  @override
+  String get onboardingTitle => 'Your farm';
+
+  @override
+  String get onboardingHint =>
+      'Two names, and you can start recording. Your 14-day trial starts now.';
+
+  @override
+  String get onboardingOrganizationName => 'Name of your business';
+
+  @override
+  String get onboardingFarmName => 'Farm name';
+
+  @override
+  String get onboardingFieldRequired => 'This field is required.';
+
+  @override
+  String get onboardingCreate => 'Start';
+
+  @override
+  String get onboardingCreateFailedAction => 'The farm could not be created.';
+
+  @override
+  String get firstStepsTitle => 'First steps';
+
+  @override
+  String get firstStepsSubtitle =>
+      'Two actions, and your indicators start filling in.';
+
+  @override
+  String get firstStepsFlock => 'Record your starting flock';
+
+  @override
+  String get firstStepsCollection => 'Enter your first collection';
+
+  @override
+  String get firstStepsTeam => 'Invite your team';
+
+  @override
+  String get firstStepsOptional => 'Optional, if someone records with you';
 }

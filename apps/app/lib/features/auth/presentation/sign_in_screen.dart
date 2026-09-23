@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
@@ -210,6 +211,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             ),
                           ),
 
+                          // L'INSCRIPTION EN LIBRE-SERVICE (ADR-023). Celui
+                          // qu'on a invite n'en a pas besoin : son lien
+                          // l'amene directement a son organisation.
+                          const SizedBox(height: WoussonSpacing.sm),
+                          WoussonButton.secondary(
+                            label: context.l10n.signInCreateAccount,
+                            expanded: true,
+                            onPressed: _submitting
+                                ? null
+                                : () => context.go('/sign-up'),
+                          ),
                           const SizedBox(height: WoussonSpacing.sm),
                           Text(
                             context.l10n.signInByInvitation,

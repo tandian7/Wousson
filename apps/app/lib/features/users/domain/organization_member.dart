@@ -12,6 +12,7 @@ class OrganizationMember {
     required this.role,
     required this.status,
     required this.joinedAt,
+    this.duties = const <MemberDuty>{},
     this.fullName,
     this.email,
   });
@@ -25,6 +26,7 @@ class OrganizationMember {
       userId: row['user_id']! as String,
       role: OrgRole.tryParse(row['role'] as String?),
       status: MemberStatus.tryParse(row['status'] as String?),
+      duties: MemberDuty.parseAll(row['duties']),
       joinedAt:
           DateTime.tryParse(row['created_at'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
@@ -40,6 +42,10 @@ class OrganizationMember {
   final OrgRole? role;
 
   final MemberStatus? status;
+
+  /// Blocs de gestes attribues par le responsable (ADR-027).
+  final Set<MemberDuty> duties;
+
   final DateTime joinedAt;
   final String? fullName;
   final String? email;

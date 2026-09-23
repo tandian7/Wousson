@@ -37,10 +37,18 @@ void main() {
     );
 
     expect(target.existsSync(), isTrue);
-    expect(matrix.keys, hasLength(3));
+    // Un profil par role, un par bloc chez le gestionnaire, les quatre
+    // chez le responsable (ADR-027).
+    expect(matrix.keys, hasLength(9));
     expect(
       matrix.keys,
-      containsAll(<String>['farm_manager', 'farm_operator', 'platform_admin']),
+      containsAll(<String>[
+        'farm_manager',
+        'farm_manager_all_duties',
+        'farm_operator',
+        'farm_operator_no_duty',
+        'platform_admin',
+      ]),
     );
   });
 }

@@ -59,7 +59,7 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
     final farmId = widget.farmId;
     final query = ExpenseListQuery(farmId, _scope);
     final expenses = ref.watch(expensesProvider(query));
-    final canWrite = ref.watch(accessProvider).can(Permissions.financeCreate);
+    final canWrite = ref.watch(accessProvider).can(Permissions.expensesCreate);
     final closures = ref.watch(closureCalendarProvider(farmId));
 
     return Scaffold(

@@ -5,11 +5,16 @@ import 'package:go_router/go_router.dart';
 import '../core/auth/auth_link_failure.dart';
 import '../core/auth/email_change_link.dart';
 import '../core/auth/recovery_link.dart';
+import '../core/auth/signup_link.dart';
 import '../core/i18n/l10n.dart';
 import '../core/permissions/access_control.dart';
 import '../features/auth/presentation/confirm_email_screen.dart';
 import '../features/auth/presentation/new_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/onboarding/presentation/confirm_signup_screen.dart';
+import '../features/onboarding/presentation/create_organization_screen.dart';
+import '../features/onboarding/presentation/legal_acceptance_screen.dart';
+import '../features/onboarding/presentation/sign_up_screen.dart';
 import '../features/users/presentation/accept_invitation_screen.dart';
 import '../shared/widgets/wousson_empty_state.dart';
 import 'providers.dart';
@@ -34,6 +39,12 @@ abstract final class AppRoutes {
 
   /// Confirmation d'un changement d'adresse de connexion. Voir ADR-017.
   static const String confirmEmail = '/confirm-email';
+
+  // L'inscription en libre-service (ADR-023).
+  static const String signUp = '/sign-up';
+  static const String confirmSignup = '/confirm-signup';
+  static const String legal = '/conditions';
+  static const String createOrganization = '/bienvenue';
 }
 
 /// Parametre qui transporte la raison d'un lien refuse jusqu'a l'ecran de
@@ -138,6 +149,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       // session, il l'enverrait a son accueil sans que rien ne confirme.
       if (path == AppRoutes.confirmEmail) return null;
 
+      // Meme regle pour la confirmation d'une inscription : le lien
+      // s'ouvre sans session, parfois sur un autre appareil (ADR-023).
+      if (path == AppRoutes.confirmSignup) return null;
+
       // Le choix d'un nouveau mot de passe echappe lui aussi aux
       // redirections.
       //
@@ -149,7 +164,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final signedIn = session.value != null;
       if (!signedIn) {
-        return path == AppRoutes.signIn ? null : AppRoutes.signIn;
+        return path == AppRoutes.signIn || path == AppRoutes.signUp
+            ? null
+            : AppRoutes.signIn;
       }
 
       // Connecte, avec une invitation en attente : on la termine AVANT
@@ -177,12 +194,29 @@ final routerProvider = Provider<GoRouter>((ref) {
           ? const AccessControl.signedOut()
           : AccessControl(scope);
 
-      final home = homePathFor(access);
-      if (home == null) {
-        return path == AppRoutes.noAccess ? null : AppRoutes.noAccess;
+      // LES CONDITIONS D'ABORD. Une version non acceptee passe avant tout
+      // ecran, creation d'organisation comprise (ADR-023).
+      if (scope?.legalPending ?? false) {
+        return path == AppRoutes.legal ? null : AppRoutes.legal;
       }
 
-      if (path == AppRoutes.signIn || path == AppRoutes.noAccess) return home;
+      final home = homePathFor(access);
+      if (home == null) {
+        // UN COMPTE NEUF CREE SON ORGANISATION ; un membre suspendu, lui,
+        // lit « aucun acces ». Le serveur fait la difference.
+        final target = (scope?.canCreateOrganization ?? false)
+            ? AppRoutes.createOrganization
+            : AppRoutes.noAccess;
+        return path == target ? null : target;
+      }
+
+      if (path == AppRoutes.signIn ||
+          path == AppRoutes.signUp ||
+          path == AppRoutes.noAccess ||
+          path == AppRoutes.legal ||
+          path == AppRoutes.createOrganization) {
+        return home;
+      }
       if (path == AppRoutes.root) return home;
 
       // Une route dont la permission manque renvoie a l'accueil plutot que
@@ -216,6 +250,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.noAccess,
         builder: (context, state) => const _NoAccessScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.signUp,
+        builder: (context, state) => const SignUpScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.confirmSignup,
+        builder: (context, state) =>
+            ConfirmSignupScreen(tokenHash: signupTokenIn(state.uri)),
+      ),
+      GoRoute(
+        path: AppRoutes.legal,
+        builder: (context, state) => const LegalAcceptanceScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.createOrganization,
+        builder: (context, state) => const CreateOrganizationScreen(),
       ),
       // Hors coquille : l'invite n'a pas encore de navigation, il n'a pas
       // encore de perimetre.

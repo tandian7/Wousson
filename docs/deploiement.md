@@ -222,6 +222,7 @@ base locale est protégée :
 | Authentication → SMTP Settings | hôte, port, utilisateur, clé Brevo | expéditeur `noreply@wousson.com`, nom `Wousson` |
 | Authentication → Emails → Reset Password | corps du message | doit porter `{{ .TokenHash }}`, voir ci-dessous |
 | Authentication → Emails → Change Email Address | corps du message | doit porter `{{ .TokenHash }}`, voir ci-dessous |
+| Authentication → Emails → Confirm signup | corps du message | doit porter `{{ .TokenHash }}`, voir ci-dessous (ADR-023) |
 | Authentication → Emails → Invite user | corps du message | doit porter `{{ .ConfirmationURL }}`, voir ci-dessous |
 | Authentication → Emails → Magic Link | corps du message | doit porter `{{ .ConfirmationURL }}`, voir ci-dessous |
 
@@ -343,6 +344,20 @@ développement : c'est ce fichier qu'on copie ici.
 compte. Le même corps sert donc les deux courriels quand « Secure email
 change » est actif, et les deux liens mènent à la même page.
 
+### Le modèle « Confirm signup » non plus (ADR-023)
+
+L'inscription en libre-service fait envoyer ce courriel par `request-signup`.
+Son lien ne doit pas ouvrir de session : il mène à la page qui transmet le
+jeton à `confirm-signup`.
+
+```html
+<a href="{{ .SiteURL }}/confirm-signup?token_hash={{ .TokenHash }}&type=signup">
+  Confirmer mon adresse
+</a>
+```
+
+`supabase/templates/confirm_signup.html` porte le même corps.
+
 ### « Secure email change » : le vérifier, pas seulement le demander
 
 Le réglage était demandé dans ce fichier depuis toujours et n'avait jamais
@@ -441,11 +456,14 @@ supabase functions deploy reset-password
 supabase functions deploy request-email-change
 supabase functions deploy confirm-email-change
 supabase functions deploy invite-user
+supabase functions deploy request-signup
+supabase functions deploy confirm-signup
 ```
 
 **Elles vont par paires.** `request-password-reset` demande le courriel,
 `reset-password` change le mot de passe ; `request-email-change` demande le
-courriel, `confirm-email-change` bascule l'adresse. Déployer la seconde
+courriel, `confirm-email-change` bascule l'adresse ; `request-signup` crée le
+compte et demande la confirmation, `confirm-signup` la vérifie. Déployer la seconde
 d'une paire sans la première laisse l'application demander le courriel par
 son SDK, qui est en flux PKCE : le jeton reçu porte alors le préfixe
 `pkce_` et aucun serveur ne peut le vérifier, faute de `code_verifier`. Le

@@ -18,9 +18,12 @@ class AccessScope {
     required this.userId,
     required this.organizationId,
     required this.role,
+    this.duties = const <MemberDuty>{},
     required this.status,
     required this.farmIds,
     this.isPlatformAdmin = false,
+    this.legalPending = false,
+    this.canCreateOrganization = false,
   });
 
   /// Aucun acces. Utilisateur non connecte, ou session expiree.
@@ -28,17 +31,23 @@ class AccessScope {
     : userId = null,
       organizationId = null,
       role = null,
+      duties = const <MemberDuty>{},
       status = null,
       farmIds = const <String>{},
-      isPlatformAdmin = false;
+      isPlatformAdmin = false,
+      legalPending = false,
+      canCreateOrganization = false;
 
   /// Membre de l'equipe Wousson, hors de toute organisation cliente.
   const AccessScope.platform({required String this.userId})
     : organizationId = null,
       role = null,
+      duties = const <MemberDuty>{},
       status = null,
       farmIds = const <String>{},
-      isPlatformAdmin = true;
+      isPlatformAdmin = true,
+      legalPending = false,
+      canCreateOrganization = false;
 
   /// Perimetre deduit du contexte resolu par le serveur.
   ///
@@ -51,15 +60,21 @@ class AccessScope {
       userId: context.userId,
       organizationId: context.organizationId,
       role: context.role,
+      duties: context.duties,
       status: context.status,
       farmIds: context.farmIds,
       isPlatformAdmin: context.isPlatformAdmin,
+      legalPending: context.legalPending,
+      canCreateOrganization: context.canCreateOrganization,
     );
   }
 
   final String? userId;
   final String? organizationId;
   final OrgRole? role;
+
+  /// Blocs de gestes attribues par le responsable (ADR-027).
+  final Set<MemberDuty> duties;
   final MemberStatus? status;
 
   /// Fermes auxquelles l'utilisateur a acces, telles que resolues par le
@@ -72,6 +87,13 @@ class AccessScope {
   /// Ce n'est pas un role d'organisation : un utilisateur client ne peut
   /// pas l'obtenir. Voir [OrgRole].
   final bool isPlatformAdmin;
+
+  /// Une version des conditions reste a accepter (ADR-023). Ce n'est pas
+  /// un droit : le routeur s'en sert pour amener a l'ecran d'acceptation.
+  final bool legalPending;
+
+  /// Aucune appartenance : ce compte peut creer son organisation.
+  final bool canCreateOrganization;
 
   /// L'utilisateur est-il identifie ?
   bool get isSignedIn => userId != null;
@@ -98,6 +120,7 @@ class AccessScope {
     String? userId,
     String? organizationId,
     OrgRole? role,
+    Set<MemberDuty>? duties,
     MemberStatus? status,
     Set<String>? farmIds,
     bool? isPlatformAdmin,
@@ -106,6 +129,7 @@ class AccessScope {
       userId: userId ?? this.userId,
       organizationId: organizationId ?? this.organizationId,
       role: role ?? this.role,
+      duties: duties ?? this.duties,
       status: status ?? this.status,
       farmIds: farmIds ?? this.farmIds,
       isPlatformAdmin: isPlatformAdmin ?? this.isPlatformAdmin,

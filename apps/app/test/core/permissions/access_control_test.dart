@@ -9,21 +9,35 @@ const _farmB = 'farm-b';
 const _orgA = 'org-a';
 const _orgB = 'org-b';
 
+/// Un gestionnaire porte les quatre blocs sauf precision, comme apres la
+/// migration de l'ADR-027 ; un responsable aucun.
 AccessControl _member(
   OrgRole role, {
   MemberStatus status = MemberStatus.active,
   Set<String> farms = const <String>{_farmA},
+  Set<MemberDuty>? duties,
 }) {
   return AccessControl(
     AccessScope(
       userId: 'user-1',
       organizationId: _orgA,
       role: role,
+      duties:
+          duties ??
+          (role == OrgRole.farmOperator
+              ? MemberDuty.values.toSet()
+              : const <MemberDuty>{}),
       status: status,
       farmIds: farms,
     ),
   );
 }
+
+/// Gestionnaire avec ses quatre blocs.
+final Set<String> _fullOperator = PermissionMatrix.forMember(
+  OrgRole.farmOperator,
+  MemberDuty.values.toSet(),
+);
 
 void main() {
   group('Utilisateur non connecte', () {
@@ -65,7 +79,8 @@ void main() {
 
     test('tient les stocks et les finances', () {
       expect(access.can(Permissions.financeRead), isTrue);
-      expect(access.can(Permissions.financeCreate), isTrue);
+      expect(access.can(Permissions.salesCreate), isTrue);
+      expect(access.can(Permissions.expensesCreate), isTrue);
       expect(access.can(Permissions.inventoryCreate), isTrue);
     });
 
@@ -119,6 +134,77 @@ void main() {
     });
   });
 
+  group('Blocs de gestes (ADR-027)', () {
+    test('chaque bloc ouvre ses gestes, et ceux-là seulement', () {
+      for (final duty in MemberDuty.values) {
+        final access = _member(
+          OrgRole.farmOperator,
+          duties: <MemberDuty>{duty},
+        );
+        for (final other in MemberDuty.values) {
+          for (final permission in PermissionMatrix.forDuty(other)) {
+            expect(
+              access.can(permission),
+              other == duty ||
+                  PermissionMatrix.forDuty(duty).contains(permission),
+              reason: '${duty.wireName} / $permission',
+            );
+          }
+        }
+      }
+    });
+
+    test('sans bloc, un gestionnaire lit et ne saisit rien', () {
+      final access = _member(
+        OrgRole.farmOperator,
+        duties: const <MemberDuty>{},
+      );
+      expect(access.can(Permissions.productionRead), isTrue);
+      expect(access.can(Permissions.financeRead), isTrue);
+      for (final duty in MemberDuty.values) {
+        for (final permission in PermissionMatrix.forDuty(duty)) {
+          expect(access.can(permission), isFalse, reason: permission);
+        }
+      }
+    });
+
+    test('le responsable qui prend la collecte garde ses décisions', () {
+      final access = _member(
+        OrgRole.farmManager,
+        duties: <MemberDuty>{MemberDuty.collection},
+      );
+      expect(access.can(Permissions.productionCreate), isTrue);
+      expect(access.can(Permissions.livestockLayingStartCreate), isTrue);
+      expect(access.can(Permissions.financeClose), isTrue);
+      expect(access.can(Permissions.usersManage), isTrue);
+      expect(access.can(Permissions.salesCreate), isFalse);
+    });
+
+    test('sans bloc, le responsable ne saisit rien', () {
+      expect(
+        _member(OrgRole.farmManager).can(Permissions.productionCreate),
+        isFalse,
+      );
+    });
+
+    test('un bloc ne donne jamais un geste de décision', () {
+      const decisions = <String>{
+        Permissions.usersManage,
+        Permissions.invitationsManage,
+        Permissions.financeClose,
+        Permissions.organizationsSettings,
+        Permissions.billingPay,
+      };
+      for (final duty in MemberDuty.values) {
+        expect(
+          PermissionMatrix.forDuty(duty).intersection(decisions),
+          isEmpty,
+          reason: duty.wireName,
+        );
+      }
+    });
+  });
+
   group('Équipe plateforme', () {
     const access = AccessControl(AccessScope.platform(userId: 'staff-1'));
 
@@ -150,9 +236,9 @@ void main() {
   group('Périmètre ferme', () {
     test('une permission ne s’applique qu’aux fermes du périmètre', () {
       final access = _member(OrgRole.farmOperator, farms: <String>{_farmA});
-      expect(access.can(Permissions.financeCreate), isTrue);
-      expect(access.canInFarm(Permissions.financeCreate, _farmA), isTrue);
-      expect(access.canInFarm(Permissions.financeCreate, _farmB), isFalse);
+      expect(access.can(Permissions.salesCreate), isTrue);
+      expect(access.canInFarm(Permissions.salesCreate, _farmA), isTrue);
+      expect(access.canInFarm(Permissions.salesCreate, _farmB), isFalse);
     });
 
     test('un périmètre large ne créé pas de permission absente', () {
@@ -266,7 +352,7 @@ void main() {
     // sens, pour qu'un elargissement « pratique » ne la defasse pas en
     // silence.
 
-    test('la donnée de base appartient au seul gestionnaire', () {
+    test('la donnée de base appartient au bloc Collecte, jamais au rôle', () {
       final operatorOnly = <String>{
         // `production.create` a quitte cette liste un temps, puis y est
         // revenu : la saisie de la collecte avait ete ouverte au
@@ -279,9 +365,14 @@ void main() {
         Permissions.inventoryConsume,
       };
 
+      // Depuis l'ADR-027, c'est le bloc qui l'ouvre, pas le role : ni le
+      // gestionnaire ni le responsable ne l'ont sans lui.
+      expect(_fullOperator, containsAll(operatorOnly));
       expect(
-        PermissionMatrix.forOrgRole(OrgRole.farmOperator),
-        containsAll(operatorOnly),
+        PermissionMatrix.forOrgRole(
+          OrgRole.farmOperator,
+        ).intersection(operatorOnly),
+        isEmpty,
       );
 
       expect(
@@ -346,17 +437,13 @@ void main() {
       // mort est un geste de terrain, et c'est le gestionnaire qui est sur
       // le terrain. Le mouvement, lui, est une ecriture administrative,
       // elle accompagne une facture ou une vente, et les deux l'ont.
-      for (final role in <OrgRole>[OrgRole.farmManager, OrgRole.farmOperator]) {
-        expect(
-          PermissionMatrix.forOrgRole(role),
-          contains(Permissions.livestockMovementCreate),
-        );
-      }
-
       expect(
-        PermissionMatrix.forOrgRole(OrgRole.farmOperator),
-        contains(Permissions.livestockMortalityCreate),
+        PermissionMatrix.forOrgRole(OrgRole.farmManager),
+        contains(Permissions.livestockMovementCreate),
       );
+      expect(_fullOperator, contains(Permissions.livestockMovementCreate));
+
+      expect(_fullOperator, contains(Permissions.livestockMortalityCreate));
       expect(
         PermissionMatrix.forOrgRole(OrgRole.farmManager),
         isNot(contains(Permissions.livestockMortalityCreate)),
@@ -367,14 +454,13 @@ void main() {
       final operatorOnly = <String>{
         Permissions.inventoryCreate,
         Permissions.inventoryUpdate,
-        Permissions.financeCreate,
-        Permissions.financeApprove,
+        Permissions.salesCreate,
+        Permissions.salesApprove,
+        Permissions.expensesCreate,
+        Permissions.expensesApprove,
       };
 
-      expect(
-        PermissionMatrix.forOrgRole(OrgRole.farmOperator),
-        containsAll(operatorOnly),
-      );
+      expect(_fullOperator, containsAll(operatorOnly));
 
       expect(
         PermissionMatrix.forOrgRole(

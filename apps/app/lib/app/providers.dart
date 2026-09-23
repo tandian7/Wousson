@@ -14,6 +14,7 @@ import '../features/insights/data/insights_repository.dart';
 import '../features/inventory/data/inventory_repository.dart';
 import '../features/livestock/data/livestock_repository.dart';
 import '../features/livestock/data/mortality_causes_repository.dart';
+import '../features/onboarding/data/signup_repository.dart';
 import '../features/production/data/collections_repository.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/profile/domain/user_profile.dart';
@@ -100,6 +101,11 @@ final userContextRepositoryProvider = Provider<UserContextRepository>((ref) {
 /// Source unique de l'organisation, du role et du perimetre ferme. Le
 /// client ne deduit rien : declarer `organizationId` ou `role` ici ne
 /// changerait rien a ce que PostgreSQL accorde.
+/// L'inscription en libre-service (ADR-023).
+final signupRepositoryProvider = Provider<SignupRepository>((ref) {
+  return SupabaseSignupRepository(ref.watch(supabaseClientProvider));
+});
+
 final userContextProvider = FutureProvider<UserContext>((ref) async {
   final user = ref.watch(authUserProvider).value;
   if (user == null) return const UserContext.signedOut();

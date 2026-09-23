@@ -57,13 +57,13 @@ abstract final class Permissions {
   // n'y a plus ni batiment ni lot. Voir ADR-009.
   static const String livestockRead = 'livestock.read';
 
-  /// Enregistrer une mortalite. Au gestionnaire, et a lui seul (ADR-020).
+  /// Enregistrer une mortalite. Au bloc Collecte, et a lui seul (ADR-027).
   static const String livestockMortalityCreate = 'livestock.mortality.create';
 
-  /// Reforme et transfert. Au gestionnaire et au responsable.
+  /// Reforme et transfert. Au responsable, et au bloc Collecte.
   static const String livestockMovementCreate = 'livestock.movement.create';
 
-  /// Mise en ponte. Au gestionnaire seul, comme la mortalite.
+  /// Mise en ponte. Au bloc Collecte seul, comme la mortalite.
   static const String livestockLayingStartCreate =
       'livestock.laying_start.create';
 
@@ -85,10 +85,19 @@ abstract final class Permissions {
 
   // --- Finances ----------------------------------------------------------
   static const String financeRead = 'finance.read';
-  static const String financeCreate = 'finance.create';
 
-  /// Confirmer une ecriture, la faire passer de brouillon a confirmee.
-  static const String financeApprove = 'finance.approve';
+  // Ventes et depenses se saisissent et se confirment separement : ce sont
+  // deux blocs, qu'une ferme confie souvent a deux personnes (ADR-027).
+  // `finance.create` et `finance.approve` les couvraient ensemble.
+  static const String salesCreate = 'sales.create';
+
+  /// Confirmer une vente ou un encaissement.
+  static const String salesApprove = 'sales.approve';
+
+  static const String expensesCreate = 'expenses.create';
+
+  /// Confirmer une depense.
+  static const String expensesApprove = 'expenses.approve';
 
   /// Arreter un mois revolu. Ce qu'il contient devient immuable, pour
   /// tous les roles et sans reouverture (ADR-016).
@@ -147,8 +156,10 @@ abstract final class Permissions {
     inventoryConsume,
     inventoryUpdate,
     financeRead,
-    financeCreate,
-    financeApprove,
+    salesCreate,
+    salesApprove,
+    expensesCreate,
+    expensesApprove,
     financeClose,
     dashboardRead,
     reportsRead,
@@ -183,6 +194,10 @@ abstract final class PermissionMatrix {
   // Ils etaient trois. L'agent terrain a disparu et le gestionnaire a
   // repris ses quatre droits (ADR-020) : la regle n'a pas ete levee, elle
   // s'applique a une equipe qui a un membre de moins.
+  //
+  // DEPUIS L'ADR-027, LES GESTES DE TERRAIN APPARTIENNENT A DES BLOCS, pas a
+  // un role. Le responsable les attribue, a lui-meme compris ; le role ne
+  // porte plus que la lecture et la decision.
   //
   // Un role qui a besoin de VOIR obtient `.read`. Il n'obtient `.create`
   // que s'il execute reellement le geste. Donner l'ecriture « au cas ou »
@@ -262,52 +277,54 @@ abstract final class PermissionMatrix {
     Permissions.profileRead,
   };
 
-  /// Permissions du gestionnaire ferme.
+  /// Permissions du gestionnaire ferme, avant ses blocs.
   ///
-  /// IL FAIT TOURNER LA FERME. Il produit la donnee de base, collecte,
-  /// mortalite, sortie d'aliment, et il tient les stocks et les comptes.
-  /// C'est le role le plus charge du produit, parce que c'est la seule
-  /// personne que la ferme emploie reellement pour tout cela (ADR-020).
+  /// IL LIT TOUT CE QUE SA FERME PRODUIT, et ne saisit que ce que ses blocs
+  /// lui ouvrent (ADR-027). Sans bloc, c'est un associe ou un comptable.
   ///
-  /// Ce qu'il n'a pas releve de la DECISION : la mise en place du cheptel,
-  /// la structure de l'organisation, la cloture d'un mois. Ce sont les
-  /// gestes du responsable.
+  /// Ce qu'il n'a jamais releve de la DECISION : la structure de
+  /// l'organisation, la cloture d'un mois. Ce sont les gestes du
+  /// responsable.
   static const Set<String> _farmOperator = <String>{
     Permissions.organizationsRead,
     Permissions.farmsRead,
     Permissions.usersRead,
-
-    // Le cheptel : arrivages, reformes, transferts, sorties, et la
-    // mortalite depuis l'ADR-020. Le responsable garde tout le reste du
-    // cheptel mais jamais la mortalite : constater une mort est un geste
-    // de terrain, et c'est lui qui est sur le terrain.
     Permissions.livestockRead,
-    Permissions.livestockMovementCreate,
-    Permissions.livestockMortalityCreate,
-    Permissions.livestockLayingStartCreate,
-
-    // La collecte du soir, et sa correction. Celui qui a compte est celui
-    // qui corrige : le lui retirer laisserait une saisie erronee sans
-    // personne pour la reprendre.
     Permissions.productionRead,
-    Permissions.productionCreate,
-    Permissions.productionUpdate,
-
-    // Les stocks : livraisons, inventaires, ajustements, et la sortie
-    // d'aliment pour les poules.
     Permissions.inventoryRead,
-    Permissions.inventoryCreate,
-    Permissions.inventoryConsume,
-    Permissions.inventoryUpdate,
-
-    // Les finances aussi : depenses, ventes, paiements, creances.
     Permissions.financeRead,
-    Permissions.financeCreate,
-    Permissions.financeApprove,
-
     Permissions.dashboardRead,
     Permissions.billingRead,
     Permissions.profileRead,
+  };
+
+  /// Ce que chaque bloc ouvre, quel que soit le role (ADR-027).
+  ///
+  /// UN BLOC S'ATTRIBUE EN ENTIER. Celui qui compte corrige ce qu'il a
+  /// compte ; celui qui vend confirme ses ventes. Separer ces gestes
+  /// produirait des droits incoherents, « confirme une vente qu'il ne peut
+  /// pas saisir ».
+  static const Map<MemberDuty, Set<String>> _duties = <MemberDuty, Set<String>>{
+    MemberDuty.collection: <String>{
+      Permissions.productionCreate,
+      Permissions.productionUpdate,
+      Permissions.livestockMortalityCreate,
+      Permissions.livestockLayingStartCreate,
+      Permissions.livestockMovementCreate,
+    },
+    MemberDuty.inventory: <String>{
+      Permissions.inventoryCreate,
+      Permissions.inventoryConsume,
+      Permissions.inventoryUpdate,
+    },
+    MemberDuty.sales: <String>{
+      Permissions.salesCreate,
+      Permissions.salesApprove,
+    },
+    MemberDuty.expenses: <String>{
+      Permissions.expensesCreate,
+      Permissions.expensesApprove,
+    },
   };
 
   /// Permissions de l'equipe plateforme.
@@ -343,13 +360,42 @@ abstract final class PermissionMatrix {
     OrgRole.farmOperator => _farmOperator,
   };
 
+  /// Permissions ouvertes par un bloc.
+  static Set<String> forDuty(MemberDuty duty) => _duties[duty]!;
+
+  /// Permissions d'un membre : celles de son role, plus celles de ses
+  /// blocs. Le seul endroit ou elles se combinent.
+  static Set<String> forMember(OrgRole role, Set<MemberDuty> duties) =>
+      <String>{
+        ...forOrgRole(role),
+        for (final duty in duties) ...forDuty(duty),
+      };
+
   /// Permissions accordees a l'equipe plateforme.
   static Set<String> get forPlatformAdmin => _platformAdmin;
 
-  /// Matrice complete, pour les tests et l'export vers le controle de
-  /// coherence avec PostgreSQL.
+  /// Profils eprouves par le controle de parite avec PostgreSQL.
+  ///
+  /// PAR PROFIL ET NON PAR ROLE depuis l'ADR-027 : chaque bloc est
+  /// eprouve seul, chez un gestionnaire, et les quatre ensemble chez un
+  /// responsable. `permission-parity.mjs` pose en base les blocs de chaque
+  /// profil avant de le sonder.
   static Map<String, Set<String>> get asMap => <String, Set<String>>{
-    for (final role in OrgRole.values) role.wireName: forOrgRole(role),
+    'farm_manager': forMember(OrgRole.farmManager, const <MemberDuty>{}),
+    'farm_manager_all_duties': forMember(
+      OrgRole.farmManager,
+      MemberDuty.values.toSet(),
+    ),
+    'farm_operator': forMember(OrgRole.farmOperator, MemberDuty.values.toSet()),
+    for (final duty in MemberDuty.values)
+      'farm_operator_${duty.wireName}': forMember(
+        OrgRole.farmOperator,
+        <MemberDuty>{duty},
+      ),
+    'farm_operator_no_duty': forMember(
+      OrgRole.farmOperator,
+      const <MemberDuty>{},
+    ),
     'platform_admin': _platformAdmin,
   };
 }

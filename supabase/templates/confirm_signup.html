@@ -1,0 +1,28 @@
+<!--
+  Confirmation d'une inscription en libre-service (ADR-023).
+
+  CE MODELE NE PORTE PAS `{{ .ConfirmationURL }}` : cette adresse ferait
+  verifier le jeton par le navigateur, qui repartirait avec une session.
+  Le lien mene a la page qui transmet le jeton a `confirm-signup` ; la
+  personne se connecte ensuite avec son mot de passe.
+
+  CE FICHIER NE PILOTE QUE LE LOCAL. Le meme corps doit etre pose dans le
+  tableau de bord du projet heberge (Authentication > Emails > Confirm
+  signup). Voir docs/deploiement.md.
+-->
+<h2>Confirmez votre adresse e-mail</h2>
+
+<p>Vous venez de créer votre compte Wousson.</p>
+
+<p>Pour confirmer votre adresse et commencer votre essai de 14 jours, cliquez sur le lien ci-dessous :</p>
+
+<p>
+  <a href="{{ .SiteURL }}/confirm-signup?token_hash={{ .TokenHash }}&type=signup">Confirmer mon adresse</a>
+</p>
+
+<p>Ce lien ne vous connecte pas : vous vous connecterez ensuite avec votre mot de passe.</p>
+
+<p>Si vous n’êtes pas à l’origine de cette inscription, vous pouvez ignorer cet e-mail : aucun compte ne sera utilisable sans cette confirmation.</p>
+
+<p>À bientôt,<br>
+L’équipe Wousson</p>

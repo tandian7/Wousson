@@ -104,19 +104,29 @@ Set<String> _activeRaises(String dir) {
     caseSensitive: false,
   );
 
+  // DANS L'ORDRE DU FICHIER. Traiter toutes les creations puis toutes les
+  // suppressions effacait une fonction supprimee sous son ancienne
+  // signature puis recreee juste apres : `record_farm_transfer` a ainsi
+  // echappe au controle, avec cinq refus jamais traduits.
   for (final file in files) {
     final sql = file.readAsStringSync();
-    for (final m in head.allMatches(sql)) {
+    final events = <(int, Match, bool)>[
+      for (final m in head.allMatches(sql)) (m.start, m, true),
+      for (final d in drop.allMatches(sql)) (d.start, d, false),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+
+    for (final (_, m, isCreate) in events) {
       final name = m.group(1)!.replaceAll('"', '').toLowerCase();
+      if (!isCreate) {
+        latest.remove(name);
+        continue;
+      }
       final after = sql.substring(m.start);
       final t = tag.firstMatch(after);
       if (t == null) continue;
       final end = after.indexOf(t.group(1)!, t.end);
       if (end < 0) continue;
       latest[name] = after.substring(t.end, end);
-    }
-    for (final d in drop.allMatches(sql)) {
-      latest.remove(d.group(1)!.replaceAll('"', '').toLowerCase());
     }
   }
 

@@ -18,6 +18,7 @@ Map<String, Object?> contextJson({
   String? role,
   String? status,
   List<String> farmIds = const <String>[],
+  List<String> duties = const <String>[],
 }) {
   return <String, Object?>{
     'authenticated': authenticated,
@@ -32,6 +33,7 @@ Map<String, Object?> contextJson({
     'status': status,
     'member_since': '2026-01-15T08:00:00Z',
     'farm_ids': farmIds,
+    'duties': duties,
   };
 }
 
@@ -180,6 +182,7 @@ void main() {
             role: 'farm_operator',
             status: 'active',
             farmIds: <String>['farm-1'],
+            duties: <String>['collection', 'inventory', 'sales', 'expenses'],
           ),
         ),
       );

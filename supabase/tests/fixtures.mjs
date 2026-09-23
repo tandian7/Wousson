@@ -78,11 +78,16 @@ async function createUser(client, id, email, { confirmed = true } = {}) {
   );
 }
 
+// Un gestionnaire porte les quatre blocs, comme apres la migration de
+// l'ADR-027 ; un responsable aucun.
 async function addMember(client, orgId, userId, role, status) {
   await client.query(
     `insert into public.organization_members
-       (organization_id, user_id, role, status)
-     values ($1, $2, $3, $4)`,
+       (organization_id, user_id, role, status, duties)
+     values ($1, $2, $3::public.org_role, $4,
+             case when $3::public.org_role = 'farm_operator'
+               then enum_range(null::public.member_duty)
+               else array[]::public.member_duty[] end)`,
     [orgId, userId, role, status],
   );
 }
