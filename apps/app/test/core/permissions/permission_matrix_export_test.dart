@@ -37,10 +37,15 @@ void main() {
     );
 
     expect(target.existsSync(), isTrue);
-    expect(matrix.keys, hasLength(3));
+    expect(matrix.keys, hasLength(4));
     expect(
       matrix.keys,
-      containsAll(<String>['farm_manager', 'farm_operator', 'platform_admin']),
+      containsAll(<String>[
+        'farm_manager',
+        'farm_operator',
+        'farm_manager_also_operates',
+        'platform_admin',
+      ]),
     );
   });
 }

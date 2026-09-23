@@ -107,6 +107,16 @@ function buildProbes() {
                     'sonde-' || gen_random_uuid(), now() + interval '7 days')`,
       params: [ids.orgA, ids.farmA1],
     },
+    // La fonction est la sonde. Elle repose la valeur deja en place : le
+    // droit est verifie sans changer le profil sonde (ADR-024).
+    'users.self_operate': {
+      kind: 'write',
+      sql: `select public.set_self_operates(coalesce(
+              (select om.also_operates from public.organization_members om
+                where om.user_id = auth.uid() and om.status = 'active'
+                limit 1), false))`,
+      params: [],
+    },
     // `houses.*` et `flocks.*` ont disparu : la ferme porte le cheptel,
     // il n'y a plus ni batiment ni lot (ADR-009).
     'livestock.read': {
@@ -252,8 +262,23 @@ function buildProbes() {
 const USER_FOR_ROLE = {
   farm_manager: () => ids.aManager,
   farm_operator: () => ids.aOperator,
+  // Le meme responsable, drapeau leve le temps de la sonde (ADR-024).
+  farm_manager_also_operates: () => ids.aManager,
   platform_admin: () => ids.platform,
 };
+
+/** Profils qui ne sont pas un role : le drapeau a lever avant de sonder. */
+const PROFILE_FLAG = {
+  farm_manager_also_operates: ids.aManager,
+};
+
+async function setFlag(client, userId, value) {
+  await client.query(
+    `update public.organization_members set also_operates = $2
+      where user_id = $1`,
+    [userId, value],
+  );
+}
 
 /** La base autorise-t-elle reellement cette operation pour ce role ? */
 async function databaseAllows(client, probe) {
@@ -346,6 +371,8 @@ export async function run(client) {
 
   for (const [roleName, getUserId] of Object.entries(USER_FOR_ROLE)) {
     const declared = new Set(matrix.roles[roleName] ?? []);
+    const flagged = PROFILE_FLAG[roleName];
+    if (flagged) await setFlag(client, flagged, true);
 
     await asUser(client, getUserId(), async () => {
       for (const [permission, probe] of Object.entries(probes)) {
@@ -364,6 +391,8 @@ export async function run(client) {
         }
       }
     });
+
+    if (flagged) await setFlag(client, flagged, false);
   }
 
   await client.query(
@@ -376,7 +405,7 @@ export async function run(client) {
   ]);
 
   check(
-    `les 4 roles concordent sur les ${Object.keys(probes).length} permissions sondees`,
+    `les ${Object.keys(USER_FOR_ROLE).length} profils concordent sur les ${Object.keys(probes).length} permissions sondees`,
     divergences === 0,
     divergences === 0 ? '' : `${divergences} divergence(s)`,
   );

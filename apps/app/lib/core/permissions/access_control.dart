@@ -79,7 +79,12 @@ class AccessControl {
     final granted = <String>{};
 
     if (scope.isActiveMember) {
-      granted.addAll(PermissionMatrix.forOrgRole(scope.role!));
+      granted.addAll(
+        PermissionMatrix.forMember(
+          scope.role!,
+          alsoOperates: scope.alsoOperates,
+        ),
+      );
     }
     if (scope.isPlatformAdmin) {
       granted.addAll(PermissionMatrix.forPlatformAdmin);
@@ -100,6 +105,7 @@ class AccessControl {
           other.scope.userId == scope.userId &&
           other.scope.organizationId == scope.organizationId &&
           other.scope.role == scope.role &&
+          other.scope.alsoOperates == scope.alsoOperates &&
           other.scope.status == scope.status &&
           other.scope.isPlatformAdmin == scope.isPlatformAdmin &&
           setEquals(other.scope.farmIds, scope.farmIds);
@@ -109,6 +115,7 @@ class AccessControl {
     scope.userId,
     scope.organizationId,
     scope.role,
+    scope.alsoOperates,
     scope.status,
     scope.isPlatformAdmin,
     Object.hashAllUnordered(scope.farmIds),

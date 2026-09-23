@@ -44,6 +44,17 @@ void main() {
       });
     }
 
+    test('responsable qui saisit : 5 onglets, la collecte en premier', () {
+      // ADR-024 : le geste du soir d'abord, puis ses trois questions.
+      final access = AccessControl(
+        accessFor(OrgRole.farmManager).scope.copyWith(alsoOperates: true),
+      );
+      final tabs = tabsFor(access);
+      expect(tabs, hasLength(5));
+      expect(tabs.first.path, '/collection');
+      expect(homePathFor(access), '/collection');
+    });
+
     test('platform_admin : 5 onglets', () {
       // Clients, Fermes, Support, Paiement, Compte : ses quatre
       // responsabilites, plus le repere commun.
@@ -241,11 +252,7 @@ void main() {
     // fonction. Ce test attrape l'ecart des deux cotes a la fois.
     for (final entry in NavigationLayouts.byRole.entries) {
       test('${entry.key} : chaque onglet est couvert par une permission', () {
-        final granted = entry.key == 'platform_admin'
-            ? PermissionMatrix.forPlatformAdmin
-            : PermissionMatrix.forOrgRole(
-                OrgRole.values.firstWhere((r) => r.wireName == entry.key),
-              );
+        final granted = PermissionMatrix.asMap[entry.key]!;
 
         final orphans = entry.value
             .where((tab) => !granted.contains(tab.permission))

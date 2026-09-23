@@ -51,9 +51,15 @@ personne n'a besoin. Le drapeau ne touche qu'aux fonctions qui décident :
   `my_notification_preferences` (filtrent par
   `notification_audience`). `record_farm_transfer` accepte déjà le
   responsable. Une fonction `app.current_member_roles(org)` rend les rôles
-  effectifs, drapeau compris, et remplace ces lectures : **toute fonction
-  future qui décide par rôle passe par elle ou par `has_org_role`**, jamais
-  par `om.role`.
+  effectifs, drapeau compris : **toute fonction future qui décide par rôle
+  passe par elle ou par `has_org_role`**, jamais par `om.role`.
+
+  À l'implémentation, seule `record_laying_start` a dû changer. Les trois
+  fonctions de notification donnent le même résultat sans retouche, parce
+  que toute alerte adressée au gestionnaire l'est aussi au responsable.
+  Un test tient cet invariant : le jour où une alerte serait réservée au
+  gestionnaire, il échoue et impose de les faire passer par
+  `current_member_roles`.
 * `app.current_user_farm_ids` : rien à changer, le responsable voit déjà
   toutes les fermes de son organisation.
 * `current_user_context` renvoie le drapeau ; le client en déduit sa

@@ -355,6 +355,9 @@
   "opsTitle": "Exploitation",
   "opsLateDelay": "Délai avant retard",
   "opsSaved": "Les réglages sont enregistrés.",
+  "opsFieldEntrySection": "Saisie de terrain",
+  "opsFieldEntryTitle": "Je saisis moi-même la collecte",
+  "opsFieldEntryHint": "Collecte, mortalités, sorties d’aliment et mise en ponte s’ajoutent à vos écrans. Laissez-le désactivé si un gestionnaire s’en charge.",
   "opsDays": "{days} jours",
   "@opsDays": {
     "placeholders": {

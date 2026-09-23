@@ -144,6 +144,10 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-020](docs/architecture/ADR-020-le-gestionnaire-absorbe-l-agent.md) | L'agent terrain disparaît. Le gestionnaire reprend collecte, mortalité et sortie d'aliment |
 | [ADR-021](docs/architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md) | Poussin ou pondeuse sur chaque événement. Le taux de ponte ne compte que les pondeuses |
 | [ADR-022](docs/architecture/ADR-022-deux-langues-francais-et-anglais.md) | Français par défaut, anglais en plus. Le compte porte la langue ; le site anglais vit sous `/en`, mêmes chemins |
+| [ADR-023](docs/architecture/ADR-023-inscription-en-libre-service.md) | Le client crée lui-même son compte et son organisation, en essai de quatorze jours. Aucun lien de courriel n'ouvre de session |
+| [ADR-024](docs/architecture/ADR-024-le-responsable-peut-aussi-saisir.md) | Un responsable peut déclarer qu'il saisit lui-même : il reçoit aussi les gestes du gestionnaire |
+| [ADR-025](docs/architecture/ADR-025-organisation-de-demonstration.md) | Une organisation de démonstration, lisible par tout compte, modifiable par aucun |
+| [ADR-026](docs/architecture/ADR-026-ce-que-voit-l-equipe-wousson.md) | L'équipe voit le compte et l'usage, jamais la ferme. Le support s'accorde par le client, la suppression se demande |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -151,8 +155,8 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 52 migrations : 25 tables, 5 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 790 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
+| `supabase/migrations/` | 53 migrations : 25 tables, 5 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 811 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |
@@ -179,7 +183,7 @@ Ces contrôles existent parce qu'une divergence entre deux couches ne se voit pa
 
 *`sync-contract.mjs` en était un aussi. Il comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
 
-`npm run test:mutations` injecte huit failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
+`npm run test:mutations` injecte neuf failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
 
 ## Vérifier
 

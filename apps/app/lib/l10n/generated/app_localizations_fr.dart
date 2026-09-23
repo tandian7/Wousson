@@ -767,6 +767,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get opsSaved => 'Les réglages sont enregistrés.';
 
   @override
+  String get opsFieldEntrySection => 'Saisie de terrain';
+
+  @override
+  String get opsFieldEntryTitle => 'Je saisis moi-même la collecte';
+
+  @override
+  String get opsFieldEntryHint =>
+      'Collecte, mortalités, sorties d’aliment et mise en ponte s’ajoutent à vos écrans. Laissez-le désactivé si un gestionnaire s’en charge.';
+
+  @override
   String opsDays(int days) {
     return '$days jours';
   }

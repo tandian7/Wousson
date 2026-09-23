@@ -119,6 +119,57 @@ void main() {
     });
   });
 
+  group('Responsable qui saisit lui-même (ADR-024)', () {
+    AccessControl withFlag(OrgRole role) =>
+        AccessControl(_member(role).scope.copyWith(alsoOperates: true));
+
+    test('reçoit les gestes du gestionnaire en plus des siens', () {
+      final access = withFlag(OrgRole.farmManager);
+      for (final permission in <String>[
+        Permissions.productionCreate,
+        Permissions.livestockMortalityCreate,
+        Permissions.inventoryConsume,
+        Permissions.livestockLayingStartCreate,
+        Permissions.financeClose,
+        Permissions.usersManage,
+      ]) {
+        expect(access.can(permission), isTrue, reason: permission);
+      }
+    });
+
+    test('ses droits sont exactement l’union des deux matrices', () {
+      expect(withFlag(OrgRole.farmManager).grantedPermissions, <String>{
+        ...PermissionMatrix.forOrgRole(OrgRole.farmManager),
+        ...PermissionMatrix.forOrgRole(OrgRole.farmOperator),
+      });
+    });
+
+    test('sans le drapeau, le responsable ne saisit rien', () {
+      expect(
+        _member(OrgRole.farmManager).can(Permissions.productionCreate),
+        isFalse,
+      );
+    });
+
+    test('le drapeau ne donne rien à un gestionnaire', () {
+      expect(
+        withFlag(OrgRole.farmOperator).grantedPermissions,
+        PermissionMatrix.forOrgRole(OrgRole.farmOperator),
+      );
+    });
+
+    test('seul le responsable peut se déclarer', () {
+      expect(
+        _member(OrgRole.farmManager).can(Permissions.usersSelfOperate),
+        isTrue,
+      );
+      expect(
+        _member(OrgRole.farmOperator).can(Permissions.usersSelfOperate),
+        isFalse,
+      );
+    });
+  });
+
   group('Équipe plateforme', () {
     const access = AccessControl(AccessScope.platform(userId: 'staff-1'));
 

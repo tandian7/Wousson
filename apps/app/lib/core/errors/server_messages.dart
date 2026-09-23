@@ -186,6 +186,14 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ),
   ServerMessage('réservé à l’équipe Wousson', 'reserved for the Wousson team'),
   ServerMessage(
+    'chacun déclare pour soi s’il saisit lui-même',
+    'each person declares for themselves whether they record field entries',
+  ),
+  ServerMessage(
+    'précisez si vous saisissez vous-même',
+    'state whether you record field entries yourself',
+  ),
+  ServerMessage(
     'réservé à l’équipe plateforme',
     'reserved for the platform team',
   ),

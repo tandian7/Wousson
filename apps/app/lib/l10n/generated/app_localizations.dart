@@ -1454,6 +1454,24 @@ abstract class AppLocalizations {
   /// **'Les réglages sont enregistrés.'**
   String get opsSaved;
 
+  /// No description provided for @opsFieldEntrySection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie de terrain'**
+  String get opsFieldEntrySection;
+
+  /// No description provided for @opsFieldEntryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je saisis moi-même la collecte'**
+  String get opsFieldEntryTitle;
+
+  /// No description provided for @opsFieldEntryHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecte, mortalités, sorties d’aliment et mise en ponte s’ajoutent à vos écrans. Laissez-le désactivé si un gestionnaire s’en charge.'**
+  String get opsFieldEntryHint;
+
   /// No description provided for @opsDays.
   ///
   /// In fr, this message translates to:

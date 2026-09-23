@@ -51,6 +51,10 @@ abstract final class Permissions {
   static const String invitationsRead = 'invitations.read';
   static const String invitationsManage = 'invitations.manage';
 
+  /// Declarer qu'on saisit soi-meme, ou cesser de le faire (ADR-024). Au
+  /// responsable, sur sa propre appartenance.
+  static const String usersSelfOperate = 'users.self_operate';
+
   // --- Cheptel -----------------------------------------------------------
   //
   // `houses.*` et `flocks.*` ont disparu : la ferme porte le cheptel, il
@@ -135,6 +139,7 @@ abstract final class Permissions {
     usersManage,
     invitationsRead,
     invitationsManage,
+    usersSelfOperate,
     livestockRead,
     livestockMortalityCreate,
     livestockMovementCreate,
@@ -222,6 +227,7 @@ abstract final class PermissionMatrix {
     Permissions.usersManage,
     Permissions.invitationsRead,
     Permissions.invitationsManage,
+    Permissions.usersSelfOperate,
 
     // Le cheptel est son domaine : c'est lui qui enregistre un arrivage,
     // decide d'une reforme ou d'un transfert entre fermes.
@@ -343,6 +349,19 @@ abstract final class PermissionMatrix {
     OrgRole.farmOperator => _farmOperator,
   };
 
+  /// Le responsable qui saisit lui-meme recoit aussi les gestes du
+  /// gestionnaire (ADR-024). Aucune des deux matrices ne change : c'est
+  /// leur union, et le seul endroit ou elle se fait.
+  static final Set<String> _farmManagerAlsoOperates = Set<String>.unmodifiable(
+    <String>{..._farmManager, ..._farmOperator},
+  );
+
+  /// Permissions d'un membre, drapeau `also_operates` compris.
+  static Set<String> forMember(OrgRole role, {required bool alsoOperates}) =>
+      role == OrgRole.farmManager && alsoOperates
+      ? _farmManagerAlsoOperates
+      : forOrgRole(role);
+
   /// Permissions accordees a l'equipe plateforme.
   static Set<String> get forPlatformAdmin => _platformAdmin;
 
@@ -350,6 +369,7 @@ abstract final class PermissionMatrix {
   /// coherence avec PostgreSQL.
   static Map<String, Set<String>> get asMap => <String, Set<String>>{
     for (final role in OrgRole.values) role.wireName: forOrgRole(role),
+    'farm_manager_also_operates': _farmManagerAlsoOperates,
     'platform_admin': _platformAdmin,
   };
 }

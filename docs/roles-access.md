@@ -95,6 +95,16 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 
 `support` signifie intervention dans le cadre des fonctions d'administration et de support prévues, jamais un accès illimité non audité.
 
+### Le responsable qui saisit lui-même
+
+Un responsable peut déclarer, depuis Paramètres, qu'il saisit lui-même
+(`organization_members.also_operates`, [ADR-024](architecture/ADR-024-le-responsable-peut-aussi-saisir.md)).
+Il reçoit alors les droits des deux colonnes : c'est une personne qui porte
+deux rôles, pas un geste partagé entre deux rôles. Le drapeau ne se pose que
+sur sa propre appartenance, jamais sur un gestionnaire. En base, il n'agit
+qu'à travers `app.has_org_role` et `app.current_member_roles` : une fonction
+qui lirait `om.role` elle-même l'ignorerait.
+
 ### Ce que cette répartition interdit
 
 Les rôles **ne sont pas emboîtés**. Un responsable n'a pas « tout ce qu'ont

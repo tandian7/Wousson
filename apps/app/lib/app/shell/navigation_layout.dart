@@ -74,6 +74,14 @@ abstract final class NavigationLayouts {
     permission: Permissions.profileRead,
   );
 
+  static const AppTab _collection = AppTab(
+    path: '/collection',
+    label: NavLabel.collection,
+    icon: Icons.egg_outlined,
+    selectedIcon: Icons.egg,
+    permission: Permissions.productionCreate,
+  );
+
   /// Gestionnaire ferme : il fait tourner la ferme.
   ///
   /// Ventes et Depenses restent separes malgre la tentation de les fondre
@@ -98,13 +106,7 @@ abstract final class NavigationLayouts {
   /// defaut connu du produit, sa fusion dans l'ecran Collecte est la
   /// piste, pas une entree de plus.
   static const List<AppTab> farmOperator = <AppTab>[
-    AppTab(
-      path: '/collection',
-      label: NavLabel.collection,
-      icon: Icons.egg_outlined,
-      selectedIcon: Icons.egg,
-      permission: Permissions.productionCreate,
-    ),
+    _collection,
     AppTab(
       path: '/inventory',
       label: NavLabel.stock,
@@ -172,6 +174,14 @@ abstract final class NavigationLayouts {
       permission: Permissions.productionRead,
     ),
     _account,
+  ];
+
+  /// Responsable qui saisit lui-meme (ADR-024) : la collecte du soir
+  /// d'abord, comme chez le gestionnaire, puis ses trois questions.
+  /// Stocks, Ventes et Depenses restent dans « Autres fonctionnalites ».
+  static const List<AppTab> farmManagerOperating = <AppTab>[
+    _collection,
+    ...farmManager,
   ];
 
   /// Equipe plateforme.
@@ -245,6 +255,7 @@ abstract final class NavigationLayouts {
   static const Map<String, List<AppTab>> byRole = <String, List<AppTab>>{
     'farm_operator': farmOperator,
     'farm_manager': farmManager,
+    'farm_manager_also_operates': farmManagerOperating,
     'platform_admin': platformAdmin,
   };
 }
@@ -372,7 +383,10 @@ List<AppTab> layoutFor(AccessControl access) {
 
   return switch (scope.role!) {
     OrgRole.farmOperator => NavigationLayouts.farmOperator,
-    OrgRole.farmManager => NavigationLayouts.farmManager,
+    OrgRole.farmManager =>
+      scope.alsoOperates
+          ? NavigationLayouts.farmManagerOperating
+          : NavigationLayouts.farmManager,
   };
 }
 

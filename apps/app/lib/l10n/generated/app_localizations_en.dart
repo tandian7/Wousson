@@ -758,6 +758,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get opsSaved => 'Your settings have been saved.';
 
   @override
+  String get opsFieldEntrySection => 'Field entry';
+
+  @override
+  String get opsFieldEntryTitle => 'I record the collection myself';
+
+  @override
+  String get opsFieldEntryHint =>
+      'Collection, deaths, feed use and laying start are added to your screens. Leave it off if a farm manager handles them.';
+
+  @override
   String opsDays(int days) {
     return '$days days';
   }
