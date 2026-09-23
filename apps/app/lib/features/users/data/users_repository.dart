@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../core/config/app_config.dart';
@@ -33,6 +34,7 @@ abstract interface class UsersRepository {
     required OrgRole role,
     String? farmId,
     String? organizationId,
+    Set<MemberDuty>? duties,
   });
 
   Future<void> revokeInvitation(String invitationId);
@@ -77,6 +79,14 @@ abstract interface class UsersRepository {
   /// definitivement bloquee, personne ne pourrait plus inviter.
   Future<void> changeRole({required String userId, required OrgRole role});
 
+  /// Attribue les blocs de gestes d'un membre, soi compris (ADR-027).
+  /// `set_member_duties` refuse tout appelant qui n'est pas responsable de
+  /// l'organisation de ce membre.
+  Future<void> setDuties({
+    required String userId,
+    required Set<MemberDuty> duties,
+  });
+
   /// Desactive ou reactive un membre.
   ///
   /// ON NE SUPPRIME PAS UN MEMBRE. Ses saisies portent son identite : le
@@ -114,7 +124,7 @@ class SupabaseUsersRepository implements UsersRepository {
   Future<List<OrganizationMember>> members() async {
     final rows = await _client
         .from('organization_members')
-        .select('user_id, role, status, created_at')
+        .select('user_id, role, status, duties, created_at')
         .order('created_at');
 
     final profiles = await _profilesById(
@@ -203,6 +213,7 @@ class SupabaseUsersRepository implements UsersRepository {
     required OrgRole role,
     String? farmId,
     String? organizationId,
+    Set<MemberDuty>? duties,
   }) async {
     // DEUX CHEMINS, ET LE SECOND N'EST PAS UN PIS-ALLER.
     //
@@ -248,6 +259,7 @@ class SupabaseUsersRepository implements UsersRepository {
           'role': role.wireName,
           'farm_id': ?farmId,
           'organization_id': ?organizationId,
+          'duties': ?_wire(duties),
         },
       );
     } on supabase.FunctionException catch (error) {
@@ -259,6 +271,7 @@ class SupabaseUsersRepository implements UsersRepository {
           role: role,
           farmId: farmId,
           organizationId: organizationId,
+          duties: duties,
         );
       }
 
@@ -282,6 +295,7 @@ class SupabaseUsersRepository implements UsersRepository {
         role: role,
         farmId: farmId,
         organizationId: organizationId,
+        duties: duties,
       );
     }
 
@@ -298,6 +312,22 @@ class SupabaseUsersRepository implements UsersRepository {
         InvitationError.serverError,
         currentL10n.usrRepoUnreadable,
       );
+    }
+
+    // LES BLOCS ENREGISTRES DOIVENT ETRE CEUX DEMANDES. Une fonction
+    // `invite-user` anterieure a l'ADR-027 ignore les blocs et n'en renvoie
+    // aucun : l'invitation porterait alors ceux du role par defaut, soit
+    // plus de droits que le responsable n'en a choisi. On la revoque plutot
+    // que de laisser partir un acces qu'il n'a pas voulu.
+    if (duties != null) {
+      final recorded = MemberDuty.parseAll(payload['duties']);
+      if (payload['duties'] == null || !setEquals(recorded, duties)) {
+        await revokeInvitation(invitationId);
+        throw InvitationFailure(
+          InvitationError.serverError,
+          currentL10n.usrRepoDutiesNotRecorded,
+        );
+      }
     }
 
     // `token` et `accept_url` SONT ABSENTS QUAND LE COURRIEL EST PARTI.
@@ -332,6 +362,7 @@ class SupabaseUsersRepository implements UsersRepository {
     required OrgRole role,
     String? farmId,
     String? organizationId,
+    Set<MemberDuty>? duties,
   }) async {
     final payload = await _client.rpc<Map<String, dynamic>>(
       'create_invitation',
@@ -340,6 +371,7 @@ class SupabaseUsersRepository implements UsersRepository {
         'p_role': role.wireName,
         'p_farm_id': farmId,
         'p_organization_id': organizationId,
+        'p_duties': _wire(duties),
         // Meme duree qu'a l'ouverture du client quand c'est la plateforme
         // qui pose l'invitation. Voir `invite-user`.
         'p_valid_for': organizationId == null ? '7 days' : '14 days',
@@ -449,6 +481,23 @@ class SupabaseUsersRepository implements UsersRepository {
         .update(<String, Object?>{'role': role.wireName})
         .eq('user_id', userId);
   }
+
+  @override
+  Future<void> setDuties({
+    required String userId,
+    required Set<MemberDuty> duties,
+  }) async {
+    await _client.rpc<Object?>(
+      'set_member_duties',
+      params: <String, Object?>{'p_user_id': userId, 'p_duties': _wire(duties)},
+    );
+  }
+
+  /// Les blocs tels que PostgreSQL les nomme. `null` reste `null` : le
+  /// serveur applique alors ceux du role par defaut.
+  static List<String>? _wire(Set<MemberDuty>? duties) => duties == null
+      ? null
+      : <String>[for (final duty in duties) duty.wireName];
 
   @override
   Future<void> changeStatus({

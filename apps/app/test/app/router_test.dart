@@ -99,6 +99,9 @@ AccessScope stubScopeFor(
     userId: _user.id,
     organizationId: 'org-a',
     role: role,
+    duties: role == OrgRole.farmOperator
+        ? MemberDuty.values.toSet()
+        : const <MemberDuty>{},
     status: status,
     farmIds: const <String>{_farmA},
   );

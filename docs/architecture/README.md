@@ -31,9 +31,10 @@ depart le jour ou la question se rouvre.
 | [ADR-020](ADR-020-le-gestionnaire-absorbe-l-agent.md) | Le gestionnaire absorbe l'agent terrain | accepte |
 | [ADR-021](ADR-021-le-cheptel-se-compte-en-deux-categories.md) | Le cheptel se compte en deux categories : poussin, pondeuse | accepte |
 | [ADR-023](ADR-023-inscription-en-libre-service.md) | L'inscription en libre-service | accepte |
-| [ADR-024](ADR-024-le-responsable-peut-aussi-saisir.md) | Le responsable peut aussi saisir | accepte |
+| [ADR-024](ADR-024-le-responsable-peut-aussi-saisir.md) | Le responsable peut aussi saisir | **remplacee par ADR-027** |
 | [ADR-025](ADR-025-organisation-de-demonstration.md) | Une organisation de demonstration, en lecture seule | accepte |
 | [ADR-026](ADR-026-ce-que-voit-l-equipe-wousson.md) | Ce que voit l'equipe Wousson, et ce qu'elle fait | accepte |
+| [ADR-027](ADR-027-le-responsable-distribue-les-gestes.md) | Le responsable distribue les gestes, par blocs | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 

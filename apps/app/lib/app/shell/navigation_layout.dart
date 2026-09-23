@@ -119,14 +119,14 @@ abstract final class NavigationLayouts {
       label: NavLabel.sales,
       icon: Icons.receipt_long_outlined,
       selectedIcon: Icons.receipt_long,
-      permission: Permissions.financeCreate,
+      permission: Permissions.salesCreate,
     ),
     AppTab(
       path: '/expenses',
       label: NavLabel.expenses,
       icon: Icons.payments_outlined,
       selectedIcon: Icons.payments,
-      permission: Permissions.financeCreate,
+      permission: Permissions.expensesCreate,
     ),
     _account,
   ];
@@ -176,7 +176,7 @@ abstract final class NavigationLayouts {
     _account,
   ];
 
-  /// Responsable qui saisit lui-meme (ADR-024) : la collecte du soir
+  /// Responsable qui porte le bloc Collecte (ADR-027) : la collecte du soir
   /// d'abord, comme chez le gestionnaire, puis ses trois questions.
   /// Stocks, Ventes et Depenses restent dans « Autres fonctionnalites ».
   static const List<AppTab> farmManagerOperating = <AppTab>[
@@ -255,7 +255,7 @@ abstract final class NavigationLayouts {
   static const Map<String, List<AppTab>> byRole = <String, List<AppTab>>{
     'farm_operator': farmOperator,
     'farm_manager': farmManager,
-    'farm_manager_also_operates': farmManagerOperating,
+    'farm_manager_all_duties': farmManagerOperating,
     'platform_admin': platformAdmin,
   };
 }
@@ -384,7 +384,7 @@ List<AppTab> layoutFor(AccessControl access) {
   return switch (scope.role!) {
     OrgRole.farmOperator => NavigationLayouts.farmOperator,
     OrgRole.farmManager =>
-      scope.alsoOperates
+      scope.duties.contains(MemberDuty.collection)
           ? NavigationLayouts.farmManagerOperating
           : NavigationLayouts.farmManager,
   };

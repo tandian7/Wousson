@@ -49,7 +49,7 @@ class _SalesBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sales = ref.watch(salesProvider(farmId));
     final balances = ref.watch(saleBalancesProvider(farmId)).value;
-    final canWrite = ref.watch(accessProvider).can(Permissions.financeCreate);
+    final canWrite = ref.watch(accessProvider).can(Permissions.salesCreate);
     final closures = ref.watch(closureCalendarProvider(farmId));
 
     return Scaffold(

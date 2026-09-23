@@ -95,29 +95,40 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 
 `support` signifie intervention dans le cadre des fonctions d'administration et de support prévues, jamais un accès illimité non audité.
 
-### Le responsable qui saisit lui-même
+### Les blocs de gestes
 
-Un responsable peut déclarer, depuis Paramètres, qu'il saisit lui-même
-(`organization_members.also_operates`, [ADR-024](architecture/ADR-024-le-responsable-peut-aussi-saisir.md)).
-Il reçoit alors les droits des deux colonnes : c'est une personne qui porte
-deux rôles, pas un geste partagé entre deux rôles. Le drapeau ne se pose que
-sur sa propre appartenance, jamais sur un gestionnaire. En base, il n'agit
-qu'à travers `app.has_org_role` et `app.current_member_roles` : une fonction
-qui lirait `om.role` elle-même l'ignorerait.
+Depuis l'[ADR-027](architecture/ADR-027-le-responsable-distribue-les-gestes.md),
+les gestes de saisie n'appartiennent plus à un rôle mais à quatre blocs, que
+le responsable attribue à chaque membre, lui compris :
+
+| Bloc | Gestes |
+| --- | --- |
+| Collecte et cheptel | collecte, mortalité, mise en ponte, réforme, transfert |
+| Aliment et stocks | entrée, sortie, perte, inventaire |
+| Ventes et encaissements | vente, encaissement, confirmation |
+| Dépenses | dépense, confirmation |
+
+Dans le tableau ci-dessus, « gestionnaire » désigne un membre qui porte les
+quatre blocs, ce qu'est tout gestionnaire après la migration. Le rôle garde
+la lecture et la décision : gérer les membres et leurs blocs, clôturer un
+mois, l'abonnement et les réglages restent au responsable. Les blocs portent
+sur l'écriture seulement : tout membre actif lit les données de ses fermes.
+
+En base, un bloc s'éprouve par `app.has_duty(organization_id, duty)`, jamais
+en lisant `om.role` ou `om.duties` dans une fonction.
 
 ### Ce que cette répartition interdit
 
 Les rôles **ne sont pas emboîtés**. Un responsable n'a pas « tout ce qu'ont
-ses équipes, plus le reste » : il ne saisit ni collecte, ni mortalité, ni
-mouvement de stock, ni dépense. Ce sont les gestes de ses équipes, et les lui donner
-rendrait indiscernable qui a réellement fait quoi.
+ses équipes, plus le reste » : par son rôle, il ne saisit ni collecte, ni
+mortalité, ni mouvement de stock, ni dépense. Il ne les fait que s'il
+s'attribue le bloc correspondant, comme l'éleveur qui travaille seul.
 
-Trois gestes de terrain sont **exclusifs au gestionnaire** : enregistrer une
-collecte, déclarer une mortalité, sortir de l'aliment. Ils appartenaient à
-l'agent terrain jusqu'à
-l'[ADR-020](architecture/ADR-020-le-gestionnaire-absorbe-l-agent.md). Une
-ferme a toujours un gestionnaire : la collecte du jour n'est plus jamais
-orpheline.
+Les gestes de terrain (enregistrer une collecte, déclarer une mortalité,
+sortir de l'aliment) **appartiennent à leur bloc, jamais à un rôle**. Ils
+appartenaient à l'agent terrain jusqu'à
+l'[ADR-020](architecture/ADR-020-le-gestionnaire-absorbe-l-agent.md), au
+gestionnaire jusqu'à l'ADR-027.
 
 Le rôle ne dit plus *qui* a compté quand une ferme a plusieurs gestionnaires.
 La trace est portée par la personne : `created_by` sur chaque saisie.
@@ -130,7 +141,7 @@ que partager le geste rend indiscernable qui a réellement compté.*
 
 Cette séparation est portée par PostgreSQL, pas seulement par l'interface.
 `supabase/tests/permission-parity.mjs` compare la matrice Dart aux policies
-rôle par rôle, et `apps/app/test/core/permissions/access_control_test.dart`
+profil par profil (un par bloc, depuis l'ADR-027), et `apps/app/test/core/permissions/access_control_test.dart`
 vérifie qu'aucun rôle client n'est contenu dans un autre.
 
 ## Scope

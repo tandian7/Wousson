@@ -18,6 +18,9 @@ void main() {
       userId: 'u',
       organizationId: 'org',
       role: role,
+      duties: role == OrgRole.farmOperator
+          ? MemberDuty.values.toSet()
+          : const <MemberDuty>{},
       status: MemberStatus.active,
       farmIds: const <String>{'farm'},
     ),

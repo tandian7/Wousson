@@ -70,19 +70,17 @@ const MUTATIONS = [
         as laying_rate_percent
     from public.egg_collections c;`],
 
-  // ADR-024 : le drapeau lu comme toujours leve. Tout responsable saisirait
-  // la collecte, exactement ce que l'ADR-011 avait refuse.
-  ['cumul des roles : tout responsable recoit les gestes du gestionnaire',
-   `create or replace function app.has_org_role(
-      p_organization_id uuid, p_roles public.org_role[])
+  // ADR-027 : un bloc qui en ouvrirait un autre. Le ramasseur vendrait,
+  // le vendeur toucherait la caisse des depenses.
+  ['blocs de gestes : un bloc quelconque ouvre tous les gestes',
+   `create or replace function app.has_duty(
+      p_organization_id uuid, p_duty public.member_duty)
     returns boolean language sql stable security definer set search_path = ''
     as $f$ select exists (select 1 from public.organization_members om
       where om.organization_id = p_organization_id
         and om.user_id = (select auth.uid())
         and om.status = 'active'
-        and (om.role = any (p_roles)
-             or (om.role = 'farm_manager'
-                 and 'farm_operator' = any (p_roles)))) $f$;`],
+        and cardinality(om.duties) > 0) $f$;`],
 ];
 
 // Toutes les migrations EN ATTENTE, et non un nombre fige.

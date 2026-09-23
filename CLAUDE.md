@@ -145,9 +145,10 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-021](docs/architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md) | Poussin ou pondeuse sur chaque événement. Le taux de ponte ne compte que les pondeuses |
 | [ADR-022](docs/architecture/ADR-022-deux-langues-francais-et-anglais.md) | Français par défaut, anglais en plus. Le compte porte la langue ; le site anglais vit sous `/en`, mêmes chemins |
 | [ADR-023](docs/architecture/ADR-023-inscription-en-libre-service.md) | Le client crée lui-même son compte et son organisation, en essai de quatorze jours. Aucun lien de courriel n'ouvre de session |
-| [ADR-024](docs/architecture/ADR-024-le-responsable-peut-aussi-saisir.md) | Un responsable peut déclarer qu'il saisit lui-même : il reçoit aussi les gestes du gestionnaire |
+| ~~[ADR-024](docs/architecture/ADR-024-le-responsable-peut-aussi-saisir.md)~~ | *Remplacée par l'ADR-027, avant tout déploiement.* Un drapeau pour que le responsable saisisse |
 | [ADR-025](docs/architecture/ADR-025-organisation-de-demonstration.md) | Une organisation de démonstration, lisible par tout compte, modifiable par aucun |
 | [ADR-026](docs/architecture/ADR-026-ce-que-voit-l-equipe-wousson.md) | L'équipe voit le compte et l'usage, jamais la ferme. Le support s'accorde par le client, la suppression se demande |
+| [ADR-027](docs/architecture/ADR-027-le-responsable-distribue-les-gestes.md) | Le responsable attribue à chaque membre des blocs de gestes : collecte, stocks, ventes, dépenses. Le rôle garde la lecture et la décision |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -156,7 +157,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 | Emplacement | Rôle |
 | --- | --- |
 | `supabase/migrations/` | 53 migrations : 25 tables, 5 vues calculées, 55 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 811 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
+| `supabase/tests/` | 841 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |

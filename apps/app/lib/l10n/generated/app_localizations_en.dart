@@ -758,16 +758,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get opsSaved => 'Your settings have been saved.';
 
   @override
-  String get opsFieldEntrySection => 'Field entry';
-
-  @override
-  String get opsFieldEntryTitle => 'I record the collection myself';
-
-  @override
-  String get opsFieldEntryHint =>
-      'Collection, deaths, feed use and laying start are added to your screens. Leave it off if a farm manager handles them.';
-
-  @override
   String opsDays(int days) {
     return '$days days';
   }
@@ -2557,6 +2547,33 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get usrRepoUnreadable =>
       'The invitation may have been created, but the server’s response could not be read. Check the list before trying again.';
+
+  @override
+  String get usrRepoDutiesNotRecorded =>
+      'The invitation was cancelled: the server did not record the chosen tasks. The invitation function must be updated before trying again.';
+
+  @override
+  String get dutiesTitle => 'Entry tasks';
+
+  @override
+  String get dutiesHint =>
+      'Each group opens its entry tasks. Every member reads their farms’ data.';
+
+  @override
+  String get dutiesNone =>
+      'No entry tasks: this member reads without recording anything.';
+
+  @override
+  String get dutyCollection => 'Collection and flock';
+
+  @override
+  String get dutyInventory => 'Feed and stock';
+
+  @override
+  String get dutySales => 'Sales and payments';
+
+  @override
+  String get dutyExpenses => 'Expenses';
 
   @override
   String get accPasswordNotSaved =>

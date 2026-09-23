@@ -22,6 +22,11 @@ void main() {
       userId: 'u',
       organizationId: 'org',
       role: role,
+      // Un gestionnaire porte ses quatre blocs, comme apres la migration
+      // de l'ADR-027.
+      duties: role == OrgRole.farmOperator
+          ? MemberDuty.values.toSet()
+          : const <MemberDuty>{},
       status: MemberStatus.active,
       farmIds: const <String>{'farm'},
     ),
@@ -44,10 +49,12 @@ void main() {
       });
     }
 
-    test('responsable qui saisit : 5 onglets, la collecte en premier', () {
-      // ADR-024 : le geste du soir d'abord, puis ses trois questions.
+    test('responsable qui prend la collecte : 5 onglets, elle en premier', () {
+      // ADR-027 : le geste du soir d'abord, puis ses trois questions.
       final access = AccessControl(
-        accessFor(OrgRole.farmManager).scope.copyWith(alsoOperates: true),
+        accessFor(
+          OrgRole.farmManager,
+        ).scope.copyWith(duties: <MemberDuty>{MemberDuty.collection}),
       );
       final tabs = tabsFor(access);
       expect(tabs, hasLength(5));

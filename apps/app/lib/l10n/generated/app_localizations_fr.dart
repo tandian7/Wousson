@@ -767,16 +767,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get opsSaved => 'Les réglages sont enregistrés.';
 
   @override
-  String get opsFieldEntrySection => 'Saisie de terrain';
-
-  @override
-  String get opsFieldEntryTitle => 'Je saisis moi-même la collecte';
-
-  @override
-  String get opsFieldEntryHint =>
-      'Collecte, mortalités, sorties d’aliment et mise en ponte s’ajoutent à vos écrans. Laissez-le désactivé si un gestionnaire s’en charge.';
-
-  @override
   String opsDays(int days) {
     return '$days jours';
   }
@@ -2575,6 +2565,33 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get usrRepoUnreadable =>
       'L’invitation a peut-être été créée, mais la réponse du serveur est illisible. Vérifiez la liste avant de recommencer.';
+
+  @override
+  String get usrRepoDutiesNotRecorded =>
+      'L’invitation a été annulée : le serveur n’a pas enregistré les gestes choisis. La fonction d’invitation doit être mise à jour avant de recommencer.';
+
+  @override
+  String get dutiesTitle => 'Gestes de saisie';
+
+  @override
+  String get dutiesHint =>
+      'Chaque bloc ouvre ses gestes de saisie. Tout membre lit les données de ses fermes.';
+
+  @override
+  String get dutiesNone =>
+      'Aucun geste de saisie : ce membre lit sans rien enregistrer.';
+
+  @override
+  String get dutyCollection => 'Collecte et cheptel';
+
+  @override
+  String get dutyInventory => 'Aliment et stocks';
+
+  @override
+  String get dutySales => 'Ventes et encaissements';
+
+  @override
+  String get dutyExpenses => 'Dépenses';
 
   @override
   String get accPasswordNotSaved =>

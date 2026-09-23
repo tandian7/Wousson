@@ -36,6 +36,7 @@ class FakeUsersRepository implements UsersRepository {
     required OrgRole role,
     String? farmId,
     String? organizationId,
+    Set<MemberDuty>? duties,
   }) async {
     return IssuedInvitation(
       invitationId: 'inv-1',
@@ -74,6 +75,12 @@ class FakeUsersRepository implements UsersRepository {
     purged += 1;
     return purged;
   }
+
+  @override
+  Future<void> setDuties({
+    required String userId,
+    required Set<MemberDuty> duties,
+  }) async {}
 
   @override
   Future<void> changeRole({

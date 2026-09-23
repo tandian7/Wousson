@@ -6,7 +6,6 @@ import '../../../../app/theme/wousson_colors.dart';
 import '../../../../app/theme/wousson_theme.dart';
 import '../../../../core/errors/user_message.dart';
 import '../../../../core/i18n/l10n.dart';
-import '../../../../core/permissions/permissions.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
 import 'settings_shared.dart';
@@ -63,13 +62,6 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         PanelHeader(title: context.l10n.opsTitle),
-
-        if (ref
-            .watch(accessProvider)
-            .can(Permissions.usersSelfOperate)) ...<Widget>[
-          const _SelfOperatesSection(),
-          const SizedBox(height: WoussonSpacing.xl),
-        ],
 
         PanelSection(label: context.l10n.opsLateDelay),
         _DaySlider(
@@ -146,84 +138,6 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
         _saving = false;
         _saved = true;
       });
-    } on Object catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = describeFailure(
-          error,
-          action: context.l10n.commonSaveFailedAction,
-        ).message;
-      });
-    }
-  }
-}
-
-/// Le responsable declare saisir lui-meme (ADR-024).
-///
-/// ENREGISTRE AU BASCULEMENT, sans bouton : c'est un choix sur sa propre
-/// facon de travailler, qui change aussitot ses onglets. La valeur
-/// affichee est celle du serveur ; en cas d'echec, l'interrupteur revient
-/// ou il etait et l'erreur le dit.
-class _SelfOperatesSection extends ConsumerStatefulWidget {
-  const _SelfOperatesSection();
-
-  @override
-  ConsumerState<_SelfOperatesSection> createState() =>
-      _SelfOperatesSectionState();
-}
-
-class _SelfOperatesSectionState extends ConsumerState<_SelfOperatesSection> {
-  bool _saving = false;
-  String? _error;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final enabled = ref.watch(userContextProvider).value?.alsoOperates ?? false;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        PanelSection(label: context.l10n.opsFieldEntrySection),
-        SwitchListTile.adaptive(
-          contentPadding: EdgeInsets.zero,
-          value: enabled,
-          onChanged: _saving ? null : _toggle,
-          title: Text(
-            context.l10n.opsFieldEntryTitle,
-            style: theme.textTheme.bodyLarge,
-          ),
-          subtitle: Text(
-            context.l10n.opsFieldEntryHint,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
-            ),
-          ),
-        ),
-        if (_error != null) ...<Widget>[
-          const SizedBox(height: WoussonSpacing.md),
-          WoussonNotification.error(
-            message: _error!,
-            onDismiss: () => setState(() => _error = null),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Future<void> _toggle(bool value) async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-
-    try {
-      await ref.read(profileRepositoryProvider).setSelfOperates(enabled: value);
-
-      // Le contexte porte le drapeau, et les onglets en dependent.
-      ref.invalidate(userContextProvider);
-      if (mounted) setState(() => _saving = false);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {

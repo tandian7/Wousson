@@ -188,9 +188,6 @@ class _ProfilEspion implements ProfileRepository {
   Future<void> updateLocale(String code) async {}
 
   @override
-  Future<void> setSelfOperates({required bool enabled}) async {}
-
-  @override
   Future<void> updateIdentity({String? fullName, String? phone}) async {}
 
   @override

@@ -107,16 +107,6 @@ function buildProbes() {
                     'sonde-' || gen_random_uuid(), now() + interval '7 days')`,
       params: [ids.orgA, ids.farmA1],
     },
-    // La fonction est la sonde. Elle repose la valeur deja en place : le
-    // droit est verifie sans changer le profil sonde (ADR-024).
-    'users.self_operate': {
-      kind: 'write',
-      sql: `select public.set_self_operates(coalesce(
-              (select om.also_operates from public.organization_members om
-                where om.user_id = auth.uid() and om.status = 'active'
-                limit 1), false))`,
-      params: [],
-    },
     // `houses.*` et `flocks.*` ont disparu : la ferme porte le cheptel,
     // il n'y a plus ni batiment ni lot (ADR-009).
     'livestock.read': {
@@ -200,7 +190,9 @@ function buildProbes() {
       sql: 'select 1 from public.expenses where organization_id = $1',
       params: [ids.orgA],
     },
-    'finance.create': {
+    // Ventes et depenses sont deux blocs depuis l'ADR-027 : chacun a sa
+    // sonde, pour qu'un bloc ne puisse pas ouvrir l'autre en silence.
+    'expenses.create': {
       kind: 'write',
       sql: `insert into public.expenses
               (organization_id, farm_id, category, amount, currency,
@@ -209,10 +201,24 @@ function buildProbes() {
                     gen_random_uuid())`,
       params: [ids.orgA, ids.farmA1],
     },
-    'finance.approve': {
+    'expenses.approve': {
       kind: 'update',
       sql: `update public.expenses set status = 'confirmed' where id = $1`,
       params: [ids.expenseA1],
+    },
+    'sales.create': {
+      kind: 'write',
+      sql: `insert into public.sales
+              (organization_id, farm_id, sale_type, quantity, unit,
+               unit_price, currency, occurred_on, operation_id)
+            values ($1, $2, 'eggs', 10, 'alveole', 30000, 'GNF',
+                    date '2026-04-01', gen_random_uuid())`,
+      params: [ids.orgA, ids.farmA1],
+    },
+    'sales.approve': {
+      kind: 'update',
+      sql: `update public.sales set status = 'confirmed' where id = $1`,
+      params: [ids.saleA1],
     },
     // La fonction EST la sonde : `period_closures` n'a aucune policy
     // d'ecriture, `close_period` est le seul chemin. Un mois de 2019 est
@@ -259,25 +265,36 @@ function buildProbes() {
 }
 
 /** Les utilisateurs de test, par nom de role de la matrice. */
-const USER_FOR_ROLE = {
-  farm_manager: () => ids.aManager,
-  farm_operator: () => ids.aOperator,
-  // Le meme responsable, drapeau leve le temps de la sonde (ADR-024).
-  farm_manager_also_operates: () => ids.aManager,
-  platform_admin: () => ids.platform,
+const TOUS = ['collection', 'inventory', 'sales', 'expenses'];
+
+/**
+ * Profils sondes, et les blocs a poser avant de les sonder (ADR-027).
+ *
+ * PAR PROFIL ET NON PAR ROLE : chaque bloc est eprouve seul chez un
+ * gestionnaire, et les quatre ensemble chez un responsable. Les blocs
+ * d'origine sont remis apres chaque profil.
+ */
+const PROFILES = {
+  farm_manager: [ids.aManager, []],
+  farm_manager_all_duties: [ids.aManager, TOUS],
+  farm_operator: [ids.aOperator, TOUS],
+  ...Object.fromEntries(
+    TOUS.map((bloc) => [`farm_operator_${bloc}`, [ids.aOperator, [bloc]]]),
+  ),
+  farm_operator_no_duty: [ids.aOperator, []],
+  platform_admin: [ids.platform, null],
 };
 
-/** Profils qui ne sont pas un role : le drapeau a lever avant de sonder. */
-const PROFILE_FLAG = {
-  farm_manager_also_operates: ids.aManager,
-};
-
-async function setFlag(client, userId, value) {
-  await client.query(
-    `update public.organization_members set also_operates = $2
-      where user_id = $1`,
-    [userId, value],
+async function setDuties(client, userId, duties) {
+  const { rows } = await client.query(
+    `update public.organization_members o
+        set duties = $2::public.member_duty[]
+       from public.organization_members avant
+      where o.id = avant.id and o.user_id = $1
+      returning avant.duties::text[] as avant`,
+    [userId, duties],
   );
+  return rows[0]?.avant ?? [];
 }
 
 /** La base autorise-t-elle reellement cette operation pour ce role ? */
@@ -369,12 +386,11 @@ export async function run(client) {
 
   let divergences = 0;
 
-  for (const [roleName, getUserId] of Object.entries(USER_FOR_ROLE)) {
+  for (const [roleName, [userId, duties]] of Object.entries(PROFILES)) {
     const declared = new Set(matrix.roles[roleName] ?? []);
-    const flagged = PROFILE_FLAG[roleName];
-    if (flagged) await setFlag(client, flagged, true);
+    const avant = duties ? await setDuties(client, userId, duties) : null;
 
-    await asUser(client, getUserId(), async () => {
+    await asUser(client, userId, async () => {
       for (const [permission, probe] of Object.entries(probes)) {
         const flutterSays = declared.has(permission);
         const databaseSays = await databaseAllows(client, probe);
@@ -392,7 +408,7 @@ export async function run(client) {
       }
     });
 
-    if (flagged) await setFlag(client, flagged, false);
+    if (avant) await setDuties(client, userId, avant);
   }
 
   await client.query(
@@ -405,7 +421,7 @@ export async function run(client) {
   ]);
 
   check(
-    `les ${Object.keys(USER_FOR_ROLE).length} profils concordent sur les ${Object.keys(probes).length} permissions sondees`,
+    `les ${Object.keys(PROFILES).length} profils concordent sur les ${Object.keys(probes).length} permissions sondees`,
     divergences === 0,
     divergences === 0 ? '' : `${divergences} divergence(s)`,
   );

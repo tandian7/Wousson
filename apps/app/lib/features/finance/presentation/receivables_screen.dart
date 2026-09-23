@@ -42,7 +42,7 @@ class _ReceivablesBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final receivables = ref.watch(receivablesProvider(farmId));
     final sales = ref.watch(salesProvider(farmId)).value;
-    final canWrite = ref.watch(accessProvider).can(Permissions.financeCreate);
+    final canWrite = ref.watch(accessProvider).can(Permissions.salesCreate);
 
     return receivables.when(
       loading: () => WoussonLoader(message: context.l10n.finRecLoading),

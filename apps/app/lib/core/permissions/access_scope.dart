@@ -18,7 +18,7 @@ class AccessScope {
     required this.userId,
     required this.organizationId,
     required this.role,
-    this.alsoOperates = false,
+    this.duties = const <MemberDuty>{},
     required this.status,
     required this.farmIds,
     this.isPlatformAdmin = false,
@@ -29,7 +29,7 @@ class AccessScope {
     : userId = null,
       organizationId = null,
       role = null,
-      alsoOperates = false,
+      duties = const <MemberDuty>{},
       status = null,
       farmIds = const <String>{},
       isPlatformAdmin = false;
@@ -38,7 +38,7 @@ class AccessScope {
   const AccessScope.platform({required String this.userId})
     : organizationId = null,
       role = null,
-      alsoOperates = false,
+      duties = const <MemberDuty>{},
       status = null,
       farmIds = const <String>{},
       isPlatformAdmin = true;
@@ -54,7 +54,7 @@ class AccessScope {
       userId: context.userId,
       organizationId: context.organizationId,
       role: context.role,
-      alsoOperates: context.alsoOperates,
+      duties: context.duties,
       status: context.status,
       farmIds: context.farmIds,
       isPlatformAdmin: context.isPlatformAdmin,
@@ -65,8 +65,8 @@ class AccessScope {
   final String? organizationId;
   final OrgRole? role;
 
-  /// Le responsable declare saisir lui-meme (ADR-024).
-  final bool alsoOperates;
+  /// Blocs de gestes attribues par le responsable (ADR-027).
+  final Set<MemberDuty> duties;
   final MemberStatus? status;
 
   /// Fermes auxquelles l'utilisateur a acces, telles que resolues par le
@@ -105,7 +105,7 @@ class AccessScope {
     String? userId,
     String? organizationId,
     OrgRole? role,
-    bool? alsoOperates,
+    Set<MemberDuty>? duties,
     MemberStatus? status,
     Set<String>? farmIds,
     bool? isPlatformAdmin,
@@ -114,7 +114,7 @@ class AccessScope {
       userId: userId ?? this.userId,
       organizationId: organizationId ?? this.organizationId,
       role: role ?? this.role,
-      alsoOperates: alsoOperates ?? this.alsoOperates,
+      duties: duties ?? this.duties,
       status: status ?? this.status,
       farmIds: farmIds ?? this.farmIds,
       isPlatformAdmin: isPlatformAdmin ?? this.isPlatformAdmin,

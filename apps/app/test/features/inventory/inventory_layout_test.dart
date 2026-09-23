@@ -104,6 +104,9 @@ void main() {
               organizationId: 'org',
               organizationName: 'Ferme test',
               role: role,
+              duties: role == OrgRole.farmOperator
+                  ? MemberDuty.values.toSet()
+                  : const <MemberDuty>{},
               status: MemberStatus.active,
               farmIds: const <String>{'farm-1'},
             ),

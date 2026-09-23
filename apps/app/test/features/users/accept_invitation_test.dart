@@ -134,6 +134,7 @@ class FakeUsersRepository implements UsersRepository {
     required OrgRole role,
     String? farmId,
     String? organizationId,
+    Set<MemberDuty>? duties,
   }) async => throw UnimplementedError();
 
   @override
@@ -144,6 +145,12 @@ class FakeUsersRepository implements UsersRepository {
 
   @override
   Future<int> purgeClosedInvitations() async => 0;
+
+  @override
+  Future<void> setDuties({
+    required String userId,
+    required Set<MemberDuty> duties,
+  }) async {}
 
   @override
   Future<void> changeRole({
@@ -193,9 +200,6 @@ class FakeProfileRepository implements ProfileRepository {
 
   @override
   Future<void> updateLocale(String code) async {}
-
-  @override
-  Future<void> setSelfOperates({required bool enabled}) async {}
 
   @override
   Future<void> updateIdentity({String? fullName, String? phone}) async {

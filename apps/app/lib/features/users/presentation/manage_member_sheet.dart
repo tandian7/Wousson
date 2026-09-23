@@ -10,10 +10,11 @@ import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../domain/organization_member.dart';
+import 'duty_picker.dart';
 import 'member_labels.dart';
 import 'users_providers.dart';
 
-/// Gestion d'un membre : role, statut, fermes.
+/// Gestion d'un membre : role, blocs de gestes, statut, fermes.
 ///
 /// DESACTIVER, OU RETIRER. Deux gestes, du plus leger au plus lourd.
 ///
@@ -231,6 +232,21 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
                 ),
               ),
             ],
+
+            // LE RESPONSABLE S'ATTRIBUE AUSSI LES SIENS : l'eleveur qui
+            // travaille seul coche la collecte pour lui-meme (ADR-027).
+            const SizedBox(height: WoussonSpacing.lg),
+            DutyPicker(
+              selected: member.duties,
+              onChanged: _busy
+                  ? null
+                  : (duties) => _run(
+                      () => repository.setDuties(
+                        userId: member.userId,
+                        duties: duties,
+                      ),
+                    ),
+            ),
 
             const SizedBox(height: WoussonSpacing.lg),
             _FarmAssignment(member: member, busy: _busy, onRun: _run),

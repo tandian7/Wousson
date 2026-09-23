@@ -1454,24 +1454,6 @@ abstract class AppLocalizations {
   /// **'Les réglages sont enregistrés.'**
   String get opsSaved;
 
-  /// No description provided for @opsFieldEntrySection.
-  ///
-  /// In fr, this message translates to:
-  /// **'Saisie de terrain'**
-  String get opsFieldEntrySection;
-
-  /// No description provided for @opsFieldEntryTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Je saisis moi-même la collecte'**
-  String get opsFieldEntryTitle;
-
-  /// No description provided for @opsFieldEntryHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Collecte, mortalités, sorties d’aliment et mise en ponte s’ajoutent à vos écrans. Laissez-le désactivé si un gestionnaire s’en charge.'**
-  String get opsFieldEntryHint;
-
   /// No description provided for @opsDays.
   ///
   /// In fr, this message translates to:
@@ -4603,6 +4585,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L’invitation a peut-être été créée, mais la réponse du serveur est illisible. Vérifiez la liste avant de recommencer.'**
   String get usrRepoUnreadable;
+
+  /// No description provided for @usrRepoDutiesNotRecorded.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’invitation a été annulée : le serveur n’a pas enregistré les gestes choisis. La fonction d’invitation doit être mise à jour avant de recommencer.'**
+  String get usrRepoDutiesNotRecorded;
+
+  /// No description provided for @dutiesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestes de saisie'**
+  String get dutiesTitle;
+
+  /// No description provided for @dutiesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque bloc ouvre ses gestes de saisie. Tout membre lit les données de ses fermes.'**
+  String get dutiesHint;
+
+  /// No description provided for @dutiesNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun geste de saisie : ce membre lit sans rien enregistrer.'**
+  String get dutiesNone;
+
+  /// No description provided for @dutyCollection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecte et cheptel'**
+  String get dutyCollection;
+
+  /// No description provided for @dutyInventory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aliment et stocks'**
+  String get dutyInventory;
+
+  /// No description provided for @dutySales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes et encaissements'**
+  String get dutySales;
+
+  /// No description provided for @dutyExpenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses'**
+  String get dutyExpenses;
 
   /// No description provided for @accPasswordNotSaved.
   ///

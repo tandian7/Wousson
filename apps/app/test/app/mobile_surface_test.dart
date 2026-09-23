@@ -28,6 +28,9 @@ AccessControl accessFor(OrgRole role) => AccessControl(
   AccessScope(
     userId: 'u1',
     role: role,
+    duties: role == OrgRole.farmOperator
+        ? MemberDuty.values.toSet()
+        : const <MemberDuty>{},
     organizationId: 'org',
     status: MemberStatus.active,
     farmIds: const <String>{'farm'},

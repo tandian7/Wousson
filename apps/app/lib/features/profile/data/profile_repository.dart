@@ -63,16 +63,6 @@ class ProfileRepository {
         .eq('id', userId);
   }
 
-  /// Declare que le responsable saisit lui-meme, ou cesse de le faire
-  /// (ADR-024). `set_self_operates` ne touche que l'appartenance de
-  /// l'appelant et refuse tout autre role que responsable.
-  Future<void> setSelfOperates({required bool enabled}) async {
-    await _client.rpc<dynamic>(
-      'set_self_operates',
-      params: <String, dynamic>{'p_enabled': enabled},
-    );
-  }
-
   /// Depose une photo de profil et la rattache au compte.
   ///
   /// UN NOM NEUF A CHAQUE DEPOT, jamais `avatar.jpg` ecrase. Une URL

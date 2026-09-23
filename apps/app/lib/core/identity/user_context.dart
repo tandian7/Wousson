@@ -22,7 +22,7 @@ class UserContext {
     this.organizationCurrency,
     this.receivableDueDays = 30,
     this.role,
-    this.alsoOperates = false,
+    this.duties = const <MemberDuty>{},
     this.status,
     this.memberSince,
     this.farmIds = const <String>{},
@@ -39,7 +39,7 @@ class UserContext {
       organizationCurrency = null,
       receivableDueDays = 30,
       role = null,
-      alsoOperates = false,
+      duties = const <MemberDuty>{},
       status = null,
       memberSince = null,
       farmIds = const <String>{};
@@ -62,7 +62,7 @@ class UserContext {
       organizationCurrency: json['organization_currency'] as String?,
       receivableDueDays: (json['receivable_due_days'] as num?)?.toInt() ?? 30,
       role: OrgRole.tryParse(json['role'] as String?),
-      alsoOperates: json['also_operates'] == true,
+      duties: MemberDuty.parseAll(json['duties']),
       status: MemberStatus.tryParse(json['status'] as String?),
       memberSince: DateTime.tryParse(json['member_since'] as String? ?? ''),
       farmIds: farms is List
@@ -94,8 +94,8 @@ class UserContext {
 
   final OrgRole? role;
 
-  /// Le responsable declare saisir lui-meme (ADR-024).
-  final bool alsoOperates;
+  /// Blocs de gestes attribues par le responsable (ADR-027).
+  final Set<MemberDuty> duties;
 
   final MemberStatus? status;
   final DateTime? memberSince;

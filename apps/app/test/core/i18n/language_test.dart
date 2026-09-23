@@ -236,9 +236,6 @@ class _Profils implements ProfileRepository {
   Future<UserProfile?> current() async => UserProfile(id: 'u1', locale: locale);
 
   @override
-  Future<void> setSelfOperates({required bool enabled}) async {}
-
-  @override
   Future<void> updateLocale(String code) async {
     if (echoue) throw StateError('réseau coupé');
     ecrit.add(code);

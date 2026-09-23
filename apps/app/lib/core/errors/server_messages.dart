@@ -186,12 +186,33 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ),
   ServerMessage('réservé à l’équipe Wousson', 'reserved for the Wousson team'),
   ServerMessage(
-    'chacun déclare pour soi s’il saisit lui-même',
-    'each person declares for themselves whether they record field entries',
+    'ferme de destination inconnue dans votre organisation',
+    'destination farm unknown in your organisation',
   ),
   ServerMessage(
-    'précisez si vous saisissez vous-même',
-    'state whether you record field entries yourself',
+    'ferme d’origine hors de votre périmètre',
+    'origin farm outside your scope',
+  ),
+  ServerMessage(
+    'la ferme d’origine ne compte que % bêtes de cette catégorie',
+    'the origin farm only has % birds in this category',
+  ),
+  ServerMessage(
+    'la quantité transférée doit être positive',
+    'the transferred quantity must be positive',
+  ),
+  ServerMessage(
+    'une ferme ne se transfère pas à elle-même',
+    'a farm cannot transfer to itself',
+  ),
+  ServerMessage(
+    'seul un responsable attribue les blocs de gestes',
+    'only a supervisor assigns task groups',
+  ),
+  ServerMessage('précisez les blocs de gestes', 'specify the task groups'),
+  ServerMessage(
+    'ce compte n’est pas membre de votre organisation',
+    'this account is not a member of your organisation',
   ),
   ServerMessage(
     'réservé à l’équipe plateforme',

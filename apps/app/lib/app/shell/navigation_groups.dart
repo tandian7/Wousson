@@ -205,14 +205,14 @@ abstract final class NavigationGroups {
           label: NavLabel.expenses,
           icon: Icons.payments_outlined,
           selectedIcon: Icons.payments,
-          permission: Permissions.financeCreate,
+          permission: Permissions.expensesCreate,
         ),
         AppTab(
           path: '/sales',
           label: NavLabel.sales,
           icon: Icons.receipt_long_outlined,
           selectedIcon: Icons.receipt_long,
-          permission: Permissions.financeCreate,
+          permission: Permissions.salesCreate,
         ),
         AppTab(
           path: '/receivables',
