@@ -3849,4 +3849,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get signupTooManyRequests =>
       'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.';
+
+  @override
+  String get signInSubtitle => 'Connectez-vous pour gérer votre ferme';
+
+  @override
+  String get signInNewHere => 'Nouveau sur Wousson ?';
+
+  @override
+  String get signInShowcaseTagline => 'Suivez votre élevage au quotidien';
+
+  @override
+  String get signInShowcaseWeek => 'Ponte des 7 derniers jours';
+
+  @override
+  String get signInShowcaseLabel => 'Aperçu de l’application Wousson';
 }

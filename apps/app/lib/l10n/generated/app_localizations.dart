@@ -6787,6 +6787,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.'**
   String get signupTooManyRequests;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour gérer votre ferme'**
+  String get signInSubtitle;
+
+  /// No description provided for @signInNewHere.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau sur Wousson ?'**
+  String get signInNewHere;
+
+  /// No description provided for @signInShowcaseTagline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez votre élevage au quotidien'**
+  String get signInShowcaseTagline;
+
+  /// No description provided for @signInShowcaseWeek.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ponte des 7 derniers jours'**
+  String get signInShowcaseWeek;
+
+  /// No description provided for @signInShowcaseLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aperçu de l’application Wousson'**
+  String get signInShowcaseLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -3823,4 +3823,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signupTooManyRequests =>
       'Too many requests for this address. Wait a few minutes, then try again.';
+
+  @override
+  String get signInSubtitle => 'Sign in to manage your farm';
+
+  @override
+  String get signInNewHere => 'New to Wousson?';
+
+  @override
+  String get signInShowcaseTagline => 'Follow your flock day by day';
+
+  @override
+  String get signInShowcaseWeek => 'Laying over the last 7 days';
+
+  @override
+  String get signInShowcaseLabel => 'Preview of the Wousson app';
 }

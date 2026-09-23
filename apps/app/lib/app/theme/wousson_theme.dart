@@ -26,6 +26,9 @@ abstract final class WoussonRadius {
   static const double card = 8;
   static const double sheet = 12;
 
+  /// Grand panneau illustre, a cote d'un formulaire sur ecran large.
+  static const double panel = 24;
+
   static const BorderRadius controlBorder = BorderRadius.all(
     Radius.circular(control),
   );
