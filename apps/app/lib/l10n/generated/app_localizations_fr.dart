@@ -3810,4 +3810,43 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get firstStepsOptional => 'Facultatif, si quelqu’un saisit avec vous';
+
+  @override
+  String get subBannerTrialOverTitle => 'Votre essai est terminé';
+
+  @override
+  String get subBannerLapsedTitle => 'Votre abonnement est échu';
+
+  @override
+  String get subBannerLockedPay =>
+      'Vos données restent consultables. La saisie reprend dès le règlement : écrivez-nous ou appelez-nous.';
+
+  @override
+  String get subBannerLockedTellManager =>
+      'Vos données restent consultables. La saisie reprendra quand le responsable de votre organisation aura réglé l’abonnement.';
+
+  @override
+  String get subBannerSeeSubscription => 'Voir l’abonnement';
+
+  @override
+  String get subBannerWhatsapp => 'Écrire sur WhatsApp';
+
+  @override
+  String get subBannerWhatsappMessage =>
+      'Bonjour, je souhaite régler mon abonnement Wousson.';
+
+  @override
+  String get subBannerCall => 'Appeler';
+
+  @override
+  String get subBannerTrialLastDay => 'Dernier jour d’essai.';
+
+  @override
+  String subBannerTrialDaysLeft(int days) {
+    return 'Plus que $days jours d’essai.';
+  }
+
+  @override
+  String get signupTooManyRequests =>
+      'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.';
 }

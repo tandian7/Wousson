@@ -148,13 +148,12 @@ Deno.serve(async (request) => {
     if (erreurEnvoi.status === 429) {
       return fail(
         Code.rateLimited,
-        'Trop de demandes en peu de temps. Réessayez dans une heure.',
+        'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.',
         429,
       );
     }
-    // Le compte existe : un nouvel essai d'inscription avec la meme
-    // adresse reussira en silence, et le courriel se redemande depuis la
-    // connexion. On ne defait rien.
+    // Le compte existe : une nouvelle inscription avec la meme adresse
+    // redemandera le courriel. On ne defait rien.
     console.error(`Envoi refuse : ${erreurEnvoi.message}`);
   }
 

@@ -1103,5 +1103,16 @@
   "firstStepsFlock": "Record your starting flock",
   "firstStepsCollection": "Enter your first collection",
   "firstStepsTeam": "Invite your team",
-  "firstStepsOptional": "Optional, if someone records with you"
+  "firstStepsOptional": "Optional, if someone records with you",
+  "subBannerTrialOverTitle": "Your trial has ended",
+  "subBannerLapsedTitle": "Your subscription has lapsed",
+  "subBannerLockedPay": "Your data stays readable. Data entry resumes as soon as payment arrives: message us or call us.",
+  "subBannerLockedTellManager": "Your data stays readable. Data entry will resume once your organisation’s supervisor has paid the subscription.",
+  "subBannerSeeSubscription": "See the subscription",
+  "subBannerWhatsapp": "Message on WhatsApp",
+  "subBannerWhatsappMessage": "Hello, I would like to pay my Wousson subscription.",
+  "subBannerCall": "Call",
+  "subBannerTrialLastDay": "Last day of your trial.",
+  "subBannerTrialDaysLeft": "{days} days of trial left.",
+  "signupTooManyRequests": "Too many requests for this address. Wait a few minutes, then try again."
 }

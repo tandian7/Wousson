@@ -6721,6 +6721,72 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Facultatif, si quelqu’un saisit avec vous'**
   String get firstStepsOptional;
+
+  /// No description provided for @subBannerTrialOverTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre essai est terminé'**
+  String get subBannerTrialOverTitle;
+
+  /// No description provided for @subBannerLapsedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre abonnement est échu'**
+  String get subBannerLapsedTitle;
+
+  /// No description provided for @subBannerLockedPay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos données restent consultables. La saisie reprend dès le règlement : écrivez-nous ou appelez-nous.'**
+  String get subBannerLockedPay;
+
+  /// No description provided for @subBannerLockedTellManager.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos données restent consultables. La saisie reprendra quand le responsable de votre organisation aura réglé l’abonnement.'**
+  String get subBannerLockedTellManager;
+
+  /// No description provided for @subBannerSeeSubscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l’abonnement'**
+  String get subBannerSeeSubscription;
+
+  /// No description provided for @subBannerWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrire sur WhatsApp'**
+  String get subBannerWhatsapp;
+
+  /// No description provided for @subBannerWhatsappMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour, je souhaite régler mon abonnement Wousson.'**
+  String get subBannerWhatsappMessage;
+
+  /// No description provided for @subBannerCall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get subBannerCall;
+
+  /// No description provided for @subBannerTrialLastDay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier jour d’essai.'**
+  String get subBannerTrialLastDay;
+
+  /// No description provided for @subBannerTrialDaysLeft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus que {days} jours d’essai.'**
+  String subBannerTrialDaysLeft(int days);
+
+  /// No description provided for @signupTooManyRequests.
+  ///
+  /// In fr, this message translates to:
+  /// **'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.'**
+  String get signupTooManyRequests;
 }
 
 class _AppLocalizationsDelegate

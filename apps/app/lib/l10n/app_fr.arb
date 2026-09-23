@@ -2177,5 +2177,23 @@
   "firstStepsFlock": "Enregistrer votre cheptel de départ",
   "firstStepsCollection": "Saisir votre première collecte",
   "firstStepsTeam": "Inviter votre équipe",
-  "firstStepsOptional": "Facultatif, si quelqu’un saisit avec vous"
+  "firstStepsOptional": "Facultatif, si quelqu’un saisit avec vous",
+  "subBannerTrialOverTitle": "Votre essai est terminé",
+  "subBannerLapsedTitle": "Votre abonnement est échu",
+  "subBannerLockedPay": "Vos données restent consultables. La saisie reprend dès le règlement : écrivez-nous ou appelez-nous.",
+  "subBannerLockedTellManager": "Vos données restent consultables. La saisie reprendra quand le responsable de votre organisation aura réglé l’abonnement.",
+  "subBannerSeeSubscription": "Voir l’abonnement",
+  "subBannerWhatsapp": "Écrire sur WhatsApp",
+  "subBannerWhatsappMessage": "Bonjour, je souhaite régler mon abonnement Wousson.",
+  "subBannerCall": "Appeler",
+  "subBannerTrialLastDay": "Dernier jour d’essai.",
+  "subBannerTrialDaysLeft": "Plus que {days} jours d’essai.",
+  "@subBannerTrialDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "signupTooManyRequests": "Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez."
 }
