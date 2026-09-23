@@ -16,6 +16,9 @@ import 'package:wousson/features/auth/presentation/new_password_screen.dart';
 import 'package:wousson/features/auth/presentation/sign_in_screen.dart';
 import 'package:wousson/features/livestock/domain/farm_population.dart';
 import 'package:wousson/features/livestock/presentation/livestock_providers.dart';
+import 'package:wousson/features/onboarding/presentation/create_organization_screen.dart';
+import 'package:wousson/features/onboarding/presentation/legal_acceptance_screen.dart';
+import 'package:wousson/features/onboarding/presentation/sign_up_screen.dart';
 import 'package:wousson/features/production/domain/egg_collection.dart';
 import 'package:wousson/features/production/presentation/collection_providers.dart';
 
@@ -201,6 +204,88 @@ void main() {
 
       expect(find.text('Aucun accès'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
+    });
+  });
+
+  // ADR-023 : l'inscription en libre-service.
+  group('Inscription', () {
+    const compteNeuf = AccessScope(
+      userId: 'user-new',
+      organizationId: null,
+      role: null,
+      status: null,
+      farmIds: <String>{},
+      canCreateOrganization: true,
+    );
+
+    testWidgets('sans session, l’inscription s’ouvre', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('Créer un compte'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SignUpScreen), findsOneWidget);
+    });
+
+    testWidgets('un compte neuf est mené à la création de sa ferme', (
+      tester,
+    ) async {
+      await pumpApp(tester, user: _user, scope: compteNeuf);
+      expect(find.byType(CreateOrganizationScreen), findsOneWidget);
+    });
+
+    testWidgets('les conditions passent avant la création de la ferme', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: const AccessScope(
+          userId: 'user-new',
+          organizationId: null,
+          role: null,
+          status: null,
+          farmIds: <String>{},
+          canCreateOrganization: true,
+          legalPending: true,
+        ),
+      );
+      expect(find.byType(LegalAcceptanceScreen), findsOneWidget);
+    });
+
+    testWidgets('les conditions passent aussi avant l’accueil d’un membre', (
+      tester,
+    ) async {
+      final scope = stubScopeFor(OrgRole.farmManager);
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: AccessScope(
+          userId: scope.userId,
+          organizationId: scope.organizationId,
+          role: scope.role,
+          status: scope.status,
+          farmIds: scope.farmIds,
+          legalPending: true,
+        ),
+      );
+      expect(find.byType(LegalAcceptanceScreen), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('un membre suspendu ne se voit pas proposer une ferme', (
+      tester,
+    ) async {
+      // Le serveur ne pose `can_create_organization` que sans aucune
+      // appartenance : le suspendu garde « aucun accès ».
+      await pumpApp(
+        tester,
+        user: _user,
+        scope: stubScopeFor(
+          OrgRole.farmOperator,
+          status: MemberStatus.suspended,
+        ),
+      );
+      expect(find.byType(CreateOrganizationScreen), findsNothing);
+      expect(find.text('Aucun accès'), findsOneWidget);
     });
   });
 

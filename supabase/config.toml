@@ -106,6 +106,10 @@ secure_email_change_enabled = false
 subject = "Confirmez votre nouvelle adresse Wousson"
 content_path = "./supabase/templates/email_change.html"
 
+[auth.email.template.confirmation]
+subject = "Confirmez votre adresse Wousson"
+content_path = "./supabase/templates/confirm_signup.html"
+
 [auth.email.template.recovery]
 subject = "Choisissez un nouveau mot de passe Wousson"
 content_path = "./supabase/templates/recovery.html"
@@ -170,6 +174,16 @@ verify_jwt = false
 # Ce que l'ouverture coute, et pourquoi elle tient :
 # docs/architecture/ADR-017-changement-d-adresse-sans-session.md
 [functions.confirm-email-change]
+verify_jwt = false
+
+# L'INSCRIPTION EN LIBRE-SERVICE (ADR-023). Celui qui s'inscrit n'a pas de
+# compte, et celui qui confirme n'a pas de session : aucune des deux ne
+# peut exiger de jeton. `enable_signup` reste a `false` : ces deux
+# fonctions sont le seul chemin qui cree un compte hors invitation.
+[functions.request-signup]
+verify_jwt = false
+
+[functions.confirm-signup]
 verify_jwt = false
 
 # `request-email-change` garde le defaut, `verify_jwt = true` : celui qui

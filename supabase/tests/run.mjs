@@ -50,6 +50,7 @@ import { run as runDeletionTests } from './platform-deletion.test.mjs';
 import { run as runUnicodeTests } from './unicode-francais.test.mjs';
 import { run as runLanguageTests } from './langue-du-compte.test.mjs';
 import { run as runDutyTests } from './blocs-de-gestes.test.mjs';
+import { run as runSignupTests } from './inscription.test.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, '..', 'migrations');
@@ -112,6 +113,7 @@ try {
   await runHardeningTests(client);
   await runLanguageTests(client);
   await runDutyTests(client);
+  await runSignupTests(client);
 
   // APRES LES NOTIFICATIONS, jamais avant : cette suite retire le second
   // gestionnaire de son organisation, et un compte sans appartenance ne

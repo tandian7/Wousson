@@ -30,7 +30,7 @@
   },
   "signInLinkUnusable": "Lien inutilisable",
   "signInForgotPassword": "Mot de passe oublié ?",
-  "signInByInvitation": "L’accès à Wousson se fait par invitation. Contactez le responsable de votre ferme.",
+  "signInByInvitation": "Invité par votre responsable ? Ouvrez le lien reçu par courriel.",
   "resetTitle": "Mot de passe oublié",
   "resetIntro": "Saisissez l’adresse de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe.",
   "resetSend": "Envoyer le lien",
@@ -2127,5 +2127,49 @@
   },
   "authNoSession": "session absente de la réponse",
   "billUnexpectedResponse": "réponse inattendue du service de paiement",
-  "errorServerGeneric": "Le serveur a refusé l’opération."
+  "errorServerGeneric": "Le serveur a refusé l’opération.",
+  "signInCreateAccount": "Créer un compte",
+  "signupTitle": "Créer votre compte",
+  "signupTrialHint": "14 jours d’essai, sans carte bancaire.",
+  "signupPasswordTooShort": "Au moins {count} caractères.",
+  "@signupPasswordTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signupAcceptTerms": "J’accepte les conditions générales et la politique de confidentialité.",
+  "signupAcceptRequired": "Acceptez les conditions d’utilisation pour créer votre compte.",
+  "signupButton": "Créer mon compte",
+  "signupHaveAccount": "J’ai déjà un compte",
+  "signupSentTitle": "Vérifiez votre boîte",
+  "signupSentMessage": "Si {email} n’a pas encore de compte confirmé, un lien de confirmation vient d’y partir. Ouvrez-le, puis connectez-vous avec votre mot de passe.",
+  "@signupSentMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signupTermsOutdated": "Les conditions d’utilisation ont changé pendant que vous remplissiez le formulaire. Relisez-les, puis acceptez-les de nouveau.",
+  "signupPasswordRefused": "Ce mot de passe est refusé. Choisissez-en un autre.",
+  "signupNotSentAction": "L’inscription n’a pas pu être envoyée.",
+  "signupNotSentLater": "L’inscription n’a pas pu aboutir. Réessayez dans un moment.",
+  "signupConfirming": "Confirmation de votre adresse…",
+  "signupConfirmedTitle": "Adresse confirmée",
+  "signupConfirmedMessage": "Connectez-vous avec votre mot de passe pour créer votre ferme.",
+  "signupInvalidLink": "Ce lien a expiré ou a déjà servi. Connectez-vous : si votre adresse est déjà confirmée, vous entrerez. Sinon, inscrivez-vous de nouveau avec la même adresse, un nouveau lien partira.",
+  "signupConfirmFailedAction": "La confirmation a échoué.",
+  "signupConfirmLater": "La confirmation n’a pas pu aboutir. Réessayez dans un moment.",
+  "legalTitle": "Conditions d’utilisation",
+  "legalMessage": "Pour continuer, lisez et acceptez les conditions générales et la politique de confidentialité en vigueur.",
+  "legalAccept": "J’accepte",
+  "onboardingTitle": "Votre ferme",
+  "onboardingHint": "Deux noms, et vous saisissez. Vos 14 jours d’essai commencent maintenant.",
+  "onboardingOrganizationName": "Nom de votre exploitation",
+  "onboardingFarmName": "Nom de la ferme",
+  "onboardingFieldRequired": "Ce champ est obligatoire.",
+  "onboardingCreate": "Commencer",
+  "onboardingCreateFailedAction": "La ferme n’a pas pu être créée."
 }

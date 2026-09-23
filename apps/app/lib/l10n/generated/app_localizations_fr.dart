@@ -83,7 +83,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get signInByInvitation =>
-      'L’accès à Wousson se fait par invitation. Contactez le responsable de votre ferme.';
+      'Invité par votre responsable ? Ouvrez le lien reçu par courriel.';
 
   @override
   String get resetTitle => 'Mot de passe oublié';
@@ -3687,4 +3687,108 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorServerGeneric => 'Le serveur a refusé l’opération.';
+
+  @override
+  String get signInCreateAccount => 'Créer un compte';
+
+  @override
+  String get signupTitle => 'Créer votre compte';
+
+  @override
+  String get signupTrialHint => '14 jours d’essai, sans carte bancaire.';
+
+  @override
+  String signupPasswordTooShort(int count) {
+    return 'Au moins $count caractères.';
+  }
+
+  @override
+  String get signupAcceptTerms =>
+      'J’accepte les conditions générales et la politique de confidentialité.';
+
+  @override
+  String get signupAcceptRequired =>
+      'Acceptez les conditions d’utilisation pour créer votre compte.';
+
+  @override
+  String get signupButton => 'Créer mon compte';
+
+  @override
+  String get signupHaveAccount => 'J’ai déjà un compte';
+
+  @override
+  String get signupSentTitle => 'Vérifiez votre boîte';
+
+  @override
+  String signupSentMessage(String email) {
+    return 'Si $email n’a pas encore de compte confirmé, un lien de confirmation vient d’y partir. Ouvrez-le, puis connectez-vous avec votre mot de passe.';
+  }
+
+  @override
+  String get signupTermsOutdated =>
+      'Les conditions d’utilisation ont changé pendant que vous remplissiez le formulaire. Relisez-les, puis acceptez-les de nouveau.';
+
+  @override
+  String get signupPasswordRefused =>
+      'Ce mot de passe est refusé. Choisissez-en un autre.';
+
+  @override
+  String get signupNotSentAction => 'L’inscription n’a pas pu être envoyée.';
+
+  @override
+  String get signupNotSentLater =>
+      'L’inscription n’a pas pu aboutir. Réessayez dans un moment.';
+
+  @override
+  String get signupConfirming => 'Confirmation de votre adresse…';
+
+  @override
+  String get signupConfirmedTitle => 'Adresse confirmée';
+
+  @override
+  String get signupConfirmedMessage =>
+      'Connectez-vous avec votre mot de passe pour créer votre ferme.';
+
+  @override
+  String get signupInvalidLink =>
+      'Ce lien a expiré ou a déjà servi. Connectez-vous : si votre adresse est déjà confirmée, vous entrerez. Sinon, inscrivez-vous de nouveau avec la même adresse, un nouveau lien partira.';
+
+  @override
+  String get signupConfirmFailedAction => 'La confirmation a échoué.';
+
+  @override
+  String get signupConfirmLater =>
+      'La confirmation n’a pas pu aboutir. Réessayez dans un moment.';
+
+  @override
+  String get legalTitle => 'Conditions d’utilisation';
+
+  @override
+  String get legalMessage =>
+      'Pour continuer, lisez et acceptez les conditions générales et la politique de confidentialité en vigueur.';
+
+  @override
+  String get legalAccept => 'J’accepte';
+
+  @override
+  String get onboardingTitle => 'Votre ferme';
+
+  @override
+  String get onboardingHint =>
+      'Deux noms, et vous saisissez. Vos 14 jours d’essai commencent maintenant.';
+
+  @override
+  String get onboardingOrganizationName => 'Nom de votre exploitation';
+
+  @override
+  String get onboardingFarmName => 'Nom de la ferme';
+
+  @override
+  String get onboardingFieldRequired => 'Ce champ est obligatoire.';
+
+  @override
+  String get onboardingCreate => 'Commencer';
+
+  @override
+  String get onboardingCreateFailedAction => 'La ferme n’a pas pu être créée.';
 }

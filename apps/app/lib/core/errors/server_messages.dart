@@ -186,6 +186,51 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ),
   ServerMessage('réservé à l’équipe Wousson', 'reserved for the Wousson team'),
   ServerMessage(
+    'Ce lien a expiré ou a déjà servi. Connectez-vous : si votre adresse est déjà confirmée, vous entrerez. Sinon, inscrivez-vous de nouveau avec la même adresse, un nouveau lien partira.',
+    'This link has expired or has already been used. Sign in: if your address is already confirmed, you will get in. Otherwise, sign up again with the same address and a new link will be sent.',
+  ),
+  ServerMessage(
+    'Ce mot de passe est refusé. Choisissez-en un autre.',
+    'This password is refused. Choose another one.',
+  ),
+  ServerMessage(
+    'Le service d’inscription n’est pas configuré.',
+    'The sign-up service is not configured.',
+  ),
+  ServerMessage(
+    'Les conditions d’utilisation ont changé. Rechargez la page pour lire la nouvelle version.',
+    'The terms of use have changed. Reload the page to read the new version.',
+  ),
+  ServerMessage(
+    'L’inscription n’a pas pu aboutir. Réessayez.',
+    'The sign-up could not be completed. Try again.',
+  ),
+  ServerMessage('Requête invalide.', 'Invalid request.'),
+  ServerMessage(
+    'Trop de demandes en peu de temps. Réessayez dans une heure.',
+    'Too many requests in a short time. Try again in an hour.',
+  ),
+  ServerMessage(
+    'acceptez d’abord les conditions d’utilisation',
+    'first accept the terms of use',
+  ),
+  ServerMessage(
+    'ce compte appartient déjà à une organisation',
+    'this account already belongs to an organisation',
+  ),
+  ServerMessage(
+    'identifiant d’opération manquant',
+    'missing operation identifier',
+  ),
+  ServerMessage(
+    'le nom de la ferme est obligatoire',
+    'the farm name is required',
+  ),
+  ServerMessage(
+    'un compte de l’équipe Wousson ne crée pas d’organisation cliente',
+    'a Wousson team account does not create a customer organisation',
+  ),
+  ServerMessage(
     'ferme de destination inconnue dans votre organisation',
     'destination farm unknown in your organisation',
   ),

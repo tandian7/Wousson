@@ -22,6 +22,8 @@ class AccessScope {
     required this.status,
     required this.farmIds,
     this.isPlatformAdmin = false,
+    this.legalPending = false,
+    this.canCreateOrganization = false,
   });
 
   /// Aucun acces. Utilisateur non connecte, ou session expiree.
@@ -32,7 +34,9 @@ class AccessScope {
       duties = const <MemberDuty>{},
       status = null,
       farmIds = const <String>{},
-      isPlatformAdmin = false;
+      isPlatformAdmin = false,
+      legalPending = false,
+      canCreateOrganization = false;
 
   /// Membre de l'equipe Wousson, hors de toute organisation cliente.
   const AccessScope.platform({required String this.userId})
@@ -41,7 +45,9 @@ class AccessScope {
       duties = const <MemberDuty>{},
       status = null,
       farmIds = const <String>{},
-      isPlatformAdmin = true;
+      isPlatformAdmin = true,
+      legalPending = false,
+      canCreateOrganization = false;
 
   /// Perimetre deduit du contexte resolu par le serveur.
   ///
@@ -58,6 +64,8 @@ class AccessScope {
       status: context.status,
       farmIds: context.farmIds,
       isPlatformAdmin: context.isPlatformAdmin,
+      legalPending: context.legalPending,
+      canCreateOrganization: context.canCreateOrganization,
     );
   }
 
@@ -79,6 +87,13 @@ class AccessScope {
   /// Ce n'est pas un role d'organisation : un utilisateur client ne peut
   /// pas l'obtenir. Voir [OrgRole].
   final bool isPlatformAdmin;
+
+  /// Une version des conditions reste a accepter (ADR-023). Ce n'est pas
+  /// un droit : le routeur s'en sert pour amener a l'ecran d'acceptation.
+  final bool legalPending;
+
+  /// Aucune appartenance : ce compte peut creer son organisation.
+  final bool canCreateOrganization;
 
   /// L'utilisateur est-il identifie ?
   bool get isSignedIn => userId != null;
