@@ -3784,4 +3784,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get firstStepsOptional => 'Optional, if someone records with you';
+
+  @override
+  String get subBannerTrialOverTitle => 'Your trial has ended';
+
+  @override
+  String get subBannerLapsedTitle => 'Your subscription has lapsed';
+
+  @override
+  String get subBannerLockedPay =>
+      'Your data stays readable. Data entry resumes as soon as payment arrives: message us or call us.';
+
+  @override
+  String get subBannerLockedTellManager =>
+      'Your data stays readable. Data entry will resume once your organisation’s supervisor has paid the subscription.';
+
+  @override
+  String get subBannerSeeSubscription => 'See the subscription';
+
+  @override
+  String get subBannerWhatsapp => 'Message on WhatsApp';
+
+  @override
+  String get subBannerWhatsappMessage =>
+      'Hello, I would like to pay my Wousson subscription.';
+
+  @override
+  String get subBannerCall => 'Call';
+
+  @override
+  String get subBannerTrialLastDay => 'Last day of your trial.';
+
+  @override
+  String subBannerTrialDaysLeft(int days) {
+    return '$days days of trial left.';
+  }
+
+  @override
+  String get signupTooManyRequests =>
+      'Too many requests for this address. Wait a few minutes, then try again.';
+
+  @override
+  String get signInSubtitle => 'Sign in to manage your farm';
+
+  @override
+  String get signInNewHere => 'New to Wousson?';
+
+  @override
+  String get signInShowcaseTagline => 'Follow your flock day by day';
+
+  @override
+  String get signInShowcaseWeek => 'Laying over the last 7 days';
+
+  @override
+  String get signInShowcaseLabel => 'Preview of the Wousson app';
 }

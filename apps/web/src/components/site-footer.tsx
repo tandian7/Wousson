@@ -24,7 +24,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <ul className="mt-4 space-y-2 text-sm font-medium">
               <li>
                 <a
-                  href={c.trialUrl}
+                  href={c.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-blue-primary underline underline-offset-4 hover:no-underline"

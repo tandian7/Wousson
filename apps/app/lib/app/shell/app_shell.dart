@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/i18n/l10n.dart';
+import '../../features/billing/presentation/subscription_banner.dart';
 import '../../features/farms/presentation/farm_selector.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../shared/widgets/brand/wousson_logo.dart';
@@ -88,13 +89,22 @@ class AppShell extends ConsumerWidget {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    // La fin d'essai et l'abonnement echu se disent au-dessus de chaque
+    // ecran, dans les trois dispositions (ADR-023).
+    final framed = Column(
+      children: <Widget>[
+        const SubscriptionBanner(),
+        Expanded(child: child),
+      ],
+    );
+
     return switch (layout) {
       WoussonLayout.mobile => _MobileScaffold(
         tabs: tabs,
         selectedIndex: selectedIndex,
         title: title,
         onSelect: goTo,
-        child: child,
+        child: framed,
       ),
       WoussonLayout.tablet => _RailScaffold(
         tabs: tabs,
@@ -102,7 +112,7 @@ class AppShell extends ConsumerWidget {
         title: title,
         onSelect: goTo,
         extended: false,
-        child: child,
+        child: framed,
       ),
       // Grand ecran : sidebar groupee par domaine. Ce n'est pas la meme
       // navigation que la barre basse, et c'est deliberé, voir ADR-007.
@@ -110,7 +120,7 @@ class AppShell extends ConsumerWidget {
       WoussonLayout.desktop => _SidebarScaffold(
         currentPath: currentPath,
         title: title,
-        child: child,
+        child: framed,
       ),
     };
   }

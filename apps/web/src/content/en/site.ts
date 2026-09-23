@@ -1,4 +1,9 @@
-import { type FooterColumn, type NavLink, trialUrl } from '../site';
+import {
+  type FooterColumn,
+  type NavLink,
+  SIGNUP_URL,
+  whatsappUrl,
+} from '../site';
 
 /**
  * Navigation and footer, in English.
@@ -11,12 +16,15 @@ export const SITE_DESCRIPTION = 'Management software for laying hen farms.';
 
 export const MAIN_NAV: readonly NavLink[] = [
   { href: '/fonctionnalites', label: 'Features' },
+  { href: '/tarifs', label: 'Pricing' },
   { href: '/ressources', label: 'Resources' },
   { href: '/a-propos', label: 'About' },
 ];
 
-export const TRIAL_URL = trialUrl(
-  'Hello, I would like to try Wousson for my farm.',
+export const TRIAL_URL = SIGNUP_URL;
+
+export const WHATSAPP_URL = whatsappUrl(
+  'Hello, I have a question about Wousson.',
 );
 
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [

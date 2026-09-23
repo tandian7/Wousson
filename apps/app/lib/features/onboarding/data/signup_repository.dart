@@ -122,7 +122,7 @@ class SupabaseSignupRepository implements SignupRepository {
       'terms_outdated' => const SignupTermsOutdated(),
       'weak_password' => SignupRefused(currentL10n.signupPasswordRefused),
       'invalid_request' => SignupRefused(currentL10n.authAddressInvalid),
-      'rate_limited' => SignupRefused(currentL10n.authTooManyRequests),
+      'rate_limited' => SignupRefused(currentL10n.signupTooManyRequests),
       _ => SignupRefused(currentL10n.signupNotSentLater),
     };
   }

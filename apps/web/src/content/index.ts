@@ -41,6 +41,7 @@ export type SiteContent = {
   readonly mainNav: readonly NavLink[];
   readonly footerColumns: readonly FooterColumn[];
   readonly trialUrl: string;
+  readonly whatsappUrl: string;
   readonly featureGroups: readonly FeatureGroup[];
   readonly guideJourneys: readonly GuideJourney[];
   readonly helpCategories: readonly HelpCategory[];
@@ -57,6 +58,7 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     mainNav: frSite.MAIN_NAV,
     footerColumns: frSite.FOOTER_COLUMNS,
     trialUrl: frSite.TRIAL_URL,
+    whatsappUrl: frSite.WHATSAPP_URL,
     featureGroups: frFeatures.FEATURE_GROUPS,
     guideJourneys: frGuide.GUIDE_JOURNEYS,
     helpCategories: frHelp.HELP_CATEGORIES,
@@ -71,6 +73,7 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     mainNav: enSite.MAIN_NAV,
     footerColumns: enSite.FOOTER_COLUMNS,
     trialUrl: enSite.TRIAL_URL,
+    whatsappUrl: enSite.WHATSAPP_URL,
     featureGroups: enFeatures.FEATURE_GROUPS,
     guideJourneys: enGuide.GUIDE_JOURNEYS,
     helpCategories: enHelp.HELP_CATEGORIES,

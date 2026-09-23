@@ -9,10 +9,12 @@ import '../../../core/auth/auth_repository.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/brand/wousson_logo.dart';
 import '../../../shared/widgets/wousson_button.dart';
+import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_language_menu.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import 'password_reset_sheet.dart';
+import 'sign_in_showcase.dart';
 
 /// Ecran de connexion.
 ///
@@ -90,144 +92,236 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     });
   }
 
+  /// Adresse, mot de passe, erreur, bouton, mot de passe oublie. Commun
+  /// aux deux presentations.
+  List<Widget> _credentials(BuildContext context) => <Widget>[
+    WoussonTextField(
+      label: context.l10n.emailLabel,
+      controller: _emailController,
+      enabled: !_submitting,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      prefixIcon: Icons.mail_outline,
+      autofillHints: const <String>[AutofillHints.email],
+      validator: (value) {
+        final text = value?.trim() ?? '';
+        if (text.isEmpty) return context.l10n.emailRequired;
+        if (!text.contains('@') || text.length < 5) {
+          return context.l10n.emailInvalid;
+        }
+        return null;
+      },
+    ),
+    const SizedBox(height: WoussonSpacing.md),
+    WoussonTextField(
+      label: context.l10n.passwordLabel,
+      controller: _passwordController,
+      enabled: !_submitting,
+      obscureText: _obscurePassword,
+      textInputAction: TextInputAction.done,
+      prefixIcon: Icons.lock_outline,
+      autofillHints: const <String>[AutofillHints.password],
+      onSubmitted: (_) => _submit(),
+      suffix: IconButton(
+        icon: Icon(
+          _obscurePassword
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
+          size: 20,
+        ),
+        tooltip: _obscurePassword
+            ? context.l10n.passwordShow
+            : context.l10n.passwordHide,
+        onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+      ),
+      validator: (value) =>
+          (value?.isEmpty ?? true) ? context.l10n.passwordRequired : null,
+    ),
+    if (_error != null) ...<Widget>[
+      const SizedBox(height: WoussonSpacing.md),
+      WoussonNotification.error(
+        message: _error!,
+        onDismiss: () => setState(() => _error = null),
+      ),
+    ],
+    const SizedBox(height: WoussonSpacing.lg),
+    WoussonButton.primary(
+      label: context.l10n.signInButton,
+      onPressed: _submit,
+      loading: _submitting,
+      expanded: true,
+    ),
+
+    // Sous le bouton, pas au-dessus : on n'y arrive qu'apres avoir essaye.
+    // Le placer plus haut le mettrait sur le chemin de ceux qui se
+    // souviennent.
+    const SizedBox(height: WoussonSpacing.sm),
+    Center(
+      child: TextButton(
+        onPressed: _submitting ? null : _openPasswordReset,
+        child: Text(context.l10n.signInForgotPassword),
+      ),
+    ),
+  ];
+
+  /// Au-dessus du formulaire : c'est l'explication de ce qui vient
+  /// d'echouer, elle precede la reponse.
+  List<Widget> _notice(BuildContext context) => <Widget>[
+    if (widget.notice != null && !_noticeDismissed) ...<Widget>[
+      WoussonNotification(
+        title: context.l10n.signInLinkUnusable,
+        message: widget.notice!,
+        onDismiss: () => setState(() => _noticeDismissed = true),
+      ),
+      const SizedBox(height: WoussonSpacing.lg),
+    ],
+  ];
+
   @override
   Widget build(BuildContext context) {
     final layout = WoussonLayout.of(MediaQuery.sizeOf(context).width);
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            // Dans le coin, comme sur la plupart des sites : on le trouve
-            // quand on le cherche, il ne s'impose pas à qui lit déjà.
-            const Align(
-              alignment: Alignment.topRight,
-              child: WoussonLanguageMenu(),
+        child: Form(
+          key: _formKey,
+          child: layout.isMobile ? _narrow(context) : _wide(context),
+        ),
+      ),
+    );
+  }
+
+  /// Telephone : une colonne, rien d'autre.
+  Widget _narrow(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        // Dans le coin, comme sur la plupart des sites : on le trouve
+        // quand on le cherche, il ne s'impose pas à qui lit déjà.
+        const Align(
+          alignment: Alignment.topRight,
+          child: WoussonLanguageMenu(),
+        ),
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(WoussonSpacing.lg),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    const Center(child: WoussonLogo.vertical(height: 56)),
+                    const SizedBox(height: WoussonSpacing.lg),
+                    ..._notice(context),
+                    ..._credentials(context),
+
+                    // L'INSCRIPTION EN LIBRE-SERVICE (ADR-023). Celui
+                    // qu'on a invite n'en a pas besoin : son lien l'amene
+                    // directement a son organisation.
+                    const SizedBox(height: WoussonSpacing.sm),
+                    WoussonButton.secondary(
+                      label: context.l10n.signInCreateAccount,
+                      expanded: true,
+                      onPressed: _submitting
+                          ? null
+                          : () => context.go('/sign-up'),
+                    ),
+                    const SizedBox(height: WoussonSpacing.sm),
+                    Text(
+                      context.l10n.signInByInvitation,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: WoussonColors.blueLight,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(WoussonSpacing.lg),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 420),
-                    child: Form(
-                      key: _formKey,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Tablette et ordinateur : l'application illustree a gauche, le
+  /// formulaire a droite, dans une carte.
+  Widget _wide(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const Expanded(
+          child: Padding(
+            padding: EdgeInsets.all(WoussonSpacing.lg),
+            child: SignInShowcase(),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            children: <Widget>[
+              const Padding(
+                padding: EdgeInsets.all(WoussonSpacing.md),
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: WoussonLanguageMenu(),
+                ),
+              ),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      WoussonSpacing.lg,
+                      0,
+                      WoussonSpacing.lg,
+                      WoussonSpacing.xxl,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          Center(
-                            child: WoussonLogo.vertical(
-                              height: layout.isMobile ? 56 : 72,
-                            ),
-                          ),
-                          // Au-dessus du formulaire : c'est l'explication de ce
-                          // qui vient d'echouer, elle precede la reponse.
-                          if (widget.notice != null &&
-                              !_noticeDismissed) ...<Widget>[
-                            const SizedBox(height: WoussonSpacing.lg),
-                            WoussonNotification(
-                              title: context.l10n.signInLinkUnusable,
-                              message: widget.notice!,
-                              onDismiss: () =>
-                                  setState(() => _noticeDismissed = true),
-                            ),
-                          ],
-                          const SizedBox(height: WoussonSpacing.lg),
-                          WoussonTextField(
-                            label: context.l10n.emailLabel,
-                            controller: _emailController,
-                            enabled: !_submitting,
-                            keyboardType: TextInputType.emailAddress,
-                            textInputAction: TextInputAction.next,
-                            prefixIcon: Icons.mail_outline,
-                            autofillHints: const <String>[AutofillHints.email],
-                            validator: (value) {
-                              final text = value?.trim() ?? '';
-                              if (text.isEmpty) {
-                                return context.l10n.emailRequired;
-                              }
-                              if (!text.contains('@') || text.length < 5) {
-                                return context.l10n.emailInvalid;
-                              }
-                              return null;
-                            },
-                          ),
-                          const SizedBox(height: WoussonSpacing.md),
-                          WoussonTextField(
-                            label: context.l10n.passwordLabel,
-                            controller: _passwordController,
-                            enabled: !_submitting,
-                            obscureText: _obscurePassword,
-                            textInputAction: TextInputAction.done,
-                            prefixIcon: Icons.lock_outline,
-                            autofillHints: const <String>[
-                              AutofillHints.password,
-                            ],
-                            onSubmitted: (_) => _submit(),
-                            suffix: IconButton(
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                                size: 20,
-                              ),
-                              tooltip: _obscurePassword
-                                  ? context.l10n.passwordShow
-                                  : context.l10n.passwordHide,
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
-                            ),
-                            validator: (value) => (value?.isEmpty ?? true)
-                                ? context.l10n.passwordRequired
-                                : null,
-                          ),
-                          if (_error != null) ...<Widget>[
-                            const SizedBox(height: WoussonSpacing.md),
-                            WoussonNotification.error(
-                              message: _error!,
-                              onDismiss: () => setState(() => _error = null),
-                            ),
-                          ],
-                          const SizedBox(height: WoussonSpacing.lg),
-                          WoussonButton.primary(
-                            label: context.l10n.signInButton,
-                            onPressed: _submit,
-                            loading: _submitting,
-                            expanded: true,
-                          ),
-
-                          // Sous le bouton, pas au-dessus : on n'y arrive
-                          // qu'apres avoir essaye. Le placer plus haut le mettrait
-                          // sur le chemin de ceux qui se souviennent.
-                          const SizedBox(height: WoussonSpacing.sm),
-                          Center(
-                            child: TextButton(
-                              onPressed: _submitting
-                                  ? null
-                                  : _openPasswordReset,
-                              child: Text(context.l10n.signInForgotPassword),
-                            ),
-                          ),
-
-                          // L'INSCRIPTION EN LIBRE-SERVICE (ADR-023). Celui
-                          // qu'on a invite n'en a pas besoin : son lien
-                          // l'amene directement a son organisation.
-                          const SizedBox(height: WoussonSpacing.sm),
-                          WoussonButton.secondary(
-                            label: context.l10n.signInCreateAccount,
-                            expanded: true,
-                            onPressed: _submitting
-                                ? null
-                                : () => context.go('/sign-up'),
-                          ),
+                          const Center(child: WoussonLogo.vertical(height: 72)),
                           const SizedBox(height: WoussonSpacing.sm),
                           Text(
-                            context.l10n.signInByInvitation,
+                            context.l10n.signInSubtitle,
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: WoussonColors.blueLight),
+                            style: text.bodyLarge,
+                          ),
+                          const SizedBox(height: WoussonSpacing.xl),
+                          ..._notice(context),
+                          WoussonCard(
+                            padding: const EdgeInsets.all(WoussonSpacing.xl),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: _credentials(context),
+                            ),
+                          ),
+                          const SizedBox(height: WoussonSpacing.lg),
+
+                          // L'INSCRIPTION EN LIBRE-SERVICE (ADR-023).
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: <Widget>[
+                              Text(
+                                context.l10n.signInNewHere,
+                                style: text.bodyMedium,
+                              ),
+                              TextButton(
+                                onPressed: _submitting
+                                    ? null
+                                    : () => context.go('/sign-up'),
+                                child: Text(context.l10n.signInCreateAccount),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: WoussonSpacing.sm),
+                          WoussonNotification(
+                            message: context.l10n.signInByInvitation,
                           ),
                         ],
                       ),
@@ -235,10 +329,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }

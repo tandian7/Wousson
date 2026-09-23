@@ -186,6 +186,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ),
   ServerMessage('réservé à l’équipe Wousson', 'reserved for the Wousson team'),
   ServerMessage(
+    'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.',
+    'Too many requests for this address. Wait a few minutes, then try again.',
+  ),
+  ServerMessage(
     'Ce lien a expiré ou a déjà servi. Connectez-vous : si votre adresse est déjà confirmée, vous entrerez. Sinon, inscrivez-vous de nouveau avec la même adresse, un nouveau lien partira.',
     'This link has expired or has already been used. Sign in: if your address is already confirmed, you will get in. Otherwise, sign up again with the same address and a new link will be sent.',
   ),
