@@ -118,8 +118,8 @@ export function HomePage({ locale }: { locale: Locale }) {
                 {t.ctaBody}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <ActionLink href={c.trialUrl} variant="inverse" external>
-                  {t.ctaWhatsapp}
+                <ActionLink href={c.trialUrl} variant="inverse">
+                  {t.ctaTry}
                 </ActionLink>
                 <ActionLink href={l('/ressources')} variant="ghost">
                   {t.ctaResources}

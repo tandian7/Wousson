@@ -38,7 +38,7 @@ export type PageTexts = {
     readonly trackLead: string;
     readonly ctaTitle: string;
     readonly ctaBody: string;
-    readonly ctaWhatsapp: string;
+    readonly ctaTry: string;
     readonly ctaResources: string;
   };
   readonly features: {
@@ -86,6 +86,25 @@ export type PageTexts = {
     /** Avant l’adresse, puis après elle (l’éditeur suit). */
     readonly discoverBody: readonly [string, string];
     readonly publishedBy: (name: string, place: string) => string;
+  };
+  readonly pricing: {
+    readonly meta: Meta;
+    readonly title: string;
+    readonly lead: string;
+    readonly planName: string;
+    readonly perMonth: string;
+    /** Le prix hors Guinée, en euros. */
+    readonly abroad: (eur: string) => string;
+    readonly includedTitle: string;
+    readonly included: readonly string[];
+    readonly trialTitle: string;
+    readonly trialBody: (days: number) => string;
+    readonly paymentTitle: string;
+    readonly paymentBody: string;
+    readonly endTitle: string;
+    readonly endBody: string;
+    readonly cta: string;
+    readonly question: string;
   };
   readonly guide: {
     readonly meta: Meta;
@@ -169,10 +188,10 @@ export const PAGES: PageTexts = {
     trackLead: 'Cinq domaines parmi les sept, du cheptel à la marge.',
     ctaTitle: 'Commencer avec Wousson',
     ctaBody:
-      'Écrivez-nous sur WhatsApp : nous ouvrons votre organisation et vos ' +
-      'fermes, puis chaque membre de l’équipe reçoit son invitation. Le ' +
-      'guide explique ensuite chaque écran, rôle par rôle.',
-    ctaWhatsapp: 'Écrire sur WhatsApp',
+      'Créez votre compte et votre ferme en quelques minutes, puis invitez ' +
+      'votre équipe. Quatorze jours d’essai, sans carte bancaire. Le guide ' +
+      'explique ensuite chaque écran, rôle par rôle.',
+    ctaTry: 'Créer mon compte',
     ctaResources: 'Guide et centre d’aide',
   },
 
@@ -272,6 +291,41 @@ export const PAGES: PageTexts = {
     discoverTitle: 'Vous découvrez le produit',
     discoverBody: ['Écrivez à ', '.'],
     publishedBy: (name, place) => `Wousson est édité par ${name}, ${place}.`,
+  },
+
+  pricing: {
+    meta: {
+      title: 'Tarifs',
+      description:
+        'Un seul abonnement Wousson, tout compris, avec quatorze jours ' +
+        'd’essai sans carte bancaire.',
+    },
+    title: 'Tarifs',
+    lead: 'Un seul abonnement, tout compris.',
+    planName: 'Wousson',
+    perMonth: 'par mois',
+    abroad: (eur) => `ou ${eur} par mois hors de Guinée`,
+    includedTitle: 'Ce que l’abonnement comprend',
+    included: [
+      'Toutes les fonctionnalités',
+      'Autant de fermes et de membres que nécessaire',
+      'Le téléphone, la tablette et l’ordinateur',
+      'Le guide et le centre d’aide',
+    ],
+    trialTitle: 'L’essai',
+    trialBody: (days) =>
+      `${days} jours pour saisir vos collectes et voir vos premiers ` +
+      'indicateurs. Aucune carte bancaire n’est demandée.',
+    paymentTitle: 'Le règlement',
+    paymentBody:
+      'Par Orange Money ou par virement. À la fin de l’essai, écrivez-nous ' +
+      'sur WhatsApp : l’abonnement est prolongé dès réception du règlement.',
+    endTitle: 'Si vous ne réglez pas',
+    endBody:
+      'Vos données restent consultables. Seule la saisie s’arrête, ' +
+      'jusqu’au règlement.',
+    cta: 'Commencer l’essai',
+    question: 'Poser une question',
   },
 
   guide: {

@@ -56,6 +56,14 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             >
               {t.signIn}
             </a>
+            {/* L’inscription en libre-service (ADR-023) : l’essai ne passe
+                plus par une conversation avec l’éditeur. */}
+            <a
+              href={c.trialUrl}
+              className={`hidden min-h-11 items-center rounded-control bg-blue-primary px-4 text-sm font-medium text-surface transition-shadow hover:shadow-raised md:inline-flex ${FOCUS}`}
+            >
+              {t.tryWousson}
+            </a>
 
             <MobileMenu label={t.menu}>
               <nav aria-label={t.mainNavMobile}>
@@ -76,6 +84,14 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                       className="flex min-h-12 items-center border-b border-blue-lightest text-base font-medium text-blue-primary"
                     >
                       {t.signIn}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={c.trialUrl}
+                      className="flex min-h-12 items-center border-b border-blue-lightest text-base font-bold text-blue-primary"
+                    >
+                      {t.tryWousson}
                     </a>
                   </li>
                 </ul>

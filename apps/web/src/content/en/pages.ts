@@ -39,10 +39,10 @@ export const PAGES: PageTexts = {
     trackLead: 'Five areas out of seven, from the flock to the margin.',
     ctaTitle: 'Get started with Wousson',
     ctaBody:
-      'Message us on WhatsApp: we set up your organisation and your farms, ' +
-      'then each team member receives an invitation. The guide then ' +
+      'Create your account and your farm in a few minutes, then invite ' +
+      'your team. Fourteen-day trial, no card required. The guide then ' +
       'explains every screen, role by role.',
-    ctaWhatsapp: 'Message us on WhatsApp',
+    ctaTry: 'Create my account',
     ctaResources: 'Guide and help centre',
   },
 
@@ -137,6 +137,40 @@ export const PAGES: PageTexts = {
     discoverTitle: 'You are discovering the product',
     discoverBody: ['Write to ', '.'],
     publishedBy: (name, place) => `Wousson is published by ${name}, ${place}.`,
+  },
+
+  pricing: {
+    meta: {
+      title: 'Pricing',
+      description:
+        'One Wousson subscription, everything included, with a fourteen-day ' +
+        'trial and no card required.',
+    },
+    title: 'Pricing',
+    lead: 'One subscription, everything included.',
+    planName: 'Wousson',
+    perMonth: 'per month',
+    abroad: (eur) => `or ${eur} per month outside Guinea`,
+    includedTitle: 'What the subscription includes',
+    included: [
+      'Every feature',
+      'As many farms and members as you need',
+      'Phone, tablet and computer',
+      'The user guide and the help centre',
+    ],
+    trialTitle: 'The trial',
+    trialBody: (days) =>
+      `${days} days to record your collections and see your first ` +
+      'indicators. No card is required.',
+    paymentTitle: 'Payment',
+    paymentBody:
+      'By Orange Money or bank transfer. At the end of the trial, message ' +
+      'us on WhatsApp: the subscription is extended as soon as payment ' +
+      'arrives.',
+    endTitle: 'If you do not pay',
+    endBody: 'Your data stays readable. Only data entry stops, until payment.',
+    cta: 'Start the trial',
+    question: 'Ask a question',
   },
 
   guide: {

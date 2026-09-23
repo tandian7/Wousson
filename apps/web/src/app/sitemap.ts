@@ -47,6 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }[] = [
     { path: '/', priority: 1, changeFrequency: 'monthly' },
     { path: '/fonctionnalites', priority: 0.9, changeFrequency: 'monthly' },
+    { path: '/tarifs', priority: 0.9, changeFrequency: 'monthly' },
     { path: '/ressources', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/a-propos', priority: 0.7, changeFrequency: 'monthly' },
     { path: '/centre-aide', priority: 0.8, changeFrequency: 'monthly' },

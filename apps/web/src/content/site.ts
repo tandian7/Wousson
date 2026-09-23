@@ -50,30 +50,44 @@ export type NavLink = {
  */
 export const MAIN_NAV: readonly NavLink[] = [
   { href: '/fonctionnalites', label: 'Fonctionnalités' },
+  { href: '/tarifs', label: 'Tarifs' },
   { href: '/ressources', label: 'Ressources' },
   { href: '/a-propos', label: 'À propos' },
 ];
 
 /**
- * Où mène « Essayer Wousson » : une conversation WhatsApp avec l’éditeur.
+ * Où mène « Essayer Wousson » : l’inscription en libre-service (ADR-023).
  *
- * PAS VERS UN FORMULAIRE D’INSCRIPTION : il n’y en a pas. Une organisation
- * s’ouvre avec Wousson, et c’est par WhatsApp que les exploitants le
- * joignent.
- *
- * TODO(PRODUCTION): rediriger vers l’inscription en libre-service, ou vers
- * une adresse de contact commercial, dès que l’une des deux existe.
+ * Le visiteur crée son compte et sa ferme dans l’application, sans passer
+ * par l’éditeur. WhatsApp reste le canal des questions et du règlement.
  */
-export function trialUrl(message: string): string {
+export const SIGNUP_URL = `${APP_URL}/sign-up`;
+
+export const TRIAL_URL = SIGNUP_URL;
+
+/** Une conversation WhatsApp avec l’éditeur, ouverte sur [message]. */
+export function whatsappUrl(message: string): string {
   return (
     `https://wa.me/${PUBLISHER.whatsapp.replace('+', '')}?text=` +
     encodeURIComponent(message)
   );
 }
 
-export const TRIAL_URL = trialUrl(
-  'Bonjour, je souhaite essayer Wousson pour ma ferme.',
+export const WHATSAPP_URL = whatsappUrl(
+  'Bonjour, j’ai une question sur Wousson.',
 );
+
+/**
+ * Le prix de l’abonnement, tel que la page Tarifs l’affiche.
+ *
+ * DOIT ÉGALER `plan_prices` EN BASE (plan `standard`) : c’est le montant
+ * que le serveur réclame. Deux prix publiés, pas une conversion.
+ */
+export const PRICE = {
+  gnf: '150 000 GNF',
+  eur: '17 €',
+  trialDays: 14,
+} as const;
 
 /**
  * Pied de page, en trois colonnes.

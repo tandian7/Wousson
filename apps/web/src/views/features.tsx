@@ -163,9 +163,7 @@ export function FeatureDomainPage({
 
       <Section>
         <div className="flex flex-wrap gap-3" data-reveal="">
-          <ActionLink href={c.trialUrl} external>
-            {c.pages.chrome.tryWousson}
-          </ActionLink>
+          <ActionLink href={c.trialUrl}>{c.pages.chrome.tryWousson}</ActionLink>
           {next ? (
             <ActionLink
               href={l(`/fonctionnalites/${next.slug}`)}
