@@ -21,6 +21,10 @@ export type PageTexts = {
     readonly footerWhatsapp: string;
     readonly publishedBy: string;
     readonly breadcrumb: string;
+    /** « Suivant : Gérer le cheptel ». La ponctuation change avec la langue. */
+    readonly labelled: (label: string, title: string) => string;
+    /** Devant le parcours du guide qui apprend le geste. */
+    readonly inGuide: string;
     readonly pending: string;
     /** Le nom de la langue, écrit dans cette langue. */
     readonly languageName: string;
@@ -49,18 +53,21 @@ export type PageTexts = {
     readonly doTitle: string;
     readonly rulesTitle: string;
     readonly rulesLead: string;
-    readonly allDomains: string;
+    readonly nextDomain: string;
     readonly notFound: string;
   };
   readonly resources: {
     readonly meta: Meta;
     readonly lead: string;
+    readonly guideTagline: (n: number) => string;
     readonly guideDescription: string;
-    readonly guideCount: (n: number) => string;
-    readonly helpDescription: string;
-    readonly helpCount: (n: number) => string;
+    readonly guideAction: string;
+    readonly helpTagline: string;
+    readonly helpDescription: (n: number) => string;
+    readonly helpAction: string;
     readonly beginnerTitle: string;
-    readonly beginnerBody: string;
+    /** Avant, sur et après le nom du parcours, mis en gras. */
+    readonly beginnerBody: readonly [string, string, string];
     readonly beginnerAction: string;
     readonly stuckTitle: string;
     readonly stuckBody: string;
@@ -69,23 +76,27 @@ export type PageTexts = {
     readonly meta: Meta;
     readonly title: string;
     readonly lead: string;
-    readonly forWhomTitle: string;
-    readonly forWhomLead: string;
-    /** Vers le domaine qui détaille les rôles et les permissions. */
-    readonly forWhomLink: string;
+    readonly storyTitle: string;
+    readonly story: readonly string[];
+    readonly fieldTitle: string;
+    readonly field: readonly Titled[];
+    readonly beliefsTitle: string;
+    readonly beliefs: readonly Titled[];
+    readonly whoTitle: string;
+    /** Le premier paragraphe reçoit le nom de l’éditeur. */
+    readonly who: (publisher: string) => readonly string[];
     readonly promiseTitle: string;
-    readonly promiseLead: string;
-    readonly principles: readonly Titled[];
+    readonly promises: readonly Titled[];
     readonly contactTitle: string;
+    readonly whatsappTitle: string;
+    readonly whatsappBody: string;
+    readonly emailTitle: string;
+    readonly emailBody: string;
     readonly usersTitle: string;
     readonly usersBody: string;
-    readonly billingTitle: string;
-    /** Avant et après le numéro WhatsApp. */
-    readonly billingBody: readonly [string, string];
-    readonly discoverTitle: string;
-    /** Avant l’adresse, puis après elle (l’éditeur suit). */
-    readonly discoverBody: readonly [string, string];
-    readonly publishedBy: (name: string, place: string) => string;
+    readonly ctaTitle: string;
+    readonly ctaBody: (days: number) => string;
+    readonly ctaPricing: string;
   };
   readonly pricing: {
     readonly meta: Meta;
@@ -93,8 +104,6 @@ export type PageTexts = {
     readonly lead: string;
     readonly planName: string;
     readonly perMonth: string;
-    /** Le prix hors Guinée, en euros. */
-    readonly abroad: (eur: string) => string;
     readonly includedTitle: string;
     readonly included: readonly string[];
     readonly trialTitle: string;
@@ -115,6 +124,10 @@ export type PageTexts = {
     >;
     readonly steps: (n: number) => string;
     readonly neighbours: string;
+    readonly previous: string;
+    readonly next: string;
+    /** Devant la rubrique du centre d’aide liée au parcours. */
+    readonly ifStuck: string;
     readonly allJourneys: string;
     readonly notFound: string;
   };
@@ -161,6 +174,8 @@ export const PAGES: PageTexts = {
     footerWhatsapp: 'Nous écrire sur WhatsApp',
     publishedBy: 'édité par',
     breadcrumb: 'Fil d’Ariane',
+    labelled: (label, title) => `${label} : ${title}`,
+    inGuide: 'Dans le guide',
     pending: 'À renseigner',
     languageName: 'Français',
     languageSwitch: 'Langue',
@@ -192,7 +207,7 @@ export const PAGES: PageTexts = {
       'votre équipe. Quatorze jours d’essai, sans carte bancaire. Le guide ' +
       'explique ensuite chaque écran, rôle par rôle.',
     ctaTry: 'Créer mon compte',
-    ctaResources: 'Guide et centre d’aide',
+    ctaResources: 'Bien démarrer avec le guide',
   },
 
   features: {
@@ -212,7 +227,7 @@ export const PAGES: PageTexts = {
     rulesTitle: 'Les règles que Wousson applique',
     rulesLead:
       'Une saisie qui ne les respecte pas est refusée, avec la raison.',
-    allDomains: 'Tous les domaines',
+    nextDomain: 'Domaine suivant',
     notFound: 'Domaine introuvable',
   },
 
@@ -224,73 +239,169 @@ export const PAGES: PageTexts = {
         'pour résoudre un blocage.',
     },
     lead: 'Comment se servir de Wousson : deux documents, deux usages.',
+    guideTagline: (n) =>
+      `${n} parcours pour maîtriser Wousson, étape par étape.`,
     guideDescription:
-      'Du premier écran au résultat. Chaque parcours est écrit pour le rôle ' +
-      'qui l’accomplit : gestionnaire ou responsable.',
-    guideCount: (n) => `${n} parcours`,
-    helpDescription:
-      'Une opération est refusée, un écran reste vide, un montant ne ' +
-      'correspond pas. Des réponses courtes, classées par situation.',
-    helpCount: (n) => `${n} réponses`,
-    beginnerTitle: 'Vous débutez',
-    beginnerBody:
-      'Commencez par le parcours « Bien démarrer », puis lisez celui de ' +
-      'votre rôle.',
+      'Du premier écran aux opérations quotidiennes, chaque parcours vous ' +
+      'accompagne selon votre rôle : gestionnaire ou responsable.',
+    guideAction: 'Commencer le guide',
+    helpTagline:
+      'Une réponse quand quelque chose ne fonctionne pas comme prévu.',
+    helpDescription: (n) =>
+      `Retrouvez ${n} réponses aux situations courantes : opération ` +
+      'refusée, écran vide, montant incorrect ou problème de saisie.',
+    helpAction: 'Consulter le centre d’aide',
+    beginnerTitle: 'Vous débutez ?',
+    beginnerBody: [
+      'Commencez par ',
+      'Bien démarrer',
+      ', puis choisissez le parcours correspondant à votre rôle.',
+    ],
     beginnerAction: 'Bien démarrer',
-    stuckTitle: 'Quelque chose ne passe pas',
+    stuckTitle: 'Vous rencontrez un problème ?',
     stuckBody:
-      'Certaines saisies sont refusées volontairement. Le centre d’aide ' +
-      'explique chacun de ces refus ; la page Fonctionnalités porte les ' +
-      'règles qui les produisent.',
+      'Vérifiez d’abord le Centre d’aide. Si vous ne trouvez pas la réponse ' +
+      'à votre situation, contactez-nous directement.',
   },
 
   about: {
     meta: {
       title: 'À propos',
       description:
-        'Pour qui Wousson est conçu, ce qu’il garantit, et comment nous ' +
-        'contacter.',
+        'Pourquoi Wousson existe, ce que nous croyons, ce que nous ' +
+        'garantissons, et comment nous joindre.',
     },
     title: 'À propos de Wousson',
-    lead: 'Un logiciel de gestion pour les fermes avicoles pondeuses.',
-    forWhomTitle: 'Pour qui',
-    forWhomLead:
-      'Une exploitation avicole où plusieurs personnes travaillent, avec des ' +
-      'responsabilités différentes : le gestionnaire tient une ferme au jour ' +
-      'le jour, le responsable pilote l’organisation et ses fermes.',
-    forWhomLink: 'Fermes, équipes et permissions',
-    promiseTitle: 'Ce que Wousson garantit',
-    promiseLead: 'Trois engagements.',
-    principles: [
+    lead:
+      'Wousson existe pour qu’un éleveur de pondeuses sache, chaque jour, ' +
+      'ce que sa ferme produit et ce qu’elle lui rapporte.',
+    storyTitle: 'Pourquoi Wousson',
+    story: [
+      'Dans beaucoup de fermes, la collecte d’œufs se note dans un cahier, ' +
+        'les achats d’aliment sur des reçus, les ventes de mémoire. Chaque ' +
+        'journée est suivie, mais personne ne voit l’ensemble.',
+      'À la fin du mois, la question la plus simple reste sans réponse : ' +
+        'combien m’a coûté une alvéole, et combien ai-je vraiment gagné ?',
+      'Un tableur aide un temps. Puis il faut le tenir à jour, le partager, ' +
+        'retrouver la bonne version. Et une formule cassée ne prévient ' +
+        'personne.',
+      'Wousson reprend ce que la ferme fait déjà : compter les œufs, noter ' +
+        'les pertes, sortir l’aliment, vendre, payer. À partir de ces ' +
+        'gestes, il calcule le reste.',
+    ],
+    fieldTitle: 'Pensé pour la vie d’une ferme',
+    field: [
+      {
+        title: 'Plusieurs personnes, des rôles clairs',
+        body:
+          'Le gestionnaire saisit la journée, le responsable suit les ' +
+          'résultats de toutes ses fermes.',
+      },
+      {
+        title: 'Une saisie qui ressemble au terrain',
+        body: 'Les œufs se comptent en alvéoles de 30, puis à l’unité.',
+      },
+      {
+        title: 'Un cahier qui se rattrape',
+        body: 'Une journée oubliée se saisit après coup, même des mois plus tard.',
+      },
+      {
+        title: 'Un réseau qui coupe',
+        body:
+          'L’application le dit tout de suite, au lieu de faire semblant ' +
+          'd’avoir enregistré.',
+      },
+      {
+        title: 'Téléphone, tablette ou ordinateur',
+        body: 'Une seule application, les mêmes chiffres partout.',
+      },
+    ],
+    beliefsTitle: 'Ce que nous croyons',
+    beliefs: [
+      {
+        title: 'La ferme appartient à l’éleveur, ses chiffres aussi',
+        body: 'Ce que vous saisissez sert à votre ferme, et à rien d’autre.',
+      },
+      {
+        title: 'Un chiffre faux est pire qu’aucun chiffre',
+        body:
+          'Une décision prise sur une marge fausse coûte cher. Wousson ' +
+          'refuse une saisie incohérente plutôt que de l’accepter en silence.',
+      },
+      {
+        title: 'Simple d’abord',
+        body:
+          'Un écran de trop est un écran que personne n’ouvre. Chaque ' +
+          'saisie tient en quelques gestes.',
+      },
+      {
+        title: 'Le coût par alvéole avant tout',
+        body:
+          'Savoir ce que coûte une alvéole, c’est savoir à quel prix la ' +
+          'vendre. Le coût par alvéole et la marge nette se lisent en moins ' +
+          'de trois clics.',
+      },
+    ],
+    whoTitle: 'Qui sommes-nous',
+    who: (publisher) => [
+      `Wousson est conçu et édité par ${publisher}.`,
+      'Nous travaillons au contact des éleveurs. Wousson sert chaque jour ' +
+        'dans une ferme de pondeuses en activité, et c’est de là que ' +
+        'viennent la plupart de ses évolutions.',
+      'Nous ne vendons pas un logiciel généraliste repeint aux couleurs de ' +
+        'la volaille. Nous construisons un outil pour un seul métier.',
+    ],
+    promiseTitle: 'Ce que nous garantissons',
+    promises: [
       {
         title: 'Vos données restent les vôtres',
-        body: 'Chaque organisation ne voit que ses propres fermes.',
-      },
-      {
-        title: 'Des chiffres recalculés',
         body:
-          'L’effectif, le taux de ponte et les marges se recalculent à ' +
-          'partir de ce que votre équipe a saisi.',
+          'Chaque organisation ne voit que ses propres fermes. L’équipe ' +
+          'Wousson n’a pas accès à vos collectes, à vos ventes ni à vos ' +
+          'marges.',
       },
       {
-        title: 'Le produit dit quand il ne peut pas',
-        body: 'Sans réseau, l’application l’affiche et n’enregistre rien.',
+        title: 'Des chiffres recalculés, jamais retapés',
+        body:
+          'L’effectif, le taux de ponte, le coût par alvéole et la marge se ' +
+          'recalculent à partir de ce que votre équipe a saisi. Personne ne ' +
+          'les modifie à la main.',
+      },
+      {
+        title: 'Pas de réseau, pas de faux enregistrement',
+        body:
+          'Sans connexion, l’application l’affiche clairement et ' +
+          'n’enregistre rien. Vous savez toujours ce qui est enregistré.',
+      },
+      {
+        title: 'Vos données restent consultables',
+        body:
+          'Si l’abonnement s’arrête, seule la saisie s’arrête. Tout ce que ' +
+          'vous avez enregistré reste lisible.',
+      },
+      {
+        title: 'Une personne vous répond',
+        body:
+          'Une question, un blocage : vous écrivez sur WhatsApp, et c’est ' +
+          'quelqu’un de l’équipe qui vous répond.',
       },
     ],
     contactTitle: 'Nous contacter',
+    whatsappTitle: 'WhatsApp',
+    whatsappBody:
+      'Le moyen le plus rapide. C’est aussi ici que se traitent les ' +
+      'questions d’abonnement et de règlement.',
+    emailTitle: 'Courriel',
+    emailBody: 'Pour une demande écrite ou un document à nous transmettre.',
     usersTitle: 'Vous utilisez déjà Wousson',
     usersBody:
-      'Le centre d’aide couvre les situations qui reviennent, et ' +
-      'l’application permet de signaler un problème à l’administrateur de ' +
-      'la plateforme.',
-    billingTitle: 'Votre abonnement',
-    billingBody: [
-      'Pour régler ou prolonger un abonnement, écrivez sur WhatsApp au ',
-      '. La période est prolongée dès réception du règlement.',
-    ],
-    discoverTitle: 'Vous découvrez le produit',
-    discoverBody: ['Écrivez à ', '.'],
-    publishedBy: (name, place) => `Wousson est édité par ${name}, ${place}.`,
+      'Le centre d’aide répond aux situations qui reviennent : une saisie ' +
+      'refusée, un écran vide, un montant qui ne correspond pas.',
+    ctaTitle: 'Essayez Wousson sur votre ferme',
+    ctaBody: (days) =>
+      `${days} jours d’essai, sans carte bancaire. Saisissez vos premières ` +
+      'collectes et lisez vos premiers indicateurs.',
+    ctaPricing: 'Voir les tarifs',
   },
 
   pricing: {
@@ -304,7 +415,6 @@ export const PAGES: PageTexts = {
     lead: 'Un seul abonnement, tout compris.',
     planName: 'Wousson',
     perMonth: 'par mois',
-    abroad: (eur) => `ou ${eur} par mois hors de Guinée`,
     includedTitle: 'Ce que l’abonnement comprend',
     included: [
       'Toutes les fonctionnalités',
@@ -354,7 +464,10 @@ export const PAGES: PageTexts = {
       },
     },
     steps: (n) => `${n} étapes`,
-    neighbours: 'Parcours voisins',
+    neighbours: 'Suite du parcours',
+    previous: 'Précédent',
+    next: 'Suivant',
+    ifStuck: 'En cas de blocage',
     allJourneys: 'Tous les parcours',
     notFound: 'Parcours introuvable',
   },
@@ -372,8 +485,7 @@ export const PAGES: PageTexts = {
     notFoundTitle: 'Vous ne trouvez pas votre réponse ?',
     notFoundLead:
       'Le guide d’utilisation décrit les parcours complets, étape par ' +
-      'étape. Depuis l’application, l’écran Centre d’aide permet de ' +
-      'signaler un problème à l’administrateur de la plateforme.',
+      'étape. Pour le reste, écrivez-nous sur WhatsApp.',
     allCategories: 'Toutes les rubriques',
     notFound: 'Rubrique introuvable',
   },

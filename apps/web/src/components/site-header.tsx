@@ -18,7 +18,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const t = c.pages.chrome;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-blue-light-2 bg-surface/95 backdrop-blur">
+    <header className="site-header sticky top-0 z-30 border-b border-blue-light-2 bg-surface/90 backdrop-blur">
       <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between gap-4">
           <Link
@@ -60,7 +60,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 plus par une conversation avec l’éditeur. */}
             <a
               href={c.trialUrl}
-              className={`hidden min-h-11 items-center rounded-control bg-blue-primary px-4 text-sm font-medium text-surface transition-shadow hover:shadow-raised md:inline-flex ${FOCUS}`}
+              className={`hidden min-h-11 items-center rounded-control bg-blue-primary px-4 text-sm font-medium text-surface transition-[scale,box-shadow] duration-200 ease-out hover:scale-[1.03] hover:shadow-raised active:scale-[0.98] md:inline-flex ${FOCUS}`}
             >
               {t.tryWousson}
             </a>

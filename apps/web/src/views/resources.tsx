@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 
 import {
   ActionLink,
   Card,
   Container,
-  LinkCard,
   Section,
   SectionHeading,
 } from '@/components/ui';
@@ -45,46 +45,73 @@ export function ResourcesPage({ locale }: { locale: Locale }) {
         sur un tutoriel.
       */}
       <Section>
-        <ul className="grid gap-6 md:grid-cols-2">
-          <LinkCard
-            href={l('/guide')}
+        <div className="grid gap-6 md:grid-cols-2" data-reveal-group="">
+          <ResourceCard
             title={c.pages.guide.title}
-            description={t.guideDescription}
-            meta={t.guideCount(c.guideJourneys.length)}
+            tagline={t.guideTagline(c.guideJourneys.length)}
+            body={t.guideDescription}
+            action={<ActionLink href={l('/guide')}>{t.guideAction}</ActionLink>}
           />
-          <LinkCard
-            href={l('/centre-aide')}
+          <ResourceCard
             title={c.pages.help.title}
-            description={t.helpDescription}
-            meta={t.helpCount(helpArticles)}
+            tagline={t.helpTagline}
+            body={t.helpDescription(helpArticles)}
+            action={
+              <ActionLink href={l('/centre-aide')}>{t.helpAction}</ActionLink>
+            }
           />
-        </ul>
-
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          <Card>
-            <h2 className="font-bold">{t.beginnerTitle}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-              {t.beginnerBody}
-            </p>
-            <div className="mt-4">
-              <ActionLink href={l('/guide/bien-demarrer')} variant="secondary">
+          <ResourceCard
+            title={t.beginnerTitle}
+            body={
+              <>
+                {t.beginnerBody[0]}
+                <strong>{t.beginnerBody[1]}</strong>
+                {t.beginnerBody[2]}
+              </>
+            }
+            action={
+              <ActionLink href={l('/guide/bien-demarrer')}>
                 {t.beginnerAction}
               </ActionLink>
-            </div>
-          </Card>
-          <Card>
-            <h2 className="font-bold">{t.stuckTitle}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
-              {t.stuckBody}
-            </p>
-            <div className="mt-4">
-              <ActionLink href={l('/centre-aide')} variant="secondary">
-                {c.pages.help.title}
+            }
+          />
+          <ResourceCard
+            title={t.stuckTitle}
+            body={t.stuckBody}
+            action={
+              <ActionLink href={c.whatsappUrl} external>
+                {c.pages.chrome.footerWhatsapp}
               </ActionLink>
-            </div>
-          </Card>
+            }
+          />
         </div>
       </Section>
     </>
+  );
+}
+
+/** Une ressource : ce qu’elle est, ce qu’on y trouve, et comment y aller. */
+function ResourceCard({
+  title,
+  tagline,
+  body,
+  action,
+}: {
+  title: string;
+  tagline?: string;
+  body: ReactNode;
+  action: ReactNode;
+}) {
+  return (
+    <Card>
+      <div className="flex h-full flex-col">
+        <h2 className="text-xl font-bold">{title}</h2>
+        {tagline ? <p className="mt-2 font-semibold">{tagline}</p> : null}
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-blue-primary/75">
+          {body}
+        </p>
+        <div className="mt-6">{action}</div>
+      </div>
+    </Card>
   );
 }

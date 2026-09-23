@@ -11,6 +11,7 @@ import {
   SectionHeading,
 } from '@/components/ui';
 import { content, findHelpCategory } from '@/content';
+import { GUIDE_RELATED } from '@/content/guide';
 import { type Locale, alternates, localePath } from '@/i18n/locale';
 
 export function helpMetadata(locale: Locale): Metadata {
@@ -44,7 +45,7 @@ export function HelpPage({ locale }: { locale: Locale }) {
           pour parcourir dix catégories qu’un œil balaie plus vite. La
           recherche du navigateur suffit sur une page de détail.
         */}
-        <ul className="grid gap-6 sm:grid-cols-2">
+        <ul className="grid gap-6 sm:grid-cols-2" data-reveal-group="">
           {c.helpCategories.map((category) => (
             <LinkCard
               key={category.slug}
@@ -59,6 +60,14 @@ export function HelpPage({ locale }: { locale: Locale }) {
 
       <Section tone="tinted">
         <SectionHeading title={t.notFoundTitle} lead={t.notFoundLead} />
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ActionLink href={localePath(locale, '/guide')} variant="secondary">
+            {c.pages.guide.title}
+          </ActionLink>
+          <ActionLink href={c.whatsappUrl} variant="secondary" external>
+            {c.pages.chrome.footerWhatsapp}
+          </ActionLink>
+        </div>
       </Section>
     </>
   );
@@ -107,6 +116,10 @@ export function HelpCategoryPage({
     notFound();
   }
 
+  const journeys = c.guideJourneys.filter(
+    (journey) => GUIDE_RELATED[journey.slug]?.help === category.slug,
+  );
+
   return (
     <>
       <section className="border-b border-blue-light-2 bg-blue-lightest py-12 sm:py-16">
@@ -147,13 +160,23 @@ export function HelpCategoryPage({
           ))}
         </div>
 
+        {/* Le parcours qui apprend le geste, plutôt que l’accueil du guide.
+            Sans parcours lié, le retour aux rubriques. */}
         <div className="mt-10 flex flex-wrap gap-3">
-          <ActionLink href={l('/centre-aide')} variant="secondary">
-            {t.allCategories}
-          </ActionLink>
-          <ActionLink href={l('/guide')} variant="secondary">
-            {c.pages.guide.title}
-          </ActionLink>
+          {journeys.map((journey) => (
+            <ActionLink
+              key={journey.slug}
+              href={l(`/guide/${journey.slug}`)}
+              variant="secondary"
+            >
+              {c.pages.chrome.labelled(c.pages.chrome.inGuide, journey.title)}
+            </ActionLink>
+          ))}
+          {journeys.length === 0 ? (
+            <ActionLink href={l('/centre-aide')} variant="secondary">
+              {t.allCategories}
+            </ActionLink>
+          ) : null}
         </div>
       </Section>
     </>

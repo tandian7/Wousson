@@ -6,7 +6,7 @@ import { PUBLISHER } from '@/content/legal';
 import { APP_URL, SITE_NAME } from '@/content/site';
 import { type Locale, localePath } from '@/i18n/locale';
 
-/** Pied de page : les ressources, l’entreprise, le légal. */
+/** Pied de page : la marque, les ressources et le contact, le légal. */
 export function SiteFooter({ locale }: { locale: Locale }) {
   const year = new Date().getFullYear();
   const c = content(locale);
@@ -15,7 +15,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   return (
     <footer className="border-t border-blue-light-2 bg-blue-lightest">
       <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           <div className="lg:col-span-1">
             <p className="text-lg font-bold">{SITE_NAME}</p>
             <p className="mt-2 text-sm leading-relaxed text-blue-primary/75">
@@ -53,7 +53,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                   <li key={link.href}>
                     <Link
                       href={localePath(locale, link.href)}
-                      className="text-sm text-blue-primary/80 transition-colors hover:text-blue-primary"
+                      className="link-trace text-sm text-blue-primary/80 transition-colors hover:text-blue-primary"
                     >
                       {link.label}
                     </Link>

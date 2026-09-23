@@ -9,8 +9,12 @@ import {
   Section,
   SectionHeading,
 } from '@/components/ui';
-import { content, findGuideJourney } from '@/content';
-import type { GuideAudience } from '@/content/guide';
+import { content, findGuideJourney, findHelpCategory } from '@/content';
+import {
+  GUIDE_RELATED,
+  type GuideAudience,
+  type GuideJourney,
+} from '@/content/guide';
 import { type Locale, alternates, localePath } from '@/i18n/locale';
 
 /**
@@ -21,6 +25,44 @@ import { type Locale, alternates, localePath } from '@/i18n/locale';
  * sans traverser des écrans auxquels il n’a pas accès.
  */
 const AUDIENCE_ORDER: readonly GuideAudience[] = ['all', 'manager', 'lead'];
+
+/**
+ * Le précédent et les suivants d’un parcours, sur le chemin de son rôle.
+ *
+ * Un parcours de rôle ne mène jamais chez l’autre rôle. Le dernier parcours
+ * commun ne sait pas qui le lit : il ouvre sur le premier de chaque rôle
+ * (`fork`).
+ */
+function readingNeighbours(
+  journeys: readonly GuideJourney[],
+  journey: GuideJourney,
+): {
+  previous?: GuideJourney;
+  next: readonly GuideJourney[];
+  fork: boolean;
+} {
+  const common = journeys.filter((item) => item.audience === 'all');
+  const path =
+    journey.audience === 'all'
+      ? common
+      : [
+          ...common,
+          ...journeys.filter((item) => item.audience === journey.audience),
+        ];
+  const position = path.findIndex((item) => item.slug === journey.slug);
+  const previous = path[position - 1];
+  const following = path[position + 1];
+
+  if (following || journey.audience !== 'all') {
+    return { previous, next: following ? [following] : [], fork: false };
+  }
+
+  const firsts = AUDIENCE_ORDER.flatMap((audience) => {
+    const first = journeys.find((item) => item.audience === audience);
+    return audience !== 'all' && first ? [first] : [];
+  });
+  return { previous, next: firsts, fork: true };
+}
 
 export function guideMetadata(locale: Locale): Metadata {
   const t = content(locale).pages.guide;
@@ -58,7 +100,10 @@ export function GuidePage({ locale }: { locale: Locale }) {
               title={t.audiences[audience].label}
               lead={t.audiences[audience].intro}
             />
-            <ul className="mt-10 grid gap-6 sm:grid-cols-2">
+            <ul
+              className="mt-10 grid gap-6 sm:grid-cols-2"
+              data-reveal-group=""
+            >
               {journeys.map((journey) => (
                 <LinkCard
                   key={journey.slug}
@@ -113,11 +158,9 @@ export function GuideJourneyPage({
     notFound();
   }
 
-  const journeys = c.guideJourneys;
-  const position = journeys.findIndex((item) => item.slug === journey.slug);
-  const previous = position > 0 ? journeys[position - 1] : undefined;
-  const next =
-    position < journeys.length - 1 ? journeys[position + 1] : undefined;
+  const { previous, next, fork } = readingNeighbours(c.guideJourneys, journey);
+  const related = GUIDE_RELATED[journey.slug];
+  const help = related?.help ? findHelpCategory(c, related.help) : undefined;
 
   return (
     <>
@@ -174,19 +217,34 @@ export function GuideJourneyPage({
           aria-label={t.neighbours}
           className="mt-12 flex flex-wrap gap-3 border-t border-blue-light-2 pt-8"
         >
+          {next.map((item) => (
+            <ActionLink key={item.slug} href={l(`/guide/${item.slug}`)}>
+              {c.pages.chrome.labelled(
+                fork ? t.audiences[item.audience].label : t.next,
+                item.title,
+              )}
+            </ActionLink>
+          ))}
           {previous ? (
             <ActionLink href={l(`/guide/${previous.slug}`)} variant="secondary">
-              {previous.title}
+              {c.pages.chrome.labelled(t.previous, previous.title)}
             </ActionLink>
           ) : null}
-          {next ? (
-            <ActionLink href={l(`/guide/${next.slug}`)} variant="secondary">
-              {next.title}
+          {help ? (
+            <ActionLink
+              href={l(`/centre-aide/${help.slug}`)}
+              variant="secondary"
+            >
+              {c.pages.chrome.labelled(t.ifStuck, help.title)}
             </ActionLink>
           ) : null}
-          <ActionLink href={l('/guide')} variant="secondary">
-            {t.allJourneys}
-          </ActionLink>
+          {/* Au bout du chemin d’un rôle, et là seulement : ailleurs, le
+              fil d’Ariane y mène déjà. */}
+          {next.length === 0 ? (
+            <ActionLink href={l('/guide')} variant="secondary">
+              {t.allJourneys}
+            </ActionLink>
+          ) : null}
         </nav>
       </Section>
     </>

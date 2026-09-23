@@ -12,6 +12,7 @@ import {
   SectionHeading,
 } from '@/components/ui';
 import { content, featurePages, findFeatureGroup } from '@/content';
+import { GUIDE_RELATED } from '@/content/guide';
 import { type Locale, alternates, localePath } from '@/i18n/locale';
 
 export function featuresMetadata(locale: Locale): Metadata {
@@ -115,6 +116,11 @@ export function FeatureDomainPage({
   const pages = featurePages(c);
   const position = pages.findIndex((item) => item.slug === group.slug);
   const next = pages.at((position + 1) % pages.length);
+  // Comment s’en servir : les parcours du guide qui mettent ce domaine en
+  // œuvre.
+  const journeys = c.guideJourneys.filter(
+    (journey) => GUIDE_RELATED[journey.slug]?.feature === group.slug,
+  );
 
   return (
     <>
@@ -164,17 +170,23 @@ export function FeatureDomainPage({
       <Section>
         <div className="flex flex-wrap gap-3" data-reveal="">
           <ActionLink href={c.trialUrl}>{c.pages.chrome.tryWousson}</ActionLink>
+          {journeys.map((journey) => (
+            <ActionLink
+              key={journey.slug}
+              href={l(`/guide/${journey.slug}`)}
+              variant="secondary"
+            >
+              {c.pages.chrome.labelled(c.pages.chrome.inGuide, journey.title)}
+            </ActionLink>
+          ))}
           {next ? (
             <ActionLink
               href={l(`/fonctionnalites/${next.slug}`)}
               variant="secondary"
             >
-              {next.title}
+              {c.pages.chrome.labelled(t.nextDomain, next.title)}
             </ActionLink>
           ) : null}
-          <ActionLink href={l('/fonctionnalites')} variant="secondary">
-            {t.allDomains}
-          </ActionLink>
         </div>
       </Section>
     </>
