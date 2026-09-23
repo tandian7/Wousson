@@ -8,6 +8,7 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../farms/presentation/current_farm_guard.dart';
+import '../../onboarding/presentation/first_steps_card.dart';
 import 'collection_labels.dart';
 import 'collection_providers.dart';
 import 'collection_sheet.dart';
@@ -79,6 +80,13 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
               ),
               const SizedBox(height: WoussonSpacing.lg),
             ],
+
+            // Une ferme neuve : cheptel de depart et premiere collecte
+            // (ADR-023). La carte disparait quand les deux existent.
+            FirstStepsCard(
+              farmId: farmId,
+              onRecordCollection: () => _openSheet(farmId),
+            ),
 
             _RecentCollections(farmId: farmId),
 

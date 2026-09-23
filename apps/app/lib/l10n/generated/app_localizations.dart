@@ -6685,6 +6685,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La ferme n’a pas pu être créée.'**
   String get onboardingCreateFailedAction;
+
+  /// No description provided for @firstStepsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Premiers pas'**
+  String get firstStepsTitle;
+
+  /// No description provided for @firstStepsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Deux gestes, et vos indicateurs se remplissent.'**
+  String get firstStepsSubtitle;
+
+  /// No description provided for @firstStepsFlock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer votre cheptel de départ'**
+  String get firstStepsFlock;
+
+  /// No description provided for @firstStepsCollection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir votre première collecte'**
+  String get firstStepsCollection;
+
+  /// No description provided for @firstStepsTeam.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inviter votre équipe'**
+  String get firstStepsTeam;
+
+  /// No description provided for @firstStepsOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif, si quelqu’un saisit avec vous'**
+  String get firstStepsOptional;
 }
 
 class _AppLocalizationsDelegate

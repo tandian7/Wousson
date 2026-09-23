@@ -1097,5 +1097,11 @@
   "onboardingFarmName": "Farm name",
   "onboardingFieldRequired": "This field is required.",
   "onboardingCreate": "Start",
-  "onboardingCreateFailedAction": "The farm could not be created."
+  "onboardingCreateFailedAction": "The farm could not be created.",
+  "firstStepsTitle": "First steps",
+  "firstStepsSubtitle": "Two actions, and your indicators start filling in.",
+  "firstStepsFlock": "Record your starting flock",
+  "firstStepsCollection": "Enter your first collection",
+  "firstStepsTeam": "Invite your team",
+  "firstStepsOptional": "Optional, if someone records with you"
 }

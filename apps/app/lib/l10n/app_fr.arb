@@ -2171,5 +2171,11 @@
   "onboardingFarmName": "Nom de la ferme",
   "onboardingFieldRequired": "Ce champ est obligatoire.",
   "onboardingCreate": "Commencer",
-  "onboardingCreateFailedAction": "La ferme n’a pas pu être créée."
+  "onboardingCreateFailedAction": "La ferme n’a pas pu être créée.",
+  "firstStepsTitle": "Premiers pas",
+  "firstStepsSubtitle": "Deux gestes, et vos indicateurs se remplissent.",
+  "firstStepsFlock": "Enregistrer votre cheptel de départ",
+  "firstStepsCollection": "Saisir votre première collecte",
+  "firstStepsTeam": "Inviter votre équipe",
+  "firstStepsOptional": "Facultatif, si quelqu’un saisit avec vous"
 }

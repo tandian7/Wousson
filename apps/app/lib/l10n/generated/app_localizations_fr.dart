@@ -3791,4 +3791,23 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingCreateFailedAction => 'La ferme n’a pas pu être créée.';
+
+  @override
+  String get firstStepsTitle => 'Premiers pas';
+
+  @override
+  String get firstStepsSubtitle =>
+      'Deux gestes, et vos indicateurs se remplissent.';
+
+  @override
+  String get firstStepsFlock => 'Enregistrer votre cheptel de départ';
+
+  @override
+  String get firstStepsCollection => 'Saisir votre première collecte';
+
+  @override
+  String get firstStepsTeam => 'Inviter votre équipe';
+
+  @override
+  String get firstStepsOptional => 'Facultatif, si quelqu’un saisit avec vous';
 }

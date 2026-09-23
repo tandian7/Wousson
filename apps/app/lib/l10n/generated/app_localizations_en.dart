@@ -3765,4 +3765,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingCreateFailedAction => 'The farm could not be created.';
+
+  @override
+  String get firstStepsTitle => 'First steps';
+
+  @override
+  String get firstStepsSubtitle =>
+      'Two actions, and your indicators start filling in.';
+
+  @override
+  String get firstStepsFlock => 'Record your starting flock';
+
+  @override
+  String get firstStepsCollection => 'Enter your first collection';
+
+  @override
+  String get firstStepsTeam => 'Invite your team';
+
+  @override
+  String get firstStepsOptional => 'Optional, if someone records with you';
 }
