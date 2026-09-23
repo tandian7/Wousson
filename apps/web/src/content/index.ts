@@ -16,7 +16,6 @@ import * as enGuide from './en/guide';
 import * as enHelp from './en/help';
 import * as enLegal from './en/legal';
 import * as enPages from './en/pages';
-import * as enPhotos from './en/photos';
 import * as enScreens from './en/screens';
 import * as enSite from './en/site';
 import * as frFeatures from './features';
@@ -29,8 +28,6 @@ import * as frLegal from './legal';
 import type { LegalDocument } from './legal';
 import * as frPages from './pages';
 import type { PageTexts } from './pages';
-import type { PhotoSet } from './photos';
-import * as frPhotos from './photos';
 import type { ScreenSet } from './screens';
 import * as frScreens from './screens';
 import type { FooterColumn, NavLink } from './site';
@@ -47,7 +44,6 @@ export type SiteContent = {
   readonly helpCategories: readonly HelpCategory[];
   readonly legalDocuments: readonly LegalDocument[];
   readonly publisherPlace: string;
-  readonly photos: PhotoSet;
   readonly screenshots: ScreenSet;
   readonly pages: PageTexts;
 };
@@ -64,7 +60,6 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     helpCategories: frHelp.HELP_CATEGORIES,
     legalDocuments: frLegal.LEGAL_DOCUMENTS,
     publisherPlace: frLegal.PUBLISHER.place,
-    photos: frPhotos.PHOTOS,
     screenshots: frScreens.SCREENSHOTS,
     pages: frPages.PAGES,
   },
@@ -79,7 +74,6 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     helpCategories: enHelp.HELP_CATEGORIES,
     legalDocuments: enLegal.LEGAL_DOCUMENTS,
     publisherPlace: enLegal.PUBLISHER_PLACE,
-    photos: enPhotos.PHOTOS,
     screenshots: enScreens.SCREENSHOTS,
     pages: enPages.PAGES,
   },
@@ -182,9 +176,23 @@ function checkParity(): void {
     en.legalDocuments.map((d) => `${d.slug}:${d.articles.length}`),
   );
 
+  // Un lien du guide vers une rubrique ou un domaine renommé mènerait à
+  // une 404 sans que rien ne casse à la compilation.
+  for (const [slug, related] of Object.entries(frGuide.GUIDE_RELATED)) {
+    if (!findGuideJourney(fr, slug)) {
+      errors.push(`GUIDE_RELATED : parcours inconnu ${slug}`);
+    }
+    if (related.help && !findHelpCategory(fr, related.help)) {
+      errors.push(`GUIDE_RELATED : rubrique inconnue ${related.help}`);
+    }
+    if (related.feature && !findFeatureGroup(fr, related.feature)?.page) {
+      errors.push(`GUIDE_RELATED : domaine sans page ${related.feature}`);
+    }
+  }
+
   if (errors.length > 0) {
     throw new Error(
-      `Le site anglais ne suit pas le français (ADR-022) :\n${errors.join('\n')}`,
+      `Le contenu du site est incohérent (ADR-022) :\n${errors.join('\n')}`,
     );
   }
 }

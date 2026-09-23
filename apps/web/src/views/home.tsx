@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 
 import { BrowserFrame } from '@/components/browser-frame';
 import {
@@ -33,29 +32,18 @@ export function HomePage({ locale }: { locale: Locale }) {
   return (
     <>
       {/* --- Proposition de valeur ------------------------------------- */}
-      <section className="relative isolate overflow-hidden bg-blue-primary">
-        <Image
-          src={c.photos.poulailler.src}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="-z-10 object-cover"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-linear-to-r from-blue-primary via-blue-primary/85 to-blue-primary/40"
-        />
+      <section className="bg-blue-primary">
         <Container>
           <div className="py-20 sm:py-28">
-            <div className="max-w-3xl animate-rise text-surface">
-              <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+            {/* Le titre, puis ce qui le précise, puis le geste. */}
+            <div className="max-w-3xl text-surface">
+              <h1 className="animate-rise text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
                 {t.heroTitle}
               </h1>
-              <p className="mt-6 text-lg leading-relaxed text-pretty text-surface/90">
+              <p className="mt-6 animate-rise text-lg leading-relaxed text-pretty text-surface/90 [animation-delay:130ms]">
                 {t.heroLead}
               </p>
-              <p className="mt-4 leading-relaxed text-surface/80">
+              <p className="mt-4 animate-rise leading-relaxed text-surface/80 [animation-delay:260ms]">
                 {t.heroDevices}
               </p>
 
@@ -63,7 +51,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                 Un seul bouton ici, vers le catalogue : l’appel WhatsApp
                 est en bas de page, là où se trouve ce qu’il déclenche.
               */}
-              <div className="mt-8">
+              <div className="mt-8 animate-pop [animation-delay:400ms]">
                 <ActionLink href={l('/fonctionnalites')} variant="inverse">
                   {t.seeFeatures}
                 </ActionLink>
@@ -96,18 +84,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       </Section>
 
       {/* --- Appel à l’action ------------------------------------------- */}
-      <section className="relative isolate overflow-hidden bg-blue-primary py-20 sm:py-24">
-        <Image
-          src={c.photos.pouleNid.src}
-          alt=""
-          fill
-          sizes="100vw"
-          className="-z-10 object-cover"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-blue-primary/85"
-        />
+      <section className="bg-blue-primary py-20 sm:py-24">
         <Container>
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div className="text-surface" data-reveal="">
@@ -121,7 +98,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                 <ActionLink href={c.trialUrl} variant="inverse">
                   {t.ctaTry}
                 </ActionLink>
-                <ActionLink href={l('/ressources')} variant="ghost">
+                <ActionLink href={l('/guide/bien-demarrer')} variant="ghost">
                   {t.ctaResources}
                 </ActionLink>
               </div>

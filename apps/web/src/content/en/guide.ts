@@ -11,16 +11,18 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'bien-demarrer',
     title: 'Getting started with Wousson',
-    summary: 'From signing in for the first time to your first entry.',
+    summary: 'From creating your account to your first collection.',
     audience: 'all',
     steps: [
       {
         title: 'Open your account',
         body: [
-          'You receive an invitation from your organisation’s supervisor. ' +
-            'It attaches you to a farm, and that attachment decides what ' +
-            'you see.',
-          'The link works only once and expires after seven days.',
+          'You are starting your own farm: sign up from “Try Wousson”. Your ' +
+            'account, your organisation and your first farm are created ' +
+            'together, and you are their supervisor.',
+          'You are joining a team: the supervisor sends you an invitation. ' +
+            'It attaches you to a farm, works only once and expires after ' +
+            'seven days.',
         ],
       },
       {
@@ -29,22 +31,31 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
           'A farm has two roles, and each sees different screens.',
           'The farm manager runs the farm: counts the eggs, records deaths, ' +
             'keeps the stock and the books. The supervisor decides and ' +
-            'reads the results.',
+            'reads the results. They can also record, if the matching ' +
+            'tasks are assigned to them.',
         ],
       },
       {
-        title: 'Set up the flock',
+        title: 'Record the starting flock',
         body: [
-          'The supervisor records the initial placement from the Flock tab. ' +
-            'It is the farm’s first event.',
+          'The supervisor records the birds on hand from the Flock tab. It ' +
+            'is the farm’s first event: without it, no laying rate can be ' +
+            'calculated.',
+        ],
+      },
+      {
+        title: 'Enter the first collection',
+        body: [
+          'From the Collection tab. The “First steps” card there lists what ' +
+            'is left to do, up to inviting your team.',
         ],
       },
     ],
   },
   {
     slug: 'tableau-de-bord',
-    title: 'Understanding your dashboard',
-    summary: 'The tabs for each role.',
+    title: 'Finding your way around the app',
+    summary: 'The tabs for each role, and where to find the rest.',
     audience: 'all',
     steps: [
       {
@@ -58,51 +69,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       },
       {
         title: 'Supervisor',
-        body: ['Flock, Finances, Production, Account.'],
-      },
-    ],
-  },
-  {
-    slug: 'gerer-le-cheptel',
-    title: 'Managing the flock',
-    summary: 'Arrivals, transfers, and reading the headcount.',
-    audience: 'lead',
-    steps: [
-      {
-        title: 'Record an event, not a headcount',
         body: [
-          'You write “600 hens arrived on 12 March”, never “there are now ' +
-            '9,400 hens”.',
+          'Flock, Finances, Production, Account.',
+          'If collection is assigned to you, as it is to whoever creates ' +
+            'the organisation, the Collection tab comes first. Stock, Sales ' +
+            'and Expenses are then under “More features”.',
         ],
-      },
-      {
-        title: 'Arrivals and transfers',
-        body: [
-          'The Flock tab has Arrivals for what comes in, and Movements for ' +
-            'transfers between farms.',
-          'The direction of the movement is chosen before entry.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'enregistrer-les-mortalites',
-    title: 'Recording deaths',
-    summary: 'Recording a death, reading the history.',
-    audience: 'manager',
-    steps: [
-      {
-        title: 'Record',
-        body: [
-          'Deaths screen, from “More features” on the Account page. Button ' +
-            'at the bottom right. The headcount present is shown before ' +
-            'entry.',
-          'The suspected cause is optional.',
-        ],
-      },
-      {
-        title: 'Read your history',
-        body: ['The screen lists your recent records.'],
       },
     ],
   },
@@ -136,21 +108,23 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     ],
   },
   {
-    slug: 'suivre-la-production',
-    title: 'Following production',
-    summary: 'Eggs, trays, laying rate, by period.',
-    audience: 'lead',
+    slug: 'enregistrer-les-mortalites',
+    title: 'Recording deaths',
+    summary: 'Recording a death, reading the history.',
+    audience: 'manager',
     steps: [
       {
-        title: 'Choose the time frame',
+        title: 'Record',
         body: [
-          'Day, month or year. The choice applies to Production as well as ' +
-            'Finances.',
+          'Deaths screen, from “More features” on the Account page. Button ' +
+            'at the bottom right. The headcount present is shown before ' +
+            'entry.',
+          'The suspected cause is optional.',
         ],
       },
       {
-        title: 'Read an empty period',
-        body: ['A period with no data counts as zero and stays in the table.'],
+        title: 'Read your history',
+        body: ['The screen lists your recent records.'],
       },
     ],
   },
@@ -158,7 +132,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     slug: 'gerer-l-aliment',
     title: 'Managing feed',
     summary: 'Daily hand-outs and deliveries.',
-    audience: 'all',
+    audience: 'manager',
     steps: [
       {
         title: 'Hand out feed',
@@ -258,20 +232,44 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
     ],
   },
   {
-    slug: 'consulter-les-indicateurs',
-    title: 'Reading the indicators',
-    summary: 'Read the figures and open their detail.',
+    slug: 'gerer-le-cheptel',
+    title: 'Managing the flock',
+    summary: 'Arrivals, transfers, and reading the headcount.',
     audience: 'lead',
     steps: [
       {
-        title: 'Nothing is stored',
-        body: ['Every figure is recalculated from the entries.'],
+        title: 'Record an event, not a headcount',
+        body: [
+          'You write “600 hens arrived on 12 March”, never “there are now ' +
+            '9,400 hens”.',
+        ],
       },
       {
-        title: 'Open the detail',
+        title: 'Arrivals and transfers',
         body: [
-          'In the Finances tab, tapping an indicator opens what it is made of.',
+          'The Flock tab has Arrivals for what comes in, and Movements for ' +
+            'transfers between farms.',
+          'The direction of the movement is chosen before entry.',
         ],
+      },
+    ],
+  },
+  {
+    slug: 'suivre-la-production',
+    title: 'Following production',
+    summary: 'Eggs, trays, laying rate, by period.',
+    audience: 'lead',
+    steps: [
+      {
+        title: 'Choose the time frame',
+        body: [
+          'Day, month or year. The choice applies to Production as well as ' +
+            'Finances.',
+        ],
+      },
+      {
+        title: 'Read an empty period',
+        body: ['A period with no data counts as zero and stays in the table.'],
       },
     ],
   },
@@ -291,6 +289,24 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'The cost per tray',
         body: ['It is one click away from the Finances tab.'],
+      },
+    ],
+  },
+  {
+    slug: 'consulter-les-indicateurs',
+    title: 'Reading the indicators',
+    summary: 'Read the figures and open their detail.',
+    audience: 'lead',
+    steps: [
+      {
+        title: 'Nothing is stored',
+        body: ['Every figure is recalculated from the entries.'],
+      },
+      {
+        title: 'Open the detail',
+        body: [
+          'In the Finances tab, tapping an indicator opens what it is made of.',
+        ],
       },
     ],
   },

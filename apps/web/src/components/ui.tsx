@@ -1,8 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-
-import type { Photo } from '@/content/photos';
 
 /**
  * Primitives partagées du site public.
@@ -84,21 +81,22 @@ export function SectionHeading({
 }
 
 /**
- * En-tête des pages intérieures : titre, chapeau, et une photo à côté.
+ * En-tête des pages intérieures : titre, chapeau, et un visuel à côté.
  *
- * Deux colonnes à partir de 1024 px, empilées en dessous : la photo passe
- * sous le texte, elle ne le repousse jamais hors de l’écran.
+ * Deux colonnes à partir de 1024 px, empilées en dessous : le visuel passe
+ * sous le texte, il ne le repousse jamais hors de l’écran.
  */
 export function PageHeader({
   title,
   lead,
-  photo,
+  visual,
   before,
   children,
 }: {
   title: string;
   lead?: string;
-  photo?: Photo;
+  /** Le logo, par exemple. */
+  visual?: ReactNode;
   /** Au-dessus du titre : un fil d’Ariane, par exemple. */
   before?: ReactNode;
   /** Sous le chapeau : un second paragraphe, des actions. */
@@ -109,7 +107,7 @@ export function PageHeader({
       <Container>
         <div
           className={
-            photo ? 'grid items-center gap-10 lg:grid-cols-2 lg:gap-14' : ''
+            visual ? 'grid items-center gap-10 lg:grid-cols-2 lg:gap-14' : ''
           }
         >
           <div className="animate-rise">
@@ -126,51 +124,12 @@ export function PageHeader({
             ) : null}
             {children}
           </div>
-          {photo ? (
-            <div className="animate-rise [animation-delay:150ms]">
-              <PhotoFrame photo={photo} priority ratio="wide" />
-            </div>
+          {visual ? (
+            <div className="animate-rise [animation-delay:150ms]">{visual}</div>
           ) : null}
         </div>
       </Container>
     </section>
-  );
-}
-
-/**
- * Une photo cadrée, qui zoome doucement au survol.
- *
- * `sizes` n’a pas d’effet tant que les images ne sont pas optimisées (export
- * statique), mais il reste juste le jour où elles le seront.
- */
-export function PhotoFrame({
-  photo,
-  priority = false,
-  ratio = 'landscape',
-}: {
-  photo: Photo;
-  priority?: boolean;
-  ratio?: 'landscape' | 'wide' | 'portrait';
-}) {
-  const aspect = {
-    landscape: 'aspect-[4/3]',
-    wide: 'aspect-[16/10]',
-    portrait: 'aspect-[4/5]',
-  }[ratio];
-
-  return (
-    <figure
-      className={`group relative overflow-hidden rounded-card border border-blue-light-2 bg-blue-light-2 shadow-raised ${aspect}`}
-    >
-      <Image
-        src={photo.src}
-        alt={photo.alt}
-        fill
-        priority={priority}
-        sizes="(min-width: 1024px) 50vw, 100vw"
-        className="object-cover transition-transform duration-700 ease-settle group-hover:scale-105"
-      />
-    </figure>
   );
 }
 
@@ -182,7 +141,7 @@ export function Card({
   as?: 'div' | 'article' | 'li';
 }) {
   return (
-    <Tag className="rounded-card border border-blue-light-2 bg-surface p-6 shadow-card transition-[box-shadow,translate,border-color] duration-300 hover:-translate-y-1 hover:border-blue-light hover:shadow-raised">
+    <Tag className="rounded-card border border-blue-light-2 bg-surface p-6 shadow-card transition-[box-shadow,translate,border-color] duration-250 ease-out hover:-translate-y-1 hover:border-blue-light hover:shadow-raised">
       {children}
     </Tag>
   );
@@ -209,7 +168,7 @@ export function LinkCard({
     <li className="list-none">
       <Link
         href={href}
-        className={`group flex h-full flex-col rounded-card border border-blue-light-2 bg-surface p-6 shadow-card transition-[box-shadow,translate,border-color] duration-300 hover:-translate-y-1 hover:border-blue-primary hover:shadow-raised ${FOCUS}`}
+        className={`group flex h-full flex-col rounded-card border border-blue-light-2 bg-surface p-6 shadow-card transition-[box-shadow,translate,border-color] duration-250 ease-out hover:-translate-y-1 hover:border-blue-primary hover:shadow-raised ${FOCUS}`}
       >
         {meta ? (
           <span className="text-sm font-semibold text-blue-primary/70">
@@ -228,9 +187,10 @@ export function LinkCard({
 /**
  * Bouton d’action.
  *
- * `primary` est bleu, `secondary` est un contour. Sur une photo voilée de
- * bleu, `inverse` est plein et `ghost` est un contour blanc. Le rouge du design system est un accent réservé aux alertes :
- * il n’a pas sa place sur un appel à l’action.
+ * `primary` est bleu, `secondary` est un contour. Sur fond bleu, `inverse`
+ * est plein et `ghost` est un contour blanc. Le rouge du design system est
+ * un accent réservé aux alertes : il n’a pas sa place sur un appel à
+ * l’action.
  *
  * `external` ouvre un nouvel onglet : WhatsApp ou l’application ne doivent
  * pas faire perdre la page qu’on lisait.
@@ -247,12 +207,12 @@ export function ActionLink({
   external?: boolean;
 }) {
   // `min-h-11` : la cible tactile de 44 px imposée par le design system.
-  const base = `inline-flex min-h-11 items-center justify-center rounded-control px-6 text-sm font-medium transition-all duration-300 hover:-translate-y-0.5 ${FOCUS}`;
+  const base = `inline-flex min-h-11 items-center justify-center rounded-control px-6 text-sm font-medium transition-[scale,box-shadow,border-color] duration-200 ease-out hover:scale-[1.03] active:scale-[0.98] ${FOCUS}`;
 
   const styles = {
     primary: 'bg-blue-primary text-surface hover:shadow-raised',
     secondary:
-      'border border-blue-light-2 bg-surface text-blue-primary hover:border-blue-primary',
+      'border border-blue-light-2 bg-surface text-blue-primary hover:border-blue-primary hover:shadow-raised',
     inverse: 'bg-surface text-blue-primary hover:shadow-raised',
     ghost:
       'border border-surface/40 text-surface hover:border-surface focus-visible:outline-surface',
@@ -297,7 +257,10 @@ export function Breadcrumb({
                 /
               </span>
             ) : null}
-            <Link href={item.href} className="hover:text-blue-primary">
+            <Link
+              href={item.href}
+              className="link-trace hover:text-blue-primary"
+            >
               {item.label}
             </Link>
           </li>

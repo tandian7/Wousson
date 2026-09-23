@@ -13,6 +13,8 @@ export const PAGES: PageTexts = {
     footerWhatsapp: 'Message us on WhatsApp',
     publishedBy: 'published by',
     breadcrumb: 'Breadcrumb',
+    labelled: (label, title) => `${label}: ${title}`,
+    inGuide: 'In the guide',
     pending: 'To be provided',
     languageName: 'English',
     languageSwitch: 'Language',
@@ -43,7 +45,7 @@ export const PAGES: PageTexts = {
       'your team. Fourteen-day trial, no card required. The guide then ' +
       'explains every screen, role by role.',
     ctaTry: 'Create my account',
-    ctaResources: 'Guide and help centre',
+    ctaResources: 'Getting started guide',
   },
 
   features: {
@@ -62,7 +64,7 @@ export const PAGES: PageTexts = {
     doTitle: 'What you do',
     rulesTitle: 'The rules Wousson applies',
     rulesLead: 'An entry that breaks them is refused, with the reason.',
-    allDomains: 'All areas',
+    nextDomain: 'Next area',
     notFound: 'Area not found',
   },
 
@@ -73,70 +75,164 @@ export const PAGES: PageTexts = {
         'The user guide to learn Wousson, the help centre to get unstuck.',
     },
     lead: 'How to use Wousson: two documents, two uses.',
+    guideTagline: (n) => `${n} walkthroughs to master Wousson, step by step.`,
     guideDescription:
-      'From the first screen to the result. Each walkthrough is written for ' +
-      'the role that carries it out: farm manager or supervisor.',
-    guideCount: (n) => `${n} walkthroughs`,
-    helpDescription:
-      'An action is refused, a screen stays empty, an amount does not match. ' +
-      'Short answers, sorted by situation.',
-    helpCount: (n) => `${n} answers`,
-    beginnerTitle: 'You are just starting',
-    beginnerBody:
-      'Begin with the “Getting started” walkthrough, then read the one for ' +
-      'your role.',
+      'From the first screen to day-to-day operations, each walkthrough ' +
+      'guides you according to your role: farm manager or supervisor.',
+    guideAction: 'Start the guide',
+    helpTagline: 'An answer when something does not work as expected.',
+    helpDescription: (n) =>
+      `Find ${n} answers to common situations: a refused action, an ` +
+      'empty screen, a wrong amount or an entry problem.',
+    helpAction: 'Open the help centre',
+    beginnerTitle: 'Just getting started?',
+    beginnerBody: [
+      'Begin with ',
+      'Getting started',
+      ', then choose the walkthrough for your role.',
+    ],
     beginnerAction: 'Getting started',
-    stuckTitle: 'Something does not go through',
+    stuckTitle: 'Running into a problem?',
     stuckBody:
-      'Some entries are refused on purpose. The help centre explains each of ' +
-      'these refusals; the Features page carries the rules behind them.',
+      'Check the Help centre first. If it does not cover your situation, ' +
+      'contact us directly.',
   },
 
   about: {
     meta: {
       title: 'About',
       description:
-        'Who Wousson is built for, what it guarantees, and how to contact us.',
+        'Why Wousson exists, what we believe, what we guarantee, and how ' +
+        'to reach us.',
     },
     title: 'About Wousson',
-    lead: 'Management software for laying hen farms.',
-    forWhomTitle: 'Who it is for',
-    forWhomLead:
-      'A poultry farm where several people work, with different ' +
-      'responsibilities: the farm manager runs a farm day by day, the ' +
-      'supervisor oversees the organisation and its farms.',
-    forWhomLink: 'Farms, teams and permissions',
-    promiseTitle: 'What Wousson guarantees',
-    promiseLead: 'Three commitments.',
-    principles: [
+    lead:
+      'Wousson exists so that a laying hen farmer knows, every day, what ' +
+      'the farm produces and what it earns.',
+    storyTitle: 'Why Wousson',
+    story: [
+      'On many farms, the egg collection goes into a notebook, feed ' +
+        'purchases onto receipts, sales into memory. Every day is recorded, ' +
+        'but nobody sees the whole picture.',
+      'At the end of the month, the simplest question has no answer: what ' +
+        'did a tray cost me, and how much did I really earn?',
+      'A spreadsheet helps for a while. Then it has to be kept up to date, ' +
+        'shared, and the right version found again. And a broken formula ' +
+        'warns nobody.',
+      'Wousson follows what the farm already does: count the eggs, record ' +
+        'the losses, hand out feed, sell, pay. From those actions, it ' +
+        'calculates the rest.',
+    ],
+    fieldTitle: 'Built for the life of a farm',
+    field: [
+      {
+        title: 'Several people, clear roles',
+        body:
+          'The farm manager records the day, the supervisor follows the ' +
+          'results of all their farms.',
+      },
+      {
+        title: 'Entry that matches the field',
+        body: 'Eggs are counted in trays of 30, then one by one.',
+      },
+      {
+        title: 'A notebook you can catch up on',
+        body: 'A forgotten day can be entered later, even months later.',
+      },
+      {
+        title: 'A network that drops',
+        body: 'The app says so at once, instead of pretending it has saved.',
+      },
+      {
+        title: 'Phone, tablet or computer',
+        body: 'One app, the same figures everywhere.',
+      },
+    ],
+    beliefsTitle: 'What we believe',
+    beliefs: [
+      {
+        title: 'The farm belongs to the farmer, and so do its figures',
+        body: 'What you record serves your farm, and nothing else.',
+      },
+      {
+        title: 'A wrong figure is worse than no figure',
+        body:
+          'A decision made on a wrong margin is expensive. Wousson refuses ' +
+          'an inconsistent entry rather than accepting it silently.',
+      },
+      {
+        title: 'Simple first',
+        body:
+          'One screen too many is a screen nobody opens. Each entry takes ' +
+          'only a few steps.',
+      },
+      {
+        title: 'Cost per tray above all',
+        body:
+          'Knowing what a tray costs is knowing what to sell it for. The ' +
+          'cost per tray and the net margin are less than three clicks away.',
+      },
+    ],
+    whoTitle: 'Who we are',
+    who: (publisher) => [
+      `Wousson is designed and published by ${publisher}.`,
+      'We work alongside farmers. Wousson runs every day on a working ' +
+        'laying hen farm, and that is where most of its improvements come ' +
+        'from.',
+      'We do not sell general-purpose software repainted for poultry. We ' +
+        'build a tool for a single trade.',
+    ],
+    promiseTitle: 'What we guarantee',
+    promises: [
       {
         title: 'Your data stays yours',
-        body: 'Each organisation only sees its own farms.',
-      },
-      {
-        title: 'Recalculated figures',
         body:
-          'The headcount, the laying rate and the margins are recalculated ' +
-          'from what your team recorded.',
+          'Each organisation only sees its own farms. The Wousson team has ' +
+          'no access to your collections, your sales or your margins.',
       },
       {
-        title: 'The product says when it cannot',
-        body: 'Without a network, the app says so and saves nothing.',
+        title: 'Figures recalculated, never retyped',
+        body:
+          'The headcount, the laying rate, the cost per tray and the margin ' +
+          'are recalculated from what your team recorded. Nobody edits them ' +
+          'by hand.',
+      },
+      {
+        title: 'No network, no false save',
+        body:
+          'Without a connection, the app says so clearly and saves nothing. ' +
+          'You always know what has been saved.',
+      },
+      {
+        title: 'Your data stays readable',
+        body:
+          'If the subscription stops, only data entry stops. Everything you ' +
+          'recorded stays readable.',
+      },
+      {
+        title: 'A person answers you',
+        body:
+          'A question, a blocker: you write on WhatsApp, and someone from ' +
+          'the team answers.',
       },
     ],
     contactTitle: 'Contact us',
+    whatsappTitle: 'WhatsApp',
+    whatsappBody:
+      'The fastest way. It is also where subscription and payment ' +
+      'questions are handled.',
+    emailTitle: 'Email',
+    emailBody: 'For a written request or a document to send us.',
     usersTitle: 'You already use Wousson',
     usersBody:
-      'The help centre covers the situations that come up again and again, ' +
-      'and the app lets you report a problem to the platform administrator.',
-    billingTitle: 'Your subscription',
-    billingBody: [
-      'To pay for or extend a subscription, message us on WhatsApp at ',
-      '. The period is extended as soon as the payment is received.',
-    ],
-    discoverTitle: 'You are discovering the product',
-    discoverBody: ['Write to ', '.'],
-    publishedBy: (name, place) => `Wousson is published by ${name}, ${place}.`,
+      'The help centre answers the situations that come up again and ' +
+      'again: a refused entry, an empty screen, an amount that does not ' +
+      'match.',
+    ctaTitle: 'Try Wousson on your farm',
+    ctaBody: (days) =>
+      `${days}-day trial, no card required. Record your first collections ` +
+      'and read your first indicators.',
+    ctaPricing: 'See pricing',
   },
 
   pricing: {
@@ -150,7 +246,6 @@ export const PAGES: PageTexts = {
     lead: 'One subscription, everything included.',
     planName: 'Wousson',
     perMonth: 'per month',
-    abroad: (eur) => `or ${eur} per month outside Guinea`,
     includedTitle: 'What the subscription includes',
     included: [
       'Every feature',
@@ -196,7 +291,10 @@ export const PAGES: PageTexts = {
       },
     },
     steps: (n) => `${n} steps`,
-    neighbours: 'Nearby walkthroughs',
+    neighbours: 'Continue the walkthrough',
+    previous: 'Previous',
+    next: 'Next',
+    ifStuck: 'If you are stuck',
     allJourneys: 'All walkthroughs',
     notFound: 'Walkthrough not found',
   },
@@ -213,9 +311,8 @@ export const PAGES: PageTexts = {
     answers: (n) => `${n} answer${n > 1 ? 's' : ''}`,
     notFoundTitle: 'Cannot find your answer?',
     notFoundLead:
-      'The user guide describes the full walkthroughs, step by step. From ' +
-      'the app, the Help centre screen lets you report a problem to the ' +
-      'platform administrator.',
+      'The user guide describes the full walkthroughs, step by step. For ' +
+      'anything else, message us on WhatsApp.',
     allCategories: 'All topics',
     notFound: 'Topic not found',
   },

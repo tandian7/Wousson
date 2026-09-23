@@ -13,7 +13,7 @@ import { expectEqual, group } from './harness.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE = join(here, '..', '..', 'apps', 'web', 'src', 'content', 'site.ts');
 
-/** Les chiffres d'une chaine affichee : « 150 000 GNF » donne 150000. */
+/** Les chiffres d'une chaine affichee : « 17 € » donne 17. */
 const chiffres = (texte) => Number(texte.replace(/[^0-9]/g, ''));
 
 export async function run(client) {
@@ -32,7 +32,8 @@ export async function run(client) {
   );
   const prix = Object.fromEntries(rows.map((r) => [r.currency, Number(r.amount)]));
 
-  expectEqual('le prix en francs guineens est celui de la base', chiffres(champ('gnf') ?? ''), prix.GNF);
+  // Le site ne publie que l'euro : le prix en francs guineens reste en
+  // base pour le reglement, pas sur la page.
   expectEqual('le prix en euros est celui de la base', chiffres(champ('eur') ?? ''), prix.EUR);
   expectEqual('la duree d essai est celle du plan', essai, rows[0]?.trial_days);
 }

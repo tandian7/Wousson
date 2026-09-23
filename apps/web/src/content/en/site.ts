@@ -33,12 +33,6 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { href: '/guide', label: 'User guide' },
       { href: '/centre-aide', label: 'Help centre' },
-    ],
-  },
-  {
-    title: 'Company',
-    links: [
-      { href: '/a-propos', label: 'About' },
       { href: '/a-propos#contact', label: 'Contact' },
     ],
   },

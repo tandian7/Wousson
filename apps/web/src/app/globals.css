@@ -39,10 +39,47 @@
 
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* Entrées au chargement. Rien ne boucle : une animation joue une fois. */
+  --animate-rise: rise 600ms var(--ease-settle) both;
+  --animate-pop: pop 500ms var(--ease-settle) both;
+
   @keyframes rise {
     from {
       opacity: 0;
-      transform: translateY(0.5rem);
+      transform: translateY(1.25rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(1.875rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
     }
     to {
       opacity: 1;
@@ -73,7 +110,64 @@ body {
   display: none;
 }
 .mobile-menu[open] > div {
-  animation: rise 250ms var(--ease-settle) both;
+  animation: drop 250ms var(--ease-settle) both;
+}
+
+/* L’en-tête se détache du contenu dès qu’on a défilé. */
+.site-header {
+  transition:
+    background-color 300ms ease-out,
+    box-shadow 300ms ease-out;
+}
+html[data-scrolled] .site-header {
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+/* Soulignement qui se trace de gauche à droite, pour les liens texte. */
+.link-trace {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
+    no-repeat;
+  transition: background-size 300ms var(--ease-settle);
+}
+.link-trace:hover,
+.link-trace:focus-visible {
+  background-size: 100% 1px;
+}
+
+/*
+ * Apparition au défilement.
+ *
+ * `js-reveal` est posée avant le premier rendu par un script en tête de
+ * page, seulement si le mouvement n’est pas réduit : sans script, rien
+ * n’est jamais caché. `components/motion.tsx` révèle chaque élément quand
+ * il entre à l’écran.
+ *
+ * `[data-reveal]` anime ses enfants l’un après l’autre (titre, puis
+ * chapeau) ; `[data-reveal-group]` anime ses enfants en cascade, avec le
+ * délai que le script calcule pour ceux qui entrent ensemble.
+ *
+ * Une animation, pas une transition : elle ne touche ni `translate` ni
+ * l’ombre, qui restent libres pour le survol des cartes.
+ */
+html.js-reveal [data-reveal]:not(.is-visible) > *,
+html.js-reveal [data-reveal-group] > :not(.is-visible) {
+  opacity: 0;
+}
+html.js-reveal [data-reveal].is-visible > *,
+html.js-reveal [data-reveal-group] > .is-visible {
+  animation: reveal 600ms var(--ease-settle) var(--reveal-delay, 0ms) both;
+}
+html.js-reveal [data-reveal] > :nth-child(2) {
+  --reveal-delay: 120ms;
+}
+html.js-reveal [data-reveal] > :nth-child(n + 3) {
+  --reveal-delay: 240ms;
+}
+/* Filet de sécurité : si le script ne démarre pas, tout apparaît. */
+html.js-reveal:not(.reveal-ready) [data-reveal] > *,
+html.js-reveal:not(.reveal-ready) [data-reveal-group] > * {
+  animation: reveal 0s 2s both;
 }
 
 @media (prefers-reduced-motion: reduce) {

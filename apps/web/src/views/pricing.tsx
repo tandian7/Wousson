@@ -33,17 +33,14 @@ export function PricingPage({ locale }: { locale: Locale }) {
           <Card as="article">
             <h2 className="text-2xl font-bold">{t.planName}</h2>
             <p className="mt-4">
-              <span className="text-4xl font-bold tracking-tight">
-                {PRICE.gnf}
+              <span className="inline-block animate-pop text-4xl font-bold tracking-tight [animation-delay:150ms]">
+                {PRICE.eur}
               </span>{' '}
               <span className="text-blue-primary/75">{t.perMonth}</span>
             </p>
-            <p className="mt-2 text-sm text-blue-primary/75">
-              {t.abroad(PRICE.eur)}
-            </p>
 
             <h3 className="mt-8 text-lg font-bold">{t.includedTitle}</h3>
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 space-y-2" data-reveal-group="">
               {t.included.map((item) => (
                 <li key={item} className="leading-relaxed text-blue-primary/80">
                   {item}

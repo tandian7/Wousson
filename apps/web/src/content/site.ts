@@ -80,21 +80,21 @@ export const WHATSAPP_URL = whatsappUrl(
 /**
  * Le prix de l’abonnement, tel que la page Tarifs l’affiche.
  *
- * DOIT ÉGALER `plan_prices` EN BASE (plan `standard`) : c’est le montant
- * que le serveur réclame. Deux prix publiés, pas une conversion.
+ * DOIT ÉGALER `plan_prices` EN BASE (plan `standard`, devise EUR) : c’est
+ * le montant que le serveur réclame. Le site ne publie que l’euro.
  */
 export const PRICE = {
-  gnf: '150 000 GNF',
   eur: '17 €',
   trialDays: 14,
 } as const;
 
 /**
- * Pied de page, en trois colonnes.
+ * Pied de page : la marque, puis deux colonnes.
  *
  * IL PORTE CE QUE LA BARRE NE PORTE PAS : les ressources nommément, le
  * contact, et les rubriques légales. Ce sont des liens qu’on cherche quand
- * on en a besoin, pas qu’on parcourt.
+ * on en a besoin, pas qu’on parcourt. « À propos » n’y figure pas : la
+ * barre le porte déjà.
  *
  * Les entrées légales mènent chacune à sa page. Empilés sur une seule, les
  * quatre documents obligeaient à traverser des conditions générales
@@ -111,12 +111,6 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { href: '/guide', label: 'Guide d’utilisation' },
       { href: '/centre-aide', label: 'Centre d’aide' },
-    ],
-  },
-  {
-    title: 'Entreprise',
-    links: [
-      { href: '/a-propos', label: 'À propos' },
       { href: '/a-propos#contact', label: 'Contact' },
     ],
   },
