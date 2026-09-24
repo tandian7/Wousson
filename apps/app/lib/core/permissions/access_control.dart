@@ -76,10 +76,6 @@ class AccessControl {
   Set<String> get _granted {
     if (!scope.isSignedIn) return const <String>{};
 
-    // LA DEMONSTRATION SE LIT, ELLE NE S'ECRIT PAS (ADR-025). Le serveur
-    // refuserait de toute facon : aucune policy d'ecriture ne s'y ouvre.
-    if (scope.isDemo) return PermissionMatrix.forDemoVisitor;
-
     final granted = <String>{};
 
     if (scope.isActiveMember) {
@@ -107,7 +103,6 @@ class AccessControl {
           setEquals(other.scope.duties, scope.duties) &&
           other.scope.status == scope.status &&
           other.scope.isPlatformAdmin == scope.isPlatformAdmin &&
-          other.scope.isDemo == scope.isDemo &&
           setEquals(other.scope.farmIds, scope.farmIds);
 
   @override
@@ -118,7 +113,6 @@ class AccessControl {
     Object.hashAllUnordered(scope.duties),
     scope.status,
     scope.isPlatformAdmin,
-    scope.isDemo,
     Object.hashAllUnordered(scope.farmIds),
   );
 }

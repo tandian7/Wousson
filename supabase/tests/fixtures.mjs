@@ -11,10 +11,6 @@ const INSTANCE = '00000000-0000-0000-0000-000000000000';
 
 /** Identifiants fixes, lisibles dans les messages d'echec. */
 export const ids = {
-  // L'organisation de demonstration (ADR-025), posee par migration.
-  // Tout compte la lit : les tests d'isolation l'excluent de leurs comptes.
-  demoOrg: 'de300000-0000-4000-8000-000000000001',
-
   orgA: 'a0000000-0000-4000-8000-000000000001',
   orgB: 'b0000000-0000-4000-8000-000000000001',
 

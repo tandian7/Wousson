@@ -8,7 +8,6 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_card.dart';
-import '../../demo/presentation/demo_banner.dart';
 import '../../livestock/presentation/initial_arrival_sheet.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../../production/presentation/collection_providers.dart';
@@ -85,13 +84,6 @@ class FirstStepsCard extends ConsumerWidget {
                 optional: true,
                 onTap: () => context.go('/users'),
               ),
-            const SizedBox(height: WoussonSpacing.sm),
-            Text(
-              context.l10n.demoHint,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: WoussonSpacing.sm),
-            const DemoEntryButton(),
           ],
         ),
       ),

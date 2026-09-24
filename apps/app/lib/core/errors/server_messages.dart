@@ -37,26 +37,6 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'subscription expired: data entry is suspended, your data stays available. The organisation’s supervisor can renew it',
   ),
   ServerMessage('adresse invalide', 'invalid address'),
-  ServerMessage(
-    'la démonstration ne se crée pas ainsi',
-    'the demo cannot be created this way',
-  ),
-  ServerMessage(
-    'la démonstration ne se désigne pas ainsi',
-    'the demo cannot be designated this way',
-  ),
-  ServerMessage(
-    'la démonstration ne se supprime pas',
-    'the demo cannot be deleted',
-  ),
-  ServerMessage(
-    'la démonstration n’a ni membre ni abonnement',
-    'the demo has neither members nor a subscription',
-  ),
-  ServerMessage(
-    'organisation de démonstration introuvable',
-    'demo organisation not found',
-  ),
   ServerMessage('aucun abonnement à résilier', 'no subscription to cancel'),
   ServerMessage('aucune organisation active', 'no active organisation'),
   ServerMessage('authentification requise', 'sign-in required'),

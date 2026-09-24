@@ -37,7 +37,7 @@ class _LegalAcceptanceScreenState extends ConsumerState<LegalAcceptanceScreen> {
     try {
       await ref.read(signupRepositoryProvider).acceptLegalDocuments();
       // Le contexte porte `legal_pending` : le routeur repart de lui.
-      ref.invalidate(serverUserContextProvider);
+      ref.invalidate(userContextProvider);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {

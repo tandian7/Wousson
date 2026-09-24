@@ -17,8 +17,7 @@ class MortalityCausesRepository {
 
   /// Causes actives de [organizationId], dans l'ordre d'affichage voulu.
   ///
-  /// Le filtre n'est pas une protection : tout compte lit aussi les causes
-  /// de la demonstration (ADR-025), qui doubleraient sinon la liste.
+  /// Le filtre n'est pas une protection : RLS reste ce qui isole.
   ///
   /// Les plus frequentes en premier : une liste alphabetique ferait
   /// chercher a chaque saisie.

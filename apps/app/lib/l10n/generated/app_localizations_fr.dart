@@ -3953,24 +3953,4 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get signInShowcaseLabel => 'Aperçu de l’application Wousson';
-
-  @override
-  String get demoEnter => 'Voir la démonstration';
-
-  @override
-  String get demoHint =>
-      'Taux de ponte, coût par alvéole, marge du mois : voyez ce que Wousson calcule sur une ferme qui tourne depuis des mois.';
-
-  @override
-  String get demoBannerTitle => 'Ferme de démonstration';
-
-  @override
-  String get demoBannerMessage =>
-      'Ces chiffres ne sont pas les vôtres. Vous pouvez tout consulter, rien modifier.';
-
-  @override
-  String get demoLeave => 'Revenir à ma ferme';
-
-  @override
-  String get demoLeaveNoOrganization => 'Quitter la démonstration';
 }

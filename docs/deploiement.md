@@ -561,20 +561,16 @@ publie pas.
 action délibérée, et elle précède toujours la fusion vers `main` : une
 migration commitée mais absente de la base rend `main` rouge.
 
-### La démonstration se tient seule (ADR-025)
+**Jamais pendant que la CI « Base de données » tourne.** Son `npm test`
+garde une transaction ouverte sur la base hébergée le temps de la suite,
+une douzaine de minutes. Un `alter table` pris derrière elle attend son
+verrou, fige les lectures de la table pendant l'attente, puis échoue sur
+le délai d'exécution. Pousser la base avant d'ouvrir la PR, ou attendre la
+fin du job.
 
-La migration `organisation_de_demonstration` crée la ferme de démonstration,
-la remplit depuis trois mois et programme la tâche `wousson-demo-daily`
-(`pg_cron`, 00 h 15 à Conakry). Rien d'autre à faire. Pour vérifier qu'elle
-tourne :
-
-```sql
-select status, return_message, start_time
-from cron.job_run_details order by start_time desc limit 5;
-```
-
-Une nuit manquée se rattrape à la suivante. Pour rattraper tout de suite :
-`select app.demo_fill();`.
+**Un retrait se fait en deux temps.** L'application publiée lit encore ce
+qu'on retire : on enlève d'abord ce qu'elle sait ignorer, on publie la
+nouvelle application, puis on retire le reste (ADR-031).
 
 ## 8. Ce qui reste ouvert
 

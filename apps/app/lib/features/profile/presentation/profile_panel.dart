@@ -75,7 +75,7 @@ class _ProfilePanelState extends ConsumerState<ProfilePanel> {
           );
       ref
         ..invalidate(userProfileProvider)
-        ..invalidate(serverUserContextProvider);
+        ..invalidate(userContextProvider);
 
       if (!mounted) return;
       setState(() {

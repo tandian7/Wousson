@@ -371,19 +371,6 @@ abstract final class PermissionMatrix {
     Permissions.profileRead,
   };
 
-  /// Qui visite la demonstration (ADR-025) : ce que lit le responsable,
-  /// sans l'equipe, l'abonnement ni le journal, qui ne sont pas montres.
-  static const Set<String> _demoVisitor = <String>{
-    Permissions.organizationsRead,
-    Permissions.farmsRead,
-    Permissions.livestockRead,
-    Permissions.productionRead,
-    Permissions.inventoryRead,
-    Permissions.financeRead,
-    Permissions.reportsRead,
-    Permissions.profileRead,
-  };
-
   /// Permissions accordees a un role client.
   static Set<String> forOrgRole(OrgRole role) => switch (role) {
     OrgRole.farmManager => _farmManager,
@@ -400,9 +387,6 @@ abstract final class PermissionMatrix {
         ...forOrgRole(role),
         for (final duty in duties) ...forDuty(duty),
       };
-
-  /// Permissions du visiteur de la demonstration.
-  static Set<String> get forDemoVisitor => _demoVisitor;
 
   /// Permissions accordees a l'equipe plateforme.
   static Set<String> get forPlatformAdmin => _platformAdmin;

@@ -56,7 +56,7 @@ class ProfileScreen extends ConsumerWidget {
         title: context.l10n.profileUnavailableTitle,
         description: context.l10n.profileUnavailableDescription,
         details: '$error',
-        onRetry: () => ref.invalidate(serverUserContextProvider),
+        onRetry: () => ref.invalidate(userContextProvider),
       ),
       data: (userContext) => _ProfileView(context: userContext),
     );
