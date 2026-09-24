@@ -17,11 +17,9 @@ typedef DocumentComposer =
 /// Bouton d'emission d'une piece : facture, recu, bon d'entree, bon de
 /// sortie.
 ///
-/// IL REFUSE D'IMPRIMER UNE PIECE INOPPOSABLE. Tant que l'organisation n'a
-/// ni raison sociale, ni NIF, ni RCCM, ni adresse, le document sorti ne
-/// vaudrait rien devant une banque ou la DGI, et il aurait pourtant l'air
-/// officiel, ce qui est pire que pas de document du tout. L'ecran dit alors
-/// exactement ce qui manque et a qui le demander.
+/// UNE PIECE INCOMPLETE S'EMET, ET LE DIT (ADR-029). Sans raison sociale,
+/// NIF, RCCM ou adresse, la piece porte « Xxxxx » et « Mentions legales
+/// incompletes » ; l'ecran nomme ce qui manque et a qui le demander.
 class DocumentAction extends ConsumerStatefulWidget {
   const DocumentAction({
     required this.farmId,
@@ -85,15 +83,14 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
         return;
       }
 
-      if (!issuer.isComplete) {
-        _say(l10n.docMissingMentions(_enumerate(issuer.missingIn(l10n), l10n)));
-        return;
-      }
-
       final document = widget.compose(issuer, farmName);
       final bytes = await buildDocumentPdf(document);
 
       if (!mounted) return;
+
+      if (!issuer.isComplete) {
+        _say(l10n.docMissingMentions(_enumerate(issuer.missingIn(l10n), l10n)));
+      }
 
       // `layoutPdf` ouvre l'apercu du systeme : de la, l'exploitant imprime,
       // enregistre ou partage. Un seul appel pour Web, Android et iOS.

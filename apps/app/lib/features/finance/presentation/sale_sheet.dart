@@ -12,6 +12,8 @@ import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../../shared/widgets/wousson_unit_field.dart';
+import '../../insights/presentation/insights_providers.dart'
+    show financeMetricsProvider;
 import '../domain/amount_entry.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -218,6 +220,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
 
       ref
         ..invalidate(salesProvider(widget.farmId))
+        ..invalidate(periodSalesProvider)
+        ..invalidate(financeMetricsProvider)
         ..invalidate(receivablesProvider(widget.farmId))
         ..invalidate(saleBalancesProvider(widget.farmId));
 

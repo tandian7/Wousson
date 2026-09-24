@@ -35,5 +35,7 @@ final mortalityCausesProvider = FutureProvider<List<String>>((ref) async {
   final context = await ref.watch(userContextProvider.future);
   if (!context.isOrganizationMember) return const <String>[];
 
-  return ref.watch(mortalityCausesRepositoryProvider).active();
+  return ref
+      .watch(mortalityCausesRepositoryProvider)
+      .active(context.organizationId!);
 });

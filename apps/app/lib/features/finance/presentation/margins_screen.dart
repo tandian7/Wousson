@@ -56,53 +56,61 @@ class _MarginsBody extends ConsumerWidget {
     final query = InsightsQuery(farmId, ref.watch(periodWindowProvider));
     final finance = ref.watch(financeMetricsProvider(query));
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        ref
-          ..invalidate(financeMetricsProvider(query))
-          ..invalidate(productionCostProvider(query));
-        await ref.read(financeMetricsProvider(query).future);
-      },
-      child: ListView(
-        padding: const EdgeInsets.all(WoussonSpacing.lg),
-        children: <Widget>[
-          const PeriodSelector(),
-          const SizedBox(height: WoussonSpacing.md),
-          finance.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: WoussonSpacing.xl),
-              child: WoussonLoader.inline(),
-            ),
-            error: (error, _) => WoussonErrorState(
-              title: context.l10n.finMarginUnavailableTitle,
-              description: context.l10n.finMarginUnavailableDescription,
-              details: '$error',
-              onRetry: () => ref.invalidate(financeMetricsProvider(query)),
-            ),
-            data: (rows) {
-              if (rows.isEmpty) return const _NoMargin();
-
-              final currencies = <String>{
-                for (final row in rows) row.currency,
-              }.toList()..sort();
-
-              return Column(
-                children: <Widget>[
-                  for (final currency in currencies) ...<Widget>[
-                    _MarginBreakdown(
-                      latest: rows.lastWhere((row) => row.currency == currency),
-                    ),
-                    const SizedBox(height: WoussonSpacing.lg),
-                  ],
-                  _CostPerTray(query: query),
-                  const SizedBox(height: WoussonSpacing.lg),
-                  _MarginTrend(grain: grain, rows: rows),
-                ],
-              );
+    return Column(
+      children: <Widget>[
+        const PeriodFilterBar(),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              ref
+                ..invalidate(financeMetricsProvider(query))
+                ..invalidate(productionCostProvider(query));
+              await ref.read(financeMetricsProvider(query).future);
             },
+            child: ListView(
+              padding: const EdgeInsets.all(WoussonSpacing.lg),
+              children: <Widget>[
+                finance.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: WoussonSpacing.xl),
+                    child: WoussonLoader.inline(),
+                  ),
+                  error: (error, _) => WoussonErrorState(
+                    title: context.l10n.finMarginUnavailableTitle,
+                    description: context.l10n.finMarginUnavailableDescription,
+                    details: '$error',
+                    onRetry: () =>
+                        ref.invalidate(financeMetricsProvider(query)),
+                  ),
+                  data: (rows) {
+                    if (rows.isEmpty) return const _NoMargin();
+
+                    final currencies = <String>{
+                      for (final row in rows) row.currency,
+                    }.toList()..sort();
+
+                    return Column(
+                      children: <Widget>[
+                        for (final currency in currencies) ...<Widget>[
+                          _MarginBreakdown(
+                            latest: rows.lastWhere(
+                              (row) => row.currency == currency,
+                            ),
+                          ),
+                          const SizedBox(height: WoussonSpacing.lg),
+                        ],
+                        _CostPerTray(query: query),
+                        const SizedBox(height: WoussonSpacing.lg),
+                        _MarginTrend(grain: grain, rows: rows),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

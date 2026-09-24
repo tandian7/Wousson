@@ -131,7 +131,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
       // LE CONTEXTE PORTE CETTE VALEUR : sans cette relecture, la liste
       // des creances garderait l'ancien delai jusqu'au prochain
       // demarrage.
-      ref.invalidate(userContextProvider);
+      ref.invalidate(serverUserContextProvider);
 
       if (!mounted) return;
       setState(() {

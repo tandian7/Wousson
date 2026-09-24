@@ -30,7 +30,7 @@ void main() {
     'contact_email': null,
   };
 
-  test('une organisation nue ne peut rien émettre, et dit quoi demander', () {
+  test('une organisation nue est incomplète, et dit quoi demander', () {
     final identity = LegalIdentity.fromRow(row());
 
     expect(identity.isComplete, isFalse);
@@ -42,7 +42,7 @@ void main() {
     ]);
   });
 
-  test('les quatre mentions réunies ouvrent l’émission', () {
+  test('les quatre mentions réunies rendent la pièce complète', () {
     final identity = LegalIdentity.fromRow(
       row(
         legalName: 'Ferme Avicole Kindia SARL',

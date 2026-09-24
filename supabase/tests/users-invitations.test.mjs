@@ -195,7 +195,7 @@ export async function run(client) {
     // Le point central de l'ADR-004 : le statut plateforme n'ouvre AUCUN
     // acces aux donnees operationnelles.
     const collections = await client.query(
-      'select count(*)::int as n from public.egg_collections',
+      `select count(*)::int as n from public.egg_collections where organization_id <> '${ids.demoOrg}'`,
     );
     expectEqual(
       "son statut ne lui ouvre pas les donnees operationnelles",
@@ -244,7 +244,7 @@ export async function run(client) {
     // Le contexte doit dire exactement ce que RLS accorde. C'est la
     // propriete qui rend l'interface fiable.
     const visible = await client.query(
-      'select id from public.farms order by id',
+      `select id from public.farms where organization_id <> '${ids.demoOrg}' order by id`,
     );
     const fromRls = visible.rows.map((r) => r.id).sort();
     const fromContext = [...context.farm_ids].sort();

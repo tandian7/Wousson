@@ -116,6 +116,41 @@ void main() {
     expectPdf(bytes);
   });
 
+  // ADR-029 : la piece sort meme sans NIF, RCCM ni adresse.
+  group('Émetteur incomplet', () {
+    const bare = LegalIdentity(
+      organizationId: 'org-2',
+      displayName: 'Ferme de Dubréka',
+    );
+
+    test('les mentions obligatoires absentes s’impriment « Xxxxx »', () {
+      final lines = issuerLines(bare);
+      expect(lines, contains('Xxxxx'));
+      expect(lines, contains('NIF : Xxxxx'));
+      expect(lines, contains('RCCM : Xxxxx'));
+    });
+
+    test('une mention facultative absente disparaît', () {
+      expect(issuerLines(bare), hasLength(3));
+    });
+
+    for (final kind in DocumentKind.values) {
+      test('${kind.name} : la pièce se rend quand même', () async {
+        final bytes = await buildDocumentPdf(
+          BusinessDocument(
+            kind: kind,
+            number: '${kind.prefix}-2026-000013',
+            issuedOn: DateTime(2026, 9, 24),
+            issuer: bare,
+            farmName: 'Ferme B',
+            lines: const <DocumentLine>[DocumentLine(designation: 'Œufs')],
+          ),
+        );
+        expectPdf(bytes);
+      });
+    }
+  });
+
   group('Mise en forme', () {
     test('les montants se groupent par trois, sans décimale', () {
       expect(formatDocumentAmount(3840000, 'GNF'), '3 840 000 GNF');

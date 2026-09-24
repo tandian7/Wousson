@@ -75,8 +75,11 @@ class CollectionDay {
 ///
 /// C'est ce qui permet a l'ecran de le dire AVANT la saisie plutot que de
 /// laisser compter pour rien.
-final collectionOnDayProvider =
-    FutureProvider.family<EggCollection?, CollectionDay>((ref, query) {
+///
+/// `autoDispose`, comme [todayCollectionProvider] : relue a chaque ouverture
+/// d'ecran, jamais reprise d'une visite precedente (ADR-030).
+final collectionOnDayProvider = FutureProvider.autoDispose
+    .family<EggCollection?, CollectionDay>((ref, query) {
       // Depend des collectes recentes pour se recalculer apres une saisie :
       // sans cela, l'ecran continuerait d'inviter a saisir un jour deja
       // enregistre.
@@ -89,11 +92,12 @@ final collectionOnDayProvider =
 
 /// Collecte du jour courant. Raccourci pour les ecrans qui ne proposent pas
 /// de choisir une date, l'Activite du gestionnaire, notamment.
-final todayCollectionProvider = FutureProvider.family<EggCollection?, String>((
-  ref,
-  farmId,
-) {
-  return ref.watch(
-    collectionOnDayProvider(CollectionDay(farmId, DateTime.now())).future,
-  );
-});
+///
+/// `autoDispose` : la carte du jour de Ponte relit Supabase a chaque
+/// ouverture (ADR-030).
+final todayCollectionProvider = FutureProvider.autoDispose
+    .family<EggCollection?, String>((ref, farmId) {
+      return ref.watch(
+        collectionOnDayProvider(CollectionDay(farmId, DateTime.now())).future,
+      );
+    });

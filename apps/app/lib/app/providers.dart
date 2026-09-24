@@ -3,10 +3,12 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../core/auth/auth_repository.dart';
 import '../core/auth/supabase_auth_repository.dart';
+import '../core/identity/demo_organization.dart';
 import '../core/identity/user_context.dart';
 import '../core/identity/user_context_repository.dart';
 import '../core/permissions/access_control.dart';
 import '../core/permissions/access_scope.dart';
+import '../features/demo/data/demo_repository.dart';
 import '../features/farms/data/farms_repository.dart';
 import '../features/farms/domain/farm.dart';
 import '../features/finance/data/finance_repository.dart';
@@ -16,6 +18,7 @@ import '../features/livestock/data/livestock_repository.dart';
 import '../features/livestock/data/mortality_causes_repository.dart';
 import '../features/onboarding/data/signup_repository.dart';
 import '../features/production/data/collections_repository.dart';
+import '../features/production/data/production_live_feed.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/profile/domain/user_profile.dart';
 
@@ -106,10 +109,54 @@ final signupRepositoryProvider = Provider<SignupRepository>((ref) {
   return SupabaseSignupRepository(ref.watch(supabaseClientProvider));
 });
 
-final userContextProvider = FutureProvider<UserContext>((ref) async {
+/// Contexte tel que `current_user_context()` le rend : l'organisation
+/// reelle du compte, hors demonstration.
+final serverUserContextProvider = FutureProvider<UserContext>((ref) async {
   final user = ref.watch(authUserProvider).value;
   if (user == null) return const UserContext.signedOut();
   return ref.watch(userContextRepositoryProvider).resolve();
+});
+
+// --- Demonstration (ADR-025) --------------------------------------------------
+
+final demoRepositoryProvider = Provider<DemoRepository>((ref) {
+  return DemoRepository(ref.watch(supabaseClientProvider));
+});
+
+/// L'organisation de demonstration, si le projet en a une.
+final demoOrganizationProvider = FutureProvider<DemoOrganization?>((ref) async {
+  final user = ref.watch(authUserProvider).value;
+  if (user == null) return null;
+  return ref.watch(demoRepositoryProvider).find();
+});
+
+/// Visite en cours de la demonstration.
+///
+/// EN MEMOIRE, comme le choix de ferme : on y entre par un geste, on en
+/// sort par un geste, et changer de compte la referme.
+class DemoMode extends Notifier<bool> {
+  @override
+  bool build() {
+    ref.watch(authUserProvider.select((user) => user.value?.id));
+    return false;
+  }
+
+  void enter() => state = true;
+
+  void leave() => state = false;
+}
+
+final demoModeProvider = NotifierProvider<DemoMode, bool>(DemoMode.new);
+
+/// Contexte courant : celui du serveur, ou celui de la demonstration
+/// pendant une visite. Tout ce qui lit l'organisation, le role et les
+/// fermes passe par lui.
+final userContextProvider = FutureProvider<UserContext>((ref) async {
+  final server = await ref.watch(serverUserContextProvider.future);
+  if (server.isSignedOut || !ref.watch(demoModeProvider)) return server;
+
+  final demo = await ref.watch(demoOrganizationProvider.future);
+  return demo == null ? server : UserContext.demo(server, demo);
 });
 
 /// Perimetre d'acces, derive du contexte serveur.
@@ -143,7 +190,9 @@ final accessibleFarmsProvider = FutureProvider<List<Farm>>((ref) async {
   final context = await ref.watch(userContextProvider.future);
   if (!context.isOrganizationMember) return const <Farm>[];
 
-  return ref.watch(farmsRepositoryProvider).accessibleFarms();
+  return ref
+      .watch(farmsRepositoryProvider)
+      .accessibleFarms(context.organizationId!);
 });
 
 /// Ferme sur laquelle on travaille.
@@ -202,6 +251,10 @@ final livestockRepositoryProvider = Provider<LivestockRepository>((ref) {
 
 final collectionsRepositoryProvider = Provider<CollectionsRepository>((ref) {
   return CollectionsRepository(ref.watch(supabaseClientProvider));
+});
+
+final productionLiveFeedProvider = Provider<ProductionLiveFeed>((ref) {
+  return ProductionLiveFeed(ref.watch(supabaseClientProvider));
 });
 
 final mortalityCausesRepositoryProvider = Provider<MortalityCausesRepository>((

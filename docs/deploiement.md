@@ -561,6 +561,21 @@ publie pas.
 action délibérée, et elle précède toujours la fusion vers `main` : une
 migration commitée mais absente de la base rend `main` rouge.
 
+### La démonstration se tient seule (ADR-025)
+
+La migration `organisation_de_demonstration` crée la ferme de démonstration,
+la remplit depuis trois mois et programme la tâche `wousson-demo-daily`
+(`pg_cron`, 00 h 15 à Conakry). Rien d'autre à faire. Pour vérifier qu'elle
+tourne :
+
+```sql
+select status, return_message, start_time
+from cron.job_run_details order by start_time desc limit 5;
+```
+
+Une nuit manquée se rattrape à la suivante. Pour rattraper tout de suite :
+`select app.demo_fill();`.
+
 ## 8. Ce qui reste ouvert
 
 **Les tests de bout en bout visent le projet hébergé.** Ils exigent le jeu

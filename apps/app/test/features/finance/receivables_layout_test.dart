@@ -128,6 +128,8 @@ class FakeFinanceRepository implements FinanceRepository {
     String farmId, {
     int limit = 100,
     DateTime? month,
+    DateTime? from,
+    DateTime? to,
   }) async => const <Sale>[];
 
   @override

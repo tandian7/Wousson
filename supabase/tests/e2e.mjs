@@ -141,7 +141,7 @@ async function main() {
   );
 
   // Le contexte doit dire exactement ce que RLS accorde.
-  const visibleFarms = await api('farms?select=id', managerToken);
+  const visibleFarms = await api('farms?select=id&organization_id=neq.de300000-0000-4000-8000-000000000001', managerToken);
   expectEqual(
     'les fermes du contexte sont exactement celles que RLS laisse voir',
     [...ctx.farm_ids].sort().join(','),
@@ -339,7 +339,7 @@ async function main() {
 
   // Le coeur de l'ADR-004, verifie sur un compte reel.
   for (const table of ['egg_collections', 'expenses', 'sales', 'livestock_events']) {
-    const rows = await api(`${table}?select=id`, platformToken);
+    const rows = await api(`${table}?select=id&organization_id=neq.de300000-0000-4000-8000-000000000001`, platformToken);
     expectEqual(`son statut ne lui ouvre pas ${table}`, rows.body.length, 0);
   }
 

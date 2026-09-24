@@ -20,10 +20,8 @@ import 'collection_providers.dart';
 /// la journee. Repartir de zero l'obligerait a tout recompter de tete et
 /// produirait une seconde erreur pour en corriger une premiere.
 ///
-/// AUCUN BOUTON DE SUPPRESSION, et ce n'est pas un oubli. Une collecte ne
-/// s'efface pas : `egg_collections` n'a aucune policy `delete`, et un jour
-/// de production qui disparaitrait laisserait un trou dans le taux de ponte
-/// que personne ne saurait expliquer six mois plus tard.
+/// L'effacement d'une collecte qui n'aurait pas du exister est a cote,
+/// sur la ligne de l'historique (ADR-028).
 class CorrectCollectionSheet extends ConsumerStatefulWidget {
   const CorrectCollectionSheet({
     required this.collection,

@@ -54,39 +54,45 @@ class _FinanceBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final query = InsightsQuery(farmId, ref.watch(periodWindowProvider));
+    final query = InsightsQuery(farmId, ref.watch(focusedWindowProvider));
     final metrics = ref.watch(financeMetricsProvider(query));
 
-    return RefreshIndicator(
-      // Le geste de rafraichissement est le seul moyen de revoir ce qu'un
-      // autre appareil a saisi : l'application ne tient aucun miroir local
-      // (ADR-008).
-      onRefresh: () async {
-        ref
-          ..invalidate(financeMetricsProvider(query))
-          ..invalidate(receivablesProvider(farmId));
-        await ref.read(financeMetricsProvider(query).future);
-      },
-      child: ListView(
-        padding: const EdgeInsets.all(WoussonSpacing.lg),
-        children: <Widget>[
-          const PeriodSelector(),
-          const SizedBox(height: WoussonSpacing.md),
-          metrics.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: WoussonSpacing.xl),
-              child: WoussonLoader.inline(),
+    return Column(
+      children: <Widget>[
+        const PeriodFilterBar(),
+        Expanded(
+          child: RefreshIndicator(
+            // Le geste de rafraichissement est le seul moyen de revoir ce qu'un
+            // autre appareil a saisi : l'application ne tient aucun miroir local
+            // (ADR-008).
+            onRefresh: () async {
+              ref
+                ..invalidate(financeMetricsProvider(query))
+                ..invalidate(receivablesProvider(farmId));
+              await ref.read(financeMetricsProvider(query).future);
+            },
+            child: ListView(
+              padding: const EdgeInsets.all(WoussonSpacing.lg),
+              children: <Widget>[
+                metrics.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: WoussonSpacing.xl),
+                    child: WoussonLoader.inline(),
+                  ),
+                  error: (error, _) => WoussonErrorState(
+                    title: context.l10n.finUnavailableTitle,
+                    description: context.l10n.finUnavailableDescription,
+                    details: '$error',
+                    onRetry: () =>
+                        ref.invalidate(financeMetricsProvider(query)),
+                  ),
+                  data: (rows) => _Indicators(farmId: farmId, rows: rows),
+                ),
+              ],
             ),
-            error: (error, _) => WoussonErrorState(
-              title: context.l10n.finUnavailableTitle,
-              description: context.l10n.finUnavailableDescription,
-              details: '$error',
-              onRetry: () => ref.invalidate(financeMetricsProvider(query)),
-            ),
-            data: (rows) => _Indicators(farmId: farmId, rows: rows),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -279,11 +279,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         ],
       },
       {
-        title: 'Si le bouton refuse d’imprimer',
+        title: 'Si la pièce porte « Xxxxx »',
         body: [
-          'Il nomme ce qui manque à l’en-tête : raison sociale, NIF, RCCM ' +
-            'ou adresse. Ces mentions sont saisies par Wousson, pas dans ' +
-            'l’application : demandez-les-nous.',
+          'Il manque une mention à l’en-tête : raison sociale, NIF, RCCM ' +
+            'ou adresse. La pièce sort quand même, marquée « Mentions ' +
+            'légales incomplètes ». Ces mentions sont saisies par Wousson, ' +
+            'pas dans l’application : demandez-les-nous.',
         ],
       },
     ],

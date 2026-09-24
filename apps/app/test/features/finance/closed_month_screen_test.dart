@@ -155,8 +155,18 @@ class FakeFinanceRepository implements FinanceRepository {
     String farmId, {
     int limit = 100,
     DateTime? month,
+    DateTime? from,
+    DateTime? to,
     ExpenseScope scope = ExpenseScope.all,
   }) async => rows.where(scope.admits).toList();
+
+  @override
+  Future<List<CurrencyTotal>> expenseTotals(
+    String farmId, {
+    required DateTime from,
+    required DateTime to,
+    ExpenseScope scope = ExpenseScope.all,
+  }) async => const <CurrencyTotal>[];
 
   @override
   Future<ClosureCalendar> closures(String farmId) async => calendar;

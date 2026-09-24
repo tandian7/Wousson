@@ -1,4 +1,5 @@
 import '../permissions/roles.dart';
+import 'demo_organization.dart';
 
 /// Contexte de l'utilisateur courant, tel que le serveur le resout.
 ///
@@ -28,6 +29,7 @@ class UserContext {
     this.farmIds = const <String>{},
     this.legalPending = false,
     this.canCreateOrganization = false,
+    this.isDemo = false,
   });
 
   /// Aucune session. Etat initial et etat apres deconnexion.
@@ -46,7 +48,28 @@ class UserContext {
       memberSince = null,
       farmIds = const <String>{},
       legalPending = false,
-      canCreateOrganization = false;
+      canCreateOrganization = false,
+      isDemo = false;
+
+  /// La visite de la demonstration (ADR-025) : le compte du visiteur, dans
+  /// l'organisation de demo, avec le role du responsable. Ses permissions
+  /// se reduisent a la lecture dans `AccessControl`.
+  factory UserContext.demo(UserContext visitor, DemoOrganization demo) =>
+      UserContext(
+        userId: visitor.userId,
+        email: visitor.email,
+        fullName: visitor.fullName,
+        isPlatformAdmin: false,
+        organizationId: demo.id,
+        organizationName: demo.name,
+        organizationCurrency: demo.currency,
+        role: OrgRole.farmManager,
+        status: MemberStatus.active,
+        farmIds: demo.farmIds,
+        // Une nouvelle version des conditions s'accepte avant de visiter.
+        legalPending: visitor.legalPending,
+        isDemo: true,
+      );
 
   /// Lit la reponse de `public.current_user_context()`.
   ///
@@ -115,6 +138,9 @@ class UserContext {
   /// Compte sans aucune appartenance, quel qu'en soit le statut : il peut
   /// creer son organisation. Un membre suspendu, lui, ne le peut pas.
   final bool canCreateOrganization;
+
+  /// Visite de la demonstration, et non appartenance reelle.
+  final bool isDemo;
 
   // --- Les trois etats possibles ----------------------------------------
   //

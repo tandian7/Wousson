@@ -212,10 +212,11 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     articles: [
       {
         slug: 'piece-refusee',
-        question: 'The button refuses to print my invoice',
+        question: 'My invoice shows “Xxxxx”',
         answer: [
-          'It names what is missing from the header: registered name, tax ' +
-            'number, trade register number or address.',
+          'A header detail is missing: registered name, tax number, trade ' +
+            'register number or address. The document still prints, marked ' +
+            '“Incomplete legal details”.',
           'This information is entered by Wousson, not in the app: ask us ' +
             'for it.',
         ],

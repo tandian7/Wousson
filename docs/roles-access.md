@@ -103,7 +103,7 @@ le responsable attribue à chaque membre, lui compris :
 
 | Bloc | Gestes |
 | --- | --- |
-| Collecte et cheptel | collecte, mortalité, mise en ponte, réforme, transfert |
+| Collecte et cheptel | collecte, mortalité, mise en ponte, réforme, transfert ; effacer une collecte ou une mortalité |
 | Aliment et stocks | entrée, sortie, perte, inventaire |
 | Ventes et encaissements | vente, encaissement, confirmation |
 | Dépenses | dépense, confirmation |
@@ -113,6 +113,11 @@ quatre blocs, ce qu'est tout gestionnaire après la migration. Le rôle garde
 la lecture et la décision : gérer les membres et leurs blocs, clôturer un
 mois, l'abonnement et les réglages restent au responsable. Les blocs portent
 sur l'écriture seulement : tout membre actif lit les données de ses fermes.
+
+Une exception : effacer une collecte ou une mortalité, mois ouvert, reste aussi
+au responsable par son rôle. Il ne saisit pas, mais il nettoie ce qu'un membre
+a mal saisi, et `audit_log` garde ce qui a été effacé
+([ADR-028](architecture/ADR-028-effacer-une-collecte-ou-une-mortalite.md)).
 
 En base, un bloc s'éprouve par `app.has_duty(organization_id, duty)`, jamais
 en lisant `om.role` ou `om.duties` dans une fonction.
@@ -196,7 +201,7 @@ access.can('finance.read');
 access.can('users.manage');
 ```
 
-Permissions type : `production.read|create|update|delete`, `livestock.read|movement.create|mortality.create|laying_start.create`, `inventory.read|create|update`, `finance.read|create|approve|close`, `users.manage`, `billing.manage`.
+Permissions type : `production.read|create|update|delete`, `livestock.read|movement.create|mortality.create|mortality.delete|laying_start.create`, `inventory.read|create|update`, `finance.read|create|approve|close`, `users.manage`, `billing.manage`.
 
 `livestock.laying_start.create` a sa clé propre plutôt que de se ranger sous `livestock.mortality.create`, qui est pourtant déjà au gestionnaire seul : deux gestes sous une même clé bougeraient ensemble le jour où l'un des deux bouge ([ADR-021](architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md)).
 

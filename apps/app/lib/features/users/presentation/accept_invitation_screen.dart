@@ -233,7 +233,7 @@ class _AcceptInvitationScreenState
       // Le contexte change : nouvelle organisation, nouveau role, nouveau
       // perimetre. Le routeur suivra tout seul.
       ref
-        ..invalidate(userContextProvider)
+        ..invalidate(serverUserContextProvider)
         ..invalidate(userProfileProvider);
 
       if (!mounted) return;

@@ -351,11 +351,12 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
             'numéro.',
         },
         {
-          title: 'Rien ne s’imprime sans émetteur identifiable',
+          title: 'Une pièce incomplète le dit',
           body:
             'Tant que l’organisation n’a pas sa raison sociale, son NIF, ' +
-            'son RCCM et son adresse, l’application refuse d’émettre et ' +
-            'nomme ce qui manque. Ces mentions sont saisies par Wousson.',
+            'son RCCM et son adresse, la pièce sort avec « Xxxxx » à la ' +
+            'place et la mention « Mentions légales incomplètes ». Ces ' +
+            'mentions sont saisies par Wousson.',
         },
         {
           title: 'C’est le gestionnaire qui émet',

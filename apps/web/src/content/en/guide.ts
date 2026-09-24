@@ -222,11 +222,12 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         ],
       },
       {
-        title: 'If the button refuses to print',
+        title: 'If the document shows “Xxxxx”',
         body: [
-          'It names what is missing from the header: registered name, tax ' +
-            'number, trade register number or address. These details are ' +
-            'entered by Wousson, not in the app: ask us for them.',
+          'A header detail is missing: registered name, tax number, trade ' +
+            'register number or address. The document still prints, marked ' +
+            '“Incomplete legal details”. These details are entered by ' +
+            'Wousson, not in the app: ask us for them.',
         ],
       },
     ],

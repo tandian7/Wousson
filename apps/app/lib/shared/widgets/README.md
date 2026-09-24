@@ -24,6 +24,7 @@ Un ecran choisit un composant et un etat. Il ne restyle jamais.
 | `WoussonCounter` | saisie de terrain sans clavier | cibles de 56 px, bornes |
 | `WoussonDateField` | le jour de ce qu on saisit | passe ouvert, jamais demain |
 | `WoussonUnitField` | choisir une unite de mesure | liste proposee, valeur hors liste conservee |
+| `WoussonFilterBar` | filtres fixes en haut d un ecran, `WoussonFilterPill` par filtre | par defaut, actif ; croix de remise a zero si un filtre est actif |
 | `WoussonSiteLink` | ouvrir une page du site public | normal, en cours, echec |
 | `WoussonLanguageMenu` | changer de langue avant la connexion | coin des ecrans d accueil, jamais dans l application connectee |
 | `WoussonLogo` | la marque | voir `brand/` |

@@ -48,12 +48,17 @@ class FinanceRepository {
   /// besoin, et une liste plafonnee a cent lignes ne repond pas de la meme
   /// facon selon l'activite de la ferme.
   ///
+  /// [from] et [to] bornent la lecture a la periode choisie, bornes
+  /// incluses, sur la date metier.
+  ///
   /// [scope] filtre cote serveur : filtrer les cent dernieres lignes en
   /// cacherait de plus anciennes.
   Future<List<Expense>> expenses(
     String farmId, {
     int limit = 100,
     DateTime? month,
+    DateTime? from,
+    DateTime? to,
     ExpenseScope scope = ExpenseScope.all,
   }) async {
     var query = _client
@@ -72,13 +77,42 @@ class FinanceRepository {
       final bounds = _monthBounds(month);
       query = query.gte('incurred_on', bounds.$1).lte('incurred_on', bounds.$2);
     }
+    if (from != null) query = query.gte('incurred_on', asDate(from));
+    if (to != null) query = query.lte('incurred_on', asDate(to));
 
     final rows = await query
         .order('incurred_on', ascending: false)
         .order('created_at', ascending: false)
-        .limit(month == null ? limit : 1000);
+        .limit(month == null && from == null ? limit : 1000);
 
     return rows.map(Expense.fromRow).toList(growable: false);
+  }
+
+  /// Depenses confirmees de la periode, par devise, pour [scope].
+  ///
+  /// Calculees par PostgreSQL, pas additionnees ici : la liste est
+  /// plafonnee, le total ne doit pas l'etre. Pour [ExpenseScope.all], le
+  /// chiffre egale celui de `finance_by_period`, et un test base le
+  /// verifie.
+  Future<List<CurrencyTotal>> expenseTotals(
+    String farmId, {
+    required DateTime from,
+    required DateTime to,
+    ExpenseScope scope = ExpenseScope.all,
+  }) async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'expense_totals',
+      params: <String, Object?>{
+        'p_farm_id': farmId,
+        'p_from': asDate(from),
+        'p_to': asDate(to),
+        'p_scope': scope.wireName,
+      },
+    );
+    return rows
+        .cast<Map<String, dynamic>>()
+        .map(CurrencyTotal.fromRow)
+        .toList(growable: false);
   }
 
   /// Premier et dernier jour du mois, au format attendu par PostgreSQL.
@@ -302,6 +336,8 @@ class FinanceRepository {
     String farmId, {
     int limit = 100,
     DateTime? month,
+    DateTime? from,
+    DateTime? to,
   }) async {
     var query = _client.from('sales').select().eq('farm_id', farmId);
 
@@ -309,11 +345,13 @@ class FinanceRepository {
       final bounds = _monthBounds(month);
       query = query.gte('occurred_on', bounds.$1).lte('occurred_on', bounds.$2);
     }
+    if (from != null) query = query.gte('occurred_on', asDate(from));
+    if (to != null) query = query.lte('occurred_on', asDate(to));
 
     final rows = await query
         .order('occurred_on', ascending: false)
         .order('created_at', ascending: false)
-        .limit(month == null ? limit : 1000);
+        .limit(month == null && from == null ? limit : 1000);
 
     return rows.map(Sale.fromRow).toList(growable: false);
   }

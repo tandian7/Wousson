@@ -8,6 +8,7 @@ import 'package:wousson/shared/widgets/wousson_button.dart';
 import 'package:wousson/shared/widgets/wousson_card.dart';
 import 'package:wousson/shared/widgets/wousson_empty_state.dart';
 import 'package:wousson/shared/widgets/wousson_error_state.dart';
+import 'package:wousson/shared/widgets/wousson_filter_bar.dart';
 import 'package:wousson/shared/widgets/wousson_list_row.dart';
 import 'package:wousson/shared/widgets/wousson_loader.dart';
 import 'package:wousson/shared/widgets/wousson_notification.dart';
@@ -519,6 +520,46 @@ void main() {
       );
 
       expect(find.text('Réessayer'), findsNothing);
+    });
+  });
+
+  group('WoussonFilterBar', () {
+    testWidgets('sans rien a effacer, la croix n apparait pas', (tester) async {
+      await tester.pumpWidget(
+        host(
+          WoussonFilterBar(
+            filters: <Widget>[WoussonFilterPill(label: 'Mois', onTap: () {})],
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.close), findsNothing);
+    });
+
+    testWidgets('la croix remet a zero', (tester) async {
+      var resets = 0;
+      await tester.pumpWidget(
+        host(
+          WoussonFilterBar(
+            filters: <Widget>[WoussonFilterPill(label: 'Mois', onTap: () {})],
+            onReset: () => resets++,
+            resetTooltip: 'Effacer les filtres',
+          ),
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.close));
+      expect(resets, 1);
+    });
+
+    testWidgets('une pastille dit sa valeur et ouvre son choix', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        host(WoussonFilterPill(label: 'Pondeuses', onTap: () => taps++)),
+      );
+      expect(find.byIcon(Icons.arrow_drop_down), findsOneWidget);
+      await tester.tap(find.text('Pondeuses'));
+      expect(taps, 1);
     });
   });
 }

@@ -925,6 +925,61 @@ class AppLocalizationsFr extends AppLocalizations {
   String get periodThisYear => 'Cette année';
 
   @override
+  String get periodPrevious => 'Période précédente';
+
+  @override
+  String get periodNext => 'Période suivante';
+
+  @override
+  String get liveOn => 'En direct';
+
+  @override
+  String get liveInterrupted => 'Direct interrompu';
+
+  @override
+  String get liveInterruptedHint =>
+      'Mise à jour en direct interrompue : les chiffres affichés peuvent dater. Ils se rattrapent dès le retour du réseau, ou en tirant vers le bas.';
+
+  @override
+  String get periodFilterTitle => 'Période';
+
+  @override
+  String get periodShortcuts => 'Raccourcis';
+
+  @override
+  String get periodShowBy => 'Afficher par';
+
+  @override
+  String get periodLastMonth => 'Mois dernier';
+
+  @override
+  String get periodLastYear => 'Année dernière';
+
+  @override
+  String periodYearLabel(int year) {
+    return 'Année $year';
+  }
+
+  @override
+  String get filtersReset => 'Effacer les filtres';
+
+  @override
+  String get filterCategoryTitle => 'Catégorie';
+
+  @override
+  String get finTotalConfirmed => 'Total confirmé de la période';
+
+  @override
+  String get finTotalNone => 'Rien de confirmé';
+
+  @override
+  String get finTotalLoading => 'Calcul du total…';
+
+  @override
+  String get finTotalUnavailable =>
+      'Total indisponible : tirez vers le bas pour réessayer.';
+
+  @override
   String get metricNotComputed => 'Non calculé';
 
   @override
@@ -1072,6 +1127,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prodSaveCorrection => 'Enregistrer la correction';
 
   @override
+  String get entryDelete => 'Supprimer';
+
+  @override
+  String get entryDeleteIrreversible =>
+      'Elle disparaît de l’historique et de tous les calculs. Le journal garde qui l’a supprimée et ce qu’elle contenait. Cela ne se défait pas.';
+
+  @override
+  String prodDeleteQuestion(String date) {
+    return 'Supprimer la collecte du $date ?';
+  }
+
+  @override
+  String get prodDeleteFailedAction => 'La collecte n’a pas été supprimée.';
+
+  @override
+  String get prodDeleted => 'Collecte supprimée.';
+
+  @override
+  String lsMortalityDeleteQuestion(String date, String count) {
+    return 'Supprimer la mortalité du $date ($count) ?';
+  }
+
+  @override
+  String get lsMortalityDeleteFailedAction =>
+      'La mortalité n’a pas été supprimée.';
+
+  @override
+  String get lsMortalityDeleted =>
+      'Mortalité supprimée : l’effectif est recalculé.';
+
+  @override
   String get prodHistoryUnavailableTitle => 'Historique indisponible';
 
   @override
@@ -1163,7 +1249,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prodTrend => 'Évolution';
 
   @override
-  String get prodEggsPerPeriod => 'Œufs par période';
+  String get prodEggsPerDay => 'Œufs par jour';
+
+  @override
+  String get prodEggsPerMonth => 'Œufs par mois';
 
   @override
   String get prodSeeDaily => 'Voir le détail jour par jour';
@@ -2064,9 +2153,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get finSaveConfirm => 'Enregistrer et confirmer';
-
-  @override
-  String get finExpLoading => 'Chargement des dépenses';
 
   @override
   String get finExpUnavailableTitle => 'Dépenses indisponibles';
@@ -3246,8 +3332,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune organisation rattachée à ce compte : il n’y a pas d’émetteur à inscrire sur la pièce.';
 
   @override
+  String get docIncompleteMentions => 'Mentions légales incomplètes';
+
+  @override
   String docMissingMentions(String items) {
-    return 'Pièce non émise : il manque $items à la fiche de l’entreprise. Demandez à Wousson de compléter ces mentions, sans lesquelles le document n’est pas opposable.';
+    return 'Pièce émise sans $items : « Xxxxx » figure à la place. Demandez à Wousson de compléter la fiche de l’entreprise : sans ces mentions, le document n’est pas opposable.';
   }
 
   @override
@@ -3864,4 +3953,24 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get signInShowcaseLabel => 'Aperçu de l’application Wousson';
+
+  @override
+  String get demoEnter => 'Voir la démonstration';
+
+  @override
+  String get demoHint =>
+      'Taux de ponte, coût par alvéole, marge du mois : voyez ce que Wousson calcule sur une ferme qui tourne depuis des mois.';
+
+  @override
+  String get demoBannerTitle => 'Ferme de démonstration';
+
+  @override
+  String get demoBannerMessage =>
+      'Ces chiffres ne sont pas les vôtres. Vous pouvez tout consulter, rien modifier.';
+
+  @override
+  String get demoLeave => 'Revenir à ma ferme';
+
+  @override
+  String get demoLeaveNoOrganization => 'Quitter la démonstration';
 }

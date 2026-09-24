@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../insights/domain/period.dart';
+import '../../insights/presentation/insights_providers.dart' show InsightsQuery;
 import '../data/finance_repository.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -11,26 +13,63 @@ final expensesProvider = FutureProvider.family<List<Expense>, ExpenseListQuery>(
   (ref, query) {
     return ref
         .watch(financeRepositoryProvider)
-        .expenses(query.farmId, scope: query.scope);
+        .expenses(
+          query.farmId,
+          from: query.window.from,
+          to: query.window.to,
+          scope: query.scope,
+        );
   },
 );
 
+/// Total confirme de la periode et du filtre, par devise.
+final expenseTotalsProvider =
+    FutureProvider.family<List<CurrencyTotal>, ExpenseListQuery>((ref, query) {
+      return ref
+          .watch(financeRepositoryProvider)
+          .expenseTotals(
+            query.farmId,
+            from: query.window.from,
+            to: query.window.to,
+            scope: query.scope,
+          );
+    });
+
 @immutable
 class ExpenseListQuery {
-  const ExpenseListQuery(this.farmId, [this.scope = ExpenseScope.all]);
+  const ExpenseListQuery(
+    this.farmId,
+    this.window, [
+    this.scope = ExpenseScope.all,
+  ]);
 
   final String farmId;
+  final PeriodWindow window;
   final ExpenseScope scope;
 
   @override
   bool operator ==(Object other) =>
       other is ExpenseListQuery &&
       other.farmId == farmId &&
+      other.window == window &&
       other.scope == scope;
 
   @override
-  int get hashCode => Object.hash(farmId, scope);
+  int get hashCode => Object.hash(farmId, window, scope);
 }
+
+/// Ventes de la periode choisie.
+///
+/// A COTE DE [salesProvider], qui reste sans periode : les creances en ont
+/// besoin, et une facture impayee de mars l'est encore en juin.
+final periodSalesProvider = FutureProvider.family<List<Sale>, InsightsQuery>((
+  ref,
+  query,
+) {
+  return ref
+      .watch(financeRepositoryProvider)
+      .sales(query.farmId, from: query.window.from, to: query.window.to);
+});
 
 /// Ventes d'une ferme.
 final salesProvider = FutureProvider.family<List<Sale>, String>((ref, farmId) {
