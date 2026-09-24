@@ -1,6 +1,6 @@
 # ADR-025 : Une organisation de démonstration, en lecture seule
 
-**Statut** : acceptée
+**Statut** : remplacée par [ADR-031](ADR-031-pas-de-demonstration.md), le jour de son déploiement
 **Date** : 2026-09-23
 **Remplace** : rien
 **Liée à** : [ADR-002](ADR-002-multi-tenancy-rls.md), [ADR-003](ADR-003-evenements-source-de-verite.md), [ADR-010](ADR-010-suivi-par-periode.md), [ADR-012](ADR-012-alertes-calculees-a-la-demande.md), [ADR-023](ADR-023-inscription-en-libre-service.md)

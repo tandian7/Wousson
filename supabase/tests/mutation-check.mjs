@@ -9,7 +9,6 @@ import { run } from './rls.test.mjs';
 import { run as runParity } from './permission-parity.mjs';
 import { run as runPeriod } from './period-tracking.test.mjs';
 import { run as runCategories } from './categories.test.mjs';
-import { run as runDemo } from './demonstration.test.mjs';
 import { run as runEffacement } from './effacement.test.mjs';
 
 const MUTATIONS = [
@@ -84,13 +83,6 @@ const MUTATIONS = [
         and om.status = 'active'
         and cardinality(om.duties) > 0) $f$;`],
 
-  // ADR-025 : une policy de demonstration qui oublie la marque ouvre
-  // toutes les organisations a tous les comptes.
-  ['démonstration : la lecture oublie is_demo',
-   `create or replace function app.is_demo_org(p_organization_id uuid)
-    returns boolean language sql stable security definer set search_path = ''
-    as $f$ select true $f$;`],
-
   // ADR-028 : seule une mortalite s'efface. Une policy qui oublie le type
   // laisserait effacer un arrivage, et l'effectif deviendrait negatif.
   ['effacement : la policy oublie le type mortalite',
@@ -141,7 +133,6 @@ for (const [label, sql] of MUTATIONS) {
     await runParity(c);
     await runPeriod(c);
     await runCategories(c);
-    await runDemo(c);
     await runEffacement(c);
     // report() imprime ; on veut juste le compte.
     const originalLog = console.log;

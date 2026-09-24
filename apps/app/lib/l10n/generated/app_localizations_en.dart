@@ -3927,24 +3927,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInShowcaseLabel => 'Preview of the Wousson app';
-
-  @override
-  String get demoEnter => 'See the demo';
-
-  @override
-  String get demoHint =>
-      'Laying rate, cost per tray, monthly margin: see what Wousson computes on a farm that has been running for months.';
-
-  @override
-  String get demoBannerTitle => 'Demo farm';
-
-  @override
-  String get demoBannerMessage =>
-      'These figures are not yours. You can look at everything and change nothing.';
-
-  @override
-  String get demoLeave => 'Back to my farm';
-
-  @override
-  String get demoLeaveNoOrganization => 'Leave the demo';
 }

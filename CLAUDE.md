@@ -146,7 +146,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-022](docs/architecture/ADR-022-deux-langues-francais-et-anglais.md) | Français par défaut, anglais en plus. Le compte porte la langue ; le site anglais vit sous `/en`, mêmes chemins |
 | [ADR-023](docs/architecture/ADR-023-inscription-en-libre-service.md) | Le client crée lui-même son compte et son organisation, en essai de quatorze jours. Aucun lien de courriel n'ouvre de session |
 | ~~[ADR-024](docs/architecture/ADR-024-le-responsable-peut-aussi-saisir.md)~~ | *Remplacée par l'ADR-027, avant tout déploiement.* Un drapeau pour que le responsable saisisse |
-| [ADR-025](docs/architecture/ADR-025-organisation-de-demonstration.md) | Une organisation de démonstration, lisible par tout compte, modifiable par aucun |
+| ~~[ADR-025](docs/architecture/ADR-025-organisation-de-demonstration.md)~~ | *Remplacée par l'ADR-031.* Une organisation de démonstration, lisible par tout compte |
 | [ADR-026](docs/architecture/ADR-026-ce-que-voit-l-equipe-wousson.md) | L'équipe voit le compte et l'usage, jamais la ferme. Le support s'accorde par le client, la suppression se demande |
 | [ADR-027](docs/architecture/ADR-027-le-responsable-distribue-les-gestes.md) | Le responsable attribue à chaque membre des blocs de gestes : collecte, stocks, ventes, dépenses. Le rôle garde la lecture et la décision |
 | [ADR-028](docs/architecture/ADR-028-effacer-une-collecte-ou-une-mortalite.md) | La collecte et la mortalité s’effacent réellement, mois ouvert, et `audit_log` garde ce qui a été effacé |
@@ -187,7 +187,7 @@ Ces contrôles existent parce qu'une divergence entre deux couches ne se voit pa
 
 *`sync-contract.mjs` en était un aussi. Il comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
 
-`npm run test:mutations` injecte onze failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
+`npm run test:mutations` injecte dix failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
 
 ## Vérifier
 

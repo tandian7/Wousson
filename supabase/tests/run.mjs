@@ -52,7 +52,7 @@ import { run as runLanguageTests } from './langue-du-compte.test.mjs';
 import { run as runDutyTests } from './blocs-de-gestes.test.mjs';
 import { run as runSignupTests } from './inscription.test.mjs';
 import { run as runPriceTests } from './prix-publies.test.mjs';
-import { run as runDemoTests } from './demonstration.test.mjs';
+import { run as runDemoTests } from './retrait-demonstration.test.mjs';
 import { run as runEffacementTests } from './effacement.test.mjs';
 import { run as runDirectTests } from './direct.test.mjs';
 

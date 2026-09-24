@@ -6973,42 +6973,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aperçu de l’application Wousson'**
   String get signInShowcaseLabel;
-
-  /// No description provided for @demoEnter.
-  ///
-  /// In fr, this message translates to:
-  /// **'Voir la démonstration'**
-  String get demoEnter;
-
-  /// No description provided for @demoHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Taux de ponte, coût par alvéole, marge du mois : voyez ce que Wousson calcule sur une ferme qui tourne depuis des mois.'**
-  String get demoHint;
-
-  /// No description provided for @demoBannerTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ferme de démonstration'**
-  String get demoBannerTitle;
-
-  /// No description provided for @demoBannerMessage.
-  ///
-  /// In fr, this message translates to:
-  /// **'Ces chiffres ne sont pas les vôtres. Vous pouvez tout consulter, rien modifier.'**
-  String get demoBannerMessage;
-
-  /// No description provided for @demoLeave.
-  ///
-  /// In fr, this message translates to:
-  /// **'Revenir à ma ferme'**
-  String get demoLeave;
-
-  /// No description provided for @demoLeaveNoOrganization.
-  ///
-  /// In fr, this message translates to:
-  /// **'Quitter la démonstration'**
-  String get demoLeaveNoOrganization;
 }
 
 class _AppLocalizationsDelegate

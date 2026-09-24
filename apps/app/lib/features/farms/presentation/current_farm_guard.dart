@@ -45,7 +45,7 @@ class CurrentFarmGuard extends ConsumerWidget {
         title: context.l10n.farmScopeUnavailableTitle,
         description: context.l10n.farmScopeUnavailableDescription,
         details: '$error',
-        onRetry: () => ref.invalidate(serverUserContextProvider),
+        onRetry: () => ref.invalidate(userContextProvider),
       ),
 
       data: (_) {

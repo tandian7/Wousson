@@ -1145,11 +1145,5 @@
   "signInNewHere": "New to Wousson?",
   "signInShowcaseTagline": "Follow your flock day by day",
   "signInShowcaseWeek": "Laying over the last 7 days",
-  "signInShowcaseLabel": "Preview of the Wousson app",
-  "demoEnter": "See the demo",
-  "demoHint": "Laying rate, cost per tray, monthly margin: see what Wousson computes on a farm that has been running for months.",
-  "demoBannerTitle": "Demo farm",
-  "demoBannerMessage": "These figures are not yours. You can look at everything and change nothing.",
-  "demoLeave": "Back to my farm",
-  "demoLeaveNoOrganization": "Leave the demo"
+  "signInShowcaseLabel": "Preview of the Wousson app"
 }

@@ -11,9 +11,8 @@ import '../domain/farm.dart';
 /// les fermes de son organisation, les autres roles uniquement celles ou
 /// ils sont rattaches.
 ///
-/// LE FILTRE `organization_id` N'EST PAS UNE PROTECTION. Tout compte lit
-/// aussi la ferme de demonstration (ADR-025) : sans lui, elle se glisserait
-/// dans la liste des fermes de chaque client.
+/// LE FILTRE `organization_id` N'EST PAS UNE PROTECTION. Il borne la liste a
+/// l'organisation courante ; RLS reste ce qui isole.
 class FarmsRepository {
   const FarmsRepository(this._client);
 

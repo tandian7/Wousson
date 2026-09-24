@@ -2250,11 +2250,5 @@
   "signInNewHere": "Nouveau sur Wousson ?",
   "signInShowcaseTagline": "Suivez votre élevage au quotidien",
   "signInShowcaseWeek": "Ponte des 7 derniers jours",
-  "signInShowcaseLabel": "Aperçu de l’application Wousson",
-  "demoEnter": "Voir la démonstration",
-  "demoHint": "Taux de ponte, coût par alvéole, marge du mois : voyez ce que Wousson calcule sur une ferme qui tourne depuis des mois.",
-  "demoBannerTitle": "Ferme de démonstration",
-  "demoBannerMessage": "Ces chiffres ne sont pas les vôtres. Vous pouvez tout consulter, rien modifier.",
-  "demoLeave": "Revenir à ma ferme",
-  "demoLeaveNoOrganization": "Quitter la démonstration"
+  "signInShowcaseLabel": "Aperçu de l’application Wousson"
 }
