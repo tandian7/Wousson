@@ -16,9 +16,11 @@ export async function run(client) {
   group('Retrait de la démonstration (ADR-031)');
 
   expectEqual(
-    'aucune organisation marquee demonstration',
-    await one(client,
-      'select count(*)::int as n from public.organizations where is_demo'),
+    'la marque demonstration a quitte le schema',
+    await one(client, `
+      select count(*)::int as n from information_schema.columns
+      where table_schema = 'public' and table_name = 'organizations'
+        and column_name = 'is_demo'`),
     0,
   );
 
