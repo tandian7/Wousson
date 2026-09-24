@@ -25,13 +25,13 @@ export async function run(client) {
   expectEqual(
     'aucune ligne ne reste sous son identifiant',
     await one(client, `
-      select (select count(*) from public.organizations where id = $1)
-           + (select count(*) from public.farms where organization_id = $1)
-           + (select count(*) from public.egg_collections where organization_id = $1)
-           + (select count(*) from public.livestock_events where organization_id = $1)
-           + (select count(*) from public.expenses where organization_id = $1)
-           + (select count(*) from public.sales where organization_id = $1)
-           ::int as n`, [DEMO]),
+      select ((select count(*) from public.organizations where id = $1)
+            + (select count(*) from public.farms where organization_id = $1)
+            + (select count(*) from public.egg_collections where organization_id = $1)
+            + (select count(*) from public.livestock_events where organization_id = $1)
+            + (select count(*) from public.expenses where organization_id = $1)
+            + (select count(*) from public.sales where organization_id = $1)
+           )::int as n`, [DEMO]),
     0,
   );
 
