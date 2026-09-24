@@ -149,6 +149,9 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-025](docs/architecture/ADR-025-organisation-de-demonstration.md) | Une organisation de démonstration, lisible par tout compte, modifiable par aucun |
 | [ADR-026](docs/architecture/ADR-026-ce-que-voit-l-equipe-wousson.md) | L'équipe voit le compte et l'usage, jamais la ferme. Le support s'accorde par le client, la suppression se demande |
 | [ADR-027](docs/architecture/ADR-027-le-responsable-distribue-les-gestes.md) | Le responsable attribue à chaque membre des blocs de gestes : collecte, stocks, ventes, dépenses. Le rôle garde la lecture et la décision |
+| [ADR-028](docs/architecture/ADR-028-effacer-une-collecte-ou-une-mortalite.md) | La collecte et la mortalité s’effacent réellement, mois ouvert, et `audit_log` garde ce qui a été effacé |
+| [ADR-029](docs/architecture/ADR-029-piece-a-mentions-incompletes.md) | Une pièce s’émet même incomplète : « Xxxxx » à la place de la mention, et « Mentions légales incomplètes » sous l’en-tête |
+| [ADR-030](docs/architecture/ADR-030-ponte-en-direct.md) | L’écran Ponte écoute Realtime sur sa ferme et relit le serveur ; le message n’est qu’un signal, jamais une donnée affichée |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -156,7 +159,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 54 migrations : 27 tables, 5 vues calculées, 57 policies. Une migration appliquée ne se modifie pas |
+| `supabase/migrations/` | 55 migrations : 27 tables, 5 vues calculées, 69 policies. Une migration appliquée ne se modifie pas |
 | `supabase/tests/` | 867 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
@@ -184,7 +187,7 @@ Ces contrôles existent parce qu'une divergence entre deux couches ne se voit pa
 
 *`sync-contract.mjs` en était un aussi. Il comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
 
-`npm run test:mutations` injecte neuf failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
+`npm run test:mutations` injecte onze failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
 
 ## Vérifier
 

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/i18n/l10n.dart';
 import '../../features/billing/presentation/subscription_banner.dart';
+import '../../features/demo/presentation/demo_banner.dart';
 import '../../features/farms/presentation/farm_selector.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../shared/widgets/brand/wousson_logo.dart';
@@ -93,6 +94,7 @@ class AppShell extends ConsumerWidget {
     // ecran, dans les trois dispositions (ADR-023).
     final framed = Column(
       children: <Widget>[
+        const DemoBanner(),
         const SubscriptionBanner(),
         Expanded(child: child),
       ],

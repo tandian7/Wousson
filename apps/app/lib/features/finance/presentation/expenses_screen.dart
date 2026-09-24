@@ -10,14 +10,18 @@ import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_filter_bar.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
+import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
+import '../../insights/presentation/period_selector.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 import 'expense_sheet.dart';
 import 'finance_providers.dart';
+import 'period_total.dart';
 
 /// Depenses de la ferme.
 ///
@@ -57,82 +61,92 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
   @override
   Widget build(BuildContext context) {
     final farmId = widget.farmId;
-    final query = ExpenseListQuery(farmId, _scope);
+    final window = ref.watch(focusedWindowProvider);
+    final query = ExpenseListQuery(farmId, window, _scope);
     final expenses = ref.watch(expensesProvider(query));
     final canWrite = ref.watch(accessProvider).can(Permissions.expensesCreate);
     final closures = ref.watch(closureCalendarProvider(farmId));
 
+    final header = <Widget>[
+      PeriodTotal(totals: ref.watch(expenseTotalsProvider(query))),
+      const SizedBox(height: WoussonSpacing.md),
+    ];
+
+    // LA BARRE RESTE EN TETE, HORS DU DEFILEMENT, dans tous les etats. Un
+    // mois vide ne doit pas retirer le moyen d'aller voir le precedent.
     return Scaffold(
-      body: expenses.when(
-        loading: () => WoussonLoader(message: context.l10n.finExpLoading),
-        error: (error, _) => WoussonErrorState(
-          title: context.l10n.finExpUnavailableTitle,
-          description: context.l10n.finExpUnavailableDescription,
-          details: '$error',
-          onRetry: () => ref.invalidate(expensesProvider(query)),
-        ),
-        data: (list) {
-          final filter = _ScopeFilter(
-            value: _scope,
-            onChanged: (scope) => setState(() => _scope = scope),
-          );
-
-          if (list.isEmpty && _scope != ExpenseScope.all) {
-            return ListView(
-              padding: const EdgeInsets.all(WoussonSpacing.lg),
-              children: <Widget>[
-                filter,
-                const SizedBox(height: WoussonSpacing.xl),
-                WoussonEmptyState(
-                  icon: Icons.filter_alt_outlined,
-                  title: switch (_scope) {
-                    ExpenseScope.chicks => context.l10n.finExpNoneChicks,
-                    ExpenseScope.layers => context.l10n.finExpNoneLayers,
-                    ExpenseScope.shared => context.l10n.finExpNoneShared,
-                    ExpenseScope.all => context.l10n.finExpNone,
-                  },
-                  description: context.l10n.finExpOthersInAll,
-                ),
-              ],
-            );
-          }
-
-          if (list.isEmpty) {
-            return WoussonEmptyState(
-              icon: Icons.payments_outlined,
-              title: context.l10n.finExpNone,
-              description: context.l10n.finExpNoneDescription,
-              actionLabel: canWrite ? context.l10n.finExpRecord : null,
-              onAction: canWrite ? () => _open(context, farmId) : null,
-            );
-          }
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              ref.invalidate(expensesProvider(query));
-              await ref.read(expensesProvider(query).future);
-            },
-            child: ListView.builder(
-              padding: const EdgeInsets.all(WoussonSpacing.lg),
-              itemCount: list.length + 1,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: WoussonSpacing.md),
-                    child: filter,
-                  );
-                }
-                final expense = list[index - 1];
-                return _ExpenseCard(
-                  expense: expense,
-                  farmId: farmId,
-                  canWrite: canWrite,
-                  monthClosed: closures.isClosed(expense.incurredOn),
-                );
+      body: Column(
+        children: <Widget>[
+          PeriodFilterBar(
+            extra: <Widget>[
+              _ScopeFilter(
+                value: _scope,
+                onChanged: (scope) => setState(() => _scope = scope),
+              ),
+            ],
+            onReset: _scope == ExpenseScope.all
+                ? null
+                : () => setState(() => _scope = ExpenseScope.all),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                ref
+                  ..invalidate(expensesProvider(query))
+                  ..invalidate(expenseTotalsProvider(query));
+                await ref.read(expensesProvider(query).future);
               },
+              child: ListView(
+                padding: const EdgeInsets.all(WoussonSpacing.lg),
+                children: <Widget>[
+                  ...header,
+                  ...expenses.when(
+                    loading: () => <Widget>[const WoussonLoader.inline()],
+                    error: (error, _) => <Widget>[
+                      WoussonErrorState(
+                        title: context.l10n.finExpUnavailableTitle,
+                        description: context.l10n.finExpUnavailableDescription,
+                        details: '$error',
+                        onRetry: () => ref.invalidate(expensesProvider(query)),
+                      ),
+                    ],
+                    data: (list) => list.isEmpty
+                        ? <Widget>[
+                            WoussonEmptyState(
+                              icon: _scope == ExpenseScope.all
+                                  ? Icons.payments_outlined
+                                  : Icons.filter_alt_outlined,
+                              title: switch (_scope) {
+                                ExpenseScope.chicks =>
+                                  context.l10n.finExpNoneChicks,
+                                ExpenseScope.layers =>
+                                  context.l10n.finExpNoneLayers,
+                                ExpenseScope.shared =>
+                                  context.l10n.finExpNoneShared,
+                                ExpenseScope.all => context.l10n.finExpNone,
+                              },
+                              description: _scope == ExpenseScope.all
+                                  ? context.l10n.finExpNoneDescription
+                                  : context.l10n.finExpOthersInAll,
+                            ),
+                          ]
+                        : <Widget>[
+                            for (final expense in list)
+                              _ExpenseCard(
+                                expense: expense,
+                                farmId: farmId,
+                                canWrite: canWrite,
+                                monthClosed: closures.isClosed(
+                                  expense.incurredOn,
+                                ),
+                              ),
+                          ],
+                  ),
+                ],
+              ),
             ),
-          );
-        },
+          ),
+        ],
       ),
       floatingActionButton: canWrite
           ? FloatingActionButton.extended(
@@ -392,7 +406,10 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
         _ExpenseAction.restore => repository.restoreExpense(widget.expense),
         _ExpenseAction.edit => Future<void>.value(),
       };
-      ref.invalidate(expensesProvider);
+      ref
+        ..invalidate(expensesProvider)
+        ..invalidate(expenseTotalsProvider)
+        ..invalidate(financeMetricsProvider);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -420,6 +437,8 @@ String _title(Expense expense, AppLocalizations l) {
       : '${expense.category.labelIn(l)}, ${category.manyIn(l)}';
 }
 
+/// La categorie d'animal, en pastille. Elle dit « Categorie » tant qu'elle
+/// ne filtre rien, et le nom du filtre des qu'elle filtre.
 class _ScopeFilter extends StatelessWidget {
   const _ScopeFilter({required this.value, required this.onChanged});
 
@@ -428,20 +447,51 @@ class _ScopeFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: SegmentedButton<ExpenseScope>(
-        segments: <ButtonSegment<ExpenseScope>>[
-          for (final scope in ExpenseScope.values)
-            ButtonSegment<ExpenseScope>(
-              value: scope,
-              label: Text(scope.labelIn(context.l10n)),
+    final l10n = context.l10n;
+
+    return WoussonFilterPill(
+      icon: Icons.filter_list,
+      label: value == ExpenseScope.all
+          ? l10n.filterCategoryTitle
+          : value.labelIn(l10n),
+      active: value != ExpenseScope.all,
+      onTap: () async {
+        final chosen = await showModalBottomSheet<ExpenseScope>(
+          context: context,
+          showDragHandle: true,
+          builder: (context) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: WoussonSpacing.lg,
+                  ),
+                  child: Text(
+                    l10n.filterCategoryTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(height: WoussonSpacing.sm),
+                for (final scope in ExpenseScope.values)
+                  ListTile(
+                    title: Text(scope.labelIn(l10n)),
+                    trailing: scope == value
+                        ? const Icon(
+                            Icons.check,
+                            color: WoussonColors.bluePrimary,
+                          )
+                        : null,
+                    onTap: () => Navigator.of(context).pop(scope),
+                  ),
+                const SizedBox(height: WoussonSpacing.sm),
+              ],
             ),
-        ],
-        selected: <ExpenseScope>{value},
-        showSelectedIcon: false,
-        onSelectionChanged: (choice) => onChanged(choice.first),
-      ),
+          ),
+        );
+        if (chosen != null) onChanged(chosen);
+      },
     );
   }
 }

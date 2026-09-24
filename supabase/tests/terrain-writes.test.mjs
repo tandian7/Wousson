@@ -3,7 +3,8 @@
 //
 // Ces verifications portent sur les DEUX ecrans qui viennent d'etre
 // construits, Aliment et Historique, et sur la regle produit qui les
-// encadre : le gestionnaire corrige, il ne supprime ni n'annule jamais.
+// encadre : le gestionnaire corrige, et n'efface que ce que l'ADR-028
+// ouvre.
 //
 // Elles existent parce que masquer un bouton n'est pas une securite. Si
 // l'interface se trompait, PostgreSQL doit refuser.
@@ -94,7 +95,7 @@ export async function run(client) {
   });
 
   // ===================================================================
-  group('Ecran Historique : le gestionnaire corrige, il ne supprime jamais');
+  group('Ecran Historique : le gestionnaire corrige, et efface mois ouvert');
   // ===================================================================
 
   await asUser(client, ids.aOperator2, async () => {
@@ -114,18 +115,17 @@ export async function run(client) {
       `ok=${correction.ok} lignes=${correction.rowCount} code=${correction.code}`,
     );
 
-    // LA REGLE PRODUIT, posee explicitement : ni suppression, ni
-    // annulation. Il n'y a aucune policy `delete` sur cette table, donc
-    // RLS filtre tout et la suppression ne touche aucune ligne.
+    // L'EFFACEMENT EST OUVERT DEPUIS L'ADR-028, au bloc Collecte, mois
+    // ouvert. Ses refus sont dans `effacement.test.mjs`.
     const removal = await attempt(
       client,
       `delete from public.egg_collections where id = $1`,
       [ids.collectionA1],
     );
     expectEqual(
-      'un gestionnaire ne supprime aucune collecte',
+      'le bloc Collecte efface une collecte (ADR-028)',
       removal.rowCount,
-      0,
+      1,
     );
 
     // « Annuler » se traduirait par un statut, ou par une mise a zero.
@@ -144,20 +144,19 @@ export async function run(client) {
   });
 
   // ===================================================================
-  group('Une mortalite declaree ne se reprend pas');
+  group('Un evenement de cheptel ne se modifie pas');
   // ===================================================================
 
   await asUser(client, ids.aOperator2, async () => {
-    // `livestock_events` n'a aucune policy de mise a jour ni de
-    // suppression : l'ADR-003 impose la contre-passation. L'ecran
-    // Historique montre donc les mortalites en lecture seule.
+    // `livestock_events` n'a aucune policy de mise a jour. Seule une
+    // mortalite s'efface (ADR-028) ; `eventA1` est l'arrivage initial.
     const update = await attempt(
       client,
       `update public.livestock_events set quantity = 99 where id = $1`,
       [ids.eventA1],
     );
     expectEqual(
-      'un gestionnaire ne modifie pas une mortalite declaree',
+      'un gestionnaire ne modifie pas un evenement de cheptel',
       update.rowCount,
       0,
     );
@@ -168,7 +167,7 @@ export async function run(client) {
       [ids.eventA1],
     );
     expectEqual(
-      'un gestionnaire ne supprime pas une mortalite declaree',
+      'un gestionnaire n efface pas un arrivage',
       removal.rowCount,
       0,
     );

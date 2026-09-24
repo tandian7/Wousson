@@ -1724,6 +1724,108 @@ abstract class AppLocalizations {
   /// **'Cette année'**
   String get periodThisYear;
 
+  /// No description provided for @periodPrevious.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période précédente'**
+  String get periodPrevious;
+
+  /// No description provided for @periodNext.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période suivante'**
+  String get periodNext;
+
+  /// No description provided for @liveOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'En direct'**
+  String get liveOn;
+
+  /// No description provided for @liveInterrupted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Direct interrompu'**
+  String get liveInterrupted;
+
+  /// No description provided for @liveInterruptedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour en direct interrompue : les chiffres affichés peuvent dater. Ils se rattrapent dès le retour du réseau, ou en tirant vers le bas.'**
+  String get liveInterruptedHint;
+
+  /// No description provided for @periodFilterTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période'**
+  String get periodFilterTitle;
+
+  /// No description provided for @periodShortcuts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raccourcis'**
+  String get periodShortcuts;
+
+  /// No description provided for @periodShowBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher par'**
+  String get periodShowBy;
+
+  /// No description provided for @periodLastMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois dernier'**
+  String get periodLastMonth;
+
+  /// No description provided for @periodLastYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année dernière'**
+  String get periodLastYear;
+
+  /// No description provided for @periodYearLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Année {year}'**
+  String periodYearLabel(int year);
+
+  /// No description provided for @filtersReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer les filtres'**
+  String get filtersReset;
+
+  /// No description provided for @filterCategoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get filterCategoryTitle;
+
+  /// No description provided for @finTotalConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total confirmé de la période'**
+  String get finTotalConfirmed;
+
+  /// No description provided for @finTotalNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien de confirmé'**
+  String get finTotalNone;
+
+  /// No description provided for @finTotalLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Calcul du total…'**
+  String get finTotalLoading;
+
+  /// No description provided for @finTotalUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total indisponible : tirez vers le bas pour réessayer.'**
+  String get finTotalUnavailable;
+
   /// No description provided for @metricNotComputed.
   ///
   /// In fr, this message translates to:
@@ -1946,6 +2048,54 @@ abstract class AppLocalizations {
   /// **'Enregistrer la correction'**
   String get prodSaveCorrection;
 
+  /// No description provided for @entryDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get entryDelete;
+
+  /// No description provided for @entryDeleteIrreversible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle disparaît de l’historique et de tous les calculs. Le journal garde qui l’a supprimée et ce qu’elle contenait. Cela ne se défait pas.'**
+  String get entryDeleteIrreversible;
+
+  /// No description provided for @prodDeleteQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la collecte du {date} ?'**
+  String prodDeleteQuestion(String date);
+
+  /// No description provided for @prodDeleteFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La collecte n’a pas été supprimée.'**
+  String get prodDeleteFailedAction;
+
+  /// No description provided for @prodDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecte supprimée.'**
+  String get prodDeleted;
+
+  /// No description provided for @lsMortalityDeleteQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer la mortalité du {date} ({count}) ?'**
+  String lsMortalityDeleteQuestion(String date, String count);
+
+  /// No description provided for @lsMortalityDeleteFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La mortalité n’a pas été supprimée.'**
+  String get lsMortalityDeleteFailedAction;
+
+  /// No description provided for @lsMortalityDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mortalité supprimée : l’effectif est recalculé.'**
+  String get lsMortalityDeleted;
+
   /// No description provided for @prodHistoryUnavailableTitle.
   ///
   /// In fr, this message translates to:
@@ -2102,11 +2252,17 @@ abstract class AppLocalizations {
   /// **'Évolution'**
   String get prodTrend;
 
-  /// No description provided for @prodEggsPerPeriod.
+  /// No description provided for @prodEggsPerDay.
   ///
   /// In fr, this message translates to:
-  /// **'Œufs par période'**
-  String get prodEggsPerPeriod;
+  /// **'Œufs par jour'**
+  String get prodEggsPerDay;
+
+  /// No description provided for @prodEggsPerMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Œufs par mois'**
+  String get prodEggsPerMonth;
 
   /// No description provided for @prodSeeDaily.
   ///
@@ -3733,12 +3889,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Enregistrer et confirmer'**
   String get finSaveConfirm;
-
-  /// No description provided for @finExpLoading.
-  ///
-  /// In fr, this message translates to:
-  /// **'Chargement des dépenses'**
-  String get finExpLoading;
 
   /// No description provided for @finExpUnavailableTitle.
   ///
@@ -5732,10 +5882,16 @@ abstract class AppLocalizations {
   /// **'Aucune organisation rattachée à ce compte : il n’y a pas d’émetteur à inscrire sur la pièce.'**
   String get docNoIssuer;
 
+  /// No description provided for @docIncompleteMentions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mentions légales incomplètes'**
+  String get docIncompleteMentions;
+
   /// No description provided for @docMissingMentions.
   ///
   /// In fr, this message translates to:
-  /// **'Pièce non émise : il manque {items} à la fiche de l’entreprise. Demandez à Wousson de compléter ces mentions, sans lesquelles le document n’est pas opposable.'**
+  /// **'Pièce émise sans {items} : « Xxxxx » figure à la place. Demandez à Wousson de compléter la fiche de l’entreprise : sans ces mentions, le document n’est pas opposable.'**
   String docMissingMentions(String items);
 
   /// No description provided for @docIssueFailedAction.
@@ -6817,6 +6973,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Aperçu de l’application Wousson'**
   String get signInShowcaseLabel;
+
+  /// No description provided for @demoEnter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la démonstration'**
+  String get demoEnter;
+
+  /// No description provided for @demoHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux de ponte, coût par alvéole, marge du mois : voyez ce que Wousson calcule sur une ferme qui tourne depuis des mois.'**
+  String get demoHint;
+
+  /// No description provided for @demoBannerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme de démonstration'**
+  String get demoBannerTitle;
+
+  /// No description provided for @demoBannerMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces chiffres ne sont pas les vôtres. Vous pouvez tout consulter, rien modifier.'**
+  String get demoBannerMessage;
+
+  /// No description provided for @demoLeave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenir à ma ferme'**
+  String get demoLeave;
+
+  /// No description provided for @demoLeaveNoOrganization.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter la démonstration'**
+  String get demoLeaveNoOrganization;
 }
 
 class _AppLocalizationsDelegate

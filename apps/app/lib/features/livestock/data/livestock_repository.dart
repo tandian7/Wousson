@@ -134,6 +134,23 @@ class LivestockRepository {
     );
   }
 
+  /// Efface une mortalite mal saisie (ADR-028). Seule la mortalite
+  /// s'efface : effacer un arrivage pourrait rendre l'effectif negatif.
+  ///
+  /// La base refuse dans un mois clos ou sous abonnement echu. `single()`
+  /// fait echouer l'appel si aucune ligne n'est partie.
+  Future<void> deleteMortality(LivestockEvent event) async {
+    if (event.type != LivestockEventType.mortality) {
+      throw ArgumentError.value(event.type, 'event', 'seule une mortalité');
+    }
+    await _client
+        .from('livestock_events')
+        .delete()
+        .eq('id', event.id)
+        .select('id')
+        .single();
+  }
+
   /// Enregistre les deux cotes d'un transfert entre fermes.
   ///
   /// UN TRANSFERT N'EST PAS UN EVENEMENT, C'EN EST DEUX, un depart et

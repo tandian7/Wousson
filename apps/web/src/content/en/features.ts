@@ -309,12 +309,12 @@ export const FEATURE_GROUPS: readonly FeatureGroup[] = [
             'number.',
         },
         {
-          title: 'Nothing prints without an identifiable issuer',
+          title: 'An incomplete document says so',
           body:
             'Until the organisation has its registered name, tax number ' +
-            '(NIF), trade register number (RCCM) and address, the app ' +
-            'refuses to issue and names what is missing. These details are ' +
-            'entered by Wousson.',
+            '(NIF), trade register number (RCCM) and address, the document ' +
+            'prints “Xxxxx” in their place and reads “Incomplete legal ' +
+            'details”. These details are entered by Wousson.',
         },
         {
           title: 'The farm manager issues',

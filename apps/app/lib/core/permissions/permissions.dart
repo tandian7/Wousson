@@ -60,6 +60,10 @@ abstract final class Permissions {
   /// Enregistrer une mortalite. Au bloc Collecte, et a lui seul (ADR-027).
   static const String livestockMortalityCreate = 'livestock.mortality.create';
 
+  /// Effacer une mortalite mal saisie, mois ouvert (ADR-028). Au bloc
+  /// Collecte, et au responsable par son role.
+  static const String livestockMortalityDelete = 'livestock.mortality.delete';
+
   /// Reforme et transfert. Au responsable, et au bloc Collecte.
   static const String livestockMovementCreate = 'livestock.movement.create';
 
@@ -71,6 +75,10 @@ abstract final class Permissions {
   static const String productionRead = 'production.read';
   static const String productionCreate = 'production.create';
   static const String productionUpdate = 'production.update';
+
+  /// Effacer une collecte mal saisie, mois ouvert (ADR-028). Au bloc
+  /// Collecte, et au responsable par son role.
+  static const String productionDelete = 'production.delete';
 
   // --- Stocks ------------------------------------------------------------
   static const String inventoryRead = 'inventory.read';
@@ -146,11 +154,13 @@ abstract final class Permissions {
     invitationsManage,
     livestockRead,
     livestockMortalityCreate,
+    livestockMortalityDelete,
     livestockMovementCreate,
     livestockLayingStartCreate,
     productionRead,
     productionCreate,
     productionUpdate,
+    productionDelete,
     inventoryRead,
     inventoryCreate,
     inventoryConsume,
@@ -252,6 +262,11 @@ abstract final class PermissionMatrix {
     Permissions.productionRead,
     Permissions.inventoryRead,
 
+    // Effacer ce qu'un membre a mal saisi n'est pas saisir : c'est lui qui
+    // nettoie, bloc ou non (ADR-028).
+    Permissions.productionDelete,
+    Permissions.livestockMortalityDelete,
+
     // Finances : lecture seule egalement. Le gestionnaire enregistre.
     //
     // Sauf la cloture, qui est son geste et le sien seul : arreter un mois
@@ -308,7 +323,9 @@ abstract final class PermissionMatrix {
     MemberDuty.collection: <String>{
       Permissions.productionCreate,
       Permissions.productionUpdate,
+      Permissions.productionDelete,
       Permissions.livestockMortalityCreate,
+      Permissions.livestockMortalityDelete,
       Permissions.livestockLayingStartCreate,
       Permissions.livestockMovementCreate,
     },
@@ -354,6 +371,19 @@ abstract final class PermissionMatrix {
     Permissions.profileRead,
   };
 
+  /// Qui visite la demonstration (ADR-025) : ce que lit le responsable,
+  /// sans l'equipe, l'abonnement ni le journal, qui ne sont pas montres.
+  static const Set<String> _demoVisitor = <String>{
+    Permissions.organizationsRead,
+    Permissions.farmsRead,
+    Permissions.livestockRead,
+    Permissions.productionRead,
+    Permissions.inventoryRead,
+    Permissions.financeRead,
+    Permissions.reportsRead,
+    Permissions.profileRead,
+  };
+
   /// Permissions accordees a un role client.
   static Set<String> forOrgRole(OrgRole role) => switch (role) {
     OrgRole.farmManager => _farmManager,
@@ -370,6 +400,9 @@ abstract final class PermissionMatrix {
         ...forOrgRole(role),
         for (final duty in duties) ...forDuty(duty),
       };
+
+  /// Permissions du visiteur de la demonstration.
+  static Set<String> get forDemoVisitor => _demoVisitor;
 
   /// Permissions accordees a l'equipe plateforme.
   static Set<String> get forPlatformAdmin => _platformAdmin;

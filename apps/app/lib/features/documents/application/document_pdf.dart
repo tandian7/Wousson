@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -94,8 +95,17 @@ pw.Widget _header(BusinessDocument document) {
                 issuer.legalForm!,
                 style: const pw.TextStyle(fontSize: 9, color: _muted),
               ),
+            if (!issuer.isComplete)
+              pw.Text(
+                currentL10n.docIncompleteMentions,
+                style: pw.TextStyle(
+                  fontSize: 9,
+                  fontWeight: pw.FontWeight.bold,
+                  color: _ink,
+                ),
+              ),
             pw.SizedBox(height: 6),
-            ..._issuerLines(issuer).map(
+            ...issuerLines(issuer).map(
               (line) => pw.Text(
                 line,
                 style: const pw.TextStyle(fontSize: 9, color: _muted),
@@ -138,19 +148,20 @@ pw.Widget _header(BusinessDocument document) {
 
 /// Les mentions qui rendent l'emetteur identifiable.
 ///
-/// Une mention absente ne laisse pas une etiquette vide : elle disparait.
-/// « NIF : » suivi de rien vaut moins que rien, il annonce un manque au
-/// lieu de le taire, sur le document que le client garde.
-List<String> _issuerLines(LegalIdentity issuer) => <String>[
-  if (issuer.address != null) issuer.address!,
+/// Une mention obligatoire absente s'imprime « Xxxxx » (ADR-029). Une
+/// mention facultative absente disparait.
+@visibleForTesting
+List<String> issuerLines(LegalIdentity issuer) => <String>[
+  issuer.address ?? LegalIdentity.placeholder,
   if (issuer.phone != null || issuer.contactEmail != null)
     <String>[
       if (issuer.phone != null) issuer.phone!,
       if (issuer.contactEmail != null) issuer.contactEmail!,
     ].join('  -  '),
-  if (issuer.taxId != null) currentL10n.docTaxId(issuer.taxId!),
-  if (issuer.tradeRegister != null)
-    currentL10n.docTradeRegister(issuer.tradeRegister!),
+  currentL10n.docTaxId(issuer.taxId ?? LegalIdentity.placeholder),
+  currentL10n.docTradeRegister(
+    issuer.tradeRegister ?? LegalIdentity.placeholder,
+  ),
   if (issuer.taxRegime != null) currentL10n.docTaxRegime(issuer.taxRegime!),
 ];
 

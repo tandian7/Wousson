@@ -10,6 +10,8 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../insights/presentation/insights_providers.dart'
+    show financeMetricsProvider;
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/presentation/category_choice.dart';
 import '../data/finance_repository.dart';
@@ -130,7 +132,10 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         if (confirm) await repository.confirmExpense(updated);
       }
 
-      ref.invalidate(expensesProvider);
+      ref
+        ..invalidate(expensesProvider)
+        ..invalidate(expenseTotalsProvider)
+        ..invalidate(financeMetricsProvider);
 
       if (!mounted) return;
       Navigator.of(context).pop();

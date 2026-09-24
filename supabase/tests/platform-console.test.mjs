@@ -325,7 +325,7 @@ export async function run(client) {
       'inventory_items',
     ]) {
       const rows = await client.query(
-        `select count(*)::int as n from public.${table}`,
+        `select count(*)::int as n from public.${table} where organization_id <> '${ids.demoOrg}'`,
       );
       expectEqual(
         `creer des organisations ne lui ouvre pas ${table}`,

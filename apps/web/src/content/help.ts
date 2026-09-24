@@ -242,10 +242,11 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
     articles: [
       {
         slug: 'piece-refusee',
-        question: 'Le bouton refuse d’imprimer ma facture',
+        question: 'Ma facture porte « Xxxxx »',
         answer: [
-          'Il nomme ce qui manque à l’en-tête : raison sociale, NIF, RCCM ou ' +
-            'adresse.',
+          'Il manque une mention à l’en-tête : raison sociale, NIF, RCCM ou ' +
+            'adresse. La pièce sort quand même, marquée « Mentions légales ' +
+            'incomplètes ».',
           'Ces informations sont saisies par Wousson, et non dans ' +
             'l’application : demandez-les-nous.',
         ],

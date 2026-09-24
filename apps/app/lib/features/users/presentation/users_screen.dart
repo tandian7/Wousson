@@ -39,7 +39,7 @@ class UsersScreen extends ConsumerWidget {
         title: context.l10n.teamContextUnavailableTitle,
         description: context.l10n.teamContextUnavailable,
         details: '$error',
-        onRetry: () => ref.invalidate(userContextProvider),
+        onRetry: () => ref.invalidate(serverUserContextProvider),
       ),
       data: (userContext) {
         // Cas 1 : session valide, aucune organisation. Concerne l'equipe

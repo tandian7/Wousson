@@ -141,19 +141,23 @@ class PeriodBars extends StatelessWidget {
     final theme = Theme.of(context);
     final peak = values.fold<double>(0, (a, b) => a > b ? a : b);
 
-    return SizedBox(
-      height: height + 20,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: <Widget>[
-          for (var i = 0; i < values.length; i++)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 1),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    Container(
+    // UN LIBELLE SUR N AU-DELA DE DOUZE BARRES. Trente « 14/09 » sous
+    // trente barres de dix pixels ne se lisent pas ; six, espaces, oui.
+    final step = values.length > 12 ? (values.length / 6).ceil() : 1;
+    const labelWidth = 44.0;
+
+    return Column(
+      children: <Widget>[
+        SizedBox(
+          height: height,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              for (var i = 0; i < values.length; i++)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 1),
+                    child: Container(
                       // Une hauteur minimale de 2 px : une periode a zero
                       // doit rester visible comme un creux, pas disparaitre
                       // et laisser croire qu'elle n'existe pas.
@@ -167,21 +171,45 @@ class PeriodBars extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: WoussonSpacing.xs),
-                    Text(
-                      labels[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.clip,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: WoussonColors.blueLight,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: WoussonSpacing.xs),
+        // Chaque libelle est centre sous sa barre, sans etre borne a sa
+        // largeur ; les bords le retiennent dans le cadre.
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final bar = width / values.length;
+            return SizedBox(
+              height: 16,
+              child: Stack(
+                children: <Widget>[
+                  for (var i = 0; i < values.length; i += step)
+                    Positioned(
+                      left: (i * bar + bar / 2 - labelWidth / 2).clamp(
+                        0,
+                        (width - labelWidth).clamp(0, double.infinity),
+                      ),
+                      width: labelWidth,
+                      child: Text(
+                        labels[i],
+                        maxLines: 1,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.clip,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: WoussonColors.blueLight,
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
-            ),
-        ],
-      ),
+            );
+          },
+        ),
+      ],
     );
   }
 }

@@ -412,7 +412,7 @@ export async function run(client) {
   await asUser(client, ids.aSuspended, async () => {
     for (const table of ['expenses', 'sales', 'payments', 'attachments']) {
       const rows = await client.query(
-        `select count(*)::int as n from public.${table}`,
+        `select count(*)::int as n from public.${table} where organization_id <> '${ids.demoOrg}'`,
       );
       expectEqual(
         `un membre suspendu ne lit meme pas ${table}`,

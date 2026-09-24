@@ -86,7 +86,7 @@ L'écran ferme demain lui aussi, pour l'annoncer plus tôt. Son plancher (`wouss
 
 ## Audit
 
-Les opérations importantes sont auditables : modification d'un stock, suppression d'une dépense, modification d'une production, changement de permissions, changement d'abonnement, modification d'une facture.
+Les opérations importantes sont auditables : modification d'un stock, effacement d'une collecte ou d'une mortalité (ADR-028), suppression d'une dépense, modification d'une production, changement de permissions, changement d'abonnement, modification d'une facture.
 
 Le système d'audit doit répondre à :
 

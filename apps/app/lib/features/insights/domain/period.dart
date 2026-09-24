@@ -56,6 +56,32 @@ enum PeriodGrain {
     PeriodGrain.year => 5,
   };
 
+  /// Premier jour de la periode qui contient [day].
+  DateTime startOf(DateTime day) => switch (this) {
+    PeriodGrain.day => DateTime(day.year, day.month, day.day),
+    PeriodGrain.month => DateTime(day.year, day.month),
+    PeriodGrain.year => DateTime(day.year),
+  };
+
+  /// Dernier jour de la periode qui commence a [start].
+  ///
+  /// Le « jour 0 du mois suivant » donne le dernier jour du mois, fevrier
+  /// bissextile compris.
+  DateTime endOf(DateTime start) => switch (this) {
+    PeriodGrain.day => start,
+    PeriodGrain.month => DateTime(start.year, start.month + 1, 0),
+    PeriodGrain.year => DateTime(start.year, 12, 31),
+  };
+
+  /// La periode decalee de [by] crans. Construit par `DateTime(...)`
+  /// plutot que par une `Duration` : un changement d'heure ne decale pas
+  /// un jour.
+  DateTime shift(DateTime start, int by) => switch (this) {
+    PeriodGrain.day => DateTime(start.year, start.month, start.day + by),
+    PeriodGrain.month => DateTime(start.year, start.month + by),
+    PeriodGrain.year => DateTime(start.year + by),
+  };
+
   /// Debut de la fenetre par defaut, comptee depuis [reference].
   DateTime defaultFrom(DateTime reference) {
     final span = defaultSpan - 1;
@@ -94,6 +120,61 @@ class PeriodWindow {
     );
   }
 
+  /// La seule periode [focus], arretee a aujourd'hui si elle est en cours.
+  ///
+  /// C'est la fenetre des listes et des totaux : la carte « Ventes » et la
+  /// liste qu'elle ouvre lisent la meme.
+  factory PeriodWindow.single(PeriodFocus focus, {DateTime? now}) {
+    final grain = focus.grain;
+    return PeriodWindow(
+      grain: grain,
+      from: focus.start,
+      to: _notAfterToday(grain.endOf(focus.start), now),
+    );
+  }
+
+  /// La fenetre par defaut de la maille, dont [focus] est la derniere
+  /// periode. C'est celle des graphiques.
+  factory PeriodWindow.endingAt(PeriodFocus focus, {DateTime? now}) {
+    final grain = focus.grain;
+    return PeriodWindow(
+      grain: grain,
+      from: grain.defaultFrom(focus.start),
+      to: _notAfterToday(grain.endOf(focus.start), now),
+    );
+  }
+
+  /// Ce que le graphique montre de la periode [focus] : son interieur, a
+  /// la maille plus fine. Un mois se lit jour par jour, une annee mois par
+  /// mois. Un jour seul ne fait pas un graphique : on montre les trente
+  /// jours qui y menent.
+  factory PeriodWindow.inside(PeriodFocus focus, {DateTime? now}) {
+    final start = focus.start;
+    return switch (focus.grain) {
+      PeriodGrain.day => PeriodWindow(
+        grain: PeriodGrain.day,
+        from: PeriodGrain.day.shift(start, -(PeriodGrain.day.defaultSpan - 1)),
+        to: _notAfterToday(start, now),
+      ),
+      PeriodGrain.month => PeriodWindow(
+        grain: PeriodGrain.day,
+        from: start,
+        to: _notAfterToday(PeriodGrain.month.endOf(start), now),
+      ),
+      PeriodGrain.year => PeriodWindow(
+        grain: PeriodGrain.month,
+        from: start,
+        to: _notAfterToday(PeriodGrain.year.endOf(start), now),
+      ),
+    };
+  }
+
+  static DateTime _notAfterToday(DateTime day, DateTime? now) {
+    final reference = now ?? DateTime.now();
+    final today = DateTime(reference.year, reference.month, reference.day);
+    return day.isAfter(today) ? today : day;
+  }
+
   final PeriodGrain grain;
   final DateTime from;
   final DateTime to;
@@ -107,4 +188,41 @@ class PeriodWindow {
 
   @override
   int get hashCode => Object.hash(grain, from, to);
+}
+
+/// La periode que l'utilisateur regarde : une maille et son premier jour.
+///
+/// Partagee entre Finance, Ventes, Depenses, Marges et Production : la
+/// carte touchee et la liste qu'elle ouvre montrent la meme periode.
+@immutable
+class PeriodFocus {
+  PeriodFocus(this.grain, DateTime day) : start = grain.startOf(day);
+
+  /// La periode en cours de cette maille.
+  factory PeriodFocus.current(PeriodGrain grain, {DateTime? now}) =>
+      PeriodFocus(grain, now ?? DateTime.now());
+
+  final PeriodGrain grain;
+  final DateTime start;
+
+  PeriodFocus get previous => PeriodFocus(grain, grain.shift(start, -1));
+
+  PeriodFocus get next => PeriodFocus(grain, grain.shift(start, 1));
+
+  /// Vrai pour la periode qui contient aujourd'hui. On ne va pas au-dela :
+  /// une periode future n'a rien a montrer (ADR-015).
+  bool isCurrent({DateTime? now}) =>
+      start == grain.startOf(now ?? DateTime.now());
+
+  /// Le reglage d'ouverture : le mois en cours. Le filtre ne s'affiche
+  /// actif qu'en dehors de lui.
+  bool isDefault({DateTime? now}) =>
+      grain == PeriodGrain.month && isCurrent(now: now);
+
+  @override
+  bool operator ==(Object other) =>
+      other is PeriodFocus && other.grain == grain && other.start == start;
+
+  @override
+  int get hashCode => Object.hash(grain, start);
 }

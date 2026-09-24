@@ -35,6 +35,9 @@ depart le jour ou la question se rouvre.
 | [ADR-025](ADR-025-organisation-de-demonstration.md) | Une organisation de demonstration, en lecture seule | accepte |
 | [ADR-026](ADR-026-ce-que-voit-l-equipe-wousson.md) | Ce que voit l'equipe Wousson, et ce qu'elle fait | accepte |
 | [ADR-027](ADR-027-le-responsable-distribue-les-gestes.md) | Le responsable distribue les gestes, par blocs | accepte |
+| [ADR-028](ADR-028-effacer-une-collecte-ou-une-mortalite.md) | Une collecte ou une mortalite s'efface, et le journal le garde | accepte |
+| [ADR-029](ADR-029-piece-a-mentions-incompletes.md) | Une piece sort meme incomplete, et le dit | accepte |
+| [ADR-030](ADR-030-ponte-en-direct.md) | Ponte se met a jour en direct, et relit le serveur | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 

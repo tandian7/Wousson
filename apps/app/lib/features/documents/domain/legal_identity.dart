@@ -61,12 +61,15 @@ class LegalIdentity {
   /// connue, le nom d'usage sinon.
   String get headerName => legalName ?? displayName;
 
+  /// Ce qui s'imprime a la place d'une mention obligatoire absente
+  /// (ADR-029). L'emplacement reste visible : on voit ce qui manque.
+  static const String placeholder = 'Xxxxx';
+
   /// Ce qui manque pour qu'une piece soit opposable.
   ///
-  /// QUATRE MENTIONS, PAS UNE DE PLUS. Une facture sans emetteur
-  /// identifiable ni NIF n'est pas une facture allegee : c'est un bout de
-  /// papier. On les nomme une par une pour que l'ecran dise quoi demander a
-  /// Wousson, plutot qu'un refus global que personne ne sait lever.
+  /// QUATRE MENTIONS, PAS UNE DE PLUS. La piece s'emet quand meme
+  /// (ADR-029) ; on les nomme une par une pour que l'ecran dise quoi
+  /// demander a Wousson.
   List<String> missingIn(AppLocalizations l) => <String>[
     if (legalName == null) l.docMissingLegalName,
     if (taxId == null) l.docMissingTaxId,

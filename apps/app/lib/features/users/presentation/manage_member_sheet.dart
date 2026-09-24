@@ -81,7 +81,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
         ..invalidate(farmAssignmentsProvider)
         // Le perimetre de l'utilisateur courant peut avoir change : c'est
         // le cas quand on modifie son propre rattachement.
-        ..invalidate(userContextProvider);
+        ..invalidate(serverUserContextProvider);
 
       if (!mounted) return;
       Navigator.of(context).pop();

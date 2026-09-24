@@ -6,6 +6,7 @@ import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
+import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
@@ -16,6 +17,7 @@ import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart';
 import '../../insights/presentation/period_selector.dart';
 import 'collection_providers.dart';
+import 'production_live.dart';
 
 /// Production d'oeufs : ce qui sort de la ferme, et ce qui reste a saisir.
 ///
@@ -51,52 +53,63 @@ class _ProductionBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final grain = ref.watch(selectedGrainProvider);
-    final query = InsightsQuery(farmId, ref.watch(periodWindowProvider));
+    // Les chiffres portent sur la periode choisie ; le graphique en montre
+    // l'interieur. Deux lectures, pour que le taux de ponte d'un mois soit
+    // celui du mois entier, et non celui de sa derniere barre.
+    final query = InsightsQuery(farmId, ref.watch(focusedWindowProvider));
+    final chart = InsightsQuery(farmId, ref.watch(chartWindowProvider));
     final metrics = ref.watch(productionMetricsProvider(query));
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        ref
-          ..invalidate(productionMetricsProvider(query))
-          ..invalidate(todayCollectionProvider(farmId))
-          ..invalidate(recentCollectionsProvider(farmId));
-        await ref.read(productionMetricsProvider(query).future);
-      },
-      child: ListView(
-        padding: const EdgeInsets.all(WoussonSpacing.lg),
-        children: <Widget>[
-          _TodayEntry(farmId: farmId),
-          const SizedBox(height: WoussonSpacing.lg),
-
-          const PeriodSelector(),
-          const SizedBox(height: WoussonSpacing.md),
-
-          metrics.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.symmetric(vertical: WoussonSpacing.xl),
-              child: WoussonLoader.inline(),
-            ),
-            error: (error, _) => WoussonErrorState(
-              title: context.l10n.prodUnavailableTitle,
-              description: context.l10n.prodUnavailableDescription,
-              details: '$error',
-              onRetry: () => ref.invalidate(productionMetricsProvider(query)),
-            ),
-            data: (rows) {
-              if (rows.isEmpty) return const _NoProduction();
-
-              return Column(
-                children: <Widget>[
-                  _ProductionFigures(latest: rows.last),
-                  const SizedBox(height: WoussonSpacing.lg),
-                  _ProductionTrend(grain: grain, rows: rows),
-                ],
-              );
+    return Column(
+      children: <Widget>[
+        PeriodFilterBar(
+          trailing: _LiveBadge(ref.watch(productionLiveProvider(farmId))),
+        ),
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              ref
+                ..invalidate(productionMetricsProvider(query))
+                ..invalidate(productionMetricsProvider(chart))
+                ..invalidate(todayCollectionProvider(farmId))
+                ..invalidate(recentCollectionsProvider(farmId));
+              await ref.read(productionMetricsProvider(query).future);
             },
+            child: ListView(
+              padding: const EdgeInsets.all(WoussonSpacing.lg),
+              children: <Widget>[
+                _TodayEntry(farmId: farmId),
+                const SizedBox(height: WoussonSpacing.lg),
+
+                metrics.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.symmetric(vertical: WoussonSpacing.xl),
+                    child: WoussonLoader.inline(),
+                  ),
+                  error: (error, _) => WoussonErrorState(
+                    title: context.l10n.prodUnavailableTitle,
+                    description: context.l10n.prodUnavailableDescription,
+                    details: '$error',
+                    onRetry: () =>
+                        ref.invalidate(productionMetricsProvider(query)),
+                  ),
+                  data: (rows) {
+                    if (rows.isEmpty) return const _NoProduction();
+
+                    return Column(
+                      children: <Widget>[
+                        _ProductionFigures(latest: rows.last),
+                        const SizedBox(height: WoussonSpacing.lg),
+                        _ProductionTrend(query: chart),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -223,30 +236,47 @@ class _ProductionFigures extends StatelessWidget {
   }
 }
 
-/// L'evolution, et le chemin vers le detail par jour.
-class _ProductionTrend extends StatelessWidget {
-  const _ProductionTrend({required this.grain, required this.rows});
+/// L'interieur de la periode choisie, et le chemin vers le detail par jour.
+///
+/// Un mois se lit jour par jour, une annee mois par mois : changer de
+/// periode change ce que montre le graphique, pas seulement sa derniere
+/// barre.
+class _ProductionTrend extends ConsumerWidget {
+  const _ProductionTrend({required this.query});
 
-  final PeriodGrain grain;
-  final List<ProductionMetrics> rows;
+  final InsightsQuery query;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final grain = query.window.grain;
+    final rows = ref.watch(productionMetricsProvider(query));
+
     return WoussonCard(
       title: context.l10n.prodTrend,
-      subtitle: context.l10n.prodEggsPerPeriod,
+      subtitle: grain == PeriodGrain.day
+          ? context.l10n.prodEggsPerDay
+          : context.l10n.prodEggsPerMonth,
       onTap: () => context.go('/history'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          PeriodBars(
-            // Les periodes vides sont dessinees a zero, jamais sautees :
-            // c'est une chute de production qu'on veut voir, pas une barre
-            // qui disparait.
-            values: rows.map((row) => row.totalEggs.toDouble()).toList(),
-            labels: rows
-                .map((row) => shortPeriodLabel(row.period, grain))
-                .toList(),
+          rows.when(
+            loading: () => const WoussonLoader.inline(),
+            error: (error, _) => Text(
+              context.l10n.prodUnavailableDescription,
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+            ),
+            data: (rows) => PeriodBars(
+              // Les periodes vides sont dessinees a zero, jamais sautees :
+              // c'est une chute de production qu'on veut voir, pas une
+              // barre qui disparait.
+              values: rows.map((row) => row.totalEggs.toDouble()).toList(),
+              labels: rows
+                  .map((row) => shortPeriodLabel(row.period, grain))
+                  .toList(),
+            ),
           ),
           const SizedBox(height: WoussonSpacing.md),
           Row(
@@ -282,5 +312,33 @@ class _NoProduction extends StatelessWidget {
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
       ),
     );
+  }
+}
+
+/// Le direct, dit en clair (ADR-030). Rien tant que le canal s'ouvre : un
+/// badge qui clignote a chaque ouverture d'ecran ne dirait rien d'utile.
+class _LiveBadge extends StatelessWidget {
+  const _LiveBadge(this.status);
+
+  final LiveStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (status) {
+      LiveStatus.connecting => const SizedBox.shrink(),
+      LiveStatus.live => WoussonBadge(
+        label: context.l10n.liveOn,
+        tone: WoussonBadgeTone.positive,
+        icon: Icons.sensors,
+      ),
+      LiveStatus.interrupted => Tooltip(
+        message: context.l10n.liveInterruptedHint,
+        child: WoussonBadge(
+          label: context.l10n.liveInterrupted,
+          tone: WoussonBadgeTone.pending,
+          icon: Icons.sensors_off,
+        ),
+      ),
+    };
   }
 }

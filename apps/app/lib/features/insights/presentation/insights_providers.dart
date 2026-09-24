@@ -5,29 +5,45 @@ import '../../livestock/domain/livestock_category.dart';
 import '../domain/period.dart';
 import '../domain/period_metrics.dart';
 
-/// Maille choisie par l'utilisateur : jour, semaine, mois, annee.
+/// Periode choisie par l'utilisateur : une maille, et laquelle.
 ///
-/// EN MEMOIRE, comme le reste (ADR-008). Le choix se reprend a chaque
-/// lancement, et c'est sans consequence : on repart du mois, qui est la
-/// maille a laquelle une ferme se pilote.
-class SelectedGrain extends Notifier<PeriodGrain> {
+/// EN MEMOIRE, comme le reste (ADR-008). On repart a chaque lancement du
+/// mois en cours, la maille a laquelle une ferme se pilote.
+class SelectedPeriod extends Notifier<PeriodFocus> {
   @override
-  PeriodGrain build() => PeriodGrain.month;
+  PeriodFocus build() => PeriodFocus.current(PeriodGrain.month);
 
-  void select(PeriodGrain grain) => state = grain;
+  void select(PeriodFocus focus) {
+    if (focus.start.isAfter(DateTime.now())) return;
+    state = focus;
+  }
+
+  /// Le reglage par defaut : le mois en cours.
+  void reset() => state = PeriodFocus.current(PeriodGrain.month);
 }
 
-final selectedGrainProvider = NotifierProvider<SelectedGrain, PeriodGrain>(
-  SelectedGrain.new,
+final selectedPeriodProvider = NotifierProvider<SelectedPeriod, PeriodFocus>(
+  SelectedPeriod.new,
 );
 
-/// Fenetre courante, derivee de la maille choisie.
-///
-/// La fenetre dépend de la maille : trente jours en maille jour, cinq ans
-/// en maille annee. Une fenetre unique donnerait soit un graphique
-/// illisible, soit une seule barre.
+final selectedGrainProvider = Provider<PeriodGrain>(
+  (ref) => ref.watch(selectedPeriodProvider).grain,
+);
+
+/// Fenetre des graphiques : trente jours, douze mois ou cinq ans, dont la
+/// periode choisie est la derniere barre.
 final periodWindowProvider = Provider<PeriodWindow>((ref) {
-  return PeriodWindow.recent(ref.watch(selectedGrainProvider));
+  return PeriodWindow.endingAt(ref.watch(selectedPeriodProvider));
+});
+
+/// Le graphique de Ponte : l'interieur de la periode choisie.
+final chartWindowProvider = Provider<PeriodWindow>((ref) {
+  return PeriodWindow.inside(ref.watch(selectedPeriodProvider));
+});
+
+/// La seule periode choisie : celle des listes et de leurs totaux.
+final focusedWindowProvider = Provider<PeriodWindow>((ref) {
+  return PeriodWindow.single(ref.watch(selectedPeriodProvider));
 });
 
 /// Argument des providers d'indicateurs : une ferme et une fenetre.
@@ -55,8 +71,13 @@ class InsightsQuery {
   int get hashCode => Object.hash(farmId, window, category);
 }
 
-final productionMetricsProvider =
-    FutureProvider.family<List<ProductionMetrics>, InsightsQuery>((ref, query) {
+/// Production par periode : chiffres et graphique de Ponte.
+///
+/// `autoDispose` : rien ne survit a la fermeture de l'ecran. Chaque
+/// ouverture relit Supabase, et un effacement fait sur un autre telephone
+/// y apparait sans rafraichissement (ADR-030).
+final productionMetricsProvider = FutureProvider.autoDispose
+    .family<List<ProductionMetrics>, InsightsQuery>((ref, query) {
       return ref
           .watch(insightsRepositoryProvider)
           .production(query.farmId, query.window);

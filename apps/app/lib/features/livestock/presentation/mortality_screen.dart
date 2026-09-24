@@ -14,6 +14,7 @@ import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'category_card.dart';
+import 'delete_mortality_button.dart';
 import 'livestock_providers.dart';
 import 'mortality_sheet.dart';
 
@@ -217,6 +218,7 @@ class _MortalityHistory extends ConsumerWidget {
                           color: WoussonColors.redAccent,
                         ),
                       ),
+                      DeleteMortalityButton(event: event, farmId: farmId),
                     ],
                   ),
                 ),

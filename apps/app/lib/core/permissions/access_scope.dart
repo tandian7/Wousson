@@ -24,6 +24,7 @@ class AccessScope {
     this.isPlatformAdmin = false,
     this.legalPending = false,
     this.canCreateOrganization = false,
+    this.isDemo = false,
   });
 
   /// Aucun acces. Utilisateur non connecte, ou session expiree.
@@ -36,7 +37,8 @@ class AccessScope {
       farmIds = const <String>{},
       isPlatformAdmin = false,
       legalPending = false,
-      canCreateOrganization = false;
+      canCreateOrganization = false,
+      isDemo = false;
 
   /// Membre de l'equipe Wousson, hors de toute organisation cliente.
   const AccessScope.platform({required String this.userId})
@@ -47,7 +49,8 @@ class AccessScope {
       farmIds = const <String>{},
       isPlatformAdmin = true,
       legalPending = false,
-      canCreateOrganization = false;
+      canCreateOrganization = false,
+      isDemo = false;
 
   /// Perimetre deduit du contexte resolu par le serveur.
   ///
@@ -66,6 +69,7 @@ class AccessScope {
       isPlatformAdmin: context.isPlatformAdmin,
       legalPending: context.legalPending,
       canCreateOrganization: context.canCreateOrganization,
+      isDemo: context.isDemo,
     );
   }
 
@@ -94,6 +98,10 @@ class AccessScope {
 
   /// Aucune appartenance : ce compte peut creer son organisation.
   final bool canCreateOrganization;
+
+  /// Visite de la demonstration (ADR-025). Les permissions se reduisent
+  /// a la lecture, quel que soit le role.
+  final bool isDemo;
 
   /// L'utilisateur est-il identifie ?
   bool get isSignedIn => userId != null;
@@ -133,6 +141,7 @@ class AccessScope {
       status: status ?? this.status,
       farmIds: farmIds ?? this.farmIds,
       isPlatformAdmin: isPlatformAdmin ?? this.isPlatformAdmin,
+      isDemo: isDemo,
     );
   }
 

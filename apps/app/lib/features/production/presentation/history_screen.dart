@@ -15,11 +15,13 @@ import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../finance/domain/period_closure.dart';
 import '../../livestock/domain/livestock_event.dart';
+import '../../livestock/presentation/delete_mortality_button.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../domain/egg_collection.dart';
 import 'collection_labels.dart';
 import 'collection_providers.dart';
 import 'correct_collection_sheet.dart';
+import 'delete_collection_button.dart';
 
 /// Les saisies du gestionnaire, et le seul endroit ou il peut les corriger.
 ///
@@ -27,15 +29,9 @@ import 'correct_collection_sheet.dart';
 /// depuis Historique » pointait vers une page vide : l'application promettait
 /// une porte qui n'etait pas la.
 ///
-/// CORRIGER N'EST PAS SUPPRIMER. Une collecte se reprend, 14 alveoles
-/// comptees au lieu de 15, mais rien ne s'efface : `production.update`
-/// modifie la ligne, et personne n'a de droit de suppression. C'est ce que
-/// PostgreSQL applique, pas seulement l'interface.
-///
-/// UNE MORTALITE, ELLE, NE SE CORRIGE PAS DU TOUT. `livestock_events` n'a
-/// aucune policy de mise a jour : l'ADR-003 impose la contre-passation, et
-/// c'est un geste de responsable. Le gestionnaire la voit, il ne la reprend
-/// pas.
+/// UNE COLLECTE SE CORRIGE OU S'EFFACE ; une mortalite s'efface, elle ne
+/// se corrige pas (ADR-028). L'effacement laisse sa trace dans
+/// `audit_log`.
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
 
@@ -104,7 +100,7 @@ class _HistoryBodyState extends ConsumerState<_HistoryBody> {
           ),
 
           const SizedBox(height: WoussonSpacing.xl),
-          _Mortalities(events: events),
+          _Mortalities(events: events, farmId: widget.farmId),
         ],
       ),
     );
@@ -295,6 +291,7 @@ class _CollectionRow extends ConsumerWidget {
               size: 18,
               color: WoussonColors.blueLight,
             ),
+          DeleteCollectionButton(collection: collection, farmId: farmId),
         ],
       ),
     );
@@ -316,9 +313,10 @@ class _CollectionRow extends ConsumerWidget {
 
 /// Les mortalites declarees, en lecture seule.
 class _Mortalities extends StatelessWidget {
-  const _Mortalities({required this.events});
+  const _Mortalities({required this.events, required this.farmId});
 
   final AsyncValue<List<LivestockEvent>> events;
+  final String farmId;
 
   @override
   Widget build(BuildContext context) {
@@ -368,6 +366,7 @@ class _Mortalities extends StatelessWidget {
                     color: WoussonColors.redAccent,
                   ),
                 ),
+                DeleteMortalityButton(event: event, farmId: farmId),
               ],
             ),
           ),

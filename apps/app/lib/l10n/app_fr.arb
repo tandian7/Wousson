@@ -452,6 +452,30 @@
   "periodToday": "Aujourd’hui",
   "periodThisMonth": "Ce mois-ci",
   "periodThisYear": "Cette année",
+  "periodPrevious": "Période précédente",
+  "periodNext": "Période suivante",
+  "liveOn": "En direct",
+  "liveInterrupted": "Direct interrompu",
+  "liveInterruptedHint": "Mise à jour en direct interrompue : les chiffres affichés peuvent dater. Ils se rattrapent dès le retour du réseau, ou en tirant vers le bas.",
+  "periodFilterTitle": "Période",
+  "periodShortcuts": "Raccourcis",
+  "periodShowBy": "Afficher par",
+  "periodLastMonth": "Mois dernier",
+  "periodLastYear": "Année dernière",
+  "periodYearLabel": "Année {year}",
+  "@periodYearLabel": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "filtersReset": "Effacer les filtres",
+  "filterCategoryTitle": "Catégorie",
+  "finTotalConfirmed": "Total confirmé de la période",
+  "finTotalNone": "Rien de confirmé",
+  "finTotalLoading": "Calcul du total…",
+  "finTotalUnavailable": "Total indisponible : tirez vers le bas pour réessayer.",
   "metricNotComputed": "Non calculé",
   "prodTraysAndUnits": "{trays} alvéoles et {units} œufs",
   "@prodTraysAndUnits": {
@@ -593,6 +617,31 @@
     }
   },
   "prodSaveCorrection": "Enregistrer la correction",
+  "entryDelete": "Supprimer",
+  "entryDeleteIrreversible": "Elle disparaît de l’historique et de tous les calculs. Le journal garde qui l’a supprimée et ce qu’elle contenait. Cela ne se défait pas.",
+  "prodDeleteQuestion": "Supprimer la collecte du {date} ?",
+  "@prodDeleteQuestion": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "prodDeleteFailedAction": "La collecte n’a pas été supprimée.",
+  "prodDeleted": "Collecte supprimée.",
+  "lsMortalityDeleteQuestion": "Supprimer la mortalité du {date} ({count}) ?",
+  "@lsMortalityDeleteQuestion": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lsMortalityDeleteFailedAction": "La mortalité n’a pas été supprimée.",
+  "lsMortalityDeleted": "Mortalité supprimée : l’effectif est recalculé.",
   "prodHistoryUnavailableTitle": "Historique indisponible",
   "prodHistoryUnavailableDescription": "Vos saisies n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.",
   "prodPreviousMonth": "Mois précédent",
@@ -647,7 +696,8 @@
   "prodLayingRate": "Taux de ponte",
   "prodBrokenEggs": "Œufs cassés",
   "prodTrend": "Évolution",
-  "prodEggsPerPeriod": "Œufs par période",
+  "prodEggsPerDay": "Œufs par jour",
+  "prodEggsPerMonth": "Œufs par mois",
   "prodSeeDaily": "Voir le détail jour par jour",
   "prodNoDataTitle": "Aucune donnée sur cette période",
   "prodNoDataDescription": "Aucune collecte n’a été enregistrée. Une période sans donnée vaut zéro, elle ne disparaît pas du tableau.",
@@ -1158,7 +1208,6 @@
   "finExpDate": "Date de la dépense",
   "finSaveDraft": "Enregistrer en brouillon",
   "finSaveConfirm": "Enregistrer et confirmer",
-  "finExpLoading": "Chargement des dépenses",
   "finExpUnavailableTitle": "Dépenses indisponibles",
   "finExpUnavailableDescription": "Les dépenses n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.",
   "finExpNoneChicks": "Aucune dépense poussins",
@@ -1899,7 +1948,8 @@
   "docMissingAddress": "l’adresse",
   "docPreparing": "Préparation…",
   "docNoIssuer": "Aucune organisation rattachée à ce compte : il n’y a pas d’émetteur à inscrire sur la pièce.",
-  "docMissingMentions": "Pièce non émise : il manque {items} à la fiche de l’entreprise. Demandez à Wousson de compléter ces mentions, sans lesquelles le document n’est pas opposable.",
+  "docIncompleteMentions": "Mentions légales incomplètes",
+  "docMissingMentions": "Pièce émise sans {items} : « Xxxxx » figure à la place. Demandez à Wousson de compléter la fiche de l’entreprise : sans ces mentions, le document n’est pas opposable.",
   "@docMissingMentions": {
     "placeholders": {
       "items": {
@@ -2200,5 +2250,11 @@
   "signInNewHere": "Nouveau sur Wousson ?",
   "signInShowcaseTagline": "Suivez votre élevage au quotidien",
   "signInShowcaseWeek": "Ponte des 7 derniers jours",
-  "signInShowcaseLabel": "Aperçu de l’application Wousson"
+  "signInShowcaseLabel": "Aperçu de l’application Wousson",
+  "demoEnter": "Voir la démonstration",
+  "demoHint": "Taux de ponte, coût par alvéole, marge du mois : voyez ce que Wousson calcule sur une ferme qui tourne depuis des mois.",
+  "demoBannerTitle": "Ferme de démonstration",
+  "demoBannerMessage": "Ces chiffres ne sont pas les vôtres. Vous pouvez tout consulter, rien modifier.",
+  "demoLeave": "Revenir à ma ferme",
+  "demoLeaveNoOrganization": "Quitter la démonstration"
 }

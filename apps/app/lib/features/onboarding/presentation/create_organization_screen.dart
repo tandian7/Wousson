@@ -11,6 +11,7 @@ import '../../../core/permissions/roles.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../demo/presentation/demo_banner.dart';
 import '../../users/presentation/duty_picker.dart';
 import 'onboarding_frame.dart';
 
@@ -66,7 +67,7 @@ class _CreateOrganizationScreenState
             operationId: _operationId,
           );
       // Le contexte porte l'appartenance : le routeur mene a l'accueil.
-      ref.invalidate(userContextProvider);
+      ref.invalidate(serverUserContextProvider);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -144,6 +145,10 @@ class _CreateOrganizationScreenState
                 expanded: true,
                 onPressed: _busy ? null : _create,
               ),
+
+              // Voir des marges avant d'avoir saisi un oeuf (ADR-025).
+              const SizedBox(height: WoussonSpacing.sm),
+              const DemoEntryButton(),
               const SizedBox(height: WoussonSpacing.sm),
               Center(
                 child: TextButton(

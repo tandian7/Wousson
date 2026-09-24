@@ -162,8 +162,7 @@ class CollectionsRepository {
   /// compte, ce role corrige. Le responsable qui reprendrait la saisie
   /// effacerait la trace de ce qui a reellement ete vu.
   ///
-  /// Aucune suppression n'est possible, ici ni ailleurs : `egg_collections`
-  /// n'a pas de policy `delete`.
+  /// Pour une collecte qui n'aurait pas du exister, voir [delete].
   Future<EggCollection> correct(
     EggCollection collection, {
     required int trays,
@@ -201,5 +200,20 @@ class CollectionsRepository {
         .single();
 
     return EggCollection.fromRow(updated);
+  }
+
+  /// Efface une collecte qui n'aurait pas du exister (ADR-028).
+  ///
+  /// La base refuse dans un mois clos ou sous abonnement echu, et
+  /// `audit_log` garde ce qui a ete efface. `single()` fait echouer
+  /// l'appel si aucune ligne n'est partie : un autre appareil l'a deja
+  /// effacee, ou le droit manque.
+  Future<void> delete(EggCollection collection) async {
+    await _client
+        .from('egg_collections')
+        .delete()
+        .eq('id', collection.id)
+        .select('id')
+        .single();
   }
 }

@@ -232,10 +232,15 @@ class Expense {
 
 /// Filtre de la liste des depenses.
 enum ExpenseScope {
-  all,
-  chicks,
-  layers,
-  shared;
+  all('all'),
+  chicks('chick'),
+  layers('layer'),
+  shared('shared');
+
+  const ExpenseScope(this.wireName);
+
+  /// Argument `p_scope` de `expense_totals`.
+  final String wireName;
 
   String labelIn(AppLocalizations l) => switch (this) {
     ExpenseScope.all => l.finScopeAll,
@@ -464,3 +469,16 @@ double? _num(Object? value) => switch (value) {
 };
 
 int _attachmentCount(Object? value) => value is List ? value.length : 0;
+
+/// Un total dans une devise. Une ferme peut tenir ses comptes dans
+/// plusieurs : on ne les additionne jamais entre elles.
+@immutable
+class CurrencyTotal {
+  const CurrencyTotal(this.currency, this.amount);
+
+  factory CurrencyTotal.fromRow(Map<String, dynamic> row) =>
+      CurrencyTotal(row['currency'] as String, _num(row['amount']) ?? 0);
+
+  final String currency;
+  final double amount;
+}

@@ -53,4 +53,71 @@ void main() {
       );
     }
   });
+
+  group('Navigation par période', () {
+    final now = DateTime(2026, 9, 24);
+
+    test('le mois précédent de janvier est décembre de l’année d’avant', () {
+      final focus = PeriodFocus(PeriodGrain.month, DateTime(2026, 1, 15));
+      expect(focus.previous.start, DateTime(2025, 12));
+    });
+
+    test('février bissextile finit le 29', () {
+      expect(PeriodGrain.month.endOf(DateTime(2028, 2)), DateTime(2028, 2, 29));
+      expect(PeriodGrain.month.endOf(DateTime(2026, 2)), DateTime(2026, 2, 28));
+    });
+
+    test('la période en cours se reconnaît, pas la précédente', () {
+      final current = PeriodFocus.current(PeriodGrain.month, now: now);
+      expect(current.isCurrent(now: now), isTrue);
+      expect(current.previous.isCurrent(now: now), isFalse);
+    });
+
+    test('la fenêtre d’une seule période s’arrête aujourd’hui', () {
+      final current = PeriodFocus.current(PeriodGrain.month, now: now);
+      final window = PeriodWindow.single(current, now: now);
+      expect(window.from, DateTime(2026, 9));
+      expect(window.to, now);
+
+      final july = PeriodWindow.single(
+        PeriodFocus(PeriodGrain.month, DateTime(2026, 7, 10)),
+        now: now,
+      );
+      expect(july.from, DateTime(2026, 7));
+      expect(july.to, DateTime(2026, 7, 31));
+    });
+
+    test('la fenêtre des graphiques finit sur la période choisie', () {
+      final july = PeriodFocus(PeriodGrain.month, DateTime(2026, 7));
+      final window = PeriodWindow.endingAt(july, now: now);
+      expect(window.from, DateTime(2025, 8));
+      expect(window.to, DateTime(2026, 7, 31));
+    });
+
+    test('le graphique montre l’intérieur de la période choisie', () {
+      final august = PeriodWindow.inside(
+        PeriodFocus(PeriodGrain.month, DateTime(2026, 8)),
+        now: now,
+      );
+      expect(august.grain, PeriodGrain.day);
+      expect(august.from, DateTime(2026, 8));
+      expect(august.to, DateTime(2026, 8, 31));
+
+      final thisYear = PeriodWindow.inside(
+        PeriodFocus(PeriodGrain.year, now),
+        now: now,
+      );
+      expect(thisYear.grain, PeriodGrain.month);
+      expect(thisYear.from, DateTime(2026));
+      expect(thisYear.to, now, reason: 'pas de mois a venir');
+
+      final day = PeriodWindow.inside(
+        PeriodFocus(PeriodGrain.day, DateTime(2026, 9, 10)),
+        now: now,
+      );
+      expect(day.grain, PeriodGrain.day);
+      expect(day.from, DateTime(2026, 8, 12));
+      expect(day.to, DateTime(2026, 9, 10));
+    });
+  });
 }

@@ -108,4 +108,34 @@ void main() {
 
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('trente barres portent six libellés, sans débordement', (
+    tester,
+  ) async {
+    await pumpTile(
+      tester,
+      PeriodBars(
+        values: List<double>.generate(30, (i) => i.toDouble()),
+        labels: List<String>.generate(30, (i) => 'j${i + 1}'),
+      ),
+      width: 312,
+    );
+
+    expect(find.textContaining('j'), findsNWidgets(6));
+    expect(find.text('j1'), findsOneWidget);
+    expect(find.text('j2'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('douze barres gardent tous leurs libellés', (tester) async {
+    await pumpTile(
+      tester,
+      PeriodBars(
+        values: List<double>.filled(12, 1),
+        labels: List<String>.generate(12, (i) => 'm${i + 1}'),
+      ),
+      width: 312,
+    );
+    expect(find.textContaining('m'), findsNWidgets(12));
+  });
 }

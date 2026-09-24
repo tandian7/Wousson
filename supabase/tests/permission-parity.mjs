@@ -139,6 +139,19 @@ function buildProbes() {
               $1, 1, date '2026-04-01', gen_random_uuid())`,
       params: [ids.farmA1],
     },
+    // Un delete refuse par RLS ne leve rien : il touche zero ligne. D'ou
+    // `update`, qui compte les lignes touchees.
+    'livestock.mortality.delete': {
+      kind: 'update',
+      sql: `delete from public.livestock_events
+            where organization_id = $1 and event_type = 'mortality'`,
+      params: [ids.orgA],
+    },
+    'production.delete': {
+      kind: 'update',
+      sql: 'delete from public.egg_collections where id = $1',
+      params: [ids.collectionA1],
+    },
     'production.read': {
       kind: 'read',
       sql: 'select 1 from public.egg_collections where organization_id = $1',

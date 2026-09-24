@@ -17,11 +17,14 @@ import '../../documents/domain/business_document.dart';
 import '../../documents/domain/document_assembly.dart';
 import '../../documents/presentation/document_action.dart';
 import '../../farms/presentation/current_farm_guard.dart';
+import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
+import '../../insights/presentation/period_selector.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 import 'finance_providers.dart';
 import 'payment_sheet.dart';
+import 'period_total.dart';
 import 'sale_sheet.dart';
 
 /// Ventes de la ferme.
@@ -47,54 +50,75 @@ class _SalesBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sales = ref.watch(salesProvider(farmId));
+    final query = InsightsQuery(farmId, ref.watch(focusedWindowProvider));
+    final sales = ref.watch(periodSalesProvider(query));
     final balances = ref.watch(saleBalancesProvider(farmId)).value;
     final canWrite = ref.watch(accessProvider).can(Permissions.salesCreate);
     final closures = ref.watch(closureCalendarProvider(farmId));
 
-    return Scaffold(
-      body: sales.when(
-        loading: () => WoussonLoader(message: context.l10n.finSaleLoading),
-        error: (error, _) => WoussonErrorState(
-          title: context.l10n.finSaleUnavailableTitle,
-          description: context.l10n.finSaleUnavailableDescription,
-          details: '$error',
-          onRetry: () => ref.invalidate(salesProvider(farmId)),
-        ),
-        data: (list) {
-          if (list.isEmpty) {
-            return WoussonEmptyState(
-              icon: Icons.receipt_long_outlined,
-              title: context.l10n.finSaleNoneTitle,
-              description: context.l10n.finSaleNoneDescription,
-              actionLabel: canWrite ? context.l10n.finRecordSale : null,
-              onAction: canWrite ? () => _open(context, farmId) : null,
-            );
-          }
+    // Le total vient du calcul de la carte Finance : les deux chiffres sont
+    // le meme, par construction.
+    final totals = ref
+        .watch(financeMetricsProvider(query))
+        .whenData(
+          (rows) => <CurrencyTotal>[
+            for (final row in rows) CurrencyTotal(row.currency, row.sales),
+          ],
+        );
 
-          return RefreshIndicator(
-            onRefresh: () async {
-              ref
-                ..invalidate(salesProvider(farmId))
-                ..invalidate(saleBalancesProvider(farmId));
-              await ref.read(salesProvider(farmId).future);
-            },
-            child: ListView.builder(
-              padding: const EdgeInsets.all(WoussonSpacing.lg),
-              itemCount: list.length,
-              itemBuilder: (context, index) {
-                final sale = list[index];
-                return _SaleCard(
-                  sale: sale,
-                  balance: balances?[sale.id],
-                  farmId: farmId,
-                  canWrite: canWrite,
-                  monthClosed: closures.isClosed(sale.occurredOn),
-                );
+    return Scaffold(
+      body: Column(
+        children: <Widget>[
+          const PeriodFilterBar(),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                ref
+                  ..invalidate(periodSalesProvider(query))
+                  ..invalidate(financeMetricsProvider(query))
+                  ..invalidate(saleBalancesProvider(farmId));
+                await ref.read(periodSalesProvider(query).future);
               },
+              child: ListView(
+                padding: const EdgeInsets.all(WoussonSpacing.lg),
+                children: <Widget>[
+                  PeriodTotal(totals: totals),
+                  const SizedBox(height: WoussonSpacing.md),
+                  ...sales.when(
+                    loading: () => const <Widget>[WoussonLoader.inline()],
+                    error: (error, _) => <Widget>[
+                      WoussonErrorState(
+                        title: context.l10n.finSaleUnavailableTitle,
+                        description: context.l10n.finSaleUnavailableDescription,
+                        details: '$error',
+                        onRetry: () =>
+                            ref.invalidate(periodSalesProvider(query)),
+                      ),
+                    ],
+                    data: (list) => list.isEmpty
+                        ? <Widget>[
+                            WoussonEmptyState(
+                              icon: Icons.receipt_long_outlined,
+                              title: context.l10n.finSaleNoneTitle,
+                              description: context.l10n.finSaleNoneDescription,
+                            ),
+                          ]
+                        : <Widget>[
+                            for (final sale in list)
+                              _SaleCard(
+                                sale: sale,
+                                balance: balances?[sale.id],
+                                farmId: farmId,
+                                canWrite: canWrite,
+                                monthClosed: closures.isClosed(sale.occurredOn),
+                              ),
+                          ],
+                  ),
+                ],
+              ),
             ),
-          );
-        },
+          ),
+        ],
       ),
       floatingActionButton: canWrite
           ? FloatingActionButton.extended(
@@ -372,6 +396,8 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
       };
       ref
         ..invalidate(salesProvider(widget.farmId))
+        ..invalidate(periodSalesProvider)
+        ..invalidate(financeMetricsProvider)
         ..invalidate(saleBalancesProvider(widget.farmId))
         ..invalidate(receivablesProvider(widget.farmId));
     } on Object catch (error) {

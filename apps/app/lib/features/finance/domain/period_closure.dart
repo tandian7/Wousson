@@ -102,6 +102,9 @@ String formatMonth(DateTime month) =>
 String formatLongDate(DateTime date) =>
     '${date.day} ${_monthNames[date.month - 1]} ${date.year}';
 
+/// « septembre », « September ». [month] va de 1 a 12.
+String formatMonthName(int month) => _monthNames[month - 1];
+
 List<String> get _monthNames => englishNumbers ? _monthsEnglish : _moisFrancais;
 
 const List<String> _monthsEnglish = <String>[

@@ -68,7 +68,7 @@ export async function run(client) {
   // declaration n'aurait rien a proposer.
   await asUser(client, ids.aOperator2, async () => {
     const visible = await client.query(
-      'select count(*)::int as n from public.mortality_causes',
+      `select count(*)::int as n from public.mortality_causes where organization_id <> '${ids.demoOrg}'`,
     );
     check(
       'un gestionnaire lit les causes, pour pouvoir declarer',
