@@ -101,7 +101,7 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
           Text(
             context.l10n.resetIntro,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
           const SizedBox(height: WoussonSpacing.lg),
@@ -170,7 +170,7 @@ class _PasswordResetSheetState extends ConsumerState<PasswordResetSheet> {
         Text(
           context.l10n.resetSentDelay,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.lg),

@@ -175,7 +175,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
               Text(
                 member.email!,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             const SizedBox(height: WoussonSpacing.lg),
@@ -183,7 +183,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
             Text(
               context.l10n.invRole,
               style: theme.textTheme.labelSmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
             const SizedBox(height: WoussonSpacing.sm),
@@ -220,7 +220,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
               Text(
                 context.l10n.mbrOwnAccessShort,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             ] else if (_isLastManager) ...<Widget>[
@@ -228,7 +228,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
               Text(
                 context.l10n.mbrLastSupervisorRole,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             ],
@@ -288,7 +288,7 @@ class _ManageMemberSheetState extends ConsumerState<ManageMemberSheet> {
                       ),
               ),
               const SizedBox(height: WoussonSpacing.md),
-              const Divider(height: 1, color: WoussonColors.blueLight2),
+              const Divider(height: 1, color: WoussonColors.border),
               const SizedBox(height: WoussonSpacing.md),
               WoussonButton.action(
                 label: context.l10n.mbrRemoveFromOrg,
@@ -344,7 +344,7 @@ class _FarmAssignment extends ConsumerWidget {
         Text(
           context.l10n.mbrFarms,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),
@@ -357,7 +357,7 @@ class _FarmAssignment extends ConsumerWidget {
               ? context.l10n.mbrSupervisorSeesAll
               : context.l10n.mbrSeesCheckedOnly,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.sm),

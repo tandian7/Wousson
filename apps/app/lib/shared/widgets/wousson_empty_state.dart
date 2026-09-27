@@ -42,7 +42,7 @@ class WoussonEmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: 48, color: WoussonColors.blueLight),
+              Icon(icon, size: 48, color: WoussonColors.textMuted),
               const SizedBox(height: WoussonSpacing.md),
               Text(
                 title,
@@ -54,7 +54,7 @@ class WoussonEmptyState extends StatelessWidget {
                 description,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
               if (actionLabel != null && onAction != null) ...<Widget>[

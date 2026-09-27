@@ -151,7 +151,7 @@ class _OrganizationCard extends StatelessWidget {
                 ? Text(
                     context.l10n.platSeeFarmsAndSupervisor,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   )
                 : Row(
@@ -173,7 +173,7 @@ class _OrganizationCard extends StatelessWidget {
                     ],
                   ),
           ),
-          const Icon(Icons.chevron_right, color: WoussonColors.blueLight),
+          const Icon(Icons.chevron_right, color: WoussonColors.textMuted),
         ],
       ),
     );

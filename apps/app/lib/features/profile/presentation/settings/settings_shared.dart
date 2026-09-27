@@ -41,7 +41,7 @@ class PanelSection extends StatelessWidget {
       label,
       style: Theme.of(
         context,
-      ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight),
+      ).textTheme.labelSmall?.copyWith(color: WoussonColors.textMuted),
     ),
   );
 }
@@ -68,7 +68,7 @@ class ReadOnlyField extends StatelessWidget {
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
           const SizedBox(height: WoussonSpacing.xs),
@@ -77,7 +77,7 @@ class ReadOnlyField extends StatelessWidget {
             style: theme.textTheme.bodyLarge?.copyWith(
               color: filled
                   ? WoussonColors.bluePrimary
-                  : WoussonColors.blueLight,
+                  : WoussonColors.textMuted,
             ),
           ),
         ],

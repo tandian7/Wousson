@@ -141,7 +141,7 @@ class _PermanentDeleteSheetState extends ConsumerState<PermanentDeleteSheet> {
             Text(
               widget.subtitle!,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ],

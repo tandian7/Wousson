@@ -1,13 +1,9 @@
 /// Typographie Wousson.
 ///
-/// `docs/design-system.md` demande Affogato lorsque la police est
-/// disponible, sinon une sans-serif tres proche en conservant exactement la
-/// hierarchie. `wousson-logo/README.md` nomme ce repli : Plus Jakarta Sans.
-///
-/// C'est donc Plus Jakarta Sans qui est embarquee, sous licence SIL Open
-/// Font License 1.1 (voir `assets/fonts/OFL.txt`). Le jour ou Affogato sera
-/// disponible et licenciee pour l'embarquement mobile et web, seule la
-/// constante ci-dessous change.
+/// Inter, pour tout le texte de l'application, sous licence SIL Open Font
+/// License 1.1 (voir `assets/fonts/Inter-OFL.txt`). Une seule exception :
+/// le mot « Wousson » du logo, qui fait partie de la marque et garde Plus
+/// Jakarta Sans (`wousson-logo/README.md`).
 library;
 
 import 'package:flutter/material.dart';
@@ -15,8 +11,11 @@ import 'package:flutter/material.dart';
 abstract final class WoussonTypography {
   const WoussonTypography._();
 
-  /// Famille declaree dans `pubspec.yaml`.
-  static const String fontFamily = 'PlusJakartaSans';
+  /// Famille de toute l'interface, declaree dans `pubspec.yaml`.
+  static const String fontFamily = 'Inter';
+
+  /// Famille du mot « Wousson » du logo, et de lui seul.
+  static const String wordmarkFamily = 'PlusJakartaSans';
 
   /// Chiffres a chasse fixe : dans une colonne de montants ou d'effectifs,
   /// les unites tombent les unes sous les autres.
@@ -33,15 +32,15 @@ abstract final class WoussonTypography {
       );
 
   /// L'echelle entiere. Seules les graisses embarquees y figurent
-  /// (400, 600, 700, 800) : une graisse absente serait remplacee par sa
+  /// (400, 500, 600, 700) : une graisse absente serait remplacee par sa
   /// voisine, sans que rien ne le signale.
   ///
-  /// 800 porte les nombres qu'on vient lire, 700 les titres, 600 les
-  /// libelles et boutons, 400 le texte courant. Rien sous 12 px : on lit
+  /// 700 porte les nombres qu'on vient lire et les titres, 600 les titres
+  /// de section et les boutons, 500 les libelles, 400 le texte courant. Rien sous 12 px : on lit
   /// en plein soleil, sur un telephone d'entree de gamme.
   static final TextTheme textTheme = TextTheme(
-    displaySmall: _style(32, FontWeight.w800, 1.15),
-    headlineMedium: _style(26, FontWeight.w800, 1.2),
+    displaySmall: _style(32, FontWeight.w700, 1.15),
+    headlineMedium: _style(26, FontWeight.w700, 1.2),
     headlineSmall: _style(22, FontWeight.w700, 1.25),
     titleLarge: _style(19, FontWeight.w700, 1.3),
     titleMedium: _style(16, FontWeight.w600, 1.35),
@@ -50,8 +49,8 @@ abstract final class WoussonTypography {
     bodyMedium: _style(14, FontWeight.w400, 1.45),
     bodySmall: _style(13, FontWeight.w400, 1.4),
     labelLarge: _style(14, FontWeight.w600, 1.3),
-    labelMedium: _style(13, FontWeight.w600, 1.3),
-    labelSmall: _style(12, FontWeight.w600, 1.3),
+    labelMedium: _style(13, FontWeight.w500, 1.3),
+    labelSmall: _style(12, FontWeight.w500, 1.3),
   );
 
   /// Graisse du mot de la marque.

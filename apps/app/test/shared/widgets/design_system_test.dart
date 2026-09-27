@@ -295,7 +295,7 @@ void main() {
         ),
       );
       final border = (box.decoration as BoxDecoration).border! as Border;
-      expect(border.bottom.color, WoussonColors.blueLight2);
+      expect(border.bottom.color, WoussonColors.border);
       expect(border.top, BorderSide.none);
     });
   });

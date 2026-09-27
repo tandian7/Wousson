@@ -69,7 +69,7 @@ class FarmSelector extends ConsumerWidget {
                   size: 18,
                   color: farm.id == current.id
                       ? WoussonColors.bluePrimary
-                      : WoussonColors.blueLight,
+                      : WoussonColors.textMuted,
                 ),
                 const SizedBox(width: WoussonSpacing.sm),
                 Text(farm.name),
@@ -109,7 +109,7 @@ class _Trigger extends StatelessWidget {
             style: theme.textTheme.bodyMedium,
           ),
         ),
-        const Icon(Icons.expand_more, size: 18, color: WoussonColors.blueLight),
+        const Icon(Icons.expand_more, size: 18, color: WoussonColors.textMuted),
       ],
     );
 
@@ -129,7 +129,7 @@ class _Trigger extends StatelessWidget {
       decoration: BoxDecoration(
         color: WoussonColors.blueLightest,
         borderRadius: WoussonRadius.controlBorder,
-        border: Border.all(color: WoussonColors.blueLight2),
+        border: Border.all(color: WoussonColors.border),
       ),
       child: content,
     );

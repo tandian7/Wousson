@@ -140,7 +140,7 @@ class _MovementLineState extends ConsumerState<MovementLine> {
             child: Text(
               formatShortDate(m.occurredOn),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ),
@@ -192,7 +192,7 @@ class _MovementLineState extends ConsumerState<MovementLine> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.undo, size: 18),
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
               tooltip: context.l10n.invReverseTooltip,
               onPressed: _busy ? null : _confirmReverse,
             )

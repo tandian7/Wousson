@@ -65,7 +65,7 @@ class _LegalAcceptanceScreenState extends ConsumerState<LegalAcceptanceScreen> {
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
-          ).textTheme.bodyMedium?.copyWith(color: WoussonColors.blueLight),
+          ).textTheme.bodyMedium?.copyWith(color: WoussonColors.textMuted),
         ),
         const SizedBox(height: WoussonSpacing.md),
         const WoussonSiteLinkGroup(entries: SiteSections.legal),

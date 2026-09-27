@@ -147,7 +147,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
             context.l10n.platReinviteRevokes,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+            ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
           ),
           const SizedBox(height: WoussonSpacing.lg),
           WoussonTextField(
@@ -227,7 +227,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
             context.l10n.platLinkShownOnce,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+            ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
           ),
           const SizedBox(height: WoussonSpacing.sm),
           Container(
@@ -235,7 +235,7 @@ class _ReinviteManagerSheetState extends ConsumerState<ReinviteManagerSheet> {
             decoration: BoxDecoration(
               color: WoussonColors.blueLightest,
               borderRadius: WoussonRadius.controlBorder,
-              border: Border.all(color: WoussonColors.blueLight2),
+              border: Border.all(color: WoussonColors.border),
             ),
             child: SelectableText(
               issued.acceptUrl!,

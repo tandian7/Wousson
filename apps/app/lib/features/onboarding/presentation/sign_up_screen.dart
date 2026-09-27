@@ -3,20 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
-import '../../../app/shell/navigation_layout.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_notification.dart';
-import '../../../shared/widgets/wousson_site_link.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../data/signup_repository.dart';
 import 'onboarding_frame.dart';
 
 /// Creer son compte, sans passer par l'equipe Wousson (ADR-023).
 ///
-/// UNE ADRESSE, UN MOT DE PASSE, LES CONDITIONS. Le nom de la ferme vient
+/// UNE ADRESSE, UN MOT DE PASSE, UNE CASE. Les documents juridiques ne
+/// s'affichent pas ici, a la demande du produit : ils restent sur le site
+/// public et dans le profil. Le serveur enregistre la version acceptee.
+///
+/// Le nom de la ferme vient
 /// apres la confirmation : demander tout d'un coup a quelqu'un qui n'a pas
 /// encore prouve son adresse ferait saisir deux fois celui dont le
 /// courriel se perd.
@@ -106,7 +108,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
     final hint = Theme.of(
       context,
-    ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight);
+    ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted);
 
     return OnboardingFrame(
       children: <Widget>[
@@ -181,7 +183,6 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
-                const WoussonSiteLinkGroup(entries: SiteSections.legal),
                 if (_error != null) ...<Widget>[
                   const SizedBox(height: WoussonSpacing.md),
                   WoussonNotification.error(
@@ -189,12 +190,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     onDismiss: () => setState(() => _error = null),
                   ),
                 ],
-                const SizedBox(height: WoussonSpacing.lg),
+                const SizedBox(height: WoussonSpacing.md),
+                // DESACTIVE TANT QUE LA CASE N'EST PAS COCHEE. Le serveur
+                // refuse de toute facon une inscription sans les conditions
+                // en vigueur : le bouton ne fait que le dire plus tot.
                 WoussonButton.primary(
                   label: context.l10n.signupButton,
                   loading: _submitting,
                   expanded: true,
-                  onPressed: _submitting ? null : _submit,
+                  onPressed: _submitting || !_accepted ? null : _submit,
                 ),
                 const SizedBox(height: WoussonSpacing.sm),
                 Center(

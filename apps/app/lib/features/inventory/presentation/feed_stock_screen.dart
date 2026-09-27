@@ -69,7 +69,7 @@ class _FeedStockBody extends ConsumerWidget {
                   child: Text(
                     context.l10n.feedStockEmpty,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                 );
@@ -155,7 +155,7 @@ class _FeedLine extends StatelessWidget {
                 fed!.countIn(autonomy!.animals, context.l10n),
               ),
         style: theme.textTheme.bodySmall?.copyWith(
-          color: urgent ? WoussonColors.redAccent : WoussonColors.blueLight,
+          color: urgent ? WoussonColors.redAccent : WoussonColors.textMuted,
         ),
       ),
     );

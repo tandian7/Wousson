@@ -270,7 +270,7 @@ class _ReceivableBlock extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: balance.customerName == null
-                    ? WoussonColors.blueLight
+                    ? WoussonColors.textMuted
                     : null,
               ),
             ),
@@ -278,7 +278,7 @@ class _ReceivableBlock extends StatelessWidget {
               Text(
                 sale!.customerPhone!,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             const SizedBox(height: WoussonSpacing.sm),
@@ -290,7 +290,7 @@ class _ReceivableBlock extends StatelessWidget {
             _Figure(
               label: context.l10n.finPaid,
               value: _plain(balance.paidAmount),
-              tone: WoussonColors.blueLight,
+              tone: WoussonColors.textMuted,
             ),
             _Figure(
               label: context.l10n.finRemaining,
@@ -304,7 +304,7 @@ class _ReceivableBlock extends StatelessWidget {
                   : ageInDays > 1
                   ? context.l10n.finDaysMany(ageInDays)
                   : context.l10n.finDayOne,
-              tone: late ? WoussonColors.redAccent : WoussonColors.blueLight,
+              tone: late ? WoussonColors.redAccent : WoussonColors.textMuted,
             ),
             const Divider(height: WoussonSpacing.lg),
           ],
@@ -342,7 +342,7 @@ class _Figure extends StatelessWidget {
             child: Text(
               label,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ),
@@ -396,7 +396,7 @@ class _TableHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(
       context,
-    ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight);
+    ).textTheme.labelSmall?.copyWith(color: WoussonColors.textMuted);
 
     return Row(
       children: <Widget>[
@@ -484,7 +484,7 @@ class _ReceivableRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: balance.customerName == null
-                          ? WoussonColors.blueLight
+                          ? WoussonColors.textMuted
                           : null,
                     ),
                   ),
@@ -494,7 +494,7 @@ class _ReceivableRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: WoussonColors.blueLight,
+                        color: WoussonColors.textMuted,
                       ),
                     ),
                 ],
@@ -509,7 +509,7 @@ class _ReceivableRow extends StatelessWidget {
                 _plain(balance.paidAmount),
                 textAlign: TextAlign.end,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             ),
@@ -537,7 +537,7 @@ class _ReceivableRow extends StatelessWidget {
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: late
                       ? WoussonColors.redAccent
-                      : WoussonColors.blueLight,
+                      : WoussonColors.textMuted,
                 ),
               ),
             ),

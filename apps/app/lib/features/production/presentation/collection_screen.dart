@@ -128,7 +128,7 @@ class _RecentCollections extends ConsumerWidget {
         error: (error, _) => Text(
           context.l10n.prodHistoryUnreadable,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         data: (list) {
@@ -136,7 +136,7 @@ class _RecentCollections extends ConsumerWidget {
             return Text(
               context.l10n.prodNoCollectionYet,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             );
           }
@@ -154,7 +154,7 @@ class _RecentCollections extends ConsumerWidget {
                         child: Text(
                           _shortDate(collection.collectionDate),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: WoussonColors.blueLight,
+                            color: WoussonColors.textMuted,
                           ),
                         ),
                       ),
@@ -173,7 +173,7 @@ class _RecentCollections extends ConsumerWidget {
                                 collection.units,
                               ),
                               style: theme.textTheme.bodySmall?.copyWith(
-                                color: WoussonColors.blueLight,
+                                color: WoussonColors.textMuted,
                               ),
                             ),
                           ],

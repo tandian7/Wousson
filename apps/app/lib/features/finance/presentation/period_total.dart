@@ -19,7 +19,7 @@ class PeriodTotal extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(
-      color: WoussonColors.blueLight,
+      color: WoussonColors.textMuted,
     );
 
     return totals.when(

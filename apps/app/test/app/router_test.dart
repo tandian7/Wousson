@@ -220,6 +220,8 @@ void main() {
 
     testWidgets('sans session, l’inscription s’ouvre', (tester) async {
       await pumpApp(tester);
+      // Sous l'essai, en bas de la colonne : on y descend avant de toucher.
+      await tester.ensureVisible(find.text('Créer un compte'));
       await tester.tap(find.text('Créer un compte'));
       await tester.pumpAndSettle();
       expect(find.byType(SignUpScreen), findsOneWidget);

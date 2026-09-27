@@ -56,7 +56,7 @@ class WoussonDateField extends StatelessWidget {
             const Icon(
               Icons.calendar_today_outlined,
               size: 18,
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ],
         ),

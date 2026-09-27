@@ -10,6 +10,7 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'category_choice.dart';
@@ -105,7 +106,8 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
 
       ref
         ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId));
+        ..invalidate(livestockEventsProvider(widget.farmId))
+        ..invalidate(livestockMetricsProvider);
 
       if (!mounted) return;
       Navigator.of(this.context).pop();
@@ -264,7 +266,7 @@ class _DateRow extends StatelessWidget {
                     Text(
                       helper!,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: WoussonColors.blueLight,
+                        color: WoussonColors.textMuted,
                       ),
                     ),
                 ],
@@ -277,14 +279,14 @@ class _DateRow extends StatelessWidget {
               value == null ? context.l10n.lsNotProvidedFem : _format(value!),
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: value == null
-                    ? WoussonColors.blueLight
+                    ? WoussonColors.textMuted
                     : WoussonColors.bluePrimary,
               ),
             ),
             const Icon(
               Icons.calendar_today_outlined,
               size: 18,
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ],
         ),

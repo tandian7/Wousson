@@ -122,7 +122,7 @@ class _Card extends ConsumerWidget {
             size: 22,
             // Une alerte lue n'a plus a attirer l'oeil : elle reste
             // consultable, elle ne reclame plus rien.
-            color: unread ? WoussonColors.bluePrimary : WoussonColors.blueLight,
+            color: unread ? WoussonColors.bluePrimary : WoussonColors.textMuted,
           ),
           const SizedBox(width: WoussonSpacing.md),
           Expanded(
@@ -140,7 +140,7 @@ class _Card extends ConsumerWidget {
                 Text(
                   translateServerMessage(notification.body, context.l10n),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ],

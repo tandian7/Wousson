@@ -10,6 +10,7 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'category_choice.dart';
@@ -88,7 +89,8 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
       // cheptel continuerait d'annoncer le nombre d'avant la declaration.
       ref
         ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId));
+        ..invalidate(livestockEventsProvider(widget.farmId))
+        ..invalidate(livestockMetricsProvider);
 
       if (!mounted) return;
       Navigator.of(context).pop(
@@ -143,7 +145,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
                   ),
                 ),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             ],
@@ -191,7 +193,7 @@ class _MortalitySheetState extends ConsumerState<MortalitySheet> {
               Text(
                 context.l10n.lsSuspectedCause,
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
               const SizedBox(height: WoussonSpacing.sm),

@@ -219,14 +219,14 @@ class _ExpenseCard extends ConsumerWidget {
               Text(
                 _shortDate(expense.incurredOn),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
               if (expense.supplier != null) ...<Widget>[
                 Text(
                   ', ${expense.supplier}',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ],
@@ -235,12 +235,12 @@ class _ExpenseCard extends ConsumerWidget {
                 const Icon(
                   Icons.attach_file,
                   size: 14,
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
                 Text(
                   '${expense.attachmentCount}',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
                 const SizedBox(width: WoussonSpacing.sm),
@@ -269,13 +269,13 @@ class _ExpenseCard extends ConsumerWidget {
                 const Icon(
                   Icons.lock_outline,
                   size: 14,
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
                 const SizedBox(width: WoussonSpacing.xs),
                 Text(
                   context.l10n.finMonthClosed(formatMonth(expense.incurredOn)),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ],
@@ -342,7 +342,7 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
       icon: const Icon(
         Icons.more_vert,
         size: 20,
-        color: WoussonColors.blueLight,
+        color: WoussonColors.textMuted,
       ),
       onSelected: _run,
       itemBuilder: (context) => <PopupMenuEntry<_ExpenseAction>>[
@@ -409,7 +409,8 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
       ref
         ..invalidate(expensesProvider)
         ..invalidate(expenseTotalsProvider)
-        ..invalidate(financeMetricsProvider);
+        ..invalidate(financeMetricsProvider)
+        ..invalidate(productionCostProvider);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);

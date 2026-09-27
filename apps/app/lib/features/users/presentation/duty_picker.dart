@@ -34,7 +34,7 @@ class DutyPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final hint = theme.textTheme.bodySmall?.copyWith(
-      color: WoussonColors.blueLight,
+      color: WoussonColors.textMuted,
     );
 
     return Column(
@@ -44,7 +44,7 @@ class DutyPicker extends StatelessWidget {
         Text(
           context.l10n.dutiesTitle,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),

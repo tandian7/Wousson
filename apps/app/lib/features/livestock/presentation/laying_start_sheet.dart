@@ -118,7 +118,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
                       ),
                     ),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
             const SizedBox(height: WoussonSpacing.lg),
@@ -145,7 +145,7 @@ class _LayingStartSheetState extends ConsumerState<LayingStartSheet> {
             Text(
               context.l10n.lsLayingRateFromThatDay,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
 

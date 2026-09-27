@@ -326,7 +326,7 @@ class _AvatarState extends ConsumerState<_Avatar> {
                 onPressed: _busy ? null : _remove,
                 icon: const Icon(
                   Icons.delete_outline,
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             ],

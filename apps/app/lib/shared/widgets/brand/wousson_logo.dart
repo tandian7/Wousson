@@ -241,7 +241,7 @@ class WoussonLogo extends StatelessWidget {
       // ni le theme ambiant ne doivent le deformer.
       textScaler: TextScaler.noScaling,
       style: TextStyle(
-        fontFamily: WoussonTypography.fontFamily,
+        fontFamily: WoussonTypography.wordmarkFamily,
         fontWeight: FontWeight.w800,
         fontSize: fontSize,
         letterSpacing: fontSize * WoussonTypography.wordmarkLetterSpacing,

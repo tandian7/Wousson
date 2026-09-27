@@ -154,7 +154,7 @@ class _MortalityHistory extends ConsumerWidget {
         error: (error, _) => Text(
           context.l10n.lsMortalityHistoryUnreadable,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         data: (list) {
@@ -171,7 +171,7 @@ class _MortalityHistory extends ConsumerWidget {
             return Text(
               context.l10n.lsNoMortality,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             );
           }
@@ -190,7 +190,7 @@ class _MortalityHistory extends ConsumerWidget {
                           '${event.occurredOn.day.toString().padLeft(2, '0')}/'
                           '${event.occurredOn.month.toString().padLeft(2, '0')}',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: WoussonColors.blueLight,
+                            color: WoussonColors.textMuted,
                           ),
                         ),
                       ),
@@ -207,7 +207,7 @@ class _MortalityHistory extends ConsumerWidget {
                           ].join(', '),
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: event.notes == null || event.notes!.isEmpty
-                                ? WoussonColors.blueLight
+                                ? WoussonColors.textMuted
                                 : null,
                           ),
                         ),

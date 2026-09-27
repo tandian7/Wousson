@@ -98,7 +98,7 @@ class _CreateOrganizationScreenState
           textAlign: TextAlign.center,
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+          ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
         ),
         const SizedBox(height: WoussonSpacing.lg),
         Form(

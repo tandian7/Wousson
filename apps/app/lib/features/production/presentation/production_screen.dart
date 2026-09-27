@@ -142,7 +142,7 @@ class _TodayEntry extends ConsumerWidget {
         child: Text(
           context.l10n.prodTodayUnreadable,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
       ),
@@ -166,7 +166,7 @@ class _TodayEntry extends ConsumerWidget {
                   child: Text(
                     context.l10n.prodEggsCollected,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                 ),
@@ -266,7 +266,7 @@ class _ProductionTrend extends ConsumerWidget {
               context.l10n.prodUnavailableDescription,
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+              ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
             ),
             data: (rows) => PeriodBars(
               // Les periodes vides sont dessinees a zero, jamais sautees :
@@ -285,11 +285,11 @@ class _ProductionTrend extends ConsumerWidget {
                 child: Text(
                   context.l10n.prodSeeDaily,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ),
-              const Icon(Icons.chevron_right, color: WoussonColors.blueLight),
+              const Icon(Icons.chevron_right, color: WoussonColors.textMuted),
             ],
           ),
         ],
@@ -309,7 +309,7 @@ class _NoProduction extends StatelessWidget {
         context.l10n.prodNoDataDescription,
         style: Theme.of(
           context,
-        ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+        ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
       ),
     );
   }

@@ -109,7 +109,7 @@ class _Detail extends ConsumerWidget {
               context.l10n.mbrFarms,
               style: Theme.of(
                 context,
-              ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight),
+              ).textTheme.labelSmall?.copyWith(color: WoussonColors.textMuted),
             ),
             const SizedBox(height: WoussonSpacing.sm),
 
@@ -252,7 +252,7 @@ class _IdentityCardState extends ConsumerState<_IdentityCard> {
               context.l10n,
             ),
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
 
@@ -377,7 +377,7 @@ class _LegalIdentityCard extends StatelessWidget {
                       child: Text(
                         ligne.$1,
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: WoussonColors.blueLight,
+                          color: WoussonColors.textMuted,
                         ),
                       ),
                     ),
@@ -509,7 +509,7 @@ class _ManagerRow extends ConsumerWidget {
             Text(
               manager.email!,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           const SizedBox(height: WoussonSpacing.xs),

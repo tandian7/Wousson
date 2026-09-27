@@ -105,7 +105,7 @@ class _WoussonSiteLinkState extends ConsumerState<WoussonSiteLink> {
                 ),
                 const Icon(
                   Icons.open_in_new,
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                   size: 18,
                 ),
               ],

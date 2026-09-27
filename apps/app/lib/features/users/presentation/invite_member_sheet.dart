@@ -245,7 +245,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             _roleDescription(_role, context.l10n),
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+            ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
           ),
 
           // LE RATTACHEMENT SUIT LE ROLE. Le gestionnaire travaille DANS une
@@ -264,7 +264,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
               context.l10n.invSupervisorCoversAll,
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+              ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
             ),
           ],
 
@@ -395,14 +395,14 @@ class DeliveryNote extends StatelessWidget {
           context.l10n.errorTechnicalDetail,
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+          ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
         ),
         children: <Widget>[
           SelectableText(
             text,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontFamily: 'monospace',
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
         ],
@@ -435,7 +435,7 @@ class _InvitationLink extends StatelessWidget {
           ),
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+          ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
         ),
         const SizedBox(height: WoussonSpacing.sm),
         Container(
@@ -443,7 +443,7 @@ class _InvitationLink extends StatelessWidget {
           decoration: BoxDecoration(
             color: WoussonColors.blueLightest,
             borderRadius: WoussonRadius.controlBorder,
-            border: Border.all(color: WoussonColors.blueLight2),
+            border: Border.all(color: WoussonColors.border),
           ),
           child: SelectableText(
             link,

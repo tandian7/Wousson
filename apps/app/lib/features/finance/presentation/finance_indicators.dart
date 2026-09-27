@@ -117,7 +117,7 @@ class _CurrencyBlock extends StatelessWidget {
           Text(
             latest.currency.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
           const SizedBox(height: WoussonSpacing.sm),
@@ -230,7 +230,7 @@ class _IndicatorCard extends ConsumerWidget {
       onTap: () => _open(context, ref, path),
       child: Row(
         children: <Widget>[
-          Icon(icon, color: WoussonColors.blueLight),
+          Icon(icon, color: WoussonColors.textMuted),
           const SizedBox(width: WoussonSpacing.md),
           Expanded(
             child: Column(
@@ -242,7 +242,7 @@ class _IndicatorCard extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
                 const SizedBox(height: WoussonSpacing.xs),
@@ -265,7 +265,7 @@ class _IndicatorCard extends ConsumerWidget {
                       softWrap: false,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         color: value == null
-                            ? WoussonColors.blueLight
+                            ? WoussonColors.textMuted
                             : (tone ?? WoussonColors.bluePrimary),
                       ),
                     ),
@@ -274,7 +274,7 @@ class _IndicatorCard extends ConsumerWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: WoussonColors.blueLight),
+          const Icon(Icons.chevron_right, color: WoussonColors.textMuted),
         ],
       ),
     );
@@ -293,7 +293,7 @@ class _EmptyFinance extends StatelessWidget {
         context.l10n.finFiguresWillAppear,
         style: Theme.of(
           context,
-        ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+        ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
       ),
     );
   }

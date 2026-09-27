@@ -37,7 +37,7 @@ class MetricTile extends StatelessWidget {
         Text(
           label,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),
@@ -60,7 +60,7 @@ class MetricTile extends StatelessWidget {
                   maxLines: 1,
                   style: theme.textTheme.headlineSmall?.copyWith(
                     color: value == null
-                        ? WoussonColors.blueLight
+                        ? WoussonColors.textMuted
                         : (tone ?? WoussonColors.bluePrimary),
                   ),
                 ),
@@ -71,7 +71,7 @@ class MetricTile extends StatelessWidget {
               Text(
                 unit!,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             ],
@@ -200,7 +200,7 @@ class PeriodBars extends StatelessWidget {
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.clip,
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: WoussonColors.blueLight,
+                          color: WoussonColors.textMuted,
                         ),
                       ),
                     ),

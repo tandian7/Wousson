@@ -152,11 +152,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String homeLayingDetail(String eggs, String layers) {
-    return '$eggs œufs pour $layers pondeuses';
-  }
-
-  @override
   String get homeNoLayingYet => 'Aucune collecte sur les sept derniers jours.';
 
   @override
@@ -168,15 +163,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get homeCollectionMissing => 'Pas encore de collecte aujourd’hui';
-
-  @override
   String homeLayersAndChicks(String layers, String chicks) {
     return '$layers pondeuses, $chicks poussins';
   }
-
-  @override
-  String get homeMoneyThisMonth => 'L’argent du mois';
 
   @override
   String get homeToWatch => 'À surveiller';
@@ -4010,17 +3999,136 @@ class AppLocalizationsFr extends AppLocalizations {
       'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.';
 
   @override
-  String get signInSubtitle => 'Connectez-vous pour gérer votre ferme';
+  String get signInWelcome => 'Bienvenue sur Wousson';
+
+  @override
+  String get signInPrompt => 'Connectez-vous pour accéder à votre espace.';
+
+  @override
+  String get signInTrialTitle => 'Essayez Wousson gratuitement';
+
+  @override
+  String get signInTrialBody => 'Profitez de 14 jours d’essai sans engagement.';
+
+  @override
+  String get homeHello => 'Bonjour';
+
+  @override
+  String get homeIntro => 'Voici l’état de votre ferme aujourd’hui.';
+
+  @override
+  String homeEggsOn(String day) {
+    return 'Œufs du $day';
+  }
+
+  @override
+  String get homeVsDayBefore => 'par rapport à la veille';
+
+  @override
+  String get homeVsWeekBefore => 'par rapport à la semaine dernière';
+
+  @override
+  String get homeNoComparison => 'Pas de point de comparaison';
+
+  @override
+  String get homeHeadcount => 'Effectif';
+
+  @override
+  String get homeLayersPlusChicks => 'Pondeuses et poussins';
+
+  @override
+  String get homeProduction => 'Production d’œufs';
+
+  @override
+  String get homeLast7Days => '7 derniers jours';
+
+  @override
+  String get homeNoCollectionInWindow => 'Aucune collecte sur la période.';
+
+  @override
+  String get homeChartLabel => 'Œufs produits et taux de ponte, jour par jour';
+
+  @override
+  String get homeFinance => 'Situation financière';
+
+  @override
+  String get homeSeeDetail => 'Voir le détail';
+
+  @override
+  String get homeLivestock => 'Élevage';
+
+  @override
+  String get homeLaying => 'en ponte';
+
+  @override
+  String get homeRearing => 'en élevage';
+
+  @override
+  String get homeActivities => 'Dernières activités';
+
+  @override
+  String get homeNoActivity => 'Aucun geste enregistré pour le moment.';
+
+  @override
+  String get homeActCollection => 'Collecte des œufs';
+
+  @override
+  String homeEggsCount(String eggs) {
+    return '$eggs œufs';
+  }
+
+  @override
+  String get homeYesterday => 'Hier';
 
   @override
   String get signInNewHere => 'Nouveau sur Wousson ?';
 
   @override
-  String get signInShowcaseTagline => 'Suivez votre élevage au quotidien';
+  String get signInOr => 'ou';
 
   @override
-  String get signInShowcaseWeek => 'Ponte des 7 derniers jours';
+  String get homePeriod => 'Période';
 
   @override
-  String get signInShowcaseLabel => 'Aperçu de l’application Wousson';
+  String get homeVsSamePeriodLastMonth =>
+      'par rapport à la même période du mois dernier';
+
+  @override
+  String get homeVsSamePeriodLastYear =>
+      'par rapport à la même période de l’année dernière';
+
+  @override
+  String get homeVsEndOfLastMonth => 'par rapport à la fin du mois dernier';
+
+  @override
+  String get homeVsEndOfLastYear => 'par rapport à la fin de l’année dernière';
+
+  @override
+  String get homeBadgeVsDayBefore => 'vs veille';
+
+  @override
+  String get homeBadgeVsLastMonth => 'vs mois dernier';
+
+  @override
+  String get homeBadgeVsLastYear => 'vs année dernière';
+
+  @override
+  String homeDeathsIn(String period) {
+    return 'morts $period';
+  }
+
+  @override
+  String homeEggsIn(String period) {
+    return 'Œufs produits, $period';
+  }
+
+  @override
+  String homeMarginIn(String period) {
+    return 'Marge, $period';
+  }
+
+  @override
+  String homeTrayCostIn(String period) {
+    return 'Coût d’une alvéole, $period';
+  }
 }

@@ -116,7 +116,7 @@ class _Step extends StatelessWidget {
         radius: 14,
         backgroundColor: done
             ? WoussonColors.bluePrimary
-            : WoussonColors.blueLight2,
+            : WoussonColors.border,
         child: done
             ? const Icon(Icons.check, size: 16, color: WoussonColors.white)
             : Text('$number', style: theme.textTheme.labelMedium),
@@ -131,7 +131,7 @@ class _Step extends StatelessWidget {
           ? Text(
               context.l10n.firstStepsOptional,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             )
           : null,

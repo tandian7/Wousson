@@ -114,7 +114,7 @@ class _ProvisionOrganizationSheetState
             context.l10n.platProvisionIntro,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+            ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
           ),
           const SizedBox(height: WoussonSpacing.lg),
           WoussonTextField(
@@ -209,7 +209,7 @@ class _ProvisionOrganizationSheetState
             context.l10n.platLinkShownOnce,
             style: Theme.of(
               context,
-            ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+            ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
           ),
           const SizedBox(height: WoussonSpacing.sm),
           Container(
@@ -217,7 +217,7 @@ class _ProvisionOrganizationSheetState
             decoration: BoxDecoration(
               color: WoussonColors.blueLightest,
               borderRadius: WoussonRadius.controlBorder,
-              border: Border.all(color: WoussonColors.blueLight2),
+              border: Border.all(color: WoussonColors.border),
             ),
             child: SelectableText(
               created.acceptUrl!,

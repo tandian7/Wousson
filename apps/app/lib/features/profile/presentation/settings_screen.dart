@@ -86,7 +86,7 @@ class SettingsScreen extends ConsumerWidget {
           width: 280,
           child: _TabColumn(tabs: visible, selected: selected!),
         ),
-        const VerticalDivider(width: 1, color: WoussonColors.blueLight2),
+        const VerticalDivider(width: 1, color: WoussonColors.border),
         Expanded(child: _Panel(tab: selected)),
       ],
     );
@@ -142,7 +142,7 @@ class _TabColumn extends StatelessWidget {
                         size: 20,
                         color: tab == selected
                             ? WoussonColors.bluePrimary
-                            : WoussonColors.blueLight,
+                            : WoussonColors.textMuted,
                       ),
                       const SizedBox(width: WoussonSpacing.sm),
                       Expanded(
@@ -191,7 +191,7 @@ class _TabList extends StatelessWidget {
               onTap: () => context.go('/parametres?tab=${tab.slug}'),
               child: Row(
                 children: <Widget>[
-                  Icon(tab.icon, color: WoussonColors.blueLight, size: 22),
+                  Icon(tab.icon, color: WoussonColors.textMuted, size: 22),
                   const SizedBox(width: WoussonSpacing.md),
                   Expanded(
                     child: Text(
@@ -201,7 +201,7 @@ class _TabList extends StatelessWidget {
                   ),
                   const Icon(
                     Icons.chevron_right,
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ],
               ),

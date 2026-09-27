@@ -9,6 +9,7 @@ import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../insights/presentation/insights_providers.dart';
 import '../domain/egg_collection.dart';
 import 'collection_labels.dart';
 import 'collection_providers.dart';
@@ -74,7 +75,8 @@ class _CorrectCollectionSheetState
 
       ref
         ..invalidate(recentCollectionsProvider(widget.farmId))
-        ..invalidate(todayCollectionProvider(widget.farmId));
+        ..invalidate(todayCollectionProvider(widget.farmId))
+        ..invalidate(productionCostProvider);
 
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -115,7 +117,7 @@ class _CorrectCollectionSheetState
             Text(
               context.l10n.prodCorrectHint(widget.collection.totalEggs),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
             const SizedBox(height: WoussonSpacing.lg),

@@ -177,7 +177,7 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
             Text(
               widget.item.name,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
             const SizedBox(height: WoussonSpacing.lg),

@@ -172,21 +172,19 @@ class WoussonTextField extends StatelessWidget {
         errorText: errorText,
         helperText: hasSuccess ? successText : helper,
         helperStyle: hasSuccess
-            ? const TextStyle(color: WoussonColors.bluePrimary)
+            ? const TextStyle(color: WoussonColors.positive)
             : null,
         prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 20),
         suffixIcon: hasSuccess
             ? const Icon(
                 Icons.check_circle_outline,
                 size: 20,
-                color: WoussonColors.bluePrimary,
+                color: WoussonColors.positive,
               )
             : suffix,
         // Un champ desactive doit se distinguer d'un champ vide : sans ce
         // fond neutre, l'utilisateur croit pouvoir ecrire.
-        fillColor: enabled
-            ? WoussonColors.blueLightest
-            : WoussonColors.neutralPaper,
+        fillColor: enabled ? WoussonColors.white : WoussonColors.neutralPaper,
         constraints: const BoxConstraints(
           minHeight: WoussonTheme.minimumTouchTarget,
         ),

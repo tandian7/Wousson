@@ -205,7 +205,7 @@ class _SaleCard extends StatelessWidget {
               Text(
                 _shortDate(sale.occurredOn),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
               if (sale.customerName != null)
@@ -215,7 +215,7 @@ class _SaleCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                 )
@@ -257,13 +257,13 @@ class _SaleCard extends StatelessWidget {
                 const Icon(
                   Icons.lock_outline,
                   size: 14,
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
                 const SizedBox(width: WoussonSpacing.xs),
                 Text(
                   context.l10n.finMonthClosed(formatMonth(sale.occurredOn)),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ],
@@ -330,7 +330,7 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
       icon: const Icon(
         Icons.more_vert,
         size: 20,
-        color: WoussonColors.blueLight,
+        color: WoussonColors.textMuted,
       ),
       onSelected: _run,
       itemBuilder: (context) => <PopupMenuEntry<_SaleAction>>[

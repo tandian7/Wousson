@@ -163,7 +163,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                         ? context.l10n.finSaleSettled
                         : context.l10n.finAmountDue,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                   const Spacer(),
@@ -241,7 +241,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: remaining <= 0
                         ? WoussonColors.bluePrimary
-                        : WoussonColors.blueLight,
+                        : WoussonColors.textMuted,
                   ),
                 ),
               ],
@@ -314,7 +314,7 @@ class _Receipts extends ConsumerWidget {
         Text(
           context.l10n.finPayments,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),
@@ -326,7 +326,7 @@ class _Receipts extends ConsumerWidget {
                   '${_shortDay(payment.paidOn)}, ${payment.method.labelIn(context.l10n)}'
                   '${payment.receiptNumber == null ? '' : '\n${payment.receiptNumber}'}',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ),

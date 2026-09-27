@@ -204,7 +204,7 @@ class _MonthContent extends StatelessWidget {
                 child: Text(
                   context.l10n.prodTraysAndEggsTail(eggs % 30),
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ),
@@ -219,7 +219,7 @@ class _MonthContent extends StatelessWidget {
                 ? context.l10n.prodBrokenIncludedMany(broken)
                 : context.l10n.prodBrokenIncludedOne,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
         ],
@@ -228,7 +228,7 @@ class _MonthContent extends StatelessWidget {
         Text(
           context.l10n.prodMyCollections,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.sm),
@@ -263,7 +263,7 @@ class _CollectionRow extends ConsumerWidget {
             child: Text(
               _shortDate(collection.collectionDate),
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ),
@@ -279,7 +279,7 @@ class _CollectionRow extends ConsumerWidget {
                 Text(
                   collectionBreakdown(collection, context.l10n),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ],
@@ -289,7 +289,7 @@ class _CollectionRow extends ConsumerWidget {
             const Icon(
               Icons.edit_outlined,
               size: 18,
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           DeleteCollectionButton(collection: collection, farmId: farmId),
         ],
@@ -334,7 +334,7 @@ class _Mortalities extends StatelessWidget {
         Text(
           context.l10n.prodMyMortality,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.sm),
@@ -348,7 +348,7 @@ class _Mortalities extends StatelessWidget {
                   child: Text(
                     _CollectionRow._shortDate(event.occurredOn),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                 ),

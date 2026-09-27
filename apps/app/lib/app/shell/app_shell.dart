@@ -8,6 +8,7 @@ import '../../features/farms/presentation/farm_selector.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../shared/widgets/brand/wousson_logo.dart';
 import '../providers.dart';
+import '../theme/wousson_colors.dart';
 import '../theme/wousson_theme.dart';
 import 'navigation_layout.dart';
 import 'shell_routes.dart';
@@ -332,19 +333,26 @@ class _DesktopHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: WoussonSpacing.lg,
-        vertical: WoussonSpacing.md,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: WoussonColors.border)),
       ),
-      child: Row(
-        children: <Widget>[
-          Text(title, style: Theme.of(context).textTheme.titleLarge),
-          const Spacer(),
-          const NotificationBell(),
-          const SizedBox(width: WoussonSpacing.sm),
-          const FarmSelector(),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: WoussonSpacing.lg,
+          // Environ 54 px : la cloche fait 48 px, trois de marge de part
+          // et d'autre.
+          vertical: WoussonSpacing.xs - 1,
+        ),
+        child: Row(
+          children: <Widget>[
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const Spacer(),
+            const NotificationBell(),
+            const SizedBox(width: WoussonSpacing.sm),
+            const FarmSelector(),
+          ],
+        ),
       ),
     );
   }

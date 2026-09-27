@@ -34,7 +34,7 @@ class WoussonFilterBar extends StatelessWidget {
       color: WoussonColors.white,
       child: Container(
         decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: WoussonColors.blueLight2)),
+          border: Border(bottom: BorderSide(color: WoussonColors.border)),
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: WoussonSpacing.md,
@@ -65,7 +65,7 @@ class WoussonFilterBar extends StatelessWidget {
             if (onReset != null)
               IconButton(
                 tooltip: resetTooltip,
-                icon: const Icon(Icons.close, color: WoussonColors.blueLight),
+                icon: const Icon(Icons.close, color: WoussonColors.textMuted),
                 onPressed: onReset,
               ),
           ],
@@ -106,7 +106,7 @@ class WoussonFilterPill extends StatelessWidget {
           Radius.circular(WoussonRadius.sheet * 2),
         ),
         side: BorderSide(
-          color: active ? WoussonColors.bluePrimary : WoussonColors.blueLight2,
+          color: active ? WoussonColors.bluePrimary : WoussonColors.border,
         ),
       ),
       child: InkWell(

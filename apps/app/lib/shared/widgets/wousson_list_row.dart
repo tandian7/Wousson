@@ -31,7 +31,7 @@ class WoussonListRow extends StatelessWidget {
 
     return DecoratedBox(
       decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: WoussonColors.blueLight2)),
+        border: Border(bottom: BorderSide(color: WoussonColors.border)),
       ),
       child: onTap == null
           ? content

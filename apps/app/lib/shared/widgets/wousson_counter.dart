@@ -137,7 +137,7 @@ class _WoussonCounterState extends State<WoussonCounter> {
           Text(
             w.label!,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
           const SizedBox(height: WoussonSpacing.sm),
@@ -224,7 +224,7 @@ class _CounterButton extends StatelessWidget {
             icon,
             semanticLabel: semanticLabel,
             color: onPressed == null
-                ? WoussonColors.blueLight2
+                ? WoussonColors.border
                 : WoussonColors.bluePrimary,
           ),
         ),

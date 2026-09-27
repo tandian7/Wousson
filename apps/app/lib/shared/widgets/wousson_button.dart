@@ -30,6 +30,7 @@ class WoussonButton extends StatelessWidget {
     required this.onPressed,
     this.kind = WoussonButtonKind.primary,
     this.icon,
+    this.trailingIcon,
     this.loading = false,
     this.expanded = false,
     super.key,
@@ -39,6 +40,7 @@ class WoussonButton extends StatelessWidget {
     required String label,
     required VoidCallback? onPressed,
     IconData? icon,
+    IconData? trailingIcon,
     bool loading = false,
     bool expanded = false,
     Key? key,
@@ -47,6 +49,7 @@ class WoussonButton extends StatelessWidget {
          onPressed: onPressed,
          kind: WoussonButtonKind.primary,
          icon: icon,
+         trailingIcon: trailingIcon,
          loading: loading,
          expanded: expanded,
          key: key,
@@ -93,6 +96,9 @@ class WoussonButton extends StatelessWidget {
 
   final WoussonButtonKind kind;
   final IconData? icon;
+
+  /// Apres le libelle : le bouton mene quelque part.
+  final IconData? trailingIcon;
 
   /// Pendant le chargement, le bouton reste a sa taille et n'est plus
   /// actionnable : un bouton qui retrecit deplace ce qui l'entoure, et un
@@ -142,14 +148,20 @@ class WoussonButton extends StatelessWidget {
       );
     }
 
-    if (icon == null) return Text(label);
+    if (icon == null && trailingIcon == null) return Text(label);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Icon(icon, size: 18),
-        const SizedBox(width: WoussonSpacing.sm),
+        if (icon != null) ...<Widget>[
+          Icon(icon, size: 18),
+          const SizedBox(width: WoussonSpacing.sm),
+        ],
         Text(label),
+        if (trailingIcon != null) ...<Widget>[
+          const SizedBox(width: WoussonSpacing.sm),
+          Icon(trailingIcon, size: 18),
+        ],
       ],
     );
   }

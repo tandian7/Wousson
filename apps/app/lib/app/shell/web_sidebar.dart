@@ -34,7 +34,7 @@ class WebSidebar extends ConsumerWidget {
   final bool collapsed;
   final VoidCallback onToggle;
 
-  static const double expandedWidth = 264;
+  static const double expandedWidth = 208;
   static const double collapsedWidth = 76;
 
   @override
@@ -51,14 +51,14 @@ class WebSidebar extends ConsumerWidget {
       curve: Curves.easeOut,
       width: collapsed ? collapsedWidth : expandedWidth,
       decoration: const BoxDecoration(
-        color: WoussonColors.blueLightest,
-        border: Border(right: BorderSide(color: WoussonColors.blueLight2)),
+        color: WoussonColors.bluePrimary,
+        border: Border(right: BorderSide(color: WoussonColors.bluePrimary)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           _Header(collapsed: collapsed, onToggle: onToggle),
-          const Divider(height: 1, color: WoussonColors.blueLight2),
+          const Divider(height: 1, color: WoussonColors.blueDivider),
 
           // La ferme de travail reste lisible en permanence : le role seul
           // ne determine pas l'acces, le perimetre compte aussi. Un
@@ -126,7 +126,7 @@ class _Rule extends StatelessWidget {
       horizontal: WoussonSpacing.md,
       vertical: WoussonSpacing.sm,
     ),
-    child: Divider(height: 1, color: WoussonColors.blueLight2),
+    child: Divider(height: 1, color: WoussonColors.blueDivider),
   );
 }
 
@@ -168,7 +168,11 @@ class _Header extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            const WoussonLogo.mark(height: 28, applyClearSpace: false),
+            const WoussonLogo.mark(
+              height: 28,
+              tone: WoussonLogoTone.white,
+              applyClearSpace: false,
+            ),
             const SizedBox(height: WoussonSpacing.xs),
             toggle,
           ],
@@ -181,7 +185,11 @@ class _Header extends StatelessWidget {
       child: Row(
         children: <Widget>[
           const Expanded(
-            child: WoussonLogo.horizontal(height: 26, applyClearSpace: false),
+            child: WoussonLogo.horizontal(
+              height: 24,
+              tone: WoussonLogoTone.white,
+              applyClearSpace: false,
+            ),
           ),
           toggle,
         ],
@@ -216,7 +224,7 @@ class _Group extends StatelessWidget {
                     horizontal: WoussonSpacing.md,
                     vertical: WoussonSpacing.sm,
                   ),
-                  child: Divider(height: 1, color: WoussonColors.blueLight2),
+                  child: Divider(height: 1, color: WoussonColors.blueDivider),
                 )
               : Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -266,7 +274,7 @@ class _Entry extends ConsumerWidget {
     final icon = Icon(
       selected ? entry.selectedIcon : entry.icon,
       size: 20,
-      color: selected ? WoussonColors.bluePrimary : WoussonColors.blueLight,
+      color: selected ? WoussonColors.white : WoussonColors.blueLight,
     );
 
     final row = Padding(
@@ -289,8 +297,8 @@ class _Entry extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: selected
-                      ? WoussonColors.bluePrimary
-                      : WoussonColors.neutralInk,
+                      ? WoussonColors.white
+                      : WoussonColors.blueLightest,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
@@ -306,7 +314,7 @@ class _Entry extends ConsumerWidget {
         vertical: 1,
       ),
       child: Material(
-        color: selected ? WoussonColors.white : Colors.transparent,
+        color: selected ? WoussonColors.blueSelected : Colors.transparent,
         borderRadius: WoussonRadius.controlBorder,
         child: InkWell(
           onTap: () => context.go(entry.path),

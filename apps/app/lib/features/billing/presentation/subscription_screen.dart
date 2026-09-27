@@ -324,7 +324,7 @@ class _EtatCard extends StatelessWidget {
             Text(
               context.l10n.billDataReadable,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ],
