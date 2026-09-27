@@ -6,6 +6,7 @@ import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../core/money/currency.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -48,7 +49,10 @@ class ExpenseSheet extends ConsumerStatefulWidget {
 
 class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   late final _amountController = TextEditingController(
-    text: widget.existing?.amount.toStringAsFixed(0) ?? '',
+    text: switch (widget.existing) {
+      final e? => amountInputText(e.amount, e.currency),
+      null => '',
+    },
   );
   late final _supplierController = TextEditingController(
     text: widget.existing?.supplier ?? '',

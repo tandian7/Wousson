@@ -253,4 +253,21 @@ class OperationalSettingsRepository {
 
     return (row['receivable_due_days'] as num).toInt();
   }
+
+  /// Change la devise de l'organisation (ADR-033). Le serveur refuse des
+  /// qu'un montant est enregistre ; il retourne la devise retenue.
+  Future<String> saveCurrency(String currency) async {
+    final row =
+        await _client.rpc<dynamic>(
+              'set_organization_currency',
+              params: <String, dynamic>{'p_currency': currency},
+            )
+            as Map<String, dynamic>;
+
+    return row['currency'] as String;
+  }
+
+  /// Vrai des qu'un montant existe : la devise ne se change plus.
+  Future<bool> currencyLocked() async =>
+      await _client.rpc<dynamic>('organization_currency_locked') as bool;
 }

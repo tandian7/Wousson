@@ -6,7 +6,9 @@ import '../../../../app/theme/wousson_colors.dart';
 import '../../../../app/theme/wousson_theme.dart';
 import '../../../../core/errors/user_message.dart';
 import '../../../../core/i18n/l10n.dart';
+import '../../../../core/money/currency.dart';
 import '../../../../shared/widgets/wousson_button.dart';
+import '../../../../shared/widgets/wousson_loader.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
 import 'settings_shared.dart';
 
@@ -25,6 +27,9 @@ import 'settings_shared.dart';
 /// curseur ne propose pas ce qui sera refuse, pas pour valider : c'est
 /// la contrainte de colonne qui refuse, et elle refuserait aussi un appel
 /// direct.
+///
+/// LA DEVISE SE CHOISIT TANT QUE RIEN N'EST CHIFFRE (ADR-033). Ensuite le
+/// choix s'eteint et dit pourquoi : le serveur refuserait de toute facon.
 class OperationsPanel extends ConsumerStatefulWidget {
   const OperationsPanel({super.key});
 
@@ -37,6 +42,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
   static const int _dueMax = 365;
 
   int? _due;
+  String? _currency;
 
   /// L'organisation deja chargee dans le curseur. Sans elle, un
   /// rechargement du contexte ecraserait un reglage en cours de choix.
@@ -54,6 +60,7 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
         _loadedFor != userContext!.organizationId) {
       _loadedFor = userContext.organizationId;
       _due = userContext.receivableDueDays;
+      _currency = userContext.organizationCurrency;
     }
 
     final due = _due ?? 30;
@@ -62,6 +69,18 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         PanelHeader(title: context.l10n.opsTitle),
+
+        PanelSection(label: context.l10n.opsCurrency),
+        _CurrencyChoice(
+          value: _currency,
+          saved: userContext?.organizationCurrency,
+          enabled: !_saving,
+          onChanged: (value) => setState(() {
+            _currency = value;
+            _saved = false;
+          }),
+        ),
+        const SizedBox(height: WoussonSpacing.lg),
 
         PanelSection(label: context.l10n.opsLateDelay),
         _DaySlider(
@@ -124,13 +143,18 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
     });
 
     try {
-      await ref
-          .read(operationalSettingsRepositoryProvider)
-          .save(receivableDueDays: _due);
+      final repository = ref.read(operationalSettingsRepositoryProvider);
+      final currency = _currency;
+      if (currency != null &&
+          currency !=
+              ref.read(userContextProvider).value?.organizationCurrency) {
+        await repository.saveCurrency(currency);
+      }
+      await repository.save(receivableDueDays: _due);
 
-      // LE CONTEXTE PORTE CETTE VALEUR : sans cette relecture, la liste
-      // des creances garderait l'ancien delai jusqu'au prochain
-      // demarrage.
+      // LE CONTEXTE PORTE CES VALEURS : sans cette relecture, la liste
+      // des creances garderait l'ancien delai, et chaque saisie
+      // l'ancienne devise, jusqu'au prochain demarrage.
       ref.invalidate(userContextProvider);
 
       if (!mounted) return;
@@ -209,6 +233,68 @@ class _DaySlider extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Les cinq devises. Eteintes des qu'un montant existe, ou tant qu'on ne
+/// sait pas s'il en existe : proposer un choix que le serveur refusera
+/// serait mentir.
+class _CurrencyChoice extends ConsumerWidget {
+  const _CurrencyChoice({
+    required this.value,
+    required this.saved,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String? value;
+
+  /// La devise enregistree, celle que le message de verrou nomme.
+  final String? saved;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final muted = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted);
+    final locked = ref.watch(currencyLockedProvider);
+    final free = locked.value == false;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        RadioGroup<String>(
+          groupValue: value,
+          onChanged: (choice) {
+            if (choice != null && free && enabled) onChanged(choice);
+          },
+          child: Column(
+            children: <Widget>[
+              for (final currency in Currency.values)
+                RadioListTile<String>(
+                  value: currency.code,
+                  enabled: free && enabled,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(currency.labelIn(l)),
+                ),
+            ],
+          ),
+        ),
+        locked.when(
+          loading: () => const WoussonLoader.inline(),
+          error: (_, _) => Text(
+            l.opsCurrencyUnknown,
+            style: muted?.copyWith(color: WoussonColors.redAccent),
+          ),
+          data: (isLocked) => isLocked
+              ? Text(l.opsCurrencyLocked(saved ?? value ?? ''), style: muted)
+              : const SizedBox.shrink(),
         ),
       ],
     );

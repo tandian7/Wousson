@@ -111,6 +111,14 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ServerMessage('invitation expirée', 'invitation expired'),
   ServerMessage('invitation introuvable', 'invitation not found'),
   ServerMessage(
+    'la devise de l’organisation est % : rechargez l’application avant d’enregistrer ce montant',
+    'the organisation’s currency is %: reload the app before recording this amount',
+  ),
+  ServerMessage(
+    'la devise ne se change plus : des montants sont déjà enregistrés en %',
+    'the currency can no longer change: amounts are already recorded in %',
+  ),
+  ServerMessage(
     'la ferme ne compte que % poussins disponibles à partir du %',
     'the farm only has % chicks available from %',
   ),

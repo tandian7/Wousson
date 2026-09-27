@@ -1544,6 +1544,54 @@ abstract class AppLocalizations {
   /// **'Exploitation'**
   String get opsTitle;
 
+  /// No description provided for @currencyGnf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Franc guinéen (GNF)'**
+  String get currencyGnf;
+
+  /// No description provided for @currencyXof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Franc CFA d’Afrique de l’Ouest (XOF)'**
+  String get currencyXof;
+
+  /// No description provided for @currencyXaf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Franc CFA d’Afrique centrale (XAF)'**
+  String get currencyXaf;
+
+  /// No description provided for @currencyEur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Euro (EUR)'**
+  String get currencyEur;
+
+  /// No description provided for @currencyUsd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dollar américain (USD)'**
+  String get currencyUsd;
+
+  /// No description provided for @opsCurrency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devise'**
+  String get opsCurrency;
+
+  /// No description provided for @opsCurrencyLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des montants sont déjà enregistrés en {currency} : la devise ne se change plus. Pour en changer, contactez le support.'**
+  String opsCurrencyLocked(String currency);
+
+  /// No description provided for @opsCurrencyUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de vérifier si la devise peut encore changer. Vérifiez la connexion et rouvrez les réglages.'**
+  String get opsCurrencyUnknown;
+
   /// No description provided for @opsLateDelay.
   ///
   /// In fr, this message translates to:
@@ -4578,7 +4626,7 @@ abstract class AppLocalizations {
   ///
   /// In fr, this message translates to:
   /// **'Sera enregistré {amount} {currency} : le prix unitaire déduit est arrondi au centième.'**
-  String finStoredAs(int amount, String currency);
+  String finStoredAs(String amount, String currency);
 
   /// No description provided for @finCustomerNameHelper.
   ///
@@ -4620,7 +4668,7 @@ abstract class AppLocalizations {
   ///
   /// In fr, this message translates to:
   /// **'Reste dû : {amount} {currency}'**
-  String finStillDue(int amount, String currency);
+  String finStillDue(String amount, String currency);
 
   /// No description provided for @finSaleDate.
   ///

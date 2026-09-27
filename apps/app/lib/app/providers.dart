@@ -80,6 +80,13 @@ final operationalSettingsRepositoryProvider =
       return OperationalSettingsRepository(ref.watch(supabaseClientProvider));
     });
 
+/// La devise peut-elle encore changer ? Relu a chaque ouverture du
+/// reglage : un montant saisi entre-temps la verrouille.
+final currencyLockedProvider = FutureProvider.autoDispose<bool>((ref) {
+  ref.watch(userContextProvider);
+  return ref.watch(operationalSettingsRepositoryProvider).currencyLocked();
+});
+
 /// Profil du compte connecte, recharge a chaque changement de session.
 ///
 /// Distinct de `userContextProvider` : celui-ci porte le role et le

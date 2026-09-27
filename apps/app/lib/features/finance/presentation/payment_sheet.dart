@@ -6,6 +6,7 @@ import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../core/money/currency.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -47,7 +48,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
   late final _amountController = TextEditingController(
     // Pre-rempli avec le reste du : c'est le cas le plus frequent, et un
     // champ vide obligerait a retaper un montant deja affiche juste au-dessus.
-    text: widget.balance.outstanding.round().toString(),
+    text: amountInputText(widget.balance.outstanding, widget.balance.currency),
   );
   final _referenceController = TextEditingController();
 

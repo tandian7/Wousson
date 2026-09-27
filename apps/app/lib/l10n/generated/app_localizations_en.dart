@@ -810,6 +810,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get opsTitle => 'Farm settings';
 
   @override
+  String get currencyGnf => 'Guinean franc (GNF)';
+
+  @override
+  String get currencyXof => 'West African CFA franc (XOF)';
+
+  @override
+  String get currencyXaf => 'Central African CFA franc (XAF)';
+
+  @override
+  String get currencyEur => 'Euro (EUR)';
+
+  @override
+  String get currencyUsd => 'US dollar (USD)';
+
+  @override
+  String get opsCurrency => 'Currency';
+
+  @override
+  String opsCurrencyLocked(String currency) {
+    return 'Amounts are already recorded in $currency: the currency can no longer change. To change it, contact support.';
+  }
+
+  @override
+  String get opsCurrencyUnknown =>
+      'Could not check whether the currency can still change. Check your connection and reopen the settings.';
+
+  @override
   String get opsLateDelay => 'Time before overdue';
 
   @override
@@ -2541,7 +2568,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String finStoredAs(int amount, String currency) {
+  String finStoredAs(String amount, String currency) {
     return 'Will be saved as $amount $currency: the derived unit price is rounded to two decimals.';
   }
 
@@ -2568,7 +2595,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finFullyPaid => 'Sale paid in full.';
 
   @override
-  String finStillDue(int amount, String currency) {
+  String finStillDue(String amount, String currency) {
     return 'Amount due: $amount $currency';
   }
 

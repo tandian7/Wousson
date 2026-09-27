@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../core/money/currency.dart';
 import '../../../shared/utils/french_number.dart';
 import '../domain/period.dart';
 import '../domain/period_metrics.dart';
@@ -267,4 +268,13 @@ const List<String> _months = <String>[
 /// additionne avec un autre, et le total est faux sans que rien ne le
 /// signale.
 String formatAmount(double amount, String currency) =>
-    '${formatInteger(amount)} $currency';
+    '${formatAmountValue(amount, currency)} $currency';
+
+/// Le montant seul, quand sa devise est nommee a cote. Deux decimales en
+/// euros et en dollars, aucune en francs.
+String formatAmountValue(double amount, String currency) {
+  final decimals = currencyDecimals(currency);
+  return decimals == 0
+      ? formatInteger(amount)
+      : formatDecimal(amount, decimals);
+}

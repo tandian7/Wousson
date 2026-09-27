@@ -144,6 +144,12 @@ Supabase Storage pour les justificatifs, factures, photos et documents.
 
 Le modèle doit supporter plusieurs devises et plusieurs pays. Stocker montant et devise ensemble, jamais un montant nu. Marché initial : GNF (Guinée), unité de vente l'alvéole de 30 œufs.
 
+### La devise de l’exploitation
+
+L’organisation compte dans une seule devise : GNF, XOF, XAF, EUR ou USD. Le responsable la choisit dans ses réglages d’exploitation tant qu’aucun montant n’est enregistré ; ensuite elle ne change plus que par le support. Tout montant nouveau est dans cette devise, et la base refuse les autres. L’euro et le dollar s’affichent et se saisissent avec leurs centimes, les francs sans. Voir [ADR-033](architecture/ADR-033-le-responsable-choisit-la-devise.md).
+
+Cette devise n’est pas celle de l’abonnement, qui se déduit des tarifs publiés (ci-dessous).
+
 Ce n'est pas une précaution théorique côté abonnement : **ni Stripe ni PayPal
 ne facturent en GNF.** PayPal ne connaît pas la devise, et Stripe ne
 l'accepte que d'un compte hors zone.
