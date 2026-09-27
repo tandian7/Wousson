@@ -29,6 +29,9 @@ abstract final class WoussonRadius {
   /// Grand panneau illustre, a cote d'un formulaire sur ecran large.
   static const double panel = 24;
 
+  /// Controle en pilule : le navigateur de periode.
+  static const double pill = 24;
+
   static const BorderRadius controlBorder = BorderRadius.all(
     Radius.circular(control),
   );
@@ -77,6 +80,10 @@ abstract final class WoussonTheme {
   /// Cible tactile minimale sur mobile, imposee par
   /// `docs/design-system.md`. On saisit debout, parfois avec des gants.
   static const double minimumTouchTarget = 44;
+
+  /// Hauteur commune des controles d.une barre de filtres : liste, bascule
+  /// et navigateur s.alignent sur une meme ligne.
+  static const double controlHeight = 48;
 
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(

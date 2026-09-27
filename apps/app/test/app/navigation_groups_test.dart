@@ -106,9 +106,9 @@ void main() {
       final labels = groupsFor(platformAccess).map((g) => g.label).toList();
 
       for (final absent in <NavLabel>[
-        NavLabel.livestock,
-        NavLabel.production,
-        NavLabel.stock,
+        NavLabel.farm,
+        NavLabel.finances,
+        NavLabel.organisation,
       ]) {
         expect(labels, isNot(contains(absent)));
       }
@@ -228,10 +228,6 @@ void main() {
       const reachableElsewhere = <String>{
         // Ecrans propres a une disposition de role, presentes autrement.
         '/collection', '/mortality', '/feed', '/history',
-        // Agregat du responsable sur telephone. Sur grand ecran il est
-        // eclate en Depenses, Ventes, Creances et Marges : la place le
-        // permet, et le detail vaut mieux qu'un resume.
-        '/finance',
         // Le compte et ses reglages ne sont pas des fonctionnalites
         // metier : ils n'appartiennent a aucun domaine et sont identiques
         // pour les quatre profils. Le compte est un onglet, les reglages

@@ -8,100 +8,66 @@ import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
-import '../../farms/presentation/current_farm_guard.dart';
+import '../../insights/domain/period.dart';
 import '../../insights/domain/period_metrics.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart';
-import '../../insights/presentation/period_selector.dart';
 import 'finance_providers.dart';
 
-/// Finances du responsable : quatre chiffres, quatre portes.
+/// L'argent du mois en cours, sur l'accueil du responsable (ADR-032).
 ///
-/// CHAQUE INDICATEUR EST UNE PORTE, PAS UN CUL-DE-SAC. Un montant seul ne
-/// se verifie pas : « 4 200 000 GNF de ventes » n'apprend rien tant qu'on
-/// ne sait pas de quelles ventes il s'agit. Toucher la carte ouvre
-/// l'historique qui compose le chiffre.
-///
-/// LES QUATRE DESTINATIONS EXISTAIENT DEJA. Ventes, Depenses et Creances
-/// sont les ecrans du gestionnaire, lus ici sans leurs boutons d'ecriture
-/// ces boutons se gouvernent a l'interieur des ecrans, sur
-/// `finance.create`, que le responsable n'a pas. Rien n'est duplique pour
-/// autant : c'est le meme ecran, avec un droit different.
-///
-/// LA MAILLE VIENT DU SELECTEUR PARTAGE. Jour, semaine, mois, annee
-/// (ADR-010). Elle est commune a tout le produit : changer de maille ici
-/// la change aussi pour la Production, ce qui est le comportement voulu,
-/// on compare une periode, pas un ecran.
+/// CHAQUE INDICATEUR EST UNE PORTE. Un montant seul ne se verifie pas :
+/// toucher la carte ouvre la liste qui compose le chiffre, sur le mois en
+/// cours, celui que la carte affiche.
 ///
 /// PLUSIEURS DEVISES SONT PLUSIEURS BLOCS, jamais un total. Additionner
 /// des francs guineens et des euros produit un nombre qui n'existe pas.
 /// Voir `docs/finance-billing.md`.
-class FinanceScreen extends ConsumerWidget {
-  const FinanceScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return CurrentFarmGuard(
-      builder: (context, farmId) => _FinanceBody(farmId: farmId),
-    );
-  }
-}
-
-class _FinanceBody extends ConsumerWidget {
-  const _FinanceBody({required this.farmId});
+class FinanceIndicators extends ConsumerWidget {
+  const FinanceIndicators({required this.farmId, super.key});
 
   final String farmId;
 
+  /// Ce que lit ce bloc : a invalider pour le relire.
+  static InsightsQuery queryFor(String farmId) => InsightsQuery(
+    farmId,
+    PeriodWindow.single(PeriodFocus.current(PeriodGrain.month)),
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final query = InsightsQuery(farmId, ref.watch(focusedWindowProvider));
-    final metrics = ref.watch(financeMetricsProvider(query));
+    final query = queryFor(farmId);
 
-    return Column(
-      children: <Widget>[
-        const PeriodFilterBar(),
-        Expanded(
-          child: RefreshIndicator(
-            // Le geste de rafraichissement est le seul moyen de revoir ce qu'un
-            // autre appareil a saisi : l'application ne tient aucun miroir local
-            // (ADR-008).
-            onRefresh: () async {
-              ref
-                ..invalidate(financeMetricsProvider(query))
-                ..invalidate(receivablesProvider(farmId));
-              await ref.read(financeMetricsProvider(query).future);
-            },
-            child: ListView(
-              padding: const EdgeInsets.all(WoussonSpacing.lg),
-              children: <Widget>[
-                metrics.when(
-                  loading: () => const Padding(
-                    padding: EdgeInsets.symmetric(vertical: WoussonSpacing.xl),
-                    child: WoussonLoader.inline(),
-                  ),
-                  error: (error, _) => WoussonErrorState(
-                    title: context.l10n.finUnavailableTitle,
-                    description: context.l10n.finUnavailableDescription,
-                    details: '$error',
-                    onRetry: () =>
-                        ref.invalidate(financeMetricsProvider(query)),
-                  ),
-                  data: (rows) => _Indicators(farmId: farmId, rows: rows),
-                ),
-              ],
-            ),
+    return ref
+        .watch(financeMetricsProvider(query))
+        .when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: WoussonSpacing.xl),
+            child: WoussonLoader.inline(),
           ),
-        ),
-      ],
-    );
+          error: (error, _) => WoussonErrorState(
+            title: context.l10n.finUnavailableTitle,
+            description: context.l10n.finUnavailableDescription,
+            details: '$error',
+            onRetry: () => ref.invalidate(financeMetricsProvider(query)),
+          ),
+          data: (rows) => _Indicators(query: query, rows: rows),
+        );
   }
+}
+
+/// Ouvre une liste sur le mois en cours, la periode que montrent les
+/// cartes, quelle que soit celle choisie ailleurs auparavant.
+void _open(BuildContext context, WidgetRef ref, String path) {
+  ref.read(selectedPeriodProvider.notifier).reset();
+  context.go(path);
 }
 
 /// Les quatre indicateurs, une devise a la fois.
 class _Indicators extends StatelessWidget {
-  const _Indicators({required this.farmId, required this.rows});
+  const _Indicators({required this.query, required this.rows});
 
-  final String farmId;
+  final InsightsQuery query;
   final List<FinanceMetrics> rows;
 
   @override
@@ -118,7 +84,7 @@ class _Indicators extends StatelessWidget {
       children: <Widget>[
         for (final currency in currencies) ...<Widget>[
           _CurrencyBlock(
-            farmId: farmId,
+            query: query,
             latest: rows.lastWhere((row) => row.currency == currency),
             showCurrencyHeader: currencies.length > 1,
           ),
@@ -131,12 +97,12 @@ class _Indicators extends StatelessWidget {
 
 class _CurrencyBlock extends StatelessWidget {
   const _CurrencyBlock({
-    required this.farmId,
+    required this.query,
     required this.latest,
     required this.showCurrencyHeader,
   });
 
-  final String farmId;
+  final InsightsQuery query;
   final FinanceMetrics latest;
   final bool showCurrencyHeader;
 
@@ -185,7 +151,10 @@ class _CurrencyBlock extends StatelessWidget {
         ),
         const SizedBox(height: WoussonSpacing.md),
 
-        _ReceivablesCard(farmId: farmId, currency: latest.currency),
+        _ReceivablesCard(farmId: query.farmId, currency: latest.currency),
+        const SizedBox(height: WoussonSpacing.md),
+
+        _CostPerTrayCard(query: query, currency: latest.currency),
       ],
     );
   }
@@ -228,7 +197,7 @@ class _ReceivablesCard extends ConsumerWidget {
 }
 
 /// Une carte cliquable : un chiffre, et ce qu'on trouve derriere.
-class _IndicatorCard extends StatelessWidget {
+class _IndicatorCard extends ConsumerWidget {
   const _IndicatorCard({
     required this.label,
     required this.value,
@@ -254,11 +223,11 @@ class _IndicatorCard extends StatelessWidget {
   final Color? tone;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
 
     return WoussonCard(
-      onTap: () => context.go(path),
+      onTap: () => _open(context, ref, path),
       child: Row(
         children: <Widget>[
           Icon(icon, color: WoussonColors.blueLight),
@@ -326,6 +295,32 @@ class _EmptyFinance extends StatelessWidget {
           context,
         ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
       ),
+    );
+  }
+}
+
+/// Le cout d'une alveole sur la periode, dans cette devise. Il ouvre les
+/// marges, ou il se lit mois par mois.
+class _CostPerTrayCard extends ConsumerWidget {
+  const _CostPerTrayCard({required this.query, required this.currency});
+
+  final InsightsQuery query;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cost = ref
+        .watch(productionCostProvider(query))
+        .value
+        ?.where((row) => row.currency == currency)
+        .lastOrNull
+        ?.costPerTray;
+
+    return _IndicatorCard(
+      label: context.l10n.moneyCostPerTray,
+      value: cost == null ? null : formatAmount(cost, currency),
+      icon: Icons.egg_outlined,
+      path: '/margins',
     );
   }
 }

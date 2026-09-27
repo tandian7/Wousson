@@ -75,11 +75,6 @@ const List<List<ProfileMenuEntry>> profileMenuBlocks = <List<ProfileMenuEntry>>[
       icon: Icons.settings_outlined,
       action: OpenRoute('/parametres'),
     ),
-    ProfileMenuEntry(
-      label: NavLabel.language,
-      icon: Icons.translate_outlined,
-      action: OpenRoute('/parametres?tab=langue'),
-    ),
   ],
   <ProfileMenuEntry>[
     ProfileMenuEntry(

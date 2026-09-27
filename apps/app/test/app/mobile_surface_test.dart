@@ -54,6 +54,8 @@ void main() {
       // Bilan mensuel y figure par la meme exception : arreter un mois se
       // fait une fois par mois, a une date qu'on decide (ADR-016).
       //
+      // Le stock d aliment se consulte, rarement : aucun onglet (ADR-032).
+      //
       // Fermes et Utilisateurs sont des ecrans de structure : aucun onglet
       // ne les porte, ils restent ici.
       expect(extras, <String>{
@@ -61,6 +63,7 @@ void main() {
         '/movements',
         '/receivables',
         '/bilan',
+        '/stock-aliment',
         '/farms',
         '/users',
       });

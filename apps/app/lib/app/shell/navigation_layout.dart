@@ -131,57 +131,42 @@ abstract final class NavigationLayouts {
     _account,
   ];
 
-  /// Responsable ferme : trois questions, puis son compte.
+  /// Responsable ferme : l'accueil, puis ses trois domaines (ADR-032).
   ///
-  /// ORDRE DELIBERE. Combien de poules, combien d'argent, combien
-  /// d'oeufs. C'est l'ordre dans lequel un exploitant s'inquiete : un
-  /// cheptel qui fond invalide tout ce qui suit, et une tresorerie qui
-  /// manque arrete la ferme avant que le taux de ponte ait le temps de
-  /// compter.
-  ///
-  /// Il ouvre donc sur **Effectif**, et non sur un tableau de bord
-  /// generaliste. « Accueil » melangeait les quatre dimensions sur un seul
-  /// ecran ; il reste atteignable depuis « Autres fonctionnalites », pour
-  /// qui veut la vue d'ensemble plutot qu'une reponse.
-  ///
-  /// Finances reste un onglet unique, la ou le gestionnaire en a deux : le
-  /// responsable consulte des chiffres quand l'autre execute deux gestes
-  /// distincts. Le detail s'ouvre en touchant l'indicateur, pas en
-  /// changeant d'onglet.
+  /// L'accueil dit si tout va bien et porte l'argent du mois ; Cheptel et
+  /// Ponte en montrent le detail, Argent ouvre les ventes. Aucun onglet
+  /// Collecte, meme quand il porte le bloc : il la trouve dans « Autres
+  /// fonctionnalites », comme le stock d'aliment.
   static const List<AppTab> farmManager = <AppTab>[
     AppTab(
+      path: '/home',
+      label: NavLabel.home,
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home,
+      permission: Permissions.reportsRead,
+    ),
+    AppTab(
       path: '/livestock',
-      label: NavLabel.flock,
+      label: NavLabel.livestock,
       icon: Icons.pets_outlined,
       selectedIcon: Icons.pets,
       permission: Permissions.livestockRead,
     ),
     AppTab(
-      path: '/finance',
-      label: NavLabel.finances,
+      path: '/production',
+      label: NavLabel.laying,
+      icon: Icons.egg_outlined,
+      selectedIcon: Icons.egg,
+      permission: Permissions.productionRead,
+    ),
+    AppTab(
+      path: '/sales',
+      label: NavLabel.money,
       icon: Icons.account_balance_wallet_outlined,
       selectedIcon: Icons.account_balance_wallet,
       permission: Permissions.financeRead,
     ),
-    AppTab(
-      path: '/production',
-      label: NavLabel.production,
-      icon: Icons.egg_outlined,
-      selectedIcon: Icons.egg,
-      // `production.read` et non `reports.read` : cet onglet montre la
-      // production de la ferme et porte sa saisie, il n'est plus une vue
-      // de synthese parmi d'autres.
-      permission: Permissions.productionRead,
-    ),
     _account,
-  ];
-
-  /// Responsable qui porte le bloc Collecte (ADR-027) : la collecte du soir
-  /// d'abord, comme chez le gestionnaire, puis ses trois questions.
-  /// Stocks, Ventes et Depenses restent dans « Autres fonctionnalites ».
-  static const List<AppTab> farmManagerOperating = <AppTab>[
-    _collection,
-    ...farmManager,
   ];
 
   /// Equipe plateforme.
@@ -255,7 +240,6 @@ abstract final class NavigationLayouts {
   static const Map<String, List<AppTab>> byRole = <String, List<AppTab>>{
     'farm_operator': farmOperator,
     'farm_manager': farmManager,
-    'farm_manager_all_duties': farmManagerOperating,
     'platform_admin': platformAdmin,
   };
 }
@@ -274,16 +258,6 @@ abstract final class AccountSections {
       label: NavLabel.settings,
       icon: Icons.settings_outlined,
       selectedIcon: Icons.settings,
-      permission: Permissions.profileRead,
-    ),
-    // UNE PORTE DIRECTE VERS LA LANGUE. Elle vit dans Parametres, mais
-    // celui qui a bascule par erreur doit la retrouver sans lire les
-    // intitules : l'icone suffit a la reconnaitre.
-    AppTab(
-      path: '/parametres?tab=langue',
-      label: NavLabel.language,
-      icon: Icons.translate_outlined,
-      selectedIcon: Icons.translate,
       permission: Permissions.profileRead,
     ),
   ];
@@ -383,10 +357,7 @@ List<AppTab> layoutFor(AccessControl access) {
 
   return switch (scope.role!) {
     OrgRole.farmOperator => NavigationLayouts.farmOperator,
-    OrgRole.farmManager =>
-      scope.duties.contains(MemberDuty.collection)
-          ? NavigationLayouts.farmManagerOperating
-          : NavigationLayouts.farmManager,
+    OrgRole.farmManager => NavigationLayouts.farmManager,
   };
 }
 

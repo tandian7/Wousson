@@ -300,7 +300,7 @@ void main() {
       (
         'Responsable ferme',
         stubScopeFor(OrgRole.farmManager),
-        <String>['Effectif', 'Finances', 'Production', 'Compte'],
+        <String>['Accueil', 'Cheptel', 'Ponte', 'Argent', 'Compte'],
       ),
       (
         'Admin Wousson',
@@ -334,7 +334,7 @@ void main() {
     // calcul, il decoule de l'ordre du tableau.
     final entries = <(String, AccessScope, String)>[
       ('Admin Wousson', _stubPlatformScope, 'Clients'),
-      ('Responsable ferme', stubScopeFor(OrgRole.farmManager), 'Effectif'),
+      ('Responsable ferme', stubScopeFor(OrgRole.farmManager), 'Accueil'),
       // Collecte depuis l'ADR-020 : c'est le seul geste de sa journee qui
       // a une heure, et le manquer est definitif.
       ('Gestionnaire ferme', stubScopeFor(OrgRole.farmOperator), 'Collecte'),
@@ -353,11 +353,10 @@ void main() {
       });
     }
 
-    testWidgets('personne n’ouvre sur un tableau de bord', (tester) async {
-      for (final scope in <AccessScope>[
-        stubScopeFor(OrgRole.farmOperator),
-        stubScopeFor(OrgRole.farmManager),
-      ]) {
+    // Le responsable ouvre sur son accueil (ADR-032) ; le gestionnaire
+    // garde la collecte, le geste qui a une heure.
+    testWidgets('le gestionnaire n’ouvre pas sur l’accueil', (tester) async {
+      for (final scope in <AccessScope>[stubScopeFor(OrgRole.farmOperator)]) {
         await pumpApp(
           tester,
           user: _user,
@@ -481,7 +480,13 @@ void main() {
         size: const Size(1400, 900),
       );
 
-      for (final label in <String>['Cheptel', 'Production', 'Finances']) {
+      for (final label in <String>[
+        'Accueil',
+        'Ferme',
+        'Stock d’aliment',
+        'Finances',
+        'Organisation',
+      ]) {
         expect(inSidebar(label), findsOneWidget);
       }
     });
@@ -498,7 +503,7 @@ void main() {
 
       expect(find.byType(WebSidebar), findsOneWidget);
       expect(inSidebar('Plateforme'), findsNothing);
-      expect(inSidebar('Production'), findsOneWidget);
+      expect(inSidebar('Ferme'), findsOneWidget);
       expect(inSidebar('Finances'), findsOneWidget);
     });
 

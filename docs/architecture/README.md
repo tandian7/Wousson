@@ -39,6 +39,7 @@ depart le jour ou la question se rouvre.
 | [ADR-029](ADR-029-piece-a-mentions-incompletes.md) | Une piece sort meme incomplete, et le dit | accepte |
 | [ADR-030](ADR-030-ponte-en-direct.md) | Ponte se met a jour en direct, et relit le serveur | accepte |
 | [ADR-031](ADR-031-pas-de-demonstration.md) | Pas d'organisation de demonstration | accepte |
+| [ADR-032](ADR-032-le-responsable-ouvre-sur-l-accueil.md) | Le responsable ouvre sur l'accueil, qui porte l'argent du mois | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 
