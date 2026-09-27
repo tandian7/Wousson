@@ -53,6 +53,7 @@ bool _memes(Set<String?> a, Set<String?> b) =>
 /// Les mots qui s'écrivent pareil dans les deux langues.
 const Set<String> _identiqueAdmis = <String>{
   'billMethodPrice',
+  'currencyEur',
   'docCorrection',
   'docTotal',
   'finActions',

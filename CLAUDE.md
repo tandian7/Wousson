@@ -153,6 +153,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-029](docs/architecture/ADR-029-piece-a-mentions-incompletes.md) | Une pièce s’émet même incomplète : « Xxxxx » à la place de la mention, et « Mentions légales incomplètes » sous l’en-tête |
 | [ADR-030](docs/architecture/ADR-030-ponte-en-direct.md) | L’écran Ponte écoute Realtime sur sa ferme et relit le serveur ; le message n’est qu’un signal, jamais une donnée affichée |
 | [ADR-032](docs/architecture/ADR-032-le-responsable-ouvre-sur-l-accueil.md) | Le responsable ouvre sur l’accueil, qui porte l’argent du mois ; puis Cheptel, Ponte, Argent. Pas d’onglet Collecte chez lui |
+| [ADR-033](docs/architecture/ADR-033-le-responsable-choisit-la-devise.md) | Le responsable choisit la devise parmi GNF, XOF, XAF, EUR, USD, tant qu’aucun montant n’est enregistré. Rien n’est jamais converti |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 

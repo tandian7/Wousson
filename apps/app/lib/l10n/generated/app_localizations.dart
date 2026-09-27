@@ -1544,6 +1544,54 @@ abstract class AppLocalizations {
   /// **'Exploitation'**
   String get opsTitle;
 
+  /// No description provided for @currencyGnf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Franc guinéen (GNF)'**
+  String get currencyGnf;
+
+  /// No description provided for @currencyXof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Franc CFA d’Afrique de l’Ouest (XOF)'**
+  String get currencyXof;
+
+  /// No description provided for @currencyXaf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Franc CFA d’Afrique centrale (XAF)'**
+  String get currencyXaf;
+
+  /// No description provided for @currencyEur.
+  ///
+  /// In fr, this message translates to:
+  /// **'Euro (EUR)'**
+  String get currencyEur;
+
+  /// No description provided for @currencyUsd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dollar américain (USD)'**
+  String get currencyUsd;
+
+  /// No description provided for @opsCurrency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devise'**
+  String get opsCurrency;
+
+  /// No description provided for @opsCurrencyLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des montants sont déjà enregistrés en {currency} : la devise ne se change plus. Pour en changer, contactez le support.'**
+  String opsCurrencyLocked(String currency);
+
+  /// No description provided for @opsCurrencyUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de vérifier si la devise peut encore changer. Vérifiez la connexion et rouvrez les réglages.'**
+  String get opsCurrencyUnknown;
+
   /// No description provided for @opsLateDelay.
   ///
   /// In fr, this message translates to:
@@ -4578,7 +4626,7 @@ abstract class AppLocalizations {
   ///
   /// In fr, this message translates to:
   /// **'Sera enregistré {amount} {currency} : le prix unitaire déduit est arrondi au centième.'**
-  String finStoredAs(int amount, String currency);
+  String finStoredAs(String amount, String currency);
 
   /// No description provided for @finCustomerNameHelper.
   ///
@@ -4620,7 +4668,7 @@ abstract class AppLocalizations {
   ///
   /// In fr, this message translates to:
   /// **'Reste dû : {amount} {currency}'**
-  String finStillDue(int amount, String currency);
+  String finStillDue(String amount, String currency);
 
   /// No description provided for @finSaleDate.
   ///
@@ -7112,12 +7160,6 @@ abstract class AppLocalizations {
   /// **'Effectif'**
   String get homeHeadcount;
 
-  /// No description provided for @homeLayersPlusChicks.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pondeuses et poussins'**
-  String get homeLayersPlusChicks;
-
   /// No description provided for @homeProduction.
   ///
   /// In fr, this message translates to:
@@ -7153,24 +7195,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir le détail'**
   String get homeSeeDetail;
-
-  /// No description provided for @homeLivestock.
-  ///
-  /// In fr, this message translates to:
-  /// **'Élevage'**
-  String get homeLivestock;
-
-  /// No description provided for @homeLaying.
-  ///
-  /// In fr, this message translates to:
-  /// **'en ponte'**
-  String get homeLaying;
-
-  /// No description provided for @homeRearing.
-  ///
-  /// In fr, this message translates to:
-  /// **'en élevage'**
-  String get homeRearing;
 
   /// No description provided for @homeActivities.
   ///
@@ -7232,41 +7256,23 @@ abstract class AppLocalizations {
   /// **'par rapport à la même période de l’année dernière'**
   String get homeVsSamePeriodLastYear;
 
-  /// No description provided for @homeVsEndOfLastMonth.
-  ///
-  /// In fr, this message translates to:
-  /// **'par rapport à la fin du mois dernier'**
-  String get homeVsEndOfLastMonth;
-
-  /// No description provided for @homeVsEndOfLastYear.
-  ///
-  /// In fr, this message translates to:
-  /// **'par rapport à la fin de l’année dernière'**
-  String get homeVsEndOfLastYear;
-
-  /// No description provided for @homeBadgeVsDayBefore.
-  ///
-  /// In fr, this message translates to:
-  /// **'vs veille'**
-  String get homeBadgeVsDayBefore;
-
-  /// No description provided for @homeBadgeVsLastMonth.
-  ///
-  /// In fr, this message translates to:
-  /// **'vs mois dernier'**
-  String get homeBadgeVsLastMonth;
-
-  /// No description provided for @homeBadgeVsLastYear.
-  ///
-  /// In fr, this message translates to:
-  /// **'vs année dernière'**
-  String get homeBadgeVsLastYear;
-
   /// No description provided for @homeDeathsIn.
   ///
   /// In fr, this message translates to:
-  /// **'morts {period}'**
-  String homeDeathsIn(String period);
+  /// **'{count} morts {period}'**
+  String homeDeathsIn(String count, String period);
+
+  /// No description provided for @homeOneDeathIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 mort {period}'**
+  String homeOneDeathIn(String period);
+
+  /// No description provided for @homeNoDeathsIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mort {period}'**
+  String homeNoDeathsIn(String period);
 
   /// No description provided for @homeEggsIn.
   ///

@@ -14,6 +14,7 @@ import '../../../shared/widgets/wousson_text_field.dart';
 import '../../../shared/widgets/wousson_unit_field.dart';
 import '../../insights/presentation/insights_providers.dart'
     show financeMetricsProvider;
+import '../../insights/presentation/metric_widgets.dart' show formatAmountValue;
 import '../domain/amount_entry.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -363,7 +364,10 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                     // l'ecart existe, c'est-a-dire rarement.
                     errorText: _amounts.hasDrift
                         ? context.l10n.finStoredAs(
-                            (_amounts.storedTotal ?? 0).round(),
+                            formatAmountValue(
+                              _amounts.storedTotal ?? 0,
+                              currency,
+                            ),
                             currency,
                           )
                         : null,
@@ -424,7 +428,10 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                 Text(
                   outstanding <= 0
                       ? context.l10n.finFullyPaid
-                      : context.l10n.finStillDue(outstanding.round(), currency),
+                      : context.l10n.finStillDue(
+                          formatAmountValue(outstanding, currency),
+                          currency,
+                        ),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: outstanding <= 0

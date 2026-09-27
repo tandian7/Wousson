@@ -11,7 +11,8 @@ import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
-import '../../insights/presentation/metric_widgets.dart' show formatAmount;
+import '../../insights/presentation/metric_widgets.dart'
+    show formatAmount, formatAmountValue;
 import '../domain/finance.dart';
 import 'finance_providers.dart';
 import 'payment_sheet.dart';
@@ -289,12 +290,12 @@ class _ReceivableBlock extends StatelessWidget {
             // lequel allait avec quel nombre.
             _Figure(
               label: context.l10n.finPaid,
-              value: _plain(balance.paidAmount),
+              value: _plain(balance.paidAmount, balance.currency),
               tone: WoussonColors.textMuted,
             ),
             _Figure(
               label: context.l10n.finRemaining,
-              value: _plain(balance.outstanding),
+              value: _plain(balance.outstanding, balance.currency),
               tone: WoussonColors.redAccent,
             ),
             _Figure(
@@ -370,15 +371,8 @@ class _Figure extends StatelessWidget {
 /// La devise est nommee une fois, en tete de carte. La repeter a chaque
 /// cellule mangerait la largeur de trois chiffres par ligne, sur un ecran
 /// qui n'en a pas.
-String _plain(double amount) {
-  final rounded = amount.round().toString();
-  final buffer = StringBuffer();
-  for (var i = 0; i < rounded.length; i++) {
-    if (i > 0 && (rounded.length - i) % 3 == 0) buffer.write(' ');
-    buffer.write(rounded[i]);
-  }
-  return buffer.toString();
-}
+String _plain(double amount, String currency) =>
+    formatAmountValue(amount, currency);
 
 /// Largeurs partagees par l'en-tete et les lignes.
 ///
@@ -506,7 +500,7 @@ class _ReceivableRow extends StatelessWidget {
                 // Montants nus : la devise est en tete de tableau. La
                 // repeter a chaque cellule mangerait la largeur de trois
                 // chiffres par ligne.
-                _plain(balance.paidAmount),
+                _plain(balance.paidAmount, balance.currency),
                 textAlign: TextAlign.end,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: WoussonColors.textMuted,
@@ -516,7 +510,7 @@ class _ReceivableRow extends StatelessWidget {
             SizedBox(
               width: _amountWidth,
               child: Text(
-                _plain(balance.outstanding),
+                _plain(balance.outstanding, balance.currency),
                 textAlign: TextAlign.end,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: WoussonColors.redAccent,

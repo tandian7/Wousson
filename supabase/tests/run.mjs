@@ -55,6 +55,7 @@ import { run as runPriceTests } from './prix-publies.test.mjs';
 import { run as runDemoTests } from './retrait-demonstration.test.mjs';
 import { run as runEffacementTests } from './effacement.test.mjs';
 import { run as runDirectTests } from './direct.test.mjs';
+import { run as runCurrencyTests } from './devise.test.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, '..', 'migrations');
@@ -122,6 +123,7 @@ try {
   await runDemoTests(client);
   await runEffacementTests(client);
   await runDirectTests(client);
+  await runCurrencyTests(client);
 
   // APRES LES NOTIFICATIONS, jamais avant : cette suite retire le second
   // gestionnaire de son organisation, et un compte sans appartenance ne

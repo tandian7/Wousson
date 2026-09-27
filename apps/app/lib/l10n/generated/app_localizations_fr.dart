@@ -820,6 +820,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get opsTitle => 'Exploitation';
 
   @override
+  String get currencyGnf => 'Franc guinéen (GNF)';
+
+  @override
+  String get currencyXof => 'Franc CFA d’Afrique de l’Ouest (XOF)';
+
+  @override
+  String get currencyXaf => 'Franc CFA d’Afrique centrale (XAF)';
+
+  @override
+  String get currencyEur => 'Euro (EUR)';
+
+  @override
+  String get currencyUsd => 'Dollar américain (USD)';
+
+  @override
+  String get opsCurrency => 'Devise';
+
+  @override
+  String opsCurrencyLocked(String currency) {
+    return 'Des montants sont déjà enregistrés en $currency : la devise ne se change plus. Pour en changer, contactez le support.';
+  }
+
+  @override
+  String get opsCurrencyUnknown =>
+      'Impossible de vérifier si la devise peut encore changer. Vérifiez la connexion et rouvrez les réglages.';
+
+  @override
   String get opsLateDelay => 'Délai avant retard';
 
   @override
@@ -2560,7 +2587,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String finStoredAs(int amount, String currency) {
+  String finStoredAs(String amount, String currency) {
     return 'Sera enregistré $amount $currency : le prix unitaire déduit est arrondi au centième.';
   }
 
@@ -2587,7 +2614,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get finFullyPaid => 'Vente entièrement réglée.';
 
   @override
-  String finStillDue(int amount, String currency) {
+  String finStillDue(String amount, String currency) {
     return 'Reste dû : $amount $currency';
   }
 
@@ -4034,9 +4061,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeHeadcount => 'Effectif';
 
   @override
-  String get homeLayersPlusChicks => 'Pondeuses et poussins';
-
-  @override
   String get homeProduction => 'Production d’œufs';
 
   @override
@@ -4053,15 +4077,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeSeeDetail => 'Voir le détail';
-
-  @override
-  String get homeLivestock => 'Élevage';
-
-  @override
-  String get homeLaying => 'en ponte';
-
-  @override
-  String get homeRearing => 'en élevage';
 
   @override
   String get homeActivities => 'Dernières activités';
@@ -4098,23 +4113,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'par rapport à la même période de l’année dernière';
 
   @override
-  String get homeVsEndOfLastMonth => 'par rapport à la fin du mois dernier';
+  String homeDeathsIn(String count, String period) {
+    return '$count morts $period';
+  }
 
   @override
-  String get homeVsEndOfLastYear => 'par rapport à la fin de l’année dernière';
+  String homeOneDeathIn(String period) {
+    return '1 mort $period';
+  }
 
   @override
-  String get homeBadgeVsDayBefore => 'vs veille';
-
-  @override
-  String get homeBadgeVsLastMonth => 'vs mois dernier';
-
-  @override
-  String get homeBadgeVsLastYear => 'vs année dernière';
-
-  @override
-  String homeDeathsIn(String period) {
-    return 'morts $period';
+  String homeNoDeathsIn(String period) {
+    return 'Aucun mort $period';
   }
 
   @override

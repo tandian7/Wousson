@@ -810,6 +810,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get opsTitle => 'Farm settings';
 
   @override
+  String get currencyGnf => 'Guinean franc (GNF)';
+
+  @override
+  String get currencyXof => 'West African CFA franc (XOF)';
+
+  @override
+  String get currencyXaf => 'Central African CFA franc (XAF)';
+
+  @override
+  String get currencyEur => 'Euro (EUR)';
+
+  @override
+  String get currencyUsd => 'US dollar (USD)';
+
+  @override
+  String get opsCurrency => 'Currency';
+
+  @override
+  String opsCurrencyLocked(String currency) {
+    return 'Amounts are already recorded in $currency: the currency can no longer change. To change it, contact support.';
+  }
+
+  @override
+  String get opsCurrencyUnknown =>
+      'Could not check whether the currency can still change. Check your connection and reopen the settings.';
+
+  @override
   String get opsLateDelay => 'Time before overdue';
 
   @override
@@ -2541,7 +2568,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String finStoredAs(int amount, String currency) {
+  String finStoredAs(String amount, String currency) {
     return 'Will be saved as $amount $currency: the derived unit price is rounded to two decimals.';
   }
 
@@ -2568,7 +2595,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finFullyPaid => 'Sale paid in full.';
 
   @override
-  String finStillDue(int amount, String currency) {
+  String finStillDue(String amount, String currency) {
     return 'Amount due: $amount $currency';
   }
 
@@ -4007,9 +4034,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeHeadcount => 'Headcount';
 
   @override
-  String get homeLayersPlusChicks => 'Layers and chicks';
-
-  @override
   String get homeProduction => 'Egg production';
 
   @override
@@ -4026,15 +4050,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSeeDetail => 'See details';
-
-  @override
-  String get homeLivestock => 'Flock';
-
-  @override
-  String get homeLaying => 'laying';
-
-  @override
-  String get homeRearing => 'being reared';
 
   @override
   String get homeActivities => 'Recent activity';
@@ -4071,23 +4086,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'compared with the same period last year';
 
   @override
-  String get homeVsEndOfLastMonth => 'compared with the end of last month';
+  String homeDeathsIn(String count, String period) {
+    return '$count deaths $period';
+  }
 
   @override
-  String get homeVsEndOfLastYear => 'compared with the end of last year';
+  String homeOneDeathIn(String period) {
+    return '1 death $period';
+  }
 
   @override
-  String get homeBadgeVsDayBefore => 'vs day before';
-
-  @override
-  String get homeBadgeVsLastMonth => 'vs last month';
-
-  @override
-  String get homeBadgeVsLastYear => 'vs last year';
-
-  @override
-  String homeDeathsIn(String period) {
-    return 'deaths $period';
+  String homeNoDeathsIn(String period) {
+    return 'No deaths $period';
   }
 
   @override

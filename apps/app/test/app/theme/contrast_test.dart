@@ -43,6 +43,16 @@ void main() {
     'vert sur carte': (WoussonColors.positive, WoussonColors.white),
     'vert sur page': (WoussonColors.positive, WoussonColors.background),
     'blanc sur aplat vert': (WoussonColors.white, WoussonColors.positive),
+    'marge positive': (WoussonColors.positive, WoussonColors.positiveTint),
+    'marge négative': (WoussonColors.redAccent, WoussonColors.redTint),
+    'libellé sur marge positive': (
+      WoussonColors.textMuted,
+      WoussonColors.positiveTint,
+    ),
+    'libellé sur marge négative': (
+      WoussonColors.textMuted,
+      WoussonColors.redTint,
+    ),
     'texte sur aplat jaune': (WoussonColors.neutralInk, WoussonColors.accent),
     'jaune écrit sur carte': (WoussonColors.costInk, WoussonColors.white),
     'violet sur carte': (WoussonColors.secondary, WoussonColors.white),

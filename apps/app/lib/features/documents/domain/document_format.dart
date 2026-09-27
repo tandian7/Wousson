@@ -6,17 +6,24 @@
 /// ici, et elle evite qu'un fichier de domaine importe des widgets.
 library;
 
-/// « 1 350 000 GNF ». Sans decimale : le franc guineen n'en a pas d'usage,
-/// et « 1 350 000,00 » sur une facture guineenne fait etranger.
+import '../../../core/money/currency.dart';
+
+/// « 1 350 000 GNF », « 1 250,50 EUR ». Sans decimale en francs : le franc
+/// guineen n'en a pas d'usage, et « 1 350 000,00 » sur une facture
+/// guineenne fait etranger. Avec ses centimes en euros et en dollars.
 String formatDocumentAmount(double value, String currency) {
-  final negative = value < 0;
-  final digits = value.abs().round().toString();
+  final decimals = currencyDecimals(currency);
+  final fixed = value.abs().toStringAsFixed(decimals);
+  final negative = value < 0 && fixed.contains(RegExp('[1-9]'));
+  final parts = fixed.split('.');
+  final digits = parts.first;
   final buffer = StringBuffer();
 
   for (var i = 0; i < digits.length; i++) {
     if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(' ');
     buffer.write(digits[i]);
   }
+  if (parts.length > 1) buffer.write(',${parts[1]}');
 
   return '${negative ? '-' : ''}$buffer $currency';
 }
