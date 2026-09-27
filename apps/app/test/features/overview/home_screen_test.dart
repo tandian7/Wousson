@@ -116,12 +116,21 @@ void main() {
   ) async {
     await pumpHome(tester, insights: _Insights(margin: -7310000));
 
-    final margin = tester.widgetList<Text>(
-      find.text('${formatInteger(-7310000)} GNF'),
-    );
-    expect(margin, isNotEmpty);
-    for (final text in margin) {
-      expect(text.style?.color, const Color(0xFFC8323A));
+    const red = Color(0xFFC8323A);
+    final margin = find.text('${formatInteger(-7310000)} GNF');
+    expect(margin, findsWidgets);
+    for (final element in margin.evaluate()) {
+      final text = element.widget as Text;
+      if (text.style?.color == red) continue;
+      // Ou écrit en blanc sur l'aplat rouge de la ligne d'argent.
+      expect(text.style?.color, const Color(0xFFFFFFFF));
+      final band = find.ancestor(
+        of: find.byWidget(text),
+        matching: find.byWidgetPredicate(
+          (w) => w is Ink && (w.decoration as BoxDecoration?)?.color == red,
+        ),
+      );
+      expect(band, findsOneWidget);
     }
   });
 

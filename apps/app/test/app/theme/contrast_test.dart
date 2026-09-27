@@ -26,10 +26,6 @@ void main() {
       WoussonColors.textMuted,
       WoussonColors.background,
     ),
-    'texte secondaire sur sélection': (
-      WoussonColors.textMuted,
-      WoussonColors.blueLightest,
-    ),
     'bleu sur carte': (WoussonColors.bluePrimary, WoussonColors.white),
     'bleu sur page': (WoussonColors.bluePrimary, WoussonColors.background),
     'blanc sur bouton bleu': (WoussonColors.white, WoussonColors.bluePrimary),
@@ -43,63 +39,18 @@ void main() {
     ),
     'rouge sur carte': (WoussonColors.redAccent, WoussonColors.white),
     'rouge sur page': (WoussonColors.redAccent, WoussonColors.background),
-    'rouge sur fond d’alerte': (
-      WoussonColors.redAccent,
-      WoussonColors.redLightest,
-    ),
-    'blanc sur bouton rouge': (WoussonColors.white, WoussonColors.redAccent),
+    'blanc sur aplat rouge': (WoussonColors.white, WoussonColors.redAccent),
     'vert sur carte': (WoussonColors.positive, WoussonColors.white),
     'vert sur page': (WoussonColors.positive, WoussonColors.background),
-    'vert sur fond favorable': (
-      WoussonColors.positive,
-      WoussonColors.positiveLightest,
-    ),
-    'blanc sur bouton vert': (WoussonColors.white, WoussonColors.positive),
-    'texte sur fond d’attente': (
-      WoussonColors.neutralInk,
-      WoussonColors.accentLightest,
-    ),
-    'chiffre bleu sur carte': (WoussonColors.infoInk, WoussonColors.white),
-    'chiffre bleu sur son badge': (
-      WoussonColors.infoInk,
-      WoussonColors.infoTint,
-    ),
-    'chiffre violet sur carte': (
-      WoussonColors.secondaryInk,
-      WoussonColors.white,
-    ),
-    'chiffre orange sur carte': (WoussonColors.costInk, WoussonColors.white),
-    'chiffre orange sur fond de coût': (
-      WoussonColors.costInk,
-      WoussonColors.costTint,
-    ),
-    'marge positive sur fond de coût': (
-      WoussonColors.positive,
-      WoussonColors.costTint,
-    ),
-    'marge négative sur fond de coût': (
-      WoussonColors.redAccent,
-      WoussonColors.costTint,
-    ),
-    'vert sur fond de progression': (
-      WoussonColors.positive,
-      WoussonColors.growthTint,
-    ),
-    'rouge sur fond de problème': (
-      WoussonColors.redAccent,
-      WoussonColors.problemTint,
-    ),
-    'texte secondaire sur fond de progression': (
-      WoussonColors.textMuted,
-      WoussonColors.growthTint,
-    ),
-    'texte secondaire sur fond de coût': (
-      WoussonColors.textMuted,
-      WoussonColors.costTint,
-    ),
-    'texte secondaire sur fond de problème': (
-      WoussonColors.textMuted,
-      WoussonColors.problemTint,
+    'blanc sur aplat vert': (WoussonColors.white, WoussonColors.positive),
+    'texte sur aplat jaune': (WoussonColors.neutralInk, WoussonColors.accent),
+    'jaune écrit sur carte': (WoussonColors.costInk, WoussonColors.white),
+    'violet sur carte': (WoussonColors.secondary, WoussonColors.white),
+    'blanc sur aplat violet': (WoussonColors.white, WoussonColors.secondary),
+    'bouton désactivé': (WoussonColors.textMuted, WoussonColors.background),
+    'barre latérale, entrée sélectionnée': (
+      WoussonColors.blueLightest,
+      WoussonColors.blueSelected,
     ),
   };
 

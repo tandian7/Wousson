@@ -225,13 +225,13 @@ class _IdentityCard extends ConsumerWidget {
         children: <Widget>[
           CircleAvatar(
             radius: 28,
-            backgroundColor: WoussonColors.blueLightest,
+            backgroundColor: WoussonColors.bluePrimary,
             foregroundImage: url == null ? null : NetworkImage(url),
             child: Text(
               (context.fullName ?? context.email ?? '?').characters.first
                   .toUpperCase(),
               style: theme.textTheme.titleLarge?.copyWith(
-                color: WoussonColors.bluePrimary,
+                color: WoussonColors.white,
               ),
             ),
           ),

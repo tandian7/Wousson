@@ -127,7 +127,7 @@ class _Trigger extends StatelessWidget {
         vertical: WoussonSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: WoussonColors.blueLightest,
+        color: WoussonColors.white,
         borderRadius: WoussonRadius.controlBorder,
         border: Border.all(color: WoussonColors.border),
       ),

@@ -12,35 +12,32 @@ Couleurs, typographies, espacements, radius, boutons, champs, tableaux, cartes, 
 | --- | --- | --- |
 | `blue.primary` | `#124483` | Couleur dominante : barre latérale, navigation, boutons primaires, éléments actifs, focus |
 | `blue.light` | `#98C0F1` | Texte et icônes secondaires sur fond bleu. Jamais sur fond clair |
-| `blue.lightest` | `#E9F1FC` | Arrière-plans secondaires, états sélectionnés |
-| `background` | `#F4F7FB` | Fond des pages |
-| `white` | `#FFFFFF` | Cartes, tableaux, champs, menus |
+| `blue.lightest` | `#E9F1FC` | Texte sur la barre latérale bleue, survol d'un contrôle. Jamais le fond d'un état durable |
+| `background` | `#F4F7FB` | Fond des pages, bouton désactivé |
+| `white` | `#FFFFFF` | Cartes, tableaux, champs, menus, encarts |
 | `border` | `#E3E9F2` | Contours et séparateurs |
 | `text.muted` | `#5B6B82` | Libellés, légendes, icônes inactives |
 | `positive` | `#117A4E` | Hausse, succès, état favorable, entrée de cheptel |
-| `accent` | `#F5B83D` | Mise en avant, attente |
+| `accent` | `#F5B83D` | Mise en avant, attente, coût. Texte noir dessus, jamais blanc |
+| `cost.ink` | `#B45309` | Le jaune quand il s'écrit sur fond clair |
 | `red.accent` | `#C8323A` | Baisse, alertes, erreurs, actions destructrices |
-| `red.light` | `#F2A4A6` | Bordures d'alerte |
-| `red.light.2` | `#F8C9CA` | États associés au rouge |
-| `red.lightest` | `#FDECEC` | Arrière-plans d'alerte |
+| `secondary` | `#6D28D9` | Catégorie secondaire |
 
-`positive`, `accent` et le rouge ont chacun un fond très clair (`positiveLightest`, `accentLightest`, `redLightest`). Aucune couleur arbitraire supplémentaire : la source est `apps/app/lib/app/theme/wousson_colors.dart`. Le rouge n'est jamais la couleur dominante et n'entre jamais dans la marque.
+**Des aplats pleins, jamais de fond pâle ni de transparence.** Une teinte délavée (pastille vert d'eau, badge rose, sélection bleu ciel) se lit comme un gabarit généré. Un badge, une pastille d'icône, un état sélectionné, une ligne mise en avant prennent la couleur pleine, avec un texte blanc, ou noir sur le jaune. Une surface plus grande (carte d'alerte, notification, encart) reste blanche, bordée de la couleur pleine. Une seule nuance par sens : pas de second rouge, de second vert ni de second jaune pour « faire vif ». Aucune couleur arbitraire supplémentaire : la source est `apps/app/lib/app/theme/wousson_colors.dart`. Le rouge n'est jamais la couleur dominante et n'entre jamais dans la marque.
 
 Tout texte se lit à 4,5:1 au moins, sur chacun des fonds où il se pose. Le vert `#1FA971` et le rouge `#E5484D` de la maquette n'atteignaient que 3:1 et 3,9:1 : ils ont été foncés jusqu'au seuil. `test/app/theme/contrast_test.dart` échoue si une paire texte et fond redescend en dessous.
 
-### Teintes fonctionnelles
+### Teintes de l'accueil
 
-Elles colorent l'accueil sans colorer une carte entière : pastilles d'icône, points, courbes, chiffres, zones internes. Jamais de bordure colorée, jamais de dégradé. Chaque teinte a une **marque** vive (icône, point, courbe, jamais de texte), une **encre** qui porte les chiffres, et un **fond** pâle.
+Elles colorent l'accueil sans colorer une carte entière : pastilles d'icône, points, courbes, badges de variation, chiffres. Jamais de dégradé. Chaque teinte a un **aplat** (pastille, point, courbe, badge), la couleur du texte posé sur cet aplat, et l'**encre** du chiffre écrit sur le blanc.
 
-| Sens | Marque | Encre | Fond |
+| Sens | Aplat | Texte sur l'aplat | Encre sur blanc |
 | --- | --- | --- | --- |
-| Information (`info`) | `#2563EB` | `#174F8F` | `#EAF2FF` |
-| Progression (`growth`) | `#10B981` | `positive` `#117A4E` | `#ECFDF5` |
-| Coût, attention (`cost`) | `#F59E0B` | `#B45309` | `#FFF7E8` |
-| Problème (`problem`) | `#EF4444` | `redAccent` `#C8323A` | `#FEF2F2` |
-| Catégorie secondaire (`secondary`) | `#8B5CF6` | `#6D28D9` | `#F5F3FF` |
-
-Le vert, l'orange et le violet vifs tombent entre 2:1 et 4,2:1 sur blanc : ils ne portent donc jamais de texte, seule leur encre le fait.
+| Information (`info`) | `bluePrimary` | blanc | `bluePrimary` |
+| Progression (`growth`) | `positive` | blanc | `positive` |
+| Coût, attention (`cost`) | `accent` | `neutralInk` | `costInk` |
+| Problème (`problem`) | `redAccent` | blanc | `redAccent` |
+| Catégorie secondaire (`secondary`) | `secondary` | blanc | `secondary` |
 
 ## Typographie
 

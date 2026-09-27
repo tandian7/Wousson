@@ -397,8 +397,9 @@ class _DateField extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(WoussonSpacing.md),
         decoration: BoxDecoration(
-          color: WoussonColors.blueLightest,
+          color: WoussonColors.white,
           borderRadius: WoussonRadius.controlBorder,
+          border: Border.all(color: WoussonColors.border),
         ),
         child: Row(
           children: <Widget>[
