@@ -4,40 +4,168 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
-import '../../../shared/widgets/wousson_filter_bar.dart';
 import '../../finance/domain/period_closure.dart'
     show formatLongDate, formatMonth, formatMonthName;
 import '../domain/period.dart';
 import 'insights_providers.dart';
+import 'period_controls.dart';
 
-/// Le filtre de periode : une pastille qui dit la periode lue, et ouvre
-/// son choix.
+/// Le filtre de periode : raccourcis, maille, et la periode lue.
 ///
-/// UN SEUL GESTE POUR LES CAS COURANTS. « Mois dernier » et « Cette
-/// annee » sont des raccourcis ; un mois precis se touche dans la grille.
-/// Toucher un choix l'applique et ferme la feuille.
+/// [ Periode ] [ Ce mois-ci ] [ Jour | Mois | Annee ] [ < Septembre > ]
+///
+/// Sur une ligne des la tablette ; empile sur telephone, chaque controle
+/// sur toute la largeur. Les trois controles ecrivent la meme periode
+/// partagee (ADR-010) : ils ne peuvent pas se contredire.
 class PeriodFilter extends ConsumerWidget {
-  const PeriodFilter({super.key});
+  const PeriodFilter({
+    this.extra = const <Widget>[],
+    this.trailing,
+    this.onReset,
+    super.key,
+  });
+
+  final List<Widget> extra;
+  final Widget? trailing;
+  final VoidCallback? onReset;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final focus = ref.watch(selectedPeriodProvider);
+    final period = ref.read(selectedPeriodProvider.notifier);
 
-    return WoussonFilterPill(
-      icon: Icons.calendar_today_outlined,
-      label: periodLabel(focus, context.l10n),
-      active: !focus.isDefault(),
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (_) => const _PeriodSheet(),
-      ),
+    void pick() => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => const _PeriodSheet(),
+    );
+
+    final reset = onReset == null
+        ? null
+        : IconButton(
+            tooltip: context.l10n.filtersReset,
+            icon: const Icon(Icons.close, color: WoussonColors.blueLight),
+            onPressed: onReset,
+          );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= WoussonLayout.tabletBreakpoint;
+
+        final dropdown = PeriodDropdown(
+          focus: focus,
+          onChanged: period.select,
+          width: wide ? PeriodControlWidth.dropdown : null,
+        );
+        final toggle = ViewModeToggle(
+          grain: focus.grain,
+          onChanged: (grain) => period.select(withGrain(focus, grain)),
+          width: wide ? PeriodControlWidth.viewMode : null,
+        );
+        final navigator = PeriodNavigator(
+          focus: focus,
+          label: periodLabel(focus, context.l10n),
+          onChanged: period.select,
+          onPick: pick,
+          width: wide ? PeriodControlWidth.navigator : null,
+        );
+
+        if (wide) {
+          return Wrap(
+            spacing: WoussonSpacing.md,
+            runSpacing: WoussonSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: <Widget>[
+              const _Label(),
+              dropdown,
+              toggle,
+              navigator,
+              ...extra,
+              ?trailing,
+              ?reset,
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                const Expanded(child: _Label()),
+                ?trailing,
+                ?reset,
+              ],
+            ),
+            const SizedBox(height: WoussonSpacing.sm),
+            dropdown,
+            const SizedBox(height: WoussonSpacing.sm),
+            toggle,
+            const SizedBox(height: WoussonSpacing.sm),
+            navigator,
+            if (extra.isNotEmpty) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.sm),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: <Widget>[
+                    for (final filter in extra)
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          right: WoussonSpacing.sm,
+                        ),
+                        child: filter,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
 
-/// La barre de filtres des ecrans qui n'ont que la periode.
+/// La meme periode, lue a une autre maille.
+///
+/// On garde le jour le plus recent de la periode lue, sans depasser
+/// aujourd'hui : de « Juin » a « Jour », on lit le 30 juin ; de « Ce
+/// mois-ci » a « Jour », on lit aujourd'hui.
+PeriodFocus withGrain(PeriodFocus focus, PeriodGrain grain, {DateTime? now}) {
+  final n = now ?? DateTime.now();
+  final today = DateTime(n.year, n.month, n.day);
+  final end = focus.grain.endOf(focus.start);
+  return PeriodFocus(grain, end.isAfter(today) ? today : end);
+}
+
+class _Label extends StatelessWidget {
+  const _Label();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        const Icon(
+          Icons.calendar_today_outlined,
+          size: 18,
+          color: WoussonColors.neutralInk,
+        ),
+        const SizedBox(width: WoussonSpacing.sm),
+        Text(
+          context.l10n.periodFilterTitle,
+          style: Theme.of(
+            context,
+          ).textTheme.labelLarge?.copyWith(color: WoussonColors.neutralInk),
+        ),
+      ],
+    );
+  }
+}
+
+/// La barre de filtres des ecrans qui lisent une periode.
 class PeriodFilterBar extends ConsumerWidget {
   const PeriodFilterBar({
     this.extra = const <Widget>[],
@@ -61,16 +189,24 @@ class PeriodFilterBar extends ConsumerWidget {
     final period = ref.read(selectedPeriodProvider.notifier);
     final dirty = !focus.isDefault() || onReset != null;
 
-    return WoussonFilterBar(
-      filters: <Widget>[const PeriodFilter(), ...extra],
-      trailing: trailing,
-      resetTooltip: context.l10n.filtersReset,
-      onReset: dirty
-          ? () {
-              period.reset();
-              onReset?.call();
-            }
-          : null,
+    return Material(
+      color: WoussonColors.white,
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: WoussonColors.blueLight2)),
+        ),
+        padding: const EdgeInsets.all(WoussonSpacing.md),
+        child: PeriodFilter(
+          extra: extra,
+          trailing: trailing,
+          onReset: dirty
+              ? () {
+                  period.reset();
+                  onReset?.call();
+                }
+              : null,
+        ),
+      ),
     );
   }
 }
@@ -86,6 +222,8 @@ String periodLabel(PeriodFocus focus, AppLocalizations l) =>
 String _capitalized(String text) =>
     text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
+/// Le choix precis, a la maille en cours : un jour dans le calendrier, un
+/// mois dans la grille, une annee dans la liste.
 class _PeriodSheet extends ConsumerStatefulWidget {
   const _PeriodSheet();
 
@@ -95,7 +233,6 @@ class _PeriodSheet extends ConsumerStatefulWidget {
 
 class _PeriodSheetState extends ConsumerState<_PeriodSheet> {
   late final PeriodFocus _initial = ref.read(selectedPeriodProvider);
-  late PeriodGrain _grain = _initial.grain;
   late int _year = _initial.start.year;
 
   void _apply(PeriodFocus focus) {
@@ -105,27 +242,9 @@ class _PeriodSheetState extends ConsumerState<_PeriodSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final theme = Theme.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final section = theme.textTheme.labelSmall?.copyWith(
-      color: WoussonColors.blueLight,
-    );
-
-    final shortcuts = <(String, PeriodFocus)>[
-      (l10n.periodToday, PeriodFocus(PeriodGrain.day, today)),
-      (l10n.periodThisMonth, PeriodFocus(PeriodGrain.month, today)),
-      (
-        l10n.periodLastMonth,
-        PeriodFocus(PeriodGrain.month, DateTime(now.year, now.month - 1)),
-      ),
-      (l10n.periodThisYear, PeriodFocus(PeriodGrain.year, today)),
-      (
-        l10n.periodLastYear,
-        PeriodFocus(PeriodGrain.year, DateTime(now.year - 1)),
-      ),
-    ];
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -139,50 +258,11 @@ class _PeriodSheetState extends ConsumerState<_PeriodSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(l10n.periodFilterTitle, style: theme.textTheme.titleMedium),
+            Text(context.l10n.periodPick, style: theme.textTheme.titleMedium),
             const SizedBox(height: WoussonSpacing.md),
-
-            Text(l10n.periodShortcuts, style: section),
-            const SizedBox(height: WoussonSpacing.sm),
-            Wrap(
-              spacing: WoussonSpacing.sm,
-              runSpacing: WoussonSpacing.sm,
-              children: <Widget>[
-                for (final (label, focus) in shortcuts)
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: focus == _initial,
-                    onSelected: (_) => _apply(focus),
-                  ),
-              ],
-            ),
-            const SizedBox(height: WoussonSpacing.lg),
-
-            Text(l10n.periodShowBy, style: section),
-            const SizedBox(height: WoussonSpacing.sm),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<PeriodGrain>(
-                segments: <ButtonSegment<PeriodGrain>>[
-                  for (final grain in PeriodGrain.values)
-                    ButtonSegment<PeriodGrain>(
-                      value: grain,
-                      label: Text(grain.labelIn(l10n)),
-                    ),
-                ],
-                selected: <PeriodGrain>{_grain},
-                showSelectedIcon: false,
-                onSelectionChanged: (choice) =>
-                    setState(() => _grain = choice.first),
-              ),
-            ),
-            const SizedBox(height: WoussonSpacing.md),
-
-            switch (_grain) {
+            switch (_initial.grain) {
               PeriodGrain.day => CalendarDatePicker(
-                initialDate: _initial.grain == PeriodGrain.day
-                    ? _initial.start
-                    : today,
+                initialDate: _initial.start,
                 firstDate: DateTime(now.year - 10),
                 lastDate: today,
                 onDateChanged: (day) =>

@@ -132,6 +132,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navFinances => 'Finances';
 
   @override
+  String get navFarm => 'Farm';
+
+  @override
+  String get navOrganisation => 'Organisation';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navFeedStock => 'Feed stock';
+
+  @override
+  String get navMoney => 'Money';
+
+  @override
+  String homeLayingRateOn(String day) {
+    return 'Laying rate, $day';
+  }
+
+  @override
+  String homeLayingDetail(String eggs, String layers) {
+    return '$eggs eggs from $layers layers';
+  }
+
+  @override
+  String get homeNoLayingYet => 'No collection over the last seven days.';
+
+  @override
+  String get homeEggsToday => 'Eggs today';
+
+  @override
+  String homeTraysAndUnits(String trays, String units) {
+    return '$trays trays and $units eggs';
+  }
+
+  @override
+  String get homeCollectionMissing => 'No collection yet today';
+
+  @override
+  String homeLayersAndChicks(String layers, String chicks) {
+    return '$layers layers, $chicks chicks';
+  }
+
+  @override
+  String get homeMoneyThisMonth => 'Money this month';
+
+  @override
+  String get homeToWatch => 'Keep an eye on';
+
+  @override
+  String get homeNothingToWatch => 'Nothing to report for now.';
+
+  @override
+  String get homeSeeAlerts => 'All alerts';
+
+  @override
+  String get homeUnreadable => 'Could not be read';
+
+  @override
+  String get feedStockEmpty => 'No feed is declared for this farm.';
+
+  @override
+  String get feedStockNoRation => 'No ration declared: autonomy not calculated';
+
+  @override
+  String get moneyCostPerTray => 'Cost of a tray';
+
+  @override
+  String get moneyCostPerTrayHint =>
+      'Layer and shared expenses for the period, divided by the trays produced.';
+
+  @override
   String get navProduction => 'Production';
 
   @override
@@ -214,9 +286,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navMonthlyReport => 'Monthly report';
-
-  @override
-  String get navOrganisation => 'Organisation';
 
   @override
   String get navUsers => 'Users';
@@ -932,10 +1001,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get periodFilterTitle => 'Period';
 
   @override
-  String get periodShortcuts => 'Shortcuts';
+  String get periodCustom => 'Custom period';
 
   @override
-  String get periodShowBy => 'Show by';
+  String get periodPick => 'Choose a specific period';
 
   @override
   String get periodLastMonth => 'Last month';

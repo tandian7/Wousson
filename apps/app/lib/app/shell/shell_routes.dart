@@ -4,17 +4,18 @@ import '../../core/permissions/permissions.dart';
 import '../../features/billing/presentation/subscription_screen.dart';
 import '../../features/farms/presentation/farms_screen.dart';
 import '../../features/finance/presentation/expenses_screen.dart';
-import '../../features/finance/presentation/finance_screen.dart';
 import '../../features/finance/presentation/margins_screen.dart';
 import '../../features/finance/presentation/monthly_report_screen.dart';
 import '../../features/finance/presentation/receivables_screen.dart';
 import '../../features/finance/presentation/sales_screen.dart';
 import '../../features/inventory/presentation/feed_screen.dart';
+import '../../features/inventory/presentation/feed_stock_screen.dart';
 import '../../features/inventory/presentation/inventory_screen.dart';
 import '../../features/livestock/presentation/livestock_movement_sheet.dart';
 import '../../features/livestock/presentation/livestock_screen.dart';
 import '../../features/livestock/presentation/mortality_screen.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/overview/presentation/home_screen.dart';
 import '../../features/platform/presentation/organization_detail_screen.dart';
 import '../../features/platform/presentation/organizations_screen.dart';
 import '../../features/platform/presentation/platform_farms_screen.dart';
@@ -174,23 +175,19 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     permission: Permissions.organizationsManage,
     builder: SupportScreen.new,
   ),
-
   // --- Responsable ferme -------------------------------------------------
   //
-  // `/dashboard` a ete SUPPRIMEE, avec l'ecran `InsightsScreen` qui la
-  // servait. Elle empilait les quatre dimensions sur une seule page ;
-  // Effectif, Finances et Production repondent desormais chacun a une
-  // question, et personne ne cherchait la vue melangee.
-  //
-  // Ce qu'elle portait et qui n'a pas de nouveau foyer : la consommation
-  // d'aliment par poule et le stock disponible cote responsable. Les deux
-  // se lisent toujours en base, `feed_by_period` et `inventory_levels`
-  // n'ont pas bouge, mais plus aucun ecran ne les affiche pour lui.
+  // Accueil, Cheptel et Ponte (ADR-032). L'argent du mois vit sur
+  // l'accueil ; ses listes s'y rattachent.
+  ShellRouteSpec(
+    path: '/home',
+    title: NavLabel.home,
+    permission: Permissions.reportsRead,
+    builder: HomeScreen.new,
+  ),
   ShellRouteSpec(
     path: '/production',
-    title: NavLabel.production,
-    // `production.read` et non `reports.read` : ce n'est plus une synthese
-    // parmi d'autres, mais l'ecran de la production de la ferme.
+    title: NavLabel.laying,
     permission: Permissions.productionRead,
     builder: ProductionScreen.new,
   ),
@@ -200,11 +197,13 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     permission: Permissions.livestockRead,
     builder: LivestockScreen.new,
   ),
+  // `inventory.read` : le stock se lit sans bloc (ADR-027). L'entree de
+  // menu, plus stricte, le reserve au responsable, qui n'a pas l'Inventaire.
   ShellRouteSpec(
-    path: '/finance',
-    title: NavLabel.finances,
-    permission: Permissions.financeRead,
-    builder: FinanceScreen.new,
+    path: '/stock-aliment',
+    title: NavLabel.feedStock,
+    permission: Permissions.inventoryRead,
+    builder: FeedStockScreen.new,
   ),
 
   // --- Gestionnaire ferme ------------------------------------------------
@@ -223,22 +222,21 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // `finance.create` : le responsable voit la liste, le gestionnaire voit
   // la liste et le bouton. Un seul ecran, deux droits.
   //
-  // L'entree de menu, elle, reste sur `finance.create`
-  // (`navigation_groups.dart`) : « Ventes » dans une barre designe le
-  // geste de vendre, pas la consultation d'un historique.
+  // Les entrees de la barre laterale portent aussi `finance.read` : le
+  // responsable y lit ses ventes et ses depenses, comme sur telephone
+  // depuis son onglet Argent et son accueil (ADR-032).
   ShellRouteSpec(
     path: '/sales',
     title: NavLabel.sales,
     permission: Permissions.financeRead,
     builder: SalesScreen.new,
-    parentTab: '/finance',
   ),
   ShellRouteSpec(
     path: '/expenses',
     title: NavLabel.expenses,
     permission: Permissions.financeRead,
     builder: ExpensesScreen.new,
-    parentTab: '/finance',
+    parentTab: '/home',
   ),
 
   // --- Gestes de terrain ---------------------------------------------------
@@ -300,14 +298,14 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: NavLabel.receivables,
     permission: Permissions.financeRead,
     builder: ReceivablesScreen.new,
-    parentTab: '/finance',
+    parentTab: '/home',
   ),
   ShellRouteSpec(
     path: '/margins',
     title: NavLabel.margins,
     permission: Permissions.reportsRead,
     builder: MarginsScreen.new,
-    parentTab: '/finance',
+    parentTab: '/home',
   ),
   // `reports.read` et NON `finance.close` : le bilan se LIT sans pouvoir
   // etre arrete. Le gestionnaire n'a ni l'un ni l'autre, il a Ventes et
@@ -319,7 +317,7 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: NavLabel.monthlyReport,
     permission: Permissions.reportsRead,
     builder: MonthlyReportScreen.new,
-    parentTab: '/finance',
+    parentTab: '/home',
   ),
   // --- Compte, identique pour tous les profils ---------------------------
   //

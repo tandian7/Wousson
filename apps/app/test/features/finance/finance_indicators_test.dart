@@ -7,13 +7,13 @@ import 'package:wousson/core/identity/user_context.dart';
 import 'package:wousson/core/permissions/roles.dart';
 import 'package:wousson/features/finance/data/finance_repository.dart';
 import 'package:wousson/features/finance/domain/finance.dart';
-import 'package:wousson/features/finance/presentation/finance_screen.dart';
+import 'package:wousson/features/finance/presentation/finance_indicators.dart';
 import 'package:wousson/features/insights/data/insights_repository.dart';
 import 'package:wousson/features/insights/domain/period.dart';
 import 'package:wousson/features/insights/domain/period_metrics.dart';
 import 'package:wousson/l10n/generated/app_localizations.dart';
 
-/// Les quatre montants de l'onglet Finances tiennent sur une ligne.
+/// Les montants de l'argent du mois tiennent sur une ligne.
 ///
 /// ENTRE L'ICONE ET LE CHEVRON, il reste environ 250 px sur un telephone.
 /// « 4 200 000 GNF » y passait a la ligne, et la carte affichait un nombre
@@ -61,7 +61,11 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: WoussonTheme.light,
-          home: const Scaffold(body: FinanceScreen()),
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              child: FinanceIndicators(farmId: 'farm-1'),
+            ),
+          ),
         ),
       ),
     );

@@ -35,14 +35,14 @@ enum NavigationScope {
 @immutable
 class NavigationGroup {
   const NavigationGroup({
-    required this.label,
+    this.label,
     required this.entries,
     this.icon,
     this.scope = NavigationScope.client,
   });
 
-  /// Titre de section. Vide pour les entrees isolees, en tete de barre.
-  final NavLabel label;
+  /// Titre de section. Absent pour le groupe de tete, qui n'en porte pas.
+  final NavLabel? label;
 
   final IconData? icon;
 
@@ -67,22 +67,24 @@ abstract final class NavigationGroups {
   const NavigationGroups._();
 
   static const List<NavigationGroup> all = <NavigationGroup>[
-    // LE GROUPE SANS TITRE A DISPARU, et avec lui les deux ecrans qui y
-    // ont vecu.
-    //
-    // « Accueil » menait a un tableau de bord melangeant les quatre
-    // dimensions ; le responsable a desormais Effectif, Finances et
-    // Production, qui repondent chacun a une question au lieu de les
-    // empiler. « Activite » listait la collecte manquante, le stock sous
-    // le seuil et la creance en retard, exactement ce que la cloche des
-    // notifications signale, et depuis la meme donnee.
-    //
-    // Les routes et les ecrans sont partis avec les entrees : une route
-    // que rien n'atteint est du code mort, et le test « aucune route ne
-    // reste injoignable » le refuse.
+    // Sans titre, en tete : l'accueil du responsable (ADR-032).
     NavigationGroup(
-      label: NavLabel.livestock,
-      icon: Icons.pets_outlined,
+      label: null,
+      entries: <AppTab>[
+        AppTab(
+          path: '/home',
+          label: NavLabel.home,
+          icon: Icons.home_outlined,
+          selectedIcon: Icons.home,
+          permission: Permissions.reportsRead,
+        ),
+      ],
+    ),
+    // LA FERME, EN UN BLOC : son cheptel, sa ponte, son aliment. Trois
+    // groupes voisins se lisaient comme trois produits (ADR-032).
+    NavigationGroup(
+      label: NavLabel.farm,
+      icon: Icons.agriculture_outlined,
       entries: <AppTab>[
         AppTab(
           // « Effectif » et non « Lots » : la ferme porte le cheptel, il
@@ -107,13 +109,6 @@ abstract final class NavigationGroups {
           selectedIcon: Icons.swap_horiz,
           permission: Permissions.livestockMovementCreate,
         ),
-      ],
-    ),
-
-    NavigationGroup(
-      label: NavLabel.production,
-      icon: Icons.egg_outlined,
-      entries: <AppTab>[
         AppTab(
           path: '/production',
           label: NavLabel.laying,
@@ -136,6 +131,10 @@ abstract final class NavigationGroups {
           icon: Icons.egg_outlined,
           selectedIcon: Icons.egg,
           permission: Permissions.productionCreate,
+          // Le responsable qui porte le bloc Collecte n'a pas d'onglet pour
+          // elle (ADR-032) : sans cette exception, son rattachement a
+          // Élevage l'ecarterait de sa liste.
+          alwaysInExtras: true,
         ),
         AppTab(
           path: '/history',
@@ -156,13 +155,15 @@ abstract final class NavigationGroups {
           selectedIcon: Icons.heart_broken,
           permission: Permissions.livestockMortalityCreate,
         ),
-      ],
-    ),
-
-    NavigationGroup(
-      label: NavLabel.stock,
-      icon: Icons.inventory_2_outlined,
-      entries: <AppTab>[
+        AppTab(
+          path: '/stock-aliment',
+          label: NavLabel.feedStock,
+          icon: Icons.grain_outlined,
+          selectedIcon: Icons.grain,
+          // `reports.read`, plus strict que la route : le gestionnaire tient
+          // l'Inventaire, ou il lit deja ce stock.
+          permission: Permissions.reportsRead,
+        ),
         AppTab(
           path: '/feed',
           label: NavLabel.feed,
@@ -189,30 +190,18 @@ abstract final class NavigationGroups {
       icon: Icons.account_balance_wallet_outlined,
       entries: <AppTab>[
         AppTab(
-          path: '/finance',
-          label: NavLabel.overview,
-          icon: Icons.account_balance_wallet_outlined,
-          selectedIcon: Icons.account_balance_wallet,
-          // `reports.read` alors que la ROUTE exige `finance.read`, plus
-          // large : c'est l'ecran de synthese du responsable, celui dont
-          // chaque indicateur ouvre un detail. Le gestionnaire a Ventes et
-          // Depenses, qui sont ses deux gestes, une synthese de plus
-          // n'ajouterait rien a sa journee.
-          permission: Permissions.reportsRead,
-        ),
-        AppTab(
           path: '/expenses',
           label: NavLabel.expenses,
           icon: Icons.payments_outlined,
           selectedIcon: Icons.payments,
-          permission: Permissions.expensesCreate,
+          permission: Permissions.financeRead,
         ),
         AppTab(
           path: '/sales',
           label: NavLabel.sales,
           icon: Icons.receipt_long_outlined,
           selectedIcon: Icons.receipt_long,
-          permission: Permissions.salesCreate,
+          permission: Permissions.financeRead,
         ),
         AppTab(
           path: '/receivables',
@@ -255,14 +244,9 @@ abstract final class NavigationGroups {
       ],
     ),
 
-    // La STRUCTURE d'une organisation : ses fermes, ses comptes.
-    //
-    // Separe de « Plateforme » a dessein. Un responsable client possede
-    // `farms.create` sur SES fermes, c'est dans sa matrice, et c'est
-    // legitime. Les deux entrees reunies sous le titre « Plateforme » lui
-    // auraient fait croire qu'il touche a la console interne de Wousson.
-    // Le groupe doit nommer ce que l'utilisateur fait, pas d'ou vient le
-    // droit.
+    // La STRUCTURE d'une organisation : ses fermes, ses comptes. Separe de
+    // « Plateforme » a dessein : le groupe nomme ce que l'utilisateur fait,
+    // pas d'ou vient le droit.
     NavigationGroup(
       label: NavLabel.organisation,
       icon: Icons.corporate_fare_outlined,

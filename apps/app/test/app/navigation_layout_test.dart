@@ -39,7 +39,7 @@ void main() {
     // qu'il fait rarement descend dans « Autres fonctionnalites ».
     const expected = <String, int>{
       'farm_operator': 5,
-      'farm_manager': 4,
+      'farm_manager': 5,
       'platform_admin': 5,
     };
 
@@ -49,8 +49,9 @@ void main() {
       });
     }
 
-    test('responsable qui prend la collecte : 5 onglets, elle en premier', () {
-      // ADR-027 : le geste du soir d'abord, puis ses trois questions.
+    test('responsable qui porte la collecte : pas d’onglet Collecte', () {
+      // ADR-032 : la barre ne change pas ; la collecte vit dans « Autres
+      // fonctionnalites », et ses droits restent ceux du bloc.
       final access = AccessControl(
         accessFor(
           OrgRole.farmManager,
@@ -58,8 +59,9 @@ void main() {
       );
       final tabs = tabsFor(access);
       expect(tabs, hasLength(5));
-      expect(tabs.first.path, '/collection');
-      expect(homePathFor(access), '/collection');
+      expect(tabs.map((t) => t.path), isNot(contains('/collection')));
+      expect(homePathFor(access), '/home');
+      expect(extrasFor(access).map((t) => t.path), contains('/collection'));
     });
 
     test('platform_admin : 5 onglets', () {
@@ -432,8 +434,10 @@ void main() {
       'farm_manager': (
         accessFor(OrgRole.farmManager),
         <String>[
-          // Onglets : combien de poules, combien d argent, combien d oeufs.
-          '/livestock', '/finance', '/production', '/account',
+          // Onglets : l accueil, puis Elevage et Argent (ADR-032).
+          '/home', '/livestock', '/production', '/sales', '/account',
+          // Hors onglets : son stock d aliment, en lecture (ADR-032).
+          '/stock-aliment',
           // Hors onglets : les mouvements de cheptel, les creances et les
           // marges, la structure qu il ouvre.
           //
@@ -445,9 +449,8 @@ void main() {
           '/arrivals', '/movements',
           '/receivables', '/margins', '/bilan', '/farms', '/users',
           // Atteints depuis leur onglet, pas depuis la fiche Compte :
-          // Finances mene aux ventes et aux depenses, Production mene a
-          // l historique.
-          '/sales', '/expenses', '/history',
+          // l accueil mene aux depenses, Ponte mene a l historique.
+          '/expenses', '/history',
         ],
       ),
       'platform_admin': (

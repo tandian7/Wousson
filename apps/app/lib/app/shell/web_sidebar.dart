@@ -208,29 +208,30 @@ class _Group extends StatelessWidget {
       children: <Widget>[
         // Replie, on remplace le titre par un filet : garder les mots
         // obligerait a elargir la barre, et les abreger les rendrait
-        // illisibles.
-        collapsed
-            ? const Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: WoussonSpacing.md,
-                  vertical: WoussonSpacing.sm,
-                ),
-                child: Divider(height: 1, color: WoussonColors.blueLight2),
-              )
-            : Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  WoussonSpacing.md,
-                  WoussonSpacing.md,
-                  WoussonSpacing.md,
-                  WoussonSpacing.xs,
-                ),
-                child: Text(
-                  group.label.of(context.l10n),
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: WoussonColors.blueLight,
+        // illisibles. Le groupe sans titre, en tete, n'a ni l'un ni l'autre.
+        if (group.label case final label?)
+          collapsed
+              ? const Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: WoussonSpacing.md,
+                    vertical: WoussonSpacing.sm,
+                  ),
+                  child: Divider(height: 1, color: WoussonColors.blueLight2),
+                )
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    WoussonSpacing.md,
+                    WoussonSpacing.md,
+                    WoussonSpacing.md,
+                    WoussonSpacing.xs,
+                  ),
+                  child: Text(
+                    label.of(context.l10n),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: WoussonColors.blueLight,
+                    ),
                   ),
                 ),
-              ),
 
         for (final entry in group.entries)
           _Entry(

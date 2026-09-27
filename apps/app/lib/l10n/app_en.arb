@@ -38,6 +38,64 @@
   "navExpenses": "Expenses",
   "navFlock": "Flock",
   "navFinances": "Finances",
+  "navFarm": "Farm",
+  "navOrganisation": "Organisation",
+  "navHome": "Home",
+  "navFeedStock": "Feed stock",
+  "navMoney": "Money",
+  "homeLayingRateOn": "Laying rate, {day}",
+  "@homeLayingRateOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLayingDetail": "{eggs} eggs from {layers} layers",
+  "@homeLayingDetail": {
+    "placeholders": {
+      "eggs": {
+        "type": "String"
+      },
+      "layers": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoLayingYet": "No collection over the last seven days.",
+  "homeEggsToday": "Eggs today",
+  "homeTraysAndUnits": "{trays} trays and {units} eggs",
+  "@homeTraysAndUnits": {
+    "placeholders": {
+      "trays": {
+        "type": "String"
+      },
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCollectionMissing": "No collection yet today",
+  "homeLayersAndChicks": "{layers} layers, {chicks} chicks",
+  "@homeLayersAndChicks": {
+    "placeholders": {
+      "layers": {
+        "type": "String"
+      },
+      "chicks": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMoneyThisMonth": "Money this month",
+  "homeToWatch": "Keep an eye on",
+  "homeNothingToWatch": "Nothing to report for now.",
+  "homeSeeAlerts": "All alerts",
+  "homeUnreadable": "Could not be read",
+  "feedStockEmpty": "No feed is declared for this farm.",
+  "feedStockNoRation": "No ration declared: autonomy not calculated",
+  "moneyCostPerTray": "Cost of a tray",
+  "moneyCostPerTrayHint": "Layer and shared expenses for the period, divided by the trays produced.",
   "navProduction": "Production",
   "navCustomers": "Customers",
   "navCustomer": "Customer",
@@ -66,7 +124,6 @@
   "navReceivables": "Receivables",
   "navMargins": "Margins",
   "navMonthlyReport": "Monthly report",
-  "navOrganisation": "Organisation",
   "navUsers": "Users",
   "navPlatform": "Platform",
   "navSubscription": "Subscription",
@@ -277,8 +334,8 @@
   "liveInterrupted": "Live paused",
   "liveInterruptedHint": "Live updates interrupted: the figures shown may be out of date. They catch up as soon as the network is back, or when you pull down.",
   "periodFilterTitle": "Period",
-  "periodShortcuts": "Shortcuts",
-  "periodShowBy": "Show by",
+  "periodCustom": "Custom period",
+  "periodPick": "Choose a specific period",
   "periodLastMonth": "Last month",
   "periodLastYear": "Last year",
   "periodYearLabel": "Year {year}",

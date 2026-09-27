@@ -326,6 +326,132 @@ abstract class AppLocalizations {
   /// **'Finances'**
   String get navFinances;
 
+  /// No description provided for @navFarm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme'**
+  String get navFarm;
+
+  /// No description provided for @navOrganisation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organisation'**
+  String get navOrganisation;
+
+  /// No description provided for @navHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get navHome;
+
+  /// No description provided for @navFeedStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock d’aliment'**
+  String get navFeedStock;
+
+  /// No description provided for @navMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent'**
+  String get navMoney;
+
+  /// No description provided for @homeLayingRateOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux de ponte, {day}'**
+  String homeLayingRateOn(String day);
+
+  /// No description provided for @homeLayingDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'{eggs} œufs pour {layers} pondeuses'**
+  String homeLayingDetail(String eggs, String layers);
+
+  /// No description provided for @homeNoLayingYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune collecte sur les sept derniers jours.'**
+  String get homeNoLayingYet;
+
+  /// No description provided for @homeEggsToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Œufs du jour'**
+  String get homeEggsToday;
+
+  /// No description provided for @homeTraysAndUnits.
+  ///
+  /// In fr, this message translates to:
+  /// **'{trays} alvéoles et {units} œufs'**
+  String homeTraysAndUnits(String trays, String units);
+
+  /// No description provided for @homeCollectionMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de collecte aujourd’hui'**
+  String get homeCollectionMissing;
+
+  /// No description provided for @homeLayersAndChicks.
+  ///
+  /// In fr, this message translates to:
+  /// **'{layers} pondeuses, {chicks} poussins'**
+  String homeLayersAndChicks(String layers, String chicks);
+
+  /// No description provided for @homeMoneyThisMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’argent du mois'**
+  String get homeMoneyThisMonth;
+
+  /// No description provided for @homeToWatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'À surveiller'**
+  String get homeToWatch;
+
+  /// No description provided for @homeNothingToWatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à signaler pour le moment.'**
+  String get homeNothingToWatch;
+
+  /// No description provided for @homeSeeAlerts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les alertes'**
+  String get homeSeeAlerts;
+
+  /// No description provided for @homeUnreadable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lecture impossible'**
+  String get homeUnreadable;
+
+  /// No description provided for @feedStockEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun aliment n’est déclaré pour cette ferme.'**
+  String get feedStockEmpty;
+
+  /// No description provided for @feedStockNoRation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ration non déclarée : autonomie non calculée'**
+  String get feedStockNoRation;
+
+  /// No description provided for @moneyCostPerTray.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût d’une alvéole'**
+  String get moneyCostPerTray;
+
+  /// No description provided for @moneyCostPerTrayHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses des pondeuses et dépenses communes de la période, rapportées aux alvéoles produites.'**
+  String get moneyCostPerTrayHint;
+
   /// No description provided for @navProduction.
   ///
   /// In fr, this message translates to:
@@ -493,12 +619,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Bilan mensuel'**
   String get navMonthlyReport;
-
-  /// No description provided for @navOrganisation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Organisation'**
-  String get navOrganisation;
 
   /// No description provided for @navUsers.
   ///
@@ -1760,17 +1880,17 @@ abstract class AppLocalizations {
   /// **'Période'**
   String get periodFilterTitle;
 
-  /// No description provided for @periodShortcuts.
+  /// No description provided for @periodCustom.
   ///
   /// In fr, this message translates to:
-  /// **'Raccourcis'**
-  String get periodShortcuts;
+  /// **'Période personnalisée'**
+  String get periodCustom;
 
-  /// No description provided for @periodShowBy.
+  /// No description provided for @periodPick.
   ///
   /// In fr, this message translates to:
-  /// **'Afficher par'**
-  String get periodShowBy;
+  /// **'Choisir une période précise'**
+  String get periodPick;
 
   /// No description provided for @periodLastMonth.
   ///

@@ -52,6 +52,64 @@
   "navExpenses": "Dépenses",
   "navFlock": "Effectif",
   "navFinances": "Finances",
+  "navFarm": "Ferme",
+  "navOrganisation": "Organisation",
+  "navHome": "Accueil",
+  "navFeedStock": "Stock d’aliment",
+  "navMoney": "Argent",
+  "homeLayingRateOn": "Taux de ponte, {day}",
+  "@homeLayingRateOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeLayingDetail": "{eggs} œufs pour {layers} pondeuses",
+  "@homeLayingDetail": {
+    "placeholders": {
+      "eggs": {
+        "type": "String"
+      },
+      "layers": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoLayingYet": "Aucune collecte sur les sept derniers jours.",
+  "homeEggsToday": "Œufs du jour",
+  "homeTraysAndUnits": "{trays} alvéoles et {units} œufs",
+  "@homeTraysAndUnits": {
+    "placeholders": {
+      "trays": {
+        "type": "String"
+      },
+      "units": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCollectionMissing": "Pas encore de collecte aujourd’hui",
+  "homeLayersAndChicks": "{layers} pondeuses, {chicks} poussins",
+  "@homeLayersAndChicks": {
+    "placeholders": {
+      "layers": {
+        "type": "String"
+      },
+      "chicks": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMoneyThisMonth": "L’argent du mois",
+  "homeToWatch": "À surveiller",
+  "homeNothingToWatch": "Rien à signaler pour le moment.",
+  "homeSeeAlerts": "Toutes les alertes",
+  "homeUnreadable": "Lecture impossible",
+  "feedStockEmpty": "Aucun aliment n’est déclaré pour cette ferme.",
+  "feedStockNoRation": "Ration non déclarée : autonomie non calculée",
+  "moneyCostPerTray": "Coût d’une alvéole",
+  "moneyCostPerTrayHint": "Dépenses des pondeuses et dépenses communes de la période, rapportées aux alvéoles produites.",
   "navProduction": "Production",
   "navCustomers": "Clients",
   "navCustomer": "Client",
@@ -80,7 +138,6 @@
   "navReceivables": "Créances",
   "navMargins": "Marges",
   "navMonthlyReport": "Bilan mensuel",
-  "navOrganisation": "Organisation",
   "navUsers": "Utilisateurs",
   "navPlatform": "Plateforme",
   "navSubscription": "Abonnement",
@@ -458,8 +515,8 @@
   "liveInterrupted": "Direct interrompu",
   "liveInterruptedHint": "Mise à jour en direct interrompue : les chiffres affichés peuvent dater. Ils se rattrapent dès le retour du réseau, ou en tirant vers le bas.",
   "periodFilterTitle": "Période",
-  "periodShortcuts": "Raccourcis",
-  "periodShowBy": "Afficher par",
+  "periodCustom": "Période personnalisée",
+  "periodPick": "Choisir une période précise",
   "periodLastMonth": "Mois dernier",
   "periodLastYear": "Année dernière",
   "periodYearLabel": "Année {year}",

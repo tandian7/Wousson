@@ -132,6 +132,79 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navFinances => 'Finances';
 
   @override
+  String get navFarm => 'Ferme';
+
+  @override
+  String get navOrganisation => 'Organisation';
+
+  @override
+  String get navHome => 'Accueil';
+
+  @override
+  String get navFeedStock => 'Stock d’aliment';
+
+  @override
+  String get navMoney => 'Argent';
+
+  @override
+  String homeLayingRateOn(String day) {
+    return 'Taux de ponte, $day';
+  }
+
+  @override
+  String homeLayingDetail(String eggs, String layers) {
+    return '$eggs œufs pour $layers pondeuses';
+  }
+
+  @override
+  String get homeNoLayingYet => 'Aucune collecte sur les sept derniers jours.';
+
+  @override
+  String get homeEggsToday => 'Œufs du jour';
+
+  @override
+  String homeTraysAndUnits(String trays, String units) {
+    return '$trays alvéoles et $units œufs';
+  }
+
+  @override
+  String get homeCollectionMissing => 'Pas encore de collecte aujourd’hui';
+
+  @override
+  String homeLayersAndChicks(String layers, String chicks) {
+    return '$layers pondeuses, $chicks poussins';
+  }
+
+  @override
+  String get homeMoneyThisMonth => 'L’argent du mois';
+
+  @override
+  String get homeToWatch => 'À surveiller';
+
+  @override
+  String get homeNothingToWatch => 'Rien à signaler pour le moment.';
+
+  @override
+  String get homeSeeAlerts => 'Toutes les alertes';
+
+  @override
+  String get homeUnreadable => 'Lecture impossible';
+
+  @override
+  String get feedStockEmpty => 'Aucun aliment n’est déclaré pour cette ferme.';
+
+  @override
+  String get feedStockNoRation =>
+      'Ration non déclarée : autonomie non calculée';
+
+  @override
+  String get moneyCostPerTray => 'Coût d’une alvéole';
+
+  @override
+  String get moneyCostPerTrayHint =>
+      'Dépenses des pondeuses et dépenses communes de la période, rapportées aux alvéoles produites.';
+
+  @override
   String get navProduction => 'Production';
 
   @override
@@ -214,9 +287,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navMonthlyReport => 'Bilan mensuel';
-
-  @override
-  String get navOrganisation => 'Organisation';
 
   @override
   String get navUsers => 'Utilisateurs';
@@ -944,10 +1014,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get periodFilterTitle => 'Période';
 
   @override
-  String get periodShortcuts => 'Raccourcis';
+  String get periodCustom => 'Période personnalisée';
 
   @override
-  String get periodShowBy => 'Afficher par';
+  String get periodPick => 'Choisir une période précise';
 
   @override
   String get periodLastMonth => 'Mois dernier';
