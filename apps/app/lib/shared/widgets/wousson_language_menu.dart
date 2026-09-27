@@ -51,7 +51,7 @@ class WoussonLanguageMenu extends ConsumerWidget {
             const Icon(
               Icons.translate_outlined,
               size: 18,
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
             const SizedBox(width: WoussonSpacing.xs),
             Text(

@@ -74,19 +74,27 @@ flutter:
     - assets/brand/
 
   fonts:
-    # docs/design-system.md demande Affogato, sinon une sans-serif tres
-    # proche. wousson-logo/README.md nomme ce repli : Plus Jakarta Sans.
-    # Licence SIL Open Font License 1.1, voir assets/fonts/OFL.txt
+    # Inter, pour tout le texte de l'application (docs/design-system.md).
+    # Licence SIL Open Font License 1.1, voir assets/fonts/Inter-OFL.txt
     #
-    # Quatre graisses, celles de l'echelle de wousson_theme.dart. Avec la
-    # seule ExtraBold, Flutter la servait a tout le texte, corps compris.
+    # Quatre graisses, celles de l'echelle de wousson_typography.dart. Une
+    # graisse absente serait remplacee par sa voisine sans que rien ne le
+    # signale.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+
+    # Le mot « Wousson » du logo, et rien d'autre. Il fait partie de la
+    # marque (wousson-logo/README.md : Plus Jakarta Sans, graisse 800) : le
+    # changer changerait le logo. Licence : assets/fonts/PlusJakartaSans-OFL.txt
     - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
-          weight: 700
         - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
           weight: 800

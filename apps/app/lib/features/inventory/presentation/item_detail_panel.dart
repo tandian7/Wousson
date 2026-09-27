@@ -125,7 +125,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.close),
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
                 tooltip: context.l10n.invCloseDetail,
                 onPressed: widget.onClose,
               ),
@@ -208,7 +208,7 @@ class _ItemDetailPanelState extends ConsumerState<ItemDetailPanel> {
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: autonomy <= 3
                         ? WoussonColors.redAccent
-                        : WoussonColors.blueLight,
+                        : WoussonColors.textMuted,
                   ),
                 ),
               ],
@@ -319,7 +319,7 @@ class _Figure extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
           const SizedBox(height: WoussonSpacing.xs),
@@ -334,7 +334,7 @@ class _Figure extends StatelessWidget {
                   TextSpan(
                     text: ' $unit',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
               ],
@@ -377,7 +377,7 @@ class _InfoRow extends StatelessWidget {
             child: Text(
               label,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ),
@@ -425,7 +425,7 @@ class _History extends ConsumerWidget {
       child: Text(
         text,
         style: theme.textTheme.bodySmall?.copyWith(
-          color: WoussonColors.blueLight,
+          color: WoussonColors.textMuted,
         ),
       ),
     );
@@ -510,7 +510,7 @@ class _HistoryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = Theme.of(
       context,
-    ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight);
+    ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted);
 
     Widget cell(String label, [double? width]) {
       final text = Text(
@@ -600,7 +600,7 @@ class _HistoryRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: author == null ? WoussonColors.blueLight : null,
+                color: author == null ? WoussonColors.textMuted : null,
               ),
             ),
           ),

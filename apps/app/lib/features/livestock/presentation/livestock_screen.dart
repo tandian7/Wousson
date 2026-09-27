@@ -183,7 +183,7 @@ class _TotalLine extends StatelessWidget {
       context.l10n.lsTotalAnimals(formatInteger(population.total)),
       style: Theme.of(
         context,
-      ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+      ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
     );
   }
 }
@@ -211,14 +211,14 @@ class _EventHistory extends StatelessWidget {
       error: (error, _) => Text(
         context.l10n.lsMovementsUnreadable,
         style: theme.textTheme.bodySmall?.copyWith(
-          color: WoussonColors.blueLight,
+          color: WoussonColors.textMuted,
         ),
       ),
       data: (list) {
         if (list.isEmpty) return const SizedBox.shrink();
 
-        final entering = list.where((e) => _entering(e.type)).toList();
-        final leaving = list.where((e) => !_entering(e.type)).toList();
+        final entering = list.where((e) => e.type.isEntry).toList();
+        final leaving = list.where((e) => !e.type.isEntry).toList();
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,14 +242,6 @@ class _EventHistory extends StatelessWidget {
       },
     );
   }
-
-  // Le classement est un CHOIX D'INTERFACE, pas la regle metier : celle-ci
-  // vit dans la vue `farm_populations` et n'a pas de jumelle ici. Ce qui
-  // suit ne sert qu'a lire deux listes.
-  static bool _entering(LivestockEventType type) =>
-      type == LivestockEventType.arrival ||
-      type == LivestockEventType.transferIn ||
-      type == LivestockEventType.layingStartIn;
 }
 
 class _MovementList extends StatelessWidget {
@@ -279,7 +271,7 @@ class _MovementList extends StatelessWidget {
         Text(
           title,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.sm),
@@ -293,7 +285,7 @@ class _MovementList extends StatelessWidget {
                   child: Text(
                     _shortDate(event.occurredOn),
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                 ),
@@ -307,7 +299,7 @@ class _MovementList extends StatelessWidget {
                   '${entering ? '+' : '−'}${formatInteger(event.quantity)}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: entering
-                        ? WoussonColors.bluePrimary
+                        ? WoussonColors.positive
                         : WoussonColors.redAccent,
                   ),
                 ),

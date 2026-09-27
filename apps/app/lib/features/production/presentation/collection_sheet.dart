@@ -16,6 +16,7 @@ import '../../../shared/widgets/wousson_notification.dart';
 // tables datees (ADR-016) : la collecte en fait partie.
 import '../../finance/domain/period_closure.dart';
 import '../../finance/presentation/finance_providers.dart';
+import '../../insights/presentation/insights_providers.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../data/collections_repository.dart';
 import '../domain/egg_collection.dart';
@@ -108,7 +109,10 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
 
       // L'historique vient du serveur : sans cette relecture, l'ecran
       // appelant reproposerait de saisir ce qui vient de l'etre.
-      ref.invalidate(recentCollectionsProvider(widget.farmId));
+      // Le cout d'une alveole divise par les oeufs : il change avec eux.
+      ref
+        ..invalidate(recentCollectionsProvider(widget.farmId))
+        ..invalidate(productionCostProvider);
 
       if (!mounted) return;
       Navigator.of(context).pop(context.l10n.prodEggsSaved(saved.totalEggs));
@@ -234,7 +238,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
                 Text(
                   context.l10n.prodTotal,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
                 const Spacer(),
@@ -326,7 +330,7 @@ class _LayingRate extends ConsumerWidget {
           context.l10n.prodNoLayers,
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+          ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
         ),
       );
     }
@@ -345,7 +349,7 @@ class _LayingRate extends ConsumerWidget {
         ),
         style: Theme.of(
           context,
-        ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+        ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
       ),
     );
   }
@@ -418,7 +422,7 @@ class _DayPicker extends StatelessWidget {
             Text(
               context.l10n.prodChange,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ],
@@ -485,14 +489,14 @@ class _AlreadyRecorded extends StatelessWidget {
           Text(
             collectionBreakdown(collection, context.l10n),
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
           const SizedBox(height: WoussonSpacing.md),
           Text(
             context.l10n.prodOnePerDay,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
         ],

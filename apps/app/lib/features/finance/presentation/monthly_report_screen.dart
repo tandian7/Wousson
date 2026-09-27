@@ -216,7 +216,7 @@ class _ClosureBanner extends ConsumerWidget {
         child: WoussonCard(
           child: Row(
             children: <Widget>[
-              const Icon(Icons.lock_outline, color: WoussonColors.blueLight),
+              const Icon(Icons.lock_outline, color: WoussonColors.textMuted),
               const SizedBox(width: WoussonSpacing.md),
               Expanded(
                 child: Column(
@@ -233,7 +233,7 @@ class _ClosureBanner extends ConsumerWidget {
                         formatLongDate(closure.closedAt),
                       ),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: WoussonColors.blueLight,
+                        color: WoussonColors.textMuted,
                       ),
                     ),
                     if (closure.note != null) ...<Widget>[
@@ -415,7 +415,7 @@ class _CurrencySummary extends ConsumerWidget {
           Text(
             row.currency.toUpperCase(),
             style: theme.textTheme.labelSmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
           const SizedBox(height: WoussonSpacing.sm),
@@ -643,7 +643,7 @@ class _EmptyMonth extends StatelessWidget {
         context.l10n.finEmptyMonthCanClose,
         style: Theme.of(
           context,
-        ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+        ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
       ),
     );
   }

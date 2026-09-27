@@ -18,6 +18,15 @@ abstract final class WoussonSpacing {
   static const double xxl = 48;
 }
 
+/// Ombre des cartes : a peine un contour, jamais un relief.
+abstract final class WoussonShadows {
+  const WoussonShadows._();
+
+  static const List<BoxShadow> card = <BoxShadow>[
+    BoxShadow(color: WoussonColors.shadow, blurRadius: 3, offset: Offset(0, 1)),
+  ];
+}
+
 /// Rayons de coins. « Coins legerement arrondis. »
 abstract final class WoussonRadius {
   const WoussonRadius._();
@@ -31,6 +40,14 @@ abstract final class WoussonRadius {
 
   /// Controle en pilule : le navigateur de periode.
   static const double pill = 24;
+
+  /// Champs, bouton et encart de la connexion, seul ecran ou un controle
+  /// est plus grand que la normale.
+  static const double large = 12;
+
+  static const BorderRadius largeBorder = BorderRadius.all(
+    Radius.circular(large),
+  );
 
   static const BorderRadius controlBorder = BorderRadius.all(
     Radius.circular(control),
@@ -55,7 +72,7 @@ enum WoussonLayout {
 
   /// Au-dessus : sidebar verticale groupee par domaine metier.
   ///
-  /// 1200 px et non 1024 : une sidebar deployee de 264 px sur un ecran de
+  /// 1200 px et non 1024 : une sidebar deployee de 208 px sur un ecran de
   /// 1024 laisse trop peu de place au contenu, qui est ce qu'on est venu
   /// lire. Voir `docs/architecture/ADR-007-navigation-web-groupee.md`.
   static const double desktopBreakpoint = 1200;
@@ -85,6 +102,45 @@ abstract final class WoussonTheme {
   /// et navigateur s.alignent sur une meme ligne.
   static const double controlHeight = 48;
 
+  /// Hauteur du bouton de connexion.
+  static const double signInButtonHeight = 58;
+
+  /// Le theme de la connexion : champs d'environ 68 px, bouton de 58 px,
+  /// coins de 12 px. On y vient une fois, on y tape une adresse et un mot
+  /// de passe, parfois sur un telephone d'entree de gamme : des cibles plus
+  /// grandes que dans l'application, ou l'ecran doit rester dense.
+  static ThemeData signIn(ThemeData base) {
+    OutlineInputBorder border(Color color, [double width = 1]) =>
+        OutlineInputBorder(
+          borderRadius: WoussonRadius.largeBorder,
+          borderSide: BorderSide(color: color, width: width),
+        );
+
+    return base.copyWith(
+      inputDecorationTheme: base.inputDecorationTheme.copyWith(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: WoussonSpacing.md,
+          vertical: 22,
+        ),
+        border: border(WoussonColors.border),
+        enabledBorder: border(WoussonColors.border),
+        focusedBorder: border(WoussonColors.bluePrimary, 2),
+        errorBorder: border(WoussonColors.redAccent),
+        focusedErrorBorder: border(WoussonColors.redAccent, 2),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: base.filledButtonTheme.style?.copyWith(
+          minimumSize: const WidgetStatePropertyAll<Size>(
+            Size(0, signInButtonHeight),
+          ),
+          shape: const WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: WoussonRadius.largeBorder),
+          ),
+        ),
+      ),
+    );
+  }
+
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
       seedColor: WoussonColors.bluePrimary,
@@ -98,7 +154,7 @@ abstract final class WoussonTheme {
       onErrorContainer: WoussonColors.redAccent,
       surface: WoussonColors.white,
       onSurface: WoussonColors.neutralInk,
-      outline: WoussonColors.blueLight2,
+      outline: WoussonColors.border,
     );
 
     return ThemeData(
@@ -106,10 +162,10 @@ abstract final class WoussonTheme {
       colorScheme: scheme,
       fontFamily: WoussonTypography.fontFamily,
       textTheme: WoussonTypography.textTheme,
-      scaffoldBackgroundColor: WoussonColors.white,
+      scaffoldBackgroundColor: WoussonColors.background,
 
       appBarTheme: const AppBarTheme(
-        backgroundColor: WoussonColors.white,
+        backgroundColor: WoussonColors.background,
         foregroundColor: WoussonColors.bluePrimary,
         elevation: 0,
         scrolledUnderElevation: 1,
@@ -123,7 +179,7 @@ abstract final class WoussonTheme {
         margin: EdgeInsets.zero,
         shape: const RoundedRectangleBorder(
           borderRadius: WoussonRadius.cardBorder,
-          side: BorderSide(color: WoussonColors.blueLight2),
+          side: BorderSide(color: WoussonColors.border),
         ),
       ),
 
@@ -141,7 +197,7 @@ abstract final class WoussonTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, minimumTouchTarget),
           foregroundColor: WoussonColors.bluePrimary,
-          side: const BorderSide(color: WoussonColors.blueLight2),
+          side: const BorderSide(color: WoussonColors.border),
           shape: const RoundedRectangleBorder(
             borderRadius: WoussonRadius.controlBorder,
           ),
@@ -151,18 +207,18 @@ abstract final class WoussonTheme {
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: WoussonColors.blueLightest,
+        fillColor: WoussonColors.white,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: WoussonSpacing.md,
           vertical: WoussonSpacing.md,
         ),
         border: const OutlineInputBorder(
           borderRadius: WoussonRadius.controlBorder,
-          borderSide: BorderSide(color: WoussonColors.blueLight2),
+          borderSide: BorderSide(color: WoussonColors.border),
         ),
         enabledBorder: const OutlineInputBorder(
           borderRadius: WoussonRadius.controlBorder,
-          borderSide: BorderSide(color: WoussonColors.blueLight2),
+          borderSide: BorderSide(color: WoussonColors.border),
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: WoussonRadius.controlBorder,
@@ -175,7 +231,7 @@ abstract final class WoussonTheme {
       ),
 
       dividerTheme: const DividerThemeData(
-        color: WoussonColors.blueLight2,
+        color: WoussonColors.border,
         thickness: 1,
         space: 1,
       ),
@@ -193,7 +249,7 @@ abstract final class WoussonTheme {
         backgroundColor: WoussonColors.white,
         indicatorColor: WoussonColors.blueLightest,
         selectedIconTheme: IconThemeData(color: WoussonColors.bluePrimary),
-        unselectedIconTheme: IconThemeData(color: WoussonColors.blueLight),
+        unselectedIconTheme: IconThemeData(color: WoussonColors.textMuted),
       ),
 
       snackBarTheme: const SnackBarThemeData(

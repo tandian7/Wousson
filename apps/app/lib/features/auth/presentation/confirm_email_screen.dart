@@ -187,7 +187,7 @@ class _ConfirmEmailScreenState extends ConsumerState<ConfirmEmailScreen> {
         context.l10n.emailChangeUnchanged,
         textAlign: TextAlign.center,
         style: theme.textTheme.bodySmall?.copyWith(
-          color: WoussonColors.blueLight,
+          color: WoussonColors.textMuted,
         ),
       ),
       const SizedBox(height: WoussonSpacing.lg),

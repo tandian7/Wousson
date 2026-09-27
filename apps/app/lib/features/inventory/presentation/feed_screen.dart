@@ -159,7 +159,7 @@ class _ExitHistory extends ConsumerWidget {
         error: (error, _) => Text(
           context.l10n.feedHistoryUnreadable,
           style: theme.textTheme.bodySmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         data: (list) {
@@ -167,7 +167,7 @@ class _ExitHistory extends ConsumerWidget {
             return Text(
               context.l10n.feedNoExitYet,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             );
           }
@@ -184,7 +184,7 @@ class _ExitHistory extends ConsumerWidget {
                         child: Text(
                           _shortDate(movement.occurredOn),
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: WoussonColors.blueLight,
+                            color: WoussonColors.textMuted,
                           ),
                         ),
                       ),

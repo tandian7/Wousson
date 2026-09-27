@@ -247,7 +247,7 @@ class _AvailableStock extends StatelessWidget {
       return Text(
         context.l10n.feedChooseToSeeStock,
         style: theme.textTheme.bodySmall?.copyWith(
-          color: WoussonColors.blueLight,
+          color: WoussonColors.textMuted,
         ),
       );
     }
@@ -262,7 +262,7 @@ class _AvailableStock extends StatelessWidget {
         Text(
           context.l10n.feedAvailableStock,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),
@@ -287,7 +287,7 @@ class _AvailableStock extends StatelessWidget {
               child: Text(
                 current.item.unit,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             ),

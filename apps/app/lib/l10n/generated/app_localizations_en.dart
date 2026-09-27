@@ -152,11 +152,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeLayingDetail(String eggs, String layers) {
-    return '$eggs eggs from $layers layers';
-  }
-
-  @override
   String get homeNoLayingYet => 'No collection over the last seven days.';
 
   @override
@@ -168,15 +163,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get homeCollectionMissing => 'No collection yet today';
-
-  @override
   String homeLayersAndChicks(String layers, String chicks) {
     return '$layers layers, $chicks chicks';
   }
-
-  @override
-  String get homeMoneyThisMonth => 'Money this month';
 
   @override
   String get homeToWatch => 'Keep an eye on';
@@ -3983,17 +3972,136 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many requests for this address. Wait a few minutes, then try again.';
 
   @override
-  String get signInSubtitle => 'Sign in to manage your farm';
+  String get signInWelcome => 'Welcome to Wousson';
+
+  @override
+  String get signInPrompt => 'Sign in to access your workspace.';
+
+  @override
+  String get signInTrialTitle => 'Try Wousson for free';
+
+  @override
+  String get signInTrialBody => 'Enjoy a 14-day trial with no commitment.';
+
+  @override
+  String get homeHello => 'Hello';
+
+  @override
+  String get homeIntro => 'Here is how your farm is doing today.';
+
+  @override
+  String homeEggsOn(String day) {
+    return 'Eggs on $day';
+  }
+
+  @override
+  String get homeVsDayBefore => 'compared with the day before';
+
+  @override
+  String get homeVsWeekBefore => 'compared with last week';
+
+  @override
+  String get homeNoComparison => 'Nothing to compare with';
+
+  @override
+  String get homeHeadcount => 'Headcount';
+
+  @override
+  String get homeLayersPlusChicks => 'Layers and chicks';
+
+  @override
+  String get homeProduction => 'Egg production';
+
+  @override
+  String get homeLast7Days => 'Last 7 days';
+
+  @override
+  String get homeNoCollectionInWindow => 'No collection over this period.';
+
+  @override
+  String get homeChartLabel => 'Eggs produced and laying rate, day by day';
+
+  @override
+  String get homeFinance => 'Finances';
+
+  @override
+  String get homeSeeDetail => 'See details';
+
+  @override
+  String get homeLivestock => 'Flock';
+
+  @override
+  String get homeLaying => 'laying';
+
+  @override
+  String get homeRearing => 'being reared';
+
+  @override
+  String get homeActivities => 'Recent activity';
+
+  @override
+  String get homeNoActivity => 'Nothing recorded yet.';
+
+  @override
+  String get homeActCollection => 'Egg collection';
+
+  @override
+  String homeEggsCount(String eggs) {
+    return '$eggs eggs';
+  }
+
+  @override
+  String get homeYesterday => 'Yesterday';
 
   @override
   String get signInNewHere => 'New to Wousson?';
 
   @override
-  String get signInShowcaseTagline => 'Follow your flock day by day';
+  String get signInOr => 'or';
 
   @override
-  String get signInShowcaseWeek => 'Laying over the last 7 days';
+  String get homePeriod => 'Period';
 
   @override
-  String get signInShowcaseLabel => 'Preview of the Wousson app';
+  String get homeVsSamePeriodLastMonth =>
+      'compared with the same days last month';
+
+  @override
+  String get homeVsSamePeriodLastYear =>
+      'compared with the same period last year';
+
+  @override
+  String get homeVsEndOfLastMonth => 'compared with the end of last month';
+
+  @override
+  String get homeVsEndOfLastYear => 'compared with the end of last year';
+
+  @override
+  String get homeBadgeVsDayBefore => 'vs day before';
+
+  @override
+  String get homeBadgeVsLastMonth => 'vs last month';
+
+  @override
+  String get homeBadgeVsLastYear => 'vs last year';
+
+  @override
+  String homeDeathsIn(String period) {
+    return 'deaths $period';
+  }
+
+  @override
+  String homeEggsIn(String period) {
+    return 'Eggs produced, $period';
+  }
+
+  @override
+  String homeMarginIn(String period) {
+    return 'Margin, $period';
+  }
+
+  @override
+  String homeTrayCostIn(String period) {
+    return 'Cost per tray, $period';
+  }
 }

@@ -45,7 +45,7 @@ class PeriodFilter extends ConsumerWidget {
         ? null
         : IconButton(
             tooltip: context.l10n.filtersReset,
-            icon: const Icon(Icons.close, color: WoussonColors.blueLight),
+            icon: const Icon(Icons.close, color: WoussonColors.textMuted),
             onPressed: onReset,
           );
 
@@ -193,7 +193,7 @@ class PeriodFilterBar extends ConsumerWidget {
       color: WoussonColors.white,
       child: Container(
         decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: WoussonColors.blueLight2)),
+          border: Border(bottom: BorderSide(color: WoussonColors.border)),
         ),
         padding: const EdgeInsets.all(WoussonSpacing.md),
         child: PeriodFilter(
@@ -385,16 +385,14 @@ class _MonthCell extends StatelessWidget {
         ? WoussonColors.white
         : enabled
         ? WoussonColors.neutralInk
-        : WoussonColors.blueLight2;
+        : WoussonColors.border;
 
     return Material(
       color: selected ? WoussonColors.bluePrimary : WoussonColors.white,
       shape: RoundedRectangleBorder(
         borderRadius: WoussonRadius.controlBorder,
         side: BorderSide(
-          color: selected
-              ? WoussonColors.bluePrimary
-              : WoussonColors.blueLight2,
+          color: selected ? WoussonColors.bluePrimary : WoussonColors.border,
         ),
       ),
       child: InkWell(

@@ -181,7 +181,7 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
         shape: WidgetStatePropertyAll<OutlinedBorder>(
           RoundedRectangleBorder(
             borderRadius: WoussonRadius.cardBorder,
-            side: const BorderSide(color: WoussonColors.blueLight2),
+            side: const BorderSide(color: WoussonColors.border),
           ),
         ),
         padding: const WidgetStatePropertyAll<EdgeInsets>(
@@ -196,7 +196,7 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
                 horizontal: WoussonSpacing.md,
                 vertical: WoussonSpacing.xs,
               ),
-              child: Divider(height: 1, color: WoussonColors.blueLight2),
+              child: Divider(height: 1, color: WoussonColors.border),
             ),
           for (final entry in profileMenuBlocks[block])
             MenuItemButton(
@@ -205,7 +205,7 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
                 size: 20,
                 color: entry.destructive
                     ? WoussonColors.redAccent
-                    : WoussonColors.blueLight,
+                    : WoussonColors.textMuted,
               ),
               onPressed: () => _run(entry.action),
               child: Text(
@@ -243,7 +243,7 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodyMedium?.copyWith(
-                      color: WoussonColors.neutralInk,
+                      color: WoussonColors.blueLightest,
                     ),
                   ),
                 ),
@@ -265,7 +265,9 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
             vertical: 1,
           ),
           child: Material(
-            color: controller.isOpen ? WoussonColors.white : Colors.transparent,
+            color: controller.isOpen
+                ? WoussonColors.blueSelected
+                : Colors.transparent,
             borderRadius: WoussonRadius.controlBorder,
             child: InkWell(
               onTap: () =>

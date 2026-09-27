@@ -391,7 +391,7 @@ class _TableSide extends StatelessWidget {
                     color: WoussonColors.white,
                     borderRadius: WoussonRadius.cardBorder,
                     border: Border.fromBorderSide(
-                      BorderSide(color: WoussonColors.blueLight2),
+                      BorderSide(color: WoussonColors.border),
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -893,7 +893,7 @@ class _SortableLabel extends StatelessWidget {
                 ? (ascending ? Icons.arrow_upward : Icons.arrow_downward)
                 : Icons.unfold_more,
             size: 14,
-            color: active ? WoussonColors.bluePrimary : WoussonColors.blueLight,
+            color: active ? WoussonColors.bluePrimary : WoussonColors.textMuted,
           ),
         ],
       ),
@@ -974,7 +974,7 @@ class _StockRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ),
@@ -1081,7 +1081,7 @@ class _Quantity extends StatelessWidget {
           TextSpan(
             text: ' ${stockUnitLabel(line.item.unit, context.l10n)}',
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
         ],
@@ -1153,7 +1153,7 @@ class _RowActions extends StatelessWidget {
           child: Icon(
             Icons.more_vert,
             size: 18,
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
       ),
@@ -1207,7 +1207,7 @@ class _Pagination extends StatelessWidget {
                 ? context.l10n.invShowingMany(start + 1, start + shown, total)
                 : context.l10n.invShowingOne(start + 1, start + shown, total),
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
           // Les deux groupes se separent plutot que de deborder : sur un
@@ -1278,7 +1278,7 @@ class _NoMatch extends StatelessWidget {
             context.l10n.invNoMatch,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ),
           const SizedBox(height: WoussonSpacing.sm),

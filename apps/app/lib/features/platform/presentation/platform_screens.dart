@@ -132,7 +132,7 @@ class _SubscriptionCard extends StatelessWidget {
             Text(
               context.l10n.platPeriodUntil(_date(line.periodEnd!)),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ],
@@ -248,7 +248,7 @@ class _AuditRow extends StatelessWidget {
               '${entry.occurredAt.hour.toString().padLeft(2, '0')}h'
               '${entry.occurredAt.minute.toString().padLeft(2, '0')}',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ),
@@ -269,7 +269,7 @@ class _AuditRow extends StatelessWidget {
             Text(
               entry.actorRole!,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
         ],

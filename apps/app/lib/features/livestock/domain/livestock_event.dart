@@ -43,6 +43,13 @@ enum LivestockEventType {
 
   final String wireName;
 
+  /// Le mouvement fait-il entrer des betes dans sa categorie ?
+  ///
+  /// Affichage seulement. L'effectif se calcule dans la vue
+  /// `farm_populations`, qui n'a pas de jumelle ici.
+  bool get isEntry =>
+      this == arrival || this == transferIn || this == layingStartIn;
+
   static LivestockEventType fromWire(String value) => values.firstWhere(
     (type) => type.wireName == value,
     orElse: () =>

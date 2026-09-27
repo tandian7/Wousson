@@ -106,7 +106,7 @@ class _FarmCard extends StatelessWidget {
                   Text(
                     farm.location!,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                 ],

@@ -190,7 +190,7 @@ class _CostPerTray extends ConsumerWidget {
           context.l10n.finCostUnreadable,
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+          ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
         ),
         data: (rows) {
           if (rows.isEmpty) {
@@ -236,7 +236,7 @@ class _CostPerTray extends ConsumerWidget {
                 ),
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+                ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
               ),
             ],
           );
@@ -284,7 +284,7 @@ class _MarginTrend extends StatelessWidget {
                     child: Text(
                       shortPeriodLabel(row.period, grain),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: WoussonColors.blueLight,
+                        color: WoussonColors.textMuted,
                       ),
                     ),
                   ),
@@ -332,7 +332,7 @@ class _Line extends StatelessWidget {
 
     final color =
         tone ??
-        (secondary ? WoussonColors.blueLight : WoussonColors.bluePrimary);
+        (secondary ? WoussonColors.textMuted : WoussonColors.bluePrimary);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: WoussonSpacing.xs),
@@ -343,7 +343,7 @@ class _Line extends StatelessWidget {
               label,
               style: style?.copyWith(
                 color: secondary
-                    ? WoussonColors.blueLight
+                    ? WoussonColors.textMuted
                     : WoussonColors.bluePrimary,
               ),
             ),
@@ -367,7 +367,7 @@ class _NoMargin extends StatelessWidget {
         context.l10n.finMarginWillAppear,
         style: Theme.of(
           context,
-        ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+        ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
       ),
     );
   }

@@ -350,7 +350,7 @@ class _AcceptInvitationScreenState
         Text(
           context.l10n.accAddress,
           style: theme.textTheme.labelMedium?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.xs),

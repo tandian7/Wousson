@@ -38,7 +38,7 @@ class CategoryChoice extends StatelessWidget {
         Text(
           label ?? context.l10n.catLabel,
           style: theme.textTheme.labelSmall?.copyWith(
-            color: WoussonColors.blueLight,
+            color: WoussonColors.textMuted,
           ),
         ),
         const SizedBox(height: WoussonSpacing.sm),

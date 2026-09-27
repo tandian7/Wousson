@@ -80,7 +80,7 @@ class WoussonErrorState extends StatelessWidget {
                 description ?? context.l10n.errorOfflineDescription,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
               if (onRetry != null) ...<Widget>[
@@ -117,7 +117,7 @@ class _Details extends StatelessWidget {
           context.l10n.errorTechnicalDetail,
           style: Theme.of(
             context,
-          ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+          ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
         ),
         tilePadding: EdgeInsets.zero,
         childrenPadding: const EdgeInsets.only(bottom: WoussonSpacing.sm),

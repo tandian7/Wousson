@@ -11,7 +11,7 @@ import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../insights/presentation/insights_providers.dart'
-    show financeMetricsProvider;
+    show financeMetricsProvider, productionCostProvider;
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/presentation/category_choice.dart';
 import '../data/finance_repository.dart';
@@ -135,7 +135,8 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       ref
         ..invalidate(expensesProvider)
         ..invalidate(expenseTotalsProvider)
-        ..invalidate(financeMetricsProvider);
+        ..invalidate(financeMetricsProvider)
+        ..invalidate(productionCostProvider);
 
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -191,7 +192,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             Text(
               context.l10n.finExpCategory,
               style: theme.textTheme.labelSmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
             const SizedBox(height: WoussonSpacing.sm),
@@ -226,7 +227,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
                 null => context.l10n.finExpHintShared,
               },
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
             const SizedBox(height: WoussonSpacing.lg),

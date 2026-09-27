@@ -124,7 +124,7 @@ class PlatformFarmsScreen extends ConsumerWidget {
                     : context.l10n.platFarmsOnPlatformOne,
                 style: Theme.of(
                   context,
-                ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+                ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
               ),
               const SizedBox(height: WoussonSpacing.md),
               for (final row in rows) ...<Widget>[
@@ -242,7 +242,7 @@ class _Field extends StatelessWidget {
             child: Text(
               label,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ),

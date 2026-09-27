@@ -118,7 +118,7 @@ class _MatrixState extends ConsumerState<_Matrix> {
       return Text(
         context.l10n.notifPrefsNoneForRole,
         style: theme.textTheme.bodySmall?.copyWith(
-          color: WoussonColors.blueLight,
+          color: WoussonColors.textMuted,
         ),
       );
     }
@@ -146,7 +146,7 @@ class _MatrixState extends ConsumerState<_Matrix> {
             ),
             secondary: Icon(
               row.kind.icon,
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
               size: 22,
             ),
           ),

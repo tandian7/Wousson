@@ -249,7 +249,7 @@ class _IdentityCard extends ConsumerWidget {
                   Text(
                     context.email!,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                 const SizedBox(height: WoussonSpacing.xs),
@@ -267,7 +267,7 @@ class _IdentityCard extends ConsumerWidget {
                   Text(
                     context.organizationName!,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                 ],
@@ -293,7 +293,7 @@ class _SectionTitle extends StatelessWidget {
         label,
         style: Theme.of(
           context,
-        ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight),
+        ).textTheme.labelSmall?.copyWith(color: WoussonColors.textMuted),
       ),
     );
   }
@@ -349,7 +349,7 @@ class _LinkRow extends StatelessWidget {
             ),
             const Icon(
               Icons.chevron_right,
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
               size: 20,
             ),
           ],

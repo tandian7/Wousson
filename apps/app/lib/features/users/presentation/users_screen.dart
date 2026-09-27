@@ -178,7 +178,7 @@ class _Header extends StatelessWidget {
           : context.l10n.teamMemberOne,
       style: Theme.of(
         context,
-      ).textTheme.bodySmall?.copyWith(color: WoussonColors.blueLight),
+      ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
     );
   }
 }
@@ -239,14 +239,14 @@ class _MemberCard extends StatelessWidget {
                   Text(
                     member.email!,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
                 const SizedBox(height: WoussonSpacing.xs),
                 Text(
                   context.l10n.teamMemberSince(_formatDate(member.joinedAt)),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ],
@@ -272,7 +272,7 @@ class _MemberCard extends StatelessWidget {
             const Icon(
               Icons.chevron_right,
               size: 20,
-              color: WoussonColors.blueLight,
+              color: WoussonColors.textMuted,
             ),
           ],
         ],
@@ -432,7 +432,7 @@ class _InvitationCard extends ConsumerWidget {
                     _formatDate(invitation.expiresAt),
                   ),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
               ],

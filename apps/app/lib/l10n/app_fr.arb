@@ -65,17 +65,6 @@
       }
     }
   },
-  "homeLayingDetail": "{eggs} œufs pour {layers} pondeuses",
-  "@homeLayingDetail": {
-    "placeholders": {
-      "eggs": {
-        "type": "String"
-      },
-      "layers": {
-        "type": "String"
-      }
-    }
-  },
   "homeNoLayingYet": "Aucune collecte sur les sept derniers jours.",
   "homeEggsToday": "Œufs du jour",
   "homeTraysAndUnits": "{trays} alvéoles et {units} œufs",
@@ -89,7 +78,6 @@
       }
     }
   },
-  "homeCollectionMissing": "Pas encore de collecte aujourd’hui",
   "homeLayersAndChicks": "{layers} pondeuses, {chicks} poussins",
   "@homeLayersAndChicks": {
     "placeholders": {
@@ -101,7 +89,6 @@
       }
     }
   },
-  "homeMoneyThisMonth": "L’argent du mois",
   "homeToWatch": "À surveiller",
   "homeNothingToWatch": "Rien à signaler pour le moment.",
   "homeSeeAlerts": "Toutes les alertes",
@@ -2303,9 +2290,86 @@
     }
   },
   "signupTooManyRequests": "Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.",
-  "signInSubtitle": "Connectez-vous pour gérer votre ferme",
+  "signInWelcome": "Bienvenue sur Wousson",
+  "signInPrompt": "Connectez-vous pour accéder à votre espace.",
+  "signInTrialTitle": "Essayez Wousson gratuitement",
+  "signInTrialBody": "Profitez de 14 jours d’essai sans engagement.",
+  "homeHello": "Bonjour",
+  "homeIntro": "Voici l’état de votre ferme aujourd’hui.",
+  "homeEggsOn": "Œufs du {day}",
+  "@homeEggsOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeVsDayBefore": "par rapport à la veille",
+  "homeVsWeekBefore": "par rapport à la semaine dernière",
+  "homeNoComparison": "Pas de point de comparaison",
+  "homeHeadcount": "Effectif",
+  "homeLayersPlusChicks": "Pondeuses et poussins",
+  "homeProduction": "Production d’œufs",
+  "homeLast7Days": "7 derniers jours",
+  "homeNoCollectionInWindow": "Aucune collecte sur la période.",
+  "homeChartLabel": "Œufs produits et taux de ponte, jour par jour",
+  "homeFinance": "Situation financière",
+  "homeSeeDetail": "Voir le détail",
+  "homeLivestock": "Élevage",
+  "homeLaying": "en ponte",
+  "homeRearing": "en élevage",
+  "homeActivities": "Dernières activités",
+  "homeNoActivity": "Aucun geste enregistré pour le moment.",
+  "homeActCollection": "Collecte des œufs",
+  "homeEggsCount": "{eggs} œufs",
+  "@homeEggsCount": {
+    "placeholders": {
+      "eggs": {
+        "type": "String"
+      }
+    }
+  },
+  "homeYesterday": "Hier",
   "signInNewHere": "Nouveau sur Wousson ?",
-  "signInShowcaseTagline": "Suivez votre élevage au quotidien",
-  "signInShowcaseWeek": "Ponte des 7 derniers jours",
-  "signInShowcaseLabel": "Aperçu de l’application Wousson"
+  "signInOr": "ou",
+  "homePeriod": "Période",
+  "homeVsSamePeriodLastMonth": "par rapport à la même période du mois dernier",
+  "homeVsSamePeriodLastYear": "par rapport à la même période de l’année dernière",
+  "homeVsEndOfLastMonth": "par rapport à la fin du mois dernier",
+  "homeVsEndOfLastYear": "par rapport à la fin de l’année dernière",
+  "homeBadgeVsDayBefore": "vs veille",
+  "homeBadgeVsLastMonth": "vs mois dernier",
+  "homeBadgeVsLastYear": "vs année dernière",
+  "homeDeathsIn": "morts {period}",
+  "@homeDeathsIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEggsIn": "Œufs produits, {period}",
+  "@homeEggsIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMarginIn": "Marge, {period}",
+  "@homeMarginIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTrayCostIn": "Coût d’une alvéole, {period}",
+  "@homeTrayCostIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  }
 }

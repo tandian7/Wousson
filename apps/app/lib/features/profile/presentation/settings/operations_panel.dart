@@ -199,13 +199,13 @@ class _DaySlider extends StatelessWidget {
             Text(
               context.l10n.opsDaysShort(minimum),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
             Text(
               context.l10n.opsDaysShort(maximum),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ],

@@ -362,12 +362,6 @@ abstract class AppLocalizations {
   /// **'Taux de ponte, {day}'**
   String homeLayingRateOn(String day);
 
-  /// No description provided for @homeLayingDetail.
-  ///
-  /// In fr, this message translates to:
-  /// **'{eggs} œufs pour {layers} pondeuses'**
-  String homeLayingDetail(String eggs, String layers);
-
   /// No description provided for @homeNoLayingYet.
   ///
   /// In fr, this message translates to:
@@ -386,23 +380,11 @@ abstract class AppLocalizations {
   /// **'{trays} alvéoles et {units} œufs'**
   String homeTraysAndUnits(String trays, String units);
 
-  /// No description provided for @homeCollectionMissing.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pas encore de collecte aujourd’hui'**
-  String get homeCollectionMissing;
-
   /// No description provided for @homeLayersAndChicks.
   ///
   /// In fr, this message translates to:
   /// **'{layers} pondeuses, {chicks} poussins'**
   String homeLayersAndChicks(String layers, String chicks);
-
-  /// No description provided for @homeMoneyThisMonth.
-  ///
-  /// In fr, this message translates to:
-  /// **'L’argent du mois'**
-  String get homeMoneyThisMonth;
 
   /// No description provided for @homeToWatch.
   ///
@@ -7064,11 +7046,161 @@ abstract class AppLocalizations {
   /// **'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.'**
   String get signupTooManyRequests;
 
-  /// No description provided for @signInSubtitle.
+  /// No description provided for @signInWelcome.
   ///
   /// In fr, this message translates to:
-  /// **'Connectez-vous pour gérer votre ferme'**
-  String get signInSubtitle;
+  /// **'Bienvenue sur Wousson'**
+  String get signInWelcome;
+
+  /// No description provided for @signInPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour accéder à votre espace.'**
+  String get signInPrompt;
+
+  /// No description provided for @signInTrialTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayez Wousson gratuitement'**
+  String get signInTrialTitle;
+
+  /// No description provided for @signInTrialBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Profitez de 14 jours d’essai sans engagement.'**
+  String get signInTrialBody;
+
+  /// No description provided for @homeHello.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour'**
+  String get homeHello;
+
+  /// No description provided for @homeIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voici l’état de votre ferme aujourd’hui.'**
+  String get homeIntro;
+
+  /// No description provided for @homeEggsOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Œufs du {day}'**
+  String homeEggsOn(String day);
+
+  /// No description provided for @homeVsDayBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'par rapport à la veille'**
+  String get homeVsDayBefore;
+
+  /// No description provided for @homeVsWeekBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'par rapport à la semaine dernière'**
+  String get homeVsWeekBefore;
+
+  /// No description provided for @homeNoComparison.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas de point de comparaison'**
+  String get homeNoComparison;
+
+  /// No description provided for @homeHeadcount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effectif'**
+  String get homeHeadcount;
+
+  /// No description provided for @homeLayersPlusChicks.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pondeuses et poussins'**
+  String get homeLayersPlusChicks;
+
+  /// No description provided for @homeProduction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Production d’œufs'**
+  String get homeProduction;
+
+  /// No description provided for @homeLast7Days.
+  ///
+  /// In fr, this message translates to:
+  /// **'7 derniers jours'**
+  String get homeLast7Days;
+
+  /// No description provided for @homeNoCollectionInWindow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune collecte sur la période.'**
+  String get homeNoCollectionInWindow;
+
+  /// No description provided for @homeChartLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Œufs produits et taux de ponte, jour par jour'**
+  String get homeChartLabel;
+
+  /// No description provided for @homeFinance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Situation financière'**
+  String get homeFinance;
+
+  /// No description provided for @homeSeeDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir le détail'**
+  String get homeSeeDetail;
+
+  /// No description provided for @homeLivestock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élevage'**
+  String get homeLivestock;
+
+  /// No description provided for @homeLaying.
+  ///
+  /// In fr, this message translates to:
+  /// **'en ponte'**
+  String get homeLaying;
+
+  /// No description provided for @homeRearing.
+  ///
+  /// In fr, this message translates to:
+  /// **'en élevage'**
+  String get homeRearing;
+
+  /// No description provided for @homeActivities.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernières activités'**
+  String get homeActivities;
+
+  /// No description provided for @homeNoActivity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun geste enregistré pour le moment.'**
+  String get homeNoActivity;
+
+  /// No description provided for @homeActCollection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collecte des œufs'**
+  String get homeActCollection;
+
+  /// No description provided for @homeEggsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{eggs} œufs'**
+  String homeEggsCount(String eggs);
+
+  /// No description provided for @homeYesterday.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hier'**
+  String get homeYesterday;
 
   /// No description provided for @signInNewHere.
   ///
@@ -7076,23 +7208,83 @@ abstract class AppLocalizations {
   /// **'Nouveau sur Wousson ?'**
   String get signInNewHere;
 
-  /// No description provided for @signInShowcaseTagline.
+  /// No description provided for @signInOr.
   ///
   /// In fr, this message translates to:
-  /// **'Suivez votre élevage au quotidien'**
-  String get signInShowcaseTagline;
+  /// **'ou'**
+  String get signInOr;
 
-  /// No description provided for @signInShowcaseWeek.
+  /// No description provided for @homePeriod.
   ///
   /// In fr, this message translates to:
-  /// **'Ponte des 7 derniers jours'**
-  String get signInShowcaseWeek;
+  /// **'Période'**
+  String get homePeriod;
 
-  /// No description provided for @signInShowcaseLabel.
+  /// No description provided for @homeVsSamePeriodLastMonth.
   ///
   /// In fr, this message translates to:
-  /// **'Aperçu de l’application Wousson'**
-  String get signInShowcaseLabel;
+  /// **'par rapport à la même période du mois dernier'**
+  String get homeVsSamePeriodLastMonth;
+
+  /// No description provided for @homeVsSamePeriodLastYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'par rapport à la même période de l’année dernière'**
+  String get homeVsSamePeriodLastYear;
+
+  /// No description provided for @homeVsEndOfLastMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'par rapport à la fin du mois dernier'**
+  String get homeVsEndOfLastMonth;
+
+  /// No description provided for @homeVsEndOfLastYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'par rapport à la fin de l’année dernière'**
+  String get homeVsEndOfLastYear;
+
+  /// No description provided for @homeBadgeVsDayBefore.
+  ///
+  /// In fr, this message translates to:
+  /// **'vs veille'**
+  String get homeBadgeVsDayBefore;
+
+  /// No description provided for @homeBadgeVsLastMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'vs mois dernier'**
+  String get homeBadgeVsLastMonth;
+
+  /// No description provided for @homeBadgeVsLastYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'vs année dernière'**
+  String get homeBadgeVsLastYear;
+
+  /// No description provided for @homeDeathsIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'morts {period}'**
+  String homeDeathsIn(String period);
+
+  /// No description provided for @homeEggsIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Œufs produits, {period}'**
+  String homeEggsIn(String period);
+
+  /// No description provided for @homeMarginIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marge, {period}'**
+  String homeMarginIn(String period);
+
+  /// No description provided for @homeTrayCostIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût d’une alvéole, {period}'**
+  String homeTrayCostIn(String period);
 }
 
 class _AppLocalizationsDelegate

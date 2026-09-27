@@ -51,17 +51,6 @@
       }
     }
   },
-  "homeLayingDetail": "{eggs} eggs from {layers} layers",
-  "@homeLayingDetail": {
-    "placeholders": {
-      "eggs": {
-        "type": "String"
-      },
-      "layers": {
-        "type": "String"
-      }
-    }
-  },
   "homeNoLayingYet": "No collection over the last seven days.",
   "homeEggsToday": "Eggs today",
   "homeTraysAndUnits": "{trays} trays and {units} eggs",
@@ -75,7 +64,6 @@
       }
     }
   },
-  "homeCollectionMissing": "No collection yet today",
   "homeLayersAndChicks": "{layers} layers, {chicks} chicks",
   "@homeLayersAndChicks": {
     "placeholders": {
@@ -87,7 +75,6 @@
       }
     }
   },
-  "homeMoneyThisMonth": "Money this month",
   "homeToWatch": "Keep an eye on",
   "homeNothingToWatch": "Nothing to report for now.",
   "homeSeeAlerts": "All alerts",
@@ -1198,9 +1185,86 @@
   "subBannerTrialLastDay": "Last day of your trial.",
   "subBannerTrialDaysLeft": "{days} days of trial left.",
   "signupTooManyRequests": "Too many requests for this address. Wait a few minutes, then try again.",
-  "signInSubtitle": "Sign in to manage your farm",
+  "signInWelcome": "Welcome to Wousson",
+  "signInPrompt": "Sign in to access your workspace.",
+  "signInTrialTitle": "Try Wousson for free",
+  "signInTrialBody": "Enjoy a 14-day trial with no commitment.",
+  "homeHello": "Hello",
+  "homeIntro": "Here is how your farm is doing today.",
+  "homeEggsOn": "Eggs on {day}",
+  "@homeEggsOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "homeVsDayBefore": "compared with the day before",
+  "homeVsWeekBefore": "compared with last week",
+  "homeNoComparison": "Nothing to compare with",
+  "homeHeadcount": "Headcount",
+  "homeLayersPlusChicks": "Layers and chicks",
+  "homeProduction": "Egg production",
+  "homeLast7Days": "Last 7 days",
+  "homeNoCollectionInWindow": "No collection over this period.",
+  "homeChartLabel": "Eggs produced and laying rate, day by day",
+  "homeFinance": "Finances",
+  "homeSeeDetail": "See details",
+  "homeLivestock": "Flock",
+  "homeLaying": "laying",
+  "homeRearing": "being reared",
+  "homeActivities": "Recent activity",
+  "homeNoActivity": "Nothing recorded yet.",
+  "homeActCollection": "Egg collection",
+  "homeEggsCount": "{eggs} eggs",
+  "@homeEggsCount": {
+    "placeholders": {
+      "eggs": {
+        "type": "String"
+      }
+    }
+  },
+  "homeYesterday": "Yesterday",
   "signInNewHere": "New to Wousson?",
-  "signInShowcaseTagline": "Follow your flock day by day",
-  "signInShowcaseWeek": "Laying over the last 7 days",
-  "signInShowcaseLabel": "Preview of the Wousson app"
+  "signInOr": "or",
+  "homePeriod": "Period",
+  "homeVsSamePeriodLastMonth": "compared with the same days last month",
+  "homeVsSamePeriodLastYear": "compared with the same period last year",
+  "homeVsEndOfLastMonth": "compared with the end of last month",
+  "homeVsEndOfLastYear": "compared with the end of last year",
+  "homeBadgeVsDayBefore": "vs day before",
+  "homeBadgeVsLastMonth": "vs last month",
+  "homeBadgeVsLastYear": "vs last year",
+  "homeDeathsIn": "deaths {period}",
+  "@homeDeathsIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEggsIn": "Eggs produced, {period}",
+  "@homeEggsIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeMarginIn": "Margin, {period}",
+  "@homeMarginIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTrayCostIn": "Cost per tray, {period}",
+  "@homeTrayCostIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  }
 }

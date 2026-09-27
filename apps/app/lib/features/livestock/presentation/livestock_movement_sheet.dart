@@ -14,6 +14,7 @@ import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../farms/domain/farm.dart';
 import '../../farms/presentation/current_farm_guard.dart';
+import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'category_choice.dart';
@@ -150,7 +151,8 @@ class _LivestockMovementSheetState
 
       ref
         ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId));
+        ..invalidate(livestockEventsProvider(widget.farmId))
+        ..invalidate(livestockMetricsProvider);
 
       // LA FERME QUI RECOIT A CHANGE ELLE AUSSI. Sans cela son effectif
       // resterait celui d'avant jusqu'au prochain demarrage, et deux
@@ -213,7 +215,7 @@ class _LivestockMovementSheetState
             Text(
               _hint,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
             const SizedBox(height: WoussonSpacing.lg),
@@ -261,7 +263,7 @@ class _LivestockMovementSheetState
                   ),
                 ),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             ],
@@ -345,7 +347,7 @@ class _DestinationField extends ConsumerWidget {
       return Text(
         context.l10n.lsNoOtherFarm,
         style: theme.textTheme.bodySmall?.copyWith(
-          color: WoussonColors.blueLight,
+          color: WoussonColors.textMuted,
         ),
       );
     }
@@ -416,7 +418,7 @@ class _DateField extends StatelessWidget {
             Text(
               context.l10n.prodChange,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ],
@@ -526,7 +528,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
                         ),
                       ),
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
             const SizedBox(height: WoussonSpacing.md),
@@ -539,7 +541,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
               error: (error, _) => Text(
                 context.l10n.lsMovementsUnreadableCanRecord,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: WoussonColors.blueLight,
+                  color: WoussonColors.textMuted,
                 ),
               ),
               data: (list) {
@@ -551,7 +553,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
                   return Text(
                     widget.emptyMessage,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   );
                 }
@@ -624,10 +626,7 @@ class _EventRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final entering =
-        event.type == LivestockEventType.arrival ||
-        event.type == LivestockEventType.transferIn ||
-        event.type == LivestockEventType.layingStartIn;
+    final entering = event.type.isEntry;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
@@ -640,7 +639,7 @@ class _EventRow extends StatelessWidget {
               '${event.occurredOn.day.toString().padLeft(2, '0')}/'
               '${event.occurredOn.month.toString().padLeft(2, '0')}',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.blueLight,
+                color: WoussonColors.textMuted,
               ),
             ),
           ),
@@ -660,7 +659,7 @@ class _EventRow extends StatelessWidget {
                   Text(
                     event.notes!,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.blueLight,
+                      color: WoussonColors.textMuted,
                     ),
                   ),
               ],
@@ -670,7 +669,7 @@ class _EventRow extends StatelessWidget {
             '${entering ? '+' : '−'}${formatInteger(event.quantity)}',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: entering
-                  ? WoussonColors.bluePrimary
+                  ? WoussonColors.positive
                   : WoussonColors.redAccent,
             ),
           ),

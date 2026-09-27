@@ -489,6 +489,6 @@ class _Label extends StatelessWidget {
     text,
     style: Theme.of(
       context,
-    ).textTheme.labelSmall?.copyWith(color: WoussonColors.blueLight),
+    ).textTheme.labelSmall?.copyWith(color: WoussonColors.textMuted),
   );
 }

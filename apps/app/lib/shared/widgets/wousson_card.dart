@@ -40,7 +40,7 @@ class WoussonCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final border = switch (emphasis) {
       WoussonCardEmphasis.neutral =>
-        selected ? WoussonColors.bluePrimary : WoussonColors.blueLight2,
+        selected ? WoussonColors.bluePrimary : WoussonColors.border,
       WoussonCardEmphasis.alert => WoussonColors.redLight,
     };
     final background = switch (emphasis) {
@@ -68,20 +68,26 @@ class WoussonCard extends StatelessWidget {
       ),
     );
 
-    return Material(
-      color: background,
-      // `shape` porte deja le rayon : Material refuse les deux a la fois.
-      shape: RoundedRectangleBorder(
+    return DecoratedBox(
+      decoration: const BoxDecoration(
         borderRadius: WoussonRadius.cardBorder,
-        side: BorderSide(color: border, width: selected ? 2 : 1),
+        boxShadow: WoussonShadows.card,
       ),
-      child: onTap == null
-          ? content
-          : InkWell(
-              onTap: onTap,
-              borderRadius: WoussonRadius.cardBorder,
-              child: content,
-            ),
+      child: Material(
+        color: background,
+        // `shape` porte deja le rayon : Material refuse les deux a la fois.
+        shape: RoundedRectangleBorder(
+          borderRadius: WoussonRadius.cardBorder,
+          side: BorderSide(color: border, width: selected ? 2 : 1),
+        ),
+        child: onTap == null
+            ? content
+            : InkWell(
+                onTap: onTap,
+                borderRadius: WoussonRadius.cardBorder,
+                child: content,
+              ),
+      ),
     );
   }
 }
@@ -124,7 +130,7 @@ class _Header extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.blueLight,
+                    color: WoussonColors.textMuted,
                   ),
                 ),
             ],

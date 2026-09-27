@@ -68,7 +68,7 @@ enum PeriodShortcut {
 }
 
 /// Bordure commune aux trois controles.
-const BorderSide _outline = BorderSide(color: WoussonColors.blueLight2);
+const BorderSide _outline = BorderSide(color: WoussonColors.border);
 
 /// La liste des raccourcis : un bouton, et un menu flottant dessous.
 ///
@@ -416,7 +416,7 @@ class _Arrow extends StatelessWidget {
         onPressed: onPressed,
         icon: Icon(icon),
         color: WoussonColors.bluePrimary,
-        disabledColor: WoussonColors.blueLight2,
+        disabledColor: WoussonColors.border,
         hoverColor: WoussonColors.blueLightest,
       ),
     );
