@@ -1203,16 +1203,12 @@
   "homeVsWeekBefore": "compared with last week",
   "homeNoComparison": "Nothing to compare with",
   "homeHeadcount": "Headcount",
-  "homeLayersPlusChicks": "Layers and chicks",
   "homeProduction": "Egg production",
   "homeLast7Days": "Last 7 days",
   "homeNoCollectionInWindow": "No collection over this period.",
   "homeChartLabel": "Eggs produced and laying rate, day by day",
   "homeFinance": "Finances",
   "homeSeeDetail": "See details",
-  "homeLivestock": "Flock",
-  "homeLaying": "laying",
-  "homeRearing": "being reared",
   "homeActivities": "Recent activity",
   "homeNoActivity": "Nothing recorded yet.",
   "homeActCollection": "Egg collection",
@@ -1230,13 +1226,27 @@
   "homePeriod": "Period",
   "homeVsSamePeriodLastMonth": "compared with the same days last month",
   "homeVsSamePeriodLastYear": "compared with the same period last year",
-  "homeVsEndOfLastMonth": "compared with the end of last month",
-  "homeVsEndOfLastYear": "compared with the end of last year",
-  "homeBadgeVsDayBefore": "vs day before",
-  "homeBadgeVsLastMonth": "vs last month",
-  "homeBadgeVsLastYear": "vs last year",
-  "homeDeathsIn": "deaths {period}",
+  "homeDeathsIn": "{count} deaths {period}",
   "@homeDeathsIn": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOneDeathIn": "1 death {period}",
+  "@homeOneDeathIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoDeathsIn": "No deaths {period}",
+  "@homeNoDeathsIn": {
     "placeholders": {
       "period": {
         "type": "String"

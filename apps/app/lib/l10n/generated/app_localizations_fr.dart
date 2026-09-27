@@ -4034,9 +4034,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeHeadcount => 'Effectif';
 
   @override
-  String get homeLayersPlusChicks => 'Pondeuses et poussins';
-
-  @override
   String get homeProduction => 'Production d’œufs';
 
   @override
@@ -4053,15 +4050,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeSeeDetail => 'Voir le détail';
-
-  @override
-  String get homeLivestock => 'Élevage';
-
-  @override
-  String get homeLaying => 'en ponte';
-
-  @override
-  String get homeRearing => 'en élevage';
 
   @override
   String get homeActivities => 'Dernières activités';
@@ -4098,23 +4086,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'par rapport à la même période de l’année dernière';
 
   @override
-  String get homeVsEndOfLastMonth => 'par rapport à la fin du mois dernier';
+  String homeDeathsIn(String count, String period) {
+    return '$count morts $period';
+  }
 
   @override
-  String get homeVsEndOfLastYear => 'par rapport à la fin de l’année dernière';
+  String homeOneDeathIn(String period) {
+    return '1 mort $period';
+  }
 
   @override
-  String get homeBadgeVsDayBefore => 'vs veille';
-
-  @override
-  String get homeBadgeVsLastMonth => 'vs mois dernier';
-
-  @override
-  String get homeBadgeVsLastYear => 'vs année dernière';
-
-  @override
-  String homeDeathsIn(String period) {
-    return 'morts $period';
+  String homeNoDeathsIn(String period) {
+    return 'Aucun mort $period';
   }
 
   @override

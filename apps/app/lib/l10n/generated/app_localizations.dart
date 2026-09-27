@@ -7112,12 +7112,6 @@ abstract class AppLocalizations {
   /// **'Effectif'**
   String get homeHeadcount;
 
-  /// No description provided for @homeLayersPlusChicks.
-  ///
-  /// In fr, this message translates to:
-  /// **'Pondeuses et poussins'**
-  String get homeLayersPlusChicks;
-
   /// No description provided for @homeProduction.
   ///
   /// In fr, this message translates to:
@@ -7153,24 +7147,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Voir le détail'**
   String get homeSeeDetail;
-
-  /// No description provided for @homeLivestock.
-  ///
-  /// In fr, this message translates to:
-  /// **'Élevage'**
-  String get homeLivestock;
-
-  /// No description provided for @homeLaying.
-  ///
-  /// In fr, this message translates to:
-  /// **'en ponte'**
-  String get homeLaying;
-
-  /// No description provided for @homeRearing.
-  ///
-  /// In fr, this message translates to:
-  /// **'en élevage'**
-  String get homeRearing;
 
   /// No description provided for @homeActivities.
   ///
@@ -7232,41 +7208,23 @@ abstract class AppLocalizations {
   /// **'par rapport à la même période de l’année dernière'**
   String get homeVsSamePeriodLastYear;
 
-  /// No description provided for @homeVsEndOfLastMonth.
-  ///
-  /// In fr, this message translates to:
-  /// **'par rapport à la fin du mois dernier'**
-  String get homeVsEndOfLastMonth;
-
-  /// No description provided for @homeVsEndOfLastYear.
-  ///
-  /// In fr, this message translates to:
-  /// **'par rapport à la fin de l’année dernière'**
-  String get homeVsEndOfLastYear;
-
-  /// No description provided for @homeBadgeVsDayBefore.
-  ///
-  /// In fr, this message translates to:
-  /// **'vs veille'**
-  String get homeBadgeVsDayBefore;
-
-  /// No description provided for @homeBadgeVsLastMonth.
-  ///
-  /// In fr, this message translates to:
-  /// **'vs mois dernier'**
-  String get homeBadgeVsLastMonth;
-
-  /// No description provided for @homeBadgeVsLastYear.
-  ///
-  /// In fr, this message translates to:
-  /// **'vs année dernière'**
-  String get homeBadgeVsLastYear;
-
   /// No description provided for @homeDeathsIn.
   ///
   /// In fr, this message translates to:
-  /// **'morts {period}'**
-  String homeDeathsIn(String period);
+  /// **'{count} morts {period}'**
+  String homeDeathsIn(String count, String period);
+
+  /// No description provided for @homeOneDeathIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'1 mort {period}'**
+  String homeOneDeathIn(String period);
+
+  /// No description provided for @homeNoDeathsIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mort {period}'**
+  String homeNoDeathsIn(String period);
 
   /// No description provided for @homeEggsIn.
   ///

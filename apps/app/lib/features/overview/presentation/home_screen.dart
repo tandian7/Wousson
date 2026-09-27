@@ -17,6 +17,7 @@ import '../../insights/domain/period_metrics.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart';
 import '../../inventory/domain/inventory.dart';
+import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/presentation/livestock_labels.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../../notifications/domain/app_notification.dart';
@@ -90,14 +91,6 @@ String _flowComparison(AppLocalizations l, PeriodGrain grain) =>
       PeriodGrain.day => l.homeVsDayBefore,
       PeriodGrain.month => l.homeVsSamePeriodLastMonth,
       PeriodGrain.year => l.homeVsSamePeriodLastYear,
-    };
-
-/// Comparaison d'un ETAT (l'effectif) : a la fin de la periode precedente.
-String _stateComparison(AppLocalizations l, PeriodGrain grain) =>
-    switch (grain) {
-      PeriodGrain.day => l.homeVsDayBefore,
-      PeriodGrain.month => l.homeVsEndOfLastMonth,
-      PeriodGrain.year => l.homeVsEndOfLastYear,
     };
 
 /// « 41 alveoles et 10 oeufs », tire du total.
@@ -181,9 +174,11 @@ class _HomeBody extends ConsumerWidget {
             _MarginKpi(farmId: farmId),
           ];
           final production = _ProductionCard(farmId: farmId);
-          final finance = _FinanceCard(farmId: farmId);
+          final finance = _FinanceCard(
+            farmId: farmId,
+            figuresInRow: _financeWidth(width, constraints.maxWidth) >= 440,
+          );
           const watch = _WatchCard();
-          final livestock = _LivestockCard(farmId: farmId, compact: narrow);
           final tray = _TrayCostCard(farmId: farmId);
           final activity = _ActivityCard(farmId: farmId);
 
@@ -198,7 +193,7 @@ class _HomeBody extends ConsumerWidget {
                   _gap,
                   _row(<Widget>[production, finance, watch], flex: [2, 1, 1]),
                   _gap,
-                  _row(<Widget>[livestock, tray, activity], flex: [2, 1, 1]),
+                  _row(<Widget>[tray, activity], flex: [1, 3]),
                 ],
                 _Width.medium => <Widget>[
                   _row(kpis.sublist(0, 2)),
@@ -209,8 +204,6 @@ class _HomeBody extends ConsumerWidget {
                   _gap,
                   _row(<Widget>[finance, watch]),
                   _gap,
-                  livestock,
-                  _gap,
                   _row(<Widget>[tray, activity]),
                 ],
                 _Width.narrow => <Widget>[
@@ -219,7 +212,6 @@ class _HomeBody extends ConsumerWidget {
                     production,
                     finance,
                     watch,
-                    livestock,
                     tray,
                     activity,
                   ]) ...<Widget>[card, _gap],
@@ -230,6 +222,19 @@ class _HomeBody extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  /// Largeur de la carte Argent dans chaque mise en page : ses trois
+  /// montants ne se posent cote a cote que s'ils y tiennent. Un
+  /// LayoutBuilder ne peut pas le mesurer lui-meme, sous IntrinsicHeight.
+  static double _financeWidth(_Width width, double page) {
+    const inner = WoussonSpacing.md * 2;
+    const gap = WoussonSpacing.sm + WoussonSpacing.xs;
+    return switch (width) {
+      _Width.wide => (page - inner - gap * 2) / 4,
+      _Width.medium => (page - inner - gap) / 2,
+      _Width.narrow => page - inner,
+    };
   }
 
   /// Douze pixels entre deux cartes, dans les deux sens.
@@ -406,7 +411,9 @@ typedef _Kpi = ({
   /// Une valeur negative se lit en rouge, courbe comprise.
   bool negative,
   double? change,
-  String comparison,
+
+  /// Sans comparaison, aucune ligne de variation.
+  String? comparison,
   List<double>? spark,
 });
 
@@ -420,6 +427,7 @@ class _KpiCard extends StatelessWidget {
     required this.onTap,
     this.higherIsBetter = true,
     this.valueHue,
+    this.footer,
   });
 
   final IconData icon;
@@ -435,6 +443,9 @@ class _KpiCard extends StatelessWidget {
   /// Teinte du chiffre, quand elle differe de celle de la carte : une
   /// marge positive se lit en vert, sa carte reste celle de l'argent.
   final _Hue? valueHue;
+
+  /// Une ligne sous le chiffre, lue de sa propre source.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -482,12 +493,18 @@ class _KpiCard extends StatelessWidget {
               const SizedBox(height: WoussonSpacing.xs),
               Text(caption, style: muted),
             ],
-            const SizedBox(height: WoussonSpacing.sm),
-            _Change(
-              change: kpi.change,
-              comparison: kpi.comparison,
-              higherIsBetter: higherIsBetter,
-            ),
+            if (kpi.comparison case final comparison?) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.sm),
+              _Change(
+                change: kpi.change,
+                comparison: comparison,
+                higherIsBetter: higherIsBetter,
+              ),
+            ],
+            if (footer case final footer?) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.sm),
+              footer,
+            ],
           ],
         );
       },
@@ -537,28 +554,6 @@ class _Pastille extends StatelessWidget {
       height: 36,
       decoration: BoxDecoration(color: hue.mark, shape: BoxShape.circle),
       child: Icon(icon, size: 18, color: hue.onMark),
-    );
-  }
-}
-
-/// Un petit disque plein, devant un libelle : la teinte de sa ligne.
-class _Dot extends StatelessWidget {
-  const _Dot(this.hue, {this.onMark = false});
-
-  final _Hue hue;
-
-  /// Posé sur l'aplat de sa teinte, le disque prend la couleur du texte.
-  final bool onMark;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(
-        color: onMark ? hue.onMark : hue.mark,
-        shape: BoxShape.circle,
-      ),
     );
   }
 }
@@ -800,8 +795,8 @@ class _LayingOfDay extends ConsumerWidget {
   }
 }
 
-/// Pondeuses et poussins aujourd'hui, compares a l'effectif en fin de
-/// periode precedente : la veille, le mois dernier ou l'annee derniere.
+/// Pondeuses et poussins aujourd'hui, et les morts de la periode sous le
+/// chiffre.
 class _HeadcountKpi extends ConsumerWidget {
   const _HeadcountKpi({required this.farmId});
 
@@ -812,9 +807,6 @@ class _HeadcountKpi extends ConsumerWidget {
     final l = context.l10n;
     final grain = ref.watch(homeGrainProvider);
     final population = ref.watch(farmPopulationProvider(farmId));
-    final before = ref.watch(
-      livestockMetricsProvider(InsightsQuery(farmId, previousWhole(grain))),
-    );
     // La courbe ne vaut qu'en maille jour, comme celle des œufs.
     final trail = grain == PeriodGrain.day
         ? ref.watch(livestockMetricsProvider(_days(farmId, _sparkDays))).value
@@ -825,22 +817,89 @@ class _HeadcountKpi extends ConsumerWidget {
       hue: _Hue.growth,
       label: l.homeHeadcount,
       onTap: () => context.go('/livestock'),
-      data: population.whenData((p) {
-        final total = p.layers + p.chicks;
-        return (
-          value: formatInteger(total),
+      footer: _DeathsLine(farmId: farmId),
+      data: population.whenData(
+        (p) => (
+          value: formatInteger(p.layers + p.chicks),
           caption: l.homeLayersAndChicks(
             formatInteger(p.layers),
             formatInteger(p.chicks),
           ),
           negative: false,
-          change: relativeChange(total, before.value?.lastOrNull?.closingCount),
-          comparison: _stateComparison(l, grain),
+          change: null,
+          comparison: null,
           spark: trail == null
               ? null
               : <double>[for (final row in trail) row.closingCount.toDouble()],
+        ),
+      ),
+    );
+  }
+}
+
+/// « 3 morts aujourd'hui, 2 pondeuses, 1 poussin ». Zero mort se dit
+/// aussi : une ligne absente se confondrait avec une lecture ratee.
+class _DeathsLine extends ConsumerWidget {
+  const _DeathsLine({required this.farmId});
+
+  final String farmId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: WoussonColors.textMuted);
+    final grain = ref.watch(homeGrainProvider);
+    final window = comparisonWindows(grain).current;
+
+    AsyncValue<int> deaths(LivestockCategory category) => ref
+        .watch(
+          livestockMetricsProvider(
+            InsightsQuery(farmId, window, category: category),
+          ),
+        )
+        .whenData(
+          (rows) => rows.fold<int>(0, (sum, row) => sum + row.mortalities),
         );
-      }),
+    final layers = deaths(LivestockCategory.layer);
+    final chicks = deaths(LivestockCategory.chick);
+
+    if (layers.hasError || chicks.hasError) {
+      return Text(
+        l.homeUnreadable,
+        style: muted?.copyWith(color: WoussonColors.redAccent),
+      );
+    }
+    final (layer, chick) = (layers.value, chicks.value);
+    if (layer == null || chick == null) return const WoussonLoader.inline();
+
+    final period = _period(l, grain);
+    final total = layer + chick;
+    if (total == 0) return Text(l.homeNoDeathsIn(period), style: muted);
+
+    return Wrap(
+      spacing: WoussonSpacing.xs,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        const Icon(
+          Icons.heart_broken_outlined,
+          size: 16,
+          color: WoussonColors.redAccent,
+        ),
+        Text(
+          total == 1
+              ? l.homeOneDeathIn(period)
+              : l.homeDeathsIn(formatInteger(total), period),
+          style: text.labelMedium?.copyWith(color: WoussonColors.redAccent),
+        ),
+        Text(
+          <String>[
+            if (layer > 0) LivestockCategory.layer.countIn(layer, l),
+            if (chick > 0) LivestockCategory.chick.countIn(chick, l),
+          ].join(', '),
+          style: muted,
+        ),
+      ],
     );
   }
 }
@@ -941,7 +1000,6 @@ class _ProductionCard extends ConsumerWidget {
       subtitle: grain == PeriodGrain.day
           ? l.homeLast7Days
           : grain.currentLabelIn(l),
-      trailing: _EggsTrendBadge(farmId: farmId),
       padding: const EdgeInsets.all(WoussonSpacing.md),
       onTap: () => _open(context, ref, '/production'),
       child: Column(
@@ -965,106 +1023,16 @@ class _ProductionCard extends ConsumerWidget {
   }
 }
 
-/// « +3,1 % vs veille » : la variation des œufs que porte la carte Œufs,
-/// dans l'en-tete du graphique. Rien quand il n'y a rien a comparer.
-class _EggsTrendBadge extends ConsumerWidget {
-  const _EggsTrendBadge({required this.farmId});
-
-  final String farmId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final grain = ref.watch(homeGrainProvider);
-
-    final double? change;
-    if (grain == PeriodGrain.day) {
-      final r = ref
-          .watch(productionMetricsProvider(_days(farmId, _twoWeeks)))
-          .value;
-      final i = r == null ? null : lastCollectedIndex(r);
-      change = r == null || i == null || i == 0 || r[i - 1].collectionDays == 0
-          ? null
-          : relativeChange(r[i].totalEggs, r[i - 1].totalEggs);
-    } else {
-      final windows = comparisonWindows(grain);
-      change = relativeChange(
-        ref
-            .watch(
-              productionMetricsProvider(InsightsQuery(farmId, windows.current)),
-            )
-            .value
-            ?.lastOrNull
-            ?.totalEggs,
-        ref
-            .watch(
-              productionMetricsProvider(
-                InsightsQuery(farmId, windows.previous),
-              ),
-            )
-            .value
-            ?.lastOrNull
-            ?.totalEggs,
-      );
-    }
-    if (change == null) return const SizedBox.shrink();
-
-    final rounded = double.parse(change.toStringAsFixed(1));
-    final hue = rounded > 0
-        ? _Hue.growth
-        : rounded < 0
-        ? _Hue.problem
-        : _Hue.info;
-    final sign = rounded > 0
-        ? '+'
-        : rounded < 0
-        ? '−'
-        : '';
-    final against = switch (grain) {
-      PeriodGrain.day => l.homeBadgeVsDayBefore,
-      PeriodGrain.month => l.homeBadgeVsLastMonth,
-      PeriodGrain.year => l.homeBadgeVsLastYear,
-    };
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: WoussonSpacing.sm,
-        vertical: WoussonSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: hue.mark,
-        borderRadius: BorderRadius.circular(WoussonRadius.pill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          if (rounded != 0) ...<Widget>[
-            Icon(
-              rounded > 0 ? Icons.arrow_upward : Icons.arrow_downward,
-              size: 14,
-              color: hue.onMark,
-            ),
-            const SizedBox(width: WoussonSpacing.xs),
-          ],
-          Text(
-            '$sign${formatDecimal(rounded.abs(), 1)} % $against',
-            style: Theme.of(
-              context,
-            ).textTheme.labelSmall?.copyWith(color: hue.onMark),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // --- Argent ----------------------------------------------------------------
 
-/// Ventes, depenses, marge et creances du mois, en une carte.
+/// La marge de la periode en tete, puis ventes, depenses et creances.
 class _FinanceCard extends ConsumerWidget {
-  const _FinanceCard({required this.farmId});
+  const _FinanceCard({required this.farmId, required this.figuresInRow});
 
   final String farmId;
+
+  /// Ventes, depenses et creances cote a cote, ou empilees.
+  final bool figuresInRow;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1114,38 +1082,43 @@ class _FinanceCard extends ConsumerWidget {
                       .fold<double>(0, (sum, b) => sum + b.outstanding);
 
                   return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
-                      _MoneyLine(
-                        label: l.finSales,
-                        hue: _Hue.growth,
-                        value: formatAmount(month.sales, currency),
-                        onTap: () => _open(context, ref, '/sales'),
-                      ),
-                      _moneyDivider,
-                      _MoneyLine(
-                        label: l.finExpenses,
-                        hue: _Hue.cost,
-                        value: formatAmount(month.expenses, currency),
-                        onTap: () => _open(context, ref, '/expenses'),
-                      ),
-                      _moneyDivider,
-                      _MoneyLine(
-                        label: l.finMargin,
-                        value: formatAmount(month.margin, currency),
-                        // Le signe decide : une marge positive ne se lit
-                        // jamais en rouge.
-                        hue: month.margin < 0 ? _Hue.problem : _Hue.growth,
-                        strong: true,
+                      _MarginBlock(
+                        margin: month.margin,
+                        currency: currency,
                         onTap: () => _open(context, ref, '/margins'),
                       ),
-                      _moneyDivider,
-                      _MoneyLine(
-                        label: l.finReceivablesTotal,
-                        value: owed == null
-                            ? l.metricNotComputed
-                            : formatAmount(owed, currency),
-                        hue: _Hue.info,
-                        onTap: () => _open(context, ref, '/receivables'),
+                      const SizedBox(
+                        height: WoussonSpacing.sm + WoussonSpacing.xs,
+                      ),
+                      _MoneyFigures(
+                        inRow: figuresInRow,
+                        figures: <Widget>[
+                          _MoneyFigure(
+                            icon: Icons.receipt_long_outlined,
+                            accent: WoussonColors.positive,
+                            label: l.finSales,
+                            value: formatAmount(month.sales, currency),
+                            onTap: () => _open(context, ref, '/sales'),
+                          ),
+                          _MoneyFigure(
+                            icon: Icons.payments_outlined,
+                            accent: WoussonColors.costInk,
+                            label: l.finExpenses,
+                            value: formatAmount(month.expenses, currency),
+                            onTap: () => _open(context, ref, '/expenses'),
+                          ),
+                          _MoneyFigure(
+                            icon: Icons.request_quote_outlined,
+                            accent: WoussonColors.bluePrimary,
+                            label: l.finReceivablesTotal,
+                            value: owed == null
+                                ? l.metricNotComputed
+                                : formatAmount(owed, currency),
+                            onTap: () => _open(context, ref, '/receivables'),
+                          ),
+                        ],
                       ),
                     ],
                   );
@@ -1167,70 +1140,177 @@ class _FinanceCard extends ConsumerWidget {
   }
 }
 
-/// Un filet tres leger entre deux lignes d'argent.
-const Widget _moneyDivider = Divider(height: 1, color: WoussonColors.border);
-
-class _MoneyLine extends StatelessWidget {
-  const _MoneyLine({
-    required this.label,
-    required this.value,
+/// « MARGE » et son montant, dans la teinte de son signe. Nulle, elle
+/// reste neutre : ni bonne ni mauvaise nouvelle.
+class _MarginBlock extends StatelessWidget {
+  const _MarginBlock({
+    required this.margin,
+    required this.currency,
     required this.onTap,
-    required this.hue,
-    this.strong = false,
   });
 
-  final String label;
-  final String value;
+  final double margin;
+  final String currency;
   final VoidCallback onTap;
-  final _Hue hue;
-
-  /// La ligne qui compte : chiffre plus grand, pose sur l'aplat de sa teinte.
-  final bool strong;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final (background, ink) = margin > 0
+        ? (WoussonColors.positiveTint, WoussonColors.positive)
+        : margin < 0
+        ? (WoussonColors.redTint, WoussonColors.redAccent)
+        : (WoussonColors.background, WoussonColors.neutralInk);
+
     return Ink(
       decoration: BoxDecoration(
-        color: strong ? hue.mark : null,
-        borderRadius: WoussonRadius.controlBorder,
+        color: background,
+        borderRadius: WoussonRadius.cardBorder,
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: WoussonRadius.controlBorder,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: WoussonTheme.minimumTouchTarget,
+        borderRadius: WoussonRadius.cardBorder,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: WoussonSpacing.md,
+            vertical: WoussonSpacing.md + WoussonSpacing.xs,
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: WoussonSpacing.sm),
-            child: Row(
-              children: <Widget>[
-                _Dot(hue, onMark: strong),
-                const SizedBox(width: WoussonSpacing.sm),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: text.bodyMedium?.copyWith(
-                      color: strong ? hue.onMark : WoussonColors.textMuted,
-                    ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                context.l10n.finMargin.toUpperCase(),
+                style: text.labelMedium?.copyWith(
+                  color: WoussonColors.textMuted,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: WoussonSpacing.xs),
+              // Un montant retrecit plutot que de se couper : une ellipse
+              // ferait lire un autre chiffre.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  formatAmount(margin, currency),
+                  style: text.displaySmall?.copyWith(
+                    color: ink,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(width: WoussonSpacing.sm),
-                Flexible(
-                  // Le montant se cale a droite : sans Align, il se posait au
-                  // debut de sa moitie de ligne, a une hauteur differente
-                  // pour chaque montant.
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Trois blocs cote a cote quand la carte est assez large, empiles sinon.
+class _MoneyFigures extends StatelessWidget {
+  const _MoneyFigures({required this.figures, required this.inRow});
+
+  final List<Widget> figures;
+  final bool inRow;
+
+  static const Widget _gap = SizedBox(
+    width: WoussonSpacing.sm,
+    height: WoussonSpacing.sm,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (!inRow) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (var i = 0; i < figures.length; i++) ...<Widget>[
+            if (i > 0) _gap,
+            figures[i],
+          ],
+        ],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (var i = 0; i < figures.length; i++) ...<Widget>[
+            if (i > 0) _gap,
+            Expanded(child: figures[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Un montant secondaire : icone de sa teinte, libelle, montant en bleu.
+class _MoneyFigure extends StatelessWidget {
+  const _MoneyFigure({
+    required this.icon,
+    required this.accent,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color accent;
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        borderRadius: WoussonRadius.cardBorder,
+        boxShadow: WoussonShadows.card,
+      ),
+      child: Material(
+        color: WoussonColors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: WoussonRadius.cardBorder,
+          side: BorderSide(color: WoussonColors.border),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: WoussonRadius.cardBorder,
+          child: Padding(
+            padding: const EdgeInsets.all(
+              WoussonSpacing.sm + WoussonSpacing.xs,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Icon(icon, size: 18, color: accent),
+                    const SizedBox(width: WoussonSpacing.xs + 2),
+                    Expanded(
                       child: Text(
-                        value,
-                        style: (strong ? text.titleMedium : text.labelLarge)
-                            ?.copyWith(color: strong ? hue.onMark : hue.ink),
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.labelMedium?.copyWith(
+                          color: WoussonColors.textMuted,
+                        ),
                       ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: WoussonSpacing.sm),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    value,
+                    style: text.titleMedium?.copyWith(
+                      color: WoussonColors.bluePrimary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -1377,158 +1457,6 @@ class _StateBlock extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-// --- Elevage ---------------------------------------------------------------
-
-/// L'effectif par categorie et les morts du mois, en quatre colonnes egales.
-class _LivestockCard extends ConsumerWidget {
-  const _LivestockCard({required this.farmId, required this.compact});
-
-  final String farmId;
-
-  /// Sur telephone, deux colonnes au lieu de quatre.
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    final population = ref.watch(farmPopulationProvider(farmId));
-    final grain = ref.watch(homeGrainProvider);
-    final period = ref.watch(
-      livestockMetricsProvider(
-        InsightsQuery(farmId, comparisonWindows(grain).current),
-      ),
-    );
-
-    String? count(int? Function() read) => switch (read()) {
-      final n? => formatInteger(n),
-      null => null,
-    };
-
-    final figures = <Widget>[
-      _Figure(
-        hue: _Hue.info,
-        label: l.homeHeadcount,
-        value: population.whenData((p) => count(() => p.layers + p.chicks)),
-        caption: l.homeLayersPlusChicks,
-      ),
-      _Figure(
-        hue: _Hue.secondary,
-        label: l.catLayers,
-        value: population.whenData((p) => count(() => p.layers)),
-        caption: l.homeLaying,
-      ),
-      _Figure(
-        hue: _Hue.growth,
-        label: l.catChicks,
-        value: population.whenData((p) => count(() => p.chicks)),
-        caption: l.homeRearing,
-      ),
-      _Figure(
-        hue: _Hue.problem,
-        label: l.navMortality,
-        value: period.whenData(
-          (rows) => count(
-            () => rows.fold<int>(0, (sum, row) => sum + row.mortalities),
-          ),
-        ),
-        caption: l.homeDeathsIn(_period(l, grain)),
-      ),
-    ];
-
-    Widget line(List<Widget> cells) => IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          for (var i = 0; i < cells.length; i++) ...<Widget>[
-            if (i > 0)
-              const VerticalDivider(
-                width: WoussonSpacing.lg,
-                color: WoussonColors.border,
-              ),
-            Expanded(child: cells[i]),
-          ],
-        ],
-      ),
-    );
-
-    return WoussonCard(
-      title: l.homeLivestock,
-      padding: const EdgeInsets.all(WoussonSpacing.md),
-      onTap: () => context.go('/livestock'),
-      child: compact
-          ? Column(
-              children: <Widget>[
-                line(figures.sublist(0, 2)),
-                const SizedBox(height: WoussonSpacing.md),
-                line(figures.sublist(2)),
-              ],
-            )
-          : line(figures),
-    );
-  }
-}
-
-class _Figure extends StatelessWidget {
-  const _Figure({
-    required this.hue,
-    required this.label,
-    required this.value,
-    required this.caption,
-  });
-
-  final _Hue hue;
-  final String label;
-  final AsyncValue<String?> value;
-  final String caption;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: WoussonColors.textMuted);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            _Dot(hue),
-            const SizedBox(width: WoussonSpacing.xs + 2),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.labelMedium?.copyWith(
-                  color: WoussonColors.textMuted,
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: WoussonSpacing.xs),
-        value.when(
-          loading: () => const WoussonLoader.inline(),
-          error: (_, _) => Text(
-            context.l10n.homeUnreadable,
-            style: muted?.copyWith(color: WoussonColors.redAccent),
-          ),
-          data: (v) => FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              v ?? context.l10n.metricNotComputed,
-              style: text.headlineMedium?.copyWith(
-                color: v == null ? WoussonColors.textMuted : hue.ink,
-              ),
-            ),
-          ),
-        ),
-        Text(caption, style: muted),
-      ],
     );
   }
 }

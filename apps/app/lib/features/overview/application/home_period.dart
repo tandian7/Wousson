@@ -57,10 +57,3 @@ DateTime _dayIn(int year, int month, int day) {
   final last = DateTime(year, month + 1, 0).day;
   return DateTime(year, month, day > last ? last : day);
 }
-
-/// La periode precedente entiere : sa fin donne l'effectif de reference.
-PeriodWindow previousWhole(PeriodGrain grain, {DateTime? now}) {
-  final reference = now ?? DateTime.now();
-  final start = grain.shift(grain.startOf(reference), -1);
-  return PeriodWindow(grain: grain, from: start, to: grain.endOf(start));
-}

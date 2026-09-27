@@ -2308,16 +2308,12 @@
   "homeVsWeekBefore": "par rapport à la semaine dernière",
   "homeNoComparison": "Pas de point de comparaison",
   "homeHeadcount": "Effectif",
-  "homeLayersPlusChicks": "Pondeuses et poussins",
   "homeProduction": "Production d’œufs",
   "homeLast7Days": "7 derniers jours",
   "homeNoCollectionInWindow": "Aucune collecte sur la période.",
   "homeChartLabel": "Œufs produits et taux de ponte, jour par jour",
   "homeFinance": "Situation financière",
   "homeSeeDetail": "Voir le détail",
-  "homeLivestock": "Élevage",
-  "homeLaying": "en ponte",
-  "homeRearing": "en élevage",
   "homeActivities": "Dernières activités",
   "homeNoActivity": "Aucun geste enregistré pour le moment.",
   "homeActCollection": "Collecte des œufs",
@@ -2335,13 +2331,27 @@
   "homePeriod": "Période",
   "homeVsSamePeriodLastMonth": "par rapport à la même période du mois dernier",
   "homeVsSamePeriodLastYear": "par rapport à la même période de l’année dernière",
-  "homeVsEndOfLastMonth": "par rapport à la fin du mois dernier",
-  "homeVsEndOfLastYear": "par rapport à la fin de l’année dernière",
-  "homeBadgeVsDayBefore": "vs veille",
-  "homeBadgeVsLastMonth": "vs mois dernier",
-  "homeBadgeVsLastYear": "vs année dernière",
-  "homeDeathsIn": "morts {period}",
+  "homeDeathsIn": "{count} morts {period}",
   "@homeDeathsIn": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeOneDeathIn": "1 mort {period}",
+  "@homeOneDeathIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "homeNoDeathsIn": "Aucun mort {period}",
+  "@homeNoDeathsIn": {
     "placeholders": {
       "period": {
         "type": "String"

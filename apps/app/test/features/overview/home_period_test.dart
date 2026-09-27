@@ -38,10 +38,4 @@ void main() {
     final w = comparisonWindows(PeriodGrain.year, now: DateTime(2028, 2, 29));
     expect(w.previous.to, DateTime(2027, 2, 28));
   });
-
-  test('la période précédente entière finit à son dernier jour', () {
-    final w = previousWhole(PeriodGrain.month, now: now);
-    expect(w.from, DateTime(2026, 8));
-    expect(w.to, DateTime(2026, 8, 31));
-  });
 }

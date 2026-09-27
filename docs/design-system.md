@@ -25,6 +25,8 @@ Couleurs, typographies, espacements, radius, boutons, champs, tableaux, cartes, 
 
 **Des aplats pleins, jamais de fond pâle ni de transparence.** Une teinte délavée (pastille vert d'eau, badge rose, sélection bleu ciel) se lit comme un gabarit généré. Un badge, une pastille d'icône, un état sélectionné, une ligne mise en avant prennent la couleur pleine, avec un texte blanc, ou noir sur le jaune. Une surface plus grande (carte d'alerte, notification, encart) reste blanche, bordée de la couleur pleine. Une seule nuance par sens : pas de second rouge, de second vert ni de second jaune pour « faire vif ». Aucune couleur arbitraire supplémentaire : la source est `apps/app/lib/app/theme/wousson_colors.dart`. Le rouge n'est jamais la couleur dominante et n'entre jamais dans la marque.
 
+**Une seule exception, demandée : le bloc Marge de l’accueil.** Il pose le montant sur `positiveTint` (`#E8F5EE`) quand la marge est positive, sur `redTint` (`#FCEBEC`) quand elle est négative, et sur `background` quand elle est nulle. Ces deux teintes ne servent nulle part ailleurs.
+
 Tout texte se lit à 4,5:1 au moins, sur chacun des fonds où il se pose. Le vert `#1FA971` et le rouge `#E5484D` de la maquette n'atteignaient que 3:1 et 3,9:1 : ils ont été foncés jusqu'au seuil. `test/app/theme/contrast_test.dart` échoue si une paire texte et fond redescend en dessous.
 
 ### Teintes de l'accueil

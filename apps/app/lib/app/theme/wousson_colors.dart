@@ -71,6 +71,10 @@ abstract final class WoussonColors {
   /// Hausse, succes, etat favorable.
   static const Color positive = Color(0xFF117A4E);
 
+  /// Fond de la marge positive, et d'elle seule : [positive] s'y lit
+  /// a 4,5:1.
+  static const Color positiveTint = Color(0xFFE8F5EE);
+
   /// Mise en avant, attente, cout. Ne porte jamais de texte blanc et ne
   /// s'ecrit pas sur fond clair : [costInk] l'y remplace.
   static const Color accent = Color(0xFFF5B83D);
@@ -80,6 +84,10 @@ abstract final class WoussonColors {
 
   /// Baisse, alertes, erreurs, actions destructrices.
   static const Color redAccent = Color(0xFFC8323A);
+
+  /// Fond de la marge negative, et d'elle seule : [redAccent] s'y lit
+  /// a 4,5:1.
+  static const Color redTint = Color(0xFFFCEBEC);
 
   /// Categorie secondaire.
   static const Color secondary = Color(0xFF6D28D9);

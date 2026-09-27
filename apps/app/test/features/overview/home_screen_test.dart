@@ -86,10 +86,50 @@ void main() {
     await pumpHome(tester, insights: _Insights());
 
     expect(find.text(formatInteger(1240)), findsOneWidget);
-    // 1 240 contre 1 146 la veille : sur la carte, et dans le badge du
-    // graphique, qui doit dire le même chiffre.
-    expect(find.textContaining('+8,2 %'), findsNWidgets(2));
-    expect(find.text('+8,2 % vs veille'), findsOneWidget);
+    // 1 240 contre 1 146 la veille, sur la carte seulement : le graphique
+    // ne répète pas la variation.
+    expect(find.textContaining('+8,2 %', findRichText: true), findsOneWidget);
+    expect(find.textContaining('vs veille'), findsNothing);
+  });
+
+  testWidgets('l’effectif ne porte plus de variation, mais les morts du jour', (
+    tester,
+  ) async {
+    await pumpHome(tester, insights: _Insights());
+
+    final card = find
+        .ancestor(of: find.text('Effectif'), matching: find.byType(WoussonCard))
+        .first;
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.textContaining('%', findRichText: true),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('4 morts aujourd’hui')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('3 pondeuses, 1 poussin')),
+      findsOneWidget,
+    );
+    // La carte Élevage a disparu : ses chiffres sont déjà là-haut.
+    expect(find.text('Élevage'), findsNothing);
+  });
+
+  testWidgets('un jour sans mort le dit, sans laisser la ligne vide', (
+    tester,
+  ) async {
+    await pumpHome(tester, insights: _Insights(layerDeaths: 0, chickDeaths: 0));
+    expect(find.text('Aucun mort aujourd’hui'), findsOneWidget);
+  });
+
+  testWidgets('un seul mort se dit au singulier', (tester) async {
+    await pumpHome(tester, insights: _Insights(layerDeaths: 0, chickDeaths: 1));
+    expect(find.text('1 mort aujourd’hui'), findsOneWidget);
+    expect(find.text('1 poussin'), findsOneWidget);
   });
 
   testWidgets('le matin, le taux d’hier se compare à la semaine d’avant', (
@@ -134,6 +174,32 @@ void main() {
     }
   });
 
+  for (final (label, margin, ink, background)
+      in <(String, double, Color, Color)>[
+        ('positive', 2500000, Color(0xFF117A4E), Color(0xFFE8F5EE)),
+        ('négative', -7310000, Color(0xFFC8323A), Color(0xFFFCEBEC)),
+        ('nulle', 0, Color(0xFF1F2937), Color(0xFFF4F7FB)),
+      ]) {
+    testWidgets('une marge $label prend la teinte de son signe', (
+      tester,
+    ) async {
+      await pumpHome(tester, insights: _Insights(margin: margin));
+
+      final amount = find.descendant(
+        of: find
+            .ancestor(of: find.text('MARGE'), matching: find.byType(InkWell))
+            .first,
+        matching: find.text('${formatInteger(margin)} GNF'),
+      );
+      expect(amount, findsOneWidget);
+      expect(tester.widget<Text>(amount).style?.color, ink);
+      final block = tester.widget<Ink>(
+        find.ancestor(of: find.text('MARGE'), matching: find.byType(Ink)).first,
+      );
+      expect((block.decoration as BoxDecoration?)?.color, background);
+    });
+  }
+
   testWidgets('les quatre indicateurs ont strictement la même taille', (
     tester,
   ) async {
@@ -172,7 +238,7 @@ void main() {
     expect(find.text('Taux de ponte, ce mois-ci'), findsOneWidget);
     expect(find.text('Marge, ce mois-ci'), findsOneWidget);
     expect(find.text('Coût d’une alvéole, ce mois-ci'), findsOneWidget);
-    expect(find.text('morts ce mois-ci'), findsOneWidget);
+    expect(find.text('4 morts ce mois-ci'), findsOneWidget);
     expect(
       find.textContaining(
         'par rapport à la même période du mois dernier',
@@ -188,13 +254,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Marge, cette année'), findsOneWidget);
-    expect(
-      find.textContaining(
-        'par rapport à la fin de l’année dernière',
-        findRichText: true,
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('4 morts cette année'), findsOneWidget);
   });
 
   for (final size in const <Size>[
@@ -221,6 +281,8 @@ class _Insights implements InsightsRepository {
     this.margin = 2500000,
     this.morning = false,
     this.strayEuro = false,
+    this.layerDeaths = 3,
+    this.chickDeaths = 1,
   });
 
   final bool productionFails;
@@ -231,6 +293,9 @@ class _Insights implements InsightsRepository {
 
   /// Une depense en EUR saisie un jour par erreur : la ferme travaille en GNF.
   final bool strayEuro;
+
+  final int layerDeaths;
+  final int chickDeaths;
 
   @override
   Future<List<ProductionMetrics>> production(
@@ -331,7 +396,11 @@ class _Insights implements InsightsRepository {
     LivestockMetrics(
       period: PeriodBounds(start: window.from, end: window.to),
       arrivals: 0,
-      mortalities: 4,
+      mortalities: switch (category) {
+        LivestockCategory.layer => layerDeaths,
+        LivestockCategory.chick => chickDeaths,
+        null => layerDeaths + chickDeaths,
+      },
       cullings: 0,
       transfersIn: 0,
       transfersOut: 0,
