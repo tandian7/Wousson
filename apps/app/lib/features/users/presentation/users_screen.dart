@@ -216,11 +216,11 @@ class _MemberCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           CircleAvatar(
-            backgroundColor: WoussonColors.blueLightest,
+            backgroundColor: WoussonColors.bluePrimary,
             child: Text(
               member.displayNameIn(context.l10n).characters.first.toUpperCase(),
               style: const TextStyle(
-                color: WoussonColors.bluePrimary,
+                color: WoussonColors.white,
                 fontWeight: FontWeight.w600,
               ),
             ),

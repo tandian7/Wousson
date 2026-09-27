@@ -105,6 +105,26 @@ abstract final class WoussonTheme {
   /// Hauteur du bouton de connexion.
   static const double signInButtonHeight = 58;
 
+  /// Un bouton plein desactive, en couleurs opaques. Material l'aurait
+  /// dessine en transparence, texte compris, et il ne se lisait plus.
+  static final ButtonStyle disabledFilled = ButtonStyle(
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? WoussonColors.background
+          : null,
+    ),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? WoussonColors.textMuted
+          : null,
+    ),
+    side: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? const BorderSide(color: WoussonColors.border)
+          : null,
+    ),
+  );
+
   /// Le theme de la connexion : champs d'environ 68 px, bouton de 58 px,
   /// coins de 12 px. On y vient une fois, on y tape une adresse et un mot
   /// de passe, parfois sur un telephone d'entree de gamme : des cibles plus
@@ -146,12 +166,12 @@ abstract final class WoussonTheme {
       seedColor: WoussonColors.bluePrimary,
       primary: WoussonColors.bluePrimary,
       onPrimary: WoussonColors.white,
-      primaryContainer: WoussonColors.blueLightest,
-      onPrimaryContainer: WoussonColors.bluePrimary,
+      primaryContainer: WoussonColors.bluePrimary,
+      onPrimaryContainer: WoussonColors.white,
       error: WoussonColors.redAccent,
       onError: WoussonColors.white,
-      errorContainer: WoussonColors.redLightest,
-      onErrorContainer: WoussonColors.redAccent,
+      errorContainer: WoussonColors.redAccent,
+      onErrorContainer: WoussonColors.white,
       surface: WoussonColors.white,
       onSurface: WoussonColors.neutralInk,
       outline: WoussonColors.border,
@@ -190,7 +210,7 @@ abstract final class WoussonTheme {
             borderRadius: WoussonRadius.controlBorder,
           ),
           textStyle: const TextStyle(fontWeight: FontWeight.w600),
-        ),
+        ).merge(WoussonTheme.disabledFilled),
       ),
 
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -238,7 +258,14 @@ abstract final class WoussonTheme {
 
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: WoussonColors.white,
-        indicatorColor: WoussonColors.blueLightest,
+        indicatorColor: WoussonColors.bluePrimary,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? WoussonColors.white
+                : WoussonColors.textMuted,
+          ),
+        ),
         elevation: 0,
         height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -247,8 +274,8 @@ abstract final class WoussonTheme {
 
       navigationRailTheme: const NavigationRailThemeData(
         backgroundColor: WoussonColors.white,
-        indicatorColor: WoussonColors.blueLightest,
-        selectedIconTheme: IconThemeData(color: WoussonColors.bluePrimary),
+        indicatorColor: WoussonColors.bluePrimary,
+        selectedIconTheme: IconThemeData(color: WoussonColors.white),
         unselectedIconTheme: IconThemeData(color: WoussonColors.textMuted),
       ),
 
@@ -260,7 +287,7 @@ abstract final class WoussonTheme {
 
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: WoussonColors.bluePrimary,
-        linearTrackColor: WoussonColors.blueLightest,
+        linearTrackColor: WoussonColors.border,
       ),
     );
   }

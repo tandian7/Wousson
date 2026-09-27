@@ -47,19 +47,19 @@ class WoussonBadge extends StatelessWidget {
         WoussonColors.border,
       ),
       WoussonBadgeTone.positive => (
-        WoussonColors.positiveLightest,
         WoussonColors.positive,
-        WoussonColors.positiveLightest,
+        WoussonColors.white,
+        WoussonColors.positive,
       ),
       WoussonBadgeTone.pending => (
-        WoussonColors.accentLightest,
+        WoussonColors.accent,
         WoussonColors.neutralInk,
         WoussonColors.accent,
       ),
       WoussonBadgeTone.critical => (
-        WoussonColors.redLightest,
         WoussonColors.redAccent,
-        WoussonColors.redLight,
+        WoussonColors.white,
+        WoussonColors.redAccent,
       ),
     };
 

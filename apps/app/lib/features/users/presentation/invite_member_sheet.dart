@@ -441,7 +441,7 @@ class _InvitationLink extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(WoussonSpacing.sm),
           decoration: BoxDecoration(
-            color: WoussonColors.blueLightest,
+            color: WoussonColors.white,
             borderRadius: WoussonRadius.controlBorder,
             border: Border.all(color: WoussonColors.border),
           ),

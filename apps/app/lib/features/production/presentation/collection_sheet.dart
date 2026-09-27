@@ -391,22 +391,21 @@ class _DayPicker extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(WoussonSpacing.md),
         decoration: BoxDecoration(
-          // Un fond distinct quand la date n'est pas celle du jour : c'est
-          // le seul moment ou il faut remarquer qu'on ne saisit pas pour
+          // Un aplat rouge quand la date n'est pas celle du jour : c'est le
+          // seul moment ou il faut remarquer qu'on ne saisit pas pour
           // aujourd'hui.
-          color: isToday
-              ? WoussonColors.blueLightest
-              : WoussonColors.redAccent.withValues(alpha: 0.08),
+          color: isToday ? WoussonColors.white : WoussonColors.redAccent,
           borderRadius: WoussonRadius.controlBorder,
+          border: Border.all(
+            color: isToday ? WoussonColors.border : WoussonColors.redAccent,
+          ),
         ),
         child: Row(
           children: <Widget>[
             Icon(
               Icons.calendar_today_outlined,
               size: 18,
-              color: isToday
-                  ? WoussonColors.bluePrimary
-                  : WoussonColors.redAccent,
+              color: isToday ? WoussonColors.bluePrimary : WoussonColors.white,
             ),
             const SizedBox(width: WoussonSpacing.sm),
             Expanded(
@@ -415,14 +414,14 @@ class _DayPicker extends StatelessWidget {
                     ? context.l10n.prodTodayCollection
                     : context.l10n.prodCatchUp(shortDate(day)),
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isToday ? null : WoussonColors.redAccent,
+                  color: isToday ? null : WoussonColors.white,
                 ),
               ),
             ),
             Text(
               context.l10n.prodChange,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: WoussonColors.textMuted,
+                color: isToday ? WoussonColors.textMuted : WoussonColors.white,
               ),
             ),
           ],

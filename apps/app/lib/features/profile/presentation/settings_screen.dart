@@ -124,7 +124,7 @@ class _TabColumn extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 2),
             child: Material(
               color: tab == selected
-                  ? WoussonColors.blueLightest
+                  ? WoussonColors.bluePrimary
                   : Colors.transparent,
               borderRadius: WoussonRadius.controlBorder,
               child: InkWell(
@@ -141,7 +141,7 @@ class _TabColumn extends StatelessWidget {
                         tab.icon,
                         size: 20,
                         color: tab == selected
-                            ? WoussonColors.bluePrimary
+                            ? WoussonColors.white
                             : WoussonColors.textMuted,
                       ),
                       const SizedBox(width: WoussonSpacing.sm),
@@ -152,7 +152,7 @@ class _TabColumn extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: tab == selected
-                                ? WoussonColors.bluePrimary
+                                ? WoussonColors.white
                                 : WoussonColors.neutralInk,
                             fontWeight: tab == selected
                                 ? FontWeight.w600

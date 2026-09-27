@@ -73,14 +73,14 @@ class WoussonNotification extends StatelessWidget {
   Widget build(BuildContext context) {
     final (background, border, foreground, icon) = switch (tone) {
       WoussonNotificationTone.info => (
-        WoussonColors.blueLightest,
-        WoussonColors.border,
+        WoussonColors.white,
+        WoussonColors.bluePrimary,
         WoussonColors.bluePrimary,
         Icons.info_outline,
       ),
       WoussonNotificationTone.success => (
-        WoussonColors.blueLightest,
-        WoussonColors.border,
+        WoussonColors.white,
+        WoussonColors.bluePrimary,
         WoussonColors.bluePrimary,
         Icons.check_circle_outline,
       ),
@@ -91,8 +91,8 @@ class WoussonNotification extends StatelessWidget {
         Icons.warning_amber_outlined,
       ),
       WoussonNotificationTone.error => (
-        WoussonColors.redLightest,
-        WoussonColors.redLight,
+        WoussonColors.white,
+        WoussonColors.redAccent,
         WoussonColors.redAccent,
         Icons.error_outline,
       ),

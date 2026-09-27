@@ -299,14 +299,14 @@ class _AvatarState extends ConsumerState<_Avatar> {
           children: <Widget>[
             CircleAvatar(
               radius: 32,
-              backgroundColor: WoussonColors.blueLightest,
+              backgroundColor: WoussonColors.bluePrimary,
               foregroundImage: url == null ? null : NetworkImage(url),
               // L'initiale reste dessous : elle s'affiche pendant le
               // chargement de l'image, et si celui-ci echoue.
               child: Text(
                 initial,
                 style: theme.textTheme.headlineSmall?.copyWith(
-                  color: WoussonColors.bluePrimary,
+                  color: WoussonColors.white,
                 ),
               ),
             ),

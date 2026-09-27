@@ -212,8 +212,7 @@ class _ShortcutItem extends StatelessWidget {
         ),
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) =>
-              selected ||
-                  states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.hovered) ||
                   states.contains(WidgetState.focused)
               ? WoussonColors.blueLightest
               : WoussonColors.white,
@@ -301,7 +300,7 @@ class _Segment extends StatelessWidget {
         duration: _transition,
         curve: Curves.easeOut,
         decoration: BoxDecoration(
-          color: selected ? WoussonColors.blueLightest : WoussonColors.white,
+          color: selected ? WoussonColors.bluePrimary : WoussonColors.white,
           borderRadius: radius,
         ),
         child: Material(
@@ -315,7 +314,7 @@ class _Segment extends StatelessWidget {
                 duration: _transition,
                 style: Theme.of(context).textTheme.titleSmall!.copyWith(
                   color: selected
-                      ? WoussonColors.bluePrimary
+                      ? WoussonColors.white
                       : WoussonColors.neutralInk,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                 ),

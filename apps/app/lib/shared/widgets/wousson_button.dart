@@ -126,8 +126,6 @@ class WoussonButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: WoussonColors.redAccent,
           foregroundColor: WoussonColors.white,
-          disabledBackgroundColor: WoussonColors.redLight2,
-          disabledForegroundColor: WoussonColors.white,
           minimumSize: const Size(0, WoussonTheme.minimumTouchTarget),
           shape: const RoundedRectangleBorder(
             borderRadius: WoussonRadius.controlBorder,

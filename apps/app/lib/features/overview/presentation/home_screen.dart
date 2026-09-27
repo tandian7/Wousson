@@ -370,32 +370,33 @@ class _PeriodMenu extends ConsumerWidget {
 
 // --- Indicateurs -----------------------------------------------------------
 
-/// L'identite d'une carte : une marque vive pour l'icone et la courbe, une
-/// encre lisible pour le chiffre, un fond pale pour la pastille.
+/// L'identite d'une carte : un aplat plein pour la pastille et la courbe,
+/// sa couleur de texte, et l'encre du chiffre pose sur le blanc. Seul le
+/// jaune a une encre distincte : il ne se lit pas sur blanc.
 enum _Hue {
-  info(WoussonColors.infoMark, WoussonColors.infoInk, WoussonColors.infoTint),
-  growth(
-    WoussonColors.growthMark,
-    WoussonColors.positive,
-    WoussonColors.growthTint,
+  info(
+    WoussonColors.bluePrimary,
+    WoussonColors.white,
+    WoussonColors.bluePrimary,
   ),
-  cost(WoussonColors.costMark, WoussonColors.costInk, WoussonColors.costTint),
+  growth(WoussonColors.positive, WoussonColors.white, WoussonColors.positive),
+  cost(WoussonColors.accent, WoussonColors.neutralInk, WoussonColors.costInk),
   problem(
-    WoussonColors.problemMark,
     WoussonColors.redAccent,
-    WoussonColors.problemTint,
+    WoussonColors.white,
+    WoussonColors.redAccent,
   ),
   secondary(
-    WoussonColors.secondaryMark,
-    WoussonColors.secondaryInk,
-    WoussonColors.secondaryTint,
+    WoussonColors.secondary,
+    WoussonColors.white,
+    WoussonColors.secondary,
   );
 
-  const _Hue(this.mark, this.ink, this.tint);
+  const _Hue(this.mark, this.onMark, this.ink);
 
   final Color mark;
+  final Color onMark;
   final Color ink;
-  final Color tint;
 }
 
 typedef _Kpi = ({
@@ -418,7 +419,6 @@ class _KpiCard extends StatelessWidget {
     required this.data,
     required this.onTap,
     this.higherIsBetter = true,
-    this.panel = false,
     this.valueHue,
   });
 
@@ -431,9 +431,6 @@ class _KpiCard extends StatelessWidget {
   /// Une depense ou un cout qui baisse est une bonne nouvelle : la
   /// fleche garde son sens, la couleur suit l'interet de la ferme.
   final bool higherIsBetter;
-
-  /// Le chiffre pose sur un fond pale de la teinte.
-  final bool panel;
 
   /// Teinte du chiffre, quand elle differe de celle de la carte : une
   /// marge positive se lit en vert, sa carte reste celle de l'argent.
@@ -519,25 +516,14 @@ class _KpiCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: WoussonSpacing.md),
-          if (panel)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(WoussonSpacing.sm),
-              decoration: BoxDecoration(
-                color: hue.tint,
-                borderRadius: WoussonRadius.controlBorder,
-              ),
-              child: body,
-            )
-          else
-            body,
+          body,
         ],
       ),
     );
   }
 }
 
-/// Une icone sur un disque pale de sa teinte.
+/// Une icone sur un disque plein de sa teinte.
 class _Pastille extends StatelessWidget {
   const _Pastille({required this.icon, required this.hue});
 
@@ -549,24 +535,30 @@ class _Pastille extends StatelessWidget {
     return Container(
       width: 36,
       height: 36,
-      decoration: BoxDecoration(color: hue.tint, shape: BoxShape.circle),
-      child: Icon(icon, size: 18, color: hue.mark),
+      decoration: BoxDecoration(color: hue.mark, shape: BoxShape.circle),
+      child: Icon(icon, size: 18, color: hue.onMark),
     );
   }
 }
 
 /// Un petit disque plein, devant un libelle : la teinte de sa ligne.
 class _Dot extends StatelessWidget {
-  const _Dot(this.hue);
+  const _Dot(this.hue, {this.onMark = false});
 
   final _Hue hue;
+
+  /// Posé sur l'aplat de sa teinte, le disque prend la couleur du texte.
+  final bool onMark;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: 8,
       height: 8,
-      decoration: BoxDecoration(color: hue.mark, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: onMark ? hue.onMark : hue.mark,
+        shape: BoxShape.circle,
+      ),
     );
   }
 }
@@ -1040,7 +1032,7 @@ class _EggsTrendBadge extends ConsumerWidget {
         vertical: WoussonSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: hue.tint,
+        color: hue.mark,
         borderRadius: BorderRadius.circular(WoussonRadius.pill),
       ),
       child: Row(
@@ -1050,7 +1042,7 @@ class _EggsTrendBadge extends ConsumerWidget {
             Icon(
               rounded > 0 ? Icons.arrow_upward : Icons.arrow_downward,
               size: 14,
-              color: hue.ink,
+              color: hue.onMark,
             ),
             const SizedBox(width: WoussonSpacing.xs),
           ],
@@ -1058,7 +1050,7 @@ class _EggsTrendBadge extends ConsumerWidget {
             '$sign${formatDecimal(rounded.abs(), 1)} % $against',
             style: Theme.of(
               context,
-            ).textTheme.labelSmall?.copyWith(color: hue.ink),
+            ).textTheme.labelSmall?.copyWith(color: hue.onMark),
           ),
         ],
       ),
@@ -1192,7 +1184,7 @@ class _MoneyLine extends StatelessWidget {
   final VoidCallback onTap;
   final _Hue hue;
 
-  /// La ligne qui compte : chiffre plus grand, fond pale de l'argent.
+  /// La ligne qui compte : chiffre plus grand, pose sur l'aplat de sa teinte.
   final bool strong;
 
   @override
@@ -1200,7 +1192,7 @@ class _MoneyLine extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Ink(
       decoration: BoxDecoration(
-        color: strong ? WoussonColors.costTint : null,
+        color: strong ? hue.mark : null,
         borderRadius: WoussonRadius.controlBorder,
       ),
       child: InkWell(
@@ -1214,13 +1206,13 @@ class _MoneyLine extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: WoussonSpacing.sm),
             child: Row(
               children: <Widget>[
-                _Dot(hue),
+                _Dot(hue, onMark: strong),
                 const SizedBox(width: WoussonSpacing.sm),
                 Expanded(
                   child: Text(
                     label,
                     style: text.bodyMedium?.copyWith(
-                      color: WoussonColors.textMuted,
+                      color: strong ? hue.onMark : WoussonColors.textMuted,
                     ),
                   ),
                 ),
@@ -1237,7 +1229,7 @@ class _MoneyLine extends StatelessWidget {
                       child: Text(
                         value,
                         style: (strong ? text.titleMedium : text.labelLarge)
-                            ?.copyWith(color: hue.ink),
+                            ?.copyWith(color: strong ? hue.onMark : hue.ink),
                       ),
                     ),
                   ),
@@ -1320,15 +1312,15 @@ class _WatchCard extends ConsumerWidget {
 }
 
 /// Une creance en retard est de l'argent qui manque : rouge. Un stock bas
-/// ou une collecte absente attendent un geste : orange.
+/// ou une collecte absente attendent un geste : jaune.
 _Hue _severity(NotificationKind kind) => switch (kind) {
   NotificationKind.receivableOverdue => _Hue.problem,
   NotificationKind.inventoryLow ||
   NotificationKind.collectionMissing => _Hue.cost,
 };
 
-/// Un etat pose sur le fond pale de sa teinte : l'icone et le titre dans
-/// son encre, le detail en gris.
+/// Un etat pose sur l'aplat plein de sa teinte, tout son texte dans la
+/// couleur qui s'y lit.
 class _StateBlock extends StatelessWidget {
   const _StateBlock({
     required this.hue,
@@ -1349,7 +1341,7 @@ class _StateBlock extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Ink(
       decoration: BoxDecoration(
-        color: hue.tint,
+        color: hue.mark,
         borderRadius: WoussonRadius.cardBorder,
       ),
       child: InkWell(
@@ -1360,7 +1352,7 @@ class _StateBlock extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(icon, size: 20, color: hue.ink),
+              Icon(icon, size: 20, color: hue.onMark),
               const SizedBox(width: WoussonSpacing.sm),
               Expanded(
                 child: Column(
@@ -1369,16 +1361,14 @@ class _StateBlock extends StatelessWidget {
                     Text(
                       title,
                       style: (body == null ? text.bodyMedium : text.titleSmall)
-                          ?.copyWith(color: hue.ink),
+                          ?.copyWith(color: hue.onMark),
                     ),
                     if (body case final body?)
                       Text(
                         body,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: text.bodySmall?.copyWith(
-                          color: WoussonColors.textMuted,
-                        ),
+                        style: text.bodySmall?.copyWith(color: hue.onMark),
                       ),
                   ],
                 ),
@@ -1567,7 +1557,6 @@ class _TrayCostCard extends ConsumerWidget {
     return _KpiCard(
       icon: Icons.egg_outlined,
       hue: _Hue.cost,
-      panel: true,
       label: l.homeTrayCostIn(_period(l, grain)),
       higherIsBetter: false,
       onTap: () => _open(context, ref, '/margins'),
@@ -1679,7 +1668,7 @@ class _ActivityLine extends StatelessWidget {
         null,
         '/inventory',
         // Un arrivage d'aliment nourrit la production : vert. Tout
-        // autre mouvement de stock est un cout ou une sortie : orange.
+        // autre mouvement de stock est un cout ou une sortie : jaune.
         movement.type == InventoryMovementType.purchase &&
                 item?.category == InventoryCategory.feed
             ? _Hue.growth

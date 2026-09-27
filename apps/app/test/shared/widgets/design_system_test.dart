@@ -317,7 +317,7 @@ void main() {
         final decoration =
             tester.widget<Container>(find.byType(Container)).decoration
                 as BoxDecoration;
-        if (decoration.color == WoussonColors.redLightest) reds.add(tone);
+        if (decoration.color == WoussonColors.redAccent) reds.add(tone);
       }
 
       expect(reds, <WoussonBadgeTone>[WoussonBadgeTone.critical]);

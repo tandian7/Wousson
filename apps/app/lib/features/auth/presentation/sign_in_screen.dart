@@ -350,7 +350,7 @@ class _TrialCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
 
     return Material(
-      color: WoussonColors.blueLightest,
+      color: WoussonColors.bluePrimary,
       borderRadius: WoussonRadius.largeBorder,
       child: InkWell(
         onTap: onTap,
@@ -380,14 +380,14 @@ class _TrialCard extends StatelessWidget {
                     Text(
                       context.l10n.signInTrialTitle,
                       style: text.titleSmall?.copyWith(
-                        color: WoussonColors.bluePrimary,
+                        color: WoussonColors.white,
                       ),
                     ),
                     const SizedBox(height: WoussonSpacing.xs),
                     Text(
                       context.l10n.signInTrialBody,
                       style: text.bodyMedium?.copyWith(
-                        color: WoussonColors.textMuted,
+                        color: WoussonColors.blueLightest,
                       ),
                     ),
                   ],
@@ -397,7 +397,7 @@ class _TrialCard extends StatelessWidget {
               const Icon(
                 Icons.arrow_forward,
                 size: 20,
-                color: WoussonColors.bluePrimary,
+                color: WoussonColors.white,
               ),
             ],
           ),

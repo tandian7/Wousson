@@ -215,7 +215,9 @@ class _CounterButton extends StatelessWidget {
     return SizedBox.square(
       dimension: dimension,
       child: Material(
-        color: WoussonColors.blueLightest,
+        color: onPressed == null
+            ? WoussonColors.border
+            : WoussonColors.bluePrimary,
         borderRadius: WoussonRadius.controlBorder,
         child: InkWell(
           onTap: onPressed,
@@ -224,8 +226,8 @@ class _CounterButton extends StatelessWidget {
             icon,
             semanticLabel: semanticLabel,
             color: onPressed == null
-                ? WoussonColors.border
-                : WoussonColors.bluePrimary,
+                ? WoussonColors.textMuted
+                : WoussonColors.white,
           ),
         ),
       ),

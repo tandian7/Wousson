@@ -923,7 +923,7 @@ class _StockRow extends StatelessWidget {
     final threshold = line.item.reorderThreshold;
 
     return Material(
-      color: selected ? WoussonColors.blueLightest : WoussonColors.white,
+      color: WoussonColors.white,
       child: InkWell(
         onTap: onOpen,
         child: Container(
@@ -1016,7 +1016,13 @@ class _StockBlock extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Material(
-      color: selected ? WoussonColors.blueLightest : WoussonColors.white,
+      color: WoussonColors.white,
+      shape: Border(
+        left: BorderSide(
+          color: selected ? WoussonColors.bluePrimary : Colors.transparent,
+          width: 3,
+        ),
+      ),
       child: InkWell(
         onTap: onOpen,
         child: Padding(

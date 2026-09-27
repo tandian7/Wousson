@@ -306,9 +306,10 @@ class _Figure extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(WoussonSpacing.md),
-      decoration: const BoxDecoration(
-        color: WoussonColors.blueLightest,
+      decoration: BoxDecoration(
+        color: WoussonColors.white,
         borderRadius: WoussonRadius.cardBorder,
+        border: Border.all(color: WoussonColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

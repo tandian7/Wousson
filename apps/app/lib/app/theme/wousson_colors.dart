@@ -5,6 +5,9 @@ import 'package:flutter/material.dart';
 /// Source unique : `docs/design-system.md` et `wousson-logo/README.md`.
 /// Aucune valeur de couleur n'est ecrite ailleurs dans l'application.
 ///
+/// Toutes les couleurs sont des aplats pleins : ni fond pale, ni
+/// transparence. Une teinte delavee se lit comme un gabarit.
+///
 /// Le vert dit ce qui va bien, le rouge ce qui va mal, le jaune ce qui
 /// attend. Aucun des trois n'entre dans la marque.
 abstract final class WoussonColors {
@@ -12,7 +15,8 @@ abstract final class WoussonColors {
 
   // --- Bleu, couleur dominante ------------------------------------------
 
-  /// Barre laterale, navigation, boutons primaires, elements actifs, focus.
+  /// Barre laterale, navigation, boutons primaires, elements actifs, focus,
+  /// etats selectionnes.
   static const Color bluePrimary = Color(0xFF124483);
 
   /// Texte et icones secondaires poses sur le bleu. Jamais sur fond clair :
@@ -23,14 +27,15 @@ abstract final class WoussonColors {
   /// distincte par-dessus.
   static const Color blueMedium = Color(0xFF6093D3);
 
-  /// Arriere-plans secondaires, etats selectionnes.
+  /// Texte courant sur la barre laterale bleue, et survol d'un controle.
+  /// Jamais le fond d'un etat durable.
   static const Color blueLightest = Color(0xFFE9F1FC);
 
   /// Entree selectionnee ou ouverte, sur la barre laterale bleue.
-  static const Color blueSelected = Color(0x1FFFFFFF);
+  static const Color blueSelected = Color(0xFF2F5B92);
 
   /// Separateurs sur la barre laterale bleue.
-  static const Color blueDivider = Color(0x29FFFFFF);
+  static const Color blueDivider = Color(0xFF386297);
 
   // --- Surfaces ----------------------------------------------------------
 
@@ -59,59 +64,23 @@ abstract final class WoussonColors {
   static const Color neutralPaper = Color(0xFFF4F4F5);
 
   // --- Sens --------------------------------------------------------------
+  //
+  // Un texte pose sur l'un de ces aplats est blanc, sauf sur le jaune, ou
+  // il est noir.
 
   /// Hausse, succes, etat favorable.
   static const Color positive = Color(0xFF117A4E);
 
-  /// Arriere-plan d'un etat favorable.
-  static const Color positiveLightest = Color(0xFFE6F6EF);
-
-  /// Mise en avant, attente.
+  /// Mise en avant, attente, cout. Ne porte jamais de texte blanc et ne
+  /// s'ecrit pas sur fond clair : [costInk] l'y remplace.
   static const Color accent = Color(0xFFF5B83D);
 
-  /// Arriere-plan d'une attente.
-  static const Color accentLightest = Color(0xFFFEF4DE);
+  /// Le jaune quand il s'ecrit sur fond clair : 4,5:1 sur blanc.
+  static const Color costInk = Color(0xFFB45309);
 
   /// Baisse, alertes, erreurs, actions destructrices.
   static const Color redAccent = Color(0xFFC8323A);
 
-  /// Bordures d'alerte.
-  static const Color redLight = Color(0xFFF2A4A6);
-
-  /// Etats associes au rouge.
-  static const Color redLight2 = Color(0xFFF8C9CA);
-
-  /// Arriere-plans d'alerte.
-  static const Color redLightest = Color(0xFFFDECEC);
-
-  // --- Teintes fonctionnelles --------------------------------------------
-  //
-  // Chaque teinte a trois tons. La MARQUE (icone, point, courbe) est vive
-  // et ne porte jamais de texte : le vert, l'orange et le violet y tombent
-  // sous 4,5:1. L'ENCRE porte les chiffres. Le FOND sert de pastille ou de
-  // zone interne, jamais de carte entiere.
-  //
-  // Bleu : information. Vert : progression. Orange : cout, attention.
-  // Rouge : probleme. Violet : categorie secondaire.
-
-  static const Color infoMark = Color(0xFF2563EB);
-  static const Color infoInk = Color(0xFF174F8F);
-  static const Color infoTint = Color(0xFFEAF2FF);
-
-  /// Nuance a peine visible, sous une courbe.
-  static const Color infoWash = Color(0xFFF3F7FF);
-
-  static const Color growthMark = Color(0xFF10B981);
-  static const Color growthTint = Color(0xFFECFDF5);
-
-  static const Color costMark = Color(0xFFF59E0B);
-  static const Color costInk = Color(0xFFB45309);
-  static const Color costTint = Color(0xFFFFF7E8);
-
-  static const Color problemMark = Color(0xFFEF4444);
-  static const Color problemTint = Color(0xFFFEF2F2);
-
-  static const Color secondaryMark = Color(0xFF8B5CF6);
-  static const Color secondaryInk = Color(0xFF6D28D9);
-  static const Color secondaryTint = Color(0xFFF5F3FF);
+  /// Categorie secondaire.
+  static const Color secondary = Color(0xFF6D28D9);
 }

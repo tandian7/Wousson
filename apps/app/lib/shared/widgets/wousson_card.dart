@@ -41,12 +41,7 @@ class WoussonCard extends StatelessWidget {
     final border = switch (emphasis) {
       WoussonCardEmphasis.neutral =>
         selected ? WoussonColors.bluePrimary : WoussonColors.border,
-      WoussonCardEmphasis.alert => WoussonColors.redLight,
-    };
-    final background = switch (emphasis) {
-      WoussonCardEmphasis.neutral =>
-        selected ? WoussonColors.blueLightest : WoussonColors.white,
-      WoussonCardEmphasis.alert => WoussonColors.redLightest,
+      WoussonCardEmphasis.alert => WoussonColors.redAccent,
     };
 
     final content = Padding(
@@ -74,7 +69,7 @@ class WoussonCard extends StatelessWidget {
         boxShadow: WoussonShadows.card,
       ),
       child: Material(
-        color: background,
+        color: WoussonColors.white,
         // `shape` porte deja le rayon : Material refuse les deux a la fois.
         shape: RoundedRectangleBorder(
           borderRadius: WoussonRadius.cardBorder,

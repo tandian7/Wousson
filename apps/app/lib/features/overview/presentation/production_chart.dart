@@ -192,7 +192,7 @@ class _ChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round
       ..strokeCap = StrokeCap.round;
-    final dotFill = Paint()..color = WoussonColors.infoMark;
+    final dotFill = Paint()..color = WoussonColors.bluePrimary;
     final dotStroke = Paint()
       ..color = WoussonColors.white
       ..strokeWidth = 1.5
@@ -207,30 +207,6 @@ class _ChartPainter extends CustomPainter {
                 plot.bottom - plot.height * rates[i]!.clamp(0, 100) / 100,
               ),
     ];
-
-    // Une nappe tres legere sous chaque troncon de la courbe. Elle
-    // s'arrete la ou la ligne s'interrompt : un trou reste un trou.
-    final wash = Paint()
-      ..color = WoussonColors.infoMark.withValues(alpha: 0.08);
-    var run = <Offset>[];
-    void fill() {
-      if (run.length > 1) {
-        canvas.drawPath(
-          Path()..addPolygon(<Offset>[
-            Offset(run.first.dx, plot.bottom),
-            ...run,
-            Offset(run.last.dx, plot.bottom),
-          ], true),
-          wash,
-        );
-      }
-      run = <Offset>[];
-    }
-
-    for (final point in points) {
-      point == null ? fill() : run.add(point);
-    }
-    fill();
 
     var path = Path();
     var open = false;
@@ -305,7 +281,7 @@ enum _Align { left, right, top }
 class Sparkline extends StatelessWidget {
   const Sparkline({
     required this.values,
-    this.color = WoussonColors.infoMark,
+    this.color = WoussonColors.bluePrimary,
     super.key,
   });
 

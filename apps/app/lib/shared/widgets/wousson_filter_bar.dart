@@ -95,12 +95,10 @@ class WoussonFilterPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = active
-        ? WoussonColors.bluePrimary
-        : WoussonColors.neutralInk;
+    final foreground = active ? WoussonColors.white : WoussonColors.neutralInk;
 
     return Material(
-      color: active ? WoussonColors.blueLightest : WoussonColors.white,
+      color: active ? WoussonColors.bluePrimary : WoussonColors.white,
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.all(
           Radius.circular(WoussonRadius.sheet * 2),

@@ -71,7 +71,7 @@ class WoussonProgressBar extends StatelessWidget {
             value: clamped,
             minHeight: 8,
             color: color,
-            backgroundColor: WoussonColors.blueLightest,
+            backgroundColor: WoussonColors.border,
           ),
         ),
       ],
