@@ -4,26 +4,40 @@ import type { HelpCategory } from '../help';
 export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'connexion',
-    title: 'Signing in and access',
-    summary: 'Signing in, recovering your password, understanding a refusal.',
+    title: 'Sign-in and account',
+    summary:
+      'Creating your account, signing in, recovering your password, editing ' +
+      'your profile.',
     articles: [
+      {
+        slug: 'creer-un-compte',
+        question: 'I do not have an account yet',
+        answer: [
+          'From the website, “Try Wousson”: you create your account and ' +
+            'your organisation yourself, with a fourteen-day trial and no ' +
+            'card required.',
+          'If your supervisor invited you, open the invitation link instead: ' +
+            'it attaches you to their organisation.',
+        ],
+      },
       {
         slug: 'mot-de-passe-oublie',
         question: 'I forgot my password',
         answer: [
           'From the sign-in screen, ask for a reset. A link is sent to your ' +
-            'sign-in address; it opens the screen where you choose a new ' +
+            'sign-in address; it opens a page where you choose a new ' +
             'password.',
-          'You are not asked for your current password.',
+          'The link does not sign you in: go back to the sign-in screen and ' +
+            'enter the new password.',
         ],
       },
       {
         slug: 'aucune-donnee',
-        question: 'I can sign in, but I see no data',
+        question: 'I sign in, but I see no data',
         answer: [
           'Most often, the account is not attached to any farm. A farm ' +
-            'manager only sees their farm’s data.',
-          'Your organisation’s supervisor can fix this from the Users ' +
+            'manager only sees the data of their farm.',
+          'The supervisor of your organisation can fix it from the Users ' +
             'screen.',
         ],
       },
@@ -32,18 +46,11 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'My account shows “no access”',
         answer: [
           'Your account exists but has been suspended or deactivated. Your ' +
-            'entry history is kept, and reactivation gives you back your ' +
-            'access.',
-          'Contact your organisation’s supervisor.',
+            'entry history is kept, and reactivation gives you your access ' +
+            'back.',
+          'Contact the supervisor of your organisation.',
         ],
       },
-    ],
-  },
-  {
-    slug: 'compte',
-    title: 'Managing your account',
-    summary: 'Name, phone, sign-in address, password.',
-    articles: [
       {
         slug: 'changer-adresse',
         question: 'How do I change my sign-in address',
@@ -53,16 +60,15 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
             'NEW address; until it is opened, you still sign in with the ' +
             'old one.',
           'The link you receive does not sign you in: it only confirms the ' +
-            'change. Your data, your role and your access stay the same; ' +
-            'only the sign-in address changes.',
+            'change. Your data, role and access stay the same.',
         ],
       },
       {
         slug: 'modifier-profil',
         question: 'How do I change my name or phone number',
         answer: [
-          'Settings, Profile section. This name identifies your entries to ' +
-            'the other members of your organisation.',
+          'Settings, My profile section. This name identifies your entries ' +
+            'to the other members of your organisation.',
         ],
       },
     ],
@@ -70,12 +76,21 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'organisation',
     title: 'Organisation and farms',
-    summary: 'Opening a farm, closing it, renaming it.',
+    summary: 'Opening a farm, renaming it, closing it.',
     articles: [
       {
         slug: 'ouvrir-ferme',
         question: 'How do I open a new farm',
-        answer: ['A farm is opened with Wousson.'],
+        answer: [
+          'Write to us. Wousson brings the farm into service, with its ' +
+            'starting headcount and its members, so that it does not skew ' +
+            'your figures from day one.',
+        ],
+      },
+      {
+        slug: 'renommer-ferme',
+        question: 'How do I rename a farm or change its address',
+        answer: ['The supervisor does it from the Farms screen.'],
       },
       {
         slug: 'fermer-ferme',
@@ -91,33 +106,44 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'cheptel',
     title: 'Flock and mortality',
-    summary: 'Headcount, arrivals, transfers, death records.',
+    summary: 'Headcount, chicks and laying hens, deaths.',
     articles: [
       {
         slug: 'effectif-faux',
         question: 'The headcount shown does not match my count',
         answer: [
-          'The headcount is not a number that is typed in: it is rebuilt ' +
-            'from the recorded movements.',
-          'A gap therefore means an event is missing or one too many. Go ' +
-            'through the incoming and outgoing movements in the Flock tab ' +
-            'to find which.',
+          'The headcount is not a number you type: it is rebuilt from the ' +
+            'recorded movements, separately for chicks and for laying hens.',
+          'A gap means an event is missing, an event is extra, or a start of ' +
+            'lay was not recorded. Go through the incoming and outgoing ' +
+            'movements of the Livestock tab to find which.',
         ],
       },
       {
         slug: 'mortalite-refusee',
         question: 'My death record is refused',
         answer: [
-          'You cannot record more dead hens than there are present. If the ' +
-            'count is blocked, the recorded headcount is lower than what you ' +
-            'count: an arrival may be missing.',
+          'You cannot record more dead birds than are present in the chosen ' +
+            'category.',
+          'Check the category first, chicks or laying hens. If it is right, ' +
+            'an arrival or a start of lay may be missing.',
+        ],
+      },
+      {
+        slug: 'effacer-mortalite',
+        question: 'I recorded a death by mistake',
+        answer: [
+          'It can be deleted from the Deaths screen while its month is ' +
+            'open: by whoever holds the Collection and flock block, or by the ' +
+            'supervisor.',
+          'The deletion stays on record: what was deleted, by whom and when.',
         ],
       },
     ],
   },
   {
     slug: 'collecte',
-    title: 'Collection and production',
+    title: 'Collection and laying',
     summary: 'Daily entry, catching up, corrections.',
     articles: [
       {
@@ -133,19 +159,21 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'journee-oubliee',
         question: 'I forgot to enter yesterday',
         answer: [
-          'Choose yesterday’s date in the picker: a missed day can always ' +
-            'be caught up, whatever its date.',
-          'Only two dates are refused: a future date, and a date in an ' +
-            'already closed month.',
+          'In the entry, “Change”, then yesterday’s date: a missed day can ' +
+            'always be caught up, whatever its date.',
+          'Only two dates are refused: a future date, and a date in a month ' +
+            'that is already closed.',
         ],
       },
       {
         slug: 'qui-corrige',
-        question: 'Who can correct a collection',
+        question: 'Who can correct or delete a collection',
         answer: [
-          'A farm manager of the farm. The supervisor reads the collection, ' +
-            'but cannot rewrite its figures.',
-          'Each collection keeps the name of the person who entered it.',
+          'Whoever holds the Collection and flock block corrects or deletes ' +
+            'it while its month is open. The supervisor can delete it even ' +
+            'without that block.',
+          'Each collection keeps the name of whoever entered it, and a ' +
+            'deletion stays on record.',
         ],
       },
     ],
@@ -153,22 +181,30 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'stocks',
     title: 'Feed and stock',
-    summary: 'Hand-outs, deliveries, units, days left.',
+    summary: 'Issues, deliveries, units, alert thresholds.',
     articles: [
       {
         slug: 'unite-figee',
-        question: 'I cannot change the unit of a hand-out',
+        question: 'I cannot change the unit of an issue',
         answer: [
-          'The unit is the item’s unit, set when it was created.',
-          'To change the unit, you change the item.',
+          'The unit is the item’s, set when it was created.',
+          'To change the unit, change the item.',
         ],
       },
       {
         slug: 'corriger-mouvement',
         question: 'How do I correct a stock movement',
         answer: [
-          'A movement is not edited: it is reversed by an opposite ' +
-            'movement, and both traces remain.',
+          'A movement is not edited: record a correction, upward or ' +
+            'downward. Both traces remain.',
+        ],
+      },
+      {
+        slug: 'seuil-alerte',
+        question: 'How do I get warned before running out',
+        answer: [
+          'Give the item an alert threshold, in the Stock tab. Below it, an ' +
+            'alert warns you.',
         ],
       },
     ],
@@ -176,49 +212,53 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'finances',
     title: 'Sales, expenses and finances',
-    summary: 'Amounts, receivables, margins, currencies.',
+    summary: 'Amounts, edits, closing, currency.',
     articles: [
       {
         slug: 'montant-different',
-        question: 'The recorded total differs from what I typed',
+        question: 'The saved total differs from what I typed',
         answer: [
-          'The total of a sale is recalculated from the quantity and the ' +
-            'unit price. When it differs from what you typed, the difference ' +
-            'is shown under the field, before saving.',
+          'A sale’s total is recalculated from the quantity and the unit ' +
+            'price. When it differs from what you typed, the gap is shown ' +
+            'under the field, before saving.',
         ],
       },
       {
         slug: 'depense-figee',
-        question: 'I can no longer edit an expense',
+        question: 'I can no longer edit a sale or an expense',
         answer: [
-          'A confirmed expense is locked.',
-          'A draft, on the other hand, can be picked up freely.',
+          'Its month is closed: nothing in it changes, and a closed month ' +
+            'does not reopen.',
+          'While the month is open, an entry, even confirmed, can be edited ' +
+            'or cancelled by whoever holds the matching block.',
         ],
       },
       {
-        slug: 'deux-devises',
-        question: 'Why are my amounts not added up',
+        slug: 'changer-de-devise',
+        question: 'How do I change currency',
         answer: [
-          'Two currencies do not add up.',
-          'Each currency has its own block and total.',
+          'The supervisor chooses it in Settings, Farm settings section, as ' +
+            'long as no amount has been recorded.',
+          'After that, it no longer changes. Write to us if you need to ' +
+            'change it.',
         ],
       },
     ],
   },
   {
     slug: 'pieces',
-    title: 'Invoices, receipts and notes',
+    title: 'Invoices, receipts and slips',
     summary: 'Issuing, numbering, legal details.',
     articles: [
       {
         slug: 'piece-refusee',
         question: 'My invoice shows “Xxxxx”',
         answer: [
-          'A header detail is missing: registered name, tax number, trade ' +
-            'register number or address. The document still prints, marked ' +
-            '“Incomplete legal details”.',
-          'This information is entered by Wousson, not in the app: ask us ' +
-            'for it.',
+          'A detail is missing from the header: company name, tax number, ' +
+            'trade register number or address. The document is still ' +
+            'issued, marked “Incomplete legal details”.',
+          'These details are entered by Wousson, not in the app: ask us for ' +
+            'them.',
         ],
       },
       {
@@ -233,10 +273,10 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       },
       {
         slug: 'piece-introuvable',
-        question: 'I cannot see the print button',
+        question: 'I do not see the print button',
         answer: [
-          'Issuing is reserved for the farm manager. The supervisor reads ' +
-            'the entries, but does not issue their documents.',
+          'Issuing an invoice or a receipt needs the Sales and payments ' +
+            'block; a goods-in or goods-out slip, the Feed and stock block.',
           'On a sale, also check that it is confirmed: a draft has no ' +
             'document.',
         ],
@@ -246,36 +286,44 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'utilisateurs',
     title: 'Users and permissions',
-    summary: 'Invite, attach to a farm, change a role, deactivate.',
+    summary: 'Inviting, assigning actions, deactivating.',
     articles: [
       {
         slug: 'invitation-refusee',
         question: 'My invitation is refused',
         answer: [
-          'A farm manager must be attached to a farm; a supervisor must ' +
-            'not be.',
+          'A farm manager must be attached to a farm; a supervisor must not ' +
+            'be.',
           'An address that is already a member of your organisation cannot ' +
             'be invited a second time.',
         ],
       },
       {
         slug: 'courriel-non-recu',
-        question: 'The invited person did not receive the email',
+        question: 'The invitee did not receive the email',
         answer: [
           'The invitation exists even when the email is not sent. The link ' +
             'stays on screen after sending: copy it and pass it on however ' +
             'you like.',
-          'An email quota may be reached temporarily; the link works in all ' +
-            'cases.',
+        ],
+      },
+      {
+        slug: 'membre-sans-saisie',
+        question: 'A member cannot enter anything',
+        answer: [
+          'They are missing the block for that action: Collection and flock, ' +
+            'Feed and stock, Sales and payments, or Expenses.',
+          'The supervisor assigns it from the Users screen. With no block, a ' +
+            'member reads everything and enters nothing.',
         ],
       },
       {
         slug: 'retirer-membre',
         question: 'How do I remove someone from my team',
         answer: [
-          'A member is deactivated, not deleted. Their entries keep their ' +
-            'name.',
-          'A deactivated member loses all access immediately.',
+          'You deactivate a member, you do not delete them. Their entries ' +
+            'keep their name.',
+          'A deactivated member loses all access at once.',
         ],
       },
     ],
@@ -283,27 +331,27 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'abonnement',
     title: 'Subscription and payment',
-    summary: 'Plan, period, payment status.',
+    summary: 'Trial, subscription status, payment.',
     articles: [
       {
         slug: 'etat-abonnement',
-        question: 'Where can I see my subscription status',
+        question: 'Where do I see the status of my subscription',
         answer: [
-          'Settings, Billing section: the plan, the current period and the ' +
-            'account status can be read there.',
-          'Payment is made directly with Wousson: message us on WhatsApp ' +
+          'Settings, Billing section: the current period and the account ' +
+            'status are shown there.',
+          'Payment is made directly with Wousson: write to us on WhatsApp ' +
             'and we will tell you how to pay. The period is extended as soon ' +
             'as the payment is received.',
         ],
       },
       {
         slug: 'saisie-suspendue',
-        question: 'I am told data entry is suspended',
+        question: 'I am told that entry is suspended',
         answer: [
-          'Your organisation’s subscription has expired. Your figures stay ' +
-            'available; only data entry is suspended.',
-          'Data entry resumes as soon as the period is extended. No data is ' +
-            'lost in the meantime.',
+          'Your organisation’s trial or subscription has expired. Your ' +
+            'figures remain readable; only entry is suspended.',
+          'Entry resumes as soon as the period is extended. No data is lost ' +
+            'in the meantime.',
         ],
       },
     ],
@@ -317,7 +365,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'ecran-indisponible',
         question: 'A screen shows “unavailable”',
         answer: [
-          'Without a network, the app cannot show the figures, and says so.',
+          'Without a network, the app cannot show the figures, and says so. ' +
+            'Nothing is saved silently.',
           'Pull the screen down to try again.',
         ],
       },
@@ -326,9 +375,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'I lost my phone',
         answer: [
           'Nothing is stored on it. Change your password from another ' +
-            'device, in the Security section.',
-          'If you can no longer sign in, your organisation’s supervisor can ' +
-            'suspend your account until it is found.',
+            'device, Security section.',
+          'If you can no longer sign in, the supervisor of your organisation ' +
+            'can suspend your account until it is found.',
         ],
       },
     ],

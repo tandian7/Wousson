@@ -23,9 +23,8 @@ import '../i18n/language_controller.dart';
 enum PublicSitePage {
   guide('/guide'),
   help('/centre-aide'),
-  resources('/ressources'),
   about('/a-propos'),
-  contact('/a-propos#contact'),
+  contact('/contact'),
   legal('/informations-legales/mentions-legales'),
   privacy('/informations-legales/confidentialite'),
   terms('/informations-legales/conditions-generales');

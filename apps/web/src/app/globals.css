@@ -65,17 +65,6 @@
     }
   }
 
-  @keyframes reveal {
-    from {
-      opacity: 0;
-      transform: translateY(1.875rem);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
   @keyframes drop {
     from {
       opacity: 0;
@@ -102,14 +91,19 @@ body {
   font-family: var(--font-sans);
 }
 
-/* Le menu mobile s’ouvre sans script : c’est un <details>. */
-.mobile-menu > summary {
+/* Les menus s’ouvrent sans script : ce sont des <details>. */
+.mobile-menu > summary,
+.nav-menu > summary,
+.faq > summary {
   list-style: none;
 }
-.mobile-menu > summary::-webkit-details-marker {
+.mobile-menu > summary::-webkit-details-marker,
+.nav-menu > summary::-webkit-details-marker,
+.faq > summary::-webkit-details-marker {
   display: none;
 }
-.mobile-menu[open] > div {
+.mobile-menu[open] > div,
+.nav-menu[open] > ul {
   animation: drop 250ms var(--ease-settle) both;
 }
 
@@ -136,38 +130,30 @@ html[data-scrolled] .site-header {
 }
 
 /*
- * Apparition au défilement.
- *
- * `js-reveal` est posée avant le premier rendu par un script en tête de
- * page, seulement si le mouvement n’est pas réduit : sans script, rien
- * n’est jamais caché. `components/motion.tsx` révèle chaque élément quand
- * il entre à l’écran.
- *
- * `[data-reveal]` anime ses enfants l’un après l’autre (titre, puis
- * chapeau) ; `[data-reveal-group]` anime ses enfants en cascade, avec le
- * délai que le script calcule pour ceux qui entrent ensemble.
- *
- * Une animation, pas une transition : elle ne touche ni `translate` ni
- * l’ombre, qui restent libres pour le survol des cartes.
+ * Apparition au défilement, sans script : le bloc monte en fondu pendant
+ * qu’il entre à l’écran. Le défilement pilote l’animation
+ * (`animation-timeline: view()`) ; un navigateur qui ne le connaît pas
+ * affiche le bloc tel quel, et rien n’est jamais caché. Aucun mouvement
+ * pour qui en a demandé moins.
  */
-html.js-reveal [data-reveal]:not(.is-visible) > *,
-html.js-reveal [data-reveal-group] > :not(.is-visible) {
-  opacity: 0;
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-html.js-reveal [data-reveal].is-visible > *,
-html.js-reveal [data-reveal-group] > .is-visible {
-  animation: reveal 600ms var(--ease-settle) var(--reveal-delay, 0ms) both;
-}
-html.js-reveal [data-reveal] > :nth-child(2) {
-  --reveal-delay: 120ms;
-}
-html.js-reveal [data-reveal] > :nth-child(n + 3) {
-  --reveal-delay: 240ms;
-}
-/* Filet de sécurité : si le script ne démarre pas, tout apparaît. */
-html.js-reveal:not(.reveal-ready) [data-reveal] > *,
-html.js-reveal:not(.reveal-ready) [data-reveal-group] > * {
-  animation: reveal 0s 2s both;
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .appear {
+      animation: appear linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

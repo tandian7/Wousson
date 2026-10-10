@@ -40,7 +40,7 @@ export type LegalDocument = {
 };
 
 const UPDATED = '2026-08-31';
-const CONTACT = 'badiartech@gmail.com';
+const CONTACT = 'contact@wousson.com';
 
 export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   // -------------------------------------------------------------------

@@ -1,8 +1,15 @@
 import type { Metadata } from 'next';
 
-import { ActionLink, Card, PageHeader, Section } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import {
+  ActionLink,
+  Card,
+  PageHeader,
+  IconList,
+  Section,
+} from '@/components/ui';
 import { content } from '@/content';
-import { PRICE } from '@/content/site';
+import { DEMO_URL, PRICE } from '@/content/site';
 import { type Locale, alternates } from '@/i18n/locale';
 
 export function pricingMetadata(locale: Locale): Metadata {
@@ -36,13 +43,20 @@ export function PricingPage({ locale }: { locale: Locale }) {
               <span className="inline-block animate-pop text-4xl font-bold tracking-tight [animation-delay:150ms]">
                 {PRICE.eur}
               </span>{' '}
-              <span className="text-blue-primary/75">{t.perMonth}</span>
+              <span className="text-blue-primary/80">{t.perMonth}</span>
             </p>
 
             <h3 className="mt-8 text-lg font-bold">{t.includedTitle}</h3>
-            <ul className="mt-3 space-y-2" data-reveal-group="">
+            <ul className="mt-3 space-y-2">
               {t.included.map((item) => (
-                <li key={item} className="leading-relaxed text-blue-primary/80">
+                <li
+                  key={item}
+                  className="flex gap-3 leading-relaxed text-blue-primary/80"
+                >
+                  <Icon
+                    name="checkCircle"
+                    className="mt-0.5 size-5 shrink-0 text-blue-primary"
+                  />
                   {item}
                 </li>
               ))}
@@ -50,26 +64,23 @@ export function PricingPage({ locale }: { locale: Locale }) {
 
             <div className="mt-8 flex flex-wrap gap-3">
               <ActionLink href={c.trialUrl}>{t.cta}</ActionLink>
-              <ActionLink href={c.whatsappUrl} variant="secondary" external>
-                {t.question}
+              <ActionLink href={DEMO_URL} variant="secondary" external>
+                {t.demo}
               </ActionLink>
             </div>
           </Card>
 
-          <div className="space-y-6">
-            {[
-              [t.trialTitle, t.trialBody(PRICE.trialDays)],
-              [t.paymentTitle, t.paymentBody],
-              [t.endTitle, t.endBody],
-            ].map(([title, body]) => (
-              <div key={title} data-reveal="">
-                <h2 className="text-lg font-bold">{title}</h2>
-                <p className="mt-2 leading-relaxed text-blue-primary/75">
-                  {body}
-                </p>
-              </div>
-            ))}
-          </div>
+          <IconList
+            items={[
+              {
+                icon: 'touchApp',
+                title: t.trialTitle,
+                body: t.trialBody(PRICE.trialDays),
+              },
+              { icon: 'payments', title: t.paymentTitle, body: t.paymentBody },
+              { icon: 'visibility', title: t.endTitle, body: t.endBody },
+            ]}
+          />
         </div>
       </Section>
     </>

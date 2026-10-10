@@ -53,7 +53,7 @@ export function LanguageSwitch({
                 className={`inline-flex min-h-11 min-w-8 items-center justify-center rounded-control px-1.5 uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-primary ${
                   current
                     ? 'font-bold text-blue-primary'
-                    : 'text-blue-primary/70 hover:bg-blue-lightest hover:text-blue-primary'
+                    : 'text-blue-primary/80 hover:bg-blue-lightest hover:text-blue-primary'
                 }`}
               >
                 {target}

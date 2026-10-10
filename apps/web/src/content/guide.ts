@@ -19,7 +19,7 @@
  * Une clé, pas un libellé : elle est la même dans les deux langues, et
  * `pages.ts` dit comment elle s’affiche.
  */
-export type GuideAudience = 'all' | 'manager' | 'lead';
+export type GuideAudience = 'manager' | 'lead';
 
 export type GuideStep = {
   readonly title: string;
@@ -36,116 +36,50 @@ export type GuideJourney = {
 
 /**
  * Ce qui prolonge un parcours hors du guide : la rubrique du centre d’aide
- * qui explique ses refus, et le domaine de fonctionnalités qu’il met en
- * œuvre. Par slug, donc commun aux deux langues ; `content/index.ts`
- * vérifie que chaque cible existe.
+ * qui explique ses refus. Par slug, donc commun aux deux langues ;
+ * `content/index.ts` vérifie que chaque cible existe.
  */
 export const GUIDE_RELATED: Readonly<
-  Record<string, { readonly help?: string; readonly feature?: string }>
+  Record<string, { readonly help?: string }>
 > = {
-  'bien-demarrer': { help: 'connexion' },
-  'enregistrer-les-collectes': { help: 'collecte', feature: 'production' },
-  'enregistrer-les-mortalites': { help: 'cheptel', feature: 'cheptel' },
-  'gerer-l-aliment': { help: 'stocks', feature: 'aliment-stocks' },
-  'gerer-les-ventes': { help: 'finances', feature: 'depenses-ventes' },
-  'gerer-les-depenses': { help: 'finances', feature: 'depenses-ventes' },
-  'emettre-une-piece': { help: 'pieces', feature: 'pieces' },
-  'gerer-le-cheptel': { help: 'cheptel', feature: 'cheptel' },
-  'suivre-la-production': { help: 'collecte', feature: 'production' },
-  'comprendre-les-finances': { help: 'finances', feature: 'indicateurs' },
-  'consulter-les-indicateurs': { feature: 'indicateurs' },
+  'enregistrer-les-collectes': { help: 'collecte' },
+  'enregistrer-les-mortalites': { help: 'cheptel' },
+  'gerer-l-aliment': { help: 'stocks' },
+  'gerer-les-ventes': { help: 'finances' },
+  'gerer-les-depenses': { help: 'finances' },
+  'emettre-une-piece': { help: 'pieces' },
+  'gerer-le-cheptel': { help: 'cheptel' },
+  'suivre-la-production': { help: 'collecte' },
+  'comprendre-les-finances': { help: 'finances' },
   'gerer-les-utilisateurs': { help: 'utilisateurs' },
 };
 
 /**
- * L’ORDRE EST CELUI DE LA LECTURE. Les parcours communs d’abord, puis
- * ceux du gestionnaire dans l’ordre de ses onglets, puis ceux du
- * responsable dans l’ordre des siens. Chaque page propose le suivant sur
- * le chemin de son rôle, et le dernier commun ouvre sur les deux.
+ * L’ORDRE EST CELUI DE LA LECTURE. Les parcours du gestionnaire dans
+ * l’ordre de ses onglets, puis ceux du responsable dans l’ordre des siens.
+ * Chaque page propose le suivant sur le chemin de son rôle.
  */
 export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
-    slug: 'bien-demarrer',
-    title: 'Bien démarrer avec Wousson',
-    summary: 'Du compte créé à la première collecte.',
-    audience: 'all',
-    steps: [
-      {
-        title: 'Ouvrir votre compte',
-        body: [
-          'Vous lancez votre exploitation : inscrivez-vous depuis « Essayer ' +
-            'Wousson ». Votre compte, votre organisation et votre première ' +
-            'ferme sont créés ensemble, et vous en êtes le responsable.',
-          'Vous rejoignez une équipe : le responsable vous envoie une ' +
-            'invitation. Elle vous rattache à une ferme, fonctionne une ' +
-            'seule fois et expire au bout de sept jours.',
-        ],
-      },
-      {
-        title: 'Reconnaître votre rôle',
-        body: [
-          'Une ferme connaît deux rôles, et chacun voit des écrans différents.',
-          'Le gestionnaire fait tourner la ferme : il compte les œufs, ' +
-            'déclare les mortalités, tient les stocks et les comptes. Le ' +
-            'responsable décide et lit les résultats. Il peut aussi saisir, ' +
-            'si les gestes correspondants lui sont attribués.',
-        ],
-      },
-      {
-        title: 'Enregistrer le cheptel de départ',
-        body: [
-          'Le responsable enregistre les bêtes présentes depuis l’onglet ' +
-            'Effectif. C’est le premier événement de la ferme : sans lui, ' +
-            'aucun taux de ponte ne se calcule.',
-        ],
-      },
-      {
-        title: 'Saisir la première collecte',
-        body: [
-          'Depuis l’onglet Collecte. La carte « Premiers pas » y rappelle ' +
-            'ce qui reste à faire, jusqu’à l’invitation de votre équipe.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'tableau-de-bord',
-    title: 'Se repérer dans l’application',
-    summary: 'Les onglets de chaque rôle, et où trouver le reste.',
-    audience: 'all',
-    steps: [
-      {
-        title: 'Gestionnaire',
-        body: [
-          'Collecte, Stocks, Ventes, Dépenses, Compte.',
-          'L’onglet Collecte ouvre sur les collectes des derniers jours.',
-          'Mortalités, Aliment et Historique se trouvent sur la fiche ' +
-            'Compte, dans « Autres fonctionnalités ».',
-        ],
-      },
-      {
-        title: 'Responsable',
-        body: [
-          'Effectif, Finances, Production, Compte.',
-          'Si la collecte vous est attribuée, comme à celui qui crée son ' +
-            'organisation, l’onglet Collecte vient en premier. Stocks, ' +
-            'Ventes et Dépenses se trouvent alors dans « Autres ' +
-            'fonctionnalités ».',
-        ],
-      },
-    ],
-  },
-  {
     slug: 'enregistrer-les-collectes',
     title: 'Enregistrer les collectes',
-    summary: 'Une par jour, en alvéoles, rattrapable.',
+    summary: 'Une par jour et par ferme, en alvéoles, rattrapable.',
     audience: 'manager',
     steps: [
       {
+        title: 'Ouvrir la saisie',
+        body: [
+          'Onglet Collecte, bouton « Collecte » en bas à droite. La collecte ' +
+            'd’aujourd’hui est proposée ; « Changer » choisit un autre jour.',
+          'Le geste demande le bloc Collecte et cheptel, que le responsable ' +
+            'attribue.',
+        ],
+      },
+      {
         title: 'Compter',
         body: [
-          'Alvéoles de 30 d’abord, puis les œufs à l’unité.',
-          'Le taux de ponte s’affiche pendant la saisie.',
+          'Les alvéoles de 30 d’abord, puis les œufs à l’unité. Le total et ' +
+            'le taux de ponte s’affichent pendant la saisie.',
         ],
       },
       {
@@ -153,13 +87,13 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: ['Ils se comptent à part, séparément de ce qui part à la vente.'],
       },
       {
-        title: 'Rattraper une journée',
+        title: 'Rattraper ou corriger une journée',
         body: [
           'Le sélecteur de date remonte sans limite : une ferme qui démarre ' +
-            'peut saisir le cahier des années précédentes.',
-          'Seules une date future et une date dans un mois déjà clôturé ' +
-            'sont refusées, pour toute saisie datée : collecte, cheptel, ' +
-            'stock, dépense, vente.',
+            'peut saisir le cahier des années précédentes. Seules une date ' +
+            'future et une date dans un mois clôturé sont refusées.',
+          'Une collecte mal saisie se corrige ou s’efface depuis Historique, ' +
+            'tant que son mois est ouvert.',
         ],
       },
     ],
@@ -167,37 +101,54 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'enregistrer-les-mortalites',
     title: 'Enregistrer les mortalités',
-    summary: 'Déclarer une mortalité, relire l’historique.',
+    summary: 'Déclarer une mortalité, par catégorie, et la corriger.',
     audience: 'manager',
     steps: [
       {
         title: 'Déclarer',
         body: [
-          'Écran Mortalités, depuis « Autres fonctionnalités » sur la fiche ' +
-            'Compte. Bouton en bas à droite. L’effectif présent est rappelé ' +
-            'avant la saisie.',
-          'La cause présumée est facultative.',
+          'Écran Mortalités, dans « Autres fonctionnalités » de l’onglet ' +
+            'Compte. Bouton en bas à droite.',
+          'Choisissez la catégorie, poussins ou pondeuses : l’effectif ' +
+            'présent de cette catégorie est rappelé avant la saisie. La ' +
+            'cause présumée est facultative.',
         ],
       },
       {
-        title: 'Lire son historique',
-        body: ['L’écran liste vos déclarations récentes.'],
+        title: 'Relire et effacer',
+        body: [
+          'L’écran liste vos déclarations récentes. Une déclaration erronée ' +
+            's’efface tant que son mois est ouvert ; l’effacement reste ' +
+            'tracé.',
+        ],
       },
     ],
   },
   {
     slug: 'gerer-l-aliment',
     title: 'Gérer l’aliment',
-    summary: 'Sorties quotidiennes et réceptions.',
+    summary: 'Sorties quotidiennes, livraisons, seuil d’alerte.',
     audience: 'manager',
     steps: [
       {
         title: 'Sortir de l’aliment',
         body: [
-          'Écran Aliment, côté gestionnaire. Le stock du type choisi ' +
-            's’affiche avant la saisie de la quantité.',
-          'Cet écran ne sert qu’à sortir. Une livraison s’enregistre depuis ' +
-            'l’onglet Stocks.',
+          'Écran Aliment, dans « Autres fonctionnalités ». Le stock de ' +
+            'l’article choisi s’affiche avant la saisie de la quantité.',
+        ],
+      },
+      {
+        title: 'Enregistrer une livraison',
+        body: [
+          'Onglet Stocks, en entrée. Le geste demande le bloc Aliment et ' +
+            'stocks.',
+        ],
+      },
+      {
+        title: 'Être prévenu avant la rupture',
+        body: [
+          'Donnez un seuil d’alerte à l’article. Sous ce seuil, une alerte ' +
+            'vous prévient.',
         ],
       },
     ],
@@ -211,8 +162,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Saisir une vente',
         body: [
-          'Le produit, puis la quantité et son unité. Le client se saisit au ' +
-            'moment de la vente, sans répertoire à tenir.',
+          'Onglet Ventes. Le produit, puis la quantité et son unité. Le ' +
+            'client se saisit au moment de la vente, sans répertoire à tenir.',
         ],
       },
       {
@@ -225,9 +176,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Le règlement',
         body: [
-          'Un règlement partiel est accepté.',
-          'Ce qui reste dû devient une créance, et se retrouve dans la ' +
-            'liste de relance.',
+          'Un règlement partiel est accepté. Ce qui reste dû devient une ' +
+            'créance, et se retrouve dans l’écran Créances.',
         ],
       },
     ],
@@ -241,7 +191,11 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Brouillon puis confirmation',
         body: [
-          'Un brouillon se reprend librement. Une dépense confirmée est figée.',
+          'Onglet Dépenses. Un brouillon ne compte pas encore dans les ' +
+            'totaux ; une dépense confirmée, si.',
+          'Tant que son mois est ouvert, une dépense confirmée se modifie ' +
+            'ou s’annule. Une fois le mois clôturé par le responsable, plus ' +
+            'rien n’y change.',
         ],
       },
       {
@@ -292,97 +246,118 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'gerer-le-cheptel',
     title: 'Gérer le cheptel',
-    summary: 'Arrivages, transferts, et lecture de l’effectif.',
+    summary: 'Arrivages, réformes, transferts, mise en ponte.',
     audience: 'lead',
     steps: [
       {
         title: 'Enregistrer un événement, pas un effectif',
         body: [
-          'On écrit « 600 poules sont arrivées le 12 mars », jamais « il y ' +
-            'a maintenant 9 400 poules ».',
+          'On écrit « 600 pondeuses sont arrivées le 12 mars », jamais « il ' +
+            'y a maintenant 9 400 poules ». L’onglet Cheptel tient ' +
+            'l’effectif des poussins et des pondeuses à partir de ces ' +
+            'événements.',
         ],
       },
       {
-        title: 'Arrivages et transferts',
+        title: 'Arrivages, réformes et transferts',
         body: [
-          'L’onglet Effectif porte Arrivages pour ce qui entre, et ' +
-            'Mouvements pour les transferts entre fermes.',
-          'Le sens du mouvement se choisit avant la saisie.',
+          'Écran Arrivages pour ce qui entre, écran Mouvements pour les ' +
+            'réformes et les transferts entre fermes. Chaque mouvement ' +
+            'précise sa catégorie, poussins ou pondeuses.',
+        ],
+      },
+      {
+        title: 'La mise en ponte',
+        body: [
+          'Le jour où des poussins commencent à pondre, une mise en ponte ' +
+            'les fait passer en pondeuses. Le total ne change pas, seule la ' +
+            'catégorie change.',
+          'C’est un geste du bloc Collecte et cheptel : attribuez-le-vous ' +
+            'si vous le faites vous-même.',
         ],
       },
     ],
   },
   {
     slug: 'suivre-la-production',
-    title: 'Suivre la production',
+    title: 'Suivre la ponte',
     summary: 'Œufs, alvéoles, taux de ponte, par période.',
     audience: 'lead',
     steps: [
       {
-        title: 'Choisir la maille',
+        title: 'Choisir la période',
         body: [
-          'Jour, mois ou année. Le choix vaut pour la Production comme pour ' +
-            'les Finances.',
+          'Onglet Ponte. Jour, mois ou année : le choix vaut aussi pour ' +
+            'l’onglet Argent.',
         ],
       },
       {
         title: 'Lire une période vide',
         body: ['Une période sans donnée vaut zéro et reste au tableau.'],
       },
+      {
+        title: 'En direct',
+        body: [
+          'L’écran se met à jour dès qu’une collecte de la ferme est ' +
+            'enregistrée, sans le recharger.',
+        ],
+      },
     ],
   },
   {
     slug: 'comprendre-les-finances',
-    title: 'Comprendre les finances',
-    summary: 'Marge, coût par alvéole, créances.',
+    title: 'Comprendre les finances et les indicateurs',
+    summary: 'L’argent du mois, la marge, le coût par alvéole, la clôture.',
     audience: 'lead',
     steps: [
       {
-        title: 'La marge',
+        title: 'L’accueil',
         body: [
-          'Ce que la période choisie a rapporté. Le détail s’affiche ' +
-            'derrière le chiffre, dans l’application.',
+          'L’onglet Accueil dit si tout va bien et porte l’argent du mois : ' +
+            'ventes, dépenses et marge.',
         ],
       },
       {
-        title: 'Le coût par alvéole',
-        body: ['Il se lit en un clic depuis l’onglet Finances.'],
-      },
-    ],
-  },
-  {
-    slug: 'consulter-les-indicateurs',
-    title: 'Consulter les indicateurs',
-    summary: 'Lire les chiffres et ouvrir leur détail.',
-    audience: 'lead',
-    steps: [
-      {
-        title: 'Rien n’est stocké',
-        body: ['Tous les chiffres se recalculent depuis les saisies.'],
-      },
-      {
-        title: 'Ouvrir le détail',
+        title: 'La marge et le coût par alvéole',
         body: [
-          'Dans l’onglet Finances, toucher un indicateur ouvre ce qui le ' +
-            'compose.',
+          'Écrans Marges et Bilan mensuel, dans « Autres fonctionnalités ». ' +
+            'Toucher un chiffre ouvre ce qui le compose. Tous se refont à ' +
+            'partir des saisies.',
+        ],
+      },
+      {
+        title: 'Clôturer le mois',
+        body: [
+          'Depuis le Bilan mensuel. Une fois clôturé, plus personne n’écrit ' +
+            'dans ce mois, et il ne se rouvre pas : vérifiez-le avant.',
         ],
       },
     ],
   },
   {
     slug: 'gerer-les-utilisateurs',
-    title: 'Gérer les utilisateurs et permissions',
-    summary: 'Inviter, rattacher, changer un rôle, désactiver.',
+    title: 'Gérer les utilisateurs et leurs gestes',
+    summary: 'Inviter, attribuer des blocs de gestes, désactiver.',
     audience: 'lead',
     steps: [
       {
         title: 'Inviter',
         body: [
-          'Compte, puis Utilisateurs. Choisissez le rôle, ' +
-            'puis la ferme de rattachement.',
-          'Un gestionnaire se rattache à une seule ferme.',
-          'Un responsable couvre toute l’organisation ; il n’est rattaché à ' +
-            'aucune ferme.',
+          'Écran Utilisateurs, dans « Autres fonctionnalités ». Choisissez ' +
+            'le rôle, puis la ferme de rattachement d’un gestionnaire. Un ' +
+            'responsable couvre toute l’organisation.',
+        ],
+      },
+      {
+        title: 'Attribuer les gestes',
+        body: [
+          'Chaque membre, vous compris, reçoit des blocs : Collecte et ' +
+            'cheptel, Aliment et stocks, Ventes et encaissements, Dépenses.',
+          'Sans aucun bloc, un membre lit tout et ne saisit rien : un ' +
+            'associé, un comptable.',
+          'Gérer les membres, clôturer un mois, l’abonnement et les ' +
+            'réglages restent au responsable. Pour les partager, nommez un ' +
+            'second responsable.',
         ],
       },
       {

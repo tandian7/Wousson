@@ -2,131 +2,92 @@
 
 Le site marketing et documentaire. Il ne contient **aucune donnée métier** et
 ne parle jamais à Supabase : il présente le produit, l'explique, et renvoie
-vers l'application.
-
-La séparation est celle de `CLAUDE.md` : marketing et documentation ici,
-métier dans `apps/app`.
+vers l'application. Marketing et documentation ici, métier dans `apps/app`.
 
 ## Pages
 
-| Chemin                           | Rôle                                                                 |
-| -------------------------------- | -------------------------------------------------------------------- |
-| `/`                              | Proposition de valeur, problèmes traités, contexte, prise de contact |
-| `/fonctionnalites`               | Les sept domaines métier, plus fermes, équipes et permissions        |
-| `/fonctionnalites/[domaine]`     | Un domaine : ses fonctionnalités, un écran d'exemple, ses règles     |
-| `/ressources`                    | Choix entre le guide et le centre d'aide, et à quoi sert chacun      |
-| `/a-propos`                      | Pourquoi le produit existe, pour qui, comment il est construit       |
-| `/centre-aide` (+ `[categorie]`) | « J'ai un problème » : onze rubriques                                |
-| `/guide` (+ `[parcours]`)        | « Comment utiliser » : treize parcours, groupés par rôle             |
-| `/informations-legales`          | Mentions, hébergement, confidentialité, CGU, cookies                 |
+| Chemin                             | Rôle                                                               |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| `/`                                | Le titre et l'alvéole animée, le problème, six domaines, les gains |
+| `/fonctionnalites`                 | Les six domaines, une icône, un titre et une phrase chacun         |
+| `/tarifs`                          | L'abonnement, l'essai, le règlement, le lien vers la démo          |
+| `/a-propos`                        | Qui fait Wousson, ses engagements                                  |
+| `/contact`                         | WhatsApp, courriel, centre d'aide                                  |
+| `/blog` (+ `[article]`)            | Articles pour les éleveurs                                         |
+| `/centre-aide` (+ `[categorie]`)   | « J'ai un problème » : dix rubriques, les réponses en accordéon    |
+| `/guide` (+ `[parcours]`)          | « Comment utiliser » : dix parcours, gestionnaire puis responsable |
+| `/informations-legales/[document]` | Mentions légales, confidentialité, CGU, cookies : un par page      |
 
-Les sept domaines sont `cheptel`, `production`, `aliment-stocks`,
-`depenses-ventes`, `creances`, `pieces` et `indicateurs`. Une sous-page n'existe que si
-le domaine porte des **règles métier** propres : sans elles, elle répéterait
-la page mère et diluerait le référencement au lieu de le servir. C'est ce que
-gouverne le champ `page` de `FeatureGroup`.
+Le tout existe aussi sous `/en`, mêmes chemins (ADR-022). Plus `sitemap.xml`,
+`robots.txt` et une page 404.
 
-Les concepts abandonnés du produit — lot, bâtiment, base locale,
-synchronisation hors ligne — n'apparaissent nulle part (ADR-008, ADR-009).
-La ferme est l'unité de gestion.
+Les six domaines sont `cheptel`, `production`, `aliment-stocks`,
+`depenses-ventes` (créances comprises), `pieces` et `indicateurs`. L'ancre de
+chacun, sur la page Fonctionnalités, porte son slug.
 
-Plus `sitemap.xml`, `robots.txt` et une page 404.
+Les pages retirées ou fusionnées (`/ressources`, les anciennes pages de
+domaine, les parcours et rubriques absorbés) sont redirigées par
+`public/_redirects`.
 
-**Le centre d'aide et le guide ne se mélangent pas.** L'un répond à un
-blocage, l'autre apprend un geste. Réunis, ils donnent un endroit où l'on ne
-trouve ni l'un ni l'autre.
+## Le contenu est une donnée
 
-## Le contenu est une donnée, pas du balisage
+`src/content/` porte tout le texte, en français et en anglais (`en/`) :
 
-`src/content/` porte tout le texte, typé et versionné avec le code :
+| Fichier       | Contenu                                                                     |
+| ------------- | --------------------------------------------------------------------------- |
+| `site.ts`     | URL, menu du haut, pied de page (dérivé du menu), liens ouverts par Flutter |
+| `pages.ts`    | Les textes des pages et de leur cadre                                       |
+| `features.ts` | Les domaines, seulement ce qui est en service                               |
+| `guide.ts`    | Parcours et étapes du guide                                                 |
+| `help.ts`     | Rubriques et articles du centre d'aide                                      |
+| `blog.ts`     | Les articles du blog                                                        |
+| `legal.ts`    | Documents légaux ; un fait non fourni vaut `null`                           |
+| `screens.ts`  | Les captures de l'application et la page qui montre chacune                 |
 
-| Fichier       | Contenu                                                                         |
-| ------------- | ------------------------------------------------------------------------------- |
-| `site.ts`     | Nom, description, URL, barre haute, colonnes du pied, liens ouverts par Flutter |
-| `features.ts` | Domaines et fonctionnalités, seulement celles en service                        |
-| `help.ts`     | Rubriques et articles du centre d'aide                                          |
-| `guide.ts`    | Parcours et étapes du guide                                                     |
-| `legal.ts`    | Sections légales ; un fait non fourni vaut `null`                               |
-| `photos.ts`   | Les photos du site et leur crédit (`src/assets/photos/CREDITS.md`)              |
-| `mockups.ts`  | Les écrans d'exemple dessinés sur le site, données inventées mais cohérentes    |
+`content/index.ts` refuse de construire le site si les deux langues divergent
+(domaines, parcours, rubriques, articles).
 
-Les pages lisent ces modules et n'écrivent aucun texte de fond. Ajouter une
-rubrique d'aide, c'est ajouter un objet : la page de liste, la page de détail
-et le plan du site suivent seuls.
+**Seul ce qui est en service figure sur le site.** **Aucune règle de calcul
+n'y est publiée** : le site dit ce que Wousson calcule, jamais comment. **Une
+capture ne montre ni lieu, ni devise, ni chiffre incohérent.**
 
-Aucun CMS n'est nécessaire tant que le contenu tient dans le dépôt. Le jour
-où il n'y tiendra plus, ces mêmes types se remplissent depuis une source
-distante sans qu'aucune page change.
+## Présentation
 
-## Deux règles qui ne se négocient pas
+`src/components/ui.tsx` est l'équivalent Web de
+`apps/app/lib/shared/widgets/`. Une forme par usage :
 
-**Seul ce qui est en service figure sur le site.** `CLAUDE.md` interdit de
-présenter comme disponible ce qui ne l'est pas. Plutôt que d'étiqueter ce qui
-vient, le site n'en parle pas : une fonctionnalité entre dans `features.ts` le
-jour où elle est livrée. Un site qui promet un encaissement Mobile Money
-inexistant vend un produit que personne ne peut livrer.
+| Forme      | Sert à                                                    |
+| ---------- | --------------------------------------------------------- |
+| `LinkCard` | Mener quelque part. Seule une carte se clique             |
+| `IconList` | Des points parallèles, une icône en tête de chacun        |
+| `Faq`      | Des questions et leurs réponses                           |
+| `PagerNav` | La suite d'une lecture : des liens, pas des boutons       |
+| `Card`     | Un bloc encadré qui ne se clique pas : l'offre des tarifs |
 
-**Un écran d'exemple ne montre jamais une vraie ferme.** Les maquettes de
-`mockups.ts` sont dessinées en HTML, avec des chiffres inventés qui se
-recoupent : aucune donnée de client ne quitte la base pour illustrer le site.
+Un seul en-tête (`PageHeader`) pour toutes les pages sauf l'accueil. Deux
+fonds : blanc, et le bleu plein des moments forts ; aucun fond pâle. Le texte
+secondaire est en `/80`, jamais plus pâle : en dessous, il passe sous 4,5:1.
 
-**Un fait juridique ne s'invente pas.** Raison sociale, RCCM, siège,
-directeur de publication, région d'hébergement : ce sont des faits, et un
-document qui a l'air valable sans l'être est pire que son absence. Ils valent
-`null` dans `legal.ts`, la page les affiche comme des champs à renseigner, et
-`/informations-legales` porte `robots: { index: false }` tant qu'elle est
-incomplète.
+**Jamais un bloc seul sur la dernière ligne d'une grille** : on supprime ou on
+fusionne, on ne change pas le nombre de colonnes.
 
-## Navigation
+Chaque rubrique, parcours et article a son icône (`components/icon.tsx`),
+celle de l'écran correspondant dans l'application. Un contenu ajouté sans
+icône arrête la construction.
 
-Trois entrées : Fonctionnalités, Ressources, À propos. L'accueil est atteint
-par le nom de la marque — une entrée « Accueil » occuperait une place pour ce
-qu'un logo fait déjà.
-
-À droite, deux actions et **une seule est pleine** : « Essayer Wousson »
-ouvre une conversation WhatsApp avec l'éditeur, « Se connecter » mène à
-l'application. Deux boutons pleins côte à côte ne donneraient aucune
-direction.
-
-`TRIAL_URL` centralise la destination du bouton d'essai. Il ne pointe pas
-vers une inscription : il n'y en a pas, une organisation s'ouvre avec
-Wousson, et un bouton promettant un compte immédiat mentirait au premier
-clic.
-
-Le pied de page tient en quatre colonnes — Produit, Ressources, Entreprise,
-Légal. Les entrées légales visent les ancres d'`/informations-legales` :
-quatre pages séparées répéteraient le même avertissement d'incomplétude et
-disperseraient des textes qui se lisent ensemble.
-
-## Design
-
-Les tokens de `src/app/globals.css` reprennent `docs/design-system.md` :
-même palette, mêmes rayons, même ombre. `src/components/ui.tsx` est
-l'équivalent Web de `apps/app/lib/shared/widgets/` — les pages choisissent un
-composant et un état, elles ne restylent jamais.
-
-**Rien ne dépend du JavaScript.** Le menu mobile est un `<details>` : il
-s'ouvre sans script, et `mobile-menu.tsx` ne fait que le refermer après une
-navigation. Les apparitions au défilement (`scroll-reveal.tsx`) ne cachent
-le contenu qu'une fois le script lancé : sans lui, tout est visible
-d'emblée. Toutes les animations se coupent quand le système demande moins de
-mouvement (`prefers-reduced-motion`).
-
-**Les photos sont servies par le site**, jamais depuis Unsplash : elles sont
-converties en WebP dans `src/assets/photos/`, et `next/image` tourne sans
-optimiseur, puisque l'export est statique.
-
-Toutes les pages sont pré-rendues statiquement.
+**Rien ne dépend du JavaScript.** Menus et accordéons sont des `<details>`.
+Les animations, l'alvéole comprise, se coupent quand le système demande moins
+de mouvement.
 
 ## Variables
 
 | Variable               | Défaut                    | Rôle                                                               |
 | ---------------------- | ------------------------- | ------------------------------------------------------------------ |
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000`   | Base des URL canoniques, du plan du site et des balises de partage |
-| `NEXT_PUBLIC_APP_URL`  | `https://app.wousson.com` | Où pointe « Se connecter »                                         |
+| `NEXT_PUBLIC_APP_URL`  | `https://app.wousson.com` | « Se connecter », l'inscription et, pour l'instant, la démo        |
 
-Publiques toutes les deux, et c'est voulu : aucun secret n'entre dans un
-build client (`docs/security/environment-variables.md`).
+Publiques toutes les deux : aucun secret n'entre dans un build client
+(`docs/security/environment-variables.md`).
 
 ## Vérifier
 

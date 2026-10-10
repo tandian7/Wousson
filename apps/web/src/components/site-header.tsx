@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { LanguageSwitch } from '@/components/language-switch';
 import { MobileMenu } from '@/components/mobile-menu';
+import { NavMenu } from '@/components/nav-menu';
 import { content, languageNames } from '@/content';
 import { APP_URL, SITE_NAME } from '@/content/site';
 import { type Locale, localePath } from '@/i18n/locale';
@@ -32,12 +33,23 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             <ul className="flex items-center gap-6 lg:gap-8">
               {c.mainNav.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={localePath(locale, link.href)}
-                    className={`relative text-sm whitespace-nowrap text-blue-primary/80 transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-blue-primary after:transition-transform after:duration-300 hover:text-blue-primary hover:after:scale-x-100 ${FOCUS}`}
-                  >
-                    {link.label}
-                  </Link>
+                  {link.children ? (
+                    <NavMenu
+                      label={link.label}
+                      items={link.children.map((child) => ({
+                        ...child,
+                        href: localePath(locale, child.href),
+                      }))}
+                      focus={FOCUS}
+                    />
+                  ) : (
+                    <Link
+                      href={localePath(locale, link.href)}
+                      className={`relative text-sm whitespace-nowrap text-blue-primary/80 transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-blue-primary after:transition-transform after:duration-300 hover:text-blue-primary hover:after:scale-x-100 ${FOCUS}`}
+                    >
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -70,12 +82,32 @@ export function SiteHeader({ locale }: { locale: Locale }) {
                 <ul className="px-4 py-3">
                   {c.mainNav.map((link) => (
                     <li key={link.href}>
-                      <Link
-                        href={localePath(locale, link.href)}
-                        className="flex min-h-12 items-center border-b border-blue-lightest text-base text-blue-primary"
-                      >
-                        {link.label}
-                      </Link>
+                      {link.children ? (
+                        <>
+                          <p className="flex min-h-12 items-center text-sm font-bold text-blue-primary/80">
+                            {link.label}
+                          </p>
+                          <ul className="border-b border-blue-lightest pb-2 pl-4">
+                            {link.children.map((child) => (
+                              <li key={child.href}>
+                                <Link
+                                  href={localePath(locale, child.href)}
+                                  className="flex min-h-11 items-center text-base text-blue-primary"
+                                >
+                                  {child.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      ) : (
+                        <Link
+                          href={localePath(locale, link.href)}
+                          className="flex min-h-12 items-center border-b border-blue-lightest text-base text-blue-primary"
+                        >
+                          {link.label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                   <li>

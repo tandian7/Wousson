@@ -80,9 +80,9 @@ const List<List<ProfileMenuEntry>> profileMenuBlocks = <List<ProfileMenuEntry>>[
     ProfileMenuEntry(
       label: NavLabel.helpAndSupport,
       icon: Icons.support_agent_outlined,
-      // `/ressources` porte le guide ET le centre d'aide : une seule
-      // entree, aucun des deux perdu.
-      action: OpenSite(PublicSitePage.resources),
+      // Le centre d'aide renvoie lui-meme au guide : une seule entree,
+      // aucun des deux perdu.
+      action: OpenSite(PublicSitePage.help),
     ),
     ProfileMenuEntry(
       label: NavLabel.privacyPolicy,

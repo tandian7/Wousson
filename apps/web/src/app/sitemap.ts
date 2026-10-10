@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { content, featurePages } from '@/content';
+import { content } from '@/content';
 import { SITE_URL } from '@/content/site';
 import { LOCALES, localePath } from '@/i18n/locale';
 
@@ -48,20 +48,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/', priority: 1, changeFrequency: 'monthly' },
     { path: '/fonctionnalites', priority: 0.9, changeFrequency: 'monthly' },
     { path: '/tarifs', priority: 0.9, changeFrequency: 'monthly' },
-    { path: '/ressources', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/a-propos', priority: 0.7, changeFrequency: 'monthly' },
+    { path: '/contact', priority: 0.6, changeFrequency: 'monthly' },
+    { path: '/blog', priority: 0.7, changeFrequency: 'monthly' },
     { path: '/centre-aide', priority: 0.8, changeFrequency: 'monthly' },
     { path: '/guide', priority: 0.8, changeFrequency: 'monthly' },
-    {
-      path: '/informations-legales',
-      priority: 0.3,
-      changeFrequency: 'monthly',
-    },
-    ...featurePages(fr).map((group) => ({
-      path: `/fonctionnalites/${group.slug}`,
-      priority: 0.7,
-      changeFrequency: 'monthly' as const,
-    })),
     ...fr.legalDocuments.map((doc) => ({
       path: `/informations-legales/${doc.slug}`,
       priority: 0.2,
@@ -71,6 +62,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       path: `/centre-aide/${category.slug}`,
       priority: 0.6,
       changeFrequency: 'monthly' as const,
+    })),
+    ...fr.blogArticles.map((article) => ({
+      path: `/blog/${article.slug}`,
+      priority: 0.6,
+      changeFrequency: 'yearly' as const,
     })),
     ...fr.guideJourneys.map((journey) => ({
       path: `/guide/${journey.slug}`,

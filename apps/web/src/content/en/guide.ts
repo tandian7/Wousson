@@ -9,100 +9,39 @@ import type { GuideJourney } from '../guide';
  */
 export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
-    slug: 'bien-demarrer',
-    title: 'Getting started with Wousson',
-    summary: 'From creating your account to your first collection.',
-    audience: 'all',
-    steps: [
-      {
-        title: 'Open your account',
-        body: [
-          'You are starting your own farm: sign up from “Try Wousson”. Your ' +
-            'account, your organisation and your first farm are created ' +
-            'together, and you are their supervisor.',
-          'You are joining a team: the supervisor sends you an invitation. ' +
-            'It attaches you to a farm, works only once and expires after ' +
-            'seven days.',
-        ],
-      },
-      {
-        title: 'Know your role',
-        body: [
-          'A farm has two roles, and each sees different screens.',
-          'The farm manager runs the farm: counts the eggs, records deaths, ' +
-            'keeps the stock and the books. The supervisor decides and ' +
-            'reads the results. They can also record, if the matching ' +
-            'tasks are assigned to them.',
-        ],
-      },
-      {
-        title: 'Record the starting flock',
-        body: [
-          'The supervisor records the birds on hand from the Flock tab. It ' +
-            'is the farm’s first event: without it, no laying rate can be ' +
-            'calculated.',
-        ],
-      },
-      {
-        title: 'Enter the first collection',
-        body: [
-          'From the Collection tab. The “First steps” card there lists what ' +
-            'is left to do, up to inviting your team.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'tableau-de-bord',
-    title: 'Finding your way around the app',
-    summary: 'The tabs for each role, and where to find the rest.',
-    audience: 'all',
-    steps: [
-      {
-        title: 'Farm manager',
-        body: [
-          'Collection, Stock, Sales, Expenses, Account.',
-          'The Collection tab opens on the last few days’ collections.',
-          'Deaths, Feed and History are on the Account page, under “More ' +
-            'features”.',
-        ],
-      },
-      {
-        title: 'Supervisor',
-        body: [
-          'Flock, Finances, Production, Account.',
-          'If collection is assigned to you, as it is to whoever creates ' +
-            'the organisation, the Collection tab comes first. Stock, Sales ' +
-            'and Expenses are then under “More features”.',
-        ],
-      },
-    ],
-  },
-  {
     slug: 'enregistrer-les-collectes',
     title: 'Recording collections',
-    summary: 'One per day, in trays, and catch-up possible.',
+    summary: 'One a day per farm, in trays, can be caught up.',
     audience: 'manager',
     steps: [
       {
+        title: 'Open the entry',
+        body: [
+          'Collection tab, “Collection” button at the bottom right. Today’s ' +
+            'collection is offered; “Change” picks another day.',
+          'The action needs the Collection and flock block, which the ' +
+            'supervisor assigns.',
+        ],
+      },
+      {
         title: 'Count',
         body: [
-          'Trays of 30 first, then loose eggs.',
-          'The laying rate shows while you enter.',
+          'Trays of 30 first, then single eggs. The total and the laying ' +
+            'rate show while you enter them.',
         ],
       },
       {
         title: 'Broken and dirty',
-        body: ['They are counted separately, apart from what goes on sale.'],
+        body: ['They are counted apart from what goes on sale.'],
       },
       {
-        title: 'Catch up on a day',
+        title: 'Catch up on or correct a day',
         body: [
           'The date picker goes back without limit: a farm that is starting ' +
-            'out can enter its notebooks from previous years.',
-          'Only a future date and a date in an already closed month are ' +
-            'refused, for every dated entry: collection, flock, stock, ' +
-            'expense, sale.',
+            'out can enter the notebook of past years. Only a future date ' +
+            'and a date in a closed month are refused.',
+          'A collection entered by mistake is corrected or deleted from ' +
+            'History, as long as its month is open.',
         ],
       },
     ],
@@ -110,37 +49,52 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'enregistrer-les-mortalites',
     title: 'Recording deaths',
-    summary: 'Recording a death, reading the history.',
+    summary: 'Record a death, by category, and correct it.',
     audience: 'manager',
     steps: [
       {
         title: 'Record',
         body: [
-          'Deaths screen, from “More features” on the Account page. Button ' +
-            'at the bottom right. The headcount present is shown before ' +
-            'entry.',
-          'The suspected cause is optional.',
+          'Deaths screen, under “More features” in the Account tab. Button ' +
+            'at the bottom right.',
+          'Choose the category, chicks or laying hens: the current ' +
+            'headcount of that category is shown before you enter it. The ' +
+            'presumed cause is optional.',
         ],
       },
       {
-        title: 'Read your history',
-        body: ['The screen lists your recent records.'],
+        title: 'Review and delete',
+        body: [
+          'The screen lists your recent records. A wrong record can be ' +
+            'deleted while its month is open; the deletion stays on record.',
+        ],
       },
     ],
   },
   {
     slug: 'gerer-l-aliment',
     title: 'Managing feed',
-    summary: 'Daily hand-outs and deliveries.',
+    summary: 'Daily issues, deliveries, alert threshold.',
     audience: 'manager',
     steps: [
       {
-        title: 'Hand out feed',
+        title: 'Issue feed',
         body: [
-          'Feed screen, on the farm manager’s side. The stock of the chosen ' +
-            'type shows before you enter the quantity.',
-          'This screen is only for handing out. A delivery is recorded from ' +
-            'the Stock tab.',
+          'Feed screen, under “More features”. The stock of the chosen item ' +
+            'is shown before you enter the quantity.',
+        ],
+      },
+      {
+        title: 'Record a delivery',
+        body: [
+          'Stock tab, as an entry. The action needs the Feed and stock ' +
+            'block.',
+        ],
+      },
+      {
+        title: 'Be warned before running out',
+        body: [
+          'Give the item an alert threshold. Below it, an alert warns you.',
         ],
       },
     ],
@@ -154,8 +108,9 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Enter a sale',
         body: [
-          'The product, then the quantity and its unit. The customer is ' +
-            'entered at the time of sale, with no directory to keep.',
+          'Sales tab. The product, then the quantity and its unit. The ' +
+            'customer is entered at the time of sale, with no directory to ' +
+            'keep.',
         ],
       },
       {
@@ -168,9 +123,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'The payment',
         body: [
-          'Part payment is accepted.',
-          'What is still owed becomes a receivable, and shows up in the ' +
-            'list of payments to chase.',
+          'A partial payment is accepted. What is still owed becomes a ' +
+            'receivable, and shows in the Receivables screen.',
         ],
       },
     ],
@@ -184,14 +138,18 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Draft, then confirm',
         body: [
-          'A draft can be picked up freely. A confirmed expense is locked.',
+          'Expenses tab. A draft does not count in the totals yet; a ' +
+            'confirmed expense does.',
+          'While its month is open, a confirmed expense can be edited or ' +
+            'cancelled. Once the supervisor closes the month, nothing in it ' +
+            'changes.',
         ],
       },
       {
         title: 'Receipts',
         body: [
           'An attachment can be added to an expense. It stays private and ' +
-            'restricted to your organisation.',
+            'walled off to your organisation.',
         ],
       },
     ],
@@ -206,17 +164,17 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         title: 'From the entry, never from a form',
         body: [
           'The button is on the sale, on the payment and on the stock ' +
-            'movement. Nothing is entered twice: the document uses the ' +
+            'movement. Nothing is typed again: the document takes the ' +
             'amounts already recorded.',
           'A sale must be confirmed to produce its invoice. A draft has no ' +
-            'number, so it has no document.',
+            'number, and so no document.',
         ],
       },
       {
         title: 'The number',
         body: [
-          'It is assigned automatically on confirmation, once only, and ' +
-            'never changes.',
+          'It is assigned automatically on confirmation, once, and never ' +
+            'changes.',
           'The sequence belongs to your organisation and to the kind of ' +
             'document. It restarts on 1 January.',
         ],
@@ -224,10 +182,10 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'If the document shows “Xxxxx”',
         body: [
-          'A header detail is missing: registered name, tax number, trade ' +
-            'register number or address. The document still prints, marked ' +
-            '“Incomplete legal details”. These details are entered by ' +
-            'Wousson, not in the app: ask us for them.',
+          'A detail is missing from the header: company name, tax number, ' +
+            'trade register number or address. The document is still ' +
+            'issued, marked “Incomplete legal details”. These details are ' +
+            'entered by Wousson, not in the app: ask us for them.',
         ],
       },
     ],
@@ -235,103 +193,123 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'gerer-le-cheptel',
     title: 'Managing the flock',
-    summary: 'Arrivals, transfers, and reading the headcount.',
+    summary: 'Arrivals, culls, transfers, start of lay.',
     audience: 'lead',
     steps: [
       {
         title: 'Record an event, not a headcount',
         body: [
-          'You write “600 hens arrived on 12 March”, never “there are now ' +
-            '9,400 hens”.',
+          'You write “600 laying hens arrived on 12 March”, never “there ' +
+            'are now 9,400 hens”. The Livestock tab keeps the chick and ' +
+            'laying hen headcount from those events.',
         ],
       },
       {
-        title: 'Arrivals and transfers',
+        title: 'Arrivals, culls and transfers',
         body: [
-          'The Flock tab has Arrivals for what comes in, and Movements for ' +
-            'transfers between farms.',
-          'The direction of the movement is chosen before entry.',
+          'Arrivals screen for what comes in, Movements screen for culls ' +
+            'and transfers between farms. Each movement states its ' +
+            'category, chicks or laying hens.',
+        ],
+      },
+      {
+        title: 'Start of lay',
+        body: [
+          'The day chicks start laying, a start of lay moves them to laying ' +
+            'hens. The total does not change, only the category does.',
+          'It is an action of the Collection and flock block: assign it to ' +
+            'yourself if you do it.',
         ],
       },
     ],
   },
   {
     slug: 'suivre-la-production',
-    title: 'Following production',
+    title: 'Following laying',
     summary: 'Eggs, trays, laying rate, by period.',
     audience: 'lead',
     steps: [
       {
-        title: 'Choose the time frame',
+        title: 'Choose the period',
         body: [
-          'Day, month or year. The choice applies to Production as well as ' +
-            'Finances.',
+          'Laying tab. Day, month or year: the choice also applies to the ' +
+            'Money tab.',
         ],
       },
       {
-        title: 'Read an empty period',
-        body: ['A period with no data counts as zero and stays in the table.'],
+        title: 'Reading an empty period',
+        body: ['A period with no data is worth zero and stays in the table.'],
+      },
+      {
+        title: 'Live',
+        body: [
+          'The screen updates as soon as a collection is recorded for the ' +
+            'farm, without reloading.',
+        ],
       },
     ],
   },
   {
     slug: 'comprendre-les-finances',
-    title: 'Understanding the finances',
-    summary: 'Margin, cost per tray, receivables.',
+    title: 'Understanding the finances and indicators',
+    summary: 'The month’s money, the margin, the cost per tray, closing.',
     audience: 'lead',
     steps: [
       {
-        title: 'The margin',
+        title: 'Home',
         body: [
-          'What the chosen period earned. The detail shows behind the ' +
-            'figure, in the app.',
+          'The Home tab says whether all is well and carries the month’s ' +
+            'money: sales, expenses and margin.',
         ],
       },
       {
-        title: 'The cost per tray',
-        body: ['It is one click away from the Finances tab.'],
-      },
-    ],
-  },
-  {
-    slug: 'consulter-les-indicateurs',
-    title: 'Reading the indicators',
-    summary: 'Read the figures and open their detail.',
-    audience: 'lead',
-    steps: [
-      {
-        title: 'Nothing is stored',
-        body: ['Every figure is recalculated from the entries.'],
-      },
-      {
-        title: 'Open the detail',
+        title: 'Margin and cost per tray',
         body: [
-          'In the Finances tab, tapping an indicator opens what it is made of.',
+          'Margins and Monthly report screens, under “More features”. ' +
+            'Tapping a figure opens what it is made of. They are all rebuilt ' +
+            'from what was entered.',
+        ],
+      },
+      {
+        title: 'Closing the month',
+        body: [
+          'From the Monthly report. Once closed, nobody writes in that month ' +
+            'any more, and it does not reopen: check it first.',
         ],
       },
     ],
   },
   {
     slug: 'gerer-les-utilisateurs',
-    title: 'Managing users and permissions',
-    summary: 'Invite, attach to a farm, change a role, deactivate.',
+    title: 'Managing users and their actions',
+    summary: 'Invite, assign action blocks, deactivate.',
     audience: 'lead',
     steps: [
       {
         title: 'Invite',
         body: [
-          'Account, then Users. Choose the role, then the farm to attach ' +
-            'the person to.',
-          'A farm manager is attached to a single farm.',
-          'A supervisor covers the whole organisation; they are not attached ' +
-            'to any farm.',
+          'Users screen, under “More features”. Choose the role, then the ' +
+            'farm a farm manager belongs to. A supervisor covers the whole ' +
+            'organisation.',
         ],
       },
       {
-        title: 'Remove someone',
+        title: 'Assign the actions',
+        body: [
+          'Each member, you included, gets blocks: Collection and flock, ' +
+            'Feed and stock, Sales and payments, Expenses.',
+          'With no block, a member reads everything and enters nothing: a ' +
+            'partner, an accountant.',
+          'Managing members, closing a month, the subscription and the ' +
+            'settings stay with the supervisor. To share them, appoint a ' +
+            'second supervisor.',
+        ],
+      },
+      {
+        title: 'Removing someone',
         body: [
           'You deactivate, you do not delete. Their entries keep their ' +
-            'name, and their access stops immediately.',
+            'name, and their access ends at once.',
         ],
       },
     ],

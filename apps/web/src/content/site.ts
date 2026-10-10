@@ -35,24 +35,62 @@ export const APP_URL =
 export type NavLink = {
   readonly href: string;
   readonly label: string;
+  /**
+   * L’entrée ouvre une liste au lieu d’une page. `href` ne sert alors que
+   * de clé : sur ordinateur comme sur téléphone, on va directement à la
+   * page voulue.
+   */
+  readonly children?: readonly NavLink[];
 };
 
 /**
  * Navigation haute.
  *
- * TROIS ENTRÉES, DANS L’ORDRE D’UNE DÉCISION : ce que le produit fait,
- * comment s’en servir, et qui l’édite. L’accueil est atteint par le nom de
- * la marque, comme partout ailleurs.
+ * TROIS ENTRÉES : découvrir le produit, ce qu’il coûte et qui le fait ;
+ * apprendre à s’en servir ; lire le blog.
+ * L’accueil est atteint par le nom de la marque, comme partout ailleurs.
  *
- * Le centre d’aide et le guide ne sont pas des rubriques de même rang :
- * ce sont deux façons de se documenter. Elles se rejoignent sous
- * « Ressources », qui les présente et les distingue.
+ * « Découvrir Wousson » et « Ressources » ouvrent chacune une liste : le
+ * visiteur va directement à la page qu’il cherche.
  */
 export const MAIN_NAV: readonly NavLink[] = [
-  { href: '/fonctionnalites', label: 'Fonctionnalités' },
-  { href: '/tarifs', label: 'Tarifs' },
-  { href: '/ressources', label: 'Ressources' },
-  { href: '/a-propos', label: 'À propos' },
+  {
+    href: '/decouvrir',
+    label: 'Découvrir Wousson',
+    children: [
+      {
+        href: '/fonctionnalites',
+        label: 'Fonctionnalités',
+      },
+      {
+        href: '/tarifs',
+        label: 'Tarifs',
+      },
+      {
+        href: '/a-propos',
+        label: 'À propos',
+      },
+      {
+        href: '/contact',
+        label: 'Contact',
+      },
+    ],
+  },
+  {
+    href: '/ressources',
+    label: 'Ressources',
+    children: [
+      {
+        href: '/guide',
+        label: 'Guide d’utilisation',
+      },
+      {
+        href: '/centre-aide',
+        label: 'Centre d’aide',
+      },
+    ],
+  },
+  { href: '/blog', label: 'Blog' },
 ];
 
 /**
@@ -64,6 +102,10 @@ export const MAIN_NAV: readonly NavLink[] = [
 export const SIGNUP_URL = `${APP_URL}/sign-up`;
 
 export const TRIAL_URL = SIGNUP_URL;
+
+// TODO(PRODUCTION): remplacer par l’adresse de la démo, une fois en place.
+// D’ici là, le bouton mène à l’application.
+export const DEMO_URL = APP_URL;
 
 /** Une conversation WhatsApp avec l’éditeur, ouverte sur [message]. */
 export function whatsappUrl(message: string): string {
@@ -89,31 +131,30 @@ export const PRICE = {
 } as const;
 
 /**
- * Pied de page : la marque, puis deux colonnes.
+ * Pied de page : le menu du haut à plat, puis le légal.
  *
- * IL PORTE CE QUE LA BARRE NE PORTE PAS : les ressources nommément, le
- * contact, et les rubriques légales. Ce sont des liens qu’on cherche quand
- * on en a besoin, pas qu’on parcourt. « À propos » n’y figure pas : la
- * barre le porte déjà.
- *
- * Les entrées légales mènent chacune à sa page. Empilés sur une seule, les
- * quatre documents obligeaient à traverser des conditions générales
- * entières pour atteindre les cookies.
+ * Chaque menu déroulant devient une colonne ; une entrée simple, comme le
+ * blog, rejoint la colonne qui la précède. Le menu reste la seule source.
  */
 export type FooterColumn = {
   readonly title: string;
   readonly links: readonly NavLink[];
 };
 
+export function navColumns(nav: readonly NavLink[]): FooterColumn[] {
+  const columns: { title: string; links: NavLink[] }[] = [];
+  for (const entry of nav) {
+    if (entry.children) {
+      columns.push({ title: entry.label, links: [...entry.children] });
+    } else {
+      columns.at(-1)?.links.push(entry);
+    }
+  }
+  return columns;
+}
+
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
-  {
-    title: 'Ressources',
-    links: [
-      { href: '/guide', label: 'Guide d’utilisation' },
-      { href: '/centre-aide', label: 'Centre d’aide' },
-      { href: '/a-propos#contact', label: 'Contact' },
-    ],
-  },
+  ...navColumns(MAIN_NAV),
   {
     title: 'Légal',
     links: [
@@ -148,9 +189,8 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
 export const APP_DOC_LINKS = {
   guide: '/guide',
   help: '/centre-aide',
-  resources: '/ressources',
   about: '/a-propos',
-  contact: '/a-propos#contact',
+  contact: '/contact',
   legal: '/informations-legales/mentions-legales',
   privacy: '/informations-legales/confidentialite',
   terms: '/informations-legales/conditions-generales',
