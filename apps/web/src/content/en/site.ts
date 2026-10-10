@@ -2,6 +2,7 @@ import {
   type FooterColumn,
   type NavLink,
   SIGNUP_URL,
+  navColumns,
   whatsappUrl,
 } from '../site';
 
@@ -15,10 +16,43 @@ import {
 export const SITE_DESCRIPTION = 'Management software for laying hen farms.';
 
 export const MAIN_NAV: readonly NavLink[] = [
-  { href: '/fonctionnalites', label: 'Features' },
-  { href: '/tarifs', label: 'Pricing' },
-  { href: '/ressources', label: 'Resources' },
-  { href: '/a-propos', label: 'About' },
+  {
+    href: '/decouvrir',
+    label: 'Discover Wousson',
+    children: [
+      {
+        href: '/fonctionnalites',
+        label: 'Features',
+      },
+      {
+        href: '/tarifs',
+        label: 'Pricing',
+      },
+      {
+        href: '/a-propos',
+        label: 'About',
+      },
+      {
+        href: '/contact',
+        label: 'Contact',
+      },
+    ],
+  },
+  {
+    href: '/ressources',
+    label: 'Resources',
+    children: [
+      {
+        href: '/guide',
+        label: 'User guide',
+      },
+      {
+        href: '/centre-aide',
+        label: 'Help centre',
+      },
+    ],
+  },
+  { href: '/blog', label: 'Blog' },
 ];
 
 export const TRIAL_URL = SIGNUP_URL;
@@ -28,14 +62,7 @@ export const WHATSAPP_URL = whatsappUrl(
 );
 
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
-  {
-    title: 'Resources',
-    links: [
-      { href: '/guide', label: 'User guide' },
-      { href: '/centre-aide', label: 'Help centre' },
-      { href: '/a-propos#contact', label: 'Contact' },
-    ],
-  },
+  ...navColumns(MAIN_NAV),
   {
     title: 'Legal',
     links: [

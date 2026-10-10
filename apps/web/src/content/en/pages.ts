@@ -13,39 +13,123 @@ export const PAGES: PageTexts = {
     footerWhatsapp: 'Message us on WhatsApp',
     publishedBy: 'published by',
     breadcrumb: 'Breadcrumb',
-    labelled: (label, title) => `${label}: ${title}`,
     inGuide: 'In the guide',
     pending: 'To be provided',
     languageName: 'English',
     languageSwitch: 'Language',
     siteTitle: 'Wousson: management software for laying hen farms',
     ogLocale: 'en_GB',
+    ctaTry: (days) => `Try it for ${days} days`,
   },
 
   home: {
     meta: {
       title: 'Wousson: management software for laying hen farms',
       description:
-        'Track the flock, egg production, stock and margins of your laying ' +
-        'hen farm. The production cost per tray and the net margin in less ' +
-        'than three clicks.',
+        'Run your laying hen farm: flock, laying, stock, expenses, sales ' +
+        'and margins in one place.',
     },
-    heroTitle: 'Know what your farm produces, and what it earns you',
+    heroTitle: 'Run your poultry farm. Master your numbers at last.',
     heroLead:
-      'Wousson follows a laying hen farm day by day: the flock, the eggs, ' +
-      'the stock and the money. The real production cost per tray and the ' +
-      'net margin are less than three clicks away.',
-    heroDevices: 'One app for the phone, the tablet and the computer.',
-    seeFeatures: 'Explore the features',
-    trackTitle: 'What Wousson covers',
-    trackLead: 'Five areas out of seven, from the flock to the margin.',
-    ctaTitle: 'Get started with Wousson',
-    ctaBody:
-      'Create your account and your farm in a few minutes, then invite ' +
-      'your team. Fourteen-day trial, no card required. The guide then ' +
-      'explains every screen, role by role.',
-    ctaTry: 'Create my account',
-    ctaResources: 'Getting started guide',
+      'Laying, stock, expenses and sales in one place. Your team records ' +
+      'in the field, you see what each farm produces and earns.',
+    seeFeatures: 'See the features',
+    problemTitle: 'The farm runs, its numbers far less so',
+    problemLead:
+      'The work gets done every day. It is the record of it that gets lost.',
+    problems: [
+      {
+        title: 'Stock poorly tracked',
+        body: 'You find out feed is short the day the last bag is opened.',
+      },
+      {
+        title: 'Forgotten collections',
+        body:
+          'A day written on a scrap of paper, then lost. The month no longer ' +
+          'adds up.',
+      },
+      {
+        title: 'Scattered expenses',
+        body: 'Receipts in a pocket, purchases from memory, nothing in one place.',
+      },
+      {
+        title: 'Profitability that is hard to work out',
+        body:
+          'At the end of the month, nobody can say what a tray cost or what ' +
+          'the farm earned.',
+      },
+    ],
+    solutionTitle: 'Six areas, from collection to margin',
+    solutionLead:
+      'Wousson follows what the farm already does, and works out the rest.',
+    domains: [
+      {
+        slug: 'cheptel',
+        body:
+          'Arrivals, deaths, culls and moves into lay are recorded day by ' +
+          'day. The chick and laying hen headcount follows.',
+      },
+      {
+        slug: 'production',
+        body:
+          'The day’s collection is entered in trays and single eggs, with ' +
+          'broken or dirty eggs.',
+      },
+      {
+        slug: 'aliment-stocks',
+        body:
+          'Every feed delivery and issue is recorded. The remaining stock is ' +
+          'shown before you enter it.',
+      },
+      {
+        slug: 'depenses-ventes',
+        body:
+          'Sales and expenses entered on the day they happen, and what is ' +
+          'still to be collected, customer by customer.',
+      },
+      {
+        slug: 'pieces',
+        body:
+          'Invoice, receipt, goods-in and goods-out slips, numbered and ' +
+          'printed from the transaction that produces them.',
+      },
+      {
+        slug: 'indicateurs',
+        body:
+          'The cost of a tray and the net margin, for the day, the month or ' +
+          'the year, in less than three clicks.',
+      },
+    ],
+    resultsTitle: 'What you gain',
+    results: [
+      {
+        title: 'A reliable history',
+        body:
+          'Compare a day, a month or a year with the previous one, on ' +
+          'figures nobody copied by hand.',
+      },
+      {
+        title: 'Purchases planned ahead',
+        body:
+          'An alert warns you when a stock falls below its threshold: you ' +
+          'order before running out.',
+      },
+      {
+        title: 'Better-informed decisions',
+        body: 'Spot the months when the margin rises or falls, and what moved it.',
+      },
+      {
+        title: 'Several farms, without travelling',
+        body:
+          'Each team member records their own part. You follow all your ' +
+          'farms without calling them one by one.',
+      },
+    ],
+    ctaTitle: 'Ready to see your numbers clearly?',
+    ctaBody: (trialDays) =>
+      `Ask us your questions on WhatsApp, or try Wousson for ${trialDays} ` +
+      `days with no card required.`,
+    ctaWhatsapp: 'Contact us on WhatsApp',
   },
 
   features: {
@@ -57,122 +141,20 @@ export const PAGES: PageTexts = {
         'actually tracks.',
     },
     lead:
-      'Seven areas, in the order of a farm’s day: the flock first, what it ' +
+      'Six areas, in the order of a farm’s day: the flock first, what it ' +
       'produces, what it eats, then the money.',
-    trackTitle: 'What you track',
-    count: (n) => `${n} features`,
-    doTitle: 'What you do',
-    rulesTitle: 'The rules Wousson applies',
-    rulesLead: 'An entry that breaks them is refused, with the reason.',
-    nextDomain: 'Next area',
-    notFound: 'Area not found',
-  },
-
-  resources: {
-    meta: {
-      title: 'Resources',
-      description:
-        'The user guide to learn Wousson, the help centre to get unstuck.',
-    },
-    lead: 'How to use Wousson: two documents, two uses.',
-    guideTagline: (n) => `${n} walkthroughs to master Wousson, step by step.`,
-    guideDescription:
-      'From the first screen to day-to-day operations, each walkthrough ' +
-      'guides you according to your role: farm manager or supervisor.',
-    guideAction: 'Start the guide',
-    helpTagline: 'An answer when something does not work as expected.',
-    helpDescription: (n) =>
-      `Find ${n} answers to common situations: a refused action, an ` +
-      'empty screen, a wrong amount or an entry problem.',
-    helpAction: 'Open the help centre',
-    beginnerTitle: 'Just getting started?',
-    beginnerBody: [
-      'Begin with ',
-      'Getting started',
-      ', then choose the walkthrough for your role.',
-    ],
-    beginnerAction: 'Getting started',
-    stuckTitle: 'Running into a problem?',
-    stuckBody:
-      'Check the Help centre first. If it does not cover your situation, ' +
-      'contact us directly.',
   },
 
   about: {
     meta: {
       title: 'About',
       description:
-        'Why Wousson exists, what we believe, what we guarantee, and how ' +
-        'to reach us.',
+        'Why Wousson exists, what we guarantee, and how to reach us.',
     },
     title: 'About Wousson',
     lead:
       'Wousson exists so that a laying hen farmer knows, every day, what ' +
       'the farm produces and what it earns.',
-    storyTitle: 'Why Wousson',
-    story: [
-      'On many farms, the egg collection goes into a notebook, feed ' +
-        'purchases onto receipts, sales into memory. Every day is recorded, ' +
-        'but nobody sees the whole picture.',
-      'At the end of the month, the simplest question has no answer: what ' +
-        'did a tray cost me, and how much did I really earn?',
-      'A spreadsheet helps for a while. Then it has to be kept up to date, ' +
-        'shared, and the right version found again. And a broken formula ' +
-        'warns nobody.',
-      'Wousson follows what the farm already does: count the eggs, record ' +
-        'the losses, hand out feed, sell, pay. From those actions, it ' +
-        'calculates the rest.',
-    ],
-    fieldTitle: 'Built for the life of a farm',
-    field: [
-      {
-        title: 'Several people, clear roles',
-        body:
-          'The farm manager records the day, the supervisor follows the ' +
-          'results of all their farms.',
-      },
-      {
-        title: 'Entry that matches the field',
-        body: 'Eggs are counted in trays of 30, then one by one.',
-      },
-      {
-        title: 'A notebook you can catch up on',
-        body: 'A forgotten day can be entered later, even months later.',
-      },
-      {
-        title: 'A network that drops',
-        body: 'The app says so at once, instead of pretending it has saved.',
-      },
-      {
-        title: 'Phone, tablet or computer',
-        body: 'One app, the same figures everywhere.',
-      },
-    ],
-    beliefsTitle: 'What we believe',
-    beliefs: [
-      {
-        title: 'The farm belongs to the farmer, and so do its figures',
-        body: 'What you record serves your farm, and nothing else.',
-      },
-      {
-        title: 'A wrong figure is worse than no figure',
-        body:
-          'A decision made on a wrong margin is expensive. Wousson refuses ' +
-          'an inconsistent entry rather than accepting it silently.',
-      },
-      {
-        title: 'Simple first',
-        body:
-          'One screen too many is a screen nobody opens. Each entry takes ' +
-          'only a few steps.',
-      },
-      {
-        title: 'Cost per tray above all',
-        body:
-          'Knowing what a tray costs is knowing what to sell it for. The ' +
-          'cost per tray and the net margin are less than three clicks away.',
-      },
-    ],
     whoTitle: 'Who we are',
     who: (publisher) => [
       `Wousson is designed and published by ${publisher}.`,
@@ -187,21 +169,22 @@ export const PAGES: PageTexts = {
       {
         title: 'Your data stays yours',
         body:
-          'Each organisation only sees its own farms. The Wousson team has ' +
+          'What you record serves your farm, and nothing else. Each ' +
+          'organisation only sees its own farms, and the Wousson team has ' +
           'no access to your collections, your sales or your margins.',
       },
       {
-        title: 'Figures recalculated, never retyped',
+        title: 'A right figure, or no figure',
         body:
-          'The headcount, the laying rate, the cost per tray and the margin ' +
-          'are recalculated from what your team recorded. Nobody edits them ' +
-          'by hand.',
+          'Wousson refuses an inconsistent entry rather than accepting it ' +
+          'silently. Figures are rebuilt from what your team recorded: ' +
+          'nobody retypes them.',
       },
       {
-        title: 'No network, no false save',
+        title: 'Simple first',
         body:
-          'Without a connection, the app says so clearly and saves nothing. ' +
-          'You always know what has been saved.',
+          'One screen too many is a screen nobody opens. Each entry takes ' +
+          'only a few steps.',
       },
       {
         title: 'Your data stays readable',
@@ -209,30 +192,24 @@ export const PAGES: PageTexts = {
           'If the subscription stops, only data entry stops. Everything you ' +
           'recorded stays readable.',
       },
-      {
-        title: 'A person answers you',
-        body:
-          'A question, a blocker: you write on WhatsApp, and someone from ' +
-          'the team answers.',
-      },
     ],
-    contactTitle: 'Contact us',
+  },
+
+  contact: {
+    meta: {
+      title: 'Contact',
+      description:
+        'A question before you start, a blocker, a payment: write to the ' +
+        'Wousson team on WhatsApp or by email.',
+    },
+    title: 'Contact us',
+    lead: 'Someone from the team answers you.',
     whatsappTitle: 'WhatsApp',
-    whatsappBody:
-      'The fastest way. It is also where subscription and payment ' +
-      'questions are handled.',
+    whatsappBody: 'The fastest way, subscription included.',
     emailTitle: 'Email',
-    emailBody: 'For a written request or a document to send us.',
+    emailBody: 'For a document or a written request.',
     usersTitle: 'You already use Wousson',
-    usersBody:
-      'The help centre answers the situations that come up again and ' +
-      'again: a refused entry, an empty screen, an amount that does not ' +
-      'match.',
-    ctaTitle: 'Try Wousson on your farm',
-    ctaBody: (days) =>
-      `${days}-day trial, no card required. Record your first collections ` +
-      'and read your first indicators.',
-    ctaPricing: 'See pricing',
+    usersBody: 'Answers to the most common blockers.',
   },
 
   pricing: {
@@ -259,13 +236,13 @@ export const PAGES: PageTexts = {
       'indicators. No card is required.',
     paymentTitle: 'Payment',
     paymentBody:
-      'By Orange Money or bank transfer. At the end of the trial, message ' +
+      'By mobile money or bank transfer. At the end of the trial, message ' +
       'us on WhatsApp: the subscription is extended as soon as payment ' +
       'arrives.',
     endTitle: 'If you do not pay',
     endBody: 'Your data stays readable. Only data entry stops, until payment.',
     cta: 'Start the trial',
-    question: 'Ask a question',
+    demo: 'Try the demo',
   },
 
   guide: {
@@ -280,7 +257,6 @@ export const PAGES: PageTexts = {
       'Thirteen walkthroughs, each taken from the first screen to the ' +
       'result.',
     audiences: {
-      all: { label: 'Everyone', intro: 'Read this first, whatever your role.' },
       manager: {
         label: 'Farm manager',
         intro: 'A farm’s day: collection, deaths, stock, sales and expenses.',
@@ -317,21 +293,22 @@ export const PAGES: PageTexts = {
     notFound: 'Topic not found',
   },
 
-  legal: {
+  blog: {
     meta: {
-      title: 'Legal information',
+      title: 'Blog',
       description:
-        'Legal notice, privacy policy, terms of use and cookie policy of ' +
-        'Wousson, published by Badiar Tech.',
+        'Articles for laying hen farmers: the collection, the flock, and ' +
+        'what a tray earns you.',
     },
-    title: 'Legal information',
-    lead: (name, place) =>
-      `Wousson is published by ${name}, a private company based in ${place}.`,
-    pending: (items) =>
-      `Some information has yet to be provided by the publisher: ${items}. ` +
-      'It is flagged in the documents concerned.',
-    articles: (n) => `${n} sections`,
-    questions: 'For any question:',
+    title: 'Blog',
+    lead: 'Short articles to help you run your laying hen farm.',
+    dateLocale: 'en-GB',
+    published: (date) => `Published on ${date}`,
+    otherArticles: 'All articles',
+    notFound: 'Article not found',
+  },
+
+  legal: {
     updated: 'Last updated:',
     dateLocale: 'en-GB',
     others: 'Other documents',

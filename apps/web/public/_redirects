@@ -1,0 +1,71 @@
+# Redirections Cloudflare Pages du site public.
+#
+# Comme `_headers`, ce fichier ne peut pas venir de Next sous
+# `output: export` : `next build` copie `public/` dans `out/`.
+#
+# La page Ressources n existe plus : le menu du haut la remplace. Les
+# applications deja installees ouvrent encore `/ressources` depuis
+# « Aide et support » ; elles arrivent sur le centre d aide, qui renvoie
+# au guide.
+/ressources        /centre-aide/     301
+/ressources/       /centre-aide/     301
+/en/ressources     /en/centre-aide/  301
+/en/ressources/    /en/centre-aide/  301
+
+# La page qui listait les quatre documents legaux n existe plus : le pied
+# de page mene directement a chacun.
+/informations-legales        /informations-legales/mentions-legales/     301
+/informations-legales/       /informations-legales/mentions-legales/     301
+/en/informations-legales     /en/informations-legales/mentions-legales/  301
+/en/informations-legales/    /en/informations-legales/mentions-legales/  301
+
+# Les pages de domaine n existent plus : tout est decrit sur la page
+# Fonctionnalites, un bloc par domaine. Chaque ancienne page mene a son bloc.
+/fonctionnalites/cheptel                   /fonctionnalites/#cheptel          301
+/fonctionnalites/cheptel/                  /fonctionnalites/#cheptel          301
+/en/fonctionnalites/cheptel                /en/fonctionnalites/#cheptel       301
+/en/fonctionnalites/cheptel/               /en/fonctionnalites/#cheptel       301
+/fonctionnalites/production                /fonctionnalites/#production       301
+/fonctionnalites/production/               /fonctionnalites/#production       301
+/en/fonctionnalites/production             /en/fonctionnalites/#production    301
+/en/fonctionnalites/production/            /en/fonctionnalites/#production    301
+/fonctionnalites/aliment-stocks            /fonctionnalites/#aliment-stocks   301
+/fonctionnalites/aliment-stocks/           /fonctionnalites/#aliment-stocks   301
+/en/fonctionnalites/aliment-stocks         /en/fonctionnalites/#aliment-stocks 301
+/en/fonctionnalites/aliment-stocks/        /en/fonctionnalites/#aliment-stocks 301
+/fonctionnalites/depenses-ventes           /fonctionnalites/#depenses-ventes  301
+/fonctionnalites/depenses-ventes/          /fonctionnalites/#depenses-ventes  301
+/en/fonctionnalites/depenses-ventes        /en/fonctionnalites/#depenses-ventes 301
+/en/fonctionnalites/depenses-ventes/       /en/fonctionnalites/#depenses-ventes 301
+/fonctionnalites/creances                  /fonctionnalites/#depenses-ventes         301
+/fonctionnalites/creances/                 /fonctionnalites/#depenses-ventes         301
+/en/fonctionnalites/creances               /en/fonctionnalites/#depenses-ventes      301
+/en/fonctionnalites/creances/              /en/fonctionnalites/#depenses-ventes      301
+/fonctionnalites/pieces                    /fonctionnalites/#pieces           301
+/fonctionnalites/pieces/                   /fonctionnalites/#pieces           301
+/en/fonctionnalites/pieces                 /en/fonctionnalites/#pieces        301
+/en/fonctionnalites/pieces/                /en/fonctionnalites/#pieces        301
+/fonctionnalites/indicateurs               /fonctionnalites/#indicateurs      301
+/fonctionnalites/indicateurs/              /fonctionnalites/#indicateurs      301
+/en/fonctionnalites/indicateurs            /en/fonctionnalites/#indicateurs   301
+/en/fonctionnalites/indicateurs/           /en/fonctionnalites/#indicateurs   301
+
+# Parcours retires du guide : Bien demarrer, Se reperer.
+/guide/bien-demarrer                       /guide/                            301
+/guide/bien-demarrer/                      /guide/                            301
+/en/guide/bien-demarrer                    /en/guide/                         301
+/en/guide/bien-demarrer/                   /en/guide/                         301
+/guide/tableau-de-bord                     /guide/                            301
+/guide/tableau-de-bord/                    /guide/                            301
+/en/guide/tableau-de-bord                  /en/guide/                         301
+/en/guide/tableau-de-bord/                 /en/guide/                         301
+
+# Pages fusionnees : Indicateurs dans Finances, Compte dans Connexion.
+/guide/consulter-les-indicateurs           /guide/comprendre-les-finances/    301
+/guide/consulter-les-indicateurs/          /guide/comprendre-les-finances/    301
+/en/guide/consulter-les-indicateurs        /en/guide/comprendre-les-finances/ 301
+/en/guide/consulter-les-indicateurs/       /en/guide/comprendre-les-finances/ 301
+/centre-aide/compte                        /centre-aide/connexion/            301
+/centre-aide/compte/                       /centre-aide/connexion/            301
+/en/centre-aide/compte                     /en/centre-aide/connexion/         301
+/en/centre-aide/compte/                    /en/centre-aide/connexion/         301

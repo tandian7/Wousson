@@ -11,12 +11,14 @@
 
 import type { Locale } from '@/i18n/locale';
 
+import type { BlogArticle } from './blog';
+import * as frBlog from './blog';
+import * as enBlog from './en/blog';
 import * as enFeatures from './en/features';
 import * as enGuide from './en/guide';
 import * as enHelp from './en/help';
 import * as enLegal from './en/legal';
 import * as enPages from './en/pages';
-import * as enScreens from './en/screens';
 import * as enSite from './en/site';
 import * as frFeatures from './features';
 import type { FeatureGroup } from './features';
@@ -28,8 +30,6 @@ import * as frLegal from './legal';
 import type { LegalDocument } from './legal';
 import * as frPages from './pages';
 import type { PageTexts } from './pages';
-import type { ScreenSet } from './screens';
-import * as frScreens from './screens';
 import type { FooterColumn, NavLink } from './site';
 import * as frSite from './site';
 
@@ -43,8 +43,7 @@ export type SiteContent = {
   readonly guideJourneys: readonly GuideJourney[];
   readonly helpCategories: readonly HelpCategory[];
   readonly legalDocuments: readonly LegalDocument[];
-  readonly publisherPlace: string;
-  readonly screenshots: ScreenSet;
+  readonly blogArticles: readonly BlogArticle[];
   readonly pages: PageTexts;
 };
 
@@ -59,8 +58,7 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     guideJourneys: frGuide.GUIDE_JOURNEYS,
     helpCategories: frHelp.HELP_CATEGORIES,
     legalDocuments: frLegal.LEGAL_DOCUMENTS,
-    publisherPlace: frLegal.PUBLISHER.place,
-    screenshots: frScreens.SCREENSHOTS,
+    blogArticles: frBlog.BLOG_ARTICLES,
     pages: frPages.PAGES,
   },
   en: {
@@ -73,8 +71,7 @@ const CONTENT: Readonly<Record<Locale, SiteContent>> = {
     guideJourneys: enGuide.GUIDE_JOURNEYS,
     helpCategories: enHelp.HELP_CATEGORIES,
     legalDocuments: enLegal.LEGAL_DOCUMENTS,
-    publisherPlace: enLegal.PUBLISHER_PLACE,
-    screenshots: enScreens.SCREENSHOTS,
+    blogArticles: enBlog.BLOG_ARTICLES,
     pages: enPages.PAGES,
   },
 };
@@ -91,15 +88,6 @@ export function languageNames(): Readonly<Record<Locale, string>> {
   };
 }
 
-/** Les domaines qui ont leur propre page. */
-export function featurePages(c: SiteContent): readonly FeatureGroup[] {
-  return c.featureGroups.filter((group) => group.page !== undefined);
-}
-
-export function findFeatureGroup(c: SiteContent, slug: string) {
-  return c.featureGroups.find((group) => group.slug === slug);
-}
-
 export function findGuideJourney(c: SiteContent, slug: string) {
   return c.guideJourneys.find((journey) => journey.slug === slug);
 }
@@ -108,21 +96,12 @@ export function findHelpCategory(c: SiteContent, slug: string) {
   return c.helpCategories.find((category) => category.slug === slug);
 }
 
-export function findLegalDocument(c: SiteContent, slug: string) {
-  return c.legalDocuments.find((doc) => doc.slug === slug);
+export function findBlogArticle(c: SiteContent, slug: string) {
+  return c.blogArticles.find((article) => article.slug === slug);
 }
 
-/** Les faits juridiques que l’éditeur n’a pas encore communiqués. */
-export function legalPending(c: SiteContent): readonly string[] {
-  return c.legalDocuments.flatMap((doc) =>
-    doc.articles.flatMap((article) =>
-      article.blocks.flatMap((block) =>
-        block.kind === 'facts'
-          ? block.items.filter((i) => i.value === null).map((i) => i.term)
-          : [],
-      ),
-    ),
-  );
+export function findLegalDocument(c: SiteContent, slug: string) {
+  return c.legalDocuments.find((doc) => doc.slug === slug);
 }
 
 /**
@@ -146,13 +125,8 @@ function checkParity(): void {
   const en = CONTENT.en;
   same(
     'domaines',
-    fr.featureGroups.map((g) => `${g.slug}${g.page ? '+page' : ''}`),
-    en.featureGroups.map((g) => `${g.slug}${g.page ? '+page' : ''}`),
-  );
-  same(
-    'fonctionnalités',
-    fr.featureGroups.flatMap((g) => g.features.map((f) => f.slug)),
-    en.featureGroups.flatMap((g) => g.features.map((f) => f.slug)),
+    fr.featureGroups.map((g) => g.slug),
+    en.featureGroups.map((g) => g.slug),
   );
   same(
     'parcours',
@@ -171,6 +145,11 @@ function checkParity(): void {
     ]),
   );
   same(
+    'articles du blog',
+    fr.blogArticles.map((a) => `${a.slug}:${a.published}`),
+    en.blogArticles.map((a) => `${a.slug}:${a.published}`),
+  );
+  same(
     'documents',
     fr.legalDocuments.map((d) => `${d.slug}:${d.articles.length}`),
     en.legalDocuments.map((d) => `${d.slug}:${d.articles.length}`),
@@ -184,9 +163,6 @@ function checkParity(): void {
     }
     if (related.help && !findHelpCategory(fr, related.help)) {
       errors.push(`GUIDE_RELATED : rubrique inconnue ${related.help}`);
-    }
-    if (related.feature && !findFeatureGroup(fr, related.feature)?.page) {
-      errors.push(`GUIDE_RELATED : domaine sans page ${related.feature}`);
     }
   }
 

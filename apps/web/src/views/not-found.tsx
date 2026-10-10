@@ -22,7 +22,7 @@ export function NotFoundContent() {
         const l = (path: string) => localePath(locale, path);
 
         return (
-          <Section key={locale} tone={index > 0 ? 'tinted' : 'plain'}>
+          <Section key={locale} divided={index > 0}>
             <div lang={locale}>
               <SectionHeading
                 as={index === 0 ? 'h1' : 'h2'}

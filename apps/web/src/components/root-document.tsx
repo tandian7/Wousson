@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
-import { Motion, REVEAL_BOOTSTRAP } from '@/components/motion';
+import { Motion } from '@/components/motion';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { content } from '@/content';
@@ -77,16 +77,7 @@ export function RootDocument({
   const t = content(locale).pages.chrome;
 
   return (
-    // `suppressHydrationWarning` : le script d’amorçage ajoute une classe
-    // à <html> avant que React ne l’hydrate.
-    <html lang={locale} className={jakarta.variable} suppressHydrationWarning>
-      {/* La règle vise le routeur `pages/`. Ici, `<head>` est la seule place
-          d’un script qui doit s’exécuter avant le premier affichage :
-          `next/script` le différerait jusqu’à l’hydratation. */}
-      {/* eslint-disable-next-line @next/next/no-head-element */}
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: REVEAL_BOOTSTRAP }} />
-      </head>
+    <html lang={locale} className={jakarta.variable}>
       <body className="flex min-h-screen flex-col antialiased">
         {/*
           Le lien d’évitement précède tout : au clavier, on ne traverse pas

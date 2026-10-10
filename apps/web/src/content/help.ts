@@ -31,17 +31,31 @@ export type HelpCategory = {
 export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'connexion',
-    title: 'Connexion et accès',
-    summary: 'Se connecter, retrouver son mot de passe, comprendre un refus.',
+    title: 'Connexion et compte',
+    summary:
+      'Créer son compte, se connecter, retrouver son mot de passe, modifier ' +
+      'son profil.',
     articles: [
+      {
+        slug: 'creer-un-compte',
+        question: 'Je n’ai pas encore de compte',
+        answer: [
+          'Depuis le site, « Essayer Wousson » : vous créez vous-même votre ' +
+            'compte et votre organisation, avec quatorze jours d’essai sans ' +
+            'carte bancaire.',
+          'Si votre responsable vous a invité, ouvrez plutôt le lien de ' +
+            'l’invitation : il vous rattache à son organisation.',
+        ],
+      },
       {
         slug: 'mot-de-passe-oublie',
         question: 'J’ai oublié mon mot de passe',
         answer: [
           'Depuis l’écran de connexion, demandez la réinitialisation. Un ' +
-            'lien vous est envoyé à votre adresse de connexion ; il ouvre ' +
-            'directement l’écran de choix d’un nouveau mot de passe.',
-          'Le mot de passe actuel ne vous est pas demandé.',
+            'lien part vers votre adresse de connexion ; il ouvre une page ' +
+            'où choisir un nouveau mot de passe.',
+          'Le lien ne vous connecte pas : revenez à l’écran de connexion et ' +
+            'entrez le nouveau mot de passe.',
         ],
       },
       {
@@ -59,18 +73,11 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'Mon compte affiche « aucun accès »',
         answer: [
           'Votre compte existe mais a été suspendu ou désactivé. Votre ' +
-            'historique de saisies est conservé, et une réactivation vous rend ' +
-            'vos accès.',
+            'historique de saisies est conservé, et une réactivation vous ' +
+            'rend vos accès.',
           'Contactez le responsable de votre organisation.',
         ],
       },
-    ],
-  },
-  {
-    slug: 'compte',
-    title: 'Gestion du compte',
-    summary: 'Nom, téléphone, adresse de connexion, mot de passe.',
-    articles: [
       {
         slug: 'changer-adresse',
         question: 'Comment changer mon adresse de connexion',
@@ -82,15 +89,15 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
             'la connexion se fait toujours avec l’ancienne.',
           'Le lien reçu ne vous connecte pas : il ne fait que valider le ' +
             'changement. Vos données, votre rôle et vos accès restent les ' +
-            'mêmes ; seule l’adresse de connexion change.',
+            'mêmes.',
         ],
       },
       {
         slug: 'modifier-profil',
         question: 'Comment modifier mon nom ou mon téléphone',
         answer: [
-          'Paramètres, rubrique Profil. Ce nom identifie ' +
-            'vos saisies auprès des autres membres de votre organisation.',
+          'Paramètres, rubrique Mon profil. Ce nom identifie vos saisies ' +
+            'auprès des autres membres de votre organisation.',
         ],
       },
     ],
@@ -98,12 +105,21 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'organisation',
     title: 'Organisation et fermes',
-    summary: 'Ouvrir une ferme, la fermer, changer son nom.',
+    summary: 'Ouvrir une ferme, la renommer, la fermer.',
     articles: [
       {
         slug: 'ouvrir-ferme',
         question: 'Comment ouvrir une nouvelle ferme',
-        answer: ['L’ouverture d’une ferme se fait avec Wousson.'],
+        answer: [
+          'Écrivez-nous. Wousson met la ferme en service, avec son effectif ' +
+            'de départ et ses membres, pour qu’elle ne fausse pas vos ' +
+            'chiffres dès sa création.',
+        ],
+      },
+      {
+        slug: 'renommer-ferme',
+        question: 'Comment renommer une ferme ou changer son adresse',
+        answer: ['Le responsable le fait depuis l’écran Fermes.'],
       },
       {
         slug: 'fermer-ferme',
@@ -120,34 +136,46 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'cheptel',
     title: 'Cheptel et mortalité',
-    summary: 'Effectif, arrivages, transferts, déclarations de mortalité.',
+    summary: 'Effectif, poussins et pondeuses, mortalités.',
     articles: [
       {
         slug: 'effectif-faux',
         question: 'L’effectif affiché ne correspond pas à mon comptage',
         answer: [
           'L’effectif n’est pas un nombre saisi : il se refait depuis les ' +
-            'mouvements enregistrés.',
-          'Un écart signifie donc qu’un événement manque ou qu’un événement ' +
-            'est en trop. Parcourez les mouvements d’entrée et de sortie de ' +
-            'l’onglet Effectif pour trouver lequel.',
+            'mouvements enregistrés, séparément pour les poussins et pour ' +
+            'les pondeuses.',
+          'Un écart signifie qu’un événement manque, qu’un événement est en ' +
+            'trop, ou qu’une mise en ponte n’a pas été enregistrée. ' +
+            'Parcourez les mouvements d’entrée et de sortie de l’onglet ' +
+            'Cheptel pour trouver lequel.',
         ],
       },
       {
         slug: 'mortalite-refusee',
         question: 'Ma déclaration de mortalité est refusée',
         answer: [
-          'On ne peut pas déclarer plus de poules mortes qu’il n’y en a de ' +
-            'présentes. Si le compte bloque, c’est que l’effectif ' +
-            'enregistré est plus bas que ce que vous comptez : un arrivage ' +
-            'manque peut-être.',
+          'On ne peut pas déclarer plus de bêtes mortes qu’il n’y en a de ' +
+            'présentes dans la catégorie choisie.',
+          'Vérifiez d’abord la catégorie, poussins ou pondeuses. Si elle est ' +
+            'juste, un arrivage ou une mise en ponte manque peut-être.',
+        ],
+      },
+      {
+        slug: 'effacer-mortalite',
+        question: 'J’ai déclaré une mortalité par erreur',
+        answer: [
+          'Elle s’efface depuis l’écran Mortalités, tant que son mois est ' +
+            'ouvert : par qui porte le bloc Collecte et cheptel, ou par le ' +
+            'responsable.',
+          'L’effacement reste tracé : ce qui a été effacé, par qui et quand.',
         ],
       },
     ],
   },
   {
     slug: 'collecte',
-    title: 'Collecte et production',
+    title: 'Collecte et ponte',
     summary: 'Saisie quotidienne, rattrapage, corrections.',
     articles: [
       {
@@ -163,7 +191,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'journee-oubliee',
         question: 'J’ai oublié de saisir hier',
         answer: [
-          'Choisissez la date d’hier dans le sélecteur : une journée ' +
+          'Dans la saisie, « Changer » puis la date d’hier : une journée ' +
             'manquée reste rattrapable, quelle que soit sa date.',
           'Seules deux dates sont refusées : une date future, et une date ' +
             'dans un mois déjà clôturé.',
@@ -171,11 +199,13 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       },
       {
         slug: 'qui-corrige',
-        question: 'Qui peut corriger une collecte',
+        question: 'Qui peut corriger ou effacer une collecte',
         answer: [
-          'Un gestionnaire de la ferme. Le responsable lit la collecte, il ' +
-            'ne peut pas réécrire ses chiffres.',
-          'Chaque collecte garde le nom de celui qui l’a saisie.',
+          'Celui qui porte le bloc Collecte et cheptel la corrige ou ' +
+            'l’efface, tant que son mois est ouvert. Le responsable peut ' +
+            'l’effacer même sans ce bloc.',
+          'Chaque collecte garde le nom de celui qui l’a saisie, et un ' +
+            'effacement reste tracé.',
         ],
       },
     ],
@@ -183,7 +213,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'stocks',
     title: 'Aliment et stocks',
-    summary: 'Sorties, réceptions, unités, autonomie.',
+    summary: 'Sorties, livraisons, unités, seuils d’alerte.',
     articles: [
       {
         slug: 'unite-figee',
@@ -197,8 +227,16 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'corriger-mouvement',
         question: 'Comment corriger un mouvement de stock',
         answer: [
-          'Un mouvement ne se modifie pas : il se contre-passe par un ' +
-            'mouvement inverse, et les deux traces restent.',
+          'Un mouvement ne se modifie pas : enregistrez une correction, en ' +
+            'hausse ou en baisse. Les deux traces restent.',
+        ],
+      },
+      {
+        slug: 'seuil-alerte',
+        question: 'Comment être prévenu avant une rupture',
+        answer: [
+          'Donnez un seuil d’alerte à l’article, onglet Stocks. Sous ce ' +
+            'seuil, une alerte vous prévient.',
         ],
       },
     ],
@@ -206,7 +244,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'finances',
     title: 'Ventes, dépenses et finances',
-    summary: 'Montants, créances, marges, devises.',
+    summary: 'Montants, modifications, clôture, devise.',
     articles: [
       {
         slug: 'montant-different',
@@ -219,18 +257,22 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
       },
       {
         slug: 'depense-figee',
-        question: 'Je ne peux plus modifier une dépense',
+        question: 'Je ne peux plus modifier une vente ou une dépense',
         answer: [
-          'Une dépense confirmée est figée.',
-          'Un brouillon, lui, se reprend librement.',
+          'Son mois est clôturé : plus rien n’y change, et un mois clôturé ' +
+            'ne se rouvre pas.',
+          'Tant que le mois est ouvert, une écriture, même confirmée, se ' +
+            'modifie ou s’annule par qui porte le bloc correspondant.',
         ],
       },
       {
-        slug: 'deux-devises',
-        question: 'Pourquoi mes montants ne sont pas additionnés',
+        slug: 'changer-de-devise',
+        question: 'Comment changer de devise',
         answer: [
-          'Deux devises ne s’additionnent pas.',
-          'Chaque devise a son bloc et son total.',
+          'Le responsable la choisit dans Paramètres, rubrique Exploitation, ' +
+            'tant qu’aucun montant n’est enregistré.',
+          'Ensuite, elle ne change plus. Écrivez-nous si vous devez en ' +
+            'changer.',
         ],
       },
     ],
@@ -265,8 +307,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'piece-introuvable',
         question: 'Je ne vois pas le bouton d’impression',
         answer: [
-          'L’émission est réservée au gestionnaire. Le responsable lit les ' +
-            'écritures, il n’en émet pas les pièces.',
+          'Émettre une facture ou un reçu demande le bloc Ventes et ' +
+            'encaissements ; un bon d’entrée ou de sortie, le bloc Aliment ' +
+            'et stocks.',
           'Sur une vente, vérifiez aussi qu’elle est confirmée : un ' +
             'brouillon n’a pas de pièce.',
         ],
@@ -276,7 +319,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'utilisateurs',
     title: 'Utilisateurs et permissions',
-    summary: 'Inviter, rattacher, changer un rôle, désactiver.',
+    summary: 'Inviter, attribuer des gestes, désactiver.',
     articles: [
       {
         slug: 'invitation-refusee',
@@ -295,8 +338,16 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           'L’invitation existe même quand le courriel ne part pas. Le lien ' +
             'reste affiché après l’envoi : copiez-le et transmettez-le par ' +
             'le moyen que vous voulez.',
-          'Un quota de courriels peut être atteint temporairement ; le lien ' +
-            'fonctionne dans tous les cas.',
+        ],
+      },
+      {
+        slug: 'membre-sans-saisie',
+        question: 'Un membre ne peut rien saisir',
+        answer: [
+          'Il lui manque le bloc du geste : Collecte et cheptel, Aliment et ' +
+            'stocks, Ventes et encaissements, ou Dépenses.',
+          'Le responsable l’attribue depuis l’écran Utilisateurs. Sans ' +
+            'aucun bloc, un membre lit tout et ne saisit rien.',
         ],
       },
       {
@@ -313,25 +364,25 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
   {
     slug: 'abonnement',
     title: 'Abonnement et paiement',
-    summary: 'Plan, période, état du paiement.',
+    summary: 'Essai, état de l’abonnement, règlement.',
     articles: [
       {
         slug: 'etat-abonnement',
         question: 'Où voir l’état de mon abonnement',
         answer: [
-          'Paramètres, rubrique Facturation : le plan, la période en cours ' +
-            'et l’état du compte y sont lisibles.',
+          'Paramètres, rubrique Facturation : la période en cours et l’état ' +
+            'du compte y sont lisibles.',
           'Le règlement se fait directement avec Wousson : écrivez-nous sur ' +
-            'WhatsApp, nous vous indiquons comment payer. ' +
-            'La période est prolongée dès réception du paiement.',
+            'WhatsApp, nous vous indiquons comment payer. La période est ' +
+            'prolongée dès réception du paiement.',
         ],
       },
       {
         slug: 'saisie-suspendue',
         question: 'On me dit que la saisie est suspendue',
         answer: [
-          'L’abonnement de votre organisation est échu. Vos chiffres restent ' +
-            'consultables ; seule la saisie est suspendue.',
+          'L’essai ou l’abonnement de votre organisation est échu. Vos ' +
+            'chiffres restent consultables ; seule la saisie est suspendue.',
           'La saisie reprend dès que la période est prolongée. Aucune ' +
             'donnée n’est perdue entre-temps.',
         ],
@@ -348,7 +399,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         question: 'Un écran affiche « indisponible »',
         answer: [
           'Sans réseau, l’application ne peut pas afficher les chiffres, et ' +
-            'le signale.',
+            'le dit. Rien n’est enregistré en silence.',
           'Tirez l’écran vers le bas pour réessayer.',
         ],
       },

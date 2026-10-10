@@ -133,7 +133,7 @@ void main() {
     await tester.tap(find.text('Contact'));
     await tester.pumpAndSettle();
 
-    expect(ouvertes.single.toString(), 'https://wousson.com/a-propos#contact');
+    expect(ouvertes.single.toString(), 'https://wousson.com/contact');
   });
 
   testWidgets('un document légal ouvre sa propre page', (tester) async {
