@@ -145,7 +145,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     const SizedBox(height: WoussonSpacing.lg),
     WoussonButton.primary(
       label: context.l10n.signInButton,
-      trailingIcon: Icons.arrow_forward,
       onPressed: _submit,
       loading: _submitting,
       expanded: true,
@@ -392,12 +391,6 @@ class _TrialCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: WoussonSpacing.sm),
-              const Icon(
-                Icons.arrow_forward,
-                size: 20,
-                color: WoussonColors.white,
               ),
             ],
           ),
