@@ -33,21 +33,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Largeur des deux champs, du bouton et de l'encart d'essai.
+  /// Largeur des deux champs et du bouton.
   List<double> widths(WidgetTester tester) => <double>[
     for (final field in tester.widgetList(find.byType(TextFormField)))
       tester.getSize(find.byWidget(field)).width,
     tester.getSize(find.byType(FilledButton)).width,
-    tester
-        .getSize(
-          find
-              .ancestor(
-                of: find.text('Essayez Wousson gratuitement'),
-                matching: find.byType(InkWell),
-              )
-              .first,
-        )
-        .width,
   ];
 
   for (final locale in const <Locale>[Locale('fr'), Locale('en')]) {
@@ -73,7 +63,7 @@ void main() {
     Size(960, 700),
     Size(390, 800),
   ]) {
-    testWidgets('${size.width.toInt()} px : champs, bouton et essai ont '
+    testWidgets('${size.width.toInt()} px : champs et bouton ont '
         'exactement la même largeur', (tester) async {
       await pump(tester, size, const Locale('fr'));
       expect(widths(tester).toSet(), hasLength(1), reason: '${widths(tester)}');
@@ -116,13 +106,17 @@ void main() {
       'Connectez-vous pour accéder à votre espace.',
       'Se connecter',
       'Mot de passe oublié ?',
-      'ou',
-      'Essayez Wousson gratuitement',
-      'Profitez de 14 jours d’essai sans engagement.',
       'Nouveau sur Wousson ?',
       'Créer un compte',
     ]) {
       expect(find.text(text), findsOneWidget, reason: text);
+    }
+    for (final text in <String>[
+      'Essayez Wousson gratuitement',
+      'Profitez de 14 jours d’essai sans engagement.',
+      'Invité par votre responsable ? Ouvrez le lien reçu par courriel.',
+    ]) {
+      expect(find.text(text), findsNothing, reason: text);
     }
   });
 }

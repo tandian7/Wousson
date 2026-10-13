@@ -82,10 +82,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signInForgotPassword => 'Mot de passe oublié ?';
 
   @override
-  String get signInByInvitation =>
-      'Invité par votre responsable ? Ouvrez le lien reçu par courriel.';
-
-  @override
   String get resetTitle => 'Mot de passe oublié';
 
   @override
@@ -4029,12 +4025,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get signInPrompt => 'Connectez-vous pour accéder à votre espace.';
 
   @override
-  String get signInTrialTitle => 'Essayez Wousson gratuitement';
-
-  @override
-  String get signInTrialBody => 'Profitez de 14 jours d’essai sans engagement.';
-
-  @override
   String get homeHello => 'Bonjour';
 
   @override
@@ -4094,9 +4084,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get signInNewHere => 'Nouveau sur Wousson ?';
-
-  @override
-  String get signInOr => 'ou';
 
   @override
   String get homePeriod => 'Période';

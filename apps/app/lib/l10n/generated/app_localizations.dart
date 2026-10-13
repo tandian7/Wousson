@@ -236,12 +236,6 @@ abstract class AppLocalizations {
   /// **'Mot de passe oublié ?'**
   String get signInForgotPassword;
 
-  /// No description provided for @signInByInvitation.
-  ///
-  /// In fr, this message translates to:
-  /// **'Invité par votre responsable ? Ouvrez le lien reçu par courriel.'**
-  String get signInByInvitation;
-
   /// No description provided for @resetTitle.
   ///
   /// In fr, this message translates to:
@@ -7100,18 +7094,6 @@ abstract class AppLocalizations {
   /// **'Connectez-vous pour accéder à votre espace.'**
   String get signInPrompt;
 
-  /// No description provided for @signInTrialTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Essayez Wousson gratuitement'**
-  String get signInTrialTitle;
-
-  /// No description provided for @signInTrialBody.
-  ///
-  /// In fr, this message translates to:
-  /// **'Profitez de 14 jours d’essai sans engagement.'**
-  String get signInTrialBody;
-
   /// No description provided for @homeHello.
   ///
   /// In fr, this message translates to:
@@ -7225,12 +7207,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nouveau sur Wousson ?'**
   String get signInNewHere;
-
-  /// No description provided for @signInOr.
-  ///
-  /// In fr, this message translates to:
-  /// **'ou'**
-  String get signInOr;
 
   /// No description provided for @homePeriod.
   ///
