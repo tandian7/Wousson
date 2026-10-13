@@ -4179,6 +4179,56 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get homeCardEggs => 'Œufs produits';
+
+  @override
+  String get homeCardLaying => 'Taux de ponte';
+
+  @override
+  String get homeCardHeadcount => 'Effectif';
+
+  @override
+  String get homeCardMargin => 'Marge';
+
+  @override
+  String get homeCardProduction => 'Production d’œufs';
+
+  @override
+  String get homeCardFinance => 'Situation financière';
+
+  @override
+  String get homeCardWatch => 'À surveiller';
+
+  @override
+  String get homeCardTrayCost => 'Coût par alvéole';
+
+  @override
+  String get homeCardActivity => 'Dernières activités';
+
+  @override
+  String get homeCustomize => 'Personnaliser';
+
+  @override
+  String get homeCustomizeTitle => 'Personnaliser l’accueil';
+
+  @override
+  String get homeCustomizeHint =>
+      'Cochez les cartes à afficher, et faites-les glisser pour les ordonner.';
+
+  @override
+  String get homeCustomizeReset => 'Rétablir l’ordre d’origine';
+
+  @override
+  String get homeCustomizeAtLeastOne => 'Gardez au moins une carte visible.';
+
+  @override
+  String get homeCustomizeSaveFailedAction =>
+      'La disposition de l’accueil n’a pas pu être enregistrée.';
+
+  @override
+  String get homeCustomizeMove => 'Déplacer';
+
+  @override
   String get stocksInventoryTitle => 'Inventaire';
 
   @override

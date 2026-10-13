@@ -42,6 +42,7 @@ import { run as runSubscriptionGateTests } from './subscription-gate.test.mjs';
 import { run as runSubscriptionPaymentTests } from './subscription-payments.test.mjs';
 import { run as runOverpaymentTests } from './payment-overpayment.test.mjs';
 import { run as runStockTests } from './stock-insuffisant.test.mjs';
+import { run as runHomeLayoutTests } from './accueil-personnalisable.test.mjs';
 import { run as runDocumentTests } from './document-numbering.test.mjs';
 import { run as runDatedWriteTests } from './saisie-datee.test.mjs';
 import { run as runClosureTests } from './cloture-mensuelle.test.mjs';
@@ -114,6 +115,7 @@ try {
   await runSubscriptionPaymentTests(client);
   await runOverpaymentTests(client);
   await runStockTests(client);
+  await runHomeLayoutTests(client);
   await runDocumentTests(client);
   await runDatedWriteTests(client);
   await runClosureTests(client);

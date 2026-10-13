@@ -7346,6 +7346,102 @@ abstract class AppLocalizations {
   /// **'La quantité demandée ({requested} {unit}) dépasse le stock disponible ({available} {unit}).'**
   String invExceedsStock(String requested, String available, String unit);
 
+  /// No description provided for @homeCardEggs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Œufs produits'**
+  String get homeCardEggs;
+
+  /// No description provided for @homeCardLaying.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taux de ponte'**
+  String get homeCardLaying;
+
+  /// No description provided for @homeCardHeadcount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effectif'**
+  String get homeCardHeadcount;
+
+  /// No description provided for @homeCardMargin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marge'**
+  String get homeCardMargin;
+
+  /// No description provided for @homeCardProduction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Production d’œufs'**
+  String get homeCardProduction;
+
+  /// No description provided for @homeCardFinance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Situation financière'**
+  String get homeCardFinance;
+
+  /// No description provided for @homeCardWatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'À surveiller'**
+  String get homeCardWatch;
+
+  /// No description provided for @homeCardTrayCost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût par alvéole'**
+  String get homeCardTrayCost;
+
+  /// No description provided for @homeCardActivity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernières activités'**
+  String get homeCardActivity;
+
+  /// No description provided for @homeCustomize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnaliser'**
+  String get homeCustomize;
+
+  /// No description provided for @homeCustomizeTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Personnaliser l’accueil'**
+  String get homeCustomizeTitle;
+
+  /// No description provided for @homeCustomizeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cochez les cartes à afficher, et faites-les glisser pour les ordonner.'**
+  String get homeCustomizeHint;
+
+  /// No description provided for @homeCustomizeReset.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir l’ordre d’origine'**
+  String get homeCustomizeReset;
+
+  /// No description provided for @homeCustomizeAtLeastOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gardez au moins une carte visible.'**
+  String get homeCustomizeAtLeastOne;
+
+  /// No description provided for @homeCustomizeSaveFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La disposition de l’accueil n’a pas pu être enregistrée.'**
+  String get homeCustomizeSaveFailedAction;
+
+  /// No description provided for @homeCustomizeMove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déplacer'**
+  String get homeCustomizeMove;
+
   /// No description provided for @stocksInventoryTitle.
   ///
   /// In fr, this message translates to:

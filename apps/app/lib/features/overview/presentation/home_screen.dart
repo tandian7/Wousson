@@ -23,8 +23,11 @@ import '../../livestock/presentation/livestock_providers.dart';
 import '../../notifications/domain/app_notification.dart';
 import '../../notifications/presentation/notifications_providers.dart';
 import '../application/home_activity.dart';
+import '../application/home_layout_provider.dart';
 import '../application/home_period.dart';
+import '../domain/home_layout.dart';
 import '../domain/home_trend.dart';
+import 'home_layout_sheet.dart';
 import 'production_chart.dart';
 
 /// Accueil du responsable : est-ce que tout va bien ? (ADR-032)
@@ -166,75 +169,77 @@ class _HomeBody extends ConsumerWidget {
         builder: (context, constraints) {
           final width = _Width.of(constraints.maxWidth);
           final narrow = width == _Width.narrow;
+          // Une lecture echouee garde l'ordre d'origine : une preference
+          // d'affichage ne vide jamais la page (ADR-035).
+          final layout =
+              ref.watch(homeLayoutProvider).value ?? HomeLayout.standard;
 
-          final kpis = <Widget>[
-            _EggsKpi(farmId: farmId),
-            _LayingKpi(farmId: farmId),
-            _HeadcountKpi(farmId: farmId),
-            _MarginKpi(farmId: farmId),
-          ];
-          final production = _ProductionCard(farmId: farmId);
-          final finance = _FinanceCard(
-            farmId: farmId,
-            figuresInRow: _financeWidth(width, constraints.maxWidth) >= 440,
+          final rows = packHomeRows(
+            layout.visible,
+            columns: switch (width) {
+              _Width.wide => 4,
+              _Width.medium => 2,
+              _Width.narrow => 1,
+            },
+            spanOf: (card) => switch (width) {
+              _Width.wide => card.wideSpan,
+              _Width.medium => card.mediumSpan,
+              _Width.narrow => 1,
+            },
           );
-          const watch = _WatchCard();
-          final tray = _TrayCostCard(farmId: farmId);
-          final activity = _ActivityCard(farmId: farmId);
+
+          // Largeur reelle de chaque carte : la carte Argent ne pose ses
+          // trois montants cote a cote que s'ils y tiennent. Un
+          // LayoutBuilder ne peut pas le mesurer lui-meme, sous
+          // IntrinsicHeight.
+          const gap = WoussonSpacing.sm + WoussonSpacing.xs;
+          final inner = constraints.maxWidth - WoussonSpacing.md * 2;
+          double widthIn(List<({HomeCard card, int span})> row, int span) {
+            final total = row.fold<int>(0, (sum, cell) => sum + cell.span);
+            return (inner - gap * (row.length - 1)) * span / total;
+          }
+
+          Widget cardFor(HomeCard card, double cardWidth) => switch (card) {
+            HomeCard.eggs => _EggsKpi(farmId: farmId),
+            HomeCard.laying => _LayingKpi(farmId: farmId),
+            HomeCard.headcount => _HeadcountKpi(farmId: farmId),
+            HomeCard.margin => _MarginKpi(farmId: farmId),
+            HomeCard.production => _ProductionCard(farmId: farmId),
+            HomeCard.finance => _FinanceCard(
+              farmId: farmId,
+              figuresInRow: cardWidth >= 440,
+            ),
+            HomeCard.watch => const _WatchCard(),
+            HomeCard.trayCost => _TrayCostCard(farmId: farmId),
+            HomeCard.activity => _ActivityCard(farmId: farmId),
+          };
 
           return ListView(
             padding: const EdgeInsets.all(WoussonSpacing.md),
             children: <Widget>[
               _Intro(stacked: narrow),
               const SizedBox(height: WoussonSpacing.md),
-              ...switch (width) {
-                _Width.wide => <Widget>[
-                  _row(kpis),
-                  _gap,
-                  _row(<Widget>[production, finance, watch], flex: [2, 1, 1]),
-                  _gap,
-                  _row(<Widget>[tray, activity], flex: [1, 3]),
-                ],
-                _Width.medium => <Widget>[
-                  _row(kpis.sublist(0, 2)),
-                  _gap,
-                  _row(kpis.sublist(2)),
-                  _gap,
-                  production,
-                  _gap,
-                  _row(<Widget>[finance, watch]),
-                  _gap,
-                  _row(<Widget>[tray, activity]),
-                ],
-                _Width.narrow => <Widget>[
-                  for (final card in <Widget>[
-                    ...kpis,
-                    production,
-                    finance,
-                    watch,
-                    tray,
-                    activity,
-                  ]) ...<Widget>[card, _gap],
-                ],
-              },
+              for (final (i, row) in rows.indexed) ...<Widget>[
+                if (i > 0) _gap,
+                if (row.length == 1)
+                  cardFor(row.single.card, inner)
+                else
+                  _row(
+                    <Widget>[
+                      for (final cell in row)
+                        cardFor(cell.card, widthIn(row, cell.span)),
+                    ],
+                    flex: <int>[for (final cell in row) cell.span],
+                  ),
+              ],
+              // Le pied de page garde l'espace d'une carte entre la
+              // derniere et le bord, comme entre deux cartes.
+              if (narrow) _gap,
             ],
           );
         },
       ),
     );
-  }
-
-  /// Largeur de la carte Argent dans chaque mise en page : ses trois
-  /// montants ne se posent cote a cote que s'ils y tiennent. Un
-  /// LayoutBuilder ne peut pas le mesurer lui-meme, sous IntrinsicHeight.
-  static double _financeWidth(_Width width, double page) {
-    const inner = WoussonSpacing.md * 2;
-    const gap = WoussonSpacing.sm + WoussonSpacing.xs;
-    return switch (width) {
-      _Width.wide => (page - inner - gap * 2) / 4,
-      _Width.medium => (page - inner - gap) / 2,
-      _Width.narrow => page - inner,
-    };
   }
 
   /// Douze pixels entre deux cartes, dans les deux sens.
@@ -288,13 +293,20 @@ class _Intro extends StatelessWidget {
       ],
     );
 
+    const controls = Wrap(
+      spacing: WoussonSpacing.sm,
+      runSpacing: WoussonSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[_CustomizeButton(), _PeriodMenu()],
+    );
+
     if (stacked) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           greeting,
           const SizedBox(height: WoussonSpacing.md),
-          const _PeriodMenu(),
+          controls,
         ],
       );
     }
@@ -303,8 +315,27 @@ class _Intro extends StatelessWidget {
       children: <Widget>[
         Expanded(child: greeting),
         const SizedBox(width: WoussonSpacing.md),
-        const _PeriodMenu(),
+        controls,
       ],
+    );
+  }
+}
+
+/// Ouvre le choix des cartes et de leur ordre (ADR-035).
+class _CustomizeButton extends ConsumerWidget {
+  const _CustomizeButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final layout = ref.watch(homeLayoutProvider).value ?? HomeLayout.standard;
+
+    return SizedBox(
+      height: WoussonTheme.controlHeight - WoussonSpacing.sm,
+      child: OutlinedButton.icon(
+        onPressed: () => showHomeLayoutSheet(context, layout),
+        icon: const Icon(Icons.tune, size: 18),
+        label: Text(context.l10n.homeCustomize),
+      ),
     );
   }
 }

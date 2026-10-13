@@ -155,6 +155,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-032](docs/architecture/ADR-032-le-responsable-ouvre-sur-l-accueil.md) | Le responsable ouvre sur l’accueil, qui porte l’argent du mois ; puis Cheptel, Ponte, Argent. Pas d’onglet Collecte chez lui |
 | [ADR-033](docs/architecture/ADR-033-le-responsable-choisit-la-devise.md) | Le responsable choisit la devise parmi GNF, XOF, XAF, EUR, USD, tant qu’aucun montant n’est enregistré. Rien n’est jamais converti |
 | [ADR-034](docs/architecture/ADR-034-stocks-et-sorties-sur-une-page.md) | Stocks réunit l’inventaire et l’historique des sorties sur une page. PostgreSQL refuse toute sortie qui rendrait un stock négatif |
+| [ADR-035](docs/architecture/ADR-035-accueil-personnalisable.md) | Le responsable choisit les cartes de son accueil et leur ordre. Le choix vit dans son compte, pas sur l’appareil |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -162,8 +163,8 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 56 migrations : 27 tables, 5 vues calculées, 69 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 940 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
+| `supabase/migrations/` | 57 migrations : 28 tables, 5 vues calculées, 70 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 950 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |

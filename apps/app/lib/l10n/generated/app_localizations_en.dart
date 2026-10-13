@@ -4152,6 +4152,56 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get homeCardEggs => 'Eggs produced';
+
+  @override
+  String get homeCardLaying => 'Laying rate';
+
+  @override
+  String get homeCardHeadcount => 'Headcount';
+
+  @override
+  String get homeCardMargin => 'Margin';
+
+  @override
+  String get homeCardProduction => 'Egg production';
+
+  @override
+  String get homeCardFinance => 'Finances';
+
+  @override
+  String get homeCardWatch => 'Keep an eye on';
+
+  @override
+  String get homeCardTrayCost => 'Cost per tray';
+
+  @override
+  String get homeCardActivity => 'Recent activity';
+
+  @override
+  String get homeCustomize => 'Customize';
+
+  @override
+  String get homeCustomizeTitle => 'Customize the home page';
+
+  @override
+  String get homeCustomizeHint =>
+      'Tick the cards to show, and drag them to set their order.';
+
+  @override
+  String get homeCustomizeReset => 'Restore the original order';
+
+  @override
+  String get homeCustomizeAtLeastOne => 'Keep at least one card visible.';
+
+  @override
+  String get homeCustomizeSaveFailedAction =>
+      'The home page layout could not be saved.';
+
+  @override
+  String get homeCustomizeMove => 'Move';
+
+  @override
   String get stocksInventoryTitle => 'Inventory';
 
   @override

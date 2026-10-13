@@ -15,6 +15,7 @@ import '../features/inventory/data/inventory_repository.dart';
 import '../features/livestock/data/livestock_repository.dart';
 import '../features/livestock/data/mortality_causes_repository.dart';
 import '../features/onboarding/data/signup_repository.dart';
+import '../features/overview/data/home_layout_repository.dart';
 import '../features/production/data/collections_repository.dart';
 import '../features/production/data/production_live_feed.dart';
 import '../features/profile/data/profile_repository.dart';
@@ -228,6 +229,10 @@ final mortalityCausesRepositoryProvider = Provider<MortalityCausesRepository>((
 
 final inventoryRepositoryProvider = Provider<InventoryRepository>((ref) {
   return InventoryRepository(ref.watch(supabaseClientProvider));
+});
+
+final homeLayoutRepositoryProvider = Provider<HomeLayoutRepository>((ref) {
+  return HomeLayoutRepository(ref.watch(supabaseClientProvider));
 });
 
 final financeRepositoryProvider = Provider<FinanceRepository>((ref) {

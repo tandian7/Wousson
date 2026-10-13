@@ -275,6 +275,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'réservé à l’équipe plateforme',
     'reserved for the platform team',
   ),
+  ServerMessage(
+    'disposition de l’accueil invalide',
+    'invalid home page layout',
+  ),
   ServerMessage('statut d’échec inattendu : %', 'unexpected failure status: %'),
   ServerMessage(
     'stock insuffisant : % disponible, % demandé',
