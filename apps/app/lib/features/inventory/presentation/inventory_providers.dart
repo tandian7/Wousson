@@ -31,38 +31,77 @@ final movementsProvider =
       return ref.watch(inventoryRepositoryProvider).movements(farmId);
     });
 
+/// Les sorties que la page Stocks propose, dans l'ordre des motifs.
+const List<InventoryMovementType> exitTypes = <InventoryMovementType>[
+  InventoryMovementType.consumption,
+  InventoryMovementType.loss,
+  InventoryMovementType.adjustmentOut,
+  InventoryMovementType.transferOut,
+];
+
+/// Une demande d'historique : la ferme, depuis quand, quel motif.
+///
+/// `since` nul : tout l'historique, dans la limite de [feedExitsLimit].
+/// `type` nul : tous les motifs de sortie.
+typedef FeedExitsQuery = ({
+  String farmId,
+  DateTime? since,
+  InventoryMovementType? type,
+});
+
+/// Plafond d'une lecture d'historique. La page pagine ce qu'elle a lu.
+const int feedExitsLimit = 500;
+
 /// Sorties d'aliment, du plus recent au plus ancien.
 ///
-/// LES SORTIES D'ALIMENT, ET RIEN D'AUTRE. Deux filtres, chacun a sa
-/// place :
+/// LES SORTIES D'ALIMENT, ET RIEN D'AUTRE. Articles, motifs et periode
+/// partent au serveur, avant la limite : filtrer apres coup laisserait du
+/// materiel ou des receptions occuper toute la liste.
 ///
-///   les ARTICLES d'aliment  cote serveur, avant la limite de cinquante,
-///                           sinon du materiel occuperait toute la liste ;
-///   les SORTIES             cote client, sur `isEntry`, l'enum Dart
-///                           porte deja le sens, et le refaire en SQL
-///                           donnerait deux definitions du mot « sortie ».
+/// Les receptions n'y figurent pas : l'historique repond a « qu'est-ce
+/// qui est sorti », pas a « qu'est-il arrive au magasin ».
 ///
-/// Les receptions du gestionnaire n'y figurent pas : l'ecran repond a
-/// « qu'ai-je distribue », pas a « qu'est-il arrive au magasin ».
-///
-/// DEPEND DU STOCK ALIMENT, dont il tire les identifiants. Invalider
-/// `feedStockProvider` apres une saisie recalcule donc aussi cette liste,
-/// et la sortie apparait sans geste supplementaire.
-final feedMovementsProvider =
-    FutureProvider.family<List<InventoryMovement>, String>((ref, farmId) async {
-      final feed = await ref.watch(feedStockProvider(farmId).future);
+/// DEPEND DU STOCK, dont il tire les identifiants d'aliment : la liste que
+/// l'inventaire affiche deja, pas une seconde lecture. Invalider
+/// `stockProvider` apres une saisie recalcule donc aussi cette liste.
+final feedExitsProvider =
+    FutureProvider.family<List<InventoryMovement>, FeedExitsQuery>((
+      ref,
+      query,
+    ) async {
+      final stock = await ref.watch(stockProvider(query.farmId).future);
 
-      final movements = await ref
+      return ref
           .watch(inventoryRepositoryProvider)
           .movements(
-            farmId,
-            itemIds: <String>[for (final line in feed) line.item.id],
+            query.farmId,
+            itemIds: <String>[
+              for (final line in stock)
+                if (line.item.category == InventoryCategory.feed) line.item.id,
+            ],
+            types: switch (query.type) {
+              final type? => <InventoryMovementType>[type],
+              null => exitTypes,
+            },
+            since: query.since,
+            limit: feedExitsLimit,
           );
-
-      return movements
-          .where((movement) => !movement.type.isEntry)
-          .toList(growable: false);
     });
+
+/// Premier jour des « sorties recentes » : les sept derniers jours,
+/// aujourd'hui compris.
+DateTime recentExitsSince(DateTime now) =>
+    DateTime(now.year, now.month, now.day - 6);
+
+/// Relit tout ce que la page Stocks affiche, apres une saisie.
+void invalidateStock(WidgetRef ref, String farmId) {
+  ref
+    ..invalidate(stockProvider(farmId))
+    ..invalidate(feedStockProvider(farmId))
+    ..invalidate(movementsProvider(farmId))
+    ..invalidate(feedExitsProvider)
+    ..invalidate(itemMovementsProvider);
+}
 
 /// Mouvements d'UN article, du plus recent au plus ancien.
 ///

@@ -11,15 +11,17 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../../shared/widgets/wousson_text_field.dart';
 import '../../livestock/domain/livestock_event.dart' show productionDay;
 import '../domain/inventory.dart';
 import 'inventory_providers.dart';
+import 'stock_format.dart';
 
 /// Nouvelle sortie d'aliment.
 ///
-/// C'EST UNE SORTIE, JAMAIS UNE ENTREE. On distribue l'aliment aux poules ;
-/// l'achat et la reception passent par `MovementSheet`. Il n'y a donc
-/// aucun choix de sens a faire : cette feuille n'ecrit que `consumption`.
+/// C'EST UNE SORTIE, JAMAIS UNE ENTREE. L'achat et la reception passent
+/// par `MovementSheet`. Le motif, lui, se choisit : consommation par
+/// defaut, perte, ajustement ou transfert (ADR-034).
 ///
 /// LE TYPE D'ALIMENT EST OBLIGATOIRE, meme s'il n'y en a qu'un. Preselec-
 /// tionner le premier article ferait sortir du mauvais le jour ou la ferme
@@ -30,9 +32,12 @@ import 'inventory_providers.dart';
 /// avant la saisie de la quantite : il faut savoir ce qu'il reste avant de
 /// decider ce qu'on sort, pas apres.
 ///
+/// AU-DELA DU STOCK, LA FEUILLE LE DIT. Le compteur ne plafonne plus en
+/// silence : une quantite ramenee au stock sans prevenir enregistrait autre
+/// chose que ce qu'on avait tape. PostgreSQL refuse de toute facon.
+///
 /// UN COMPTEUR, PAS UN CLAVIER. Dans le poulailler on saisit debout,
-/// parfois avec des gants. `MovementSheet` garde son champ de texte : on
-/// y saisit assis, avec des decimales.
+/// parfois avec des gants.
 ///
 /// EXIGE LE RESEAU (ADR-008). Le bouton attend la reponse de PostgreSQL.
 /// Ce qu'il confirme est acquis, jamais « en attente d'envoi ».
@@ -49,8 +54,11 @@ class FeedExitSheet extends ConsumerStatefulWidget {
 }
 
 class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
+  final _notesController = TextEditingController();
+
   String? _itemId;
   int _quantity = 0;
+  InventoryMovementType _type = InventoryMovementType.consumption;
 
   /// Le jour de la distribution, pas celui de la saisie.
   ///
@@ -60,11 +68,30 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
   /// consomme le double.
   DateTime _occurredOn = productionDay(DateTime.now());
 
+  /// Le meme d'un essai a l'autre : une reponse perdue suivie d'un second
+  /// appui retrouve la sortie deja ecrite au lieu d'en creer une autre.
+  late final String _operationId = ref
+      .read(inventoryRepositoryProvider)
+      .newOperationId();
+
   bool _submitting = false;
   String? _error;
 
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
   StockLine? get _selected =>
       widget.lines.where((line) => line.item.id == _itemId).firstOrNull;
+
+  /// Stock inconnu : on ne bloque pas. Une lecture echouee ne doit pas
+  /// empecher de travailler ; le serveur tranchera.
+  bool get _exceedsStock {
+    final available = _selected?.quantity;
+    return available != null && _quantity > available;
+  }
 
   Future<void> _submit() async {
     final line = _selected;
@@ -81,6 +108,8 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
       _error = null;
     });
 
+    final notes = _notesController.text.trim();
+
     try {
       await ref
           .read(inventoryRepositoryProvider)
@@ -88,26 +117,22 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
             organizationId: organizationId,
             farmId: widget.farmId,
             itemId: line.item.id,
-            type: InventoryMovementType.consumption,
+            type: _type,
             quantity: _quantity.toDouble(),
             occurredOn: _occurredOn,
+            notes: notes.isEmpty ? null : notes,
+            operationId: _operationId,
           );
 
-      // Le stock ET l'historique sont relus. `feedMovementsProvider` depend
-      // de `feedStockProvider`, mais on invalide les deux explicitement :
-      // l'ecran d'appel doit montrer le nouveau niveau et la nouvelle ligne
-      // sans qu'il faille tirer vers le bas.
-      ref
-        ..invalidate(feedStockProvider(widget.farmId))
-        ..invalidate(stockProvider(widget.farmId))
-        ..invalidate(movementsProvider(widget.farmId))
-        ..invalidate(feedMovementsProvider(widget.farmId));
+      // Le stock ET l'historique sont relus : la page montre le nouveau
+      // niveau et la nouvelle ligne sans qu'il faille tirer vers le bas.
+      invalidateStock(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop(
         context.l10n.feedExitSaved(
           '$_quantity',
-          line.item.unit,
+          stockUnitLabel(line.item.unit, context.l10n),
           line.item.name,
         ),
       );
@@ -127,7 +152,6 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final selected = _selected;
-    final remaining = selected?.quantity;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -139,7 +163,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(context.l10n.feedNewExit, style: theme.textTheme.titleMedium),
             const SizedBox(height: WoussonSpacing.lg),
@@ -149,7 +173,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
               isExpanded: true,
               decoration: InputDecoration(
                 labelText: context.l10n.feedType,
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               hint: Text(context.l10n.feedChoose),
               items: <DropdownMenuItem<String>>[
@@ -168,14 +192,36 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
                   : (value) => setState(() {
                       _itemId = value;
                       // La quantite repart de zero : un nombre saisi pour
-                      // un aliment n'a aucun sens pour un autre, et pourrait
-                      // depasser son stock.
+                      // un aliment n'a aucun sens pour un autre.
                       _quantity = 0;
                     }),
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
             _AvailableStock(line: selected),
+            const SizedBox(height: WoussonSpacing.lg),
+
+            Text(
+              context.l10n.invReason,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: WoussonColors.textMuted,
+              ),
+            ),
+            const SizedBox(height: WoussonSpacing.sm),
+            Wrap(
+              spacing: WoussonSpacing.sm,
+              runSpacing: WoussonSpacing.sm,
+              children: <Widget>[
+                for (final type in exitTypes)
+                  ChoiceChip(
+                    label: Text(type.labelIn(context.l10n)),
+                    selected: _type == type,
+                    onSelected: _submitting
+                        ? null
+                        : (_) => setState(() => _type = type),
+                  ),
+              ],
+            ),
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonDateField(
@@ -189,22 +235,36 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
             WoussonCounter(
               label: selected == null
                   ? context.l10n.feedQuantityOut
-                  : context.l10n.feedQuantityOutUnit(selected.item.unit),
+                  : context.l10n.feedQuantityOutUnit(
+                      stockUnitLabel(selected.item.unit, context.l10n),
+                    ),
               value: _quantity,
               // Le pas de 1 conviendrait a des sacs, pas a des kilos. Dix
               // est le compromis : un sac pese 25 ou 50 kg, et atteindre 50
               // par pas de 1 demanderait cinquante appuis.
               step: 10,
-              // On ne sort pas plus qu'il n'y a : le stock deviendrait
-              // negatif, ce qui n'a aucun sens et fausserait l'autonomie de
-              // toute la ferme.
-              //
-              // Stock INCONNU : on ne plafonne pas. Bloquer la saisie parce
-              // qu'une lecture a echoue empecherait de travailler pour une
-              // raison qui ne concerne pas la saisie.
-              maximum: remaining == null ? 9999 : remaining.floor(),
+              maximum: 999999,
               enabled: !_submitting && selected != null,
               onChanged: (value) => setState(() => _quantity = value),
+            ),
+
+            if (_exceedsStock) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonNotification.error(
+                message: context.l10n.invExceedsStock(
+                  formatStockAmount(_quantity.toDouble()),
+                  formatStockAmount(selected!.quantity!),
+                  stockUnitLabel(selected.item.unit, context.l10n),
+                ),
+              ),
+            ],
+            const SizedBox(height: WoussonSpacing.md),
+
+            WoussonTextField(
+              label: context.l10n.lsNote,
+              helper: context.l10n.invNoteHelper,
+              controller: _notesController,
+              enabled: !_submitting,
             ),
 
             if (_error != null) ...<Widget>[
@@ -216,12 +276,16 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
             ],
 
             const SizedBox(height: WoussonSpacing.xl),
-            WoussonButton.action(
+            WoussonButton.primary(
               label: context.l10n.commonSave,
               icon: Icons.check,
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting || selected == null || _quantity == 0
+              onPressed:
+                  _submitting ||
+                      selected == null ||
+                      _quantity == 0 ||
+                      _exceedsStock
                   ? null
                   : _submit,
             ),
@@ -285,7 +349,7 @@ class _AvailableStock extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: WoussonSpacing.xs),
               child: Text(
-                current.item.unit,
+                stockUnitLabel(current.item.unit, context.l10n),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: WoussonColors.textMuted,
                 ),
@@ -305,4 +369,18 @@ class _AvailableStock extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Ouvre la saisie d'une sortie. Rend le message de confirmation, ou rien
+/// si la feuille a ete fermee sans enregistrer.
+Future<String?> showFeedExitSheet(
+  BuildContext context, {
+  required String farmId,
+  required List<StockLine> lines,
+}) {
+  return showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => FeedExitSheet(farmId: farmId, lines: lines),
+  );
 }

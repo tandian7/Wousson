@@ -256,12 +256,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navMortality => 'Mortalité';
 
   @override
-  String get navFeed => 'Aliment';
-
-  @override
-  String get navInventory => 'Inventaire';
-
-  @override
   String get navOverview => 'Vue d’ensemble';
 
   @override
@@ -1728,7 +1722,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invArticle => 'Article';
 
   @override
-  String get invThreshold => 'Seuil';
+  String get invThreshold => 'Seuil minimal';
 
   @override
   String get invAlertThreshold => 'Seuil d’alerte';
@@ -4125,4 +4119,75 @@ class AppLocalizationsFr extends AppLocalizations {
   String homeTrayCostIn(String period) {
     return 'Coût d’une alvéole, $period';
   }
+
+  @override
+  String get stocksItemsCount => 'Articles';
+
+  @override
+  String get stocksAlertsCount => 'Alertes de stock';
+
+  @override
+  String get stocksRecentExitsCount => 'Sorties sur 7 jours';
+
+  @override
+  String get invReason => 'Motif';
+
+  @override
+  String get invAllReasons => 'Tous les motifs';
+
+  @override
+  String get invPeriod => 'Période';
+
+  @override
+  String get invPeriod7 => '7 derniers jours';
+
+  @override
+  String get invPeriod30 => '30 derniers jours';
+
+  @override
+  String get invPeriod90 => '90 derniers jours';
+
+  @override
+  String get invPeriodAll => 'Tout l’historique';
+
+  @override
+  String get invExitsNoMatch => 'Aucune sortie ne correspond à ces filtres.';
+
+  @override
+  String invExitsNoneShown(int total) {
+    return 'Aucune sortie affichée sur $total';
+  }
+
+  @override
+  String invExitsShowingOne(int from, int to, int total) {
+    return 'Affichage de $from à $to sur $total sortie';
+  }
+
+  @override
+  String invExitsShowingMany(int from, int to, int total) {
+    return 'Affichage de $from à $to sur $total sorties';
+  }
+
+  @override
+  String invExitsLimit(int count) {
+    return 'Seules les $count sorties les plus récentes sont lues.';
+  }
+
+  @override
+  String invExceedsStock(String requested, String available, String unit) {
+    return 'La quantité demandée ($requested $unit) dépasse le stock disponible ($available $unit).';
+  }
+
+  @override
+  String get stocksInventoryTitle => 'Inventaire';
+
+  @override
+  String get stocksInventorySubtitle => 'Articles en stock et niveau actuel';
+
+  @override
+  String get stocksExitsTitle => 'Historique des sorties';
+
+  @override
+  String get stocksExitsSubtitle =>
+      'Aliment, de la plus récente à la plus ancienne';
 }

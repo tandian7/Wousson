@@ -118,8 +118,6 @@
   "navHistory": "Historique",
   "navDeaths": "Mortalités",
   "navMortality": "Mortalité",
-  "navFeed": "Aliment",
-  "navInventory": "Inventaire",
   "navOverview": "Vue d’ensemble",
   "navReceivables": "Créances",
   "navMargins": "Marges",
@@ -966,7 +964,7 @@
   "invState": "État",
   "invAll": "Toutes",
   "invArticle": "Article",
-  "invThreshold": "Seuil",
+  "invThreshold": "Seuil minimal",
   "invAlertThreshold": "Seuil d’alerte",
   "invNoThreshold": "Aucun seuil",
   "invWithoutThreshold": "Sans seuil",
@@ -2391,5 +2389,78 @@
         "type": "String"
       }
     }
-  }
+  },
+  "stocksItemsCount": "Articles",
+  "stocksAlertsCount": "Alertes de stock",
+  "stocksRecentExitsCount": "Sorties sur 7 jours",
+  "invReason": "Motif",
+  "invAllReasons": "Tous les motifs",
+  "invPeriod": "Période",
+  "invPeriod7": "7 derniers jours",
+  "invPeriod30": "30 derniers jours",
+  "invPeriod90": "90 derniers jours",
+  "invPeriodAll": "Tout l’historique",
+  "invExitsNoMatch": "Aucune sortie ne correspond à ces filtres.",
+  "invExitsNoneShown": "Aucune sortie affichée sur {total}",
+  "@invExitsNoneShown": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsShowingOne": "Affichage de {from} à {to} sur {total} sortie",
+  "@invExitsShowingOne": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsShowingMany": "Affichage de {from} à {to} sur {total} sorties",
+  "@invExitsShowingMany": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsLimit": "Seules les {count} sorties les plus récentes sont lues.",
+  "@invExitsLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invExceedsStock": "La quantité demandée ({requested} {unit}) dépasse le stock disponible ({available} {unit}).",
+  "@invExceedsStock": {
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stocksInventoryTitle": "Inventaire",
+  "stocksInventorySubtitle": "Articles en stock et niveau actuel",
+  "stocksExitsTitle": "Historique des sorties",
+  "stocksExitsSubtitle": "Aliment, de la plus récente à la plus ancienne"
 }

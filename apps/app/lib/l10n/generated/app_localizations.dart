@@ -560,18 +560,6 @@ abstract class AppLocalizations {
   /// **'Mortalité'**
   String get navMortality;
 
-  /// No description provided for @navFeed.
-  ///
-  /// In fr, this message translates to:
-  /// **'Aliment'**
-  String get navFeed;
-
-  /// No description provided for @navInventory.
-  ///
-  /// In fr, this message translates to:
-  /// **'Inventaire'**
-  String get navInventory;
-
   /// No description provided for @navOverview.
   ///
   /// In fr, this message translates to:
@@ -3119,7 +3107,7 @@ abstract class AppLocalizations {
   /// No description provided for @invThreshold.
   ///
   /// In fr, this message translates to:
-  /// **'Seuil'**
+  /// **'Seuil minimal'**
   String get invThreshold;
 
   /// No description provided for @invAlertThreshold.
@@ -7261,6 +7249,126 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Coût d’une alvéole, {period}'**
   String homeTrayCostIn(String period);
+
+  /// No description provided for @stocksItemsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles'**
+  String get stocksItemsCount;
+
+  /// No description provided for @stocksAlertsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertes de stock'**
+  String get stocksAlertsCount;
+
+  /// No description provided for @stocksRecentExitsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sorties sur 7 jours'**
+  String get stocksRecentExitsCount;
+
+  /// No description provided for @invReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get invReason;
+
+  /// No description provided for @invAllReasons.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les motifs'**
+  String get invAllReasons;
+
+  /// No description provided for @invPeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Période'**
+  String get invPeriod;
+
+  /// No description provided for @invPeriod7.
+  ///
+  /// In fr, this message translates to:
+  /// **'7 derniers jours'**
+  String get invPeriod7;
+
+  /// No description provided for @invPeriod30.
+  ///
+  /// In fr, this message translates to:
+  /// **'30 derniers jours'**
+  String get invPeriod30;
+
+  /// No description provided for @invPeriod90.
+  ///
+  /// In fr, this message translates to:
+  /// **'90 derniers jours'**
+  String get invPeriod90;
+
+  /// No description provided for @invPeriodAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout l’historique'**
+  String get invPeriodAll;
+
+  /// No description provided for @invExitsNoMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sortie ne correspond à ces filtres.'**
+  String get invExitsNoMatch;
+
+  /// No description provided for @invExitsNoneShown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune sortie affichée sur {total}'**
+  String invExitsNoneShown(int total);
+
+  /// No description provided for @invExitsShowingOne.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichage de {from} à {to} sur {total} sortie'**
+  String invExitsShowingOne(int from, int to, int total);
+
+  /// No description provided for @invExitsShowingMany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichage de {from} à {to} sur {total} sorties'**
+  String invExitsShowingMany(int from, int to, int total);
+
+  /// No description provided for @invExitsLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seules les {count} sorties les plus récentes sont lues.'**
+  String invExitsLimit(int count);
+
+  /// No description provided for @invExceedsStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'La quantité demandée ({requested} {unit}) dépasse le stock disponible ({available} {unit}).'**
+  String invExceedsStock(String requested, String available, String unit);
+
+  /// No description provided for @stocksInventoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inventaire'**
+  String get stocksInventoryTitle;
+
+  /// No description provided for @stocksInventorySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles en stock et niveau actuel'**
+  String get stocksInventorySubtitle;
+
+  /// No description provided for @stocksExitsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des sorties'**
+  String get stocksExitsTitle;
+
+  /// No description provided for @stocksExitsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aliment, de la plus récente à la plus ancienne'**
+  String get stocksExitsSubtitle;
 }
 
 class _AppLocalizationsDelegate

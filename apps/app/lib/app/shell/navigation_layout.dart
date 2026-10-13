@@ -100,8 +100,9 @@ abstract final class NavigationLayouts {
   /// manquer le soir est definitif, alors qu'un achat d'aliment se note le
   /// lendemain sans que rien ne soit perdu.
   ///
-  /// Aliment, Historique et Mortalites n'ont pas trouve de place : la barre
-  /// est pleine a cinq, et ils vivent dans « Autres fonctionnalites ». La
+  /// La sortie d'aliment vit dans Stocks depuis l'ADR-034. Historique et
+  /// Mortalites n'ont pas trouve de place : la barre est pleine a cinq, et
+  /// ils vivent dans « Autres fonctionnalites ». La
   /// mortalite est un geste QUOTIDIEN hors de la barre, ce qui reste le
   /// defaut connu du produit, sa fusion dans l'ecran Collecte est la
   /// piste, pas une entree de plus.

@@ -2,7 +2,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:uuid/uuid.dart';
 
 import '../../livestock/domain/livestock_category.dart';
-import '../../livestock/domain/livestock_event.dart' show productionDay;
+import '../../livestock/domain/livestock_event.dart' show asDate, productionDay;
 import '../domain/inventory.dart';
 
 /// Acces aux stocks, directement sur Supabase.
@@ -86,14 +86,20 @@ class InventoryRepository {
   ///
   /// Une liste VIDE n'est pas l'absence de filtre : elle ne designe aucun
   /// article, donc aucun mouvement. Confondre les deux afficherait tout le
-  /// stock la ou l'on n'attendait rien.
+  /// stock la ou l'on n'attendait rien. Meme regle pour [types].
+  ///
+  /// [types] et [since] partent au serveur pour la meme raison que
+  /// [itemIds] : filtrer apres la limite rendrait une liste tronquee.
   Future<List<InventoryMovement>> movements(
     String farmId, {
     String? itemId,
     List<String>? itemIds,
+    List<InventoryMovementType>? types,
+    DateTime? since,
     int limit = 50,
   }) async {
     if (itemIds != null && itemIds.isEmpty) return const <InventoryMovement>[];
+    if (types != null && types.isEmpty) return const <InventoryMovement>[];
 
     var query = _client
         .from('inventory_movements')
@@ -101,6 +107,14 @@ class InventoryRepository {
         .eq('farm_id', farmId);
     if (itemId != null) query = query.eq('item_id', itemId);
     if (itemIds != null) query = query.inFilter('item_id', itemIds);
+    if (types != null) {
+      query = query.inFilter('movement_type', <String>[
+        for (final type in types) type.wireName,
+      ]);
+    }
+    if (since != null) {
+      query = query.gte('occurred_on', asDate(productionDay(since)));
+    }
 
     final rows = await query
         .order('occurred_on', ascending: false)
@@ -174,12 +188,19 @@ class InventoryRepository {
     return InventoryItem.fromRow(created);
   }
 
+  /// Un identifiant d'operation, a garder d'un essai a l'autre.
+  String newOperationId() => _uuid.v4();
+
   /// Enregistre un mouvement.
   ///
   /// Le cout unitaire et la devise vont ensemble : `docs/finance-billing.md`
   /// interdit un montant nu, et un domaine PostgreSQL le refuserait de toute
   /// facon. On le verifie ici pour le dire clairement plutot que de laisser
   /// remonter une erreur de contrainte.
+  ///
+  /// [operationId] rend l'appel rejouable : une reponse perdue suivie d'un
+  /// second essai heurte `unique (organization_id, operation_id)`, et l'on
+  /// rend alors la ligne deja ecrite au lieu d'une erreur (ADR-034).
   Future<InventoryMovement> recordMovement({
     required String organizationId,
     required String farmId,
@@ -191,6 +212,7 @@ class InventoryRepository {
     String? currency,
     String? reversesMovementId,
     String? notes,
+    String? operationId,
   }) async {
     if (quantity <= 0) {
       throw ArgumentError.value(
@@ -207,28 +229,43 @@ class InventoryRepository {
       );
     }
 
-    final created = await _client
-        .from('inventory_movements')
-        .insert(
-          InventoryMovement(
-            id: '',
-            organizationId: organizationId,
-            farmId: farmId,
-            itemId: itemId,
-            type: type,
-            quantity: quantity,
-            occurredOn: productionDay(occurredOn),
-            operationId: _uuid.v4(),
-            unitCost: unitCost,
-            currency: currency,
-            reversesMovementId: reversesMovementId,
-            notes: notes,
-          ).toPayload(),
-        )
-        .select()
-        .single();
+    final operation = operationId ?? _uuid.v4();
 
-    return InventoryMovement.fromRow(created);
+    try {
+      final created = await _client
+          .from('inventory_movements')
+          .insert(
+            InventoryMovement(
+              id: '',
+              organizationId: organizationId,
+              farmId: farmId,
+              itemId: itemId,
+              type: type,
+              quantity: quantity,
+              occurredOn: productionDay(occurredOn),
+              operationId: operation,
+              unitCost: unitCost,
+              currency: currency,
+              reversesMovementId: reversesMovementId,
+              notes: notes,
+            ).toPayload(),
+          )
+          .select()
+          .single();
+
+      return InventoryMovement.fromRow(created);
+    } on supabase.PostgrestException catch (error) {
+      if (operationId == null || error.code != '23505') rethrow;
+
+      final existing = await _client
+          .from('inventory_movements')
+          .select()
+          .eq('organization_id', organizationId)
+          .eq('operation_id', operationId)
+          .maybeSingle();
+      if (existing == null) rethrow;
+      return InventoryMovement.fromRow(existing);
+    }
   }
 
   /// Annule un mouvement par son inverse.

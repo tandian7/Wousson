@@ -104,8 +104,6 @@
   "navHistory": "History",
   "navDeaths": "Deaths",
   "navMortality": "Mortality",
-  "navFeed": "Feed",
-  "navInventory": "Inventory",
   "navOverview": "Overview",
   "navReceivables": "Receivables",
   "navMargins": "Margins",
@@ -530,7 +528,7 @@
   "invState": "Status",
   "invAll": "All",
   "invArticle": "Item",
-  "invThreshold": "Threshold",
+  "invThreshold": "Minimum level",
   "invAlertThreshold": "Alert threshold",
   "invNoThreshold": "No threshold",
   "invWithoutThreshold": "No threshold",
@@ -1279,5 +1277,78 @@
         "type": "String"
       }
     }
-  }
+  },
+  "stocksItemsCount": "Items",
+  "stocksAlertsCount": "Stock alerts",
+  "stocksRecentExitsCount": "Exits over 7 days",
+  "invReason": "Reason",
+  "invAllReasons": "All reasons",
+  "invPeriod": "Period",
+  "invPeriod7": "Last 7 days",
+  "invPeriod30": "Last 30 days",
+  "invPeriod90": "Last 90 days",
+  "invPeriodAll": "Full history",
+  "invExitsNoMatch": "No exit matches these filters.",
+  "invExitsNoneShown": "No exit shown out of {total}",
+  "@invExitsNoneShown": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsShowingOne": "Showing {from} to {to} of {total} exit",
+  "@invExitsShowingOne": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsShowingMany": "Showing {from} to {to} of {total} exits",
+  "@invExitsShowingMany": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsLimit": "Only the {count} most recent exits are loaded.",
+  "@invExitsLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invExceedsStock": "The requested quantity ({requested} {unit}) exceeds the available stock ({available} {unit}).",
+  "@invExceedsStock": {
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stocksInventoryTitle": "Inventory",
+  "stocksInventorySubtitle": "Stocked items and current level",
+  "stocksExitsTitle": "Exit history",
+  "stocksExitsSubtitle": "Feed, most recent first"
 }

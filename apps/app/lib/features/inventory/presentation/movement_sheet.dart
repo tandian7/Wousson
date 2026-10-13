@@ -16,6 +16,7 @@ import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/presentation/category_choice.dart';
 import '../domain/inventory.dart';
 import 'inventory_providers.dart';
+import 'stock_format.dart';
 
 /// Entree ou sortie de stock, cote gestionnaire.
 ///
@@ -54,12 +55,29 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
   bool _submitting = false;
   String? _error;
 
+  late final String _operationId = ref
+      .read(inventoryRepositoryProvider)
+      .newOperationId();
+
+  /// Niveau courant de l'article, deja lu par la page. Nul s'il ne l'est pas.
+  double? get _available => ref
+      .read(stockProvider(widget.farmId))
+      .value
+      ?.where((line) => line.item.id == widget.item.id)
+      .firstOrNull
+      ?.quantity;
+
+  /// Une sortie au-dela du stock, dite avant l'envoi. Le serveur la
+  /// refuserait de toute facon (ADR-034).
+  bool get _exceedsStock {
+    final available = _available;
+    return !widget.entry && available != null && _quantity > available;
+  }
+
   /// Les types proposes, selon le sens.
   ///
-  /// `consumption` n'est PAS propose au gestionnaire : sortir l'aliment pour
-  /// les poules est un geste de terrain, et PostgreSQL le lui refuserait.
-  /// Afficher un choix que la base rejette produirait un bouton qui mene a
-  /// une erreur.
+  /// `consumption` n'est pas propose ici : distribuer l'aliment passe par
+  /// « + Sortie », qui choisit l'aliment et affiche son stock.
   List<InventoryMovementType> get _options => widget.entry
       ? const <InventoryMovementType>[
           InventoryMovementType.purchase,
@@ -123,18 +141,10 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
                 ? ref.read(workingCurrencyProvider)
                 : null,
             notes: notes.isEmpty ? null : notes,
+            operationId: _operationId,
           );
 
-      ref
-        ..invalidate(stockProvider(widget.farmId))
-        ..invalidate(feedStockProvider(widget.farmId))
-        ..invalidate(movementsProvider(widget.farmId))
-        ..invalidate(
-          itemMovementsProvider((
-            farmId: widget.farmId,
-            itemId: widget.item.id,
-          )),
-        );
+      invalidateStock(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -245,6 +255,17 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
               onPicked: (d) => setState(() => _occurredOn = d),
             ),
 
+            if (_exceedsStock) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonNotification.error(
+                message: context.l10n.invExceedsStock(
+                  formatStockAmount(_quantity),
+                  formatStockAmount(_available!),
+                  stockUnitLabel(widget.item.unit, context.l10n),
+                ),
+              ),
+            ],
+
             if (_error != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               WoussonNotification.error(
@@ -259,7 +280,9 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
               icon: Icons.check,
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting || _quantity <= 0 ? null : _submit,
+              onPressed: _submitting || _quantity <= 0 || _exceedsStock
+                  ? null
+                  : _submit,
             ),
           ],
         ),
@@ -347,10 +370,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
                 : null,
           );
 
-      ref.invalidate(stockProvider(widget.farmId));
-      if (_category == InventoryCategory.feed) {
-        ref.invalidate(feedStockProvider(widget.farmId));
-      }
+      invalidateStock(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop();

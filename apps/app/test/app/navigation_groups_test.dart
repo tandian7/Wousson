@@ -227,7 +227,7 @@ void main() {
       // Les exceptions sont nommees, pas tolerees en silence.
       const reachableElsewhere = <String>{
         // Ecrans propres a une disposition de role, presentes autrement.
-        '/collection', '/mortality', '/feed', '/history',
+        '/collection', '/mortality', '/history',
         // Le compte et ses reglages ne sont pas des fonctionnalites
         // metier : ils n'appartiennent a aucun domaine et sont identiques
         // pour les quatre profils. Le compte est un onglet, les reglages

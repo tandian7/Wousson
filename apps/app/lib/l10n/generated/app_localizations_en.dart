@@ -255,12 +255,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMortality => 'Mortality';
 
   @override
-  String get navFeed => 'Feed';
-
-  @override
-  String get navInventory => 'Inventory';
-
-  @override
   String get navOverview => 'Overview';
 
   @override
@@ -1711,7 +1705,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invArticle => 'Item';
 
   @override
-  String get invThreshold => 'Threshold';
+  String get invThreshold => 'Minimum level';
 
   @override
   String get invAlertThreshold => 'Alert threshold';
@@ -4098,4 +4092,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String homeTrayCostIn(String period) {
     return 'Cost per tray, $period';
   }
+
+  @override
+  String get stocksItemsCount => 'Items';
+
+  @override
+  String get stocksAlertsCount => 'Stock alerts';
+
+  @override
+  String get stocksRecentExitsCount => 'Exits over 7 days';
+
+  @override
+  String get invReason => 'Reason';
+
+  @override
+  String get invAllReasons => 'All reasons';
+
+  @override
+  String get invPeriod => 'Period';
+
+  @override
+  String get invPeriod7 => 'Last 7 days';
+
+  @override
+  String get invPeriod30 => 'Last 30 days';
+
+  @override
+  String get invPeriod90 => 'Last 90 days';
+
+  @override
+  String get invPeriodAll => 'Full history';
+
+  @override
+  String get invExitsNoMatch => 'No exit matches these filters.';
+
+  @override
+  String invExitsNoneShown(int total) {
+    return 'No exit shown out of $total';
+  }
+
+  @override
+  String invExitsShowingOne(int from, int to, int total) {
+    return 'Showing $from to $to of $total exit';
+  }
+
+  @override
+  String invExitsShowingMany(int from, int to, int total) {
+    return 'Showing $from to $to of $total exits';
+  }
+
+  @override
+  String invExitsLimit(int count) {
+    return 'Only the $count most recent exits are loaded.';
+  }
+
+  @override
+  String invExceedsStock(String requested, String available, String unit) {
+    return 'The requested quantity ($requested $unit) exceeds the available stock ($available $unit).';
+  }
+
+  @override
+  String get stocksInventoryTitle => 'Inventory';
+
+  @override
+  String get stocksInventorySubtitle => 'Stocked items and current level';
+
+  @override
+  String get stocksExitsTitle => 'Exit history';
+
+  @override
+  String get stocksExitsSubtitle => 'Feed, most recent first';
 }

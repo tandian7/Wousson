@@ -6,16 +6,12 @@ import 'package:wousson/features/inventory/domain/inventory.dart';
 import 'package:wousson/features/inventory/presentation/inventory_providers.dart';
 import 'package:wousson/features/livestock/domain/livestock_category.dart';
 
-/// L'historique de l'ecran Aliment.
+/// L'historique des sorties de la page Stocks (ADR-034).
 ///
-/// Deux proprietes, et elles ne se voient pas a la lecture de l'ecran :
-///
-///   1. il ne montre QUE des sorties, une reception du gestionnaire n'a
-///      rien a faire dans « qu'ai-je distribue » ;
-///   2. il ne demande QUE les articles d'aliment, et il les demande au
-///      serveur, filtrer apres coup laisserait la limite de cinquante
-///      tomber sur du materiel, et l'ecran montrerait une liste vide alors
-///      que de l'aliment est sorti ce matin.
+/// Ce qui ne se voit pas a la lecture de l'ecran : articles, motifs et
+/// periode partent AU SERVEUR. Filtrer apres coup laisserait la limite
+/// tomber sur du materiel ou des receptions, et l'ecran montrerait une
+/// liste vide alors que de l'aliment est sorti ce matin.
 void main() {
   const farmId = 'farm-1';
   const orgId = 'org-1';
@@ -53,14 +49,14 @@ void main() {
     return container;
   }
 
+  final ponte = StockLine(
+    item: item('feed-1', 'Ponte', InventoryCategory.feed),
+    level: null,
+  );
+
   test('une réception n’apparaît pas dans les sorties', () async {
     final repository = FakeInventoryRepository(
-      stockLines: <StockLine>[
-        StockLine(
-          item: item('feed-1', 'Ponte', InventoryCategory.feed),
-          level: null,
-        ),
-      ],
+      stockLines: <StockLine>[ponte],
       movementsList: <InventoryMovement>[
         movement('m1', 'feed-1', InventoryMovementType.consumption),
         // Le gestionnaire a receptionne une livraison le meme jour.
@@ -72,37 +68,55 @@ void main() {
 
     final rows = await containerWith(
       repository,
-    ).read(feedMovementsProvider(farmId).future);
+    ).read(feedExitsProvider((farmId: farmId, since: null, type: null)).future);
 
-    expect(
-      rows.map((m) => m.id),
-      <String>['m1', 'm3'],
-      reason: 'seules les sorties composent l’historique de l’aliment',
-    );
+    expect(rows.map((m) => m.id), <String>['m1', 'm3']);
+    expect(repository.requestedTypes, exitTypes);
   });
 
   test('seuls les articles d’aliment sont demandes au serveur', () async {
     final repository = FakeInventoryRepository(
       stockLines: <StockLine>[
+        ponte,
         StockLine(
-          item: item('feed-1', 'Ponte', InventoryCategory.feed),
+          item: item('feed-2', 'Démarrage', InventoryCategory.feed),
           level: null,
         ),
         StockLine(
-          item: item('feed-2', 'Démarrage', InventoryCategory.feed),
+          item: item('tool-1', 'Pelle', InventoryCategory.equipment),
           level: null,
         ),
       ],
       movementsList: const <InventoryMovement>[],
     );
 
-    await containerWith(repository).read(feedMovementsProvider(farmId).future);
+    await containerWith(
+      repository,
+    ).read(feedExitsProvider((farmId: farmId, since: null, type: null)).future);
 
-    expect(
-      repository.requestedItemIds,
-      <String>['feed-1', 'feed-2'],
-      reason: 'le filtre part au serveur, avant la limite de cinquante lignes',
+    expect(repository.requestedItemIds, <String>['feed-1', 'feed-2']);
+  });
+
+  test('le motif et la période partent au serveur', () async {
+    final repository = FakeInventoryRepository(
+      stockLines: <StockLine>[ponte],
+      movementsList: const <InventoryMovement>[],
     );
+    final since = DateTime(2026, 9);
+
+    await containerWith(repository).read(
+      feedExitsProvider((
+        farmId: farmId,
+        since: since,
+        type: InventoryMovementType.loss,
+      )).future,
+    );
+
+    expect(repository.requestedTypes, <InventoryMovementType>[
+      InventoryMovementType.loss,
+    ]);
+    expect(repository.requestedSince, since);
+    expect(repository.requestedLimit, feedExitsLimit);
   });
 
   test('sans article d’aliment, aucun mouvement n’est demande', () async {
@@ -116,11 +130,16 @@ void main() {
       ],
     );
 
-    final container = containerWith(repository);
-    final rows = await container.read(feedMovementsProvider(farmId).future);
+    final rows = await containerWith(
+      repository,
+    ).read(feedExitsProvider((farmId: farmId, since: null, type: null)).future);
 
     expect(rows, isEmpty);
     expect(repository.requestedItemIds, isEmpty);
+  });
+
+  test('les sorties récentes couvrent sept jours, aujourd’hui compris', () {
+    expect(recentExitsSince(DateTime(2026, 10, 13, 18)), DateTime(2026, 10, 7));
   });
 }
 
@@ -134,8 +153,11 @@ class FakeInventoryRepository implements InventoryRepository {
   final List<StockLine> stockLines;
   final List<InventoryMovement> movementsList;
 
-  /// Identifiants transmis au dernier appel a [movements].
+  /// Ce qu'a recu le dernier appel a [movements].
   List<String> requestedItemIds = <String>[];
+  List<InventoryMovementType>? requestedTypes;
+  DateTime? requestedSince;
+  int? requestedLimit;
 
   @override
   Future<List<StockLine>> stock(
@@ -150,13 +172,19 @@ class FakeInventoryRepository implements InventoryRepository {
     String farmId, {
     String? itemId,
     List<String>? itemIds,
+    List<InventoryMovementType>? types,
+    DateTime? since,
     int limit = 50,
   }) async {
     requestedItemIds = itemIds ?? <String>[];
+    requestedTypes = types;
+    requestedSince = since;
+    requestedLimit = limit;
     if (itemIds != null && itemIds.isEmpty) return const <InventoryMovement>[];
 
     return movementsList
         .where((m) => itemIds == null || itemIds.contains(m.itemId))
+        .where((m) => types == null || types.contains(m.type))
         .toList(growable: false);
   }
 
@@ -174,6 +202,9 @@ class FakeInventoryRepository implements InventoryRepository {
   @override
   Future<Map<String, String>> authors(Iterable<String> userIds) async =>
       const <String, String>{};
+
+  @override
+  String newOperationId() => 'op';
 
   @override
   Future<InventoryItem> createItem({
@@ -199,6 +230,7 @@ class FakeInventoryRepository implements InventoryRepository {
     String? currency,
     String? reversesMovementId,
     String? notes,
+    String? operationId,
   }) => throw UnimplementedError();
 
   @override

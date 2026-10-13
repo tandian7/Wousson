@@ -80,8 +80,10 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Issue feed',
         body: [
-          'Feed screen, under “More features”. The stock of the chosen item ' +
-            'is shown before you enter the quantity.',
+          'Stock tab, Exit button. Choose the feed and the reason: ' +
+            'consumption, loss, adjustment or transfer. The item’s stock is ' +
+            'shown before you enter the quantity, and an exit beyond it is ' +
+            'refused.',
         ],
       },
       {

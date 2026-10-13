@@ -133,8 +133,10 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Sortir de l’aliment',
         body: [
-          'Écran Aliment, dans « Autres fonctionnalités ». Le stock de ' +
-            'l’article choisi s’affiche avant la saisie de la quantité.',
+          'Onglet Stocks, bouton Sortie. Choisissez l’aliment et le motif : ' +
+            'consommation, perte, ajustement ou transfert. Le stock de ' +
+            'l’article s’affiche avant la saisie de la quantité, et une ' +
+            'sortie qui le dépasse est refusée.',
         ],
       },
       {

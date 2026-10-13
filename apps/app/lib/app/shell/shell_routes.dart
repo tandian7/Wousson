@@ -8,7 +8,6 @@ import '../../features/finance/presentation/margins_screen.dart';
 import '../../features/finance/presentation/monthly_report_screen.dart';
 import '../../features/finance/presentation/receivables_screen.dart';
 import '../../features/finance/presentation/sales_screen.dart';
-import '../../features/inventory/presentation/feed_screen.dart';
 import '../../features/inventory/presentation/feed_stock_screen.dart';
 import '../../features/inventory/presentation/inventory_screen.dart';
 import '../../features/livestock/presentation/livestock_movement_sheet.dart';
@@ -252,12 +251,6 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: NavLabel.mortality,
     permission: Permissions.livestockMortalityCreate,
     builder: MortalityScreen.new,
-  ),
-  ShellRouteSpec(
-    path: '/feed',
-    title: NavLabel.feed,
-    permission: Permissions.inventoryConsume,
-    builder: FeedScreen.new,
   ),
   ShellRouteSpec(
     path: '/history',

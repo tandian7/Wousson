@@ -68,17 +68,7 @@ class _MovementLineState extends ConsumerState<MovementLine> {
             reason: context.l10n.invReversalReason,
           );
 
-      final farmId = widget.farmId;
-      ref
-        ..invalidate(stockProvider(farmId))
-        ..invalidate(feedStockProvider(farmId))
-        ..invalidate(movementsProvider(farmId))
-        ..invalidate(
-          itemMovementsProvider((
-            farmId: farmId,
-            itemId: widget.movement.itemId,
-          )),
-        );
+      invalidateStock(ref, widget.farmId);
     } on Object catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

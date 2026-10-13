@@ -277,6 +277,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ),
   ServerMessage('statut d’échec inattendu : %', 'unexpected failure status: %'),
   ServerMessage(
+    'stock insuffisant : % disponible, % demandé',
+    'insufficient stock: % available, % requested',
+  ),
+  ServerMessage(
     'un compte de l’équipe Wousson n’appartient à aucune organisation',
     'a Wousson team account does not belong to any organisation',
   ),

@@ -165,15 +165,8 @@ abstract final class NavigationGroups {
           permission: Permissions.reportsRead,
         ),
         AppTab(
-          path: '/feed',
-          label: NavLabel.feed,
-          icon: Icons.grain_outlined,
-          selectedIcon: Icons.grain,
-          permission: Permissions.inventoryConsume,
-        ),
-        AppTab(
           path: '/inventory',
-          label: NavLabel.inventory,
+          label: NavLabel.stock,
           icon: Icons.inventory_2_outlined,
           selectedIcon: Icons.inventory_2,
           // `inventory.create` et non `inventory.read` : tenir l'inventaire
