@@ -66,20 +66,6 @@ InsightsQuery _days(String farmId, int days) => InsightsQuery(
 /// la fenetre. Huit jours seulement perdaient la comparaison chaque matin.
 const int _twoWeeks = 14;
 
-/// La courbe d'une carte : les huit derniers jours.
-const int _sparkDays = 8;
-
-List<double> _spark(
-  List<ProductionMetrics> rows,
-  double Function(ProductionMetrics) of,
-) => <double>[
-  for (final row
-      in rows.length > _sparkDays
-          ? rows.sublist(rows.length - _sparkDays)
-          : rows)
-    of(row),
-];
-
 /// Le jour que montre la carte, pour ouvrir Ponte sur lui.
 DateTime? _collectedDay(List<ProductionMetrics>? rows, int? i) =>
     rows == null || i == null ? null : rows[i].period.start;
@@ -439,13 +425,12 @@ typedef _Kpi = ({
   String? value,
   String? caption,
 
-  /// Une valeur negative se lit en rouge, courbe comprise.
+  /// Une valeur negative se lit en rouge.
   bool negative,
   double? change,
 
   /// Sans comparaison, aucune ligne de variation.
   String? comparison,
-  List<double>? spark,
 });
 
 /// Un indicateur : pastille, libelle, grand chiffre, variation.
@@ -490,7 +475,6 @@ class _KpiCard extends StatelessWidget {
         style: muted?.copyWith(color: WoussonColors.redAccent),
       ),
       data: (kpi) {
-        final mark = kpi.negative ? _Hue.problem : hue;
         final ink = kpi.negative ? _Hue.problem : valueHue ?? hue;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -514,10 +498,6 @@ class _KpiCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (kpi.spark case final spark?) ...<Widget>[
-                  const SizedBox(width: WoussonSpacing.sm),
-                  Sparkline(values: spark, color: mark.mark),
-                ],
               ],
             ),
             if (kpi.caption case final caption?) ...<Widget>[
@@ -686,7 +666,6 @@ class _EggsKpi extends ConsumerWidget {
             previous.value?.lastOrNull?.totalEggs,
           ),
           comparison: _flowComparison(l, grain),
-          spark: null,
         );
       }),
     );
@@ -730,7 +709,6 @@ class _EggsOfDay extends ConsumerWidget {
           negative: false,
           change: relativeChange(day?.totalEggs, before?.totalEggs),
           comparison: l.homeVsDayBefore,
-          spark: _spark(r, (row) => row.totalEggs.toDouble()),
         );
       }),
     );
@@ -774,7 +752,6 @@ class _LayingKpi extends ConsumerWidget {
             previous.value?.lastOrNull?.layingRatePercent,
           ),
           comparison: _flowComparison(l, grain),
-          spark: null,
         );
       }),
     );
@@ -819,7 +796,6 @@ class _LayingOfDay extends ConsumerWidget {
           change: relativeChange(rate, weekBefore),
           comparison: l.homeVsWeekBefore,
           // Un jour sans collecte reste a zero : un trou doit se voir.
-          spark: _spark(r, (row) => row.layingRatePercent ?? 0),
         );
       }),
     );
@@ -836,12 +812,7 @@ class _HeadcountKpi extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final grain = ref.watch(homeGrainProvider);
     final population = ref.watch(farmPopulationProvider(farmId));
-    // La courbe ne vaut qu'en maille jour, comme celle des œufs.
-    final trail = grain == PeriodGrain.day
-        ? ref.watch(livestockMetricsProvider(_days(farmId, _sparkDays))).value
-        : null;
 
     return _KpiCard(
       icon: Icons.pets_outlined,
@@ -859,9 +830,6 @@ class _HeadcountKpi extends ConsumerWidget {
           negative: false,
           change: null,
           comparison: null,
-          spark: trail == null
-              ? null
-              : <double>[for (final row in trail) row.closingCount.toDouble()],
         ),
       ),
     );
@@ -949,9 +917,6 @@ class _MarginKpi extends ConsumerWidget {
     final previous = ref
         .watch(financeMetricsProvider(InsightsQuery(farmId, windows.previous)))
         .value;
-    final trail = grain == PeriodGrain.day
-        ? ref.watch(financeMetricsProvider(_days(farmId, _sparkDays))).value
-        : null;
 
     return _KpiCard(
       icon: Icons.trending_up_outlined,
@@ -983,12 +948,6 @@ class _MarginKpi extends ConsumerWidget {
                 _inCurrency(previous, currency, (r) => r.currency)?.margin,
               ),
               comparison: _flowComparison(l, grain),
-              spark: trail == null
-                  ? null
-                  : <double>[
-                      for (final row in trail)
-                        if (row.currency == currency) row.margin,
-                    ],
             );
           }),
     );
@@ -1541,7 +1500,6 @@ class _TrayCostCard extends ConsumerWidget {
                 _inCurrency(previous, currency, (r) => r.currency)?.costPerTray,
               ),
               comparison: _flowComparison(l, grain),
-              spark: null,
             );
           }),
     );
