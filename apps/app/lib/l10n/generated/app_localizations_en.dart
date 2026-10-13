@@ -1966,7 +1966,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invUnitCostHelper =>
-      'Optional, but it is what feeds the production cost per tray.';
+      'Optional. Left empty, the cost stays unknown: it never counts as zero.';
 
   @override
   String get invNoteHelper => 'Optional. Supplier, reason for the loss.';
@@ -4202,14 +4202,255 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCustomizeMove => 'Move';
 
   @override
-  String get stocksInventoryTitle => 'Inventory';
+  String get invMvOpening => 'Opening stock';
 
   @override
-  String get stocksInventorySubtitle => 'Stocked items and current level';
+  String get stkDetailTitle => 'Movement details';
 
   @override
-  String get stocksExitsTitle => 'Exit history';
+  String get stkDirection => 'Direction';
 
   @override
-  String get stocksExitsSubtitle => 'Feed, most recent first';
+  String get stkEntry => 'Entry';
+
+  @override
+  String get stkExit => 'Exit';
+
+  @override
+  String get stkDestination => 'Given to';
+
+  @override
+  String get stkOccurredOn => 'Movement date';
+
+  @override
+  String get stkRecordedAt => 'Recorded on';
+
+  @override
+  String get stkOrigin => 'Origin';
+
+  @override
+  String get stkOriginExpense => 'Expense';
+
+  @override
+  String get stkOriginManual => 'Manual';
+
+  @override
+  String get stkAuthor => 'Recorded by';
+
+  @override
+  String get stkUnitCost => 'Unit cost';
+
+  @override
+  String stkPerUnit(String amount, String unit) {
+    return '$amount per $unit';
+  }
+
+  @override
+  String get stkNote => 'Note or reason';
+
+  @override
+  String get stkVoucher => 'Voucher';
+
+  @override
+  String get stkLinked => 'Linked movements';
+
+  @override
+  String get stkFromExpenseHint =>
+      'This movement comes from an expense. Correct or cancel it from Expenses, which remains the accounting reference.';
+
+  @override
+  String get stkSeeExpense => 'Open expenses';
+
+  @override
+  String get stkCorrect => 'Correct';
+
+  @override
+  String get stkCancel => 'Cancel the movement';
+
+  @override
+  String stkCancellationOf(String reason) {
+    return 'Cancellation: $reason';
+  }
+
+  @override
+  String stkCorrectionOf(String reason) {
+    return 'Correction: $reason';
+  }
+
+  @override
+  String get stkPurchaseFromExpense => 'Purchase from an expense';
+
+  @override
+  String get stkStatusCorrected => 'Corrected';
+
+  @override
+  String get stkStatusCancelled => 'Cancelled';
+
+  @override
+  String stkPackagingContainer(
+    String count,
+    String containers,
+    String size,
+    String unit,
+  ) {
+    return '$count $containers of $size $unit';
+  }
+
+  @override
+  String get stkBags => 'Bags';
+
+  @override
+  String get stkCans => 'Cans';
+
+  @override
+  String get stkLinkedPurchase => 'Linked purchase';
+
+  @override
+  String get stkTotalAmount => 'Total amount';
+
+  @override
+  String get stkPackaging => 'Packaging';
+
+  @override
+  String get stkReceived => 'Quantity received';
+
+  @override
+  String get stkStatus => 'Status';
+
+  @override
+  String get stkExpenseCancelled => 'Expense cancelled';
+
+  @override
+  String get stkOriginal => 'Original entry';
+
+  @override
+  String get stkCancelTitle => 'Cancel this movement';
+
+  @override
+  String get stkCorrectTitle => 'Correct this movement';
+
+  @override
+  String get stkCancelExplanation =>
+      'The movement stays in the history, marked cancelled. A reverse movement offsets its current effect, corrections included. A movement can be cancelled only once.';
+
+  @override
+  String get stkCorrectExplanation =>
+      'Enter the actual quantity. The difference is recorded in a linked movement; the original entry stays as it was.';
+
+  @override
+  String stkRealQuantity(String unit) {
+    return 'Actual quantity ($unit)';
+  }
+
+  @override
+  String get stkJustification => 'Reason';
+
+  @override
+  String get stkJustificationRequired => 'Required: it stays in the history.';
+
+  @override
+  String get stkCancelFailedAction => 'The cancellation could not be saved.';
+
+  @override
+  String get stkCorrectFailedAction => 'The correction could not be saved.';
+
+  @override
+  String get stkAll => 'All';
+
+  @override
+  String get stkEntries => 'Entries';
+
+  @override
+  String get stkExits => 'Exits';
+
+  @override
+  String get stkHistoryTitle => 'Movement history';
+
+  @override
+  String get stkHistorySubtitle => 'Entries and exits, most recent first';
+
+  @override
+  String get stkSearch => 'Search an item or a note';
+
+  @override
+  String get stkAllItems => 'All items';
+
+  @override
+  String get stkShowMore => 'Show more';
+
+  @override
+  String stkRecordedOn(String date) {
+    return 'recorded $date';
+  }
+
+  @override
+  String get stocksPageSubtitle => 'Stock management, entries and exits';
+
+  @override
+  String get stkSelectedItem => 'Selected item';
+
+  @override
+  String get stkSeeDetail => 'Details and history';
+
+  @override
+  String get stkNoMovementYet => 'No movement recorded yet.';
+
+  @override
+  String get stkNoMatch => 'No movement matches these filters.';
+
+  @override
+  String get finOptional => 'Optional.';
+
+  @override
+  String get finFeedPurchaseIncomplete =>
+      'Choose the item and describe what was delivered.';
+
+  @override
+  String get finFeedCorrectionHelper =>
+      'Required. A different quantity is recorded in stock as a difference; changing only the amount leaves stock untouched.';
+
+  @override
+  String get finFeedPurchaseSave => 'Save, the feed enters stock';
+
+  @override
+  String get finFeedItem => 'Feed item';
+
+  @override
+  String get finFeedPackaging => 'Delivered as';
+
+  @override
+  String finFeedQuantity(String unit) {
+    return 'Quantity ($unit)';
+  }
+
+  @override
+  String get finFeedContainerCount => 'Number of containers';
+
+  @override
+  String finFeedContainerSize(String unit) {
+    return 'Size of each ($unit)';
+  }
+
+  @override
+  String get finFeedContainerSizeHelper => 'A common size, or another one.';
+
+  @override
+  String get finFeedReceivedUnknown => 'Quantity received: to be completed.';
+
+  @override
+  String finFeedReceived(String quantity) {
+    return 'Will enter stock: $quantity';
+  }
+
+  @override
+  String get finFeedUnitCostUnknown => 'Unit cost: enter the amount.';
+
+  @override
+  String finFeedUnitCost(String cost) {
+    return 'Unit cost: $cost';
+  }
+
+  @override
+  String get finFeedCancelExplanation =>
+      'The expense stays in the journal, cancelled. Stock gives back what the purchase brought in, which is refused if the feed has already been used. A cancellation happens once and cannot be undone.';
 }

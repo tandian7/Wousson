@@ -179,9 +179,9 @@ function buildProbes() {
       kind: 'write',
       sql: `insert into public.inventory_movements
               (organization_id, farm_id, item_id, movement_type, quantity,
-               occurred_on, operation_id)
-            values ($1, $2, $3, 'purchase', 10, date '2026-04-01',
-                    gen_random_uuid())`,
+               occurred_on, notes, operation_id)
+            values ($1, $2, $3, 'adjustment_in', 10, date '2026-04-01',
+                    'sonde', gen_random_uuid())`,
       params: [ids.orgA, ids.farmA1, ids.itemA1],
     },
     'inventory.consume': {

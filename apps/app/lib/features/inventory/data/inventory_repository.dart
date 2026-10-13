@@ -124,6 +124,108 @@ class InventoryRepository {
     return rows.map(InventoryMovement.fromRow).toList(growable: false);
   }
 
+  /// L'achat d'ou vient une entree, lu avec elle. Deux cles etrangeres
+  /// relient les deux tables : le nom leve l'ambiguite.
+  static const String _historySelect =
+      '*, expense:expenses!inventory_movements_expense_fkey('
+      'id, amount, currency, supplier, status, purchase_quantity, '
+      'package_count, package_size, package_unit, package_container)';
+
+  /// Historique unifie des entrees et des sorties (ADR-036).
+  ///
+  /// TOUS LES FILTRES PARTENT AU SERVEUR, avant la limite. [entries] nul :
+  /// les deux sens. [search] cherche dans les notes et, par [searchItemIds],
+  /// dans les articles dont le nom correspond.
+  Future<List<InventoryMovement>> history(
+    String farmId, {
+    String? itemId,
+    bool? entries,
+    String? search,
+    Iterable<String> searchItemIds = const <String>[],
+    int limit = 50,
+  }) async {
+    var query = _client
+        .from('inventory_movements')
+        .select(_historySelect)
+        .eq('farm_id', farmId);
+    if (itemId != null) query = query.eq('item_id', itemId);
+    if (entries != null) {
+      query = query.inFilter('movement_type', <String>[
+        for (final type in InventoryMovementType.values)
+          if (type.isEntry == entries) type.wireName,
+      ]);
+    }
+
+    // Les caracteres de la syntaxe PostgREST ne passent pas dans un motif.
+    final needle = search?.replaceAll(RegExp(r'[,().*%\\]'), ' ').trim() ?? '';
+    if (needle.isNotEmpty) {
+      final ids = searchItemIds.toList(growable: false);
+      query = query.or(
+        <String>[
+          'notes.ilike.*$needle*',
+          if (ids.isNotEmpty) 'item_id.in.(${ids.join(',')})',
+        ].join(','),
+      );
+    }
+
+    final rows = await query
+        .order('occurred_on', ascending: false)
+        .order('created_at', ascending: false)
+        .limit(limit);
+
+    return _withStatus(
+      rows.map(InventoryMovement.fromRow).toList(growable: false),
+    );
+  }
+
+  /// Un mouvement, ses corrections et son annulation, du plus ancien au
+  /// plus recent.
+  Future<List<InventoryMovement>> related(String originalId) async {
+    final rows = await _client
+        .from('inventory_movements')
+        .select(_historySelect)
+        .or(
+          'id.eq.$originalId,'
+          'corrects_movement_id.eq.$originalId,'
+          'reverses_movement_id.eq.$originalId',
+        )
+        .order('created_at');
+    return _withStatus(
+      rows.map(InventoryMovement.fromRow).toList(growable: false),
+    );
+  }
+
+  /// Le statut depend des mouvements qui designent chacun : une seconde
+  /// lecture, bornee aux identifiants deja lus.
+  Future<List<InventoryMovement>> _withStatus(
+    List<InventoryMovement> movements,
+  ) async {
+    if (movements.isEmpty) return movements;
+    final ids = movements.map((m) => m.id).join(',');
+
+    final children = await _client
+        .from('inventory_movements')
+        .select('corrects_movement_id, reverses_movement_id')
+        .or('corrects_movement_id.in.($ids),reverses_movement_id.in.($ids)');
+
+    final corrected = <String>{};
+    final cancelled = <String>{};
+    for (final row in children) {
+      if (row['corrects_movement_id'] case final String id) corrected.add(id);
+      if (row['reverses_movement_id'] case final String id) cancelled.add(id);
+    }
+
+    return <InventoryMovement>[
+      for (final m in movements)
+        if (cancelled.contains(m.id))
+          m.withStatus(MovementStatus.cancelled)
+        else if (corrected.contains(m.id))
+          m.withStatus(MovementStatus.corrected)
+        else
+          m,
+    ];
+  }
+
   /// Noms des auteurs de mouvements, indexes par identifiant.
   ///
   /// DEUX LECTURES, PAS UNE IMBRICATION. `inventory_movements.created_by`
@@ -210,7 +312,8 @@ class InventoryRepository {
     required DateTime occurredOn,
     double? unitCost,
     String? currency,
-    String? reversesMovementId,
+    bool isOpening = false,
+    StockDestination? destination,
     String? notes,
     String? operationId,
   }) async {
@@ -246,7 +349,8 @@ class InventoryRepository {
               operationId: operation,
               unitCost: unitCost,
               currency: currency,
-              reversesMovementId: reversesMovementId,
+              isOpening: isOpening,
+              destination: destination,
               notes: notes,
             ).toPayload(),
           )
@@ -268,42 +372,42 @@ class InventoryRepository {
     }
   }
 
-  /// Annule un mouvement par son inverse.
+  /// Corrige la quantite d'un mouvement manuel (ADR-036).
   ///
-  /// UN MOUVEMENT NE SE MODIFIE PAS. `inventory_movements` n'a aucune policy
-  /// de mise a jour : corriger une erreur, c'est ecrire le mouvement
-  /// contraire, qui porte `reverses_movement_id` et laisse les deux traces.
-  ///
-  /// C'est ce que l'ADR-003 impose, et ce n'est pas une convention d'equipe :
-  /// le SGBD refuse l'autre chemin.
-  Future<InventoryMovement> reverse(
+  /// [quantity] est la quantite reelle. Le serveur ecrit la difference avec
+  /// l'effet net actuel du mouvement, corrections comprises, dans un
+  /// mouvement lie : l'original reste tel qu'il a ete saisi.
+  Future<void> correctMovement(
     InventoryMovement original, {
+    required double quantity,
     required String reason,
-  }) {
-    return recordMovement(
-      organizationId: original.organizationId,
-      farmId: original.farmId,
-      itemId: original.itemId,
-      type: _opposite(original.type),
-      quantity: original.quantity,
-      // A LA DATE DU JOUR, pas a celle de l'original : la correction est un
-      // fait d'aujourd'hui. La reporter a la date d'origine changerait
-      // retroactivement un stock que quelqu'un a peut-etre deja lu.
-      occurredOn: DateTime.now(),
-      unitCost: original.unitCost,
-      currency: original.currency,
-      reversesMovementId: original.id,
-      notes: reason,
+    required String operationId,
+  }) async {
+    await _client.rpc<Map<String, dynamic>>(
+      'correct_stock_movement',
+      params: <String, Object?>{
+        'p_movement_id': original.id,
+        'p_quantity': quantity,
+        'p_reason': reason,
+        'p_operation_id': operationId,
+      },
     );
   }
 
-  /// Le mouvement qui annule celui-ci.
-  ///
-  /// Les corrections d'inventaire servent de contraire universel : elles
-  /// disent « cette ligne n'aurait pas du exister », sans pretendre qu'un
-  /// achat a ete rembourse ou qu'une perte a ete retrouvee.
-  static InventoryMovementType _opposite(InventoryMovementType type) =>
-      type.isEntry
-      ? InventoryMovementType.adjustmentOut
-      : InventoryMovementType.adjustmentIn;
+  /// Annule un mouvement manuel par l'inverse de son effet net. Une seule
+  /// fois : la base refuse la seconde.
+  Future<void> cancelMovement(
+    InventoryMovement original, {
+    required String reason,
+    required String operationId,
+  }) async {
+    await _client.rpc<Map<String, dynamic>>(
+      'cancel_stock_movement',
+      params: <String, Object?>{
+        'p_movement_id': original.id,
+        'p_reason': reason,
+        'p_operation_id': operationId,
+      },
+    );
+  }
 }

@@ -15,7 +15,6 @@ import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/inventory.dart';
-import 'exit_history.dart';
 import 'feed_exit_sheet.dart';
 import 'inventory_providers.dart';
 import 'item_detail_panel.dart';
@@ -23,22 +22,12 @@ import 'movement_sheet.dart';
 import 'stock_format.dart';
 import 'stock_pagination.dart';
 
-/// Stocks : l'inventaire et l'historique des sorties, sur une page.
+/// Stocks : l'inventaire a gauche, le detail et l'historique a droite.
 ///
-/// UNE PAGE, DEUX BLOCS (ADR-034). L'inventaire a gauche, les sorties
-/// d'aliment a droite, de meme largeur sur un grand ecran, l'un sous
-/// l'autre ailleurs. Avant, il fallait changer de page entre « sortir un
-/// sac » et « voir ce qu'il reste ».
+/// Sous [_sideBySideWidth], le panneau passe sous l'inventaire.
 ///
 /// LE NIVEAU N'EST PAS STOCKE. Il vient de la vue `inventory_levels`, somme
-/// des mouvements, meme regle que l'effectif du cheptel (ADR-003). Les deux
-/// blocs lisent donc la meme table : une sortie enregistree relit les deux.
-///
-/// UNE LIGNE PAR ARTICLE. Une ferme tient couramment plusieurs dizaines de
-/// references : l'ecran repond d'abord a « qu'est-ce qui est sous le
-/// seuil », une question qui se lit en balayant une colonne.
-///
-/// LE DETAIL D'UN ARTICLE S'OUVRE EN FEUILLE. Voir `item_detail_panel.dart`.
+/// des mouvements (ADR-003). Une saisie relit l'inventaire et l'historique.
 ///
 /// LIT SUPABASE (ADR-008). Sans reseau, l'ecran ne montre rien et le dit.
 class InventoryScreen extends ConsumerWidget {
@@ -68,9 +57,12 @@ enum _StockState {
 /// Colonne de tri.
 enum _SortBy { name, quantity }
 
-/// Largeur de contenu a partir de laquelle les deux blocs tiennent cote a
-/// cote, chacun avec ses colonnes.
+/// Largeur de contenu a partir de laquelle le panneau tient a droite.
 const double _sideBySideWidth = 1100;
+
+/// Part de l'inventaire et du panneau, cote a cote.
+const int _inventoryFlex = 62;
+const int _panelFlex = 38;
 
 class _StocksPage extends ConsumerStatefulWidget {
   const _StocksPage({required this.farmId});
@@ -83,6 +75,7 @@ class _StocksPage extends ConsumerStatefulWidget {
 
 class _StocksPageState extends ConsumerState<_StocksPage> {
   final _searchController = TextEditingController();
+  final _panelKey = GlobalKey();
 
   String _query = '';
   InventoryCategory? _category;
@@ -95,6 +88,9 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
 
   /// Ce que la derniere sortie a enregistre, dit en haut de la page.
   String? _confirmation;
+
+  /// Article choisi : le panneau le detaille et l'historique s'y restreint.
+  InventoryItem? _selected;
 
   @override
   void dispose() {
@@ -164,6 +160,21 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
     });
   }
 
+  /// Choisit un article. Quand le panneau est sous l'inventaire, la page
+  /// descend jusqu'a lui : sinon le choix ne se verrait pas.
+  void _select(InventoryItem item, {required bool scroll}) {
+    setState(() => _selected = item);
+    if (!scroll) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _panelKey.currentContext;
+      if (target == null || !target.mounted) return;
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 250),
+      );
+    });
+  }
+
   Future<void> _newExit(List<StockLine> feed) async {
     final message = await showFeedExitSheet(
       context,
@@ -200,6 +211,12 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
             MediaQuery.sizeOf(context).width,
           ).isMobile;
 
+          // Un article supprime ou d'une autre ferme ne reste pas choisi.
+          final selected = lines
+              .where((line) => line.item.id == _selected?.id)
+              .firstOrNull
+              ?.item;
+
           return RefreshIndicator(
             // Sans miroir local, c'est le seul moyen de revoir ce qu'un
             // autre appareil a saisi.
@@ -209,12 +226,17 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
             },
             child: LayoutBuilder(
               builder: (context, constraints) {
+                final sideBySide =
+                    constraints.maxWidth >=
+                    _sideBySideWidth + WoussonSpacing.lg * 2;
+
                 final inventory = _InventoryBlock(
                   lines: lines,
                   visible: _visible(lines),
                   farmId: farmId,
                   canWrite: canWrite,
                   compact: compact,
+                  selectedId: selected?.id,
                   controller: _searchController,
                   query: _query,
                   category: _category,
@@ -242,27 +264,31 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
                     _page = 0;
                   }),
                   onClearFilters: _clearFilters,
-                  onNewItem: () => showNewItemSheet(context, farmId: farmId),
-                  onOpen: (item) =>
-                      showItemDetailSheet(context, farmId: farmId, item: item),
+                  onSelect: (item) => _select(item, scroll: !sideBySide),
                 );
 
-                final history = ExitHistoryBlock(
+                final panel = StockSidePanel(
+                  key: _panelKey,
                   farmId: farmId,
                   lines: lines,
-                  compact: compact,
+                  item: selected,
+                  onClearItem: () => setState(() => _selected = null),
                   onNewExit: canExit && feed.isNotEmpty
                       ? () => _newExit(feed)
                       : null,
                 );
 
-                final sideBySide =
-                    constraints.maxWidth >=
-                    _sideBySideWidth + WoussonSpacing.lg * 2;
-
                 return ListView(
-                  padding: const EdgeInsets.all(WoussonSpacing.lg),
+                  padding: EdgeInsets.all(
+                    compact ? WoussonSpacing.md : WoussonSpacing.lg,
+                  ),
                   children: <Widget>[
+                    _PageHeader(
+                      onNewItem: canWrite
+                          ? () => showNewItemSheet(context, farmId: farmId)
+                          : null,
+                    ),
+                    const SizedBox(height: WoussonSpacing.lg),
                     if (_confirmation != null) ...<Widget>[
                       WoussonNotification.success(
                         title: context.l10n.lsSaved,
@@ -277,15 +303,15 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Expanded(child: inventory),
+                          Expanded(flex: _inventoryFlex, child: inventory),
                           const SizedBox(width: WoussonSpacing.lg),
-                          Expanded(child: history),
+                          Expanded(flex: _panelFlex, child: panel),
                         ],
                       )
                     else ...<Widget>[
                       inventory,
                       const SizedBox(height: WoussonSpacing.lg),
-                      history,
+                      panel,
                     ],
                   ],
                 );
@@ -294,6 +320,39 @@ class _StocksPageState extends ConsumerState<_StocksPage> {
           );
         },
       ),
+    );
+  }
+}
+
+/// Sous-titre et « + Article ». Le titre « Stocks » est celui de la barre
+/// du shell : le repeter ici l'afficherait deux fois.
+class _PageHeader extends StatelessWidget {
+  const _PageHeader({required this.onNewItem});
+
+  /// Nul sans la permission.
+  final VoidCallback? onNewItem;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Text(
+            context.l10n.stocksPageSubtitle,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(color: WoussonColors.textMuted),
+          ),
+        ),
+        if (onNewItem != null) ...<Widget>[
+          const SizedBox(width: WoussonSpacing.md),
+          WoussonButton.primary(
+            label: context.l10n.invArticle,
+            icon: Icons.add,
+            onPressed: onNewItem,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -394,7 +453,7 @@ class _Indicator extends StatelessWidget {
   }
 }
 
-/// Bloc de gauche : titre, « + Article », filtres et tableau.
+/// Filtres, tableau et pagination.
 class _InventoryBlock extends StatelessWidget {
   const _InventoryBlock({
     required this.lines,
@@ -402,6 +461,7 @@ class _InventoryBlock extends StatelessWidget {
     required this.farmId,
     required this.canWrite,
     required this.compact,
+    required this.selectedId,
     required this.controller,
     required this.query,
     required this.category,
@@ -417,8 +477,7 @@ class _InventoryBlock extends StatelessWidget {
     required this.onPage,
     required this.onPageSize,
     required this.onClearFilters,
-    required this.onNewItem,
-    required this.onOpen,
+    required this.onSelect,
   });
 
   final List<StockLine> lines;
@@ -430,6 +489,7 @@ class _InventoryBlock extends StatelessWidget {
   /// repliee par article.
   final bool compact;
 
+  final String? selectedId;
   final TextEditingController controller;
   final String query;
   final InventoryCategory? category;
@@ -445,8 +505,7 @@ class _InventoryBlock extends StatelessWidget {
   final ValueChanged<int> onPage;
   final ValueChanged<int> onPageSize;
   final VoidCallback onClearFilters;
-  final VoidCallback onNewItem;
-  final ValueChanged<InventoryItem> onOpen;
+  final ValueChanged<InventoryItem> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -457,103 +516,106 @@ class _InventoryBlock extends StatelessWidget {
     final start = current * pageSize;
     final shown = visible.skip(start).take(pageSize).toList(growable: false);
 
-    return StockBlock(
-      title: l.stocksInventoryTitle,
-      subtitle: l.stocksInventorySubtitle,
-      action: canWrite
-          ? WoussonButton.primary(
-              label: l.invArticle,
-              icon: Icons.add,
-              onPressed: onNewItem,
-            )
-          : null,
-      child: lines.isEmpty
-          ? Padding(
-              padding: const EdgeInsets.all(WoussonSpacing.lg),
-              child: Column(
-                children: <Widget>[
-                  Text(l.invNoItemTitle, textAlign: TextAlign.center),
-                  const SizedBox(height: WoussonSpacing.xs),
-                  Text(
-                    l.invNoItemDescription,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: WoussonColors.textMuted,
-                    ),
-                  ),
-                ],
+    if (lines.isEmpty) {
+      return StockCard(
+        child: Padding(
+          padding: const EdgeInsets.all(WoussonSpacing.xl),
+          child: Column(
+            children: <Widget>[
+              Text(
+                l.invNoItemTitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-            )
-          : LayoutBuilder(
-              builder: (context, constraints) {
-                final wide =
-                    !compact && constraints.maxWidth >= _minimumTableWidth;
+              const SizedBox(height: WoussonSpacing.xs),
+              Text(
+                l.invNoItemDescription,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    _FilterBar(
-                      lines: lines,
-                      controller: controller,
-                      query: query,
-                      category: category,
-                      state: state,
-                      compact: compact,
-                      onQuery: onQuery,
-                      onCategory: onCategory,
-                      onState: onState,
-                    ),
-                    const Divider(height: 1),
-                    if (wide) ...<Widget>[
-                      _TableHeader(
-                        sortBy: sortBy,
-                        ascending: ascending,
-                        onSort: onSort,
+    return StockCard(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = !compact && constraints.maxWidth >= _minimumTableWidth;
+          // Les boutons gardent leur libelle s'il reste la place ; sinon,
+          // deux icones a infobulle.
+          final labelled = constraints.maxWidth >= _labelledActionsWidth;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              _FilterBar(
+                lines: lines,
+                controller: controller,
+                query: query,
+                category: category,
+                state: state,
+                compact: compact,
+                onQuery: onQuery,
+                onCategory: onCategory,
+                onState: onState,
+              ),
+              if (wide)
+                _TableHeader(
+                  sortBy: sortBy,
+                  ascending: ascending,
+                  onSort: onSort,
+                  canWrite: canWrite,
+                  labelled: labelled,
+                )
+              else
+                const Divider(height: 1),
+              if (shown.isEmpty)
+                _NoMatch(onClear: onClearFilters)
+              else
+                for (final line in shown)
+                  wide
+                      ? _StockRow(
+                          line: line,
+                          farmId: farmId,
+                          canWrite: canWrite,
+                          labelled: labelled,
+                          selected: line.item.id == selectedId,
+                          onSelect: () => onSelect(line.item),
+                        )
+                      : _StockBlock(
+                          line: line,
+                          selected: line.item.id == selectedId,
+                          onSelect: () => onSelect(line.item),
+                        ),
+              const SizedBox(height: WoussonSpacing.sm),
+              StockPagination(
+                summary: shown.isEmpty
+                    ? l.invNoneShown(visible.length)
+                    : visible.length > 1
+                    ? l.invShowingMany(
+                        start + 1,
+                        start + shown.length,
+                        visible.length,
+                      )
+                    : l.invShowingOne(
+                        start + 1,
+                        start + shown.length,
+                        visible.length,
                       ),
-                      const Divider(height: 1),
-                    ],
-                    if (shown.isEmpty)
-                      _NoMatch(onClear: onClearFilters)
-                    else
-                      for (final line in shown) ...<Widget>[
-                        if (wide)
-                          _StockRow(
-                            line: line,
-                            farmId: farmId,
-                            canWrite: canWrite,
-                            onOpen: () => onOpen(line.item),
-                          )
-                        else
-                          _StockBlock(
-                            line: line,
-                            onOpen: () => onOpen(line.item),
-                          ),
-                        const Divider(height: 1),
-                      ],
-                    StockPagination(
-                      summary: shown.isEmpty
-                          ? l.invNoneShown(visible.length)
-                          : visible.length > 1
-                          ? l.invShowingMany(
-                              start + 1,
-                              start + shown.length,
-                              visible.length,
-                            )
-                          : l.invShowingOne(
-                              start + 1,
-                              start + shown.length,
-                              visible.length,
-                            ),
-                      page: current,
-                      pageCount: pageCount,
-                      pageSize: pageSize,
-                      onPage: onPage,
-                      onPageSize: onPageSize,
-                    ),
-                  ],
-                );
-              },
-            ),
+                page: current,
+                pageCount: pageCount,
+                pageSize: pageSize,
+                onPage: onPage,
+                onPageSize: onPageSize,
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -847,46 +909,61 @@ class _FiltersSheet extends StatelessWidget {
 }
 
 /// Parts de largeur partagees par l'en-tete et les lignes.
-///
-/// DES PARTS, PLUS DES LARGEURS FIXES. Le tableau vit dans une moitie
-/// d'ecran a cote de l'historique (ADR-034) : des colonnes fixes n'y
-/// tenaient plus, et le tableau se repliait en lignes sans colonnes.
 const int _nameFlex = 5;
 const int _categoryFlex = 4;
 const int _quantityFlex = 4;
 const int _thresholdFlex = 3;
 const int _stateFlex = 4;
-const double _actionsWidth = 48;
+
+/// Colonne Actions : deux boutons a libelle et le menu, ou deux icones.
+const double _labelledActionsColumn = 320;
+const double _iconActionsColumn = 152;
 
 /// En dessous, les colonnes cedent la place a une ligne repliee.
-const double _minimumTableWidth = 460;
+const double _minimumTableWidth = 560;
 
-/// Hauteur d'une ligne. Assez pour un pictogramme et une pastille, pas
-/// plus : c'est ce plafond qui separe une liste dense d'une pile de cartes.
-const double _rowHeight = 56;
+/// A partir de cette largeur de tableau, Entree et Sortie gardent leur mot.
+const double _labelledActionsWidth = 900;
+
+/// Hauteur d'une ligne : un bouton et sa marge, pas plus.
+const double _rowHeight = 60;
+
+/// Retrait des lignes dans la carte : la bordure d'une ligne choisie ne
+/// colle pas au bord.
+const double _rowInset = WoussonSpacing.sm;
 
 class _TableHeader extends StatelessWidget {
   const _TableHeader({
     required this.sortBy,
     required this.ascending,
     required this.onSort,
+    required this.canWrite,
+    required this.labelled,
   });
 
   final _SortBy sortBy;
   final bool ascending;
   final ValueChanged<_SortBy> onSort;
+  final bool canWrite;
+  final bool labelled;
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(
-      context,
-    ).textTheme.labelLarge?.copyWith(color: WoussonColors.neutralInk);
+    final style = Theme.of(context).textTheme.labelLarge?.copyWith(
+      color: WoussonColors.neutralInk,
+      fontWeight: FontWeight.w600,
+    );
 
     return Container(
-      color: WoussonColors.neutralPaper,
+      decoration: const BoxDecoration(
+        border: Border(
+          top: BorderSide(color: WoussonColors.border),
+          bottom: BorderSide(color: WoussonColors.border),
+        ),
+      ),
       padding: const EdgeInsets.symmetric(
-        horizontal: WoussonSpacing.md,
-        vertical: WoussonSpacing.sm,
+        horizontal: _rowInset + WoussonSpacing.md,
+        vertical: WoussonSpacing.md,
       ),
       child: Row(
         children: <Widget>[
@@ -916,35 +993,31 @@ class _TableHeader extends StatelessWidget {
             ),
           ),
           _HeaderCell(
-            context.l10n.invThreshold,
+            context.l10n.invAlertThreshold,
             flex: _thresholdFlex,
             style: style,
           ),
           _HeaderCell(context.l10n.invState, flex: _stateFlex, style: style),
-          // Une icone, pas un mot : « Actions » ne tient pas dans 48 px,
-          // et la colonne ne porte qu'un menu.
-          SizedBox(
-            width: _actionsWidth,
-            child: Tooltip(
-              message: context.l10n.invActions,
-              child: const Icon(
-                Icons.more_horiz,
-                size: 18,
-                color: WoussonColors.neutralInk,
+          if (canWrite)
+            SizedBox(
+              width: labelled ? _labelledActionsColumn : _iconActionsColumn,
+              child: Text(
+                context.l10n.invActions,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: style,
               ),
             ),
-          ),
         ],
       ),
     );
   }
 }
 
-/// Un en-tete de colonne.
-///
-/// AUCUN EN-TETE NE PASSE A LA LIGNE. « Actions » coupe en deux grandissait
-/// toute la bande et decalait la colonne d'une demi-hauteur : un en-tete se
-/// raccourcit, il ne se replie pas.
+/// Un en-tete de colonne. Il se raccourcit, il ne passe jamais a la ligne :
+/// replie, il grandissait toute la bande et decalait la colonne.
 class _HeaderCell extends StatelessWidget {
   const _HeaderCell(this.label, {required this.flex, required this.style});
 
@@ -1011,85 +1084,120 @@ class _SortableLabel extends StatelessWidget {
   }
 }
 
+/// Le cadre d'une ligne : bleu tres leger et bordure bleue quand elle est
+/// choisie, un simple filet sinon.
+BoxDecoration _rowDecoration({required bool selected}) => selected
+    ? BoxDecoration(
+        color: WoussonColors.blueLightest,
+        borderRadius: WoussonRadius.controlBorder,
+        border: Border.all(color: WoussonColors.bluePrimary, width: 1.5),
+      )
+    : const BoxDecoration(
+        border: Border(bottom: BorderSide(color: WoussonColors.border)),
+      );
+
 /// Un article sur une ligne.
 class _StockRow extends StatelessWidget {
   const _StockRow({
     required this.line,
     required this.farmId,
     required this.canWrite,
-    required this.onOpen,
+    required this.labelled,
+    required this.selected,
+    required this.onSelect,
   });
 
   final StockLine line;
   final String farmId;
   final bool canWrite;
-  final VoidCallback onOpen;
+  final bool labelled;
+  final bool selected;
+  final VoidCallback onSelect;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final threshold = line.item.reorderThreshold;
 
-    return Material(
-      color: WoussonColors.white,
-      child: InkWell(
-        onTap: onOpen,
-        child: Container(
-          height: _rowHeight,
-          padding: const EdgeInsets.symmetric(horizontal: WoussonSpacing.md),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                flex: _nameFlex,
-                child: Text(
-                  line.item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium,
-                ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _rowInset),
+      child: Semantics(
+        selected: selected,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onSelect,
+            borderRadius: WoussonRadius.controlBorder,
+            hoverColor: WoussonColors.background,
+            child: Container(
+              height: _rowHeight,
+              decoration: _rowDecoration(selected: selected),
+              padding: const EdgeInsets.symmetric(
+                horizontal: WoussonSpacing.md,
               ),
-              Expanded(
-                flex: _categoryFlex,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: WoussonBadge(
-                    label: line.item.category.labelIn(context.l10n),
-                    tone: WoussonBadgeTone.positive,
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    flex: _nameFlex,
+                    child: Text(
+                      line.item.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Expanded(
-                flex: _quantityFlex,
-                child: _Quantity(line: line),
-              ),
-              Expanded(
-                flex: _thresholdFlex,
-                child: Text(
-                  threshold == null
-                      ? context.l10n.invNoThreshold
-                      : '${formatStockAmount(threshold)} '
-                            '${stockUnitLabel(line.item.unit, context.l10n)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.textMuted,
+                  Expanded(
+                    flex: _categoryFlex,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: WoussonBadge(
+                        label: line.item.category.labelIn(context.l10n),
+                        tone: WoussonBadgeTone.positive,
+                      ),
+                    ),
                   ),
-                ),
+                  Expanded(
+                    flex: _quantityFlex,
+                    child: _Quantity(line: line),
+                  ),
+                  Expanded(
+                    flex: _thresholdFlex,
+                    child: Text(
+                      threshold == null
+                          ? context.l10n.invNoThreshold
+                          : '${formatStockAmount(threshold)} '
+                                '${stockUnitLabel(line.item.unit, context.l10n)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: WoussonColors.textMuted,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    flex: _stateFlex,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _State(line: line),
+                    ),
+                  ),
+                  if (canWrite)
+                    SizedBox(
+                      width: labelled
+                          ? _labelledActionsColumn
+                          : _iconActionsColumn,
+                      child: _RowActions(
+                        line: line,
+                        farmId: farmId,
+                        labelled: labelled,
+                        onDetail: onSelect,
+                      ),
+                    ),
+                ],
               ),
-              Expanded(
-                flex: _stateFlex,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: _State(line: line),
-                ),
-              ),
-              SizedBox(
-                width: _actionsWidth,
-                child: canWrite
-                    ? _RowActions(line: line, farmId: farmId)
-                    : const SizedBox.shrink(),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -1099,45 +1207,65 @@ class _StockRow extends StatelessWidget {
 
 /// Un article sur un ecran etroit : nom, etat, stock.
 class _StockBlock extends StatelessWidget {
-  const _StockBlock({required this.line, required this.onOpen});
+  const _StockBlock({
+    required this.line,
+    required this.selected,
+    required this.onSelect,
+  });
 
   final StockLine line;
-  final VoidCallback onOpen;
+  final bool selected;
+  final VoidCallback onSelect;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Material(
-      color: WoussonColors.white,
-      child: InkWell(
-        onTap: onOpen,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: WoussonSpacing.md,
-            vertical: WoussonSpacing.sm,
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      line.item.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: WoussonSpacing.xs),
-                    _State(line: line),
-                  ],
-                ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: _rowInset),
+      child: Semantics(
+        selected: selected,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onSelect,
+            borderRadius: WoussonRadius.controlBorder,
+            child: Container(
+              decoration: _rowDecoration(selected: selected),
+              padding: const EdgeInsets.symmetric(
+                horizontal: WoussonSpacing.sm,
+                vertical: WoussonSpacing.sm,
               ),
-              const SizedBox(width: WoussonSpacing.sm),
-              _Quantity(line: line, align: TextAlign.end),
-            ],
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          line.item.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: WoussonSpacing.xs),
+                        _State(line: line),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: WoussonSpacing.sm),
+                  _Quantity(line: line, align: TextAlign.end),
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: WoussonColors.textMuted,
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -1167,14 +1295,14 @@ class _Quantity extends StatelessWidget {
                 ? context.l10n.invUnknown
                 : formatStockAmount(quantity),
             style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: low ? WoussonColors.redAccent : WoussonColors.bluePrimary,
             ),
           ),
           TextSpan(
             text: ' ${stockUnitLabel(line.item.unit, context.l10n)}',
             style: theme.textTheme.bodySmall?.copyWith(
-              color: WoussonColors.textMuted,
+              color: low ? WoussonColors.redAccent : WoussonColors.bluePrimary,
             ),
           ),
         ],
@@ -1186,10 +1314,8 @@ class _Quantity extends StatelessWidget {
   }
 }
 
-/// L'etat d'un article, en trois cas.
-///
-/// TROIS CAS, PAS DEUX. Sans seuil, l'article n'est ni normal ni en alerte :
-/// personne n'a dit a partir de quand il manque.
+/// L'etat d'un article, en trois cas : sans seuil, l'article n'est ni
+/// normal ni en alerte.
 class _State extends StatelessWidget {
   const _State({required this.line});
 
@@ -1214,41 +1340,68 @@ class _State extends StatelessWidget {
   }
 }
 
-/// Le raccourci de saisie, replie dans un menu.
+/// Entree, Sortie, et le menu des autres gestes.
 class _RowActions extends StatelessWidget {
-  const _RowActions({required this.line, required this.farmId});
+  const _RowActions({
+    required this.line,
+    required this.farmId,
+    required this.labelled,
+    required this.onDetail,
+  });
 
   final StockLine line;
   final String farmId;
+  final bool labelled;
+  final VoidCallback onDetail;
+
+  void _move(BuildContext context, {required bool entry}) =>
+      showMovementSheet(context, farmId: farmId, item: line.item, entry: entry);
 
   @override
   Widget build(BuildContext context) {
-    // UN ENFANT, PAS `icon`. La variante `icon` construit un `IconButton`,
-    // dont la taille minimale de 48 px imposerait sa hauteur a la ligne.
-    return PopupMenuButton<bool>(
-      tooltip: context.l10n.invStockMovement,
-      padding: EdgeInsets.zero,
-      onSelected: (entry) => showMovementSheet(
-        context,
-        farmId: farmId,
-        item: line.item,
-        entry: entry,
-      ),
-      itemBuilder: (context) => <PopupMenuEntry<bool>>[
-        PopupMenuItem<bool>(value: true, child: Text(context.l10n.invEntry)),
-        PopupMenuItem<bool>(value: false, child: Text(context.l10n.invExit)),
-      ],
-      child: const SizedBox(
-        height: WoussonTheme.minimumTouchTarget,
-        width: _actionsWidth,
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: Icon(
-            Icons.more_vert,
-            size: 18,
-            color: WoussonColors.textMuted,
+    final l = context.l10n;
+
+    // Un texte agrandi par l'utilisateur reduit les boutons au lieu de
+    // les faire deborder de leur colonne.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerRight,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          if (labelled) ...<Widget>[
+            WoussonButton.primary(
+              label: l.invEntry,
+              icon: Icons.arrow_downward,
+              onPressed: () => _move(context, entry: true),
+            ),
+            const SizedBox(width: WoussonSpacing.sm),
+            WoussonButton.secondary(
+              label: l.invExit,
+              icon: Icons.arrow_upward,
+              onPressed: () => _move(context, entry: false),
+            ),
+          ] else ...<Widget>[
+            IconButton.filled(
+              tooltip: l.invEntry,
+              icon: const Icon(Icons.arrow_downward, size: 20),
+              onPressed: () => _move(context, entry: true),
+            ),
+            const SizedBox(width: WoussonSpacing.sm),
+            IconButton.outlined(
+              tooltip: l.invExit,
+              icon: const Icon(Icons.arrow_upward, size: 20),
+              onPressed: () => _move(context, entry: false),
+            ),
+          ],
+          PopupMenuButton<void>(
+            tooltip: l.invActions,
+            icon: const Icon(Icons.more_vert, color: WoussonColors.textMuted),
+            itemBuilder: (context) => <PopupMenuEntry<void>>[
+              PopupMenuItem<void>(onTap: onDetail, child: Text(l.stkSeeDetail)),
+            ],
           ),
-        ),
+        ],
       ),
     );
   }

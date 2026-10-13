@@ -156,6 +156,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-033](docs/architecture/ADR-033-le-responsable-choisit-la-devise.md) | Le responsable choisit la devise parmi GNF, XOF, XAF, EUR, USD, tant qu’aucun montant n’est enregistré. Rien n’est jamais converti |
 | [ADR-034](docs/architecture/ADR-034-stocks-et-sorties-sur-une-page.md) | Stocks réunit l’inventaire et l’historique des sorties sur une page. PostgreSQL refuse toute sortie qui rendrait un stock négatif |
 | [ADR-035](docs/architecture/ADR-035-accueil-personnalisable.md) | Le responsable choisit les cartes de son accueil et leur ordre. Le choix vit dans son compte, pas sur l’appareil |
+| [ADR-036](docs/architecture/ADR-036-l-achat-d-aliment-entre-en-stock.md) | L’achat d’aliment entre en stock par sa dépense, dans une transaction. Un mouvement se corrige ou s’annule par un mouvement lié, jamais en s’effaçant |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 

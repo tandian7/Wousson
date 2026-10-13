@@ -43,8 +43,8 @@ async function insertMovement(client, { type, on, by, number = null }) {
     client,
     `insert into public.inventory_movements
        (organization_id, farm_id, item_id, movement_type, quantity,
-        occurred_on, operation_id, created_by, voucher_number)
-     values ($1, $2, $3, $4, 10, $5, gen_random_uuid(), $6, $7)
+        occurred_on, notes, operation_id, created_by, voucher_number)
+     values ($1, $2, $3, $4, 10, $5, 'sonde', gen_random_uuid(), $6, $7)
      returning id, voucher_number`,
     [ids.orgA, ids.farmA1, ids.itemA1, type, on, by, number],
   );
@@ -246,14 +246,14 @@ export async function run(client) {
     // UNE CONTRE-PASSATION EST UNE PIECE. Elle circule, donc elle a son
     // propre numero : reutiliser celui de l origine rendrait la liasse
     // illisible, et deux mouvements porteraient le meme bon.
+    const annulation = await client.query(
+      `select public.cancel_stock_movement($1, 'saisie en double', gen_random_uuid())
+                ->> 'movement_id' as id`,
+      [entree.id],
+    );
     const contre = await client.query(
-      `insert into public.inventory_movements
-         (organization_id, farm_id, item_id, movement_type, quantity,
-          occurred_on, operation_id, created_by, reverses_movement_id)
-       values ($1, $2, $3, 'adjustment_out', 10, date '2026-03-09',
-               gen_random_uuid(), $4, $5)
-       returning voucher_number`,
-      [ids.orgA, ids.farmA1, ids.itemA1, ids.aOperator, entree.id],
+      'select voucher_number from public.inventory_movements where id = $1',
+      [annulation.rows[0].id],
     );
     check(
       'la contre-passation porte son propre bon',

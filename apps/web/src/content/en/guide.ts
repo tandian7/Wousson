@@ -89,8 +89,9 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Record a delivery',
         body: [
-          'Stock tab, as an entry. The action needs the Feed and stock ' +
-            'block.',
+          'Record the purchase in Expenses, Feed category: the item, what ' +
+            'was delivered, the amount. The feed enters stock together with ' +
+            'the expense. The action needs the Expenses block.',
         ],
       },
       {

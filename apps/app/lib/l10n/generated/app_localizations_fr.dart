@@ -1983,7 +1983,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get invUnitCostHelper =>
-      'Facultatif, mais c’est lui qui alimente le coût de production par alvéole.';
+      'Facultatif. Laissé vide, le coût reste inconnu : il ne vaut jamais zéro.';
 
   @override
   String get invNoteHelper => 'Facultatif. Fournisseur, motif de la perte.';
@@ -4229,15 +4229,260 @@ class AppLocalizationsFr extends AppLocalizations {
   String get homeCustomizeMove => 'Déplacer';
 
   @override
-  String get stocksInventoryTitle => 'Inventaire';
+  String get invMvOpening => 'Stock initial';
 
   @override
-  String get stocksInventorySubtitle => 'Articles en stock et niveau actuel';
+  String get stkDetailTitle => 'Détail du mouvement';
 
   @override
-  String get stocksExitsTitle => 'Historique des sorties';
+  String get stkDirection => 'Sens';
 
   @override
-  String get stocksExitsSubtitle =>
-      'Aliment, de la plus récente à la plus ancienne';
+  String get stkEntry => 'Entrée';
+
+  @override
+  String get stkExit => 'Sortie';
+
+  @override
+  String get stkDestination => 'Destination';
+
+  @override
+  String get stkOccurredOn => 'Date du mouvement';
+
+  @override
+  String get stkRecordedAt => 'Enregistré le';
+
+  @override
+  String get stkOrigin => 'Origine';
+
+  @override
+  String get stkOriginExpense => 'Dépense';
+
+  @override
+  String get stkOriginManual => 'Manuel';
+
+  @override
+  String get stkAuthor => 'Auteur';
+
+  @override
+  String get stkUnitCost => 'Coût unitaire';
+
+  @override
+  String stkPerUnit(String amount, String unit) {
+    return '$amount par $unit';
+  }
+
+  @override
+  String get stkNote => 'Note ou justification';
+
+  @override
+  String get stkVoucher => 'Bon';
+
+  @override
+  String get stkLinked => 'Mouvements liés';
+
+  @override
+  String get stkFromExpenseHint =>
+      'Ce mouvement vient d’une dépense. Il se corrige ou s’annule depuis Dépenses, qui reste la référence comptable.';
+
+  @override
+  String get stkSeeExpense => 'Voir les dépenses';
+
+  @override
+  String get stkCorrect => 'Corriger';
+
+  @override
+  String get stkCancel => 'Annuler le mouvement';
+
+  @override
+  String stkCancellationOf(String reason) {
+    return 'Annulation : $reason';
+  }
+
+  @override
+  String stkCorrectionOf(String reason) {
+    return 'Correction : $reason';
+  }
+
+  @override
+  String get stkPurchaseFromExpense => 'Achat par dépense';
+
+  @override
+  String get stkStatusCorrected => 'Corrigé';
+
+  @override
+  String get stkStatusCancelled => 'Annulé';
+
+  @override
+  String stkPackagingContainer(
+    String count,
+    String containers,
+    String size,
+    String unit,
+  ) {
+    return '$count $containers de $size $unit';
+  }
+
+  @override
+  String get stkBags => 'Sacs';
+
+  @override
+  String get stkCans => 'Bidons';
+
+  @override
+  String get stkLinkedPurchase => 'Achat lié';
+
+  @override
+  String get stkTotalAmount => 'Montant total';
+
+  @override
+  String get stkPackaging => 'Conditionnement';
+
+  @override
+  String get stkReceived => 'Quantité reçue';
+
+  @override
+  String get stkStatus => 'Statut';
+
+  @override
+  String get stkExpenseCancelled => 'Dépense annulée';
+
+  @override
+  String get stkOriginal => 'Saisie d’origine';
+
+  @override
+  String get stkCancelTitle => 'Annuler ce mouvement';
+
+  @override
+  String get stkCorrectTitle => 'Corriger ce mouvement';
+
+  @override
+  String get stkCancelExplanation =>
+      'Le mouvement reste dans l’historique, marqué annulé. Un mouvement inverse compense son effet actuel, corrections comprises. Une annulation ne se fait qu’une fois.';
+
+  @override
+  String get stkCorrectExplanation =>
+      'Saisissez la quantité réelle. La différence s’enregistre dans un mouvement lié ; la saisie d’origine reste telle quelle.';
+
+  @override
+  String stkRealQuantity(String unit) {
+    return 'Quantité réelle ($unit)';
+  }
+
+  @override
+  String get stkJustification => 'Justification';
+
+  @override
+  String get stkJustificationRequired =>
+      'Obligatoire : elle reste dans l’historique.';
+
+  @override
+  String get stkCancelFailedAction =>
+      'L’annulation n’a pas pu être enregistrée.';
+
+  @override
+  String get stkCorrectFailedAction =>
+      'La correction n’a pas pu être enregistrée.';
+
+  @override
+  String get stkAll => 'Tous';
+
+  @override
+  String get stkEntries => 'Entrées';
+
+  @override
+  String get stkExits => 'Sorties';
+
+  @override
+  String get stkHistoryTitle => 'Historique des mouvements';
+
+  @override
+  String get stkHistorySubtitle =>
+      'Entrées et sorties, les plus récentes d’abord';
+
+  @override
+  String get stkSearch => 'Rechercher un article ou une note';
+
+  @override
+  String get stkAllItems => 'Tous les articles';
+
+  @override
+  String get stkShowMore => 'Afficher plus';
+
+  @override
+  String stkRecordedOn(String date) {
+    return 'saisi le $date';
+  }
+
+  @override
+  String get stocksPageSubtitle => 'Gestion des stocks, entrées et sorties';
+
+  @override
+  String get stkSelectedItem => 'Article sélectionné';
+
+  @override
+  String get stkSeeDetail => 'Détail et historique';
+
+  @override
+  String get stkNoMovementYet => 'Aucun mouvement enregistré pour l’instant.';
+
+  @override
+  String get stkNoMatch => 'Aucun mouvement ne correspond à ces filtres.';
+
+  @override
+  String get finOptional => 'Facultatif.';
+
+  @override
+  String get finFeedPurchaseIncomplete =>
+      'Choisissez l’article et décrivez ce qui a été livré.';
+
+  @override
+  String get finFeedCorrectionHelper =>
+      'Obligatoire. Une quantité différente s’enregistre en stock par différence ; un montant seul n’y touche pas.';
+
+  @override
+  String get finFeedPurchaseSave => 'Enregistrer, l’aliment entre en stock';
+
+  @override
+  String get finFeedItem => 'Article d’aliment';
+
+  @override
+  String get finFeedPackaging => 'Livré en';
+
+  @override
+  String finFeedQuantity(String unit) {
+    return 'Quantité ($unit)';
+  }
+
+  @override
+  String get finFeedContainerCount => 'Nombre de contenants';
+
+  @override
+  String finFeedContainerSize(String unit) {
+    return 'Contenance de chacun ($unit)';
+  }
+
+  @override
+  String get finFeedContainerSizeHelper =>
+      'Un format courant, ou une autre contenance.';
+
+  @override
+  String get finFeedReceivedUnknown => 'Quantité reçue : à compléter.';
+
+  @override
+  String finFeedReceived(String quantity) {
+    return 'Entrera en stock : $quantity';
+  }
+
+  @override
+  String get finFeedUnitCostUnknown => 'Coût unitaire : saisissez le montant.';
+
+  @override
+  String finFeedUnitCost(String cost) {
+    return 'Coût unitaire : $cost';
+  }
+
+  @override
+  String get finFeedCancelExplanation =>
+      'La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas.';
 }

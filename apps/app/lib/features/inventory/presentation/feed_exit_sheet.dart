@@ -60,6 +60,10 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
   int _quantity = 0;
   InventoryMovementType _type = InventoryMovementType.consumption;
 
+  /// A qui l'aliment est donne. Preremplie avec ce que l'article nourrit ;
+  /// une analyse, pas un second stock (ADR-036).
+  StockDestination? _destination;
+
   /// Le jour de la distribution, pas celui de la saisie.
   ///
   /// LA CONSOMMATION SE COMPTE PAR JOUR. Reporter au jour de la saisie
@@ -93,6 +97,9 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
     return available != null && _quantity > available;
   }
 
+  bool get _missingJustification =>
+      _type.needsJustification && _notesController.text.trim().isEmpty;
+
   Future<void> _submit() async {
     final line = _selected;
     if (line == null) return;
@@ -120,6 +127,9 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
             type: _type,
             quantity: _quantity.toDouble(),
             occurredOn: _occurredOn,
+            destination: _type == InventoryMovementType.consumption
+                ? _destination
+                : null,
             notes: notes.isEmpty ? null : notes,
             operationId: _operationId,
           );
@@ -191,6 +201,9 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
                   ? null
                   : (value) => setState(() {
                       _itemId = value;
+                      _destination = StockDestination.fromCategory(
+                        _selected?.item.livestockCategory,
+                      );
                       // La quantite repart de zero : un nombre saisi pour
                       // un aliment n'a aucun sens pour un autre.
                       _quantity = 0;
@@ -222,6 +235,31 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
                   ),
               ],
             ),
+            if (_type == InventoryMovementType.consumption &&
+                selected != null) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.lg),
+              Text(
+                context.l10n.stkDestination,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: WoussonColors.textMuted,
+                ),
+              ),
+              const SizedBox(height: WoussonSpacing.sm),
+              Wrap(
+                spacing: WoussonSpacing.sm,
+                runSpacing: WoussonSpacing.sm,
+                children: <Widget>[
+                  for (final destination in StockDestination.values)
+                    ChoiceChip(
+                      label: Text(destination.labelIn(context.l10n)),
+                      selected: _destination == destination,
+                      onSelected: _submitting
+                          ? null
+                          : (_) => setState(() => _destination = destination),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: WoussonSpacing.lg),
 
             WoussonDateField(
@@ -261,10 +299,15 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: context.l10n.lsNote,
-              helper: context.l10n.invNoteHelper,
+              label: _type.needsJustification
+                  ? context.l10n.stkJustification
+                  : context.l10n.lsNote,
+              helper: _type.needsJustification
+                  ? context.l10n.stkJustificationRequired
+                  : context.l10n.invNoteHelper,
               controller: _notesController,
               enabled: !_submitting,
+              onChanged: (_) => setState(() {}),
             ),
 
             if (_error != null) ...<Widget>[
@@ -285,7 +328,8 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
                   _submitting ||
                       selected == null ||
                       _quantity == 0 ||
-                      _exceedsStock
+                      _exceedsStock ||
+                      _missingJustification
                   ? null
                   : _submit,
             ),

@@ -9,6 +9,8 @@ import 'package:wousson/core/permissions/roles.dart';
 import 'package:wousson/features/inventory/data/inventory_repository.dart';
 import 'package:wousson/features/inventory/domain/inventory.dart';
 import 'package:wousson/features/inventory/presentation/inventory_screen.dart';
+import 'package:wousson/features/inventory/presentation/item_detail_panel.dart';
+import 'package:wousson/features/inventory/presentation/stock_pagination.dart';
 import 'package:wousson/features/livestock/domain/farm_population.dart';
 import 'package:wousson/features/livestock/presentation/livestock_providers.dart';
 import 'package:wousson/l10n/generated/app_localizations.dart';
@@ -94,6 +96,9 @@ void main() {
             FakeInventoryRepository(
               stockLines: stock ?? lines,
               movementsList: movements ?? <InventoryMovement>[movement],
+              // L'historique de la page ne lit que ce qu'un test lui donne :
+              // sans cela, chaque nom d'article s'afficherait deux fois.
+              historyList: movements ?? const <InventoryMovement>[],
               names: const <String, String>{'u-2': 'Mamadou Bah'},
             ),
           ),
@@ -137,7 +142,7 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Article'), findsOneWidget);
 
     expect(find.text('Stock actuel'), findsOneWidget);
-    expect(find.text('Seuil minimal'), findsOneWidget);
+    expect(find.text('Seuil d’alerte'), findsOneWidget);
 
     // AUCUN EN-TETE NE PASSE A LA LIGNE. Un en-tete coupe en deux
     // grandissait la bande entiere et decalait la colonne d'une
@@ -145,7 +150,7 @@ void main() {
     //
     // « Categorie » et « Etat » nomment aussi les listes de filtres, et un
     // finder sur le texte ne saurait pas lequel des deux il mesure.
-    for (final header in <String>['Seuil minimal', 'Stock actuel']) {
+    for (final header in <String>['Seuil d’alerte', 'Stock actuel']) {
       expect(
         tester.getSize(find.text(header)).height,
         lessThan(_twoLines),
@@ -157,10 +162,11 @@ void main() {
     expect(find.text('Mais'), findsOneWidget);
     expect(find.text('Eau'), findsOneWidget);
 
-    // La saisie n'est PAS sur la ligne : c'est elle qui gonflait la carte.
-    // Le seul bouton « Sortie » est celui de l'historique.
-    expect(find.widgetWithText(OutlinedButton, 'Entrée'), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'Sortie'), findsOneWidget);
+    // Entree et Sortie sur chaque ligne ; a cette largeur, en icones.
+    expect(find.byTooltip('Entrée'), findsNWidgets(3));
+    expect(find.byTooltip('Sortie'), findsNWidgets(3));
+    // « + Sortie » d'aliment reste en tete de l'historique.
+    expect(find.widgetWithText(OutlinedButton, 'Sortie'), findsOneWidget);
 
     expect(tester.takeException(), isNull);
   });
@@ -279,7 +285,13 @@ void main() {
 
     // La recherche garde la ligne ; le reste n'y tiendrait pas. Et le
     // commutateur disparait : la liste « Etat » dit deja la meme chose.
-    expect(find.byType(TextField), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is TextField && w.decoration?.hintText == 'Rechercher un article',
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(Switch), findsNothing);
     expect(
       find.byType(DropdownButtonFormField<InventoryCategory?>),
@@ -318,16 +330,22 @@ void main() {
   testWidgets('le détail d’un article porte la saisie et l’historique', (
     tester,
   ) async {
-    await pumpAt(tester, const Size(1400, 900));
+    await pumpAt(
+      tester,
+      const Size(1400, 900),
+      movements: <InventoryMovement>[movement],
+    );
 
-    await tester.tap(find.text('Son de ble'));
+    // Le nom figure aussi dans l'historique de la ferme : la ligne d'abord.
+    await tester.tap(find.text('Son de ble').first);
     await tester.pumpAndSettle();
 
     expect(find.widgetWithText(FilledButton, 'Entrée'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Sortie'), findsOneWidget);
 
+    expect(find.text('Article sélectionné'), findsOneWidget);
     expect(find.text('Informations'), findsOneWidget);
-    expect(find.text('Historique récent'), findsOneWidget);
+    expect(find.text('Historique des mouvements'), findsOneWidget);
 
     // L'heure vient de `created_at`, pas de la date nue du mouvement.
     expect(find.text('02/09/2026 10:30'), findsOneWidget);
@@ -345,11 +363,21 @@ void main() {
     expect(tester.getTopLeft(find.text('−50 kg')).dy, top);
     expect(tester.getTopLeft(find.text('Mamadou Bah')).dy, top);
 
-    // L'annulation vit dans l'historique complet, pas dans l'apercu.
-    expect(find.byTooltip('Annuler ce mouvement'), findsNothing);
-    await tester.tap(find.textContaining('Voir tout l’historique'));
+    // Les six colonnes : motif et origine se lisent sur la ligne.
+    expect(find.text('Perte'), findsOneWidget);
+    expect(find.text('Manuel'), findsOneWidget);
+
+    // Corriger et annuler vivent dans le detail du mouvement (ADR-036).
+    await tester.ensureVisible(find.text('−50 kg'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Annuler ce mouvement'), findsOneWidget);
+    await tester.tap(find.text('−50 kg'));
+    await tester.pumpAndSettle();
+    expect(find.text('Détail du mouvement'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Corriger'), findsOneWidget);
+    expect(
+      find.widgetWithText(OutlinedButton, 'Annuler le mouvement'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('un article sans mouvement le dit', (tester) async {
@@ -411,18 +439,25 @@ void main() {
   ) async {
     await pumpAt(tester, const Size(1400, 900));
 
-    final inventory = tester.getRect(find.text('Inventaire'));
-    final history = tester.getRect(find.text('Historique des sorties'));
-
-    // Titres alignes en haut, l'historique a droite.
-    expect(history.top, inventory.top);
-    expect(history.left, greaterThan(inventory.right));
-
-    // Les boutons d'action aussi.
-    expect(
-      tester.getRect(find.widgetWithText(FilledButton, 'Sortie')).top,
-      tester.getRect(find.widgetWithText(FilledButton, 'Article')).top,
+    final inventory = tester.getRect(
+      find.ancestor(
+        of: find.text('Son de ble'),
+        matching: find.byType(StockCard),
+      ),
     );
+    final panel = tester.getRect(find.byType(StockSidePanel));
+
+    // Les deux cartes alignees en haut, le panneau a droite et plus etroit.
+    expect(panel.top, inventory.top);
+    expect(panel.left, greaterThan(inventory.right));
+    expect(panel.width / (panel.width + inventory.width), closeTo(0.38, 0.02));
+
+    // « + Article » est en tete de page, au-dessus des deux cartes.
+    expect(
+      tester.getRect(find.widgetWithText(FilledButton, 'Article')).bottom,
+      lessThan(inventory.top),
+    );
+    expect(find.text('Gestion des stocks, entrées et sorties'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -432,18 +467,18 @@ void main() {
     await pumpAt(tester, const Size(360, 800));
 
     await tester.scrollUntilVisible(
-      find.text('Historique des sorties'),
+      find.text('Historique des mouvements'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     expect(
-      tester.getRect(find.text('Historique des sorties')).top,
+      tester.getRect(find.text('Historique des mouvements')).top,
       greaterThan(tester.getRect(find.text('Eau')).bottom),
     );
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('une perte se lit en rouge, toute sortie avec un signe moins', (
+  testWidgets('une sortie se lit en rouge, avec un signe moins', (
     tester,
   ) async {
     await pumpAt(
@@ -463,29 +498,84 @@ void main() {
         .toList(growable: false);
     expect(quantities, hasLength(2));
 
-    // La plus recente en tete : la consommation d'aujourd'hui, puis la
-    // perte d'hier, en rouge.
-    expect(quantities.last.style?.color, WoussonColors.redAccent);
-    expect(quantities.first.style?.color, isNot(WoussonColors.redAccent));
+    for (final quantity in quantities) {
+      expect(quantity.style?.color, WoussonColors.redAccent);
+    }
   });
 
-  testWidgets('le motif filtre l’historique', (tester) async {
+  testWidgets('le sens filtre l’historique, entrées comprises', (tester) async {
+    final entree = InventoryMovement(
+      id: 'in-1',
+      organizationId: 'org',
+      farmId: 'farm-1',
+      itemId: son.id,
+      type: InventoryMovementType.adjustmentIn,
+      quantity: 7,
+      occurredOn: DateTime(today.year, today.month, today.day),
+      operationId: 'op-in-1',
+      notes: 'sac retrouvé',
+    );
     await pumpAt(
       tester,
       const Size(1400, 900),
       movements: <InventoryMovement>[
         exit('e1', InventoryMovementType.consumption, 0),
-        exit('e2', InventoryMovementType.loss, 1),
+        entree,
       ],
     );
 
-    await tester.tap(find.text('Tous les motifs'));
+    // Tous : l'entree et la sortie.
+    expect(find.text('+7 kg'), findsOneWidget);
+    expect(find.text('−12 kg'), findsOneWidget);
+
+    await tester.tap(find.text('Sorties'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Perte').last);
+    expect(find.text('+7 kg'), findsNothing);
+    expect(find.text('−12 kg'), findsOneWidget);
+
+    await tester.tap(find.text('Entrées'));
+    await tester.pumpAndSettle();
+    expect(find.text('+7 kg'), findsOneWidget);
+    expect(find.text('−12 kg'), findsNothing);
+  });
+
+  testWidgets('choisir un article filtre l’historique, et on revient à tous', (
+    tester,
+  ) async {
+    final autre = InventoryMovement(
+      id: 'mais-1',
+      organizationId: 'org',
+      farmId: 'farm-1',
+      itemId: mais.id,
+      type: InventoryMovementType.consumption,
+      quantity: 3,
+      occurredOn: DateTime(today.year, today.month, today.day),
+      operationId: 'op-mais-1',
+    );
+    await pumpAt(
+      tester,
+      const Size(1400, 900),
+      movements: <InventoryMovement>[
+        exit('e1', InventoryMovementType.consumption, 0),
+        autre,
+      ],
+    );
+    // Sans article choisi, l'historique de toute la ferme.
+    expect(find.text('Tous les articles'), findsNothing);
+    expect(find.text('Article sélectionné'), findsNothing);
+
+    await tester.tap(find.text('Mais').first);
     await tester.pumpAndSettle();
 
+    expect(find.text('Article sélectionné'), findsOneWidget);
+    expect(find.text('−3 kg'), findsOneWidget);
+    expect(find.text('−12 kg'), findsNothing);
+
+    await tester.tap(find.text('Tous les articles'));
+    await tester.pumpAndSettle();
+    expect(find.text('Article sélectionné'), findsNothing);
     expect(find.text('−12 kg'), findsOneWidget);
-    expect(find.text('Consommation'), findsNothing);
+    expect(find.text('−3 kg'), findsOneWidget);
   });
 
   testWidgets('une sortie au-delà du stock est refusée avant l’envoi', (
@@ -499,7 +589,7 @@ void main() {
       movements: const <InventoryMovement>[],
     );
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Sortie'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Sortie'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Choisir l’aliment'));
@@ -528,6 +618,60 @@ void main() {
     expect(save.onPressed, isNull);
   });
 
+  testWidgets('la ligne choisie se distingue des autres', (tester) async {
+    await pumpAt(tester, const Size(1400, 900));
+
+    Finder frame(String name) => find.ancestor(
+      of: find.text(name),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is Container &&
+            w.decoration is BoxDecoration &&
+            (w.decoration! as BoxDecoration).color ==
+                WoussonColors.blueLightest,
+      ),
+    );
+
+    expect(frame('Son de ble'), findsNothing);
+    await tester.tap(find.text('Son de ble'));
+    await tester.pumpAndSettle();
+    expect(frame('Son de ble'), findsOneWidget);
+    expect(frame('Eau'), findsNothing);
+  });
+
+  testWidgets('Entrée sur une ligne ouvre l’entrée de cet article', (
+    tester,
+  ) async {
+    await pumpAt(tester, const Size(1400, 900));
+
+    await tester.tap(find.byTooltip('Entrée').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Entrée de stock'), findsOneWidget);
+  });
+
+  testWidgets('sur très grand écran, Entrée et Sortie gardent leur libellé', (
+    tester,
+  ) async {
+    await pumpAt(tester, const Size(2000, 1000));
+
+    expect(find.widgetWithText(FilledButton, 'Entrée'), findsNWidgets(3));
+    expect(find.widgetWithText(OutlinedButton, 'Sortie'), findsNWidgets(4));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sur téléphone, choisir un article déroule son détail', (
+    tester,
+  ) async {
+    await pumpAt(tester, const Size(360, 800));
+
+    await tester.tap(find.text('Eau'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Article sélectionné'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Entrée'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('le responsable lit les stocks sans pouvoir les ecrire', (
     tester,
   ) async {
@@ -538,7 +682,8 @@ void main() {
     // Ni creation, ni sortie, ni raccourci de mouvement : le bloc
     // `inventory` ne lui appartient pas, et PostgreSQL le refuserait.
     expect(find.widgetWithText(FilledButton, 'Article'), findsNothing);
-    expect(find.widgetWithText(FilledButton, 'Sortie'), findsNothing);
+    expect(find.widgetWithText(OutlinedButton, 'Sortie'), findsNothing);
+    expect(find.byTooltip('Entrée'), findsNothing);
     expect(find.byIcon(Icons.more_vert), findsNothing);
 
     await tester.tap(find.text('Son de ble'));
@@ -563,11 +708,13 @@ class FakeInventoryRepository implements InventoryRepository {
   FakeInventoryRepository({
     required this.stockLines,
     required this.movementsList,
+    this.historyList = const <InventoryMovement>[],
     this.names = const <String, String>{},
   });
 
   final List<StockLine> stockLines;
   final List<InventoryMovement> movementsList;
+  final List<InventoryMovement> historyList;
   final Map<String, String> names;
 
   @override
@@ -596,6 +743,32 @@ class FakeInventoryRepository implements InventoryRepository {
         .where((m) => since == null || !m.occurredOn.isBefore(since))
         .toList(growable: false);
   }
+
+  @override
+  Future<List<InventoryMovement>> history(
+    String farmId, {
+    String? itemId,
+    bool? entries,
+    String? search,
+    Iterable<String> searchItemIds = const <String>[],
+    int limit = 50,
+  }) async =>
+      historyList
+          .where((m) => itemId == null || m.itemId == itemId)
+          .where((m) => entries == null || m.type.isEntry == entries)
+          .toList()
+        ..sort((a, b) => b.occurredOn.compareTo(a.occurredOn));
+
+  @override
+  Future<List<InventoryMovement>> related(String originalId) async =>
+      movementsList
+          .where(
+            (m) =>
+                m.id == originalId ||
+                m.correctsMovementId == originalId ||
+                m.reversesMovementId == originalId,
+          )
+          .toList(growable: false);
 
   @override
   String newOperationId() => 'op';

@@ -53,6 +53,21 @@ achat déjà consommé est refusé : le stock deviendrait faux.
 l’utilisateur réessaie, la contrainte d’unicité retrouve la ligne déjà
 écrite au lieu d’en créer une seconde.
 
+### Mise en page, révisée le 2026-10-13 avant tout déploiement
+
+Les deux blocs ne sont plus de même largeur. L’inventaire prend 62 % à
+gauche. Le panneau de droite prend 38 % : sans article choisi, il montre
+l’historique de toute la ferme (entrées et sorties, ADR-036). Avec un
+article choisi, il montre son niveau, Entrée et Sortie, ses
+informations et son historique filtré. « Tous les articles » retire le
+filtre. Le détail ne s’ouvre plus en feuille : sur un écran étroit, le
+panneau passe sous l’inventaire et la page descend jusqu’à lui.
+
+Entrée et Sortie reviennent sur chaque ligne : la page sert surtout à
+saisir. En dessous de 900 px de tableau, ce sont deux icônes à infobulle.
+Le titre « Stocks » reste celui de la barre du shell. La page commence
+par son sous-titre et « + Article ».
+
 ## Ce que cette décision ne fait pas
 
 **Pas de temps réel entre appareils.** La page se relit après chaque

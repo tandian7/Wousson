@@ -48,9 +48,7 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
   final _costController = TextEditingController();
   final _notesController = TextEditingController();
 
-  late InventoryMovementType _type = widget.entry
-      ? InventoryMovementType.purchase
-      : InventoryMovementType.loss;
+  late _Reason _reason = _options.first;
   DateTime _occurredOn = DateTime.now();
   bool _submitting = false;
   String? _error;
@@ -74,21 +72,42 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
     return !widget.entry && available != null && _quantity > available;
   }
 
-  /// Les types proposes, selon le sens.
+  /// L'article n'a encore aucun mouvement : il peut recevoir son stock
+  /// initial, une seule fois. Stock non lu : on ne le propose pas.
+  bool get _canOpen {
+    final lines = ref.read(stockProvider(widget.farmId)).value;
+    final line = lines?.where((l) => l.item.id == widget.item.id).firstOrNull;
+    return line != null && line.level == null;
+  }
+
+  /// Les motifs proposes, selon le sens (ADR-036).
+  ///
+  /// L'ACHAT D'ALIMENT PASSE PAR DEPENSES : la depense fait entrer le stock.
+  /// Les autres articles gardent l'achat manuel, faute d'autre chemin.
   ///
   /// `consumption` n'est pas propose ici : distribuer l'aliment passe par
   /// « + Sortie », qui choisit l'aliment et affiche son stock.
-  List<InventoryMovementType> get _options => widget.entry
-      ? const <InventoryMovementType>[
-          InventoryMovementType.purchase,
-          InventoryMovementType.adjustmentIn,
-          InventoryMovementType.transferIn,
+  List<_Reason> get _options => widget.entry
+      ? <_Reason>[
+          if (_canOpen)
+            (type: InventoryMovementType.adjustmentIn, opening: true),
+          (type: InventoryMovementType.adjustmentIn, opening: false),
+          (type: InventoryMovementType.transferIn, opening: false),
+          if (widget.item.category != InventoryCategory.feed)
+            (type: InventoryMovementType.purchase, opening: false),
         ]
-      : const <InventoryMovementType>[
-          InventoryMovementType.loss,
-          InventoryMovementType.adjustmentOut,
-          InventoryMovementType.transferOut,
+      : const <_Reason>[
+          (type: InventoryMovementType.loss, opening: false),
+          (type: InventoryMovementType.adjustmentOut, opening: false),
+          (type: InventoryMovementType.transferOut, opening: false),
         ];
+
+  /// Correction, perte, transfert : la base refuse sans justification.
+  bool get _needsJustification =>
+      !_reason.opening && _reason.type.needsJustification;
+
+  bool get _missingJustification =>
+      _needsJustification && _notesController.text.trim().isEmpty;
 
   @override
   void dispose() {
@@ -131,13 +150,14 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
             organizationId: organizationId,
             farmId: widget.farmId,
             itemId: widget.item.id,
-            type: _type,
+            type: _reason.type,
+            isOpening: _reason.opening,
             quantity: _quantity,
             occurredOn: _occurredOn,
-            // Le cout ne vaut que pour un achat : une perte n'a pas de prix
-            // d'entree, et lui en donner un fausserait le cout de production.
-            unitCost: _type == InventoryMovementType.purchase ? cost : null,
-            currency: _type == InventoryMovementType.purchase && cost != null
+            // Une sortie n'a pas de prix d'entree. Vide, le cout reste
+            // inconnu : jamais zero.
+            unitCost: widget.entry ? cost : null,
+            currency: widget.entry && cost != null
                 ? ref.read(workingCurrencyProvider)
                 : null,
             notes: notes.isEmpty ? null : notes,
@@ -196,13 +216,17 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
               spacing: WoussonSpacing.sm,
               runSpacing: WoussonSpacing.sm,
               children: <Widget>[
-                for (final type in _options)
+                for (final reason in _options)
                   ChoiceChip(
-                    label: Text(type.labelIn(context.l10n)),
-                    selected: _type == type,
+                    label: Text(
+                      reason.opening
+                          ? context.l10n.invMvOpening
+                          : reason.type.labelIn(context.l10n),
+                    ),
+                    selected: _reason == reason,
                     onSelected: _submitting
                         ? null
-                        : (_) => setState(() => _type = type),
+                        : (_) => setState(() => _reason = reason),
                   ),
               ],
             ),
@@ -228,7 +252,7 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
               onChanged: (_) => setState(() {}),
             ),
 
-            if (_type == InventoryMovementType.purchase) ...<Widget>[
+            if (widget.entry) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               WoussonTextField.number(
                 label: context.l10n.invUnitCost(currency),
@@ -241,10 +265,15 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
 
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField(
-              label: context.l10n.lsNote,
-              helper: context.l10n.invNoteHelper,
+              label: _needsJustification
+                  ? context.l10n.stkJustification
+                  : context.l10n.lsNote,
+              helper: _needsJustification
+                  ? context.l10n.stkJustificationRequired
+                  : context.l10n.invNoteHelper,
               controller: _notesController,
               enabled: !_submitting,
+              onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: WoussonSpacing.md),
 
@@ -280,7 +309,11 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
               icon: Icons.check,
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting || _quantity <= 0 || _exceedsStock
+              onPressed:
+                  _submitting ||
+                      _quantity <= 0 ||
+                      _exceedsStock ||
+                      _missingJustification
                   ? null
                   : _submit,
             ),
@@ -291,11 +324,17 @@ class _MovementSheetState extends ConsumerState<MovementSheet> {
   }
 }
 
+/// Un motif : son type, et s'il s'agit du stock initial.
+typedef _Reason = ({InventoryMovementType type, bool opening});
+
 /// Creation d'un article de stock.
 class NewItemSheet extends ConsumerStatefulWidget {
-  const NewItemSheet({required this.farmId, super.key});
+  const NewItemSheet({required this.farmId, this.feedOnly = false, super.key});
 
   final String farmId;
+
+  /// Ouverte depuis une depense d'aliment : la categorie est imposee.
+  final bool feedOnly;
 
   @override
   ConsumerState<NewItemSheet> createState() => _NewItemSheetState();
@@ -351,7 +390,7 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
     });
 
     try {
-      await ref
+      final created = await ref
           .read(inventoryRepositoryProvider)
           .createItem(
             organizationId: organizationId,
@@ -373,7 +412,9 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
       invalidateStock(ref, widget.farmId);
 
       if (!mounted) return;
-      Navigator.of(context).pop();
+      // L'article cree revient a qui a ouvert la feuille : la depense le
+      // selectionne. Sans stock : la creation n'en fait entrer aucun.
+      Navigator.of(context).pop(created);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -409,7 +450,10 @@ class _NewItemSheetState extends ConsumerState<NewItemSheet> {
               spacing: WoussonSpacing.sm,
               runSpacing: WoussonSpacing.sm,
               children: <Widget>[
-                for (final category in InventoryCategory.values)
+                for (final category
+                    in widget.feedOnly
+                        ? const <InventoryCategory>[InventoryCategory.feed]
+                        : InventoryCategory.values)
                   ChoiceChip(
                     label: Text(category.labelIn(context.l10n)),
                     selected: _category == category,
@@ -500,11 +544,15 @@ void showMovementSheet(
   );
 }
 
-/// Ouvre la creation d'un article.
-void showNewItemSheet(BuildContext context, {required String farmId}) {
-  showModalBottomSheet<void>(
+/// Ouvre la creation d'un article. Rend l'article cree, ou rien.
+Future<InventoryItem?> showNewItemSheet(
+  BuildContext context, {
+  required String farmId,
+  bool feedOnly = false,
+}) {
+  return showModalBottomSheet<InventoryItem>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => NewItemSheet(farmId: farmId),
+    builder: (_) => NewItemSheet(farmId: farmId, feedOnly: feedOnly),
   );
 }

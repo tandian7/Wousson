@@ -51,8 +51,9 @@ export async function run(client) {
       client,
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
-          occurred_on, operation_id)
-       values ($1, $2, $3, 'loss', 5, current_date, gen_random_uuid())`,
+          occurred_on, notes, operation_id)
+       values ($1, $2, $3, 'loss', 5, current_date, 'sac crevé',
+               gen_random_uuid())`,
       [ids.orgA, ids.farmA1, ids.itemA1],
     );
     check(
@@ -68,13 +69,13 @@ export async function run(client) {
       client,
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
-          occurred_on, operation_id)
-       values ($1, $2, $3, 'purchase', 500, current_date,
-               gen_random_uuid())`,
+          occurred_on, notes, operation_id)
+       values ($1, $2, $3, 'transfer_in', 500, current_date,
+               'livraison du dépôt', gen_random_uuid())`,
       [ids.orgA, ids.farmA1, ids.itemA1],
     );
     check(
-      'le meme gestionnaire receptionne une livraison',
+      'le meme gestionnaire receptionne un transfert',
       purchase.ok,
       `refuse avec ${purchase.code}`,
     );

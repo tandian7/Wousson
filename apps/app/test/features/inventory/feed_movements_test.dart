@@ -228,14 +228,68 @@ class FakeInventoryRepository implements InventoryRepository {
     required DateTime occurredOn,
     double? unitCost,
     String? currency,
-    String? reversesMovementId,
+    bool isOpening = false,
+    StockDestination? destination,
     String? notes,
     String? operationId,
   }) => throw UnimplementedError();
 
+  /// Ce qu'a recu le dernier appel a [history].
+  ({
+    String? itemId,
+    bool? entries,
+    String? search,
+    List<String> ids,
+    int limit,
+  })?
+  requestedHistory;
+
   @override
-  Future<InventoryMovement> reverse(
+  Future<List<InventoryMovement>> history(
+    String farmId, {
+    String? itemId,
+    bool? entries,
+    String? search,
+    Iterable<String> searchItemIds = const <String>[],
+    int limit = 50,
+  }) async {
+    requestedHistory = (
+      itemId: itemId,
+      entries: entries,
+      search: search,
+      ids: searchItemIds.toList(),
+      limit: limit,
+    );
+    return movementsList
+        .where((m) => itemId == null || m.itemId == itemId)
+        .where((m) => entries == null || m.type.isEntry == entries)
+        .take(limit)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<List<InventoryMovement>> related(String originalId) async =>
+      movementsList
+          .where(
+            (m) =>
+                m.id == originalId ||
+                m.correctsMovementId == originalId ||
+                m.reversesMovementId == originalId,
+          )
+          .toList(growable: false);
+
+  @override
+  Future<void> correctMovement(
+    InventoryMovement original, {
+    required double quantity,
+    required String reason,
+    required String operationId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> cancelMovement(
     InventoryMovement original, {
     required String reason,
+    required String operationId,
   }) => throw UnimplementedError();
 }

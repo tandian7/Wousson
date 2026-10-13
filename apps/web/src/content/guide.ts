@@ -142,8 +142,10 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Enregistrer une livraison',
         body: [
-          'Onglet Stocks, en entrée. Le geste demande le bloc Aliment et ' +
-            'stocks.',
+          'Enregistrez l’achat dans Dépenses, catégorie Aliment : ' +
+            'l’article, ce qui a été livré, le montant. L’aliment entre en ' +
+            'stock en même temps que la dépense. Le geste demande le bloc ' +
+            'Dépenses.',
         ],
       },
       {

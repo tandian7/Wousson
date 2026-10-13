@@ -31,8 +31,8 @@ const mouvement = (client, itemId, type, quantite) =>
     client,
     `insert into public.inventory_movements
        (organization_id, farm_id, item_id, movement_type, quantity,
-        occurred_on, operation_id)
-     values ($1, $2, $3, $4, $5, current_date, gen_random_uuid())`,
+        occurred_on, notes, operation_id)
+     values ($1, $2, $3, $4, $5, current_date, 'sonde', gen_random_uuid())`,
     [ids.orgA, ids.farmA1, itemId, type, quantite],
   );
 
@@ -73,7 +73,7 @@ export async function run(client) {
       'stock insuffisant : 0 disponible, 1 demandé',
     );
 
-    const achat = await mouvement(client, item, 'purchase', 100);
+    const achat = await mouvement(client, item, 'adjustment_in', 100);
     check('une entree de 100 : acceptee', achat.ok, achat.code ?? '');
 
     const conso = await mouvement(client, item, 'consumption', 60);

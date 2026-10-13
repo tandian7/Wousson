@@ -3563,7 +3563,7 @@ abstract class AppLocalizations {
   /// No description provided for @invUnitCostHelper.
   ///
   /// In fr, this message translates to:
-  /// **'Facultatif, mais c’est lui qui alimente le coût de production par alvéole.'**
+  /// **'Facultatif. Laissé vide, le coût reste inconnu : il ne vaut jamais zéro.'**
   String get invUnitCostHelper;
 
   /// No description provided for @invNoteHelper.
@@ -7442,29 +7442,454 @@ abstract class AppLocalizations {
   /// **'Déplacer'**
   String get homeCustomizeMove;
 
-  /// No description provided for @stocksInventoryTitle.
+  /// No description provided for @invMvOpening.
   ///
   /// In fr, this message translates to:
-  /// **'Inventaire'**
-  String get stocksInventoryTitle;
+  /// **'Stock initial'**
+  String get invMvOpening;
 
-  /// No description provided for @stocksInventorySubtitle.
+  /// No description provided for @stkDetailTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Articles en stock et niveau actuel'**
-  String get stocksInventorySubtitle;
+  /// **'Détail du mouvement'**
+  String get stkDetailTitle;
 
-  /// No description provided for @stocksExitsTitle.
+  /// No description provided for @stkDirection.
   ///
   /// In fr, this message translates to:
-  /// **'Historique des sorties'**
-  String get stocksExitsTitle;
+  /// **'Sens'**
+  String get stkDirection;
 
-  /// No description provided for @stocksExitsSubtitle.
+  /// No description provided for @stkEntry.
   ///
   /// In fr, this message translates to:
-  /// **'Aliment, de la plus récente à la plus ancienne'**
-  String get stocksExitsSubtitle;
+  /// **'Entrée'**
+  String get stkEntry;
+
+  /// No description provided for @stkExit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sortie'**
+  String get stkExit;
+
+  /// No description provided for @stkDestination.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destination'**
+  String get stkDestination;
+
+  /// No description provided for @stkOccurredOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date du mouvement'**
+  String get stkOccurredOn;
+
+  /// No description provided for @stkRecordedAt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistré le'**
+  String get stkRecordedAt;
+
+  /// No description provided for @stkOrigin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Origine'**
+  String get stkOrigin;
+
+  /// No description provided for @stkOriginExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense'**
+  String get stkOriginExpense;
+
+  /// No description provided for @stkOriginManual.
+  ///
+  /// In fr, this message translates to:
+  /// **'Manuel'**
+  String get stkOriginManual;
+
+  /// No description provided for @stkAuthor.
+  ///
+  /// In fr, this message translates to:
+  /// **'Auteur'**
+  String get stkAuthor;
+
+  /// No description provided for @stkUnitCost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût unitaire'**
+  String get stkUnitCost;
+
+  /// No description provided for @stkPerUnit.
+  ///
+  /// In fr, this message translates to:
+  /// **'{amount} par {unit}'**
+  String stkPerUnit(String amount, String unit);
+
+  /// No description provided for @stkNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note ou justification'**
+  String get stkNote;
+
+  /// No description provided for @stkVoucher.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon'**
+  String get stkVoucher;
+
+  /// No description provided for @stkLinked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mouvements liés'**
+  String get stkLinked;
+
+  /// No description provided for @stkFromExpenseHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce mouvement vient d’une dépense. Il se corrige ou s’annule depuis Dépenses, qui reste la référence comptable.'**
+  String get stkFromExpenseHint;
+
+  /// No description provided for @stkSeeExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les dépenses'**
+  String get stkSeeExpense;
+
+  /// No description provided for @stkCorrect.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger'**
+  String get stkCorrect;
+
+  /// No description provided for @stkCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le mouvement'**
+  String get stkCancel;
+
+  /// No description provided for @stkCancellationOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulation : {reason}'**
+  String stkCancellationOf(String reason);
+
+  /// No description provided for @stkCorrectionOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Correction : {reason}'**
+  String stkCorrectionOf(String reason);
+
+  /// No description provided for @stkPurchaseFromExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat par dépense'**
+  String get stkPurchaseFromExpense;
+
+  /// No description provided for @stkStatusCorrected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corrigé'**
+  String get stkStatusCorrected;
+
+  /// No description provided for @stkStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get stkStatusCancelled;
+
+  /// No description provided for @stkPackagingContainer.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} {containers} de {size} {unit}'**
+  String stkPackagingContainer(
+    String count,
+    String containers,
+    String size,
+    String unit,
+  );
+
+  /// No description provided for @stkBags.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sacs'**
+  String get stkBags;
+
+  /// No description provided for @stkCans.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bidons'**
+  String get stkCans;
+
+  /// No description provided for @stkLinkedPurchase.
+  ///
+  /// In fr, this message translates to:
+  /// **'Achat lié'**
+  String get stkLinkedPurchase;
+
+  /// No description provided for @stkTotalAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant total'**
+  String get stkTotalAmount;
+
+  /// No description provided for @stkPackaging.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditionnement'**
+  String get stkPackaging;
+
+  /// No description provided for @stkReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité reçue'**
+  String get stkReceived;
+
+  /// No description provided for @stkStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get stkStatus;
+
+  /// No description provided for @stkExpenseCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense annulée'**
+  String get stkExpenseCancelled;
+
+  /// No description provided for @stkOriginal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisie d’origine'**
+  String get stkOriginal;
+
+  /// No description provided for @stkCancelTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler ce mouvement'**
+  String get stkCancelTitle;
+
+  /// No description provided for @stkCorrectTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corriger ce mouvement'**
+  String get stkCorrectTitle;
+
+  /// No description provided for @stkCancelExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le mouvement reste dans l’historique, marqué annulé. Un mouvement inverse compense son effet actuel, corrections comprises. Une annulation ne se fait qu’une fois.'**
+  String get stkCancelExplanation;
+
+  /// No description provided for @stkCorrectExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez la quantité réelle. La différence s’enregistre dans un mouvement lié ; la saisie d’origine reste telle quelle.'**
+  String get stkCorrectExplanation;
+
+  /// No description provided for @stkRealQuantity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité réelle ({unit})'**
+  String stkRealQuantity(String unit);
+
+  /// No description provided for @stkJustification.
+  ///
+  /// In fr, this message translates to:
+  /// **'Justification'**
+  String get stkJustification;
+
+  /// No description provided for @stkJustificationRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire : elle reste dans l’historique.'**
+  String get stkJustificationRequired;
+
+  /// No description provided for @stkCancelFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’annulation n’a pas pu être enregistrée.'**
+  String get stkCancelFailedAction;
+
+  /// No description provided for @stkCorrectFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La correction n’a pas pu être enregistrée.'**
+  String get stkCorrectFailedAction;
+
+  /// No description provided for @stkAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get stkAll;
+
+  /// No description provided for @stkEntries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrées'**
+  String get stkEntries;
+
+  /// No description provided for @stkExits.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sorties'**
+  String get stkExits;
+
+  /// No description provided for @stkHistoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des mouvements'**
+  String get stkHistoryTitle;
+
+  /// No description provided for @stkHistorySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrées et sorties, les plus récentes d’abord'**
+  String get stkHistorySubtitle;
+
+  /// No description provided for @stkSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un article ou une note'**
+  String get stkSearch;
+
+  /// No description provided for @stkAllItems.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous les articles'**
+  String get stkAllItems;
+
+  /// No description provided for @stkShowMore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher plus'**
+  String get stkShowMore;
+
+  /// No description provided for @stkRecordedOn.
+  ///
+  /// In fr, this message translates to:
+  /// **'saisi le {date}'**
+  String stkRecordedOn(String date);
+
+  /// No description provided for @stocksPageSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gestion des stocks, entrées et sorties'**
+  String get stocksPageSubtitle;
+
+  /// No description provided for @stkSelectedItem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article sélectionné'**
+  String get stkSelectedItem;
+
+  /// No description provided for @stkSeeDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail et historique'**
+  String get stkSeeDetail;
+
+  /// No description provided for @stkNoMovementYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mouvement enregistré pour l’instant.'**
+  String get stkNoMovementYet;
+
+  /// No description provided for @stkNoMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mouvement ne correspond à ces filtres.'**
+  String get stkNoMatch;
+
+  /// No description provided for @finOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facultatif.'**
+  String get finOptional;
+
+  /// No description provided for @finFeedPurchaseIncomplete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez l’article et décrivez ce qui a été livré.'**
+  String get finFeedPurchaseIncomplete;
+
+  /// No description provided for @finFeedCorrectionHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obligatoire. Une quantité différente s’enregistre en stock par différence ; un montant seul n’y touche pas.'**
+  String get finFeedCorrectionHelper;
+
+  /// No description provided for @finFeedPurchaseSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer, l’aliment entre en stock'**
+  String get finFeedPurchaseSave;
+
+  /// No description provided for @finFeedItem.
+  ///
+  /// In fr, this message translates to:
+  /// **'Article d’aliment'**
+  String get finFeedItem;
+
+  /// No description provided for @finFeedPackaging.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré en'**
+  String get finFeedPackaging;
+
+  /// No description provided for @finFeedQuantity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité ({unit})'**
+  String finFeedQuantity(String unit);
+
+  /// No description provided for @finFeedContainerCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de contenants'**
+  String get finFeedContainerCount;
+
+  /// No description provided for @finFeedContainerSize.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contenance de chacun ({unit})'**
+  String finFeedContainerSize(String unit);
+
+  /// No description provided for @finFeedContainerSizeHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un format courant, ou une autre contenance.'**
+  String get finFeedContainerSizeHelper;
+
+  /// No description provided for @finFeedReceivedUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité reçue : à compléter.'**
+  String get finFeedReceivedUnknown;
+
+  /// No description provided for @finFeedReceived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrera en stock : {quantity}'**
+  String finFeedReceived(String quantity);
+
+  /// No description provided for @finFeedUnitCostUnknown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût unitaire : saisissez le montant.'**
+  String get finFeedUnitCostUnknown;
+
+  /// No description provided for @finFeedUnitCost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coût unitaire : {cost}'**
+  String finFeedUnitCost(String cost);
+
+  /// No description provided for @finFeedCancelExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas.'**
+  String get finFeedCancelExplanation;
 }
 
 class _AppLocalizationsDelegate
