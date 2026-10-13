@@ -136,9 +136,9 @@ class FinanceRepository {
     String? supplier,
     String? description,
     LivestockCategory? livestockCategory,
-    // BROUILLON PAR DEFAUT. Une depense confirmee ne se modifie plus : on
-    // laisse le gestionnaire la relire avant de la figer.
-    FinancialStatus status = FinancialStatus.draft,
+    // CONFIRMEE PAR DEFAUT, comme une vente : elle reste corrigeable
+    // jusqu'a la cloture de son mois (ADR-016).
+    FinancialStatus status = FinancialStatus.confirmed,
   }) async {
     if (amount <= 0) {
       throw ArgumentError.value(

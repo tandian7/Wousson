@@ -4028,17 +4028,11 @@ abstract class AppLocalizations {
   /// **'Date de la dépense'**
   String get finExpDate;
 
-  /// No description provided for @finSaveDraft.
+  /// No description provided for @finSaveExpense.
   ///
   /// In fr, this message translates to:
-  /// **'Enregistrer en brouillon'**
-  String get finSaveDraft;
-
-  /// No description provided for @finSaveConfirm.
-  ///
-  /// In fr, this message translates to:
-  /// **'Enregistrer et confirmer'**
-  String get finSaveConfirm;
+  /// **'Enregistrer la dépense'**
+  String get finSaveExpense;
 
   /// No description provided for @finExpUnavailableTitle.
   ///

@@ -22,15 +22,12 @@ import 'finance_providers.dart';
 
 /// Saisie ou reprise d'une depense.
 ///
-/// BROUILLON D'ABORD, CONFIRMATION ENSUITE. Une depense confirmee entre dans
-/// la marge et le cout par alveole ; le gestionnaire a donc un moment pour
-/// relire avant que le chiffre ne compte.
-///
-/// CONFIRMER NE FIGE PLUS (ADR-016). C'est la cloture du mois qui fige, et
-/// elle appartient au responsable. Une depense confirmee reste donc
-/// reprenable ici tant que son mois est ouvert, et la feuille refuse
-/// d'envoyer vers un mois clos, plutot que de laisser le serveur le dire
-/// apres coup.
+/// CONFIRMEE DES L'ENREGISTREMENT, comme une vente. Le brouillon servait a
+/// relire avant que la ligne ne fige ; depuis l'ADR-016, c'est la cloture du
+/// mois qui fige, et une depense confirmee se corrige ici tant que son mois
+/// est ouvert. Le brouillon ne laissait plus qu'une ligne absente des
+/// marges, sans rien proteger. La feuille refuse d'envoyer vers un mois
+/// clos, plutot que de laisser le serveur le dire apres coup.
 ///
 /// La meme feuille sert a creer et a corriger. Un ecran separe pour la
 /// reprise dupliquerait les memes champs et les memes controles, avec une
@@ -85,7 +82,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     _amountController.text.trim().replaceAll(' ', '').replaceAll(',', '.'),
   );
 
-  Future<void> _submit({required bool confirm}) async {
+  Future<void> _submit() async {
     final amount = _amount;
     if (amount == null || amount <= 0) {
       setState(() => _error = context.l10n.finExpEnterAmount);
@@ -111,7 +108,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     try {
       final existing = widget.existing;
       if (existing == null) {
-        final created = await repository.createExpense(
+        await repository.createExpense(
           organizationId: organizationId,
           farmId: widget.farmId,
           category: _category,
@@ -122,7 +119,6 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           description: description.isEmpty ? null : description,
           livestockCategory: _livestock,
         );
-        if (confirm) await repository.confirmExpense(created);
       } else {
         final updated = await repository.updateExpense(
           existing,
@@ -133,7 +129,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           description: description.isEmpty ? null : description,
           livestockCategory: (value: _livestock),
         );
-        if (confirm) await repository.confirmExpense(updated);
+        // Un brouillon d'avant ce changement se confirme a sa reprise :
+        // aucun autre geste ne le ferait plus entrer dans les comptes.
+        if (updated.status == FinancialStatus.draft) {
+          await repository.confirmExpense(updated);
+        }
       }
 
       ref
@@ -287,22 +287,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
 
-            // DEUX SORTIES, et la difference compte. « Brouillon » laisse
-            // une ligne qui ne compte nulle part ; « Confirmer » la fait
-            // entrer dans la marge et le cout par alveole. Aucune des deux
-            // ne fige : c'est la cloture du mois qui fige (ADR-016).
-            WoussonButton.primary(
-              label: context.l10n.finSaveDraft,
-              expanded: true,
-              loading: _submitting,
-              onPressed: blocked ? null : () => _submit(confirm: false),
-            ),
-            const SizedBox(height: WoussonSpacing.sm),
             WoussonButton.action(
-              label: context.l10n.finSaveConfirm,
+              label: _isEditing
+                  ? context.l10n.prodSaveCorrection
+                  : context.l10n.finSaveExpense,
               icon: Icons.check,
               expanded: true,
-              onPressed: blocked ? null : () => _submit(confirm: true),
+              loading: _submitting,
+              onPressed: blocked ? null : _submit,
             ),
           ],
         ),

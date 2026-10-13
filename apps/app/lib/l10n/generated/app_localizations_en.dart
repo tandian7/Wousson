@@ -2218,10 +2218,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finExpDate => 'Expense date';
 
   @override
-  String get finSaveDraft => 'Save as draft';
-
-  @override
-  String get finSaveConfirm => 'Save and confirm';
+  String get finSaveExpense => 'Save the expense';
 
   @override
   String get finExpUnavailableTitle => 'Expenses unavailable';

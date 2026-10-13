@@ -2235,10 +2235,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get finExpDate => 'Date de la dépense';
 
   @override
-  String get finSaveDraft => 'Enregistrer en brouillon';
-
-  @override
-  String get finSaveConfirm => 'Enregistrer et confirmer';
+  String get finSaveExpense => 'Enregistrer la dépense';
 
   @override
   String get finExpUnavailableTitle => 'Dépenses indisponibles';
