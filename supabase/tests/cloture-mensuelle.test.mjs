@@ -388,9 +388,9 @@ export async function run(client) {
       'un mouvement de stock',
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
-          occurred_on, unit_cost, currency, operation_id)
-       values ($1, $2, '${ITEM}', 'purchase', 50, ${jour(CIBLE, 20)},
-               8000, 'GNF', gen_random_uuid())`,
+          occurred_on, unit_cost, currency, notes, operation_id)
+       values ($1, $2, '${ITEM}', 'transfer_in', 50, ${jour(CIBLE, 20)},
+               8000, 'GNF', 'sonde', gen_random_uuid())`,
     ],
     [
       'une depense',

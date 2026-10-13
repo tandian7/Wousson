@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
@@ -7,12 +8,17 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/money/currency.dart';
+import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../insights/presentation/insights_providers.dart'
     show financeMetricsProvider, productionCostProvider;
+import '../../inventory/domain/inventory.dart';
+import '../../inventory/presentation/inventory_providers.dart';
+import '../../inventory/presentation/movement_sheet.dart' show showNewItemSheet;
+import '../../inventory/presentation/stock_format.dart';
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/presentation/category_choice.dart';
 import '../data/finance_repository.dart';
@@ -22,15 +28,15 @@ import 'finance_providers.dart';
 
 /// Saisie ou reprise d'une depense.
 ///
-/// BROUILLON D'ABORD, CONFIRMATION ENSUITE. Une depense confirmee entre dans
-/// la marge et le cout par alveole ; le gestionnaire a donc un moment pour
-/// relire avant que le chiffre ne compte.
+/// CONFIRMEE DES L'ENREGISTREMENT, comme une vente. Le brouillon servait a
+/// relire avant que la ligne ne fige ; depuis l'ADR-016, c'est la cloture du
+/// mois qui fige, et une depense confirmee se corrige ici tant que son mois
+/// est ouvert. La feuille refuse d'envoyer vers un mois clos, plutot que de
+/// laisser le serveur le dire apres coup.
 ///
-/// CONFIRMER NE FIGE PLUS (ADR-016). C'est la cloture du mois qui fige, et
-/// elle appartient au responsable. Une depense confirmee reste donc
-/// reprenable ici tant que son mois est ouvert, et la feuille refuse
-/// d'envoyer vers un mois clos, plutot que de laisser le serveur le dire
-/// apres coup.
+/// UNE DEPENSE D'ALIMENT FAIT ENTRER L'ALIMENT EN STOCK (ADR-036). Elle
+/// designe un article et ce qui a ete livre ; le serveur ecrit la depense et
+/// l'entree dans une transaction. Enregistrer veut dire « recu ».
 ///
 /// La meme feuille sert a creer et a corriger. Un ecran separe pour la
 /// reprise dupliquerait les memes champs et les memes controles, avec une
@@ -60,6 +66,19 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   late final _descriptionController = TextEditingController(
     text: widget.existing?.description ?? '',
   );
+  late final _countController = TextEditingController(
+    text: switch (widget.existing?.packageCount) {
+      final n? => formatQuantity(n).replaceAll(' ', ''),
+      null => '',
+    },
+  );
+  late final _sizeController = TextEditingController(
+    text: switch (widget.existing?.packageSize) {
+      final n? => formatQuantity(n).replaceAll(' ', ''),
+      null => '',
+    },
+  );
+  final _reasonController = TextEditingController();
 
   late ExpenseCategory _category =
       widget.existing?.category ?? ExpenseCategory.feed;
@@ -68,24 +87,69 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   /// Commune (`null`) par defaut : c'est le seul choix jamais faux.
   late LivestockCategory? _livestock = widget.existing?.livestockCategory;
 
+  /// Article achete. Fixe une fois l'achat enregistre : la correction ne
+  /// change que la quantite et le prix.
+  late String? _itemId = widget.existing?.purchaseItemId;
+
+  /// Contenant choisi. Nul : en vrac, dans [_bulkUnit].
+  late PackageContainer? _container = PackageContainer.tryFromWire(
+    widget.existing?.packageContainer,
+  );
+
+  /// Unite du vrac, ou de la contenance d'un contenant.
+  late String? _unit = widget.existing?.packageUnit;
+
+  /// Le meme d'un essai a l'autre : un double appui n'enregistre qu'un achat.
+  final String _operationId = const Uuid().v4();
+
   bool _submitting = false;
   String? _error;
 
   bool get _isEditing => widget.existing != null;
+
+  /// Achat d'aliment : nouvelle depense d'aliment, ou depense deja liee a
+  /// une entree. Une ancienne depense d'aliment ne le devient pas.
+  bool get _isPurchase => switch (widget.existing) {
+    final e? => e.isStockPurchase,
+    null => _category == ExpenseCategory.feed,
+  };
 
   @override
   void dispose() {
     _amountController.dispose();
     _supplierController.dispose();
     _descriptionController.dispose();
+    _countController.dispose();
+    _sizeController.dispose();
+    _reasonController.dispose();
     super.dispose();
   }
 
-  double? get _amount => double.tryParse(
-    _amountController.text.trim().replaceAll(' ', '').replaceAll(',', '.'),
-  );
+  double? _parse(TextEditingController c) =>
+      double.tryParse(c.text.trim().replaceAll(' ', '').replaceAll(',', '.'));
 
-  Future<void> _submit({required bool confirm}) async {
+  double? get _amount => _parse(_amountController);
+
+  InventoryItem? _item(List<StockLine> feed) =>
+      feed.where((l) => l.item.id == _itemId).firstOrNull?.item;
+
+  /// Ce qui a ete livre, tel que l'utilisateur l'a decrit.
+  FeedPackaging? _packaging(InventoryItem item) {
+    final count = _parse(_countController);
+    final unit = _unit ?? _units(item).first;
+    if (count == null || count <= 0) return null;
+    if (_container == null) return FeedPackaging(count: count, unit: unit);
+    final size = _parse(_sizeController);
+    if (size == null || size <= 0) return null;
+    return FeedPackaging(
+      count: count,
+      unit: _containerUnit(item),
+      size: size,
+      container: _container,
+    );
+  }
+
+  Future<void> _submit(List<StockLine> feed) async {
     final amount = _amount;
     if (amount == null || amount <= 0) {
       setState(() => _error = context.l10n.finExpEnterAmount);
@@ -96,6 +160,13 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     final organizationId = userContext?.organizationId;
     if (organizationId == null) {
       setState(() => _error = context.l10n.prodOrgUnknown);
+      return;
+    }
+
+    final item = _item(feed);
+    final packaging = item == null ? null : _packaging(item);
+    if (_isPurchase && (packaging?.receivedIn(item!.unit) == null)) {
+      setState(() => _error = context.l10n.finFeedPurchaseIncomplete);
       return;
     }
 
@@ -110,8 +181,20 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
     try {
       final existing = widget.existing;
-      if (existing == null) {
-        final created = await repository.createExpense(
+      if (existing == null && _isPurchase) {
+        await repository.recordFeedPurchase(
+          farmId: widget.farmId,
+          itemId: item!.id,
+          amount: amount,
+          incurredOn: _incurredOn,
+          packaging: packaging!,
+          operationId: _operationId,
+          livestockCategory: _livestock,
+          supplier: supplier.isEmpty ? null : supplier,
+          description: description.isEmpty ? null : description,
+        );
+      } else if (existing == null) {
+        await repository.createExpense(
           organizationId: organizationId,
           farmId: widget.farmId,
           category: _category,
@@ -122,7 +205,18 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           description: description.isEmpty ? null : description,
           livestockCategory: _livestock,
         );
-        if (confirm) await repository.confirmExpense(created);
+      } else if (existing.isStockPurchase) {
+        await repository.correctFeedPurchase(
+          existing,
+          amount: amount,
+          incurredOn: _incurredOn,
+          packaging: packaging!,
+          reason: _reasonController.text.trim(),
+          operationId: _operationId,
+          livestockCategory: _livestock,
+          supplier: supplier.isEmpty ? null : supplier,
+          description: description.isEmpty ? null : description,
+        );
       } else {
         final updated = await repository.updateExpense(
           existing,
@@ -133,7 +227,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           description: description.isEmpty ? null : description,
           livestockCategory: (value: _livestock),
         );
-        if (confirm) await repository.confirmExpense(updated);
+        // Un brouillon d'avant ce changement se confirme a sa reprise :
+        // aucun autre geste ne le ferait plus entrer dans les comptes.
+        if (updated.status == FinancialStatus.draft) {
+          await repository.confirmExpense(updated);
+        }
       }
 
       ref
@@ -141,6 +239,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         ..invalidate(expenseTotalsProvider)
         ..invalidate(financeMetricsProvider)
         ..invalidate(productionCostProvider);
+      if (_isPurchase) invalidateStock(ref, widget.farmId);
 
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -162,10 +261,36 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     }
   }
 
+  Future<void> _newItem() async {
+    final created = await showNewItemSheet(
+      context,
+      farmId: widget.farmId,
+      feedOnly: true,
+    );
+    if (created == null || !mounted) return;
+    // La liste se relit ; l'article est choisi sans attendre.
+    setState(() => _select(created));
+  }
+
+  void _select(InventoryItem item) {
+    _itemId = item.id;
+    final units = _units(item);
+    if (_unit == null || !units.contains(_unit)) _unit = units.first;
+    if (_containerFor(item) == null) _container = null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l = context.l10n;
     final currency = ref.watch(workingCurrencyProvider);
+    final feed =
+        ref.watch(feedStockProvider(widget.farmId)).value ??
+        const <StockLine>[];
+    final item = _item(feed);
+    final packaging = item == null ? null : _packaging(item);
+    final received = packaging?.receivedIn(item!.unit);
+    final amount = _amount;
 
     // Dit avant l'envoi, pas apres. Le serveur refusera de toute facon ;
     // l'annoncer ici evite de saisir une depense entiere pour apprendre
@@ -173,7 +298,13 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     final closedMonth = ref
         .watch(closureCalendarProvider(widget.farmId))
         .isClosed(_incurredOn);
-    final blocked = _submitting || (_amount ?? 0) <= 0 || closedMonth;
+    final correctingPurchase = widget.existing?.isStockPurchase ?? false;
+    final blocked =
+        _submitting ||
+        (amount ?? 0) <= 0 ||
+        closedMonth ||
+        (_isPurchase && received == null) ||
+        (correctingPurchase && _reasonController.text.trim().isEmpty);
 
     return Padding(
       padding: EdgeInsets.only(
@@ -188,13 +319,13 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text(
-              _isEditing ? context.l10n.finExpResume : context.l10n.finExpNew,
+              _isEditing ? l.finExpResume : l.finExpNew,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
             Text(
-              context.l10n.finExpCategory,
+              l.finExpCategory,
               style: theme.textTheme.labelSmall?.copyWith(
                 color: WoussonColors.textMuted,
               ),
@@ -206,9 +337,11 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               children: <Widget>[
                 for (final category in ExpenseCategory.values)
                   ChoiceChip(
-                    label: Text(category.labelIn(context.l10n)),
+                    label: Text(category.labelIn(l)),
                     selected: _category == category,
-                    onSelected: _submitting
+                    // Un achat enregistre reste un achat d'aliment : son
+                    // entree de stock en depend.
+                    onSelected: _submitting || correctingPurchase
                         ? null
                         : (_) => setState(() => _category = category),
                   ),
@@ -217,18 +350,18 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.lg),
 
             CategoryChoice(
-              label: context.l10n.finExpAttachedTo,
+              label: l.finExpAttachedTo,
               value: _livestock,
-              sharedLabel: context.l10n.finExpShared,
+              sharedLabel: l.finExpShared,
               enabled: !_submitting,
               onChanged: (value) => setState(() => _livestock = value),
             ),
             const SizedBox(height: WoussonSpacing.xs),
             Text(
               switch (_livestock) {
-                LivestockCategory.chick => context.l10n.finExpHintChicks,
-                LivestockCategory.layer => context.l10n.finExpHintLayers,
-                null => context.l10n.finExpHintShared,
+                LivestockCategory.chick => l.finExpHintChicks,
+                LivestockCategory.layer => l.finExpHintLayers,
+                null => l.finExpHintShared,
               },
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.textMuted,
@@ -236,25 +369,57 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
+            if (_isPurchase) ...<Widget>[
+              _PurchaseFields(
+                feed: feed,
+                item: item,
+                itemLocked: correctingPurchase,
+                container: _container,
+                unit: _unit,
+                countController: _countController,
+                sizeController: _sizeController,
+                enabled: !_submitting,
+                onItem: (value) => setState(() => _select(value)),
+                onNewItem: correctingPurchase ? null : _newItem,
+                onContainer: (value) => setState(() {
+                  _container = value;
+                  if (value == null && item != null) _unit = _units(item).first;
+                }),
+                onUnit: (value) => setState(() => _unit = value),
+                onChanged: () => setState(() {}),
+              ),
+              const SizedBox(height: WoussonSpacing.lg),
+            ],
+
             WoussonTextField.number(
-              label: context.l10n.finExpAmount(currency),
+              label: l.finExpAmount(currency),
               controller: _amountController,
               enabled: !_submitting,
               onChanged: (_) => setState(() {}),
             ),
+
+            if (_isPurchase && item != null) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.sm),
+              _PurchaseSummary(
+                received: received,
+                unit: stockUnitLabel(item.unit, l),
+                amount: amount,
+                currency: currency,
+              ),
+            ],
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: context.l10n.finExpSupplier,
-              helper: 'Facultatif.',
+              label: l.finExpSupplier,
+              helper: l.finOptional,
               controller: _supplierController,
               enabled: !_submitting,
             ),
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonTextField(
-              label: context.l10n.finExpDescription,
-              helper: context.l10n.finExpDescriptionHelper,
+              label: l.finExpDescription,
+              helper: l.finExpDescriptionHelper,
               controller: _descriptionController,
               maxLines: 2,
               enabled: !_submitting,
@@ -262,18 +427,28 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             const SizedBox(height: WoussonSpacing.md),
 
             WoussonDateField(
-              label: context.l10n.finExpDate,
+              label: l.finExpDate,
               value: _incurredOn,
               enabled: !_submitting,
               onPicked: (d) => setState(() => _incurredOn = d),
             ),
 
+            if (correctingPurchase) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonTextField(
+                label: l.stkJustification,
+                helper: l.finFeedCorrectionHelper,
+                controller: _reasonController,
+                maxLines: 2,
+                enabled: !_submitting,
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
+
             if (closedMonth) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
               WoussonNotification(
-                message: context.l10n.finMonthClosedNoEntry(
-                  formatMonth(_incurredOn),
-                ),
+                message: l.finMonthClosedNoEntry(formatMonth(_incurredOn)),
               ),
             ],
 
@@ -287,25 +462,280 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
             const SizedBox(height: WoussonSpacing.xl),
 
-            // DEUX SORTIES, et la difference compte. « Brouillon » laisse
-            // une ligne qui ne compte nulle part ; « Confirmer » la fait
-            // entrer dans la marge et le cout par alveole. Aucune des deux
-            // ne fige : c'est la cloture du mois qui fige (ADR-016).
-            WoussonButton.primary(
-              label: context.l10n.finSaveDraft,
-              expanded: true,
-              loading: _submitting,
-              onPressed: blocked ? null : () => _submit(confirm: false),
-            ),
-            const SizedBox(height: WoussonSpacing.sm),
             WoussonButton.action(
-              label: context.l10n.finSaveConfirm,
+              label: _isEditing
+                  ? l.prodSaveCorrection
+                  : (_isPurchase ? l.finFeedPurchaseSave : l.finSaveExpense),
               icon: Icons.check,
               expanded: true,
-              onPressed: blocked ? null : () => _submit(confirm: true),
+              loading: _submitting,
+              onPressed: blocked ? null : () => _submit(feed),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Unites de vrac compatibles avec l'article : la masse passe du kilo a la
+/// tonne, le reste ne se convertit qu'en lui-meme.
+List<String> _units(InventoryItem item) {
+  final unit = canonicalUnit(item.unit);
+  return switch (unit) {
+    'kg' || 'tonne' => const <String>['kg', 'tonne'],
+    _ => <String>[item.unit],
+  };
+}
+
+/// Le contenant qu'un article peut recevoir : sacs pour la masse, bidons
+/// pour le volume. Nul : en vrac seulement.
+PackageContainer? _containerFor(InventoryItem item) =>
+    switch (canonicalUnit(item.unit)) {
+      'kg' || 'tonne' => PackageContainer.bag,
+      'litre' => PackageContainer.can,
+      _ => null,
+    };
+
+/// Unite de la contenance : le kilo pour un sac, le litre pour un bidon.
+String _containerUnit(InventoryItem item) =>
+    _containerFor(item) == PackageContainer.can ? 'litre' : 'kg';
+
+const Map<PackageContainer, List<double>> _presets =
+    <PackageContainer, List<double>>{
+      PackageContainer.bag: <double>[10, 25, 50],
+      PackageContainer.can: <double>[5, 10, 20],
+    };
+
+class _PurchaseFields extends StatelessWidget {
+  const _PurchaseFields({
+    required this.feed,
+    required this.item,
+    required this.itemLocked,
+    required this.container,
+    required this.unit,
+    required this.countController,
+    required this.sizeController,
+    required this.enabled,
+    required this.onItem,
+    required this.onNewItem,
+    required this.onContainer,
+    required this.onUnit,
+    required this.onChanged,
+  });
+
+  final List<StockLine> feed;
+  final InventoryItem? item;
+  final bool itemLocked;
+  final PackageContainer? container;
+  final String? unit;
+  final TextEditingController countController;
+  final TextEditingController sizeController;
+  final bool enabled;
+  final ValueChanged<InventoryItem> onItem;
+  final VoidCallback? onNewItem;
+  final ValueChanged<PackageContainer?> onContainer;
+  final ValueChanged<String> onUnit;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final current = item;
+    final possible = current == null ? null : _containerFor(current);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                // Un article cree depuis la feuille doit s'y afficher choisi.
+                key: ValueKey<String?>(current?.id),
+                initialValue: current?.id,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: l.finFeedItem,
+                  border: const OutlineInputBorder(),
+                ),
+                hint: Text(l.feedChoose),
+                items: <DropdownMenuItem<String>>[
+                  for (final line in feed)
+                    DropdownMenuItem<String>(
+                      value: line.item.id,
+                      child: Text(
+                        line.item.name,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: !enabled || itemLocked
+                    ? null
+                    : (id) {
+                        final chosen = feed
+                            .where((line) => line.item.id == id)
+                            .firstOrNull
+                            ?.item;
+                        if (chosen != null) onItem(chosen);
+                      },
+              ),
+            ),
+            if (onNewItem != null) ...<Widget>[
+              const SizedBox(width: WoussonSpacing.sm),
+              TextButton.icon(
+                onPressed: enabled ? onNewItem : null,
+                icon: const Icon(Icons.add),
+                label: Text(l.invNewItem),
+              ),
+            ],
+          ],
+        ),
+
+        if (current != null) ...<Widget>[
+          const SizedBox(height: WoussonSpacing.md),
+          Text(
+            l.finFeedPackaging,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: WoussonColors.textMuted,
+            ),
+          ),
+          const SizedBox(height: WoussonSpacing.sm),
+          Wrap(
+            spacing: WoussonSpacing.sm,
+            runSpacing: WoussonSpacing.sm,
+            children: <Widget>[
+              for (final u in _units(current))
+                ChoiceChip(
+                  label: Text(stockUnitLabel(u, l)),
+                  selected:
+                      container == null && (unit ?? _units(current).first) == u,
+                  onSelected: enabled
+                      ? (_) {
+                          onContainer(null);
+                          onUnit(u);
+                        }
+                      : null,
+                ),
+              if (possible != null)
+                ChoiceChip(
+                  label: Text(
+                    possible == PackageContainer.bag ? l.stkBags : l.stkCans,
+                  ),
+                  selected: container == possible,
+                  onSelected: enabled ? (_) => onContainer(possible) : null,
+                ),
+            ],
+          ),
+          const SizedBox(height: WoussonSpacing.md),
+          WoussonTextField.number(
+            label: container == null
+                ? l.finFeedQuantity(
+                    stockUnitLabel(unit ?? _units(current).first, l),
+                  )
+                : l.finFeedContainerCount,
+            controller: countController,
+            decimal: true,
+            enabled: enabled,
+            onChanged: (_) => onChanged(),
+          ),
+          if (container != null) ...<Widget>[
+            const SizedBox(height: WoussonSpacing.md),
+            Wrap(
+              spacing: WoussonSpacing.sm,
+              runSpacing: WoussonSpacing.sm,
+              children: <Widget>[
+                for (final preset in _presets[container]!)
+                  ChoiceChip(
+                    label: Text(
+                      '${formatQuantity(preset)} ${stockUnitLabel(_containerUnit(current), l)}',
+                    ),
+                    selected:
+                        double.tryParse(
+                          sizeController.text.replaceAll(',', '.'),
+                        ) ==
+                        preset,
+                    onSelected: enabled
+                        ? (_) {
+                            sizeController.text = formatQuantity(preset);
+                            onChanged();
+                          }
+                        : null,
+                  ),
+              ],
+            ),
+            const SizedBox(height: WoussonSpacing.sm),
+            WoussonTextField.number(
+              label: l.finFeedContainerSize(
+                stockUnitLabel(_containerUnit(current), l),
+              ),
+              helper: l.finFeedContainerSizeHelper,
+              controller: sizeController,
+              decimal: true,
+              enabled: enabled,
+              onChanged: (_) => onChanged(),
+            ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+/// Ce qui entrera en stock et ce que coute l'unite, avant l'envoi. Le
+/// serveur refait le calcul : ceci n'est qu'un apercu.
+class _PurchaseSummary extends StatelessWidget {
+  const _PurchaseSummary({
+    required this.received,
+    required this.unit,
+    required this.amount,
+    required this.currency,
+  });
+
+  final double? received;
+  final String unit;
+  final double? amount;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final theme = Theme.of(context);
+    final q = received;
+    final a = amount;
+
+    return Container(
+      padding: const EdgeInsets.all(WoussonSpacing.md),
+      decoration: BoxDecoration(
+        color: WoussonColors.neutralPaper,
+        borderRadius: BorderRadius.circular(WoussonRadius.card),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            q == null
+                ? l.finFeedReceivedUnknown
+                : l.finFeedReceived('${formatQuantity(q)} $unit'),
+            style: theme.textTheme.bodyMedium,
+          ),
+          const SizedBox(height: WoussonSpacing.xs),
+          Text(
+            q == null || a == null || a <= 0
+                ? l.finFeedUnitCostUnknown
+                : l.finFeedUnitCost(
+                    l.stkPerUnit(
+                      '${formatQuantity(feedUnitCost(a, q))} $currency',
+                      unit,
+                    ),
+                  ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: WoussonColors.textMuted,
+            ),
+          ),
+        ],
       ),
     );
   }

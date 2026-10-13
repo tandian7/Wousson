@@ -29,6 +29,7 @@ dependencies:
   # Fourni par le SDK, pas telecharge. Sert a une seule ligne de main.dart :
   # servir des adresses Web sans diese, sans quoi les liens d invitation et
   # de reinitialisation n atteignent pas leur ecran.
+  flutter_svg: ^2.3.0
   flutter_web_plugins:
     sdk: flutter
   go_router: ^17.5.0
@@ -72,6 +73,9 @@ flutter:
     # Ces fichiers ne sont references que par
     # lib/shared/widgets/brand/wousson_logo.dart
     - assets/brand/
+    # Icones metier (voir lib/shared/widgets/wousson_icon.dart). Les
+    # originaux sont dans icones_wousson/, a la racine du depot.
+    - assets/icons/
 
   fonts:
     # Inter, pour tout le texte de l'application (docs/design-system.md).

@@ -154,6 +154,9 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-030](docs/architecture/ADR-030-ponte-en-direct.md) | L’écran Ponte écoute Realtime sur sa ferme et relit le serveur ; le message n’est qu’un signal, jamais une donnée affichée |
 | [ADR-032](docs/architecture/ADR-032-le-responsable-ouvre-sur-l-accueil.md) | Le responsable ouvre sur l’accueil, qui porte l’argent du mois ; puis Cheptel, Ponte, Argent. Pas d’onglet Collecte chez lui |
 | [ADR-033](docs/architecture/ADR-033-le-responsable-choisit-la-devise.md) | Le responsable choisit la devise parmi GNF, XOF, XAF, EUR, USD, tant qu’aucun montant n’est enregistré. Rien n’est jamais converti |
+| [ADR-034](docs/architecture/ADR-034-stocks-et-sorties-sur-une-page.md) | Stocks réunit l’inventaire et l’historique des sorties sur une page. PostgreSQL refuse toute sortie qui rendrait un stock négatif |
+| [ADR-035](docs/architecture/ADR-035-accueil-personnalisable.md) | Le responsable choisit les cartes de son accueil et leur ordre. Le choix vit dans son compte, pas sur l’appareil |
+| [ADR-036](docs/architecture/ADR-036-l-achat-d-aliment-entre-en-stock.md) | L’achat d’aliment entre en stock par sa dépense, dans une transaction. Un mouvement se corrige ou s’annule par un mouvement lié, jamais en s’effaçant |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -161,8 +164,8 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 55 migrations : 27 tables, 5 vues calculées, 69 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 867 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
+| `supabase/migrations/` | 57 migrations : 28 tables, 5 vues calculées, 70 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 950 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |
@@ -171,7 +174,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 | `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |
 | `apps/app/lib/app/shell/` | Registre des routes, onglets par rôle, groupes métier, sidebar Web |
 | `apps/app/lib/app/theme/` | Tokens : couleurs, espacements, rayons, seuils |
-| `apps/app/lib/shared/widgets/` | Design system : 13 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
+| `apps/app/lib/shared/widgets/` | Design system : 14 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
 | `apps/app/lib/core/auth/` | Supabase Auth, périmètre lu depuis RLS |
 | `supabase/tools/` | Scripts qui **écrivent réellement** en base |
 | `apps/web/src/content/` | Contenu du site public, typé et versionné. Les pages le lisent, elles ne l'écrivent pas |
@@ -213,9 +216,11 @@ supabase db push                            # seulement une fois la preuve faite
 
 ## Dépendances
 
-Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `image_picker`, `pdf`, `printing`, `cupertino_icons`, `flutter_localizations`, `intl`, `shared_preferences`. Dev : `flutter_lints`.
+Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `image_picker`, `pdf`, `printing`, `cupertino_icons`, `flutter_localizations`, `intl`, `shared_preferences`, `flutter_svg`. Dev : `flutter_lints`.
 
 *`pdf` et `printing` emettent les pieces : facture, recu, bon d'entree, bon de sortie. Un document qui ne quitte pas l'ecran ne prouve rien a une banque ni a la DGI ; `printing` couvre Web, Android et iOS avec le meme appel.*
+
+*`flutter_svg` affiche les icônes métier (poule, sac d’aliment, caisse de poussins…) que Material n’a pas. Une seule porte : `WoussonIcon`, qui lit `assets/icons/`. Les originaux sont dans `icones_wousson/`.*
 
 *`url_launcher` etait deja dans l'arbre, tire par `supabase_flutter`. Le declarer n'ajoute aucun code : il rend visible ce dont l'application se sert pour ouvrir le site public.*
 

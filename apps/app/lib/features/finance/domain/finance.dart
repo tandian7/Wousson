@@ -164,6 +164,14 @@ class Expense {
     this.description,
     this.livestockCategory,
     this.attachmentCount = 0,
+    this.inventoryMovementId,
+    this.purchaseItemId,
+    this.purchaseQuantity,
+    this.packageCount,
+    this.packageSize,
+    this.packageUnit,
+    this.packageContainer,
+    this.cancellationReason,
   }) : assert(amount > 0, 'une dépense porte un montant strictement positif');
 
   factory Expense.fromRow(Map<String, dynamic> row) => Expense(
@@ -182,6 +190,14 @@ class Expense {
       row['livestock_category'] as String?,
     ),
     attachmentCount: _attachmentCount(row['attachments']),
+    inventoryMovementId: row['inventory_movement_id'] as String?,
+    purchaseItemId: row['purchase_item_id'] as String?,
+    purchaseQuantity: _num(row['purchase_quantity']),
+    packageCount: _num(row['package_count']),
+    packageSize: _num(row['package_size']),
+    packageUnit: row['package_unit'] as String?,
+    packageContainer: row['package_container'] as String?,
+    cancellationReason: row['cancellation_reason'] as String?,
   );
 
   final String id;
@@ -211,6 +227,24 @@ class Expense {
 
   /// Nombre de justificatifs joints, lu par jointure imbriquee.
   final int attachmentCount;
+
+  /// Entree de stock produite par cet achat d'aliment (ADR-036). Posee,
+  /// la depense se corrige et s'annule par ses fonctions, jamais
+  /// directement, et ne se retablit pas.
+  final String? inventoryMovementId;
+
+  final String? purchaseItemId;
+
+  /// Quantite recue, dans l'unite de l'article.
+  final double? purchaseQuantity;
+  final double? packageCount;
+  final double? packageSize;
+  final String? packageUnit;
+  final String? packageContainer;
+
+  final String? cancellationReason;
+
+  bool get isStockPurchase => inventoryMovementId != null;
 
   bool get isEditable => status.isEditable;
 

@@ -9,6 +9,7 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../finance/presentation/finance_providers.dart';
@@ -23,8 +24,11 @@ import '../../livestock/presentation/livestock_providers.dart';
 import '../../notifications/domain/app_notification.dart';
 import '../../notifications/presentation/notifications_providers.dart';
 import '../application/home_activity.dart';
+import '../application/home_layout_provider.dart';
 import '../application/home_period.dart';
+import '../domain/home_layout.dart';
 import '../domain/home_trend.dart';
+import 'home_layout_sheet.dart';
 import 'production_chart.dart';
 
 /// Accueil du responsable : est-ce que tout va bien ? (ADR-032)
@@ -62,20 +66,6 @@ InsightsQuery _days(String farmId, int days) => InsightsQuery(
 /// plusieurs jours, et le meme jour une semaine plus tot doit rester dans
 /// la fenetre. Huit jours seulement perdaient la comparaison chaque matin.
 const int _twoWeeks = 14;
-
-/// La courbe d'une carte : les huit derniers jours.
-const int _sparkDays = 8;
-
-List<double> _spark(
-  List<ProductionMetrics> rows,
-  double Function(ProductionMetrics) of,
-) => <double>[
-  for (final row
-      in rows.length > _sparkDays
-          ? rows.sublist(rows.length - _sparkDays)
-          : rows)
-    of(row),
-];
 
 /// Le jour que montre la carte, pour ouvrir Ponte sur lui.
 DateTime? _collectedDay(List<ProductionMetrics>? rows, int? i) =>
@@ -166,75 +156,77 @@ class _HomeBody extends ConsumerWidget {
         builder: (context, constraints) {
           final width = _Width.of(constraints.maxWidth);
           final narrow = width == _Width.narrow;
+          // Une lecture echouee garde l'ordre d'origine : une preference
+          // d'affichage ne vide jamais la page (ADR-035).
+          final layout =
+              ref.watch(homeLayoutProvider).value ?? HomeLayout.standard;
 
-          final kpis = <Widget>[
-            _EggsKpi(farmId: farmId),
-            _LayingKpi(farmId: farmId),
-            _HeadcountKpi(farmId: farmId),
-            _MarginKpi(farmId: farmId),
-          ];
-          final production = _ProductionCard(farmId: farmId);
-          final finance = _FinanceCard(
-            farmId: farmId,
-            figuresInRow: _financeWidth(width, constraints.maxWidth) >= 440,
+          final rows = packHomeRows(
+            layout.visible,
+            columns: switch (width) {
+              _Width.wide => 4,
+              _Width.medium => 2,
+              _Width.narrow => 1,
+            },
+            spanOf: (card) => switch (width) {
+              _Width.wide => card.wideSpan,
+              _Width.medium => card.mediumSpan,
+              _Width.narrow => 1,
+            },
           );
-          const watch = _WatchCard();
-          final tray = _TrayCostCard(farmId: farmId);
-          final activity = _ActivityCard(farmId: farmId);
+
+          // Largeur reelle de chaque carte : la carte Argent ne pose ses
+          // trois montants cote a cote que s'ils y tiennent. Un
+          // LayoutBuilder ne peut pas le mesurer lui-meme, sous
+          // IntrinsicHeight.
+          const gap = WoussonSpacing.sm + WoussonSpacing.xs;
+          final inner = constraints.maxWidth - WoussonSpacing.md * 2;
+          double widthIn(List<({HomeCard card, int span})> row, int span) {
+            final total = row.fold<int>(0, (sum, cell) => sum + cell.span);
+            return (inner - gap * (row.length - 1)) * span / total;
+          }
+
+          Widget cardFor(HomeCard card, double cardWidth) => switch (card) {
+            HomeCard.eggs => _EggsKpi(farmId: farmId),
+            HomeCard.laying => _LayingKpi(farmId: farmId),
+            HomeCard.headcount => _HeadcountKpi(farmId: farmId),
+            HomeCard.margin => _MarginKpi(farmId: farmId),
+            HomeCard.production => _ProductionCard(farmId: farmId),
+            HomeCard.finance => _FinanceCard(
+              farmId: farmId,
+              figuresInRow: cardWidth >= 440,
+            ),
+            HomeCard.watch => const _WatchCard(),
+            HomeCard.trayCost => _TrayCostCard(farmId: farmId),
+            HomeCard.activity => _ActivityCard(farmId: farmId),
+          };
 
           return ListView(
             padding: const EdgeInsets.all(WoussonSpacing.md),
             children: <Widget>[
               _Intro(stacked: narrow),
               const SizedBox(height: WoussonSpacing.md),
-              ...switch (width) {
-                _Width.wide => <Widget>[
-                  _row(kpis),
-                  _gap,
-                  _row(<Widget>[production, finance, watch], flex: [2, 1, 1]),
-                  _gap,
-                  _row(<Widget>[tray, activity], flex: [1, 3]),
-                ],
-                _Width.medium => <Widget>[
-                  _row(kpis.sublist(0, 2)),
-                  _gap,
-                  _row(kpis.sublist(2)),
-                  _gap,
-                  production,
-                  _gap,
-                  _row(<Widget>[finance, watch]),
-                  _gap,
-                  _row(<Widget>[tray, activity]),
-                ],
-                _Width.narrow => <Widget>[
-                  for (final card in <Widget>[
-                    ...kpis,
-                    production,
-                    finance,
-                    watch,
-                    tray,
-                    activity,
-                  ]) ...<Widget>[card, _gap],
-                ],
-              },
+              for (final (i, row) in rows.indexed) ...<Widget>[
+                if (i > 0) _gap,
+                if (row.length == 1)
+                  cardFor(row.single.card, inner)
+                else
+                  _row(
+                    <Widget>[
+                      for (final cell in row)
+                        cardFor(cell.card, widthIn(row, cell.span)),
+                    ],
+                    flex: <int>[for (final cell in row) cell.span],
+                  ),
+              ],
+              // Le pied de page garde l'espace d'une carte entre la
+              // derniere et le bord, comme entre deux cartes.
+              if (narrow) _gap,
             ],
           );
         },
       ),
     );
-  }
-
-  /// Largeur de la carte Argent dans chaque mise en page : ses trois
-  /// montants ne se posent cote a cote que s'ils y tiennent. Un
-  /// LayoutBuilder ne peut pas le mesurer lui-meme, sous IntrinsicHeight.
-  static double _financeWidth(_Width width, double page) {
-    const inner = WoussonSpacing.md * 2;
-    const gap = WoussonSpacing.sm + WoussonSpacing.xs;
-    return switch (width) {
-      _Width.wide => (page - inner - gap * 2) / 4,
-      _Width.medium => (page - inner - gap) / 2,
-      _Width.narrow => page - inner,
-    };
   }
 
   /// Douze pixels entre deux cartes, dans les deux sens.
@@ -288,13 +280,20 @@ class _Intro extends StatelessWidget {
       ],
     );
 
+    const controls = Wrap(
+      spacing: WoussonSpacing.sm,
+      runSpacing: WoussonSpacing.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[_CustomizeButton(), _PeriodMenu()],
+    );
+
     if (stacked) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           greeting,
           const SizedBox(height: WoussonSpacing.md),
-          const _PeriodMenu(),
+          controls,
         ],
       );
     }
@@ -303,8 +302,27 @@ class _Intro extends StatelessWidget {
       children: <Widget>[
         Expanded(child: greeting),
         const SizedBox(width: WoussonSpacing.md),
-        const _PeriodMenu(),
+        controls,
       ],
+    );
+  }
+}
+
+/// Ouvre le choix des cartes et de leur ordre (ADR-035).
+class _CustomizeButton extends ConsumerWidget {
+  const _CustomizeButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final layout = ref.watch(homeLayoutProvider).value ?? HomeLayout.standard;
+
+    return SizedBox(
+      height: WoussonTheme.controlHeight - WoussonSpacing.sm,
+      child: OutlinedButton.icon(
+        onPressed: () => showHomeLayoutSheet(context, layout),
+        icon: const Icon(Icons.tune, size: 18),
+        label: Text(context.l10n.homeCustomize),
+      ),
     );
   }
 }
@@ -408,13 +426,12 @@ typedef _Kpi = ({
   String? value,
   String? caption,
 
-  /// Une valeur negative se lit en rouge, courbe comprise.
+  /// Une valeur negative se lit en rouge.
   bool negative,
   double? change,
 
   /// Sans comparaison, aucune ligne de variation.
   String? comparison,
-  List<double>? spark,
 });
 
 /// Un indicateur : pastille, libelle, grand chiffre, variation.
@@ -430,7 +447,7 @@ class _KpiCard extends StatelessWidget {
     this.footer,
   });
 
-  final IconData icon;
+  final WoussonGlyph icon;
   final _Hue hue;
   final String label;
   final AsyncValue<_Kpi> data;
@@ -459,7 +476,6 @@ class _KpiCard extends StatelessWidget {
         style: muted?.copyWith(color: WoussonColors.redAccent),
       ),
       data: (kpi) {
-        final mark = kpi.negative ? _Hue.problem : hue;
         final ink = kpi.negative ? _Hue.problem : valueHue ?? hue;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,10 +499,6 @@ class _KpiCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (kpi.spark case final spark?) ...<Widget>[
-                  const SizedBox(width: WoussonSpacing.sm),
-                  Sparkline(values: spark, color: mark.mark),
-                ],
               ],
             ),
             if (kpi.caption case final caption?) ...<Widget>[
@@ -540,20 +552,21 @@ class _KpiCard extends StatelessWidget {
   }
 }
 
-/// Une icone sur un disque plein de sa teinte.
+/// Une icone metier sur un disque plein de sa teinte.
 class _Pastille extends StatelessWidget {
   const _Pastille({required this.icon, required this.hue});
 
-  final IconData icon;
+  final WoussonGlyph icon;
   final _Hue hue;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
       decoration: BoxDecoration(color: hue.mark, shape: BoxShape.circle),
-      child: Icon(icon, size: 18, color: hue.onMark),
+      child: WoussonIcon(icon, size: 24, color: hue.onMark),
     );
   }
 }
@@ -640,7 +653,7 @@ class _EggsKpi extends ConsumerWidget {
     );
 
     return _KpiCard(
-      icon: Icons.egg_outlined,
+      icon: WoussonGlyph.oeufsProduits,
       hue: _Hue.info,
       label: l.homeEggsIn(_period(l, grain)),
       onTap: () => _open(context, ref, '/production'),
@@ -655,7 +668,6 @@ class _EggsKpi extends ConsumerWidget {
             previous.value?.lastOrNull?.totalEggs,
           ),
           comparison: _flowComparison(l, grain),
-          spark: null,
         );
       }),
     );
@@ -681,7 +693,7 @@ class _EggsOfDay extends ConsumerWidget {
     };
 
     return _KpiCard(
-      icon: Icons.egg_outlined,
+      icon: WoussonGlyph.oeufsProduits,
       hue: _Hue.info,
       label: label,
       onTap: () =>
@@ -699,7 +711,6 @@ class _EggsOfDay extends ConsumerWidget {
           negative: false,
           change: relativeChange(day?.totalEggs, before?.totalEggs),
           comparison: l.homeVsDayBefore,
-          spark: _spark(r, (row) => row.totalEggs.toDouble()),
         );
       }),
     );
@@ -728,7 +739,7 @@ class _LayingKpi extends ConsumerWidget {
     );
 
     return _KpiCard(
-      icon: Icons.show_chart,
+      icon: WoussonGlyph.tauxDePonte,
       hue: _Hue.secondary,
       label: l.homeLayingRateOn(_period(l, grain)),
       onTap: () => _open(context, ref, '/production'),
@@ -743,7 +754,6 @@ class _LayingKpi extends ConsumerWidget {
             previous.value?.lastOrNull?.layingRatePercent,
           ),
           comparison: _flowComparison(l, grain),
-          spark: null,
         );
       }),
     );
@@ -771,7 +781,7 @@ class _LayingOfDay extends ConsumerWidget {
           );
 
     return _KpiCard(
-      icon: Icons.show_chart,
+      icon: WoussonGlyph.tauxDePonte,
       hue: _Hue.secondary,
       label: label,
       onTap: () =>
@@ -788,7 +798,6 @@ class _LayingOfDay extends ConsumerWidget {
           change: relativeChange(rate, weekBefore),
           comparison: l.homeVsWeekBefore,
           // Un jour sans collecte reste a zero : un trou doit se voir.
-          spark: _spark(r, (row) => row.layingRatePercent ?? 0),
         );
       }),
     );
@@ -805,15 +814,10 @@ class _HeadcountKpi extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    final grain = ref.watch(homeGrainProvider);
     final population = ref.watch(farmPopulationProvider(farmId));
-    // La courbe ne vaut qu'en maille jour, comme celle des œufs.
-    final trail = grain == PeriodGrain.day
-        ? ref.watch(livestockMetricsProvider(_days(farmId, _sparkDays))).value
-        : null;
 
     return _KpiCard(
-      icon: Icons.pets_outlined,
+      icon: WoussonGlyph.effectif,
       hue: _Hue.growth,
       label: l.homeHeadcount,
       onTap: () => context.go('/livestock'),
@@ -828,9 +832,6 @@ class _HeadcountKpi extends ConsumerWidget {
           negative: false,
           change: null,
           comparison: null,
-          spark: trail == null
-              ? null
-              : <double>[for (final row in trail) row.closingCount.toDouble()],
         ),
       ),
     );
@@ -918,12 +919,9 @@ class _MarginKpi extends ConsumerWidget {
     final previous = ref
         .watch(financeMetricsProvider(InsightsQuery(farmId, windows.previous)))
         .value;
-    final trail = grain == PeriodGrain.day
-        ? ref.watch(financeMetricsProvider(_days(farmId, _sparkDays))).value
-        : null;
 
     return _KpiCard(
-      icon: Icons.trending_up_outlined,
+      icon: WoussonGlyph.marge,
       hue: _Hue.cost,
       valueHue: _Hue.growth,
       label: l.homeMarginIn(_period(l, grain)),
@@ -952,12 +950,6 @@ class _MarginKpi extends ConsumerWidget {
                 _inCurrency(previous, currency, (r) => r.currency)?.margin,
               ),
               comparison: _flowComparison(l, grain),
-              spark: trail == null
-                  ? null
-                  : <double>[
-                      for (final row in trail)
-                        if (row.currency == currency) row.margin,
-                    ],
             );
           }),
     );
@@ -1096,21 +1088,21 @@ class _FinanceCard extends ConsumerWidget {
                         inRow: figuresInRow,
                         figures: <Widget>[
                           _MoneyFigure(
-                            icon: Icons.receipt_long_outlined,
+                            icon: WoussonGlyph.ventes,
                             accent: WoussonColors.positive,
                             label: l.finSales,
                             value: formatAmount(month.sales, currency),
                             onTap: () => _open(context, ref, '/sales'),
                           ),
                           _MoneyFigure(
-                            icon: Icons.payments_outlined,
+                            icon: WoussonGlyph.depenses,
                             accent: WoussonColors.costInk,
                             label: l.finExpenses,
                             value: formatAmount(month.expenses, currency),
                             onTap: () => _open(context, ref, '/expenses'),
                           ),
                           _MoneyFigure(
-                            icon: Icons.request_quote_outlined,
+                            icon: WoussonGlyph.creances,
                             accent: WoussonColors.bluePrimary,
                             label: l.finReceivablesTotal,
                             value: owed == null
@@ -1256,7 +1248,7 @@ class _MoneyFigure extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final WoussonGlyph icon;
   final Color accent;
   final String label;
   final String value;
@@ -1288,7 +1280,7 @@ class _MoneyFigure extends StatelessWidget {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Icon(icon, size: 18, color: accent),
+                    WoussonIcon(icon, size: 18, color: accent),
                     const SizedBox(width: WoussonSpacing.xs + 2),
                     Expanded(
                       child: Text(
@@ -1355,7 +1347,7 @@ class _WatchCard extends ConsumerWidget {
                   if (unread.isEmpty) {
                     return _StateBlock(
                       hue: _Hue.growth,
-                      icon: Icons.check_circle_outline,
+                      icon: const Icon(Icons.check_circle_outline),
                       title: l.homeNothingToWatch,
                     );
                   }
@@ -1365,7 +1357,7 @@ class _WatchCard extends ConsumerWidget {
                         if (i > 0) const SizedBox(height: WoussonSpacing.sm),
                         _StateBlock(
                           hue: _severity(unread[i].kind),
-                          icon: unread[i].kind.icon,
+                          icon: WoussonIcon(unread[i].kind.glyph),
                           title: unread[i].title,
                           body: unread[i].body,
                           onTap: () => context.go('/notifications'),
@@ -1411,7 +1403,9 @@ class _StateBlock extends StatelessWidget {
   });
 
   final _Hue hue;
-  final IconData icon;
+
+  /// Une icone metier, ou Material quand rien ne la remplace.
+  final Widget icon;
   final String title;
   final String? body;
   final VoidCallback? onTap;
@@ -1432,7 +1426,10 @@ class _StateBlock extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(icon, size: 20, color: hue.onMark),
+              IconTheme(
+                data: IconThemeData(size: 20, color: hue.onMark),
+                child: icon,
+              ),
               const SizedBox(width: WoussonSpacing.sm),
               Expanded(
                 child: Column(
@@ -1483,7 +1480,7 @@ class _TrayCostCard extends ConsumerWidget {
         .value;
 
     return _KpiCard(
-      icon: Icons.egg_outlined,
+      icon: WoussonGlyph.coutAlveole,
       hue: _Hue.cost,
       label: l.homeTrayCostIn(_period(l, grain)),
       higherIsBetter: false,
@@ -1510,7 +1507,6 @@ class _TrayCostCard extends ConsumerWidget {
                 _inCurrency(previous, currency, (r) => r.currency)?.costPerTray,
               ),
               comparison: _flowComparison(l, grain),
-              spark: null,
             );
           }),
     );

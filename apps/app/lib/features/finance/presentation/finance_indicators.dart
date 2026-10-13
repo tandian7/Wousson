@@ -7,6 +7,7 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../insights/domain/period.dart';
 import '../../insights/domain/period_metrics.dart';
@@ -126,7 +127,7 @@ class _CurrencyBlock extends StatelessWidget {
         _IndicatorCard(
           label: context.l10n.finSales,
           value: formatAmount(latest.sales, latest.currency),
-          icon: Icons.receipt_long_outlined,
+          icon: WoussonGlyph.ventes,
           path: '/sales',
         ),
         const SizedBox(height: WoussonSpacing.md),
@@ -134,7 +135,7 @@ class _CurrencyBlock extends StatelessWidget {
         _IndicatorCard(
           label: context.l10n.finExpenses,
           value: formatAmount(latest.expenses, latest.currency),
-          icon: Icons.payments_outlined,
+          icon: WoussonGlyph.depenses,
           path: '/expenses',
         ),
         const SizedBox(height: WoussonSpacing.md),
@@ -146,7 +147,7 @@ class _CurrencyBlock extends StatelessWidget {
           // lit en rouge pour qu'on la voie, jamais masquee ni ramenee a
           // zero.
           tone: latest.margin < 0 ? WoussonColors.redAccent : null,
-          icon: Icons.trending_up_outlined,
+          icon: WoussonGlyph.marge,
           path: '/margins',
         ),
         const SizedBox(height: WoussonSpacing.md),
@@ -190,7 +191,7 @@ class _ReceivablesCard extends ConsumerWidget {
       label: context.l10n.finReceivablesTotal,
       value: outstanding == null ? null : formatAmount(outstanding, currency),
       tone: (outstanding ?? 0) > 0 ? WoussonColors.redAccent : null,
-      icon: Icons.request_quote_outlined,
+      icon: WoussonGlyph.creances,
       path: '/receivables',
     );
   }
@@ -218,7 +219,7 @@ class _IndicatorCard extends ConsumerWidget {
   /// `null` affiche «, ». Une donnee absente n'est pas un zero.
   final String? value;
 
-  final IconData icon;
+  final WoussonGlyph icon;
   final String path;
   final Color? tone;
 
@@ -230,7 +231,7 @@ class _IndicatorCard extends ConsumerWidget {
       onTap: () => _open(context, ref, path),
       child: Row(
         children: <Widget>[
-          Icon(icon, color: WoussonColors.textMuted),
+          WoussonIcon(icon, color: WoussonColors.textMuted),
           const SizedBox(width: WoussonSpacing.md),
           Expanded(
             child: Column(
@@ -319,7 +320,7 @@ class _CostPerTrayCard extends ConsumerWidget {
     return _IndicatorCard(
       label: context.l10n.moneyCostPerTray,
       value: cost == null ? null : formatAmount(cost, currency),
-      icon: Icons.egg_outlined,
+      icon: WoussonGlyph.coutAlveole,
       path: '/margins',
     );
   }

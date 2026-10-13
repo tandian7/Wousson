@@ -216,9 +216,9 @@ async function runInside(client) {
     client,
     `insert into public.inventory_movements
        (organization_id, farm_id, item_id, movement_type, quantity,
-        occurred_on, unit_cost, currency, operation_id)
-     values ($1, $2, $3, 'purchase', 10, current_date, 8000, 'GNF',
-             gen_random_uuid())`,
+        occurred_on, unit_cost, currency, notes, operation_id)
+     values ($1, $2, $3, 'transfer_in', 10, current_date, 8000, 'GNF',
+             'sonde', gen_random_uuid())`,
     [ids.orgB, ids.farmB1, item],
   );
   check(
@@ -231,9 +231,9 @@ async function runInside(client) {
     client,
     `insert into public.inventory_movements
        (organization_id, farm_id, item_id, movement_type, quantity,
-        occurred_on, operation_id)
-     values ($1, $2, $3, 'purchase', 10, current_date,
-             gen_random_uuid())`,
+        occurred_on, notes, operation_id)
+     values ($1, $2, $3, 'transfer_in', 10, current_date,
+             'sonde', gen_random_uuid())`,
     [ids.orgB, ids.farmB1, item],
   );
   check('un mouvement sans coût ne porte aucune devise, et passe', sansCout.ok, sansCout.code ?? '');

@@ -50,6 +50,7 @@ class WoussonTextField extends StatelessWidget {
     Widget? suffix,
     bool enabled = true,
     ValueChanged<String>? onChanged,
+    ValueChanged<String>? onSubmitted,
     Key? key,
   }) : this._(
          label: label,
@@ -61,6 +62,7 @@ class WoussonTextField extends StatelessWidget {
          enabled: enabled,
          textInputAction: TextInputAction.search,
          onChanged: onChanged,
+         onSubmitted: onSubmitted,
          key: key,
        );
 

@@ -13,6 +13,8 @@ import 'package:wousson/features/livestock/presentation/livestock_providers.dart
 import 'package:wousson/features/notifications/domain/app_notification.dart';
 import 'package:wousson/features/notifications/presentation/notifications_providers.dart';
 import 'package:wousson/features/overview/application/home_activity.dart';
+import 'package:wousson/features/overview/application/home_layout_provider.dart';
+import 'package:wousson/features/overview/domain/home_layout.dart';
 import 'package:wousson/features/overview/presentation/home_screen.dart';
 import 'package:wousson/l10n/generated/app_localizations.dart';
 import 'package:wousson/shared/utils/french_number.dart';
@@ -25,6 +27,7 @@ void main() {
     WidgetTester tester, {
     required InsightsRepository insights,
     Size size = const Size(390, 2600),
+    HomeLayout layout = HomeLayout.standard,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -47,6 +50,7 @@ void main() {
           notificationsProvider.overrideWith(
             (ref) async => const <AppNotification>[],
           ),
+          homeLayoutProvider.overrideWith((ref) async => layout),
         ],
         child: MaterialApp(
           locale: const Locale('fr'),
@@ -73,6 +77,51 @@ void main() {
     expect(find.text(formatInteger(1020)), findsWidgets);
     expect(find.text('900 pondeuses, 120 poussins'), findsOneWidget);
     expect(find.text('${formatInteger(2500000)} GNF'), findsWidgets);
+  });
+
+  testWidgets('une carte masquée disparaît, et l’ordre choisi se suit', (
+    tester,
+  ) async {
+    await pumpHome(
+      tester,
+      insights: _Insights(),
+      size: const Size(1400, 1600),
+      layout: const HomeLayout(
+        order: <HomeCard>[
+          HomeCard.watch,
+          HomeCard.eggs,
+          HomeCard.laying,
+          HomeCard.headcount,
+          HomeCard.margin,
+          HomeCard.production,
+          HomeCard.finance,
+          HomeCard.trayCost,
+          HomeCard.activity,
+        ],
+        hidden: <HomeCard>{HomeCard.activity},
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Dernières activités'), findsNothing);
+    // « A surveiller » passe en tete, au-dessus des oeufs.
+    expect(
+      tester.getTopLeft(find.text('À surveiller')).dy,
+      lessThan(tester.getTopLeft(find.text(formatInteger(1240))).dy),
+    );
+  });
+
+  testWidgets('« Personnaliser » ouvre la liste des cartes', (tester) async {
+    await pumpHome(tester, insights: _Insights(), size: const Size(1400, 1600));
+
+    await tester.tap(find.text('Personnaliser'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Personnaliser l’accueil'), findsOneWidget);
+    expect(
+      find.byType(CheckboxListTile),
+      findsNWidgets(HomeCard.values.length),
+    );
   });
 
   testWidgets('rien à surveiller se dit en vert, sans inventer d’alerte', (

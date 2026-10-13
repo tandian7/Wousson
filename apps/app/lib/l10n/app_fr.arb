@@ -30,7 +30,6 @@
   },
   "signInLinkUnusable": "Lien inutilisable",
   "signInForgotPassword": "Mot de passe oublié ?",
-  "signInByInvitation": "Invité par votre responsable ? Ouvrez le lien reçu par courriel.",
   "resetTitle": "Mot de passe oublié",
   "resetIntro": "Saisissez l’adresse de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe.",
   "resetSend": "Envoyer le lien",
@@ -119,8 +118,6 @@
   "navHistory": "Historique",
   "navDeaths": "Mortalités",
   "navMortality": "Mortalité",
-  "navFeed": "Aliment",
-  "navInventory": "Inventaire",
   "navOverview": "Vue d’ensemble",
   "navReceivables": "Créances",
   "navMargins": "Marges",
@@ -841,7 +838,7 @@
   "lsMovementsUnreadableCanRecord": "Les mouvements n’ont pas pu être lus. Vous pouvez tout de même en enregistrer un.",
   "lsMovementsUnreadable": "Les mouvements n’ont pas pu être lus.",
   "lsNoArrival": "Aucun arrivage enregistré. Le premier porte l’effectif de départ de la ferme.",
-  "lsNoTransfer": "Aucun transfert entre fermes enregistré.",
+  "lsNoMovement": "Aucun transfert ni mise en ponte enregistré.",
   "lsLoading": "Chargement du cheptel",
   "lsUnavailableTitle": "Cheptel indisponible",
   "lsUnavailableDescription": "L’effectif n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
@@ -967,7 +964,7 @@
   "invState": "État",
   "invAll": "Toutes",
   "invArticle": "Article",
-  "invThreshold": "Seuil",
+  "invThreshold": "Seuil minimal",
   "invAlertThreshold": "Seuil d’alerte",
   "invNoThreshold": "Aucun seuil",
   "invWithoutThreshold": "Sans seuil",
@@ -1148,7 +1145,7 @@
       }
     }
   },
-  "invUnitCostHelper": "Facultatif, mais c’est lui qui alimente le coût de production par alvéole.",
+  "invUnitCostHelper": "Facultatif. Laissé vide, le coût reste inconnu : il ne vaut jamais zéro.",
   "invNoteHelper": "Facultatif. Fournisseur, motif de la perte.",
   "invMovementDate": "Date du mouvement",
   "invNameRequired": "Donnez un nom à l’article.",
@@ -1265,8 +1262,7 @@
   "finExpDescription": "Description",
   "finExpDescriptionHelper": "Ce que couvre la dépense.",
   "finExpDate": "Date de la dépense",
-  "finSaveDraft": "Enregistrer en brouillon",
-  "finSaveConfirm": "Enregistrer et confirmer",
+  "finSaveExpense": "Enregistrer la dépense",
   "finExpUnavailableTitle": "Dépenses indisponibles",
   "finExpUnavailableDescription": "Les dépenses n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.",
   "finExpNoneChicks": "Aucune dépense poussins",
@@ -2307,8 +2303,6 @@
   "signupTooManyRequests": "Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.",
   "signInWelcome": "Bienvenue sur Wousson",
   "signInPrompt": "Connectez-vous pour accéder à votre espace.",
-  "signInTrialTitle": "Essayez Wousson gratuitement",
-  "signInTrialBody": "Profitez de 14 jours d’essai sans engagement.",
   "homeHello": "Bonjour",
   "homeIntro": "Voici l’état de votre ferme aujourd’hui.",
   "homeEggsOn": "Œufs du {day}",
@@ -2342,7 +2336,6 @@
   },
   "homeYesterday": "Hier",
   "signInNewHere": "Nouveau sur Wousson ?",
-  "signInOr": "ou",
   "homePeriod": "Période",
   "homeVsSamePeriodLastMonth": "par rapport à la même période du mois dernier",
   "homeVsSamePeriodLastYear": "par rapport à la même période de l’année dernière",
@@ -2396,5 +2389,246 @@
         "type": "String"
       }
     }
-  }
+  },
+  "stocksItemsCount": "Articles",
+  "stocksAlertsCount": "Alertes de stock",
+  "stocksRecentExitsCount": "Sorties sur 7 jours",
+  "invReason": "Motif",
+  "invAllReasons": "Tous les motifs",
+  "invPeriod": "Période",
+  "invPeriod7": "7 derniers jours",
+  "invPeriod30": "30 derniers jours",
+  "invPeriod90": "90 derniers jours",
+  "invPeriodAll": "Tout l’historique",
+  "invExitsNoMatch": "Aucune sortie ne correspond à ces filtres.",
+  "invExitsNoneShown": "Aucune sortie affichée sur {total}",
+  "@invExitsNoneShown": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsShowingOne": "Affichage de {from} à {to} sur {total} sortie",
+  "@invExitsShowingOne": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsShowingMany": "Affichage de {from} à {to} sur {total} sorties",
+  "@invExitsShowingMany": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsLimit": "Seules les {count} sorties les plus récentes sont lues.",
+  "@invExitsLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invExceedsStock": "La quantité demandée ({requested} {unit}) dépasse le stock disponible ({available} {unit}).",
+  "@invExceedsStock": {
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCardEggs": "Œufs produits",
+  "homeCardLaying": "Taux de ponte",
+  "homeCardHeadcount": "Effectif",
+  "homeCardMargin": "Marge",
+  "homeCardProduction": "Production d’œufs",
+  "homeCardFinance": "Situation financière",
+  "homeCardWatch": "À surveiller",
+  "homeCardTrayCost": "Coût par alvéole",
+  "homeCardActivity": "Dernières activités",
+  "homeCustomize": "Personnaliser",
+  "homeCustomizeTitle": "Personnaliser l’accueil",
+  "homeCustomizeHint": "Cochez les cartes à afficher, et faites-les glisser pour les ordonner.",
+  "homeCustomizeReset": "Rétablir l’ordre d’origine",
+  "homeCustomizeAtLeastOne": "Gardez au moins une carte visible.",
+  "homeCustomizeSaveFailedAction": "La disposition de l’accueil n’a pas pu être enregistrée.",
+  "homeCustomizeMove": "Déplacer",
+  "invMvOpening": "Stock initial",
+  "stkDetailTitle": "Détail du mouvement",
+  "stkDirection": "Sens",
+  "stkEntry": "Entrée",
+  "stkExit": "Sortie",
+  "stkDestination": "Destination",
+  "stkOccurredOn": "Date du mouvement",
+  "stkRecordedAt": "Enregistré le",
+  "stkOrigin": "Origine",
+  "stkOriginExpense": "Dépense",
+  "stkOriginManual": "Manuel",
+  "stkAuthor": "Auteur",
+  "stkUnitCost": "Coût unitaire",
+  "stkPerUnit": "{amount} par {unit}",
+  "@stkPerUnit": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stkNote": "Note ou justification",
+  "stkVoucher": "Bon",
+  "stkLinked": "Mouvements liés",
+  "stkFromExpenseHint": "Ce mouvement vient d’une dépense. Il se corrige ou s’annule depuis Dépenses, qui reste la référence comptable.",
+  "stkSeeExpense": "Voir les dépenses",
+  "stkCorrect": "Corriger",
+  "stkCancel": "Annuler le mouvement",
+  "stkCancellationOf": "Annulation : {reason}",
+  "@stkCancellationOf": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stkCorrectionOf": "Correction : {reason}",
+  "@stkCorrectionOf": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "stkPurchaseFromExpense": "Achat par dépense",
+  "stkStatusCorrected": "Corrigé",
+  "stkStatusCancelled": "Annulé",
+  "stkPackagingContainer": "{count} {containers} de {size} {unit}",
+  "@stkPackagingContainer": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "containers": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stkBags": "Sacs",
+  "stkCans": "Bidons",
+  "stkLinkedPurchase": "Achat lié",
+  "stkTotalAmount": "Montant total",
+  "stkPackaging": "Conditionnement",
+  "stkReceived": "Quantité reçue",
+  "stkStatus": "Statut",
+  "stkExpenseCancelled": "Dépense annulée",
+  "stkOriginal": "Saisie d’origine",
+  "stkCancelTitle": "Annuler ce mouvement",
+  "stkCorrectTitle": "Corriger ce mouvement",
+  "stkCancelExplanation": "Le mouvement reste dans l’historique, marqué annulé. Un mouvement inverse compense son effet actuel, corrections comprises. Une annulation ne se fait qu’une fois.",
+  "stkCorrectExplanation": "Saisissez la quantité réelle. La différence s’enregistre dans un mouvement lié ; la saisie d’origine reste telle quelle.",
+  "stkRealQuantity": "Quantité réelle ({unit})",
+  "@stkRealQuantity": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stkJustification": "Justification",
+  "stkJustificationRequired": "Obligatoire : elle reste dans l’historique.",
+  "stkCancelFailedAction": "L’annulation n’a pas pu être enregistrée.",
+  "stkCorrectFailedAction": "La correction n’a pas pu être enregistrée.",
+  "stkAll": "Tous",
+  "stkEntries": "Entrées",
+  "stkExits": "Sorties",
+  "stkHistoryTitle": "Historique des mouvements",
+  "stkHistorySubtitle": "Entrées et sorties, les plus récentes d’abord",
+  "stkSearch": "Rechercher un article ou une note",
+  "stkAllItems": "Tous les articles",
+  "stkShowMore": "Afficher plus",
+  "stkRecordedOn": "saisi le {date}",
+  "@stkRecordedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stocksPageSubtitle": "Gestion des stocks, entrées et sorties",
+  "stkSelectedItem": "Article sélectionné",
+  "stkSeeDetail": "Détail et historique",
+  "stkNoMovementYet": "Aucun mouvement enregistré pour l’instant.",
+  "stkNoMatch": "Aucun mouvement ne correspond à ces filtres.",
+  "finOptional": "Facultatif.",
+  "finFeedPurchaseIncomplete": "Choisissez l’article et décrivez ce qui a été livré.",
+  "finFeedCorrectionHelper": "Obligatoire. Une quantité différente s’enregistre en stock par différence ; un montant seul n’y touche pas.",
+  "finFeedPurchaseSave": "Enregistrer, l’aliment entre en stock",
+  "finFeedItem": "Article d’aliment",
+  "finFeedPackaging": "Livré en",
+  "finFeedQuantity": "Quantité ({unit})",
+  "@finFeedQuantity": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "finFeedContainerCount": "Nombre de contenants",
+  "finFeedContainerSize": "Contenance de chacun ({unit})",
+  "@finFeedContainerSize": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "finFeedContainerSizeHelper": "Un format courant, ou une autre contenance.",
+  "finFeedReceivedUnknown": "Quantité reçue : à compléter.",
+  "finFeedReceived": "Entrera en stock : {quantity}",
+  "@finFeedReceived": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "finFeedUnitCostUnknown": "Coût unitaire : saisissez le montant.",
+  "finFeedUnitCost": "Coût unitaire : {cost}",
+  "@finFeedUnitCost": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      }
+    }
+  },
+  "finFeedCancelExplanation": "La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas."
 }

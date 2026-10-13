@@ -275,7 +275,15 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'réservé à l’équipe plateforme',
     'reserved for the platform team',
   ),
+  ServerMessage(
+    'disposition de l’accueil invalide',
+    'invalid home page layout',
+  ),
   ServerMessage('statut d’échec inattendu : %', 'unexpected failure status: %'),
+  ServerMessage(
+    'stock insuffisant : % disponible, % demandé',
+    'insufficient stock: % available, % requested',
+  ),
   ServerMessage(
     'un compte de l’équipe Wousson n’appartient à aucune organisation',
     'a Wousson team account does not belong to any organisation',
@@ -364,6 +372,87 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'Trop de tentatives en peu de temps. Reessayez dans un moment.',
     'Too many attempts in a short time. Try again in a moment.',
   ),
+
+  // --- Achats d'aliment et mouvements de stock (ADR-036) -----------------
+  ServerMessage(
+    'ce mouvement est annulé : il ne se corrige plus',
+    'this movement is cancelled: it can no longer be corrected',
+  ),
+  ServerMessage(
+    'ce mouvement est déjà annulé',
+    'this movement is already cancelled',
+  ),
+  ServerMessage(
+    'ce mouvement vient d’une dépense : le corriger ou l’annuler depuis Dépenses',
+    'this movement comes from an expense: correct or cancel it from Expenses',
+  ),
+  ServerMessage(
+    'cet article a déjà un stock : enregistrer une correction en hausse',
+    'this item already has stock: record an upward correction',
+  ),
+  ServerMessage(
+    'cette dépense a fait entrer de l’aliment en stock : la corriger ou l’annuler depuis sa feuille',
+    'this expense brought feed into stock: correct or cancel it from its form',
+  ),
+  ServerMessage(
+    'cette dépense est déjà annulée',
+    'this expense is already cancelled',
+  ),
+  ServerMessage(
+    'cette dépense n’a pas fait entrer d’aliment en stock',
+    'this expense did not bring any feed into stock',
+  ),
+  ServerMessage(
+    'choisir un article d’aliment de cette ferme',
+    'choose a feed item from this farm',
+  ),
+  ServerMessage(
+    'conversion impossible : % ne se convertit pas en %',
+    'conversion impossible: % cannot be converted into %',
+  ),
+  ServerMessage(
+    'corriger le mouvement d’origine, pas sa correction',
+    'correct the original movement, not its correction',
+  ),
+  ServerMessage('dépense introuvable', 'expense not found'),
+  ServerMessage(
+    'la quantité achetée doit être positive',
+    'the purchased quantity must be positive',
+  ),
+  ServerMessage(
+    'la quantité corrigée doit être positive : pour l’effacer, annuler le mouvement',
+    'the corrected quantity must be positive: to remove it, cancel the movement',
+  ),
+  ServerMessage('mouvement introuvable', 'movement not found'),
+  ServerMessage(
+    'un achat d’aliment s’enregistre dans Dépenses',
+    'a feed purchase is recorded in Expenses',
+  ),
+  ServerMessage(
+    'un achat d’aliment s’enregistre par la feuille Dépense',
+    'a feed purchase is recorded through the expense form',
+  ),
+  ServerMessage(
+    'un article porte déjà ce nom dans cette ferme',
+    'an item already has this name on this farm',
+  ),
+  ServerMessage(
+    'une correction ou une annulation passe par la fiche du mouvement',
+    'a correction or cancellation goes through the movement details',
+  ),
+  ServerMessage(
+    'une dépense annulée ne se corrige plus',
+    'a cancelled expense can no longer be corrected',
+  ),
+  ServerMessage(
+    'une dépense existante ne devient pas un achat d’aliment',
+    'an existing expense does not become a feed purchase',
+  ),
+  ServerMessage(
+    'une dépense porte un montant strictement positif',
+    'an expense carries a strictly positive amount',
+  ),
+  ServerMessage('une justification est obligatoire', 'a reason is required'),
 
   // --- Notifications, rédigées par `app.refresh_notifications` -----------
   ServerMessage('Stock bas : %', 'Low stock: %'),

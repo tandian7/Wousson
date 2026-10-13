@@ -6,6 +6,7 @@ import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
@@ -18,6 +19,7 @@ import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
 import 'category_choice.dart';
+import 'laying_start_sheet.dart';
 import 'livestock_labels.dart';
 import 'livestock_providers.dart';
 
@@ -476,7 +478,11 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
     final message = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (_) => LivestockMovementSheet(farmId: widget.farmId, type: type),
+      // La mise en ponte a sa propre feuille : elle ecrit deux evenements
+      // d'un geste, cote poussins et cote pondeuses.
+      builder: (_) => type == LivestockEventType.layingStartIn
+          ? LayingStartSheet(farmId: widget.farmId)
+          : LivestockMovementSheet(farmId: widget.farmId, type: type),
     );
 
     if (!mounted || message == null) return;
@@ -488,6 +494,16 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
     final theme = Theme.of(context);
     final events = ref.watch(livestockEventsProvider(widget.farmId));
     final population = ref.watch(farmPopulationProvider(widget.farmId)).value;
+
+    // La mise en ponte ne se propose qu'a qui porte le bloc Collecte, et
+    // seulement s'il reste des poussins a faire passer.
+    final canStartLaying =
+        ref.watch(accessProvider).can(Permissions.livestockLayingStartCreate) &&
+        (population?.chicks ?? 0) > 0;
+    final actions = <LivestockEventType>[
+      for (final type in widget.actions)
+        if (type != LivestockEventType.layingStartIn || canStartLaying) type,
+    ];
 
     return Scaffold(
       body: RefreshIndicator(
@@ -578,25 +594,27 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
           ],
         ),
       ),
-      floatingActionButton: widget.actions.length == 1
+      floatingActionButton: actions.isEmpty
+          ? null
+          : actions.length == 1
           ? FloatingActionButton.extended(
-              onPressed: () => _open(widget.actions.first),
+              onPressed: () => _open(actions.first),
               icon: const Icon(Icons.add),
-              label: Text(_actionLabel(widget.actions.first, context.l10n)),
+              label: Text(_actionLabel(actions.first, context.l10n)),
             )
           : Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: <Widget>[
-                for (final type in widget.actions) ...<Widget>[
+                for (final type in actions) ...<Widget>[
                   FloatingActionButton.extended(
                     heroTag: type.wireName,
                     onPressed: () => _open(type),
-                    icon: Icon(
-                      type == LivestockEventType.transferIn
-                          ? Icons.south_west
-                          : Icons.north_east,
-                    ),
+                    icon: Icon(switch (type) {
+                      LivestockEventType.transferIn => Icons.south_west,
+                      LivestockEventType.layingStartIn => Icons.egg_outlined,
+                      _ => Icons.north_east,
+                    }),
                     label: Text(_actionLabel(type, context.l10n)),
                   ),
                   const SizedBox(height: WoussonSpacing.sm),
@@ -614,7 +632,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
         LivestockEventType.culling => l.lsEvCulling,
         LivestockEventType.mortality => l.lsEvMortality,
         LivestockEventType.layingStartOut ||
-        LivestockEventType.layingStartIn => l.lsEvLayingStart,
+        LivestockEventType.layingStartIn => l.lsStartLaying,
       };
 }
 
@@ -702,7 +720,13 @@ class ArrivalsScreen extends StatelessWidget {
   }
 }
 
-/// Mouvements : les transferts entre fermes.
+/// Mouvements : les transferts entre fermes, et la mise en ponte.
+///
+/// LA MISE EN PONTE EST UN MOUVEMENT ENTRE CATEGORIES. Elle vivait sur la
+/// carte Poussins du Cheptel ; elle rejoint ici les autres passages d'un
+/// compte a l'autre. Seul son cote pondeuses est liste : les deux
+/// evenements du geste portent la meme quantite, et les montrer tous deux
+/// le compterait deux fois a l'oeil.
 ///
 /// UN SEUL BOUTON, ET IL PART D'ICI. La liste montre les deux sens,
 /// depart et arrivee, mais on n'enregistre qu'un envoi, depuis la ferme
@@ -724,9 +748,13 @@ class MovementsScreen extends StatelessWidget {
         types: const <LivestockEventType>{
           LivestockEventType.transferIn,
           LivestockEventType.transferOut,
+          LivestockEventType.layingStartIn,
         },
-        emptyMessage: context.l10n.lsNoTransfer,
-        actions: const <LivestockEventType>[LivestockEventType.transferOut],
+        emptyMessage: context.l10n.lsNoMovement,
+        actions: const <LivestockEventType>[
+          LivestockEventType.transferOut,
+          LivestockEventType.layingStartIn,
+        ],
       ),
     );
   }

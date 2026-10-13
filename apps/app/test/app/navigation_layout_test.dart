@@ -178,12 +178,6 @@ void main() {
         '/mortality',
         Permissions.livestockMortalityCreate,
       ),
-      (
-        'farm_operator',
-        accessFor(OrgRole.farmOperator),
-        '/feed',
-        Permissions.inventoryConsume,
-      ),
     ];
 
     for (final (role, access, path, permission) in cases) {
@@ -424,10 +418,11 @@ void main() {
           // Onglets : la collecte du soir, les stocks, les deux ecritures.
           '/collection', '/inventory', '/sales', '/expenses', '/account',
           // Hors onglets : les gestes de terrain qui n'ont pas trouve de
-          // place, sortir l'aliment, relire ses saisies, declarer une
-          // mortalite --, les creances qu'il relance, le cheptel qu'il
-          // consulte, et les mouvements qu'il enregistre.
-          '/feed', '/history', '/mortality',
+          // place, relire ses saisies, declarer une mortalite --, les
+          // creances qu'il relance, le cheptel qu'il consulte, et les
+          // mouvements qu'il enregistre. La sortie d'aliment vit dans
+          // Stocks (ADR-034).
+          '/history', '/mortality',
           '/receivables', '/livestock', '/arrivals', '/movements',
         ],
       ),

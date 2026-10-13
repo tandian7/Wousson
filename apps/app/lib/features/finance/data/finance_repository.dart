@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:uuid/uuid.dart';
 
 import '../../../core/i18n/l10n.dart';
+import '../../inventory/domain/inventory.dart' show FeedPackaging;
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show asDate, productionDay;
 import '../domain/finance.dart';
@@ -136,9 +137,9 @@ class FinanceRepository {
     String? supplier,
     String? description,
     LivestockCategory? livestockCategory,
-    // BROUILLON PAR DEFAUT. Une depense confirmee ne se modifie plus : on
-    // laisse le gestionnaire la relire avant de la figer.
-    FinancialStatus status = FinancialStatus.draft,
+    // CONFIRMEE PAR DEFAUT, comme une vente : elle reste corrigeable
+    // jusqu'a la cloture de son mois (ADR-016).
+    FinancialStatus status = FinancialStatus.confirmed,
   }) async {
     if (amount <= 0) {
       throw ArgumentError.value(
@@ -212,6 +213,95 @@ class FinanceRepository {
 
     return Expense.fromRow(updated);
   }
+
+  /// Un achat d'aliment : la depense confirmee et son entree de stock, dans
+  /// une transaction (ADR-036). Le serveur convertit et fixe la devise.
+  ///
+  /// [operationId] se garde d'un essai a l'autre : le rejeu rend la depense
+  /// deja ecrite, jamais une seconde entree.
+  Future<Expense> recordFeedPurchase({
+    required String farmId,
+    required String itemId,
+    required double amount,
+    required DateTime incurredOn,
+    required FeedPackaging packaging,
+    required String operationId,
+    LivestockCategory? livestockCategory,
+    String? supplier,
+    String? description,
+  }) async {
+    final result = await _client.rpc<Map<String, dynamic>>(
+      'record_feed_purchase',
+      params: <String, Object?>{
+        'p_farm_id': farmId,
+        'p_item_id': itemId,
+        'p_amount': amount,
+        'p_incurred_on': asDate(productionDay(incurredOn)),
+        ...packaging.toParams(),
+        'p_operation_id': operationId,
+        'p_livestock_category': livestockCategory?.wireName,
+        'p_supplier': supplier,
+        'p_description': description,
+      },
+    );
+    return _expense(result['expense_id'] as String);
+  }
+
+  /// Corrige un achat d'aliment. Une quantite differente ecrit la
+  /// difference en stock ; le seul montant n'y touche pas.
+  Future<Expense> correctFeedPurchase(
+    Expense expense, {
+    required double amount,
+    required DateTime incurredOn,
+    required FeedPackaging packaging,
+    required String reason,
+    required String operationId,
+    LivestockCategory? livestockCategory,
+    String? supplier,
+    String? description,
+  }) async {
+    await _client.rpc<Map<String, dynamic>>(
+      'correct_feed_purchase',
+      params: <String, Object?>{
+        'p_expense_id': expense.id,
+        'p_amount': amount,
+        'p_incurred_on': asDate(productionDay(incurredOn)),
+        ...packaging.toParams(),
+        'p_reason': reason,
+        'p_operation_id': operationId,
+        'p_livestock_category': livestockCategory?.wireName,
+        'p_supplier': supplier,
+        'p_description': description,
+      },
+    );
+    return _expense(expense.id);
+  }
+
+  /// Annule un achat d'aliment, une fois et sans retour : le stock rend ce
+  /// que la depense a fait entrer. Refuse si c'est deja consomme.
+  Future<Expense> cancelFeedPurchase(
+    Expense expense, {
+    required String reason,
+    required String operationId,
+  }) async {
+    await _client.rpc<Map<String, dynamic>>(
+      'cancel_feed_purchase',
+      params: <String, Object?>{
+        'p_expense_id': expense.id,
+        'p_reason': reason,
+        'p_operation_id': operationId,
+      },
+    );
+    return _expense(expense.id);
+  }
+
+  Future<Expense> _expense(String id) async => Expense.fromRow(
+    await _client
+        .from('expenses')
+        .select('*, attachments(id)')
+        .eq('id', id)
+        .single(),
+  );
 
   /// Arrete une depense : elle entre dans les marges et le cout par
   /// alveole. Elle reste corrigeable jusqu'a la cloture de son mois.

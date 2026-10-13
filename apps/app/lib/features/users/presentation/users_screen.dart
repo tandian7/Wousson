@@ -12,6 +12,7 @@ import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../domain/invitation.dart';
@@ -83,7 +84,7 @@ class _MembersView extends ConsumerWidget {
         // Cas 2 : organisation reelle, mais aucun membre.
         if (members.isEmpty) {
           return WoussonEmptyState(
-            icon: Icons.group_outlined,
+            glyph: WoussonGlyph.utilisateurs,
             title: context.l10n.teamNoMemberTitle,
             description: canManage
                 ? context.l10n.teamInviteColleagues(

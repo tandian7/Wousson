@@ -121,9 +121,9 @@ export async function run(client) {
       [ids.orgA, ids.farmA1, ids.aOperator2, ids.itemA1],
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
-          occurred_on, operation_id, created_by)
-       values ($1, $2, $4, 'purchase', 10, DATE_DU_JOUR,
-               gen_random_uuid(), $3)`,
+          occurred_on, notes, operation_id, created_by)
+       values ($1, $2, $4, 'transfer_in', 10, DATE_DU_JOUR,
+               'sonde', gen_random_uuid(), $3)`,
     ],
     [
       'un evenement de cheptel',

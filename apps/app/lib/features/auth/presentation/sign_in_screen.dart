@@ -251,18 +251,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                             const SizedBox(height: WoussonSpacing.xl),
                             ..._notice(context),
                             ..._credentials(context),
-                            const SizedBox(height: WoussonSpacing.sm),
-                            _Or(label: context.l10n.signInOr),
                             const SizedBox(height: WoussonSpacing.md),
-
-                            // L'INSCRIPTION EN LIBRE-SERVICE (ADR-023),
-                            // avec son essai de quatorze jours.
-                            _TrialCard(
-                              onTap: _submitting
-                                  ? null
-                                  : () => context.go('/sign-up'),
-                            ),
-                            const SizedBox(height: WoussonSpacing.sm),
                             Wrap(
                               alignment: WrapAlignment.center,
                               crossAxisAlignment: WrapCrossAlignment.center,
@@ -286,16 +275,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                                 ),
                               ],
                             ),
-
-                            // Celui qu'on a invite n'a pas de compte a
-                            // creer : son lien l'amene a son organisation.
-                            Text(
-                              context.l10n.signInByInvitation,
-                              textAlign: TextAlign.center,
-                              style: text.bodySmall?.copyWith(
-                                color: WoussonColors.textMuted,
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -304,95 +283,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// « ou », entre deux filets.
-class _Or extends StatelessWidget {
-  const _Or({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: <Widget>[
-        const Expanded(child: Divider(color: WoussonColors.border)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: WoussonSpacing.md),
-          child: Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
-          ),
-        ),
-        const Expanded(child: Divider(color: WoussonColors.border)),
-      ],
-    );
-  }
-}
-
-/// L'essai de quatorze jours, de la largeur du formulaire. Il mene a
-/// l'inscription.
-class _TrialCard extends StatelessWidget {
-  const _TrialCard({required this.onTap});
-
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-
-    return Material(
-      color: WoussonColors.bluePrimary,
-      borderRadius: WoussonRadius.largeBorder,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: WoussonRadius.largeBorder,
-        child: Padding(
-          padding: const EdgeInsets.all(WoussonSpacing.md),
-          child: Row(
-            children: <Widget>[
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: WoussonColors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.schedule_outlined,
-                  size: 20,
-                  color: WoussonColors.bluePrimary,
-                ),
-              ),
-              const SizedBox(width: WoussonSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      context.l10n.signInTrialTitle,
-                      style: text.titleSmall?.copyWith(
-                        color: WoussonColors.white,
-                      ),
-                    ),
-                    const SizedBox(height: WoussonSpacing.xs),
-                    Text(
-                      context.l10n.signInTrialBody,
-                      style: text.bodyMedium?.copyWith(
-                        color: WoussonColors.blueLightest,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
           ),
         ),
       ),

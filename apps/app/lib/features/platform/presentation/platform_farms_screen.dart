@@ -9,6 +9,7 @@ import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../data/platform_repository.dart';
 import '../domain/platform_organization.dart';
@@ -104,7 +105,7 @@ class PlatformFarmsScreen extends ConsumerWidget {
       data: (rows) {
         if (rows.isEmpty) {
           return WoussonEmptyState(
-            icon: Icons.warehouse_outlined,
+            glyph: WoussonGlyph.fermes,
             title: context.l10n.platNoFarmTitle,
             description: context.l10n.platNoFarmYet,
           );

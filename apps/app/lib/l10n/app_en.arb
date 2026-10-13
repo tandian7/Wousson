@@ -23,7 +23,6 @@
   "signInFailed": "Unable to sign in. {reason}",
   "signInLinkUnusable": "Link cannot be used",
   "signInForgotPassword": "Forgot your password?",
-  "signInByInvitation": "Invited by your supervisor? Open the link you received by email.",
   "resetTitle": "Forgot password",
   "resetIntro": "Enter your account’s email address. You will receive a link to choose a new password.",
   "resetSend": "Send the link",
@@ -105,8 +104,6 @@
   "navHistory": "History",
   "navDeaths": "Deaths",
   "navMortality": "Mortality",
-  "navFeed": "Feed",
-  "navInventory": "Inventory",
   "navOverview": "Overview",
   "navReceivables": "Receivables",
   "navMargins": "Margins",
@@ -456,7 +453,7 @@
   "lsMovementsUnreadableCanRecord": "The movements could not be read. You can still record one.",
   "lsMovementsUnreadable": "The movements could not be read.",
   "lsNoArrival": "No arrival recorded. The first one sets the farm’s starting flock.",
-  "lsNoTransfer": "No transfer between farms recorded.",
+  "lsNoMovement": "No transfer or laying start recorded.",
   "lsLoading": "Loading the flock",
   "lsUnavailableTitle": "Flock unavailable",
   "lsUnavailableDescription": "The flock could not be read. Check your connection, then try again.",
@@ -531,7 +528,7 @@
   "invState": "Status",
   "invAll": "All",
   "invArticle": "Item",
-  "invThreshold": "Threshold",
+  "invThreshold": "Minimum level",
   "invAlertThreshold": "Alert threshold",
   "invNoThreshold": "No threshold",
   "invWithoutThreshold": "No threshold",
@@ -607,7 +604,7 @@
   "invStockExit": "Stock exit",
   "invQuantityIn": "Quantity in {unit}",
   "invUnitCost": "Unit cost ({currency})",
-  "invUnitCostHelper": "Optional, but it is what feeds the production cost per tray.",
+  "invUnitCostHelper": "Optional. Left empty, the cost stays unknown: it never counts as zero.",
   "invNoteHelper": "Optional. Supplier, reason for the loss.",
   "invMovementDate": "Movement date",
   "invNameRequired": "Give the item a name.",
@@ -682,8 +679,7 @@
   "finExpDescription": "Description",
   "finExpDescriptionHelper": "What the expense covers.",
   "finExpDate": "Expense date",
-  "finSaveDraft": "Save as draft",
-  "finSaveConfirm": "Save and confirm",
+  "finSaveExpense": "Save the expense",
   "finExpUnavailableTitle": "Expenses unavailable",
   "finExpUnavailableDescription": "The expenses could not be read. Check your connection, then try again.",
   "finExpNoneChicks": "No chick expenses",
@@ -1195,8 +1191,6 @@
   "signupTooManyRequests": "Too many requests for this address. Wait a few minutes, then try again.",
   "signInWelcome": "Welcome to Wousson",
   "signInPrompt": "Sign in to access your workspace.",
-  "signInTrialTitle": "Try Wousson for free",
-  "signInTrialBody": "Enjoy a 14-day trial with no commitment.",
   "homeHello": "Hello",
   "homeIntro": "Here is how your farm is doing today.",
   "homeEggsOn": "Eggs on {day}",
@@ -1230,7 +1224,6 @@
   },
   "homeYesterday": "Yesterday",
   "signInNewHere": "New to Wousson?",
-  "signInOr": "or",
   "homePeriod": "Period",
   "homeVsSamePeriodLastMonth": "compared with the same days last month",
   "homeVsSamePeriodLastYear": "compared with the same period last year",
@@ -1284,5 +1277,164 @@
         "type": "String"
       }
     }
-  }
+  },
+  "stocksItemsCount": "Items",
+  "stocksAlertsCount": "Stock alerts",
+  "stocksRecentExitsCount": "Exits over 7 days",
+  "invReason": "Reason",
+  "invAllReasons": "All reasons",
+  "invPeriod": "Period",
+  "invPeriod7": "Last 7 days",
+  "invPeriod30": "Last 30 days",
+  "invPeriod90": "Last 90 days",
+  "invPeriodAll": "Full history",
+  "invExitsNoMatch": "No exit matches these filters.",
+  "invExitsNoneShown": "No exit shown out of {total}",
+  "@invExitsNoneShown": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsShowingOne": "Showing {from} to {to} of {total} exit",
+  "@invExitsShowingOne": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsShowingMany": "Showing {from} to {to} of {total} exits",
+  "@invExitsShowingMany": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "invExitsLimit": "Only the {count} most recent exits are loaded.",
+  "@invExitsLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "invExceedsStock": "The requested quantity ({requested} {unit}) exceeds the available stock ({available} {unit}).",
+  "@invExceedsStock": {
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "homeCardEggs": "Eggs produced",
+  "homeCardLaying": "Laying rate",
+  "homeCardHeadcount": "Headcount",
+  "homeCardMargin": "Margin",
+  "homeCardProduction": "Egg production",
+  "homeCardFinance": "Finances",
+  "homeCardWatch": "Keep an eye on",
+  "homeCardTrayCost": "Cost per tray",
+  "homeCardActivity": "Recent activity",
+  "homeCustomize": "Customize",
+  "homeCustomizeTitle": "Customize the home page",
+  "homeCustomizeHint": "Tick the cards to show, and drag them to set their order.",
+  "homeCustomizeReset": "Restore the original order",
+  "homeCustomizeAtLeastOne": "Keep at least one card visible.",
+  "homeCustomizeSaveFailedAction": "The home page layout could not be saved.",
+  "homeCustomizeMove": "Move",
+  "invMvOpening": "Opening stock",
+  "stkDetailTitle": "Movement details",
+  "stkDirection": "Direction",
+  "stkEntry": "Entry",
+  "stkExit": "Exit",
+  "stkDestination": "Given to",
+  "stkOccurredOn": "Movement date",
+  "stkRecordedAt": "Recorded on",
+  "stkOrigin": "Origin",
+  "stkOriginExpense": "Expense",
+  "stkOriginManual": "Manual",
+  "stkAuthor": "Recorded by",
+  "stkUnitCost": "Unit cost",
+  "stkPerUnit": "{amount} per {unit}",
+  "stkNote": "Note or reason",
+  "stkVoucher": "Voucher",
+  "stkLinked": "Linked movements",
+  "stkFromExpenseHint": "This movement comes from an expense. Correct or cancel it from Expenses, which remains the accounting reference.",
+  "stkSeeExpense": "Open expenses",
+  "stkCorrect": "Correct",
+  "stkCancel": "Cancel the movement",
+  "stkCancellationOf": "Cancellation: {reason}",
+  "stkCorrectionOf": "Correction: {reason}",
+  "stkPurchaseFromExpense": "Purchase from an expense",
+  "stkStatusCorrected": "Corrected",
+  "stkStatusCancelled": "Cancelled",
+  "stkPackagingContainer": "{count} {containers} of {size} {unit}",
+  "stkBags": "Bags",
+  "stkCans": "Cans",
+  "stkLinkedPurchase": "Linked purchase",
+  "stkTotalAmount": "Total amount",
+  "stkPackaging": "Packaging",
+  "stkReceived": "Quantity received",
+  "stkStatus": "Status",
+  "stkExpenseCancelled": "Expense cancelled",
+  "stkOriginal": "Original entry",
+  "stkCancelTitle": "Cancel this movement",
+  "stkCorrectTitle": "Correct this movement",
+  "stkCancelExplanation": "The movement stays in the history, marked cancelled. A reverse movement offsets its current effect, corrections included. A movement can be cancelled only once.",
+  "stkCorrectExplanation": "Enter the actual quantity. The difference is recorded in a linked movement; the original entry stays as it was.",
+  "stkRealQuantity": "Actual quantity ({unit})",
+  "stkJustification": "Reason",
+  "stkJustificationRequired": "Required: it stays in the history.",
+  "stkCancelFailedAction": "The cancellation could not be saved.",
+  "stkCorrectFailedAction": "The correction could not be saved.",
+  "stkAll": "All",
+  "stkEntries": "Entries",
+  "stkExits": "Exits",
+  "stkHistoryTitle": "Movement history",
+  "stkHistorySubtitle": "Entries and exits, most recent first",
+  "stkSearch": "Search an item or a note",
+  "stkAllItems": "All items",
+  "stkShowMore": "Show more",
+  "stkRecordedOn": "recorded {date}",
+  "stocksPageSubtitle": "Stock management, entries and exits",
+  "stkSelectedItem": "Selected item",
+  "stkSeeDetail": "Details and history",
+  "stkNoMovementYet": "No movement recorded yet.",
+  "stkNoMatch": "No movement matches these filters.",
+  "finOptional": "Optional.",
+  "finFeedPurchaseIncomplete": "Choose the item and describe what was delivered.",
+  "finFeedCorrectionHelper": "Required. A different quantity is recorded in stock as a difference; changing only the amount leaves stock untouched.",
+  "finFeedPurchaseSave": "Save, the feed enters stock",
+  "finFeedItem": "Feed item",
+  "finFeedPackaging": "Delivered as",
+  "finFeedQuantity": "Quantity ({unit})",
+  "finFeedContainerCount": "Number of containers",
+  "finFeedContainerSize": "Size of each ({unit})",
+  "finFeedContainerSizeHelper": "A common size, or another one.",
+  "finFeedReceivedUnknown": "Quantity received: to be completed.",
+  "finFeedReceived": "Will enter stock: {quantity}",
+  "finFeedUnitCostUnknown": "Unit cost: enter the amount.",
+  "finFeedUnitCost": "Unit cost: {cost}",
+  "finFeedCancelExplanation": "The expense stays in the journal, cancelled. Stock gives back what the purchase brought in, which is refused if the feed has already been used. A cancellation happens once and cannot be undone."
 }

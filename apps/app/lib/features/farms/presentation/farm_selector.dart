@@ -1,10 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../domain/farm.dart';
 
 /// Choix de la ferme de travail.
@@ -95,8 +96,8 @@ class _Trigger extends StatelessWidget {
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const Icon(
-          Icons.warehouse_outlined,
+        const WoussonIcon(
+          WoussonGlyph.fermes,
           size: 18,
           color: WoussonColors.bluePrimary,
         ),

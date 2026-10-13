@@ -58,6 +58,22 @@ void main() {
     'violet sur carte': (WoussonColors.secondary, WoussonColors.white),
     'blanc sur aplat violet': (WoussonColors.white, WoussonColors.secondary),
     'bouton désactivé': (WoussonColors.textMuted, WoussonColors.background),
+    'ligne choisie, texte': (
+      WoussonColors.neutralInk,
+      WoussonColors.blueLightest,
+    ),
+    'ligne choisie, seuil': (
+      WoussonColors.textMuted,
+      WoussonColors.blueLightest,
+    ),
+    'ligne choisie, stock': (
+      WoussonColors.bluePrimary,
+      WoussonColors.blueLightest,
+    ),
+    'ligne choisie, stock bas': (
+      WoussonColors.redAccent,
+      WoussonColors.blueLightest,
+    ),
     'barre latérale, entrée sélectionnée': (
       WoussonColors.blueLightest,
       WoussonColors.blueSelected,

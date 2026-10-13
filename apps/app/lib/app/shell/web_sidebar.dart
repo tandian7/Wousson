@@ -97,6 +97,7 @@ const AppTab sidebarProfileEntry = AppTab(
   label: NavLabel.myProfile,
   icon: Icons.person_outline,
   selectedIcon: Icons.person,
+  glyph: WoussonGlyph.monProfil,
   permission: Permissions.profileRead,
 );
 
@@ -271,8 +272,8 @@ class _Entry extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
 
-    final icon = Icon(
-      selected ? entry.selectedIcon : entry.icon,
+    final icon = entry.iconWidget(
+      selected: selected,
       size: 20,
       color: selected ? WoussonColors.white : WoussonColors.blueLight,
     );

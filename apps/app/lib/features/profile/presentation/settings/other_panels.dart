@@ -9,6 +9,7 @@ import '../../../../core/errors/user_message.dart';
 import '../../../../core/i18n/l10n.dart';
 import '../../../../core/permissions/permissions.dart';
 import '../../../../shared/widgets/wousson_button.dart';
+import '../../../../shared/widgets/wousson_icon.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
 import '../../../notifications/domain/app_notification.dart';
 import '../../../notifications/presentation/notifications_providers.dart';
@@ -144,8 +145,8 @@ class _MatrixState extends ConsumerState<_Matrix> {
               row.kind.labelIn(context.l10n),
               style: theme.textTheme.bodyLarge,
             ),
-            secondary: Icon(
-              row.kind.icon,
+            secondary: WoussonIcon(
+              row.kind.glyph,
               color: WoussonColors.textMuted,
               size: 22,
             ),

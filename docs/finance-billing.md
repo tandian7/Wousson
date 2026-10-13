@@ -31,6 +31,10 @@ Une seule ligne reste immuable dans un mois ouvert : celle qui porte
 écriture en préparation, qui ne compte dans aucun total tant qu'elle n'est
 pas confirmée.
 
+L'application ne propose donc plus le brouillon à la saisie : une dépense
+naît confirmée, comme une vente. Un brouillon plus ancien se confirme quand
+on le reprend. Le statut reste en base pour ces lignes-là.
+
 Il n'y a pas de réouverture. Une erreur découverte après clôture se répare
 par une écriture d'ajustement datée du mois courant.
 

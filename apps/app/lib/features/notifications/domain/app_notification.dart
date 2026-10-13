@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
-
 import '../../../core/i18n/l10n.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 
 /// Ce qui declenche une alerte.
 ///
@@ -8,14 +7,16 @@ import '../../../core/i18n/l10n.dart';
 /// `notification_kind` les borne cote serveur ; ici on ne fait que les
 /// nommer pour l'ecran.
 enum NotificationKind {
-  inventoryLow('inventory_low', Icons.inventory_2_outlined),
-  receivableOverdue('receivable_overdue', Icons.request_quote_outlined),
-  collectionMissing('collection_missing', Icons.egg_outlined);
+  inventoryLow('inventory_low', WoussonGlyph.stocks),
+  receivableOverdue('receivable_overdue', WoussonGlyph.creances),
+  collectionMissing('collection_missing', WoussonGlyph.ponte);
 
-  const NotificationKind(this.wireName, this.icon);
+  const NotificationKind(this.wireName, this.glyph);
 
   final String wireName;
-  final IconData icon;
+
+  /// L'icone de la fonction concernee : la meme que dans le menu.
+  final WoussonGlyph glyph;
 
   String labelIn(AppLocalizations l) => switch (this) {
     NotificationKind.inventoryLow => l.notifKindInventoryLow,

@@ -1,0 +1,1 @@
+Icônes SVG vectorielles originales inspirées de la maquette Wousson. Ce ne sont pas les fichiers source exacts de la génération d’image. Chaque SVG utilise currentColor et viewBox 0 0 24 24. Utilisables dans la navigation et les cartes.

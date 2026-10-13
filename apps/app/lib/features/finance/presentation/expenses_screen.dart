@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
@@ -11,12 +12,15 @@ import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_filter_bar.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../../insights/presentation/period_selector.dart';
+import '../../inventory/presentation/inventory_providers.dart'
+    show invalidateStock;
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 import 'expense_sheet.dart';
@@ -113,9 +117,10 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
                     data: (list) => list.isEmpty
                         ? <Widget>[
                             WoussonEmptyState(
-                              icon: _scope == ExpenseScope.all
-                                  ? Icons.payments_outlined
-                                  : Icons.filter_alt_outlined,
+                              icon: Icons.filter_alt_outlined,
+                              glyph: _scope == ExpenseScope.all
+                                  ? WoussonGlyph.depenses
+                                  : null,
                               title: switch (_scope) {
                                 ExpenseScope.chicks =>
                                   context.l10n.finExpNoneChicks,
@@ -350,18 +355,59 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
           value: _ExpenseAction.edit,
           child: Text(context.l10n.finCorrect),
         ),
-        if (cancelled)
+        // Un achat d'aliment annule a deja rendu son stock : le retablir
+        // ferait rentrer une marchandise ressortie (ADR-036).
+        if (cancelled && !widget.expense.isStockPurchase)
           PopupMenuItem<_ExpenseAction>(
             value: _ExpenseAction.restore,
             child: Text(context.l10n.finRestore),
           )
-        else
+        else if (!cancelled)
           PopupMenuItem<_ExpenseAction>(
             value: _ExpenseAction.cancel,
             child: Text(context.l10n.finExpCancel),
           ),
       ],
     );
+  }
+
+  Future<void> _cancelPurchase() async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const _CancelPurchaseDialog(),
+    );
+    if (reason == null || !mounted) return;
+
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(financeRepositoryProvider)
+          .cancelFeedPurchase(
+            widget.expense,
+            reason: reason,
+            operationId: const Uuid().v4(),
+          );
+      ref
+        ..invalidate(expensesProvider)
+        ..invalidate(expenseTotalsProvider)
+        ..invalidate(financeMetricsProvider)
+        ..invalidate(productionCostProvider);
+      invalidateStock(ref, widget.farmId);
+    } on Object catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            describeFailure(
+              error,
+              action: context.l10n.finExpUpdateFailedAction,
+            ).message,
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   Future<void> _run(_ExpenseAction action) async {
@@ -371,6 +417,11 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
         widget.farmId,
         existing: widget.expense,
       );
+      return;
+    }
+
+    if (action == _ExpenseAction.cancel && widget.expense.isStockPurchase) {
+      await _cancelPurchase();
       return;
     }
 
@@ -429,6 +480,61 @@ class _ExpenseMenuState extends ConsumerState<_ExpenseMenu> {
 }
 
 enum _ExpenseAction { edit, cancel, restore }
+
+/// Annuler un achat d'aliment : une fois, avec sa justification, et le
+/// stock rend ce que l'achat a fait entrer. Refuse si c'est consomme.
+class _CancelPurchaseDialog extends StatefulWidget {
+  const _CancelPurchaseDialog();
+
+  @override
+  State<_CancelPurchaseDialog> createState() => _CancelPurchaseDialogState();
+}
+
+class _CancelPurchaseDialogState extends State<_CancelPurchaseDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(context.l10n.finExpCancelQuestion),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(context.l10n.finFeedCancelExplanation),
+          const SizedBox(height: WoussonSpacing.md),
+          TextField(
+            controller: _reason,
+            maxLines: 2,
+            decoration: InputDecoration(
+              labelText: context.l10n.stkJustification,
+              helperText: context.l10n.stkJustificationRequired,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+        ],
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.l10n.finGoBack),
+        ),
+        FilledButton(
+          onPressed: _reason.text.trim().isEmpty
+              ? null
+              : () => Navigator.of(context).pop(_reason.text.trim()),
+          child: Text(context.l10n.finExpCancel),
+        ),
+      ],
+    );
+  }
+}
 
 /// Nature de la depense, suivie de sa categorie si elle n'est pas commune.
 String _title(Expense expense, AppLocalizations l) {

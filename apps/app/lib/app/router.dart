@@ -285,6 +285,9 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             AcceptInvitationScreen(token: state.uri.queryParameters['token']),
       ),
+      // L'ancien ecran Aliment vit dans Stocks (ADR-034). Un favori qui y
+      // menait arrive sur la page qui l'a remplace.
+      GoRoute(path: '/feed', redirect: (context, state) => '/inventory'),
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),
         routes: <RouteBase>[

@@ -186,8 +186,8 @@ class _MobileScaffold extends StatelessWidget {
                 destinations: <Widget>[
                   for (var i = 0; i < tabs.length; i++)
                     NavigationDestination(
-                      icon: Icon(tabs[i].icon),
-                      selectedIcon: Icon(tabs[i].selectedIcon),
+                      icon: tabs[i].iconWidget(),
+                      selectedIcon: tabs[i].iconWidget(selected: true),
                       label: tabs[i].label.of(context.l10n),
                     ),
                 ],
@@ -295,8 +295,8 @@ class _RailScaffold extends StatelessWidget {
             destinations: <NavigationRailDestination>[
               for (final tab in tabs)
                 NavigationRailDestination(
-                  icon: Icon(tab.icon),
-                  selectedIcon: Icon(tab.selectedIcon),
+                  icon: tab.iconWidget(),
+                  selectedIcon: tab.iconWidget(selected: true),
                   // Un libelle trop long doit se couper proprement plutot
                   // que deborder sur le contenu. Ce n'est qu'un filet : la
                   // vraie regle est qu'un libelle de navigation tient en un

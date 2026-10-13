@@ -51,13 +51,13 @@ export async function run(client) {
       client,
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
-          occurred_on, unit_cost, currency, operation_id)
-       values ($1, $2, $3, 'purchase', 1000, current_date, 6000, 'GNF',
-               gen_random_uuid())`,
+          occurred_on, unit_cost, currency, notes, operation_id)
+       values ($1, $2, $3, 'transfer_in', 1000, current_date, 6000, 'GNF',
+               'livraison du dépôt de Kindia', gen_random_uuid())`,
       [ids.orgA, ids.farmA1, ids.itemA1],
     );
     check(
-      'un gestionnaire receptionne une livraison, avec son cout',
+      'un gestionnaire receptionne un transfert, avec son cout',
       purchase.ok,
       `code ${purchase.code}`,
     );
@@ -108,22 +108,38 @@ export async function run(client) {
       0,
     );
 
-    // LE CHEMIN AUTORISE : un mouvement inverse qui porte sa reference.
-    const reversal = await attempt(
+    // LE CHEMIN AUTORISE : un mouvement inverse qui porte sa reference,
+    // ecrit par la fonction qui garantit l'annulation unique (ADR-036).
+    const direct = await attempt(
       client,
       `insert into public.inventory_movements
          (organization_id, farm_id, item_id, movement_type, quantity,
-          occurred_on, reverses_movement_id, operation_id)
-       select $1, $2, m.item_id, 'adjustment_out', m.quantity, current_date,
-              m.id, gen_random_uuid()
+          occurred_on, reverses_movement_id, notes, operation_id)
+       select $1, $2, m.item_id, 'adjustment_in', m.quantity, current_date,
+              m.id, 'erreur', gen_random_uuid()
          from public.inventory_movements m
-        where m.farm_id = $2
+        where m.farm_id = $2 and m.reverses_movement_id is null
         limit 1`,
       [ids.orgA, ids.farmA1],
     );
     check(
+      'une annulation inseree directement est refusee',
+      !direct.ok,
+      `code ${direct.code}`,
+    );
+
+    const reversal = await attempt(
+      client,
+      `select public.cancel_stock_movement(m.id, 'saisie en double', gen_random_uuid())
+         from public.inventory_movements m
+        where m.farm_id = $1 and m.reverses_movement_id is null
+          and m.corrects_movement_id is null and m.expense_id is null
+        limit 1`,
+      [ids.farmA1],
+    );
+    check(
       'la correction passe par un mouvement inverse',
-      reversal.ok,
+      reversal.ok && reversal.rowCount === 1,
       `code ${reversal.code}`,
     );
   });

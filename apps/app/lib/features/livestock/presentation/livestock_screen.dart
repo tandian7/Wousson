@@ -10,6 +10,7 @@ import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/farm_population.dart';
@@ -88,7 +89,7 @@ class LivestockScreen extends ConsumerWidget {
 
         if (current.total == 0 && !hasHistory) {
           return WoussonEmptyState(
-            icon: Icons.pets_outlined,
+            glyph: WoussonGlyph.effectif,
             title: context.l10n.lsNoHenTitle,
             description: context.l10n.lsNoHenDeclare,
             actionLabel: access.can(Permissions.livestockMovementCreate)

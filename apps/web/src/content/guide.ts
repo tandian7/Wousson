@@ -133,15 +133,19 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Sortir de l’aliment',
         body: [
-          'Écran Aliment, dans « Autres fonctionnalités ». Le stock de ' +
-            'l’article choisi s’affiche avant la saisie de la quantité.',
+          'Onglet Stocks, bouton Sortie. Choisissez l’aliment et le motif : ' +
+            'consommation, perte, ajustement ou transfert. Le stock de ' +
+            'l’article s’affiche avant la saisie de la quantité, et une ' +
+            'sortie qui le dépasse est refusée.',
         ],
       },
       {
         title: 'Enregistrer une livraison',
         body: [
-          'Onglet Stocks, en entrée. Le geste demande le bloc Aliment et ' +
-            'stocks.',
+          'Enregistrez l’achat dans Dépenses, catégorie Aliment : ' +
+            'l’article, ce qui a été livré, le montant. L’aliment entre en ' +
+            'stock en même temps que la dépense. Le geste demande le bloc ' +
+            'Dépenses.',
         ],
       },
       {
