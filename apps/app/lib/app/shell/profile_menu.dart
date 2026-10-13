@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/i18n/l10n.dart';
 import '../../core/links/public_site.dart';
+import '../../shared/widgets/wousson_icon.dart';
 import '../providers.dart';
 import '../theme/wousson_colors.dart';
 import '../theme/wousson_theme.dart';
@@ -43,11 +44,15 @@ class ProfileMenuEntry {
     required this.label,
     required this.icon,
     required this.action,
+    this.glyph,
     this.destructive = false,
   });
 
   final NavLabel label;
   final IconData icon;
+
+  /// L'icone metier, quand l'entree en a une. Elle remplace [icon].
+  final WoussonGlyph? glyph;
   final ProfileMenuAction action;
 
   /// Seule la deconnexion l'est. `docs/design-system.md` : le rouge est un
@@ -68,6 +73,7 @@ const List<List<ProfileMenuEntry>> profileMenuBlocks = <List<ProfileMenuEntry>>[
     ProfileMenuEntry(
       label: NavLabel.myProfile,
       icon: Icons.person_outline,
+      glyph: WoussonGlyph.monProfil,
       action: OpenRoute('/account'),
     ),
     ProfileMenuEntry(
@@ -200,13 +206,20 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
             ),
           for (final entry in profileMenuBlocks[block])
             MenuItemButton(
-              leadingIcon: Icon(
-                entry.icon,
-                size: 20,
-                color: entry.destructive
-                    ? WoussonColors.redAccent
-                    : WoussonColors.textMuted,
-              ),
+              leadingIcon: switch (entry.glyph) {
+                final glyph? => WoussonIcon(
+                  glyph,
+                  size: 20,
+                  color: WoussonColors.textMuted,
+                ),
+                null => Icon(
+                  entry.icon,
+                  size: 20,
+                  color: entry.destructive
+                      ? WoussonColors.redAccent
+                      : WoussonColors.textMuted,
+                ),
+              },
               onPressed: () => _run(entry.action),
               child: Text(
                 entry.label.of(context.l10n),
@@ -230,8 +243,8 @@ class _ProfileMenuButtonState extends ConsumerState<ProfileMenuButton> {
                 ? MainAxisAlignment.center
                 : MainAxisAlignment.start,
             children: <Widget>[
-              const Icon(
-                Icons.person_outline,
+              const WoussonIcon(
+                WoussonGlyph.monProfil,
                 size: 20,
                 color: WoussonColors.blueLight,
               ),

@@ -9,6 +9,7 @@ import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../domain/app_notification.dart';
@@ -117,8 +118,8 @@ class _Card extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(
-            notification.kind.icon,
+          WoussonIcon(
+            notification.kind.glyph,
             size: 22,
             // Une alerte lue n'a plus a attirer l'oeil : elle reste
             // consultable, elle ne reclame plus rien.

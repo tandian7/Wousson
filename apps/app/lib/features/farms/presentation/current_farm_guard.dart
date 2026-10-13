@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 
 /// N'affiche son contenu qu'une fois la ferme de travail connue.
@@ -53,7 +54,7 @@ class CurrentFarmGuard extends ConsumerWidget {
 
         return farmId == null
             ? WoussonEmptyState(
-                icon: Icons.warehouse_outlined,
+                glyph: WoussonGlyph.fermes,
                 title: context.l10n.farmNoneTitle,
                 description: context.l10n.farmNoneAttached,
               )

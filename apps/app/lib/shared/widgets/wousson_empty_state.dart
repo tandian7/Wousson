@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme/wousson_colors.dart';
 import '../../app/theme/wousson_theme.dart';
 import 'wousson_button.dart';
+import 'wousson_icon.dart';
 
 /// Etat vide.
 ///
@@ -16,6 +17,7 @@ class WoussonEmptyState extends StatelessWidget {
     required this.title,
     required this.description,
     this.icon = Icons.inbox_outlined,
+    this.glyph,
     this.actionLabel,
     this.onAction,
     super.key,
@@ -27,6 +29,9 @@ class WoussonEmptyState extends StatelessWidget {
   final String description;
 
   final IconData icon;
+
+  /// L'icone metier de la fonction. Elle remplace [icon].
+  final WoussonGlyph? glyph;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -42,7 +47,10 @@ class WoussonEmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: 48, color: WoussonColors.textMuted),
+              if (glyph case final glyph?)
+                WoussonIcon(glyph, size: 48, color: WoussonColors.textMuted)
+              else
+                Icon(icon, size: 48, color: WoussonColors.textMuted),
               const SizedBox(height: WoussonSpacing.md),
               Text(
                 title,

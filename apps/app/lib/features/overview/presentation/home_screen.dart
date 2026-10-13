@@ -9,6 +9,7 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../finance/presentation/finance_providers.dart';
@@ -446,7 +447,7 @@ class _KpiCard extends StatelessWidget {
     this.footer,
   });
 
-  final IconData icon;
+  final WoussonGlyph icon;
   final _Hue hue;
   final String label;
   final AsyncValue<_Kpi> data;
@@ -551,20 +552,21 @@ class _KpiCard extends StatelessWidget {
   }
 }
 
-/// Une icone sur un disque plein de sa teinte.
+/// Une icone metier sur un disque plein de sa teinte.
 class _Pastille extends StatelessWidget {
   const _Pastille({required this.icon, required this.hue});
 
-  final IconData icon;
+  final WoussonGlyph icon;
   final _Hue hue;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
       decoration: BoxDecoration(color: hue.mark, shape: BoxShape.circle),
-      child: Icon(icon, size: 18, color: hue.onMark),
+      child: WoussonIcon(icon, size: 24, color: hue.onMark),
     );
   }
 }
@@ -651,7 +653,7 @@ class _EggsKpi extends ConsumerWidget {
     );
 
     return _KpiCard(
-      icon: Icons.egg_outlined,
+      icon: WoussonGlyph.oeufsProduits,
       hue: _Hue.info,
       label: l.homeEggsIn(_period(l, grain)),
       onTap: () => _open(context, ref, '/production'),
@@ -691,7 +693,7 @@ class _EggsOfDay extends ConsumerWidget {
     };
 
     return _KpiCard(
-      icon: Icons.egg_outlined,
+      icon: WoussonGlyph.oeufsProduits,
       hue: _Hue.info,
       label: label,
       onTap: () =>
@@ -737,7 +739,7 @@ class _LayingKpi extends ConsumerWidget {
     );
 
     return _KpiCard(
-      icon: Icons.show_chart,
+      icon: WoussonGlyph.tauxDePonte,
       hue: _Hue.secondary,
       label: l.homeLayingRateOn(_period(l, grain)),
       onTap: () => _open(context, ref, '/production'),
@@ -779,7 +781,7 @@ class _LayingOfDay extends ConsumerWidget {
           );
 
     return _KpiCard(
-      icon: Icons.show_chart,
+      icon: WoussonGlyph.tauxDePonte,
       hue: _Hue.secondary,
       label: label,
       onTap: () =>
@@ -815,7 +817,7 @@ class _HeadcountKpi extends ConsumerWidget {
     final population = ref.watch(farmPopulationProvider(farmId));
 
     return _KpiCard(
-      icon: Icons.pets_outlined,
+      icon: WoussonGlyph.effectif,
       hue: _Hue.growth,
       label: l.homeHeadcount,
       onTap: () => context.go('/livestock'),
@@ -919,7 +921,7 @@ class _MarginKpi extends ConsumerWidget {
         .value;
 
     return _KpiCard(
-      icon: Icons.trending_up_outlined,
+      icon: WoussonGlyph.marge,
       hue: _Hue.cost,
       valueHue: _Hue.growth,
       label: l.homeMarginIn(_period(l, grain)),
@@ -1086,21 +1088,21 @@ class _FinanceCard extends ConsumerWidget {
                         inRow: figuresInRow,
                         figures: <Widget>[
                           _MoneyFigure(
-                            icon: Icons.receipt_long_outlined,
+                            icon: WoussonGlyph.ventes,
                             accent: WoussonColors.positive,
                             label: l.finSales,
                             value: formatAmount(month.sales, currency),
                             onTap: () => _open(context, ref, '/sales'),
                           ),
                           _MoneyFigure(
-                            icon: Icons.payments_outlined,
+                            icon: WoussonGlyph.depenses,
                             accent: WoussonColors.costInk,
                             label: l.finExpenses,
                             value: formatAmount(month.expenses, currency),
                             onTap: () => _open(context, ref, '/expenses'),
                           ),
                           _MoneyFigure(
-                            icon: Icons.request_quote_outlined,
+                            icon: WoussonGlyph.creances,
                             accent: WoussonColors.bluePrimary,
                             label: l.finReceivablesTotal,
                             value: owed == null
@@ -1246,7 +1248,7 @@ class _MoneyFigure extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final WoussonGlyph icon;
   final Color accent;
   final String label;
   final String value;
@@ -1278,7 +1280,7 @@ class _MoneyFigure extends StatelessWidget {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Icon(icon, size: 18, color: accent),
+                    WoussonIcon(icon, size: 18, color: accent),
                     const SizedBox(width: WoussonSpacing.xs + 2),
                     Expanded(
                       child: Text(
@@ -1345,7 +1347,7 @@ class _WatchCard extends ConsumerWidget {
                   if (unread.isEmpty) {
                     return _StateBlock(
                       hue: _Hue.growth,
-                      icon: Icons.check_circle_outline,
+                      icon: const Icon(Icons.check_circle_outline),
                       title: l.homeNothingToWatch,
                     );
                   }
@@ -1355,7 +1357,7 @@ class _WatchCard extends ConsumerWidget {
                         if (i > 0) const SizedBox(height: WoussonSpacing.sm),
                         _StateBlock(
                           hue: _severity(unread[i].kind),
-                          icon: unread[i].kind.icon,
+                          icon: WoussonIcon(unread[i].kind.glyph),
                           title: unread[i].title,
                           body: unread[i].body,
                           onTap: () => context.go('/notifications'),
@@ -1401,7 +1403,9 @@ class _StateBlock extends StatelessWidget {
   });
 
   final _Hue hue;
-  final IconData icon;
+
+  /// Une icone metier, ou Material quand rien ne la remplace.
+  final Widget icon;
   final String title;
   final String? body;
   final VoidCallback? onTap;
@@ -1422,7 +1426,10 @@ class _StateBlock extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(icon, size: 20, color: hue.onMark),
+              IconTheme(
+                data: IconThemeData(size: 20, color: hue.onMark),
+                child: icon,
+              ),
               const SizedBox(width: WoussonSpacing.sm),
               Expanded(
                 child: Column(
@@ -1473,7 +1480,7 @@ class _TrayCostCard extends ConsumerWidget {
         .value;
 
     return _KpiCard(
-      icon: Icons.egg_outlined,
+      icon: WoussonGlyph.coutAlveole,
       hue: _Hue.cost,
       label: l.homeTrayCostIn(_period(l, grain)),
       higherIsBetter: false,

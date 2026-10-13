@@ -173,7 +173,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 | `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |
 | `apps/app/lib/app/shell/` | Registre des routes, onglets par rôle, groupes métier, sidebar Web |
 | `apps/app/lib/app/theme/` | Tokens : couleurs, espacements, rayons, seuils |
-| `apps/app/lib/shared/widgets/` | Design system : 13 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
+| `apps/app/lib/shared/widgets/` | Design system : 14 composants, [inventaire](apps/app/lib/shared/widgets/README.md) |
 | `apps/app/lib/core/auth/` | Supabase Auth, périmètre lu depuis RLS |
 | `supabase/tools/` | Scripts qui **écrivent réellement** en base |
 | `apps/web/src/content/` | Contenu du site public, typé et versionné. Les pages le lisent, elles ne l'écrivent pas |
@@ -215,9 +215,11 @@ supabase db push                            # seulement une fois la preuve faite
 
 ## Dépendances
 
-Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `image_picker`, `pdf`, `printing`, `cupertino_icons`, `flutter_localizations`, `intl`, `shared_preferences`. Dev : `flutter_lints`.
+Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `image_picker`, `pdf`, `printing`, `cupertino_icons`, `flutter_localizations`, `intl`, `shared_preferences`, `flutter_svg`. Dev : `flutter_lints`.
 
 *`pdf` et `printing` emettent les pieces : facture, recu, bon d'entree, bon de sortie. Un document qui ne quitte pas l'ecran ne prouve rien a une banque ni a la DGI ; `printing` couvre Web, Android et iOS avec le meme appel.*
+
+*`flutter_svg` affiche les icônes métier (poule, sac d’aliment, caisse de poussins…) que Material n’a pas. Une seule porte : `WoussonIcon`, qui lit `assets/icons/`. Les originaux sont dans `icones_wousson/`.*
 
 *`url_launcher` etait deja dans l'arbre, tire par `supabase_flutter`. Le declarer n'ajoute aucun code : il rend visible ce dont l'application se sert pour ouvrir le site public.*
 

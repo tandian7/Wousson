@@ -8,6 +8,7 @@ import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../farms/presentation/current_farm_guard.dart';
@@ -75,7 +76,7 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
         // serait un piege : la contrainte refuserait la declaration.
         if (current.total == 0 && _confirmation == null) {
           return WoussonEmptyState(
-            icon: Icons.pets_outlined,
+            glyph: WoussonGlyph.effectif,
             title: context.l10n.lsNoHenTitle,
             description: context.l10n.lsNothingToDeclare,
           );

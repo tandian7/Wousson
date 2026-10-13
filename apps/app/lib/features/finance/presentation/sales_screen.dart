@@ -11,6 +11,7 @@ import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../documents/domain/business_document.dart';
@@ -98,7 +99,7 @@ class _SalesBody extends ConsumerWidget {
                     data: (list) => list.isEmpty
                         ? <Widget>[
                             WoussonEmptyState(
-                              icon: Icons.receipt_long_outlined,
+                              glyph: WoussonGlyph.ventes,
                               title: context.l10n.finSaleNoneTitle,
                               description: context.l10n.finSaleNoneDescription,
                             ),

@@ -4,8 +4,10 @@ import '../../core/links/public_site.dart';
 import '../../core/permissions/access_control.dart';
 import '../../core/permissions/permissions.dart';
 import '../../core/permissions/roles.dart';
+import '../../shared/widgets/wousson_icon.dart';
 import 'nav_label.dart';
 
+export '../../shared/widgets/wousson_icon.dart' show WoussonGlyph, WoussonIcon;
 export 'nav_label.dart';
 
 /// Un onglet de la navigation principale.
@@ -22,6 +24,7 @@ class AppTab {
     required this.icon,
     required this.selectedIcon,
     required this.permission,
+    this.glyph,
     this.alwaysInExtras = false,
   });
 
@@ -29,6 +32,19 @@ class AppTab {
   final NavLabel label;
   final IconData icon;
   final IconData selectedIcon;
+
+  /// L'icone metier de la fonction, quand elle en a une. Elle remplace
+  /// alors [icon] et [selectedIcon], actif ou non : seule la couleur dit
+  /// la selection.
+  final WoussonGlyph? glyph;
+
+  /// L'icone a poser, metier ou Material. Sans taille ni couleur, elle
+  /// suit l'`IconTheme` du contexte.
+  Widget iconWidget({bool selected = false, double? size, Color? color}) =>
+      switch (glyph) {
+        final glyph? => WoussonIcon(glyph, size: size, color: color),
+        null => Icon(selected ? selectedIcon : icon, size: size, color: color),
+      };
 
   /// Permission requise pour voir cet onglet.
   ///
@@ -71,6 +87,7 @@ abstract final class NavigationLayouts {
     label: NavLabel.account,
     icon: Icons.person_outline,
     selectedIcon: Icons.person,
+    glyph: WoussonGlyph.monProfil,
     permission: Permissions.profileRead,
   );
 
@@ -79,6 +96,7 @@ abstract final class NavigationLayouts {
     label: NavLabel.collection,
     icon: Icons.egg_outlined,
     selectedIcon: Icons.egg,
+    glyph: WoussonGlyph.oeufsProduits,
     permission: Permissions.productionCreate,
   );
 
@@ -113,6 +131,7 @@ abstract final class NavigationLayouts {
       label: NavLabel.stock,
       icon: Icons.inventory_2_outlined,
       selectedIcon: Icons.inventory_2,
+      glyph: WoussonGlyph.stocks,
       permission: Permissions.inventoryCreate,
     ),
     AppTab(
@@ -120,6 +139,7 @@ abstract final class NavigationLayouts {
       label: NavLabel.sales,
       icon: Icons.receipt_long_outlined,
       selectedIcon: Icons.receipt_long,
+      glyph: WoussonGlyph.ventes,
       permission: Permissions.salesCreate,
     ),
     AppTab(
@@ -127,6 +147,7 @@ abstract final class NavigationLayouts {
       label: NavLabel.expenses,
       icon: Icons.payments_outlined,
       selectedIcon: Icons.payments,
+      glyph: WoussonGlyph.depenses,
       permission: Permissions.expensesCreate,
     ),
     _account,
@@ -144,6 +165,7 @@ abstract final class NavigationLayouts {
       label: NavLabel.home,
       icon: Icons.home_outlined,
       selectedIcon: Icons.home,
+      glyph: WoussonGlyph.accueil,
       permission: Permissions.reportsRead,
     ),
     AppTab(
@@ -151,6 +173,7 @@ abstract final class NavigationLayouts {
       label: NavLabel.livestock,
       icon: Icons.pets_outlined,
       selectedIcon: Icons.pets,
+      glyph: WoussonGlyph.effectif,
       permission: Permissions.livestockRead,
     ),
     AppTab(
@@ -158,12 +181,15 @@ abstract final class NavigationLayouts {
       label: NavLabel.laying,
       icon: Icons.egg_outlined,
       selectedIcon: Icons.egg,
+      glyph: WoussonGlyph.ponte,
       permission: Permissions.productionRead,
     ),
     AppTab(
       path: '/sales',
       label: NavLabel.money,
-      icon: Icons.account_balance_wallet_outlined,
+      // Plein, comme les icones metier voisines : un contour seul dans
+      // une barre d'aplats se lisait comme un onglet inactif.
+      icon: Icons.account_balance_wallet,
       selectedIcon: Icons.account_balance_wallet,
       permission: Permissions.financeRead,
     ),
@@ -207,6 +233,7 @@ abstract final class NavigationLayouts {
       label: NavLabel.farms,
       icon: Icons.warehouse_outlined,
       selectedIcon: Icons.warehouse,
+      glyph: WoussonGlyph.fermes,
       // `organizations.manage` : seule l'equipe plateforme la possede.
       // C'est ce qui distingue cet annuaire global de `/farms`, l'ecran
       // du responsable qui ne montre que ses propres fermes.

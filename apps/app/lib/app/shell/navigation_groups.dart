@@ -76,6 +76,7 @@ abstract final class NavigationGroups {
           label: NavLabel.home,
           icon: Icons.home_outlined,
           selectedIcon: Icons.home,
+          glyph: WoussonGlyph.accueil,
           permission: Permissions.reportsRead,
         ),
       ],
@@ -93,6 +94,7 @@ abstract final class NavigationGroups {
           label: NavLabel.flock,
           icon: Icons.pets_outlined,
           selectedIcon: Icons.pets,
+          glyph: WoussonGlyph.effectif,
           permission: Permissions.livestockRead,
         ),
         AppTab(
@@ -100,6 +102,7 @@ abstract final class NavigationGroups {
           label: NavLabel.arrivals,
           icon: Icons.move_to_inbox_outlined,
           selectedIcon: Icons.move_to_inbox,
+          glyph: WoussonGlyph.arrivages,
           permission: Permissions.livestockMovementCreate,
         ),
         AppTab(
@@ -107,6 +110,7 @@ abstract final class NavigationGroups {
           label: NavLabel.movements,
           icon: Icons.swap_horiz_outlined,
           selectedIcon: Icons.swap_horiz,
+          glyph: WoussonGlyph.mouvements,
           permission: Permissions.livestockMovementCreate,
         ),
         AppTab(
@@ -114,6 +118,7 @@ abstract final class NavigationGroups {
           label: NavLabel.laying,
           icon: Icons.show_chart_outlined,
           selectedIcon: Icons.show_chart,
+          glyph: WoussonGlyph.ponte,
           // `reports.read` alors que la ROUTE `/production` exige
           // `production.read`, plus large. L'entree est donc plus stricte
           // que sa route, ce qui est permis et voulu : sur `production.read`
@@ -130,6 +135,7 @@ abstract final class NavigationGroups {
           label: NavLabel.collections,
           icon: Icons.egg_outlined,
           selectedIcon: Icons.egg,
+          glyph: WoussonGlyph.oeufsProduits,
           permission: Permissions.productionCreate,
           // Le responsable qui porte le bloc Collecte n'a pas d'onglet pour
           // elle (ADR-032) : sans cette exception, son rattachement a
@@ -160,6 +166,7 @@ abstract final class NavigationGroups {
           label: NavLabel.feedStock,
           icon: Icons.grain_outlined,
           selectedIcon: Icons.grain,
+          glyph: WoussonGlyph.stocks,
           // `reports.read`, plus strict que la route : le gestionnaire tient
           // l'Inventaire, ou il lit deja ce stock.
           permission: Permissions.reportsRead,
@@ -169,6 +176,7 @@ abstract final class NavigationGroups {
           label: NavLabel.stock,
           icon: Icons.inventory_2_outlined,
           selectedIcon: Icons.inventory_2,
+          glyph: WoussonGlyph.stocks,
           // `inventory.create` et non `inventory.read` : tenir l'inventaire
           // est le metier du gestionnaire. Sur la lecture seule, l'ecran
           // apparaissait aussi chez le responsable, qui ne tient pas le
@@ -187,6 +195,7 @@ abstract final class NavigationGroups {
           label: NavLabel.expenses,
           icon: Icons.payments_outlined,
           selectedIcon: Icons.payments,
+          glyph: WoussonGlyph.depenses,
           permission: Permissions.financeRead,
         ),
         AppTab(
@@ -194,6 +203,7 @@ abstract final class NavigationGroups {
           label: NavLabel.sales,
           icon: Icons.receipt_long_outlined,
           selectedIcon: Icons.receipt_long,
+          glyph: WoussonGlyph.ventes,
           permission: Permissions.financeRead,
         ),
         AppTab(
@@ -201,6 +211,7 @@ abstract final class NavigationGroups {
           label: NavLabel.receivables,
           icon: Icons.request_quote_outlined,
           selectedIcon: Icons.request_quote,
+          glyph: WoussonGlyph.creances,
           permission: Permissions.financeRead,
           // AUX DEUX ENDROITS, ET C'EST VOULU. L'ecran Finances porte une
           // carte « Total des creances » qui l'ouvre en une touche, ce qui
@@ -217,6 +228,7 @@ abstract final class NavigationGroups {
           label: NavLabel.margins,
           icon: Icons.trending_up_outlined,
           selectedIcon: Icons.trending_up,
+          glyph: WoussonGlyph.marges,
           permission: Permissions.reportsRead,
         ),
         AppTab(
@@ -224,6 +236,7 @@ abstract final class NavigationGroups {
           label: NavLabel.monthlyReport,
           icon: Icons.event_available_outlined,
           selectedIcon: Icons.event_available,
+          glyph: WoussonGlyph.bilanMensuel,
           // `finance.close` : l'entree de menu designe le GESTE d'arreter
           // un mois, comme « Ventes » designe celui de vendre. Un role qui
           // lirait le bilan sans pouvoir le clore atteindrait quand meme
@@ -249,6 +262,7 @@ abstract final class NavigationGroups {
           label: NavLabel.farms,
           icon: Icons.warehouse_outlined,
           selectedIcon: Icons.warehouse,
+          glyph: WoussonGlyph.fermes,
           permission: Permissions.farmsUpdate,
         ),
         AppTab(
@@ -256,6 +270,7 @@ abstract final class NavigationGroups {
           label: NavLabel.users,
           icon: Icons.group_outlined,
           selectedIcon: Icons.group,
+          glyph: WoussonGlyph.utilisateurs,
           permission: Permissions.usersManage,
         ),
       ],
@@ -281,6 +296,7 @@ abstract final class NavigationGroups {
           label: NavLabel.farms,
           icon: Icons.warehouse_outlined,
           selectedIcon: Icons.warehouse,
+          glyph: WoussonGlyph.fermes,
           permission: Permissions.organizationsManage,
         ),
         AppTab(

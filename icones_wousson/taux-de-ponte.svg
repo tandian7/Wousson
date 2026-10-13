@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-labelledby="title">
+<title id="title">Taux de ponte — progression</title>
+<g fill="currentColor">
+<rect x="8" y="29" width="7" height="11" rx="1.5"/>
+<rect x="19" y="23" width="7" height="17" rx="1.5"/>
+<rect x="30" y="17" width="7" height="23" rx="1.5"/>
+</g>
+<path d="M8 24 L20 16 L28 20 L40 9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M33 9 H40 V16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

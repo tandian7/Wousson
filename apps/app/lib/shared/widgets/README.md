@@ -27,6 +27,7 @@ Un ecran choisit un composant et un etat. Il ne restyle jamais.
 | `WoussonFilterBar` | filtres fixes en haut d un ecran, `WoussonFilterPill` par filtre | par defaut, actif ; croix de remise a zero si un filtre est actif |
 | `WoussonSiteLink` | ouvrir une page du site public | normal, en cours, echec |
 | `WoussonLanguageMenu` | changer de langue avant la connexion | coin des ecrans d accueil, jamais dans l application connectee |
+| `WoussonIcon` | l’icône métier d’une fonction (`WoussonGlyph`), la même au menu, sur une carte ou une alerte | taille et couleur du contexte ; détails évidés, lisibles sur tout fond |
 | `WoussonLogo` | la marque | voir `brand/` |
 
 ## Regles portees par le code

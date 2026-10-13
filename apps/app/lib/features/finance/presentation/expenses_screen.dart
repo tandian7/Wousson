@@ -11,6 +11,7 @@ import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_filter_bar.dart';
+import '../../../shared/widgets/wousson_icon.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../farms/presentation/current_farm_guard.dart';
@@ -113,9 +114,10 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
                     data: (list) => list.isEmpty
                         ? <Widget>[
                             WoussonEmptyState(
-                              icon: _scope == ExpenseScope.all
-                                  ? Icons.payments_outlined
-                                  : Icons.filter_alt_outlined,
+                              icon: Icons.filter_alt_outlined,
+                              glyph: _scope == ExpenseScope.all
+                                  ? WoussonGlyph.depenses
+                                  : null,
                               title: switch (_scope) {
                                 ExpenseScope.chicks =>
                                   context.l10n.finExpNoneChicks,
