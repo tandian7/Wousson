@@ -1458,7 +1458,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No arrival recorded. The first one sets the farm’s starting flock.';
 
   @override
-  String get lsNoTransfer => 'No transfer between farms recorded.';
+  String get lsNoMovement => 'No transfer or laying start recorded.';
 
   @override
   String get lsLoading => 'Loading the flock';

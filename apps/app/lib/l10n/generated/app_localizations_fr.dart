@@ -1474,7 +1474,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun arrivage enregistré. Le premier porte l’effectif de départ de la ferme.';
 
   @override
-  String get lsNoTransfer => 'Aucun transfert entre fermes enregistré.';
+  String get lsNoMovement => 'Aucun transfert ni mise en ponte enregistré.';
 
   @override
   String get lsLoading => 'Chargement du cheptel';

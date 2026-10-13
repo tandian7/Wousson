@@ -2654,11 +2654,11 @@ abstract class AppLocalizations {
   /// **'Aucun arrivage enregistré. Le premier porte l’effectif de départ de la ferme.'**
   String get lsNoArrival;
 
-  /// No description provided for @lsNoTransfer.
+  /// No description provided for @lsNoMovement.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun transfert entre fermes enregistré.'**
-  String get lsNoTransfer;
+  /// **'Aucun transfert ni mise en ponte enregistré.'**
+  String get lsNoMovement;
 
   /// No description provided for @lsLoading.
   ///

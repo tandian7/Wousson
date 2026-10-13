@@ -453,7 +453,7 @@
   "lsMovementsUnreadableCanRecord": "The movements could not be read. You can still record one.",
   "lsMovementsUnreadable": "The movements could not be read.",
   "lsNoArrival": "No arrival recorded. The first one sets the farm’s starting flock.",
-  "lsNoTransfer": "No transfer between farms recorded.",
+  "lsNoMovement": "No transfer or laying start recorded.",
   "lsLoading": "Loading the flock",
   "lsUnavailableTitle": "Flock unavailable",
   "lsUnavailableDescription": "The flock could not be read. Check your connection, then try again.",

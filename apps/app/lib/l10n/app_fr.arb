@@ -838,7 +838,7 @@
   "lsMovementsUnreadableCanRecord": "Les mouvements n’ont pas pu être lus. Vous pouvez tout de même en enregistrer un.",
   "lsMovementsUnreadable": "Les mouvements n’ont pas pu être lus.",
   "lsNoArrival": "Aucun arrivage enregistré. Le premier porte l’effectif de départ de la ferme.",
-  "lsNoTransfer": "Aucun transfert entre fermes enregistré.",
+  "lsNoMovement": "Aucun transfert ni mise en ponte enregistré.",
   "lsLoading": "Chargement du cheptel",
   "lsUnavailableTitle": "Cheptel indisponible",
   "lsUnavailableDescription": "L’effectif n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",

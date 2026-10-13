@@ -108,7 +108,6 @@ class _MortalityScreenState extends ConsumerState<MortalityScreen> {
                     farmId: farmId,
                     category: category,
                     population: current,
-                    withActions: false,
                   ),
                   const SizedBox(height: WoussonSpacing.lg),
                 ],
