@@ -18,6 +18,7 @@ import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
+import 'arrival_actions.dart';
 import 'category_choice.dart';
 import 'laying_start_sheet.dart';
 import 'livestock_labels.dart';
@@ -580,6 +581,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
                     for (final event in shown)
                       _EventRow(
                         event: event,
+                        farmId: widget.farmId,
                         withCategory:
                             (population?.hasLayerHistory ?? false) &&
                             (population?.hasChickHistory ?? false),
@@ -637,15 +639,27 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
 }
 
 class _EventRow extends StatelessWidget {
-  const _EventRow({required this.event, required this.withCategory});
+  const _EventRow({
+    required this.event,
+    required this.farmId,
+    required this.withCategory,
+  });
 
   final LivestockEvent event;
+  final String farmId;
   final bool withCategory;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final entering = event.type.isEntry;
+    final cancelled = event.isCancelled;
+    final strike = cancelled
+        ? const TextStyle(
+            decoration: TextDecoration.lineThrough,
+            color: WoussonColors.textMuted,
+          )
+        : null;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
@@ -672,8 +686,15 @@ class _EventRow extends StatelessWidget {
                       ? '${eventLabel(event, context.l10n)}, '
                             '${event.category.manyIn(context.l10n)}'
                       : eventLabel(event, context.l10n),
-                  style: theme.textTheme.bodyMedium,
+                  style: theme.textTheme.bodyMedium?.merge(strike),
                 ),
+                if (cancelled)
+                  Text(
+                    context.l10n.lsArrivalCancelled,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: WoussonColors.textMuted,
+                    ),
+                  ),
                 if (event.notes != null && event.notes!.isNotEmpty)
                   Text(
                     event.notes!,
@@ -686,12 +707,15 @@ class _EventRow extends StatelessWidget {
           ),
           Text(
             '${entering ? '+' : '−'}${formatInteger(event.quantity)}',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: entering
-                  ? WoussonColors.positive
-                  : WoussonColors.redAccent,
-            ),
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(
+                  color: entering
+                      ? WoussonColors.positive
+                      : WoussonColors.redAccent,
+                )
+                .merge(strike),
           ),
+          ArrivalActions(event: event, farmId: farmId),
         ],
       ),
     );

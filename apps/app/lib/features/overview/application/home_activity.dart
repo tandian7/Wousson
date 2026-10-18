@@ -91,7 +91,9 @@ List<HomeActivity> mergeActivities({
 }) {
   final all = <HomeActivity>[
     for (final collection in collections) CollectionActivity(collection),
-    for (final event in events) LivestockActivity(event),
+    // Un arrivage annule ne compte plus nulle part (ADR-037).
+    for (final event in events)
+      if (!event.isCancelled) LivestockActivity(event),
     for (final movement in movements)
       StockActivity(movement, items[movement.itemId]),
   ];

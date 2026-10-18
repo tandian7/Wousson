@@ -1234,6 +1234,63 @@ class AppLocalizationsFr extends AppLocalizations {
       'Mortalité supprimée : l’effectif est recalculé.';
 
   @override
+  String get lsArrivalActions => 'Actions sur l’arrivage';
+
+  @override
+  String get lsArrivalEdit => 'Modifier';
+
+  @override
+  String get lsArrivalCancel => 'Annuler';
+
+  @override
+  String get lsArrivalEditTitle => 'Modifier l’arrivage';
+
+  @override
+  String get lsArrivalEditHint =>
+      'L’effectif se recalcule. La modification est refusée si, à une date, l’effectif passait sous zéro.';
+
+  @override
+  String lsArrivalCancelQuestion(String date, String count) {
+    return 'Annuler l’arrivage du $date ($count) ?';
+  }
+
+  @override
+  String get lsArrivalCancelExplanation =>
+      'La ligne reste dans l’historique, barrée, et ne compte plus dans l’effectif. Une annulation ne se défait pas.';
+
+  @override
+  String get lsArrivalCancelConfirm => 'Annuler l’arrivage';
+
+  @override
+  String lsArrivalDeleteQuestion(String date, String count) {
+    return 'Supprimer l’arrivage du $date ($count) ?';
+  }
+
+  @override
+  String get lsArrivalDate => 'Date de l’arrivage';
+
+  @override
+  String get lsArrivalDeleteExplanation =>
+      'Il disparaît de l’historique et de tous les calculs. Le journal garde qui l’a supprimé et ce qu’il contenait. Cela ne se défait pas.';
+
+  @override
+  String get lsArrivalCancelled => 'Annulé';
+
+  @override
+  String get lsArrivalUpdated => 'Arrivage modifié : l’effectif est recalculé.';
+
+  @override
+  String get lsArrivalCancelDone =>
+      'Arrivage annulé : l’effectif est recalculé.';
+
+  @override
+  String get lsArrivalDeleted =>
+      'Arrivage supprimé : l’effectif est recalculé.';
+
+  @override
+  String get lsArrivalFailedAction => 'L’arrivage n’a pas été modifié.';
+
+  @override
   String get prodHistoryUnavailableTitle => 'Historique indisponible';
 
   @override

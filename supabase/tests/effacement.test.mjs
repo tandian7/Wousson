@@ -127,13 +127,14 @@ export async function run(client) {
   // ===================================================================
 
   // Un refus RLS sur un delete ne leve rien : il touche zero ligne.
-  const arrivage = await evenement(client, 'arrival', '2024-05-06', 50);
+  // L'arrivage s'efface depuis l'ADR-037 : voir arrivage.test.mjs.
+  const reforme = await evenement(client, 'culling', '2024-05-06', 50);
   const r5 = await asUser(client, ids.aOperator, () =>
-    effacer(client, 'livestock_events', arrivage),
+    effacer(client, 'livestock_events', reforme),
   );
   check(
-    'un arrivage ne s efface pas',
-    r5.count === 0 && (await existe(client, 'livestock_events', arrivage)),
+    'une reforme ne s efface pas',
+    r5.count === 0 && (await existe(client, 'livestock_events', reforme)),
   );
 
   await puisAnnuler(client, async () => {

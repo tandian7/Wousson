@@ -16,6 +16,7 @@ import '../../farms/presentation/current_farm_guard.dart';
 import '../domain/farm_population.dart';
 import '../domain/livestock_category.dart';
 import '../domain/livestock_event.dart';
+import 'arrival_actions.dart';
 import 'category_card.dart';
 import 'initial_arrival_sheet.dart';
 import 'livestock_labels.dart';
@@ -148,6 +149,7 @@ class LivestockScreen extends ConsumerWidget {
               ],
 
               _EventHistory(
+                farmId: farmId,
                 events: events,
                 withCategory:
                     current.hasLayerHistory && current.hasChickHistory,
@@ -196,8 +198,13 @@ class _TotalLine extends StatelessWidget {
 /// signe les separe. Separees, la question « qu'est-ce qui fait bouger mon
 /// effectif » se lit sans arithmetique.
 class _EventHistory extends StatelessWidget {
-  const _EventHistory({required this.events, required this.withCategory});
+  const _EventHistory({
+    required this.farmId,
+    required this.events,
+    required this.withCategory,
+  });
 
+  final String farmId;
   final AsyncValue<List<LivestockEvent>> events;
 
   /// Vrai si la ferme a connu les deux categories.
@@ -225,6 +232,7 @@ class _EventHistory extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             _MovementList(
+              farmId: farmId,
               title: context.l10n.lsMovementsIn,
               events: entering,
               entering: true,
@@ -233,6 +241,7 @@ class _EventHistory extends StatelessWidget {
             if (entering.isNotEmpty && leaving.isNotEmpty)
               const SizedBox(height: WoussonSpacing.lg),
             _MovementList(
+              farmId: farmId,
               title: context.l10n.lsMovementsOut,
               events: leaving,
               entering: false,
@@ -247,12 +256,14 @@ class _EventHistory extends StatelessWidget {
 
 class _MovementList extends StatelessWidget {
   const _MovementList({
+    required this.farmId,
     required this.title,
     required this.events,
     required this.entering,
     required this.withCategory,
   });
 
+  final String farmId;
   final String title;
   final List<LivestockEvent> events;
   final bool entering;
@@ -291,19 +302,40 @@ class _MovementList extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Text(
-                    _describe(event, context.l10n, withCategory: withCategory),
+                  child: Text.rich(
+                    TextSpan(
+                      children: <InlineSpan>[
+                        TextSpan(
+                          text: _describe(
+                            event,
+                            context.l10n,
+                            withCategory: withCategory,
+                          ),
+                          style: _strike(event),
+                        ),
+                        if (event.isCancelled)
+                          TextSpan(
+                            text: ' ${context.l10n.lsArrivalCancelled}',
+                            style: const TextStyle(
+                              color: WoussonColors.textMuted,
+                            ),
+                          ),
+                      ],
+                    ),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
                 Text(
                   '${entering ? '+' : '−'}${formatInteger(event.quantity)}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: entering
-                        ? WoussonColors.positive
-                        : WoussonColors.redAccent,
-                  ),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(
+                        color: entering
+                            ? WoussonColors.positive
+                            : WoussonColors.redAccent,
+                      )
+                      .merge(_strike(event)),
                 ),
+                ArrivalActions(event: event, farmId: farmId),
               ],
             ),
           ),
@@ -323,6 +355,13 @@ class _MovementList extends StatelessWidget {
         ? tagged
         : l.lsLabelWithNote(tagged, notes);
   }
+
+  static TextStyle? _strike(LivestockEvent event) => event.isCancelled
+      ? const TextStyle(
+          decoration: TextDecoration.lineThrough,
+          color: WoussonColors.textMuted,
+        )
+      : null;
 
   static String _shortDate(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}/'

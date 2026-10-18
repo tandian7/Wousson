@@ -134,14 +134,56 @@ class LivestockRepository {
     );
   }
 
-  /// Efface une mortalite mal saisie (ADR-028). Seule la mortalite
-  /// s'efface : effacer un arrivage pourrait rendre l'effectif negatif.
+  /// Efface une mortalite mal saisie (ADR-028).
   ///
   /// La base refuse dans un mois clos ou sous abonnement echu. `single()`
   /// fait echouer l'appel si aucune ligne n'est partie.
   Future<void> deleteMortality(LivestockEvent event) async {
     if (event.type != LivestockEventType.mortality) {
       throw ArgumentError.value(event.type, 'event', 'seule une mortalité');
+    }
+    await _client
+        .from('livestock_events')
+        .delete()
+        .eq('id', event.id)
+        .select('id')
+        .single();
+  }
+
+  /// Corrige un arrivage (ADR-037). Le serveur refuse si l'effectif
+  /// passait sous zero a une date.
+  Future<void> correctArrival({
+    required LivestockEvent event,
+    required int quantity,
+    required DateTime occurredOn,
+    DateTime? hatchDate,
+    String? notes,
+  }) async {
+    await _client.rpc<dynamic>(
+      'correct_livestock_arrival',
+      params: <String, dynamic>{
+        'p_event_id': event.id,
+        'p_quantity': quantity,
+        'p_occurred_on': asDate(productionDay(occurredOn)),
+        'p_hatch_date': hatchDate == null ? null : asDate(hatchDate),
+        'p_notes': notes,
+      },
+    );
+  }
+
+  /// Annule un arrivage : la ligne reste, barree, et ne compte plus.
+  Future<void> cancelArrival(LivestockEvent event) async {
+    await _client.rpc<dynamic>(
+      'cancel_livestock_arrival',
+      params: <String, dynamic>{'p_event_id': event.id},
+    );
+  }
+
+  /// Efface un arrivage, hors mise en place. `single()` echoue si la
+  /// policy a refuse en silence.
+  Future<void> deleteArrival(LivestockEvent event) async {
+    if (event.type != LivestockEventType.arrival || event.isInitial) {
+      throw ArgumentError.value(event.type, 'event', 'seul un arrivage');
     }
     await _client
         .from('livestock_events')
