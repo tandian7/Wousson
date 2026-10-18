@@ -70,27 +70,8 @@ jobs:
           fi
           npm test
 
-      # Authentification REELLE contre l'API Auth, puis appels PostgREST
-      # avec les jetons obtenus. Sans ce job, une couture entre couches
-      # peut ceder sans qu'aucun test ne le voie : c'est ce qui est arrive
-      # avec l'administrateur plateforme.
-      - name: Bout en bout, avec authentification reelle
-        working-directory: supabase/tests
-        env:
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          PLATFORM_ADMIN_EMAIL: ${{ secrets.PLATFORM_ADMIN_EMAIL }}
-          PLATFORM_ADMIN_PASSWORD: ${{ secrets.PLATFORM_ADMIN_PASSWORD }}
-          WOUSSON_DEMO_PASSWORD: ${{ secrets.WOUSSON_DEMO_PASSWORD }}
-        run: |
-          if [ -z "$WOUSSON_DEMO_PASSWORD" ]; then
-            echo "::error::WOUSSON_DEMO_PASSWORD absent. Poser les secrets dans"
-            echo "::error::Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-          npm run test:e2e
-
+      # L'audit et les mutations n'ont besoin que de la connexion a la base :
+      # ils ne dependent pas des comptes de demonstration du bout en bout.
       - name: Audit de securite du schema deploye
         working-directory: supabase/tools
         env:
@@ -107,6 +88,60 @@ jobs:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
         run: npm run test:mutations
+
+  # Authentification REELLE contre l'API Auth, puis appels PostgREST avec
+  # les jetons obtenus. Sans ce job, une couture entre couches peut ceder
+  # sans qu'aucun test ne le voie : c'est ce qui est arrive avec
+  # l'administrateur plateforme.
+  #
+  # Job a part, apres `isolation` : il exige les mots de passe des comptes
+  # de demonstration, qui ne sont pas poses sur GitHub. Sans eux, il echoue
+  # en disant qu'il n'a rien execute, sans priver la base de son audit ni
+  # de ses mutations. `needs` le garde hors de la transaction de `isolation`.
+  e2e:
+    name: Bout en bout, avec authentification reelle
+    needs: isolation
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Les comptes de demonstration sont-ils disponibles ?
+        env:
+          WOUSSON_DEMO_PASSWORD: ${{ secrets.WOUSSON_DEMO_PASSWORD }}
+        run: |
+          if [ -z "$WOUSSON_DEMO_PASSWORD" ]; then
+            echo "::error::Bout en bout NON EXECUTE : WOUSSON_DEMO_PASSWORD absent."
+            echo "::error::Le lancer en local : WOUSSON_DEMO_PASSWORD=... npm run test:e2e"
+            {
+              echo "### Bout en bout : non execute"
+              echo ""
+              echo "\`WOUSSON_DEMO_PASSWORD\` n'est pas pose sur GitHub. Aucune connexion"
+              echo "reelle n'a ete testee : ce parcours n'est pas valide par cette execution."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: supabase/tests/package-lock.json
+
+      - name: Dependances des tests
+        working-directory: supabase/tests
+        run: npm ci
+
+      - name: Bout en bout
+        working-directory: supabase/tests
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          PLATFORM_ADMIN_EMAIL: ${{ secrets.PLATFORM_ADMIN_EMAIL }}
+          PLATFORM_ADMIN_PASSWORD: ${{ secrets.PLATFORM_ADMIN_PASSWORD }}
+          WOUSSON_DEMO_PASSWORD: ${{ secrets.WOUSSON_DEMO_PASSWORD }}
+        run: npm run test:e2e
 
   migrations:
     name: Les migrations s appliquent

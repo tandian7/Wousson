@@ -135,9 +135,28 @@ try {
      order by table_name`,
   );
 
-  const unexpected = anonGrants.rows.filter((r) => r.table_name !== 'plans');
+  // Ce que le site public et l'inscription lisent sans session : les
+  // formules et leurs prix, les moyens de paiement affiches, les CGU.
+  const anonReadable = new Set([
+    'plans',
+    'plan_prices',
+    'payment_providers',
+    'legal_documents',
+  ]);
+
+  const anonWrites = anonGrants.rows.filter((r) => r.privilege_type !== 'SELECT');
+  if (anonWrites.length === 0) {
+    ok('anon n a aucun droit d ecriture', `${anonGrants.rowCount} droit(s) de lecture`);
+  } else {
+    bad(
+      'anon a des droits d ecriture',
+      anonWrites.map((r) => `${r.privilege_type} sur ${r.table_name}`).join(', '),
+    );
+  }
+
+  const unexpected = anonGrants.rows.filter((r) => !anonReadable.has(r.table_name));
   if (unexpected.length === 0) {
-    ok('anon n a de droit que sur plans', `${anonGrants.rowCount} droit(s)`);
+    ok('anon ne lit que', [...anonReadable].join(', '));
   } else {
     bad(
       'anon a des droits inattendus',

@@ -417,9 +417,9 @@ parking.
 | `SUPABASE_URL` | build client et suites de tests |
 | `SUPABASE_PUBLISHABLE_KEY` | clé embarquée dans le build livré |
 | `SUPABASE_ANON_KEY` | repli, à retirer une fois les clés héritées désactivées |
-| `SUPABASE_DB_PASSWORD` | suites d'isolation |
+| `SUPABASE_DB_PASSWORD` | suites d'isolation, audit de sécurité, mutations |
 | `PLATFORM_ADMIN_EMAIL`, `PLATFORM_ADMIN_PASSWORD` | tests de bout en bout |
-| `WOUSSON_DEMO_PASSWORD` | tests de bout en bout |
+| `WOUSSON_DEMO_PASSWORD` | tests de bout en bout. Absent, le job « Bout en bout » échoue en disant qu'il n'a rien exécuté ; l'audit et les mutations tournent quand même |
 
 ### Les deux variables non secrètes sont facultatives
 
