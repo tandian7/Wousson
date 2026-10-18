@@ -70,18 +70,18 @@ void main() {
       billingInterval: 'month',
       prices: <PlanPrice>[
         PlanPrice(currency: 'GNF', amount: 150000, billingInterval: 'month'),
-        PlanPrice(currency: 'EUR', amount: 20, billingInterval: 'month'),
+        PlanPrice(currency: 'EUR', amount: 22, billingInterval: 'month'),
       ],
     );
 
-    test('une organisation en francs guinéens voit 20 EUR', () {
+    test('une organisation en francs guinéens voit 22 EUR', () {
       final prix = offre.priceFor(carte, preferredCurrency: 'GNF')!;
       expect(prix.currency, 'EUR');
-      expect(prix.amount, 20);
+      expect(prix.amount, 22);
     });
 
-    test('une organisation en euros voit 20 EUR', () {
-      expect(offre.priceFor(carte, preferredCurrency: 'EUR')!.amount, 20);
+    test('une organisation en euros voit 22 EUR', () {
+      expect(offre.priceFor(carte, preferredCurrency: 'EUR')!.amount, 22);
     });
   });
 }

@@ -572,7 +572,7 @@ la page de paiement est refusée.
 
 ```bash
 stripe products create -d name=Wousson -d tax_code=txcd_10103001
-stripe prices create -d product=prod_… -d currency=eur -d unit_amount=2000   -d "recurring[interval]=month" -d lookup_key=standard_month_eur -d tax_behavior=exclusive
+stripe prices create -d product=prod_… -d currency=eur -d unit_amount=2200   -d "recurring[interval]=month" -d lookup_key=standard_month_eur -d tax_behavior=exclusive
 ```
 
 Un seul prix, en euros : Stripe ne débite pas d'autre devise (ADR-038).
@@ -601,7 +601,7 @@ supabase functions deploy billing-portal
 ```
 
 Puis une migration qui passe Stripe à `is_client_selectable = true`, et un
-vrai paiement de 20 € remboursé avant d'annoncer quoi que ce soit.
+vrai paiement de 22 € remboursé avant d'annoncer quoi que ce soit.
 
 ## 7. Déployer
 

@@ -8,7 +8,7 @@
 
 L’ADR-019 avait laissé hors de son champ « les abonnements gérés par le
 fournisseur » : chaque mois devait être un règlement ponctuel, payé à la
-main. Le produit est vendu depuis la France, à 20 € HT par mois, et un
+main. Le produit est vendu depuis la France, à 22 € HT par mois, et un
 client qui doit revenir payer chaque mois finit par oublier.
 
 L’audit du 18 octobre 2026 a relevé, dans ce qui existait :
@@ -89,11 +89,11 @@ Souscrire pendant l’essai enregistre la carte et reporte le premier
 prélèvement à la fin de l’essai. Stripe exige au moins 48 heures : en
 deçà, le prélèvement est immédiat.
 
-### Un seul prix : 20 € HT
+### Un seul prix : 22 € HT
 
 La carte se débite en euros, quelle que soit la devise que le responsable
 a choisie pour ses comptes (ADR-033). Une ferme qui compte en francs
-guinéens paie 20 € HT. Le client n’envoie toujours ni montant ni devise.
+guinéens paie 22 € HT. Le client n’envoie toujours ni montant ni devise.
 
 Chaque tarif a son prix Stripe, retrouvé par sa clé de recherche
 `<plan>_<intervalle>_<devise>` (`standard_month_eur`). L’adaptateur refuse

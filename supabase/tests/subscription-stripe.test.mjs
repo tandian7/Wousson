@@ -115,7 +115,7 @@ export async function run(client) {
   const enEuros = await ouvrir(client);
   check('le responsable ouvre une intention', enEuros.ok, enEuros.message ?? '');
   expectEqual('en euros', enEuros.value?.currency?.trim(), 'EUR');
-  expectEqual('a 20 EUR hors taxe', Number(enEuros.value?.amount), 20);
+  expectEqual('a 22 EUR hors taxe', Number(enEuros.value?.amount), 22);
   check(
     'l intention meurt avant la session Checkout',
     new Date(enEuros.value?.expires_at) <= dans(1 / 24 * 23.05),
@@ -128,7 +128,7 @@ export async function run(client) {
   );
   const enFrancs = await ouvrir(client);
   expectEqual('une ferme en francs guineens paie en euros', enFrancs.value?.currency?.trim(), 'EUR');
-  expectEqual('toujours 20 EUR', Number(enFrancs.value?.amount), 20);
+  expectEqual('toujours 22 EUR', Number(enFrancs.value?.amount), 22);
   check(
     'la meme intention est reprise',
     enFrancs.value?.reference === enEuros.value?.reference,
@@ -405,7 +405,7 @@ export async function run(client) {
     `insert into public.subscription_payments
        (organization_id, plan_id, provider, reference, amount, currency,
         billing_interval, expires_at)
-     select $1, p.id, 'stripe', 'WSN-PPPPPP', 20, 'EUR', 'month',
+     select $1, p.id, 'stripe', 'WSN-PPPPPP', 22, 'EUR', 'month',
             now() + interval '1 hour'
        from public.plans p where p.code = 'standard'`,
     [ids.orgB],
@@ -433,7 +433,7 @@ export async function run(client) {
         'active') as r`],
     ['settle_subscription_payment',
      `select public.settle_subscription_payment('stripe', 'evt_z', 'WSN-PPPPPP',
-        null, 20, 'EUR', '{}'::jsonb, now() + interval '1 year', null) as r`],
+        null, 22, 'EUR', '{}'::jsonb, now() + interval '1 year', null) as r`],
   ]) {
     const appel = await asUser(client, ids.bManager, () => tenter(client, sql));
     expectEqual(`${nom} est refusee a un client`, appel.code, DENIED);

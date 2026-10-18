@@ -272,7 +272,7 @@ Deno.test('finalize : un remboursement remonte a sa facture', async () => {
 
 const intention = (extra: Partial<CheckoutIntent> = {}): CheckoutIntent => ({
   reference: 'WSN-ABCDEF',
-  amount: 20,
+  amount: 22,
   currency: 'EUR',
   idempotencyKey: 'cle-1',
   planLabel: 'Wousson',
@@ -299,14 +299,14 @@ Deno.test('checkout : un prix Stripe different de la base est refuse', async () 
     } catch {
       refuse = true;
     }
-    vrai(refuse, 'un prix de 17 EUR ne doit pas facturer un tarif de 20 EUR');
+    vrai(refuse, 'un prix de 17 EUR ne doit pas facturer un tarif de 22 EUR');
   });
 });
 
 Deno.test('checkout : abonnement, client repris, essai reporte', async () => {
   await avecStripe(
     {
-      '/prices': prixStripe(2000),
+      '/prices': prixStripe(2200),
       '/checkout/sessions': { id: 'cs_1', url: 'https://checkout.stripe.com/c/1' },
     },
     async (appels) => {
@@ -341,7 +341,7 @@ Deno.test('checkout : abonnement, client repris, essai reporte', async () => {
 Deno.test('checkout : un essai de moins de 48 heures n est pas reporte', async () => {
   await avecStripe(
     {
-      '/prices': prixStripe(2000),
+      '/prices': prixStripe(2200),
       '/checkout/sessions': { id: 'cs_1', url: 'https://checkout.stripe.com/c/1' },
     },
     async (appels) => {

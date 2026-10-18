@@ -109,7 +109,7 @@ class PlanPrice {
 
 /// L'offre, et ce qu'elle coute selon la devise.
 ///
-/// DEUX PRIX, PARCE QU'IL Y A DEUX PUBLICS : 150 000 GNF et 20 EUR hors
+/// DEUX PRIX, PARCE QU'IL Y A DEUX PUBLICS : 150 000 GNF et 22 EUR hors
 /// taxe. Ce ne sont pas deux ecritures d'un meme montant, aucune
 /// conversion n'a lieu nulle part.
 class PlanOffer {

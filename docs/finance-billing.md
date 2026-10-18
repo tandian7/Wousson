@@ -196,10 +196,10 @@ peut écrire.
 | Devise | Montant mensuel, hors taxe | Réglé par |
 | --- | --- | --- |
 | GNF | 150 000 | Orange Money (masqué) |
-| EUR | 20 | carte bancaire, PayPal (masqué) |
+| EUR | 22 | carte bancaire, PayPal (masqué) |
 
 La carte bancaire ne débite que l'euro : une organisation qui compte en
-GNF paie 20 € HT (ADR-038).
+GNF paie 22 € HT (ADR-038).
 
 Le propriétaire d'une ferme guinéenne vit souvent en Europe : il paie
 l'abonnement, sa famille ou son gérant tient l'exploitation. Sans tarif en
@@ -208,7 +208,7 @@ euros, ce client n'avait aucun moyen de payer.
 **Ce n'est pas une conversion.** Aucun taux n'est appliqué nulle part : ce
 sont deux prix publiés, chacun rond dans sa monnaie, révisés à la main. Un
 prix qui suivrait le change se mettrait à bouger tout seul, et un client
-ayant payé 20 EUR le mois dernier en paierait 21 ce mois-ci sans que
+ayant payé 22 EUR le mois dernier en paierait 23 ce mois-ci sans que
 personne ne l'ait décidé. L'écart avec le cours du jour est assumé : deux
 marchés, deux pouvoirs d'achat.
 

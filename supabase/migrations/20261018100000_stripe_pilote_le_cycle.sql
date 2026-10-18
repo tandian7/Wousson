@@ -10,7 +10,7 @@
 -- =====================================================================
 
 update public.plan_prices pp
-set amount = 20
+set amount = 22
 from public.plans p
 where p.id = pp.plan_id
   and p.code = 'standard'
