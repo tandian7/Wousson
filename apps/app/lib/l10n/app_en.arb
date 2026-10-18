@@ -962,6 +962,36 @@
   "billOnlineClosed": "Online payment is not open yet. To pay for or extend your subscription, contact the Wousson team: the period is extended as soon as the payment is received.",
   "billMethodUnavailable": "{method}, unavailable",
   "billMethodPrice": "{method}, {price}",
+  "billPerMonthExclTax": "{price} excl. VAT per month",
+  "@billPerMonthExclTax": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billManage": "Manage my subscription",
+  "billManageHint": "Card, invoices, plan changes and cancellation are managed on a secure payment page.",
+  "billPortalFailedAction": "The management page could not be opened.",
+  "billPastDue": "Payment declined",
+  "billGraceUntil": "Data entry stays open until {date}. Update your card to avoid suspension.",
+  "@billGraceUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billNotInMobileApp": "The subscription is not paid in the mobile app.",
+  "billInvoice": "Invoice",
+  "billTrialUntil": "Trial until {date}",
+  "@billTrialUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "billNoneTitle": "No subscription",
   "billNoneDescription": "Your organisation has no subscription yet. Data entry remains open.",
   "billSubscription": "Subscription",
@@ -1198,6 +1228,23 @@
   "subBannerLapsedTitle": "Your subscription has lapsed",
   "subBannerLockedPay": "Your data stays readable. Data entry resumes as soon as payment arrives: message us or call us.",
   "subBannerLockedTellManager": "Your data stays readable. Data entry will resume once your organisation’s supervisor has paid the subscription.",
+  "subBannerPastDueTitle": "The last payment was declined",
+  "subBannerGracePay": "Data entry stays open until {date}. Update your card from the subscription page.",
+  "@subBannerGracePay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subBannerGraceTellManager": "Data entry stays open until {date}. Your organisation’s supervisor needs to update the payment.",
+  "@subBannerGraceTellManager": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "subBannerSeeSubscription": "See the subscription",
   "subBannerWhatsapp": "Message on WhatsApp",
   "subBannerWhatsappMessage": "Hello, I would like to pay my Wousson subscription.",

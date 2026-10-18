@@ -10,7 +10,8 @@
     "test:mutations": "node mutation-check.mjs",
     "test:e2e": "node e2e.mjs",
     "test:concurrency": "node payment-concurrency.mjs",
-    "test:email-change": "node email-change.mjs"
+    "test:email-change": "node email-change.mjs",
+    "test:functions": "cd ../functions && npx --yes deno@2.1.4 test --allow-env --no-lock --no-config _shared"
   },
   "dependencies": {
     "pg": "^8.13.0"

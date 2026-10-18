@@ -10,6 +10,7 @@ import { run as runParity } from './permission-parity.mjs';
 import { run as runPeriod } from './period-tracking.test.mjs';
 import { run as runCategories } from './categories.test.mjs';
 import { run as runEffacement } from './effacement.test.mjs';
+import { run as runStripe } from './subscription-stripe.test.mjs';
 
 const MUTATIONS = [
   ['fuite inter-organisations sur egg_collections',
@@ -90,6 +91,20 @@ const MUTATIONS = [
     create policy livestock_events_delete on public.livestock_events
       for delete to authenticated
       using (app.has_farm_access(farm_id));`],
+
+  // ADR-038 : un impaye garde la saisie ouverte sept jours, pas toujours.
+  // Une grace sans fin donnerait le produit a qui cesse de payer.
+  ['grace : un impaye pilote ne suspend jamais',
+   `create or replace function app.provider_grace()
+    returns interval language sql immutable set search_path = ''
+    as $f$ select interval '100 years' $f$;`],
+
+  // ADR-038 : un client qui appelle lui-meme le renouvellement se
+  // prolonge sans payer. Un seul `grant` suffit.
+  ['renouvellement : la fonction du webhook est ouverte aux clients',
+   `grant execute on function public.record_provider_renewal(
+      text, text, text, text, numeric, public.currency_code, timestamptz, jsonb)
+    to authenticated;`],
 ];
 
 // Toutes les migrations EN ATTENTE, et non un nombre fige.
@@ -134,6 +149,7 @@ for (const [label, sql] of MUTATIONS) {
     await runPeriod(c);
     await runCategories(c);
     await runEffacement(c);
+    await runStripe(c);
     // report() imprime ; on veut juste le compte.
     const originalLog = console.log;
     console.log = () => {};

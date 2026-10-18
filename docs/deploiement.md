@@ -545,6 +545,64 @@ curl -s -o /dev/null -D -   "$SUPABASE_URL/auth/v1/verify?token=invalide&type=in
 Si l'en-tête `Location` reprend l'adresse demandée, elle est autorisée. S'il
 renvoie la racine, elle ne l'est pas.
 
+## 6 bis. Stripe (ADR-038)
+
+### Essayer en local, avec les clés de test
+
+Jamais de clé de test sur le projet de production : il n'y en a qu'un.
+
+```bash
+supabase start                                  # Docker
+supabase functions serve --env-file supabase/functions/.env
+stripe listen --forward-to http://127.0.0.1:54321/functions/v1/stripe-webhook   --events checkout.session.completed,checkout.session.expired,invoice.paid,invoice.payment_failed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,charge.refunded
+```
+
+`stripe listen` affiche un `whsec_…` : c'est `STRIPE_WEBHOOK_SECRET`. La
+clé `sk_test_…` vient du tableau de bord, en mode test.
+
+Les **horloges de test** (Billing, puis Test clocks) avancent le temps
+d'un abonnement : renouvellement, échec avec la carte `4000 0000 0000 0341`,
+relances, résiliation.
+
+### Le produit et son prix
+
+Une fois en mode test, une fois en mode live. La clé de recherche relie le
+prix au tarif de `plan_prices` ; le montant doit être identique, sinon
+la page de paiement est refusée.
+
+```bash
+stripe products create -d name=Wousson -d tax_code=txcd_10103001
+stripe prices create -d product=prod_… -d currency=eur -d unit_amount=2000   -d "recurring[interval]=month" -d lookup_key=standard_month_eur -d tax_behavior=exclusive
+```
+
+Un seul prix, en euros : Stripe ne débite pas d'autre devise (ADR-038).
+
+### Le tableau de bord
+
+* **Paramètres, Entreprise** : raison sociale, SIREN, adresse, numéro de
+  TVA. Ce sont des mentions obligatoires des factures.
+* **Stripe Tax** : adresse d'origine, inscription TVA France. Sans elles,
+  `automatic_tax` refuse la session ; `STRIPE_AUTOMATIC_TAX=false` la
+  coupe le temps d'un essai local.
+* **Billing, portail client** : moyen de paiement, historique des
+  factures, résiliation **en fin de période**, changement de formule.
+* **Billing, paiements échoués** : relances intelligentes, courriels au
+  client, et **résilier l'abonnement** quand toutes ont échoué.
+* **Webhooks** : point `https://<projet>.supabase.co/functions/v1/stripe-webhook`,
+  les huit événements ci-dessus, et son secret dans `STRIPE_WEBHOOK_SECRET`.
+
+### Ouvrir
+
+```bash
+supabase secrets set STRIPE_SECRET_KEY=sk_live_… STRIPE_WEBHOOK_SECRET=whsec_…
+supabase functions deploy payments-checkout
+supabase functions deploy stripe-webhook
+supabase functions deploy billing-portal
+```
+
+Puis une migration qui passe Stripe à `is_client_selectable = true`, et un
+vrai paiement de 20 € remboursé avant d'annoncer quoi que ce soit.
+
 ## 7. Déployer
 
 Rien à lancer à la main. Un `push` sur `main` déclenche la surface

@@ -4,6 +4,7 @@
 **Date** : 2026-09-06
 **Remplace** : rien
 **Liée à** : [ADR-018](ADR-018-reglement-d-abonnement.md), [ADR-013](ADR-013-deploiement-cloudflare.md)
+**Complétée par** : [ADR-038](ADR-038-stripe-pilote-le-cycle.md), qui confie le cycle de l'abonnement à Stripe
 
 ## Contexte
 

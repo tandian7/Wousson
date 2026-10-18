@@ -109,9 +109,9 @@ class PlanPrice {
 
 /// L'offre, et ce qu'elle coute selon la devise.
 ///
-/// DEUX PRIX, PARCE QU'IL Y A DEUX PUBLICS : 150 000 GNF chez Orange Money,
-/// 17 EUR chez PayPal et Stripe. Ce ne sont pas deux ecritures d'un meme
-/// montant, aucune conversion n'a lieu nulle part.
+/// DEUX PRIX, PARCE QU'IL Y A DEUX PUBLICS : 150 000 GNF et 20 EUR hors
+/// taxe. Ce ne sont pas deux ecritures d'un meme montant, aucune
+/// conversion n'a lieu nulle part.
 class PlanOffer {
   const PlanOffer({
     required this.code,
@@ -143,13 +143,19 @@ class PlanOffer {
 
   /// Ce que coutera un reglement chez un fournisseur donne.
   ///
-  /// POUR L'AFFICHAGE SEULEMENT. La regle est la meme que celle de
-  /// `start_subscription_checkout`, la premiere devise du fournisseur qui
-  /// a un tarif publie, mais c'est le serveur qui arrete le montant
-  /// facture. Ici, il s'agit de ne pas envoyer quelqu'un vers une page de
-  /// paiement sans lui avoir dit ce qu'il allait payer.
-  PlanPrice? priceFor(PaymentMethodOption method) {
-    for (final currency in method.currencies) {
+  /// POUR L'AFFICHAGE SEULEMENT. La regle est celle de
+  /// `start_subscription_checkout` : la devise de l'organisation si le
+  /// fournisseur la debite, sinon sa premiere devise qui a un tarif. C'est
+  /// le serveur qui arrete le montant facture ; ici, il s'agit de ne pas
+  /// envoyer quelqu'un payer sans lui avoir dit combien.
+  PlanPrice? priceFor(PaymentMethodOption method, {String? preferredCurrency}) {
+    final ordre = <String>[
+      if (preferredCurrency != null &&
+          method.currencies.contains(preferredCurrency))
+        preferredCurrency,
+      ...method.currencies,
+    ];
+    for (final currency in ordre) {
       for (final price in prices) {
         if (price.currency == currency) return price;
       }
@@ -172,6 +178,7 @@ class SubscriptionPayment {
     this.checkoutUrl,
     this.settledAt,
     this.failureReason,
+    this.invoiceUrl,
   });
 
   factory SubscriptionPayment.fromRow(Map<String, dynamic> row) {
@@ -191,6 +198,8 @@ class SubscriptionPayment {
           ? null
           : DateTime.parse(row['settled_at'] as String),
       failureReason: row['failure_reason'] as String?,
+      invoiceUrl:
+          (row['metadata'] as Map<String, dynamic>?)?['invoice_url'] as String?,
     );
   }
 
@@ -212,6 +221,9 @@ class SubscriptionPayment {
 
   final DateTime? settledAt;
   final String? failureReason;
+
+  /// Facture du fournisseur, quand il en emet une.
+  final String? invoiceUrl;
 
   bool get isExpired => expiresAt.isBefore(DateTime.now());
 }
@@ -265,12 +277,17 @@ class CheckoutIntent {
 /// LE FRONTEND N'EN EST JAMAIS LA SOURCE DE VERITE. Ce qui s'affiche ici
 /// sert a lire ; aucune fonctionnalite ne s'ouvre parce que cet objet dit
 /// « actif ».
+/// Delai pendant lequel un abonnement pilote par un fournisseur reste
+/// ouvert apres son echeance. Miroir de `app.provider_grace()` (ADR-038).
+const Duration kProviderGrace = Duration(days: 7);
+
 class SubscriptionState {
   const SubscriptionState({
     required this.status,
     this.planName,
     this.currentPeriodEnd,
     this.cancelAtPeriodEnd = false,
+    this.managedByProvider = false,
   });
 
   factory SubscriptionState.fromRow(Map<String, dynamic> row) {
@@ -282,6 +299,7 @@ class SubscriptionState {
           ? null
           : DateTime.parse(row['current_period_end'] as String),
       cancelAtPeriodEnd: row['cancel_at_period_end'] as bool? ?? false,
+      managedByProvider: row['provider_subscription_id'] != null,
     );
   }
 
@@ -290,14 +308,32 @@ class SubscriptionState {
   final DateTime? currentPeriodEnd;
   final bool cancelAtPeriodEnd;
 
+  /// Le fournisseur preleve, relance et resilie : l'abonnement se gere
+  /// dans son portail, et un impaye a droit au delai de grace.
+  final bool managedByProvider;
+
+  bool get _open => <String>{'trialing', 'active', 'past_due'}.contains(status);
+
+  /// Derniere heure de saisie quand l'echeance est passee sans paiement,
+  /// `null` hors delai de grace.
+  DateTime? get graceEnd {
+    final end = currentPeriodEnd;
+    if (!managedByProvider || !_open || end == null) return null;
+    final now = DateTime.now();
+    final grace = end.add(kProviderGrace);
+    if (status != 'past_due' && end.isAfter(now)) return null;
+    return grace.isAfter(now) ? grace : null;
+  }
+
   /// La saisie est-elle suspendue ? Repond a la meme question que
   /// `app.organization_write_locked`, mais POUR L'AFFICHAGE SEULEMENT :
   /// c'est le declencheur PostgreSQL qui refuse reellement l'ecriture.
   bool get isLocked {
-    if (<String>{'past_due', 'cancelled', 'expired'}.contains(status)) {
-      return true;
-    }
+    if (<String>{'cancelled', 'expired'}.contains(status)) return true;
+    if (status == 'past_due' && !managedByProvider) return true;
     final end = currentPeriodEnd;
-    return end != null && !end.isAfter(DateTime.now());
+    if (end == null || !_open) return false;
+    final limit = managedByProvider ? end.add(kProviderGrace) : end;
+    return !limit.isAfter(DateTime.now());
   }
 }

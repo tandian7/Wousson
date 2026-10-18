@@ -1890,6 +1890,36 @@
       }
     }
   },
+  "billPerMonthExclTax": "{price} HT par mois",
+  "@billPerMonthExclTax": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billManage": "Gérer mon abonnement",
+  "billManageHint": "Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.",
+  "billPortalFailedAction": "La page de gestion n’a pas pu être ouverte.",
+  "billPastDue": "Paiement refusé",
+  "billGraceUntil": "La saisie reste ouverte jusqu’au {date}. Mettez à jour votre carte pour éviter la suspension.",
+  "@billGraceUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "billNotInMobileApp": "Le règlement de l’abonnement ne se fait pas dans l’application mobile.",
+  "billInvoice": "Facture",
+  "billTrialUntil": "Essai jusqu’au {date}",
+  "@billTrialUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "billNoneTitle": "Aucun abonnement",
   "billNoneDescription": "Votre organisation n’a pas encore d’abonnement. La saisie reste ouverte.",
   "billSubscription": "Abonnement",
@@ -2323,6 +2353,23 @@
   "subBannerLapsedTitle": "Votre abonnement est échu",
   "subBannerLockedPay": "Vos données restent consultables. La saisie reprend dès le règlement : écrivez-nous ou appelez-nous.",
   "subBannerLockedTellManager": "Vos données restent consultables. La saisie reprendra quand le responsable de votre organisation aura réglé l’abonnement.",
+  "subBannerPastDueTitle": "Le dernier paiement a été refusé",
+  "subBannerGracePay": "La saisie reste ouverte jusqu’au {date}. Mettez à jour votre carte depuis l’abonnement.",
+  "@subBannerGracePay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "subBannerGraceTellManager": "La saisie reste ouverte jusqu’au {date}. Le responsable de votre organisation doit mettre à jour le paiement.",
+  "@subBannerGraceTellManager": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "subBannerSeeSubscription": "Voir l’abonnement",
   "subBannerWhatsapp": "Écrire sur WhatsApp",
   "subBannerWhatsappMessage": "Bonjour, je souhaite régler mon abonnement Wousson.",

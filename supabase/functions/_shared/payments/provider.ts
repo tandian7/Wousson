@@ -16,7 +16,13 @@ export interface CheckoutIntent {
   readonly currency: string;
   readonly idempotencyKey: string;
   readonly planLabel: string;
+  readonly planCode: string;
+  readonly billingInterval: string;
   readonly organizationId: string;
+  /** Client deja connu du fournisseur, pour ne pas en creer un second. */
+  readonly customerId: string | null;
+  /** Fin de l'essai en cours : le premier prelevement attend jusque-la. */
+  readonly trialEnd: string | null;
   readonly returnUrl: string;
   readonly cancelUrl: string;
   readonly notifyUrl: string;
@@ -40,7 +46,11 @@ export type Outcome =
   | 'cancelled'
   | 'processing'
   | 'refunded'
+  | 'subscription'
   | 'ignored';
+
+/** Statut d'un abonnement pilote par le fournisseur, une fois traduit. */
+export type SubscriptionStatus = 'trialing' | 'active' | 'past_due' | 'cancelled';
 
 export interface WebhookEvent {
   readonly eventId: string | null;
@@ -50,6 +60,17 @@ export interface WebhookEvent {
   readonly currency: string | null;
   readonly outcome: Outcome;
   readonly reason?: string;
+
+  // Abonnement pilote par le fournisseur (ADR-038).
+  readonly providerSubscriptionId?: string | null;
+  readonly providerCustomerId?: string | null;
+  /** Fin de la periode qu'une facture payee couvre. */
+  readonly periodEnd?: string | null;
+  readonly subscriptionStatus?: SubscriptionStatus;
+  readonly cancelAtPeriodEnd?: boolean;
+  readonly cancelledAt?: string | null;
+  readonly planCode?: string | null;
+  readonly invoiceUrl?: string | null;
 }
 
 /** Resultat de la verification de signature. */
@@ -58,6 +79,13 @@ export type Verification = 'ok' | 'invalid' | 'unconfigured';
 export interface PaymentProvider {
   /** Doit valoir le `code` de la ligne `payment_providers`. */
   readonly code: string;
+
+  /**
+   * Vrai quand la reference seule ne permet pas de payer : une carte se
+   * debite sur la page du fournisseur, jamais au guichet. Sans page,
+   * `payments-checkout` repond une erreur au lieu d'une reference inutile.
+   */
+  readonly requiresHostedCheckout?: boolean;
 
   /**
    * Noms des variables d'environnement manquantes pour l'appel SORTANT.
@@ -96,10 +124,18 @@ export interface PaymentProvider {
    * consigner ; le reglement reste le fait de l evenement d encaissement,
    * donc d un seul chemin et d un seul index unique.
    *
-   * Absente chez qui n en a pas besoin : Stripe encaisse seul, et Orange
-   * Money notifie un mouvement deja fait.
+   * STRIPE EN EST UN AUTRE : il relit chez lui la facture, l abonnement
+   * ou le remboursement que l evenement designe. L etat ecrit est celui du
+   * fournisseur au moment de la lecture, pas celui de la charge utile, ce
+   * qui rend l ordre d arrivee indifferent.
+   *
+   * Absente chez qui n en a pas besoin : Orange Money notifie un mouvement
+   * deja fait.
    */
   finalize?(event: WebhookEvent): Promise<WebhookEvent>;
+
+  /** Adresse du portail ou le client gere son abonnement, s'il en a un. */
+  createPortal?(customerId: string, returnUrl: string): Promise<string>;
 }
 
 /** Une variable d'environnement, et son nom si elle manque. */

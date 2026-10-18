@@ -158,6 +158,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-035](docs/architecture/ADR-035-accueil-personnalisable.md) | Le responsable choisit les cartes de son accueil et leur ordre. Le choix vit dans son compte, pas sur l’appareil |
 | [ADR-036](docs/architecture/ADR-036-l-achat-d-aliment-entre-en-stock.md) | L’achat d’aliment entre en stock par sa dépense, dans une transaction. Un mouvement se corrige ou s’annule par un mouvement lié, jamais en s’effaçant |
 | [ADR-037](docs/architecture/ADR-037-un-arrivage-se-corrige-s-annule-s-efface.md) | Un arrivage se modifie, s’annule (barré, hors calculs) ou s’efface. La mise en place se modifie seulement. PostgreSQL refuse tout geste qui fait passer l’effectif sous zéro |
+| [ADR-038](docs/architecture/ADR-038-stripe-pilote-le-cycle.md) | Stripe prélève, relance et résilie ; seule une facture payée avance la période. Sept jours de grâce, résiliation par le portail, paiement sur le Web seulement |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -193,14 +194,14 @@ Ces contrôles existent parce qu'une divergence entre deux couches ne se voit pa
 
 *`sync-contract.mjs` en était un aussi. Il comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
 
-`npm run test:mutations` injecte dix failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
+`npm run test:mutations` injecte douze failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
 
 ## Vérifier
 
 ```bash
 cd apps/app        && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test
 cd apps/web        && npm run format && npm run lint && npm run typecheck && npm run build
-cd supabase/tests  && npm test && npm run test:mutations
+cd supabase/tests  && npm test && npm run test:mutations && npm run test:functions
 ```
 
 `flutter test` doit précéder les tests base : il exporte les contrats que ceux-ci comparent.

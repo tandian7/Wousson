@@ -199,7 +199,7 @@ export async function run(client) {
   // ===================================================================
 
   // L'OFFRE A DEUX PRIX, PARCE QU'ELLE A DEUX PUBLICS : 150 000 GNF chez
-  // Orange Money, 17 EUR chez PayPal et Stripe, le proprietaire d'une
+  // Orange Money, 20 EUR HT chez PayPal et Stripe, le proprietaire d'une
   // ferme guineenne vit souvent en Europe. La devise n'est jamais recue de
   // l'appelant : elle se deduit de ce que le fournisseur debite.
   const paypalOuvert = await asUser(client, ids.aManager, () =>
@@ -214,7 +214,7 @@ export async function run(client) {
   expectEqual(
     'et le prix est celui de sa devise',
     Number(paypalOuvert.value.r.amount),
-    17,
+    20,
   );
 
   const referencePaypal = paypalOuvert.value.r.reference;

@@ -44,8 +44,12 @@ abstract interface class BillingRepository {
   Future<void> cancelCheckout(String reference);
 
   /// Demande a ne pas renouveler. NE COUPE RIEN : la periode payee va a son
-  /// terme.
+  /// terme. Refusee pour un abonnement pilote par un fournisseur, qui se
+  /// resilie dans son portail.
   Future<void> setCancelAtPeriodEnd(bool cancel);
+
+  /// Adresse du portail du fournisseur : carte, factures, resiliation.
+  Future<Uri> portalUrl();
 }
 
 class SupabaseBillingRepository implements BillingRepository {
@@ -88,7 +92,10 @@ class SupabaseBillingRepository implements BillingRepository {
   Future<SubscriptionState?> subscription() async {
     final row = await _client
         .from('subscriptions')
-        .select('status, current_period_end, cancel_at_period_end, plans(name)')
+        .select(
+          'status, current_period_end, cancel_at_period_end, '
+          'provider_subscription_id, plans(name)',
+        )
         .maybeSingle();
 
     return row == null ? null : SubscriptionState.fromRow(row);
@@ -96,9 +103,13 @@ class SupabaseBillingRepository implements BillingRepository {
 
   @override
   Future<List<SubscriptionPayment>> payments({int limit = 20}) async {
+    // UNE TENTATIVE ABANDONNEE N'EST PAS UN PAIEMENT. Une page Checkout
+    // fermee ou un essai reporte laissent une intention annulee ou
+    // perimee : la montrer en rouge ferait croire a un echec.
     final rows = await _client
         .from('subscription_payments')
         .select()
+        .not('status', 'in', '(cancelled,expired)')
         .order('created_at', ascending: false)
         .limit(limit);
 
@@ -157,5 +168,21 @@ class SupabaseBillingRepository implements BillingRepository {
       'request_subscription_cancellation',
       params: <String, Object?>{'p_cancel': cancel},
     );
+  }
+
+  @override
+  Future<Uri> portalUrl() async {
+    final response = await _client.functions.invoke('billing-portal');
+    final data = response.data;
+    final url = data is Map ? data['url'] : null;
+    if (response.status >= 400 || url is! String) {
+      throw supabase.FunctionException(
+        status: response.status,
+        details: data is Map
+            ? data['error'] ?? currentL10n.billUnexpectedResponse
+            : currentL10n.billUnexpectedResponse,
+      );
+    }
+    return Uri.parse(url);
   }
 }

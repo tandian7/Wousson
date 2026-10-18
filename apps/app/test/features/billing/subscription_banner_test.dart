@@ -99,4 +99,18 @@ void main() {
     );
     expect(find.text('Votre abonnement est échu'), findsOneWidget);
   });
+
+  testWidgets('un impayé prévient avant de suspendre', (tester) async {
+    await pump(
+      tester,
+      state: SubscriptionState(
+        status: 'past_due',
+        currentPeriodEnd: DateTime.now().subtract(const Duration(days: 2)),
+        managedByProvider: true,
+      ),
+    );
+    expect(find.text('Le dernier paiement a été refusé'), findsOneWidget);
+    expect(find.textContaining('Mettez à jour votre carte'), findsOneWidget);
+    expect(find.text('Voir l’abonnement'), findsOneWidget);
+  });
 }

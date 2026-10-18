@@ -36,11 +36,15 @@ interface Intention {
   provider: string;
   amount: number;
   currency: string;
+  billing_interval: string;
+  plan_code: string;
   checkout_url: string | null;
   hosted_checkout: boolean;
   idempotency_key: string;
   expires_at: string;
   plan_name: string;
+  provider_customer_id: string | null;
+  trial_end: string | null;
   reused: boolean;
 }
 
@@ -136,6 +140,19 @@ Deno.serve(async (request) => {
 
   const adaptateur = providerFor(intention.provider);
 
+  // UNE CARTE NE SE PAIE PAS AU GUICHET. Sans page de paiement, une
+  // reference ne servirait a rien : on le dit au lieu de la rendre.
+  if (adaptateur?.requiresHostedCheckout && adaptateur.missingForCheckout().length > 0) {
+    console.error(
+      `[2/2] ${intention.provider} non configure : ${adaptateur.missingForCheckout().join(', ')}`,
+    );
+    return fail(
+      Code.misconfigured,
+      'Le paiement par carte est momentanément indisponible. Réessayez plus tard.',
+      503,
+    );
+  }
+
   // SANS ADAPTATEUR OU SANS CONTRAT MARCHAND, LA REFERENCE SUFFIT. C'est
   // le cas Orange Money tant que le contrat n'existe pas : le client part
   // avec `WSN-4F7K2P`, la compose, et le webhook fait le reste.
@@ -160,7 +177,11 @@ Deno.serve(async (request) => {
       currency: intention.currency,
       idempotencyKey: intention.idempotency_key,
       planLabel: intention.plan_name,
+      planCode: intention.plan_code,
+      billingInterval: intention.billing_interval,
       organizationId: intention.organization_id,
+      customerId: intention.provider_customer_id,
+      trialEnd: intention.trial_end,
       returnUrl: `${APP_ORIGIN}/subscription?reference=${intention.reference}`,
       cancelUrl: `${APP_ORIGIN}/subscription?reference=${intention.reference}&cancelled=1`,
       notifyUrl: `${SUPABASE_URL}/functions/v1/${intention.provider.replaceAll('_', '-')}-webhook`,
@@ -170,6 +191,13 @@ Deno.serve(async (request) => {
     // reference existe et reste payable autrement. Echouer sec ferait
     // perdre au client une reference deja tiree.
     console.error(`[2/2] ${intention.provider} injoignable : ${erreur}`);
+    if (adaptateur.requiresHostedCheckout) {
+      return fail(
+        Code.providerUnavailable,
+        'La page de paiement n’a pas pu être ouverte. Réessayez dans un instant.',
+        502,
+      );
+    }
     return json({ ...intention, hosted: false, provider_unreachable: true });
   }
 
