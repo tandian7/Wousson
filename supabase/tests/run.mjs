@@ -57,6 +57,7 @@ import { run as runSignupTests } from './inscription.test.mjs';
 import { run as runPriceTests } from './prix-publies.test.mjs';
 import { run as runDemoTests } from './retrait-demonstration.test.mjs';
 import { run as runEffacementTests } from './effacement.test.mjs';
+import { run as runArrivalTests } from './arrivage.test.mjs';
 import { run as runDirectTests } from './direct.test.mjs';
 import { run as runCurrencyTests } from './devise.test.mjs';
 
@@ -128,6 +129,7 @@ try {
   await runPriceTests(client);
   await runDemoTests(client);
   await runEffacementTests(client);
+  await runArrivalTests(client);
   await runDirectTests(client);
   await runCurrencyTests(client);
 

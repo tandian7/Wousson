@@ -61,9 +61,7 @@ enum LivestockEventType {
 ///
 /// Ni lot ni batiment : la ferme est l'unite de gestion (ADR-009).
 ///
-/// Immuable, et il le reste : `docs/architecture/ADR-003` interdit de
-/// corriger un evenement errone. On le contre-passe par un evenement
-/// inverse, qui laisse les deux traces.
+/// Seul l'arrivage se corrige ou s'annule, par le serveur (ADR-037).
 @immutable
 class LivestockEvent {
   const LivestockEvent({
@@ -79,6 +77,7 @@ class LivestockEvent {
     this.breed,
     this.hatchDate,
     this.notes,
+    this.cancelledAt,
   }) : assert(
          quantity > 0,
          'un événement porte une quantité strictement positive',
@@ -99,6 +98,9 @@ class LivestockEvent {
         ? null
         : DateTime.parse(row['hatch_date'] as String),
     notes: row['notes'] as String?,
+    cancelledAt: row['cancelled_at'] == null
+        ? null
+        : DateTime.parse(row['cancelled_at'] as String),
   );
 
   final String id;
@@ -139,6 +141,11 @@ class LivestockEvent {
   final DateTime? hatchDate;
 
   final String? notes;
+
+  /// Arrivage annule : affiche barre, il ne compte plus (ADR-037).
+  final DateTime? cancelledAt;
+
+  bool get isCancelled => cancelledAt != null;
 
   /// Charge utile envoyee a PostgREST.
   Map<String, Object?> toPayload() => <String, Object?>{

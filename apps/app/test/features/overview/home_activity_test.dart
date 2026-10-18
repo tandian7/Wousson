@@ -86,4 +86,25 @@ void main() {
     expect(merged, hasLength(homeActivityCount));
     expect(merged.first.day, monday.add(const Duration(days: 7)));
   });
+
+  test('un arrivage annulé ne paraît pas dans le fil', () {
+    final cancelled = LivestockEvent(
+      id: 'a',
+      organizationId: 'org',
+      farmId: 'farm',
+      category: LivestockCategory.layer,
+      type: LivestockEventType.arrival,
+      quantity: 40,
+      occurredOn: tuesday,
+      operationId: 'op-a',
+      cancelledAt: tuesday,
+    );
+    final merged = mergeActivities(
+      collections: const [],
+      events: <LivestockEvent>[cancelled, _event('e', monday)],
+      movements: const [],
+      items: const {},
+    );
+    expect(merged.map((a) => a.day), <DateTime>[monday]);
+  });
 }

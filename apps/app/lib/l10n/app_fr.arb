@@ -698,6 +698,42 @@
   },
   "lsMortalityDeleteFailedAction": "La mortalité n’a pas été supprimée.",
   "lsMortalityDeleted": "Mortalité supprimée : l’effectif est recalculé.",
+  "lsArrivalActions": "Actions sur l’arrivage",
+  "lsArrivalEdit": "Modifier",
+  "lsArrivalCancel": "Annuler",
+  "lsArrivalEditTitle": "Modifier l’arrivage",
+  "lsArrivalEditHint": "L’effectif se recalcule. La modification est refusée si, à une date, l’effectif passait sous zéro.",
+  "lsArrivalCancelQuestion": "Annuler l’arrivage du {date} ({count}) ?",
+  "@lsArrivalCancelQuestion": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lsArrivalCancelExplanation": "La ligne reste dans l’historique, barrée, et ne compte plus dans l’effectif. Une annulation ne se défait pas.",
+  "lsArrivalCancelConfirm": "Annuler l’arrivage",
+  "lsArrivalDeleteQuestion": "Supprimer l’arrivage du {date} ({count}) ?",
+  "@lsArrivalDeleteQuestion": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lsArrivalDate": "Date de l’arrivage",
+  "lsArrivalDeleteExplanation": "Il disparaît de l’historique et de tous les calculs. Le journal garde qui l’a supprimé et ce qu’il contenait. Cela ne se défait pas.",
+  "lsArrivalCancelled": "Annulé",
+  "lsArrivalUpdated": "Arrivage modifié : l’effectif est recalculé.",
+  "lsArrivalCancelDone": "Arrivage annulé : l’effectif est recalculé.",
+  "lsArrivalDeleted": "Arrivage supprimé : l’effectif est recalculé.",
+  "lsArrivalFailedAction": "L’arrivage n’a pas été modifié.",
   "prodHistoryUnavailableTitle": "Historique indisponible",
   "prodHistoryUnavailableDescription": "Vos saisies n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.",
   "prodPreviousMonth": "Mois précédent",

@@ -1219,6 +1219,64 @@ class AppLocalizationsEn extends AppLocalizations {
       'Death record deleted: the flock size is recalculated.';
 
   @override
+  String get lsArrivalActions => 'Arrival actions';
+
+  @override
+  String get lsArrivalEdit => 'Edit';
+
+  @override
+  String get lsArrivalCancel => 'Cancel';
+
+  @override
+  String get lsArrivalEditTitle => 'Edit the arrival';
+
+  @override
+  String get lsArrivalEditHint =>
+      'The flock size is recalculated. The change is refused if, on any date, the flock size would fall below zero.';
+
+  @override
+  String lsArrivalCancelQuestion(String date, String count) {
+    return 'Cancel the arrival of $date ($count)?';
+  }
+
+  @override
+  String get lsArrivalCancelExplanation =>
+      'The line stays in the history, struck through, and no longer counts in the flock size. A cancellation cannot be undone.';
+
+  @override
+  String get lsArrivalCancelConfirm => 'Cancel the arrival';
+
+  @override
+  String lsArrivalDeleteQuestion(String date, String count) {
+    return 'Delete the arrival of $date ($count)?';
+  }
+
+  @override
+  String get lsArrivalDate => 'Arrival date';
+
+  @override
+  String get lsArrivalDeleteExplanation =>
+      'It disappears from the history and from every calculation. The log keeps who deleted it and what it contained. This cannot be undone.';
+
+  @override
+  String get lsArrivalCancelled => 'Cancelled';
+
+  @override
+  String get lsArrivalUpdated =>
+      'Arrival updated: the flock size is recalculated.';
+
+  @override
+  String get lsArrivalCancelDone =>
+      'Arrival cancelled: the flock size is recalculated.';
+
+  @override
+  String get lsArrivalDeleted =>
+      'Arrival deleted: the flock size is recalculated.';
+
+  @override
+  String get lsArrivalFailedAction => 'The arrival was not changed.';
+
+  @override
   String get prodHistoryUnavailableTitle => 'History unavailable';
 
   @override

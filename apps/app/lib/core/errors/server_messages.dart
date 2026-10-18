@@ -118,6 +118,24 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'la devise ne se change plus : des montants sont déjà enregistrés en %',
     'the currency can no longer change: amounts are already recorded in %',
   ),
+  ServerMessage('arrivage introuvable', 'arrival not found'),
+  ServerMessage('cet arrivage est annulé', 'this arrival is cancelled'),
+  ServerMessage(
+    'l’effectif des poussins passerait à % le %',
+    'the chick count would fall to % on %',
+  ),
+  ServerMessage(
+    'l’effectif des pondeuses passerait à % le %',
+    'the layer count would fall to % on %',
+  ),
+  ServerMessage(
+    'la mise en place ne s’annule pas : corrigez-la',
+    'the initial placement cannot be cancelled: correct it instead',
+  ),
+  ServerMessage(
+    'seul un arrivage se modifie ou s’annule',
+    'only an arrival can be edited or cancelled',
+  ),
   ServerMessage(
     'la ferme ne compte que % poussins disponibles à partir du %',
     'the farm only has % chicks available from %',

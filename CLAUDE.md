@@ -157,6 +157,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-034](docs/architecture/ADR-034-stocks-et-sorties-sur-une-page.md) | Stocks réunit l’inventaire et l’historique des sorties sur une page. PostgreSQL refuse toute sortie qui rendrait un stock négatif |
 | [ADR-035](docs/architecture/ADR-035-accueil-personnalisable.md) | Le responsable choisit les cartes de son accueil et leur ordre. Le choix vit dans son compte, pas sur l’appareil |
 | [ADR-036](docs/architecture/ADR-036-l-achat-d-aliment-entre-en-stock.md) | L’achat d’aliment entre en stock par sa dépense, dans une transaction. Un mouvement se corrige ou s’annule par un mouvement lié, jamais en s’effaçant |
+| [ADR-037](docs/architecture/ADR-037-un-arrivage-se-corrige-s-annule-s-efface.md) | Un arrivage se modifie, s’annule (barré, hors calculs) ou s’efface. La mise en place se modifie seulement. PostgreSQL refuse tout geste qui fait passer l’effectif sous zéro |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 

@@ -2228,6 +2228,102 @@ abstract class AppLocalizations {
   /// **'Mortalité supprimée : l’effectif est recalculé.'**
   String get lsMortalityDeleted;
 
+  /// No description provided for @lsArrivalActions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actions sur l’arrivage'**
+  String get lsArrivalActions;
+
+  /// No description provided for @lsArrivalEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get lsArrivalEdit;
+
+  /// No description provided for @lsArrivalCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get lsArrivalCancel;
+
+  /// No description provided for @lsArrivalEditTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l’arrivage'**
+  String get lsArrivalEditTitle;
+
+  /// No description provided for @lsArrivalEditHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’effectif se recalcule. La modification est refusée si, à une date, l’effectif passait sous zéro.'**
+  String get lsArrivalEditHint;
+
+  /// No description provided for @lsArrivalCancelQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l’arrivage du {date} ({count}) ?'**
+  String lsArrivalCancelQuestion(String date, String count);
+
+  /// No description provided for @lsArrivalCancelExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'La ligne reste dans l’historique, barrée, et ne compte plus dans l’effectif. Une annulation ne se défait pas.'**
+  String get lsArrivalCancelExplanation;
+
+  /// No description provided for @lsArrivalCancelConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler l’arrivage'**
+  String get lsArrivalCancelConfirm;
+
+  /// No description provided for @lsArrivalDeleteQuestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer l’arrivage du {date} ({count}) ?'**
+  String lsArrivalDeleteQuestion(String date, String count);
+
+  /// No description provided for @lsArrivalDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de l’arrivage'**
+  String get lsArrivalDate;
+
+  /// No description provided for @lsArrivalDeleteExplanation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il disparaît de l’historique et de tous les calculs. Le journal garde qui l’a supprimé et ce qu’il contenait. Cela ne se défait pas.'**
+  String get lsArrivalDeleteExplanation;
+
+  /// No description provided for @lsArrivalCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get lsArrivalCancelled;
+
+  /// No description provided for @lsArrivalUpdated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivage modifié : l’effectif est recalculé.'**
+  String get lsArrivalUpdated;
+
+  /// No description provided for @lsArrivalCancelDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivage annulé : l’effectif est recalculé.'**
+  String get lsArrivalCancelDone;
+
+  /// No description provided for @lsArrivalDeleted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivage supprimé : l’effectif est recalculé.'**
+  String get lsArrivalDeleted;
+
+  /// No description provided for @lsArrivalFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’arrivage n’a pas été modifié.'**
+  String get lsArrivalFailedAction;
+
   /// No description provided for @prodHistoryUnavailableTitle.
   ///
   /// In fr, this message translates to:
