@@ -83,6 +83,10 @@ vers une `success_url` : le client peut l'ouvrir lui-même.
 `greatest(now(), current_period_end)` — payer en avance ne perd pas les
 jours restants, payer en retard ne les rattrape pas.
 
+Quand le fournisseur pilote l'abonnement (Stripe, ADR-038), la fin de
+période est celle de la **facture payée**, jamais celle que l'abonnement
+affiche : Stripe avance la sienne même quand le prélèvement échoue.
+
 ## Paiements
 
 Abstraction obligatoire, posée par
@@ -158,12 +162,44 @@ Ce n'est pas une précaution théorique côté abonnement : **ni Stripe ni PayPa
 ne facturent en GNF.** PayPal ne connaît pas la devise, et Stripe ne
 l'accepte que d'un compte hors zone.
 
+### Stripe pilote le cycle
+
+[ADR-038](architecture/ADR-038-stripe-pilote-le-cycle.md). Stripe prélève
+chaque mois, relance et résilie ; la base décide de ce que l'organisation
+peut écrire.
+
+| Événement Stripe | Relu chez Stripe | Fonction appelée |
+| --- | --- | --- |
+| `checkout.session.completed` | l'abonnement | `sync_provider_subscription`, qui relie l'abonnement à l'organisation |
+| `invoice.paid`, facture de création | la facture | `settle_subscription_payment`, par la référence `WSN-` |
+| `invoice.paid`, renouvellement | la facture | `record_provider_renewal`, par l'abonnement |
+| `invoice.paid` à zéro (essai reporté) | l'abonnement | `sync_provider_subscription` |
+| `invoice.payment_failed`, `customer.subscription.*` | l'abonnement | `sync_provider_subscription` |
+| `charge.refunded` | le paiement, puis sa facture | `refund_subscription_payment` |
+| `checkout.session.expired` | rien | `fail_subscription_payment` |
+
+* **Sept jours de grâce** (`app.provider_grace()`) : un abonnement piloté
+  reste ouvert sept jours après son échéance, impayé compris. Un abonnement
+  manuel suspend comme avant.
+* **Un seul abonnement à la fois** : `start_subscription_checkout` refuse
+  une intention tant qu'un abonnement du même fournisseur court.
+* **Résilier** se fait dans le portail client (`billing-portal`) ;
+  `request_subscription_cancellation` refuse un abonnement piloté.
+* **Les prix sont hors taxe.** Stripe Tax ajoute la TVA due ; le montant
+  encaissé, TTC, est donc supérieur ou égal au tarif.
+* **Chaque tarif a son prix Stripe**, retrouvé par sa clé
+  `<plan>_<intervalle>_<devise>`. Un écart de montant entre Stripe et
+  `plan_prices` refuse la page de paiement.
+
 ### L'offre a deux prix, parce qu'elle a deux publics
 
-| Devise | Montant mensuel | Réglé par |
+| Devise | Montant mensuel, hors taxe | Réglé par |
 | --- | --- | --- |
-| GNF | 150 000 | Orange Money |
-| EUR | 17 | PayPal, carte bancaire |
+| GNF | 150 000 | Orange Money (masqué) |
+| EUR | 22 | carte bancaire, PayPal (masqué) |
+
+La carte bancaire ne débite que l'euro : une organisation qui compte en
+GNF paie 22 € HT (ADR-038).
 
 Le propriétaire d'une ferme guinéenne vit souvent en Europe : il paie
 l'abonnement, sa famille ou son gérant tient l'exploitation. Sans tarif en
@@ -172,7 +208,7 @@ euros, ce client n'avait aucun moyen de payer.
 **Ce n'est pas une conversion.** Aucun taux n'est appliqué nulle part : ce
 sont deux prix publiés, chacun rond dans sa monnaie, révisés à la main. Un
 prix qui suivrait le change se mettrait à bouger tout seul, et un client
-ayant payé 17 EUR le mois dernier en paierait 18 ce mois-ci sans que
+ayant payé 22 EUR le mois dernier en paierait 23 ce mois-ci sans que
 personne ne l'ait décidé. L'écart avec le cours du jour est assumé : deux
 marchés, deux pouvoirs d'achat.
 

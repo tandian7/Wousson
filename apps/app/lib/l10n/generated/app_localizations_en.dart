@@ -3214,6 +3214,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String billPerMonthExclTax(String price) {
+    return '$price excl. VAT per month';
+  }
+
+  @override
+  String get billManage => 'Manage my subscription';
+
+  @override
+  String get billManageHint =>
+      'Card, invoices, plan changes and cancellation are managed on a secure payment page.';
+
+  @override
+  String get billPortalFailedAction =>
+      'The management page could not be opened.';
+
+  @override
+  String get billPastDue => 'Payment declined';
+
+  @override
+  String billGraceUntil(String date) {
+    return 'Data entry stays open until $date. Update your card to avoid suspension.';
+  }
+
+  @override
+  String get billNotInMobileApp =>
+      'The subscription is not paid in the mobile app.';
+
+  @override
+  String get billInvoice => 'Invoice';
+
+  @override
+  String billTrialUntil(String date) {
+    return 'Trial until $date';
+  }
+
+  @override
   String get billNoneTitle => 'No subscription';
 
   @override
@@ -4017,6 +4053,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get subBannerLockedTellManager =>
       'Your data stays readable. Data entry will resume once your organisation’s supervisor has paid the subscription.';
+
+  @override
+  String get subBannerPastDueTitle => 'The last payment was declined';
+
+  @override
+  String subBannerGracePay(String date) {
+    return 'Data entry stays open until $date. Update your card from the subscription page.';
+  }
+
+  @override
+  String subBannerGraceTellManager(String date) {
+    return 'Data entry stays open until $date. Your organisation’s supervisor needs to update the payment.';
+  }
 
   @override
   String get subBannerSeeSubscription => 'See the subscription';

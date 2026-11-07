@@ -377,7 +377,7 @@ export const PAGES: PageTexts = {
     title: 'Tarifs',
     lead: 'Un seul abonnement, tout compris.',
     planName: 'Wousson',
-    perMonth: 'par mois',
+    perMonth: 'HT par mois',
     includedTitle: 'Ce que l’abonnement comprend',
     included: [
       'Toutes les fonctionnalités',

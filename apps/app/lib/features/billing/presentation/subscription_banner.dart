@@ -17,8 +17,8 @@ import 'billing_providers.dart';
 /// refuse l'ecriture ; ce bandeau evite seulement de l'apprendre au moment
 /// ou une saisie echoue.
 ///
-/// LE RESPONSABLE REGLE, LES AUTRES PREVIENNENT. Le reglement se fait a la
-/// main tant que le paiement en ligne est suspendu : WhatsApp ou un appel.
+/// LE RESPONSABLE REGLE, LES AUTRES PREVIENNENT. En ligne depuis l'ecran
+/// d'abonnement, ou a la main : WhatsApp ou un appel.
 class SubscriptionBanner extends ConsumerWidget {
   const SubscriptionBanner({super.key});
 
@@ -44,6 +44,28 @@ class SubscriptionBanner extends ConsumerWidget {
           title: trial ? l.subBannerTrialOverTitle : l.subBannerLapsedTitle,
           message: canPay ? l.subBannerLockedPay : l.subBannerLockedTellManager,
           action: canPay ? const _ContactActions() : null,
+        ),
+      );
+    }
+
+    // UN IMPAYE PREVIENT AVANT DE SUSPENDRE (ADR-038) : la date dite ici
+    // est celle ou le declencheur commencera a refuser.
+    final grace = state.graceEnd;
+    if (grace != null) {
+      final date = MaterialLocalizations.of(context).formatShortDate(grace);
+      return _Frame(
+        child: WoussonNotification(
+          tone: WoussonNotificationTone.warning,
+          title: l.subBannerPastDueTitle,
+          message: canPay
+              ? l.subBannerGracePay(date)
+              : l.subBannerGraceTellManager(date),
+          action: canPay
+              ? WoussonButton.secondary(
+                  label: l.subBannerSeeSubscription,
+                  onPressed: () => context.go('/subscription'),
+                )
+              : null,
         ),
       );
     }
@@ -101,6 +123,11 @@ class _ContactActions extends StatelessWidget {
       runSpacing: WoussonSpacing.sm,
       children: <Widget>[
         WoussonButton.primary(
+          label: l.subBannerSeeSubscription,
+          icon: Icons.credit_card_outlined,
+          onPressed: () => context.go('/subscription'),
+        ),
+        WoussonButton.secondary(
           label: l.subBannerWhatsapp,
           icon: Icons.chat_outlined,
           onPressed: () => PublisherContact.open(

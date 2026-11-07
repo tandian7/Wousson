@@ -222,7 +222,7 @@ export const PAGES: PageTexts = {
     title: 'Pricing',
     lead: 'One subscription, everything included.',
     planName: 'Wousson',
-    perMonth: 'per month',
+    perMonth: 'excl. VAT, per month',
     includedTitle: 'What the subscription includes',
     included: [
       'Every feature',

@@ -189,6 +189,34 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'moyen de paiement indisponible : %',
     'payment method unavailable: %',
   ),
+  ServerMessage(
+    'Un abonnement est déjà en cours. Gérez-le depuis « Gérer mon abonnement ».',
+    'A subscription is already running. Manage it from “Manage my subscription”.',
+  ),
+  ServerMessage(
+    'Cet abonnement se résilie depuis « Gérer mon abonnement ».',
+    'This subscription is cancelled from “Manage my subscription”.',
+  ),
+  ServerMessage(
+    'Aucun abonnement en ligne à gérer.',
+    'No online subscription to manage.',
+  ),
+  ServerMessage(
+    'facture ou fin de période absente',
+    'invoice or period end missing',
+  ),
+  ServerMessage(
+    'statut d’abonnement inattendu : %',
+    'unexpected subscription status: %',
+  ),
+  ServerMessage(
+    'Le paiement par carte est momentanément indisponible. Réessayez plus tard.',
+    'Card payment is temporarily unavailable. Try again later.',
+  ),
+  ServerMessage(
+    'La page de paiement n’a pas pu être ouverte. Réessayez dans un instant.',
+    'The payment page could not be opened. Try again in a moment.',
+  ),
   ServerMessage('offre inconnue : %', 'unknown plan: %'),
   ServerMessage('organisation inconnue', 'unknown organisation'),
   ServerMessage('organisation introuvable', 'organisation not found'),

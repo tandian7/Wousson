@@ -73,20 +73,20 @@ export async function verifyStripeSignature(
   body: string,
   toleranceSeconds = 300,
 ): Promise<boolean> {
-  const parts = new Map(
-    header.split(',').map((p) => {
-      const i = p.indexOf('=');
-      return [p.slice(0, i).trim(), p.slice(i + 1).trim()];
-    }),
-  );
+  const parts = header.split(',').map((p) => {
+    const i = p.indexOf('=');
+    return [p.slice(0, i).trim(), p.slice(i + 1).trim()] as const;
+  });
 
-  const timestamp = parts.get('t');
-  const v1 = parts.get('v1');
-  if (!timestamp || !v1) return false;
+  const timestamp = parts.find(([cle]) => cle === 't')?.[1];
+  // PLUSIEURS `v1` PENDANT UNE ROTATION DU SECRET : Stripe signe avec
+  // l'ancien et le nouveau. Une seule qui correspond suffit.
+  const signatures = parts.filter(([cle]) => cle === 'v1').map(([, v]) => v);
+  if (!timestamp || signatures.length === 0) return false;
 
   const age = Math.abs(Date.now() / 1000 - Number(timestamp));
   if (!Number.isFinite(age) || age > toleranceSeconds) return false;
 
   const expected = await hmacSha256Hex(secret, `${timestamp}.${body}`);
-  return equalsConstantTime(expected, v1);
+  return signatures.some((v1) => equalsConstantTime(expected, v1));
 }

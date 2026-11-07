@@ -3235,6 +3235,42 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String billPerMonthExclTax(String price) {
+    return '$price HT par mois';
+  }
+
+  @override
+  String get billManage => 'Gérer mon abonnement';
+
+  @override
+  String get billManageHint =>
+      'Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.';
+
+  @override
+  String get billPortalFailedAction =>
+      'La page de gestion n’a pas pu être ouverte.';
+
+  @override
+  String get billPastDue => 'Paiement refusé';
+
+  @override
+  String billGraceUntil(String date) {
+    return 'La saisie reste ouverte jusqu’au $date. Mettez à jour votre carte pour éviter la suspension.';
+  }
+
+  @override
+  String get billNotInMobileApp =>
+      'Le règlement de l’abonnement ne se fait pas dans l’application mobile.';
+
+  @override
+  String get billInvoice => 'Facture';
+
+  @override
+  String billTrialUntil(String date) {
+    return 'Essai jusqu’au $date';
+  }
+
+  @override
   String get billNoneTitle => 'Aucun abonnement';
 
   @override
@@ -4043,6 +4079,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get subBannerLockedTellManager =>
       'Vos données restent consultables. La saisie reprendra quand le responsable de votre organisation aura réglé l’abonnement.';
+
+  @override
+  String get subBannerPastDueTitle => 'Le dernier paiement a été refusé';
+
+  @override
+  String subBannerGracePay(String date) {
+    return 'La saisie reste ouverte jusqu’au $date. Mettez à jour votre carte depuis l’abonnement.';
+  }
+
+  @override
+  String subBannerGraceTellManager(String date) {
+    return 'La saisie reste ouverte jusqu’au $date. Le responsable de votre organisation doit mettre à jour le paiement.';
+  }
 
   @override
   String get subBannerSeeSubscription => 'Voir l’abonnement';

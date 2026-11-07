@@ -5708,6 +5708,60 @@ abstract class AppLocalizations {
   /// **'{method}, {price}'**
   String billMethodPrice(String method, String price);
 
+  /// No description provided for @billPerMonthExclTax.
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} HT par mois'**
+  String billPerMonthExclTax(String price);
+
+  /// No description provided for @billManage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gérer mon abonnement'**
+  String get billManage;
+
+  /// No description provided for @billManageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.'**
+  String get billManageHint;
+
+  /// No description provided for @billPortalFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La page de gestion n’a pas pu être ouverte.'**
+  String get billPortalFailedAction;
+
+  /// No description provided for @billPastDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement refusé'**
+  String get billPastDue;
+
+  /// No description provided for @billGraceUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'La saisie reste ouverte jusqu’au {date}. Mettez à jour votre carte pour éviter la suspension.'**
+  String billGraceUntil(String date);
+
+  /// No description provided for @billNotInMobileApp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le règlement de l’abonnement ne se fait pas dans l’application mobile.'**
+  String get billNotInMobileApp;
+
+  /// No description provided for @billInvoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Facture'**
+  String get billInvoice;
+
+  /// No description provided for @billTrialUntil.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai jusqu’au {date}'**
+  String billTrialUntil(String date);
+
   /// No description provided for @billNoneTitle.
   ///
   /// In fr, this message translates to:
@@ -7123,6 +7177,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vos données restent consultables. La saisie reprendra quand le responsable de votre organisation aura réglé l’abonnement.'**
   String get subBannerLockedTellManager;
+
+  /// No description provided for @subBannerPastDueTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le dernier paiement a été refusé'**
+  String get subBannerPastDueTitle;
+
+  /// No description provided for @subBannerGracePay.
+  ///
+  /// In fr, this message translates to:
+  /// **'La saisie reste ouverte jusqu’au {date}. Mettez à jour votre carte depuis l’abonnement.'**
+  String subBannerGracePay(String date);
+
+  /// No description provided for @subBannerGraceTellManager.
+  ///
+  /// In fr, this message translates to:
+  /// **'La saisie reste ouverte jusqu’au {date}. Le responsable de votre organisation doit mettre à jour le paiement.'**
+  String subBannerGraceTellManager(String date);
 
   /// No description provided for @subBannerSeeSubscription.
   ///

@@ -103,49 +103,107 @@ export async function handleWebhook(
     }
   }
 
-  if (!evenement.reference) {
-    // SIGNE MAIS SANS REFERENCE. Rien ne designe l'organisation : on
-    // repond 200 pour que le fournisseur cesse de reessayer, et la trace
-    // reste dans les journaux.
+  // La relecture peut conclure qu'il n'y a rien a ecrire : un abonnement
+  // encore incomplet, une facture hors abonnement.
+  if (evenement.outcome === 'ignored') {
+    console.log(`[${provider.code}] ignore : ${evenement.reason ?? 'apres relecture'}`);
+    return json({ ok: true, ignored: true });
+  }
+
+  if (
+    !evenement.reference && !evenement.providerSubscriptionId &&
+    !evenement.providerPaymentId
+  ) {
+    // SIGNE MAIS SANS RIEN QUI DESIGNE L'ORGANISATION. On repond 200 pour
+    // que le fournisseur cesse de reessayer, et la trace reste dans les
+    // journaux.
     console.error(`[${provider.code}] evenement signe sans reference`);
     return json({ ok: true, ignored: true, reason: 'sans reference' });
   }
 
   // --- 3. Le verbe neutre ----------------------------------------------
   //
-  // AUCUN NOM DE FOURNISSEUR NE PASSE CETTE LIGNE. La fonction SQL recoit
-  // cinq valeurs et ne sait pas d'ou elles viennent.
+  // AUCUN NOM DE FOURNISSEUR NE PASSE CETTE LIGNE. Les fonctions SQL
+  // recoivent des valeurs et ne savent pas d'ou elles viennent.
   const client = serviceClient();
-  const commun = {
-    p_provider: provider.code,
-    p_provider_event_id: evenement.eventId,
-    p_reference: evenement.reference,
-    p_payload: { source: provider.code, outcome: evenement.outcome },
+  const evenementId = evenement.eventId;
+  const payload = {
+    source: provider.code,
+    outcome: evenement.outcome,
+    ...(evenement.invoiceUrl ? { invoice_url: evenement.invoiceUrl } : {}),
   };
 
   let resultat;
   switch (evenement.outcome) {
     case 'succeeded':
-      resultat = await client.rpc('settle_subscription_payment', {
-        ...commun,
-        p_provider_payment_id: evenement.providerPaymentId,
-        p_amount: evenement.amount,
-        p_currency: evenement.currency,
-      });
+      if (evenement.reference) {
+        resultat = await client.rpc('settle_subscription_payment', {
+          p_provider: provider.code,
+          p_provider_event_id: evenementId,
+          p_reference: evenement.reference,
+          p_provider_payment_id: evenement.providerPaymentId,
+          p_amount: evenement.amount,
+          p_currency: evenement.currency,
+          p_payload: payload,
+          p_period_end: evenement.periodEnd ?? null,
+          p_provider_subscription_id: evenement.providerSubscriptionId ?? null,
+        });
+      } else if (evenement.providerSubscriptionId) {
+        // Un renouvellement : la facture n'a pas de reference, l'abonnement
+        // designe l'organisation.
+        resultat = await client.rpc('record_provider_renewal', {
+          p_provider: provider.code,
+          p_provider_event_id: evenementId,
+          p_provider_subscription_id: evenement.providerSubscriptionId,
+          p_provider_payment_id: evenement.providerPaymentId,
+          p_amount: evenement.amount,
+          p_currency: evenement.currency,
+          p_period_end: evenement.periodEnd ?? null,
+          p_payload: payload,
+        });
+      } else {
+        console.error(`[${provider.code}] paiement sans reference ni abonnement`);
+        return json({ ok: true, ignored: true, reason: 'sans reference' });
+      }
       break;
 
     case 'refunded':
       resultat = await client.rpc('refund_subscription_payment', {
-        ...commun,
+        p_provider: provider.code,
+        p_provider_event_id: evenementId,
+        p_reference: evenement.reference,
         p_amount: evenement.amount,
+        p_payload: payload,
+        p_provider_payment_id: evenement.providerPaymentId,
+      });
+      break;
+
+    case 'subscription':
+      resultat = await client.rpc('sync_provider_subscription', {
+        p_provider: provider.code,
+        p_provider_event_id: evenementId,
+        p_provider_subscription_id: evenement.providerSubscriptionId,
+        p_status: evenement.subscriptionStatus,
+        p_reference: evenement.reference,
+        p_provider_customer_id: evenement.providerCustomerId ?? null,
+        p_cancel_at_period_end: evenement.cancelAtPeriodEnd ?? false,
+        p_cancelled_at: evenement.cancelledAt ?? null,
+        p_plan_code: evenement.planCode ?? null,
+        p_payload: payload,
       });
       break;
 
     default:
+      if (!evenement.reference) {
+        return json({ ok: true, ignored: true, reason: 'sans reference' });
+      }
       resultat = await client.rpc('fail_subscription_payment', {
-        ...commun,
+        p_provider: provider.code,
+        p_provider_event_id: evenementId,
+        p_reference: evenement.reference,
         p_status: evenement.outcome,
         p_reason: evenement.reason ?? null,
+        p_payload: payload,
       });
   }
 
@@ -164,7 +222,8 @@ export async function handleWebhook(
   const applique = (resultat.data as { applied?: boolean } | null)?.applied ??
     false;
   console.log(
-    `[${provider.code}] ${evenement.outcome} ${evenement.reference} -> ` +
+    `[${provider.code}] ${evenement.outcome} ` +
+      `${evenement.reference ?? evenement.providerSubscriptionId ?? evenement.providerPaymentId} -> ` +
       `applique=${applique}`,
   );
 

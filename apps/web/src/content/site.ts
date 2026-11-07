@@ -126,7 +126,7 @@ export const WHATSAPP_URL = whatsappUrl(
  * le montant que le serveur réclame. Le site ne publie que l’euro.
  */
 export const PRICE = {
-  eur: '17 €',
+  eur: '22 €',
   trialDays: 14,
 } as const;
 
