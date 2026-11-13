@@ -4560,4 +4560,88 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get finFeedCancelExplanation =>
       'The expense stays in the journal, cancelled. Stock gives back what the purchase brought in, which is refused if the feed has already been used. A cancellation happens once and cannot be undone.';
+
+  @override
+  String get delTitle => 'Delete the organisation';
+
+  @override
+  String get delExplain =>
+      'All farms and all records of the organisation will be erased, with no way back.';
+
+  @override
+  String delExplainDelay(int days) {
+    return 'After your request, you have $days days to cancel it.';
+  }
+
+  @override
+  String get delAction => 'Request deletion';
+
+  @override
+  String get delPasswordPrompt => 'Enter your password to confirm the request.';
+
+  @override
+  String get delPassword => 'Password';
+
+  @override
+  String get delConfirm => 'Confirm the request';
+
+  @override
+  String get delPasswordWrong => 'Incorrect password.';
+
+  @override
+  String delPending(String date) {
+    return 'Deletion has been requested. The organisation will be erased from $date.';
+  }
+
+  @override
+  String get delCancelAction => 'Cancel the request';
+
+  @override
+  String get delCancelled => 'The deletion request has been cancelled.';
+
+  @override
+  String get delStatusFailedAction =>
+      'The state of the request could not be read.';
+
+  @override
+  String get delRequestFailedAction => 'The request could not be sent.';
+
+  @override
+  String get delCancelFailedAction => 'The cancellation failed.';
+
+  @override
+  String get delBannerTitle => 'Deletion of the organisation requested';
+
+  @override
+  String delBannerManager(String date) {
+    return 'All data will be erased from $date. You can still cancel.';
+  }
+
+  @override
+  String delBannerMember(String date) {
+    return 'All data will be erased from $date. Only the supervisor can cancel.';
+  }
+
+  @override
+  String get delBannerSee => 'See the request';
+
+  @override
+  String get accDeleteTitle => 'Delete my account';
+
+  @override
+  String get accDeleteExplain =>
+      'You leave the organisation, and your address, password, phone and photo are erased at once, with no way back. Your name stays on the records you entered.';
+
+  @override
+  String get accDeleteAction => 'Delete my account';
+
+  @override
+  String get accDeletePasswordPrompt =>
+      'Enter your password to delete your account.';
+
+  @override
+  String get accDeleteConfirm => 'Delete permanently';
+
+  @override
+  String get accDeleteFailedAction => 'The account could not be deleted.';
 }

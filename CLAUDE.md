@@ -159,6 +159,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-036](docs/architecture/ADR-036-l-achat-d-aliment-entre-en-stock.md) | L’achat d’aliment entre en stock par sa dépense, dans une transaction. Un mouvement se corrige ou s’annule par un mouvement lié, jamais en s’effaçant |
 | [ADR-037](docs/architecture/ADR-037-un-arrivage-se-corrige-s-annule-s-efface.md) | Un arrivage se modifie, s’annule (barré, hors calculs) ou s’efface. La mise en place se modifie seulement. PostgreSQL refuse tout geste qui fait passer l’effectif sous zéro |
 | [ADR-038](docs/architecture/ADR-038-stripe-pilote-le-cycle.md) | Stripe prélève, relance et résilie ; seule une facture payée avance la période. Sept jours de grâce, résiliation par le portail, paiement sur le Web seulement |
+| [ADR-039](docs/architecture/ADR-039-le-compte-se-supprime-depuis-l-application.md) | Un membre ferme son compte depuis l’application : le nom reste sur ses saisies, le reste part. Une organisation supprimée à la demande emporte ses comptes |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 

@@ -74,6 +74,8 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 | --- | :-: | :-: | :-: |
 | Administrer Wousson | oui | non | non |
 | Organisations | oui | non | non |
+| Demander la suppression de l'organisation, l'annuler | exécute après 30 jours | **oui** | non |
+| Fermer son propre compte | non | **oui**, sauf le dernier responsable | **oui** |
 | Fermes | oui | **oui** | consultation |
 | Utilisateurs | oui | **oui** | non |
 | Indicateurs de la ferme | non | **oui** | non |

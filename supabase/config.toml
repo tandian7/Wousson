@@ -188,6 +188,8 @@ verify_jwt = false
 
 # `request-email-change` garde le defaut, `verify_jwt = true` : celui qui
 # demande le changement est connecte, par definition. Rien a declarer ici.
+# `request-organization-deletion` et `delete-account` aussi, pour la meme
+# raison.
 
 
 # =====================================================================

@@ -18,7 +18,10 @@ import '../features/onboarding/data/signup_repository.dart';
 import '../features/overview/data/home_layout_repository.dart';
 import '../features/production/data/collections_repository.dart';
 import '../features/production/data/production_live_feed.dart';
+import '../features/profile/data/account_deletion_repository.dart';
+import '../features/profile/data/organization_deletion_repository.dart';
 import '../features/profile/data/profile_repository.dart';
+import '../features/profile/domain/deletion_request.dart';
 import '../features/profile/domain/user_profile.dart';
 
 /// Graphe de dependances de l'application.
@@ -86,6 +89,25 @@ final operationalSettingsRepositoryProvider =
 final currencyLockedProvider = FutureProvider.autoDispose<bool>((ref) {
   ref.watch(userContextProvider);
   return ref.watch(operationalSettingsRepositoryProvider).currencyLocked();
+});
+
+final accountDeletionRepositoryProvider = Provider<AccountDeletionRepository>((
+  ref,
+) {
+  return AccountDeletionRepository(ref.watch(supabaseClientProvider));
+});
+
+final organizationDeletionRepositoryProvider =
+    Provider<OrganizationDeletionRepository>((ref) {
+      return OrganizationDeletionRepository(ref.watch(supabaseClientProvider));
+    });
+
+/// La demande de suppression de l'organisation, pour le bandeau et le
+/// reglage (ADR-026). `null` hors d'une organisation : il n'y a rien a lire.
+final deletionRequestProvider = FutureProvider<DeletionRequest?>((ref) async {
+  final context = await ref.watch(userContextProvider.future);
+  if (!context.isOrganizationMember) return null;
+  return ref.watch(organizationDeletionRepositoryProvider).status();
 });
 
 /// Profil du compte connecte, recharge a chaque changement de session.

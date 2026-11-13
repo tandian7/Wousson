@@ -2713,5 +2713,57 @@
       }
     }
   },
-  "finFeedCancelExplanation": "La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas."
+  "finFeedCancelExplanation": "La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas.",
+  "delTitle": "Supprimer l’organisation",
+  "delExplain": "Toutes les fermes et toutes les saisies de l’organisation seront effacées, sans retour possible.",
+  "delExplainDelay": "Après votre demande, vous gardez {days} jours pour l’annuler.",
+  "@delExplainDelay": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "delAction": "Demander la suppression",
+  "delPasswordPrompt": "Saisissez votre mot de passe pour confirmer la demande.",
+  "delPassword": "Mot de passe",
+  "delConfirm": "Confirmer la demande",
+  "delPasswordWrong": "Mot de passe incorrect.",
+  "delPending": "La suppression est demandée. L’organisation sera effacée à partir du {date}.",
+  "@delPending": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "delCancelAction": "Annuler la demande",
+  "delCancelled": "La demande de suppression est annulée.",
+  "delStatusFailedAction": "L’état de la demande n’a pas pu être lu.",
+  "delRequestFailedAction": "La demande n’a pas pu être envoyée.",
+  "delCancelFailedAction": "L’annulation a échoué.",
+  "delBannerTitle": "Suppression de l’organisation demandée",
+  "delBannerManager": "Toutes les données seront effacées à partir du {date}. Vous pouvez encore annuler.",
+  "@delBannerManager": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "delBannerMember": "Toutes les données seront effacées à partir du {date}. Seul le responsable peut annuler.",
+  "@delBannerMember": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "delBannerSee": "Voir la demande",
+  "accDeleteTitle": "Supprimer mon compte",
+  "accDeleteExplain": "Vous quittez l’organisation, et votre adresse, votre mot de passe, votre téléphone et votre photo sont effacés tout de suite, sans retour possible. Votre nom reste sur les saisies que vous avez faites.",
+  "accDeleteAction": "Supprimer mon compte",
+  "accDeletePasswordPrompt": "Saisissez votre mot de passe pour supprimer votre compte.",
+  "accDeleteConfirm": "Supprimer définitivement",
+  "accDeleteFailedAction": "Le compte n’a pas pu être supprimé."
 }

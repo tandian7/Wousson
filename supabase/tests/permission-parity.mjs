@@ -33,6 +33,8 @@ const WITHOUT_PROBE = {
     "agregation cote interface, construite a partir de tables deja sondees",
   'reports.read':
     "agregation cote interface, construite a partir de tables deja sondees",
+  'profile.delete':
+    "operation serveur : close_account n'est ouverte qu'a service_role, mot de passe verifie par la fonction Edge",
   'billing.manage':
     "operation serveur : subscriptions n'a aucune policy d'ecriture, par conception",
 };
@@ -63,6 +65,13 @@ function buildProbes() {
     'organizations.settings': {
       kind: 'write',
       sql: 'select public.set_operational_settings(30)',
+      params: [],
+    },
+    // L'annulation est la sonde : c'est le seul des deux gestes que le
+    // client appelle lui-meme, et sans demande en cours elle ne change rien.
+    'organizations.delete': {
+      kind: 'write',
+      sql: 'select public.cancel_organization_deletion()',
       params: [],
     },
     'farms.read': {

@@ -10,6 +10,7 @@ import '../../../../core/money/currency.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_loader.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
+import 'deletion_section.dart';
 import 'settings_shared.dart';
 
 /// Comment l'organisation travaille.
@@ -116,6 +117,8 @@ class _OperationsPanelState extends ConsumerState<OperationsPanel> {
           loading: _saving,
           onPressed: _saving ? null : _save,
         ),
+
+        const DeletionSection(),
       ],
     );
   }

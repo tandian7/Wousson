@@ -193,6 +193,7 @@ void main() {
         Permissions.invitationsManage,
         Permissions.financeClose,
         Permissions.organizationsSettings,
+        Permissions.organizationsDelete,
         Permissions.billingPay,
       };
       for (final duty in MemberDuty.values) {
