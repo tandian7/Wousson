@@ -1,6 +1,6 @@
 # ADR-039 : Le compte se supprime depuis l’application
 
-**Statut** : proposée
+**Statut** : acceptée
 **Date** : 2026-11-13
 **Complète** : [ADR-026](ADR-026-ce-que-voit-l-equipe-wousson.md)
 **Liée à** : [ADR-014](ADR-014-reinitialisation-sans-session.md), [ADR-017](ADR-017-changement-d-adresse-sans-session.md), [ADR-023](ADR-023-inscription-en-libre-service.md)
