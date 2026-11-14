@@ -6,6 +6,7 @@ import '../../core/i18n/l10n.dart';
 import '../../features/billing/presentation/subscription_banner.dart';
 import '../../features/farms/presentation/farm_selector.dart';
 import '../../features/notifications/presentation/notifications_screen.dart';
+import '../../features/profile/presentation/deletion_banner.dart';
 import '../../shared/widgets/brand/wousson_logo.dart';
 import '../providers.dart';
 import '../theme/wousson_colors.dart';
@@ -95,6 +96,7 @@ class AppShell extends ConsumerWidget {
     final framed = Column(
       children: <Widget>[
         const SubscriptionBanner(),
+        const DeletionBanner(),
         Expanded(child: child),
       ],
     );

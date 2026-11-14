@@ -458,7 +458,16 @@ supabase functions deploy confirm-email-change
 supabase functions deploy invite-user
 supabase functions deploy request-signup
 supabase functions deploy confirm-signup
+supabase functions deploy request-organization-deletion
+supabase functions deploy delete-account
 ```
+
+`request-organization-deletion` vérifie le mot de passe du responsable
+avant de poser la demande de suppression (ADR-026) ; `delete-account`
+ferme le compte de celui qui l’appelle (ADR-039). Sans elles, les deux
+réglages répondent par une erreur ; rien n’est posé ni effacé. Elles se
+déploient **après** les migrations `la_suppression_se_demande` et
+`un_membre_ferme_son_compte`.
 
 **Elles vont par paires.** `request-password-reset` demande le courriel,
 `reset-password` change le mot de passe ; `request-email-change` demande le
@@ -629,6 +638,61 @@ fin du job.
 **Un retrait se fait en deux temps.** L'application publiée lit encore ce
 qu'on retire : on enlève d'abord ce qu'elle sait ignorer, on publie la
 nouvelle application, puis on retire le reste (ADR-031).
+
+## 7 bis. Publier sur Google Play et l'App Store
+
+**Une seule base de code, deux magasins.** L'identifiant est
+`com.wousson.wousson` des deux côtés ; la version vient de `pubspec.yaml`
+(`1.0.0+3` : le nombre après le `+` doit augmenter à chaque envoi).
+
+### Android : la clé de publication vit hors du dépôt
+
+Google Play refuse un paquet signé avec la clé de debug.
+`android/app/build.gradle.kts` lit `android/key.properties` quand il
+existe ; ce fichier et le `.jks` qu'il désigne sont ignorés par git, et
+doivent le rester.
+
+```bash
+keytool -genkey -v -keystore wousson-upload.jks -keyalg RSA -keysize 2048   -validity 10000 -alias upload
+```
+
+```properties
+# apps/app/android/key.properties
+storeFile=C:/chemin/hors/du/depot/wousson-upload.jks
+storePassword=...
+keyPassword=...
+keyAlias=upload
+```
+
+**Perdre ce fichier, c'est ne plus pouvoir publier de mise à jour** sans
+passer par le support de Google. Il se garde à deux endroits, hors du dépôt.
+
+```bash
+cd apps/app
+flutter build appbundle --release   --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...
+```
+
+Sans `key.properties`, ce build aboutit quand même, signé en debug : il se
+lance sur un téléphone, et Google Play le refuse à l'envoi.
+
+### iOS : il faut un Mac
+
+Xcode ne tourne que sur macOS. Le build se fait sur un Mac, un Mac loué, ou
+un service de build ; pas sur la CI du dépôt, qui devrait alors porter les
+certificats en secrets (voir « Secrets et variables GitHub »).
+
+### Ce que les deux magasins vérifient
+
+* **Le compte se supprime depuis l'application.** Paramètres, Sécurité,
+  « Supprimer mon compte » (ADR-039) ; et pour le dernier responsable,
+  Paramètres, Exploitation, « Supprimer l’organisation » (ADR-026), qui
+  emporte les comptes à l’échéance. La fiche Google Play demande en plus
+  une adresse Web qui explique la démarche.
+* **Aucun paiement dans l'application.** L'écran Abonnement n'affiche, hors
+  du Web, ni bouton ni lien de paiement (ADR-038).
+* **Un compte d'essai pour le relecteur**, avec des données, et son mot de
+  passe dans la fiche de soumission.
+* **La politique de confidentialité**, par son adresse sur le site public.
 
 ## 8. Ce qui reste ouvert
 

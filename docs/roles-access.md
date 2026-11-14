@@ -74,6 +74,8 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 | --- | :-: | :-: | :-: |
 | Administrer Wousson | oui | non | non |
 | Organisations | oui | non | non |
+| Demander la suppression de l'organisation, l'annuler | exécute après 30 jours | **oui** | non |
+| Fermer son propre compte | non | **oui**, sauf le dernier responsable | **oui** |
 | Fermes | oui | **oui** | consultation |
 | Utilisateurs | oui | **oui** | non |
 | Indicateurs de la ferme | non | **oui** | non |
@@ -313,7 +315,7 @@ d'ouverture, le dernier est toujours Compte.
 
 | Rôle | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| platform_admin | Clients | Paiement | Support | Compte | |
+| platform_admin | Pilotage | Clients | Fermes | Paiement | Compte |
 | farm_manager | Effectif | Finances | Production | Compte | |
 | farm_operator | Collecte | Stocks | Ventes | Dépenses | Compte |
 
@@ -322,7 +324,7 @@ fiche Compte :
 
 | Rôle | Autres fonctionnalités |
 | --- | --- |
-| platform_admin | Fermes · Utilisateurs et invitations |
+| platform_admin | Support |
 | farm_manager | Arrivages · Mouvements · Créances · Bilan mensuel · Fermes · Utilisateurs et invitations |
 | farm_operator | Effectif · Arrivages · Mouvements · Historique · Mortalités · Aliment · Créances |
 

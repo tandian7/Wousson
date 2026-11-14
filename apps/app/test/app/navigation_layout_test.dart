@@ -65,9 +65,14 @@ void main() {
     });
 
     test('platform_admin : 5 onglets', () {
-      // Clients, Fermes, Support, Paiement, Compte : ses quatre
-      // responsabilites, plus le repere commun.
+      // Pilotage, Clients, Fermes, Paiement, Compte. Le Support a quitte
+      // la barre, pas la console (ADR-040).
       expect(tabsFor(platformAccess), hasLength(5));
+      expect(homePathFor(platformAccess), '/platform/dashboard');
+      expect(
+        extrasFor(platformAccess).map((t) => t.path),
+        contains('/support'),
+      );
     });
 
     test('jamais plus de cinq, une barre de téléphone n’en tient pas plus', () {
@@ -454,6 +459,7 @@ void main() {
           // Ses quatre responsabilites, plus le repere commun. Ni `/users`
           // ni `/farms` : ce sont les ecrans d'une organisation, et il
           // n'appartient a aucune (ADR-004).
+          '/platform/dashboard',
           '/organizations', '/platform/farms', '/support', '/subscriptions',
           '/account',
         ],

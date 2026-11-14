@@ -60,6 +60,19 @@ class FakeNotificationsRepository implements NotificationsRepository {
     return ids.isEmpty ? items.length : ids.length;
   }
 
+  final List<List<String>> dismissed = <List<String>>[];
+
+  /// Simule un réseau tombé au moment de supprimer.
+  bool dismissThrows = false;
+
+  @override
+  Future<int> dismiss(List<String> ids) async {
+    if (dismissThrows) throw StateError('serveur injoignable');
+    dismissed.add(ids);
+    items = items.where((item) => !ids.contains(item.id)).toList();
+    return ids.length;
+  }
+
   @override
   Future<List<NotificationPreference>> preferences() async => prefs;
 
@@ -246,6 +259,61 @@ void main() {
       expect(repository.marked, <List<String>>[
         <String>['n1'],
       ]);
+    });
+
+    testWidgets('une alerte se supprime, lue ou non', (tester) async {
+      final repository = FakeNotificationsRepository(
+        items: <AppNotification>[
+          _alert(
+            id: 'n1',
+            kind: NotificationKind.inventoryLow,
+            title: 'Stock bas',
+          ),
+          _alert(
+            id: 'n2',
+            kind: NotificationKind.collectionMissing,
+            title: 'Collecte non saisie',
+            read: true,
+          ),
+        ],
+      );
+      await pump(tester, repository);
+
+      expect(find.byTooltip('Supprimer'), findsNWidgets(2));
+
+      await tester.tap(find.byTooltip('Supprimer').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Supprimer').first);
+      await tester.pumpAndSettle();
+
+      expect(repository.dismissed, <List<String>>[
+        <String>['n1'],
+        <String>['n2'],
+      ]);
+      // Supprimer n'est pas marquer : aucun appel de lecture n'est parti.
+      expect(repository.marked, isEmpty);
+      expect(find.text('Rien à signaler'), findsOneWidget);
+    });
+
+    testWidgets('réseau tombé : l’alerte reste, et l’écran le dit', (
+      tester,
+    ) async {
+      final repository = FakeNotificationsRepository(
+        items: <AppNotification>[
+          _alert(
+            id: 'n1',
+            kind: NotificationKind.inventoryLow,
+            title: 'Stock bas',
+          ),
+        ],
+      )..dismissThrows = true;
+      await pump(tester, repository);
+
+      await tester.tap(find.byTooltip('Supprimer'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Stock bas'), findsOneWidget);
+      expect(find.textContaining('n’a pas pu être supprimée'), findsOneWidget);
     });
 
     testWidgets('rien n’est marque lu à la simple ouverture', (tester) async {

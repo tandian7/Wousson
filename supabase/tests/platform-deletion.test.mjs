@@ -223,6 +223,21 @@ export async function run(client) {
     'sans contenu, la cascade ne serait pas eprouvee',
   );
 
+  // Une organisation qui a saisi ne s'efface qu'a la demande de son
+  // responsable, delai echu (ADR-026). Le parcours est eprouve dans
+  // `suppression-demandee.test.mjs` ; ici on ne pose que la condition.
+  await client.query('select public.request_organization_deletion($1)', [
+    ids.bManager,
+  ]);
+  await client.query(`select set_config('wousson.deletion_request', 'on', true)`);
+  await client.query(
+    `update public.organizations
+        set deletion_requested_at = now() - interval '31 days'
+      where id = $1`,
+    [ids.orgB],
+  );
+  await client.query(`select set_config('wousson.deletion_request', 'off', true)`);
+
   await asUser(client, ids.platform, async () => {
     const done = await callOrCode(
       client,
@@ -247,17 +262,17 @@ export async function run(client) {
     expectEqual(`plus rien sous l organisation : ${key}`, Number(value), 0);
   }
 
-  // LES COMPTES NE SONT PAS SUPPRIMES. Seule l'appartenance disparait : la
-  // personne peut etre reinvitee ailleurs, et ses saisies passees dans
-  // d'autres organisations restent attribuables.
+  // UNE SUPPRESSION DEMANDEE EMPORTE LES COMPTES (ADR-039) : il ne reste
+  // aucune saisie a leur attribuer, et le magasin d'applications exige
+  // que le compte disparaisse avec le reste.
   const account = await client.query(
     'select count(*) as n from auth.users where id = $1',
     [ids.bManager],
   );
   expectEqual(
-    'le compte du responsable existe toujours',
+    'le compte du responsable est supprime avec elle',
     Number(account.rows[0].n),
-    1,
+    0,
   );
 
   // ===================================================================

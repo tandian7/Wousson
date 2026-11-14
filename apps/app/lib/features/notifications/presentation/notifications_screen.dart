@@ -158,9 +158,30 @@ class _Card extends ConsumerWidget {
               ),
             ),
           ],
+          IconButton(
+            tooltip: context.l10n.notifDelete,
+            icon: const Icon(Icons.delete_outline),
+            color: WoussonColors.textMuted,
+            onPressed: () => _dismiss(context, ref),
+          ),
         ],
       ),
     );
+  }
+
+  /// La ligne ne quitte l'écran qu'une fois le serveur d'accord : un échec
+  /// se dit, et l'alerte reste.
+  Future<void> _dismiss(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.notifDeleteFailed;
+    try {
+      await ref.read(notificationsRepositoryProvider).dismiss(<String>[
+        notification.id,
+      ]);
+      ref.invalidate(notificationsProvider);
+    } on Object {
+      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+    }
   }
 }
 

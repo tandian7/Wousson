@@ -21,6 +21,9 @@ abstract interface class NotificationsRepository {
   /// Marque lues les alertes designees, ou toutes si la liste est vide.
   Future<int> markRead({List<String> ids = const <String>[]});
 
+  /// Supprime de la boîte les alertes désignées, lues ou non (ADR-041).
+  Future<int> dismiss(List<String> ids);
+
   Future<List<NotificationPreference>> preferences();
 
   Future<void> setPreference({
@@ -63,6 +66,15 @@ class SupabaseNotificationsRepository implements NotificationsRepository {
     final result = await _client.rpc<dynamic>(
       'mark_notifications_read',
       params: <String, dynamic>{'p_ids': ids.isEmpty ? null : ids},
+    );
+    return (result as num?)?.toInt() ?? 0;
+  }
+
+  @override
+  Future<int> dismiss(List<String> ids) async {
+    final result = await _client.rpc<dynamic>(
+      'dismiss_notifications',
+      params: <String, dynamic>{'p_ids': ids},
     );
     return (result as num?)?.toInt() ?? 0;
   }

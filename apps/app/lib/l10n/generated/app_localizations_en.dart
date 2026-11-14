@@ -4560,4 +4560,227 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get finFeedCancelExplanation =>
       'The expense stays in the journal, cancelled. Stock gives back what the purchase brought in, which is refused if the feed has already been used. A cancellation happens once and cannot be undone.';
+
+  @override
+  String get delTitle => 'Delete the organisation';
+
+  @override
+  String get delExplain =>
+      'All farms and all records of the organisation will be erased, with no way back.';
+
+  @override
+  String delExplainDelay(int days) {
+    return 'After your request, you have $days days to cancel it.';
+  }
+
+  @override
+  String get delAction => 'Request deletion';
+
+  @override
+  String get delPasswordPrompt => 'Enter your password to confirm the request.';
+
+  @override
+  String get delPassword => 'Password';
+
+  @override
+  String get delConfirm => 'Confirm the request';
+
+  @override
+  String get delPasswordWrong => 'Incorrect password.';
+
+  @override
+  String delPending(String date) {
+    return 'Deletion has been requested. The organisation will be erased from $date.';
+  }
+
+  @override
+  String get delCancelAction => 'Cancel the request';
+
+  @override
+  String get delCancelled => 'The deletion request has been cancelled.';
+
+  @override
+  String get delStatusFailedAction =>
+      'The state of the request could not be read.';
+
+  @override
+  String get delRequestFailedAction => 'The request could not be sent.';
+
+  @override
+  String get delCancelFailedAction => 'The cancellation failed.';
+
+  @override
+  String get delBannerTitle => 'Deletion of the organisation requested';
+
+  @override
+  String delBannerManager(String date) {
+    return 'All data will be erased from $date. You can still cancel.';
+  }
+
+  @override
+  String delBannerMember(String date) {
+    return 'All data will be erased from $date. Only the supervisor can cancel.';
+  }
+
+  @override
+  String get delBannerSee => 'See the request';
+
+  @override
+  String get accDeleteTitle => 'Delete my account';
+
+  @override
+  String get accDeleteExplain =>
+      'You leave the organisation, and your address, password, phone and photo are erased at once, with no way back. Your name stays on the records you entered.';
+
+  @override
+  String get accDeleteAction => 'Delete my account';
+
+  @override
+  String get accDeletePasswordPrompt =>
+      'Enter your password to delete your account.';
+
+  @override
+  String get accDeleteConfirm => 'Delete permanently';
+
+  @override
+  String get accDeleteFailedAction => 'The account could not be deleted.';
+
+  @override
+  String get navSteering => 'Dashboard';
+
+  @override
+  String get navDashboard => 'Dashboard';
+
+  @override
+  String get notifDelete => 'Delete';
+
+  @override
+  String get notifDeleteFailed =>
+      'The alert could not be deleted. Check your connection, then try again.';
+
+  @override
+  String get dashLoading => 'Loading the dashboard';
+
+  @override
+  String get dashUnavailableTitle => 'Dashboard unavailable';
+
+  @override
+  String get dashCustomers => 'Customers';
+
+  @override
+  String get dashCustomersTotal => 'Client accounts';
+
+  @override
+  String get dashNew30d => 'New in 30 days';
+
+  @override
+  String dashPrevious30d(int count) {
+    return '$count in the previous 30 days.';
+  }
+
+  @override
+  String get dashActivated => 'Activated';
+
+  @override
+  String get dashActive7d => 'Active in 7 days';
+
+  @override
+  String get dashActive30d => 'Active in 30 days';
+
+  @override
+  String get dashPaying => 'Paying';
+
+  @override
+  String get dashFarms => 'Open farms';
+
+  @override
+  String get dashMembers => 'Active members';
+
+  @override
+  String get dashCustomersNote =>
+      'Activated: a first collection recorded. Active: at least one entry in the period.';
+
+  @override
+  String get dashSubscriptions => 'Subscriptions';
+
+  @override
+  String get dashTrialing => 'On trial';
+
+  @override
+  String get dashSubActive => 'Active';
+
+  @override
+  String get dashPastDue => 'Past due';
+
+  @override
+  String get dashLocked => 'Read-only';
+
+  @override
+  String get dashTrialsEnding => 'Trials ending within 7 days';
+
+  @override
+  String get dashCancelling => 'Scheduled cancellations';
+
+  @override
+  String get dashNoSubscription => 'No subscription';
+
+  @override
+  String get dashRevenueTitle => 'Sales';
+
+  @override
+  String dashRevenueIn(String currency) {
+    return 'Sales in $currency';
+  }
+
+  @override
+  String get dashMrr => 'Monthly recurring revenue';
+
+  @override
+  String get dashThisMonth => 'Collected this month';
+
+  @override
+  String get dashLastMonth => 'Collected last month';
+
+  @override
+  String get dashTotalCollected => 'Total collected';
+
+  @override
+  String dashPaymentsCount(int count) {
+    return '$count payment(s) collected since launch. Below, the last twelve months.';
+  }
+
+  @override
+  String get dashNoRevenue => 'No subscription payment collected yet.';
+
+  @override
+  String dashRefunds(int count) {
+    return '$count refunded payment(s), not included in these totals.';
+  }
+
+  @override
+  String get dashSignups => 'Sign-ups over twelve months';
+
+  @override
+  String get dashUsage => 'Usage over 30 days';
+
+  @override
+  String get dashUsageNote => 'Counts of entries, never their content.';
+
+  @override
+  String get dashCollections => 'Collections';
+
+  @override
+  String get dashLivestockEvents => 'Flock events';
+
+  @override
+  String get dashInventoryMovements => 'Stock movements';
+
+  @override
+  String get dashSales => 'Sales entered';
+
+  @override
+  String get dashExpenses => 'Expenses entered';
+
+  @override
+  String get dashRecentPayments => 'Latest payments';
 }

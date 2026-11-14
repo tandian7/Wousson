@@ -17,6 +17,7 @@ import '../../features/notifications/presentation/notifications_screen.dart';
 import '../../features/overview/presentation/home_screen.dart';
 import '../../features/platform/presentation/organization_detail_screen.dart';
 import '../../features/platform/presentation/organizations_screen.dart';
+import '../../features/platform/presentation/platform_dashboard_screen.dart';
 import '../../features/platform/presentation/platform_farms_screen.dart';
 import '../../features/platform/presentation/platform_screens.dart';
 import '../../features/production/presentation/collection_screen.dart';
@@ -100,6 +101,12 @@ class ShellRouteSpec {
 /// l'endroit ou il sera implemente.
 final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
   // --- Equipe plateforme -------------------------------------------------
+  ShellRouteSpec(
+    path: '/platform/dashboard',
+    title: NavLabel.dashboard,
+    permission: Permissions.organizationsManage,
+    builder: PlatformDashboardScreen.new,
+  ),
   ShellRouteSpec(
     path: '/organizations',
     title: NavLabel.customers,
