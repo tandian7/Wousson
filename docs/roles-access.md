@@ -313,7 +313,7 @@ d'ouverture, le dernier est toujours Compte.
 
 | Rôle | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- |
-| platform_admin | Clients | Paiement | Support | Compte | |
+| platform_admin | Pilotage | Clients | Fermes | Paiement | Compte |
 | farm_manager | Effectif | Finances | Production | Compte | |
 | farm_operator | Collecte | Stocks | Ventes | Dépenses | Compte |
 
@@ -322,7 +322,7 @@ fiche Compte :
 
 | Rôle | Autres fonctionnalités |
 | --- | --- |
-| platform_admin | Fermes · Utilisateurs et invitations |
+| platform_admin | Support |
 | farm_manager | Arrivages · Mouvements · Créances · Bilan mensuel · Fermes · Utilisateurs et invitations |
 | farm_operator | Effectif · Arrivages · Mouvements · Historique · Mortalités · Aliment · Créances |
 

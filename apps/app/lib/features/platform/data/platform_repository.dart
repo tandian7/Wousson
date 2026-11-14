@@ -4,6 +4,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/errors/server_messages.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../users/domain/invitation.dart';
+import '../domain/platform_dashboard.dart';
 import '../domain/platform_organization.dart';
 
 /// Acces a la console plateforme.
@@ -51,6 +52,9 @@ abstract interface class PlatformRepository {
 
   /// Dernieres ecritures tracees, de la plus recente a la plus ancienne.
   Future<List<AuditEntry>> auditTrail({int limit = 100});
+
+  /// Clients, abonnements, règlements d'abonnement et comptages d'usage.
+  Future<PlatformDashboard> dashboard();
 
   /// Renomme une organisation.
   ///
@@ -313,6 +317,14 @@ class SupabasePlatformRepository implements PlatformRepository {
         .order('created_at', ascending: false);
 
     return rows.map(SubscriptionLine.fromRow).toList(growable: false);
+  }
+
+  @override
+  Future<PlatformDashboard> dashboard() async {
+    final response = await _client.rpc<Map<String, dynamic>>(
+      'platform_dashboard',
+    );
+    return PlatformDashboard.fromJson(response);
   }
 
   @override

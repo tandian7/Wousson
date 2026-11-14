@@ -4591,4 +4591,144 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get finFeedCancelExplanation =>
       'La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas.';
+
+  @override
+  String get navSteering => 'Pilotage';
+
+  @override
+  String get navDashboard => 'Tableau de bord';
+
+  @override
+  String get notifDelete => 'Supprimer';
+
+  @override
+  String get notifDeleteFailed =>
+      'L’alerte n’a pas pu être supprimée. Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String get dashLoading => 'Chargement du tableau de bord';
+
+  @override
+  String get dashUnavailableTitle => 'Tableau de bord indisponible';
+
+  @override
+  String get dashCustomers => 'Clients';
+
+  @override
+  String get dashCustomersTotal => 'Organisations';
+
+  @override
+  String get dashNew30d => 'Nouveaux sur 30 jours';
+
+  @override
+  String dashPrevious30d(int count) {
+    return '$count sur les 30 jours précédents.';
+  }
+
+  @override
+  String get dashActivated => 'Activés';
+
+  @override
+  String get dashActive7d => 'Actifs sur 7 jours';
+
+  @override
+  String get dashActive30d => 'Actifs sur 30 jours';
+
+  @override
+  String get dashPaying => 'Payants';
+
+  @override
+  String get dashFarms => 'Fermes ouvertes';
+
+  @override
+  String get dashMembers => 'Membres actifs';
+
+  @override
+  String get dashCustomersNote =>
+      'Activé : une première collecte enregistrée. Actif : au moins une saisie sur la période.';
+
+  @override
+  String get dashSubscriptions => 'Abonnements';
+
+  @override
+  String get dashTrialing => 'En essai';
+
+  @override
+  String get dashSubActive => 'Actifs';
+
+  @override
+  String get dashPastDue => 'En relance';
+
+  @override
+  String get dashLocked => 'En lecture seule';
+
+  @override
+  String get dashTrialsEnding => 'Essais finissant sous 7 jours';
+
+  @override
+  String get dashCancelling => 'Résiliations programmées';
+
+  @override
+  String get dashNoSubscription => 'Sans abonnement';
+
+  @override
+  String get dashRevenueTitle => 'Ventes';
+
+  @override
+  String dashRevenueIn(String currency) {
+    return 'Ventes en $currency';
+  }
+
+  @override
+  String get dashMrr => 'Revenu mensuel récurrent';
+
+  @override
+  String get dashThisMonth => 'Encaissé ce mois-ci';
+
+  @override
+  String get dashLastMonth => 'Encaissé le mois dernier';
+
+  @override
+  String get dashTotalCollected => 'Total encaissé';
+
+  @override
+  String dashPaymentsCount(int count) {
+    return '$count règlement(s) encaissé(s) depuis l’ouverture. Ci-dessous, les douze derniers mois.';
+  }
+
+  @override
+  String get dashNoRevenue =>
+      'Aucun règlement d’abonnement encaissé pour le moment.';
+
+  @override
+  String dashRefunds(int count) {
+    return '$count règlement(s) remboursé(s), hors de ces totaux.';
+  }
+
+  @override
+  String get dashSignups => 'Inscriptions sur douze mois';
+
+  @override
+  String get dashUsage => 'Usage sur 30 jours';
+
+  @override
+  String get dashUsageNote => 'Des nombres de saisies, jamais leur contenu.';
+
+  @override
+  String get dashCollections => 'Collectes';
+
+  @override
+  String get dashLivestockEvents => 'Événements de cheptel';
+
+  @override
+  String get dashInventoryMovements => 'Mouvements de stock';
+
+  @override
+  String get dashSales => 'Ventes saisies';
+
+  @override
+  String get dashExpenses => 'Dépenses saisies';
+
+  @override
+  String get dashRecentPayments => 'Derniers règlements';
 }

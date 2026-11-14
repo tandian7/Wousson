@@ -38,6 +38,7 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ),
   ServerMessage('adresse invalide', 'invalid address'),
   ServerMessage('aucun abonnement à résilier', 'no subscription to cancel'),
+  ServerMessage('aucune alerte désignée', 'no alert selected'),
   ServerMessage('aucune organisation active', 'no active organisation'),
   ServerMessage('authentification requise', 'sign-in required'),
   ServerMessage(

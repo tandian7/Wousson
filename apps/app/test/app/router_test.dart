@@ -307,7 +307,7 @@ void main() {
       (
         'Admin Wousson',
         _stubPlatformScope,
-        <String>['Clients', 'Fermes', 'Support', 'Paiement', 'Compte'],
+        <String>['Pilotage', 'Clients', 'Fermes', 'Paiement', 'Compte'],
       ),
     ];
 
@@ -335,7 +335,7 @@ void main() {
     // onglet de la disposition : aucun test de role n'intervient dans ce
     // calcul, il decoule de l'ordre du tableau.
     final entries = <(String, AccessScope, String)>[
-      ('Admin Wousson', _stubPlatformScope, 'Clients'),
+      ('Admin Wousson', _stubPlatformScope, 'Pilotage'),
       ('Responsable ferme', stubScopeFor(OrgRole.farmManager), 'Accueil'),
       // Collecte depuis l'ADR-020 : c'est le seul geste de sa journee qui
       // a une heure, et le manquer est definitif.

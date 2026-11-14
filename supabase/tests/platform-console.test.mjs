@@ -98,6 +98,163 @@ export async function run(client) {
   });
 
   // ===================================================================
+  group('Pilotage de la plateforme');
+  // ===================================================================
+
+  const pilotage = () =>
+    asUser(client, ids.platform, async () => {
+      const r = await client.query('select public.platform_dashboard() as v');
+      return r.rows[0].v;
+    });
+
+  const avant = await pilotage();
+
+  check(
+    'il compte les organisations',
+    avant.customers.total >= 2,
+    `${avant.customers.total} organisation(s)`,
+  );
+  check(
+    'il compte les abonnements ouverts',
+    avant.subscriptions.active >= 2,
+    JSON.stringify(avant.subscriptions),
+  );
+  expectEqual(
+    'chaque organisation a un etat, et un seul',
+    avant.subscriptions.trialing +
+      avant.subscriptions.active +
+      avant.subscriptions.past_due +
+      avant.subscriptions.locked +
+      avant.subscriptions.none,
+    avant.customers.total,
+  );
+  expectEqual('douze mois, vides compris', avant.months.length, 12);
+  check(
+    'les inscriptions des douze mois ne depassent pas le total',
+    avant.months.reduce((n, m) => n + m.signups, 0) <= avant.customers.total,
+  );
+  check(
+    'une organisation qui saisit est comptee active',
+    avant.customers.activated >= 1 && avant.customers.active_30d >= 1,
+    JSON.stringify(avant.customers),
+  );
+
+  // LA FRONTIERE DE L'ADR-026 : des comptages, jamais une valeur de ferme.
+  const cles = JSON.stringify(avant);
+  for (const forbidden of [
+    'egg',
+    'quantity',
+    'price',
+    'customer_name',
+    'headcount',
+  ]) {
+    check(
+      `le pilotage ne rend rien de « ${forbidden} »`,
+      !cles.includes(forbidden),
+    );
+  }
+
+  // Un reglement d'abonnement encaisse se lit dans les ventes de Wousson.
+  const eur = (v) =>
+    v.revenue.find((r) => r.currency === 'EUR') ?? {
+      total: 0,
+      this_month: 0,
+      payments: 0,
+      mrr: 0,
+    };
+
+  await client.query('savepoint encaisse');
+  await client.query(
+    `insert into public.subscription_payments
+       (organization_id, plan_id, provider, reference, status, amount,
+        currency, billing_interval, expires_at, settled_at)
+     select $1, $2,
+            (select code from public.payment_providers order by code limit 1),
+            'WSN-ZZZZZ2', 'succeeded', 22, 'EUR', 'month',
+            now() + interval '1 day', now()`,
+    [ids.orgA, ids.planFree],
+  );
+  const apres = await pilotage();
+
+  expectEqual(
+    'le reglement entre dans le mois en cours',
+    Number(eur(apres).this_month) - Number(eur(avant).this_month),
+    22,
+  );
+  expectEqual(
+    'et dans le total',
+    Number(eur(apres).total) - Number(eur(avant).total),
+    22,
+  );
+  expectEqual(
+    'un abonnement ouvert et regle compte dans le revenu recurrent',
+    Number(eur(apres).mrr) - Number(eur(avant).mrr),
+    22,
+  );
+  expectEqual(
+    'il figure en tete des derniers reglements',
+    Number(apres.recent_payments[0]?.amount),
+    22,
+  );
+  expectEqual(
+    'le mois en cours le porte',
+    Number(apres.months.at(-1).revenue.EUR ?? 0) -
+      Number(avant.months.at(-1).revenue.EUR ?? 0),
+    22,
+  );
+  check(
+    'le client qui a regle est compte payant',
+    apres.customers.paying >= 1 &&
+      apres.customers.paying - avant.customers.paying <= 1,
+    `${avant.customers.paying} puis ${apres.customers.paying}`,
+  );
+  await client.query('rollback to savepoint encaisse');
+  await client.query('release savepoint encaisse');
+
+  // Un essai echu reste `trialing` dans la table : le pilotage le dit ferme.
+  await client.query('savepoint echu');
+  await client.query(
+    `update public.subscriptions
+        set status = 'trialing',
+            current_period_start = now() - interval '20 days',
+            current_period_end = now() - interval '6 days'
+      where organization_id = $1`,
+    [ids.orgB],
+  );
+  const echu = await pilotage();
+  expectEqual(
+    'un essai echu quitte les ouverts pour les fermes',
+    [
+      echu.subscriptions.locked - avant.subscriptions.locked,
+      echu.subscriptions.active - avant.subscriptions.active,
+      echu.subscriptions.trialing - avant.subscriptions.trialing,
+    ].join(','),
+    '1,-1,0',
+  );
+  await client.query('rollback to savepoint echu');
+  await client.query('release savepoint echu');
+
+  for (const [libelle, userId] of [
+    ['un responsable', ids.aManager],
+    ['un gestionnaire', ids.aOperator],
+  ]) {
+    expectEqual(
+      `${libelle} n y accede pas`,
+      await asUser(client, userId, () =>
+        expectDenied(client, 'select public.platform_dashboard()'),
+      ),
+      DENIED,
+    );
+  }
+  expectEqual(
+    'un visiteur anonyme non plus',
+    await asAnon(client, () =>
+      expectDenied(client, 'select public.platform_dashboard()'),
+    ),
+    DENIED,
+  );
+
+  // ===================================================================
   group('Ouverture d un client');
   // ===================================================================
 

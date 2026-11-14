@@ -216,6 +216,16 @@ abstract final class NavigationLayouts {
   ///
   /// Voir ADR-005.
   static const List<AppTab> platformAdmin = <AppTab>[
+    // Il ouvre sur le pilotage (ADR-040). « Pilotage » et non « Tableau de
+    // bord » : la barre tient dix caractères. Le Support, consulté lors
+    // d'un incident, vit dans « Autres fonctionnalités ».
+    AppTab(
+      path: '/platform/dashboard',
+      label: NavLabel.steering,
+      icon: Icons.insights_outlined,
+      selectedIcon: Icons.insights,
+      permission: Permissions.organizationsManage,
+    ),
     AppTab(
       path: '/organizations',
       // « Clients » et non « Organisations » : treize caracteres ne tiennent
@@ -237,15 +247,6 @@ abstract final class NavigationLayouts {
       // `organizations.manage` : seule l'equipe plateforme la possede.
       // C'est ce qui distingue cet annuaire global de `/farms`, l'ecran
       // du responsable qui ne montre que ses propres fermes.
-      permission: Permissions.organizationsManage,
-    ),
-    AppTab(
-      path: '/support',
-      label: NavLabel.support,
-      icon: Icons.support_agent_outlined,
-      selectedIcon: Icons.support_agent,
-      // Et non `audit.read`, que le responsable client possede aussi pour
-      // lire le journal de SA ferme. Voir le commentaire de la route.
       permission: Permissions.organizationsManage,
     ),
     AppTab(

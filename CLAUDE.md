@@ -159,6 +159,8 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-036](docs/architecture/ADR-036-l-achat-d-aliment-entre-en-stock.md) | L’achat d’aliment entre en stock par sa dépense, dans une transaction. Un mouvement se corrige ou s’annule par un mouvement lié, jamais en s’effaçant |
 | [ADR-037](docs/architecture/ADR-037-un-arrivage-se-corrige-s-annule-s-efface.md) | Un arrivage se modifie, s’annule (barré, hors calculs) ou s’efface. La mise en place se modifie seulement. PostgreSQL refuse tout geste qui fait passer l’effectif sous zéro |
 | [ADR-038](docs/architecture/ADR-038-stripe-pilote-le-cycle.md) | Stripe prélève, relance et résilie ; seule une facture payée avance la période. Sept jours de grâce, résiliation par le portail, paiement sur le Web seulement |
+| [ADR-040](docs/architecture/ADR-040-pilotage-de-la-plateforme.md) | L’administrateur Wousson ouvre sur un tableau de bord : clients, abonnements, ventes, usage. Des comptages et ses propres encaissements, jamais une valeur de ferme |
+| [ADR-041](docs/architecture/ADR-041-une-alerte-se-supprime.md) | Chaque membre supprime une alerte, lue ou non. La ligne reste en base, masquée, pour que le calcul suivant ne la reproduise pas |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -166,7 +168,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 57 migrations : 28 tables, 5 vues calculées, 70 policies. Une migration appliquée ne se modifie pas |
+| `supabase/migrations/` | 59 migrations : 28 tables, 5 vues calculées, 70 policies. Une migration appliquée ne se modifie pas |
 | `supabase/tests/` | 950 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |

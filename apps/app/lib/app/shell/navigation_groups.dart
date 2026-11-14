@@ -285,6 +285,13 @@ abstract final class NavigationGroups {
       icon: Icons.apartment_outlined,
       entries: <AppTab>[
         AppTab(
+          path: '/platform/dashboard',
+          label: NavLabel.dashboard,
+          icon: Icons.insights_outlined,
+          selectedIcon: Icons.insights,
+          permission: Permissions.organizationsManage,
+        ),
+        AppTab(
           path: '/organizations',
           label: NavLabel.customers,
           icon: Icons.apartment_outlined,

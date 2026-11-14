@@ -446,6 +446,160 @@ export async function run(client) {
   );
 
   // ===================================================================
+  group('Supprimer une alerte');
+  // ===================================================================
+
+  const boite = (userId) =>
+    asUser(client, userId, async () => {
+      const r = await client.query(
+        'select id, kind, read_at from public.notifications order by created_at, id',
+      );
+      return r.rows;
+    });
+
+  const dismiss = (userId, liste) =>
+    asUser(client, userId, () =>
+      callOrCode(client, 'select public.dismiss_notifications($1) as n', [
+        liste,
+      ]),
+    );
+
+  // Une non lue, pour prouver que la suppression n'attend pas la lecture.
+  await asUser(client, ids.bManager, () => refresh(client));
+  // Le seuil pose plus haut vaut aussi pour le responsable : sa boite est
+  // mise a jour avant d'etre mesuree.
+  await asUser(client, ids.aManager, () => refresh(client));
+  const avantB = await boite(ids.bManager);
+  const avantA = await boite(ids.aManager);
+  check(
+    'les deux boites ont de quoi supprimer',
+    avantA.length > 0 && avantB.length > 0,
+    `${avantA.length} et ${avantB.length} ligne(s)`,
+  );
+
+  // Pas l'alerte de stock : elle sert plus bas.
+  const cible = avantA.find((ligne) => ligne.kind !== 'inventory_low').id;
+
+  // LA PROPRIETE DE SECURITE : on ne supprime que dans sa propre boite.
+  const parUnAutre = await dismiss(ids.bManager, [cible]);
+  expectEqual(
+    'supprimer l alerte d un autre ne supprime rien',
+    Number(parUnAutre.value?.n),
+    0,
+  );
+  expectEqual(
+    'la boite visee est intacte',
+    (await boite(ids.aManager)).length,
+    avantA.length,
+  );
+
+  const supprimee = await dismiss(ids.aManager, [cible]);
+  expectEqual('son destinataire la supprime', Number(supprimee.value?.n), 1);
+
+  const apresA = await boite(ids.aManager);
+  expectEqual('elle quitte sa boite', apresA.length, avantA.length - 1);
+  check(
+    'elle n y figure plus',
+    apresA.every((ligne) => ligne.id !== cible),
+  );
+
+  const nonLue = avantB.find((ligne) => ligne.read_at === null);
+  check('une alerte non lue existe', nonLue !== undefined);
+  if (nonLue) {
+    const r = await dismiss(ids.bManager, [nonLue.id]);
+    expectEqual('une non lue se supprime aussi', Number(r.value?.n), 1);
+  }
+
+  expectEqual(
+    'rejouee, la suppression ne supprime rien',
+    Number((await dismiss(ids.aManager, [cible])).value?.n),
+    0,
+  );
+
+  // LA LIGNE RESTE, MASQUEE : sans elle, la meme alerte reviendrait au
+  // calcul suivant.
+  const enBase = await client.query(
+    'select dismissed_at, read_at from public.notifications where id = $1',
+    [cible],
+  );
+  check(
+    'la ligne reste en base, marquee supprimee et lue',
+    enBase.rowCount === 1 &&
+      enBase.rows[0].dismissed_at !== null &&
+      enBase.rows[0].read_at !== null,
+  );
+
+  expectEqual(
+    'le calcul suivant ne la reproduit pas',
+    await asUser(client, ids.aManager, () => refresh(client)),
+    0,
+  );
+  expectEqual(
+    'la boite reste diminuee d une ligne',
+    (await boite(ids.aManager)).length,
+    avantA.length - 1,
+  );
+
+  // UN STOCK BAS SIGNALE HIER, SUPPRIME AUJOURD'HUI. Supprimer vaut
+  // lecture, et une alerte lue se reproduit : sans garde, elle reviendrait
+  // a l'instant, datee du jour.
+  const stockBas = await client.query(
+    `update public.notifications set occurred_on = occurred_on - 1
+      where user_id = $1 and kind = 'inventory_low' and dismissed_at is null
+      returning id`,
+    [ids.aManager],
+  );
+  expectEqual('le responsable a une alerte de stock', stockBas.rowCount, 1);
+
+  if (stockBas.rowCount === 1) {
+    const stockId = stockBas.rows[0].id;
+    await dismiss(ids.aManager, [stockId]);
+    expectEqual(
+      'supprimee aujourd hui, elle ne revient pas aujourd hui',
+      await asUser(client, ids.aManager, () => refresh(client)),
+      0,
+    );
+
+    // Le lendemain : la suppression date de la veille, le stock est
+    // toujours bas.
+    await client.query(
+      `update public.notifications
+          set dismissed_at = dismissed_at - interval '2 days'
+        where id = $1`,
+      [stockId],
+    );
+    expectEqual(
+      'le lendemain, le stock toujours bas alerte de nouveau',
+      await asUser(client, ids.aManager, () => refresh(client)),
+      1,
+    );
+  }
+
+  // Pas de « tout supprimer » par omission.
+  expectEqual(
+    'une liste vide est refusee',
+    (await dismiss(ids.aManager, [])).code,
+    '22023',
+  );
+  expectEqual(
+    'une liste absente est refusee',
+    (await dismiss(ids.aManager, null)).code,
+    '22023',
+  );
+
+  expectEqual(
+    'le client ne pose pas la marque lui-meme',
+    await asUser(client, ids.aManager, () =>
+      expectDenied(
+        client,
+        'update public.notifications set dismissed_at = now() where user_id = $1',
+        [ids.aManager],
+      ),
+    ),
+    DENIED,
+  );
+
+  // ===================================================================
   group('Sans appartenance active, rien');
   // ===================================================================
 

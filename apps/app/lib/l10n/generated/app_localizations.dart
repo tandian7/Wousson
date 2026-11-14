@@ -8058,6 +8058,264 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas.'**
   String get finFeedCancelExplanation;
+
+  /// No description provided for @navSteering.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pilotage'**
+  String get navSteering;
+
+  /// No description provided for @navDashboard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau de bord'**
+  String get navDashboard;
+
+  /// No description provided for @notifDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer'**
+  String get notifDelete;
+
+  /// No description provided for @notifDeleteFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’alerte n’a pas pu être supprimée. Vérifiez votre connexion, puis réessayez.'**
+  String get notifDeleteFailed;
+
+  /// No description provided for @dashLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement du tableau de bord'**
+  String get dashLoading;
+
+  /// No description provided for @dashUnavailableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau de bord indisponible'**
+  String get dashUnavailableTitle;
+
+  /// No description provided for @dashCustomers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clients'**
+  String get dashCustomers;
+
+  /// No description provided for @dashCustomersTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Organisations'**
+  String get dashCustomersTotal;
+
+  /// No description provided for @dashNew30d.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveaux sur 30 jours'**
+  String get dashNew30d;
+
+  /// No description provided for @dashPrevious30d.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} sur les 30 jours précédents.'**
+  String dashPrevious30d(int count);
+
+  /// No description provided for @dashActivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activés'**
+  String get dashActivated;
+
+  /// No description provided for @dashActive7d.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actifs sur 7 jours'**
+  String get dashActive7d;
+
+  /// No description provided for @dashActive30d.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actifs sur 30 jours'**
+  String get dashActive30d;
+
+  /// No description provided for @dashPaying.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payants'**
+  String get dashPaying;
+
+  /// No description provided for @dashFarms.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermes ouvertes'**
+  String get dashFarms;
+
+  /// No description provided for @dashMembers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Membres actifs'**
+  String get dashMembers;
+
+  /// No description provided for @dashCustomersNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activé : une première collecte enregistrée. Actif : au moins une saisie sur la période.'**
+  String get dashCustomersNote;
+
+  /// No description provided for @dashSubscriptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnements'**
+  String get dashSubscriptions;
+
+  /// No description provided for @dashTrialing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En essai'**
+  String get dashTrialing;
+
+  /// No description provided for @dashSubActive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actifs'**
+  String get dashSubActive;
+
+  /// No description provided for @dashPastDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'En relance'**
+  String get dashPastDue;
+
+  /// No description provided for @dashLocked.
+  ///
+  /// In fr, this message translates to:
+  /// **'En lecture seule'**
+  String get dashLocked;
+
+  /// No description provided for @dashTrialsEnding.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essais finissant sous 7 jours'**
+  String get dashTrialsEnding;
+
+  /// No description provided for @dashCancelling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Résiliations programmées'**
+  String get dashCancelling;
+
+  /// No description provided for @dashNoSubscription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans abonnement'**
+  String get dashNoSubscription;
+
+  /// No description provided for @dashRevenueTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes'**
+  String get dashRevenueTitle;
+
+  /// No description provided for @dashRevenueIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes en {currency}'**
+  String dashRevenueIn(String currency);
+
+  /// No description provided for @dashMrr.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revenu mensuel récurrent'**
+  String get dashMrr;
+
+  /// No description provided for @dashThisMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissé ce mois-ci'**
+  String get dashThisMonth;
+
+  /// No description provided for @dashLastMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissé le mois dernier'**
+  String get dashLastMonth;
+
+  /// No description provided for @dashTotalCollected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total encaissé'**
+  String get dashTotalCollected;
+
+  /// No description provided for @dashPaymentsCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} règlement(s) encaissé(s) depuis l’ouverture. Ci-dessous, les douze derniers mois.'**
+  String dashPaymentsCount(int count);
+
+  /// No description provided for @dashNoRevenue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun règlement d’abonnement encaissé pour le moment.'**
+  String get dashNoRevenue;
+
+  /// No description provided for @dashRefunds.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} règlement(s) remboursé(s), hors de ces totaux.'**
+  String dashRefunds(int count);
+
+  /// No description provided for @dashSignups.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscriptions sur douze mois'**
+  String get dashSignups;
+
+  /// No description provided for @dashUsage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Usage sur 30 jours'**
+  String get dashUsage;
+
+  /// No description provided for @dashUsageNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Des nombres de saisies, jamais leur contenu.'**
+  String get dashUsageNote;
+
+  /// No description provided for @dashCollections.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collectes'**
+  String get dashCollections;
+
+  /// No description provided for @dashLivestockEvents.
+  ///
+  /// In fr, this message translates to:
+  /// **'Événements de cheptel'**
+  String get dashLivestockEvents;
+
+  /// No description provided for @dashInventoryMovements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mouvements de stock'**
+  String get dashInventoryMovements;
+
+  /// No description provided for @dashSales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes saisies'**
+  String get dashSales;
+
+  /// No description provided for @dashExpenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses saisies'**
+  String get dashExpenses;
+
+  /// No description provided for @dashRecentPayments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Derniers règlements'**
+  String get dashRecentPayments;
 }
 
 class _AppLocalizationsDelegate

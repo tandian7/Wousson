@@ -2713,5 +2713,76 @@
       }
     }
   },
-  "finFeedCancelExplanation": "La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas."
+  "finFeedCancelExplanation": "La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas.",
+  "navSteering": "Pilotage",
+  "navDashboard": "Tableau de bord",
+  "notifDelete": "Supprimer",
+  "notifDeleteFailed": "L’alerte n’a pas pu être supprimée. Vérifiez votre connexion, puis réessayez.",
+  "dashLoading": "Chargement du tableau de bord",
+  "dashUnavailableTitle": "Tableau de bord indisponible",
+  "dashCustomers": "Clients",
+  "dashCustomersTotal": "Organisations",
+  "dashNew30d": "Nouveaux sur 30 jours",
+  "dashPrevious30d": "{count} sur les 30 jours précédents.",
+  "@dashPrevious30d": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashActivated": "Activés",
+  "dashActive7d": "Actifs sur 7 jours",
+  "dashActive30d": "Actifs sur 30 jours",
+  "dashPaying": "Payants",
+  "dashFarms": "Fermes ouvertes",
+  "dashMembers": "Membres actifs",
+  "dashCustomersNote": "Activé : une première collecte enregistrée. Actif : au moins une saisie sur la période.",
+  "dashSubscriptions": "Abonnements",
+  "dashTrialing": "En essai",
+  "dashSubActive": "Actifs",
+  "dashPastDue": "En relance",
+  "dashLocked": "En lecture seule",
+  "dashTrialsEnding": "Essais finissant sous 7 jours",
+  "dashCancelling": "Résiliations programmées",
+  "dashNoSubscription": "Sans abonnement",
+  "dashRevenueTitle": "Ventes",
+  "dashRevenueIn": "Ventes en {currency}",
+  "@dashRevenueIn": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "dashMrr": "Revenu mensuel récurrent",
+  "dashThisMonth": "Encaissé ce mois-ci",
+  "dashLastMonth": "Encaissé le mois dernier",
+  "dashTotalCollected": "Total encaissé",
+  "dashPaymentsCount": "{count} règlement(s) encaissé(s) depuis l’ouverture. Ci-dessous, les douze derniers mois.",
+  "@dashPaymentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashNoRevenue": "Aucun règlement d’abonnement encaissé pour le moment.",
+  "dashRefunds": "{count} règlement(s) remboursé(s), hors de ces totaux.",
+  "@dashRefunds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashSignups": "Inscriptions sur douze mois",
+  "dashUsage": "Usage sur 30 jours",
+  "dashUsageNote": "Des nombres de saisies, jamais leur contenu.",
+  "dashCollections": "Collectes",
+  "dashLivestockEvents": "Événements de cheptel",
+  "dashInventoryMovements": "Mouvements de stock",
+  "dashSales": "Ventes saisies",
+  "dashExpenses": "Dépenses saisies",
+  "dashRecentPayments": "Derniers règlements"
 }
