@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Flutter ne l'ajoute qu'aux builds debug et profile. Sans elle, la
+         version publiee n'atteint jamais Supabase. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="Wousson"
         android:name="${applicationName}"

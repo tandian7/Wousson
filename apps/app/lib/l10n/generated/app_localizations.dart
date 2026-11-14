@@ -8059,6 +8059,150 @@ abstract class AppLocalizations {
   /// **'La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas.'**
   String get finFeedCancelExplanation;
 
+  /// No description provided for @delTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer l’organisation'**
+  String get delTitle;
+
+  /// No description provided for @delExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les fermes et toutes les saisies de l’organisation seront effacées, sans retour possible.'**
+  String get delExplain;
+
+  /// No description provided for @delExplainDelay.
+  ///
+  /// In fr, this message translates to:
+  /// **'Après votre demande, vous gardez {days} jours pour l’annuler.'**
+  String delExplainDelay(int days);
+
+  /// No description provided for @delAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demander la suppression'**
+  String get delAction;
+
+  /// No description provided for @delPasswordPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez votre mot de passe pour confirmer la demande.'**
+  String get delPasswordPrompt;
+
+  /// No description provided for @delPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get delPassword;
+
+  /// No description provided for @delConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la demande'**
+  String get delConfirm;
+
+  /// No description provided for @delPasswordWrong.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe incorrect.'**
+  String get delPasswordWrong;
+
+  /// No description provided for @delPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'La suppression est demandée. L’organisation sera effacée à partir du {date}.'**
+  String delPending(String date);
+
+  /// No description provided for @delCancelAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la demande'**
+  String get delCancelAction;
+
+  /// No description provided for @delCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'La demande de suppression est annulée.'**
+  String get delCancelled;
+
+  /// No description provided for @delStatusFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’état de la demande n’a pas pu être lu.'**
+  String get delStatusFailedAction;
+
+  /// No description provided for @delRequestFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La demande n’a pas pu être envoyée.'**
+  String get delRequestFailedAction;
+
+  /// No description provided for @delCancelFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’annulation a échoué.'**
+  String get delCancelFailedAction;
+
+  /// No description provided for @delBannerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suppression de l’organisation demandée'**
+  String get delBannerTitle;
+
+  /// No description provided for @delBannerManager.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les données seront effacées à partir du {date}. Vous pouvez encore annuler.'**
+  String delBannerManager(String date);
+
+  /// No description provided for @delBannerMember.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les données seront effacées à partir du {date}. Seul le responsable peut annuler.'**
+  String delBannerMember(String date);
+
+  /// No description provided for @delBannerSee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir la demande'**
+  String get delBannerSee;
+
+  /// No description provided for @accDeleteTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get accDeleteTitle;
+
+  /// No description provided for @accDeleteExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous quittez l’organisation, et votre adresse, votre mot de passe, votre téléphone et votre photo sont effacés tout de suite, sans retour possible. Votre nom reste sur les saisies que vous avez faites.'**
+  String get accDeleteExplain;
+
+  /// No description provided for @accDeleteAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get accDeleteAction;
+
+  /// No description provided for @accDeletePasswordPrompt.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez votre mot de passe pour supprimer votre compte.'**
+  String get accDeletePasswordPrompt;
+
+  /// No description provided for @accDeleteConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer définitivement'**
+  String get accDeleteConfirm;
+
+  /// No description provided for @accDeleteFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le compte n’a pas pu être supprimé.'**
+  String get accDeleteFailedAction;
+
   /// No description provided for @navSteering.
   ///
   /// In fr, this message translates to:

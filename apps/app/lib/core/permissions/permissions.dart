@@ -40,6 +40,10 @@ abstract final class Permissions {
   /// decide comment sa ferme travaille.
   static const String organizationsSettings = 'organizations.settings';
 
+  /// Demander la suppression de l'organisation, et annuler la demande
+  /// (ADR-026). Au seul responsable : l'equipe execute, elle ne decide pas.
+  static const String organizationsDelete = 'organizations.delete';
+
   // --- Fermes ------------------------------------------------------------
   static const String farmsRead = 'farms.read';
   static const String farmsCreate = 'farms.create';
@@ -133,6 +137,10 @@ abstract final class Permissions {
   /// l'equipe plateforme, qui n'appartient a aucune organisation.
   static const String profileRead = 'profile.read';
 
+  /// Fermer son propre compte (ADR-039). Aux deux roles clients ; l'equipe
+  /// Wousson gere les siens hors de l'application.
+  static const String profileDelete = 'profile.delete';
+
   // --- Traçabilite -------------------------------------------------------
   static const String auditRead = 'audit.read';
 
@@ -145,6 +153,7 @@ abstract final class Permissions {
     organizationsRead,
     organizationsManage,
     organizationsSettings,
+    organizationsDelete,
     farmsRead,
     farmsCreate,
     farmsUpdate,
@@ -178,6 +187,7 @@ abstract final class Permissions {
     billingPay,
     auditRead,
     profileRead,
+    profileDelete,
   };
 }
 
@@ -233,6 +243,7 @@ abstract final class PermissionMatrix {
     // au bout de combien de jours un impaye est en retard. Pas le nom de
     // l'organisation ni sa devise, qui engagent la facturation.
     Permissions.organizationsSettings,
+    Permissions.organizationsDelete,
 
     Permissions.farmsRead,
 
@@ -290,6 +301,7 @@ abstract final class PermissionMatrix {
     Permissions.billingPay,
     Permissions.auditRead,
     Permissions.profileRead,
+    Permissions.profileDelete,
   };
 
   /// Permissions du gestionnaire ferme, avant ses blocs.
@@ -311,6 +323,7 @@ abstract final class PermissionMatrix {
     Permissions.dashboardRead,
     Permissions.billingRead,
     Permissions.profileRead,
+    Permissions.profileDelete,
   };
 
   /// Ce que chaque bloc ouvre, quel que soit le role (ADR-027).

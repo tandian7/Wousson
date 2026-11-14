@@ -4593,6 +4593,91 @@ class AppLocalizationsFr extends AppLocalizations {
       'La dépense reste au journal, annulée. Le stock rend ce que l’achat a fait entrer, ce qui est refusé si l’aliment a déjà été consommé. Une annulation ne se fait qu’une fois et ne se rétablit pas.';
 
   @override
+  String get delTitle => 'Supprimer l’organisation';
+
+  @override
+  String get delExplain =>
+      'Toutes les fermes et toutes les saisies de l’organisation seront effacées, sans retour possible.';
+
+  @override
+  String delExplainDelay(int days) {
+    return 'Après votre demande, vous gardez $days jours pour l’annuler.';
+  }
+
+  @override
+  String get delAction => 'Demander la suppression';
+
+  @override
+  String get delPasswordPrompt =>
+      'Saisissez votre mot de passe pour confirmer la demande.';
+
+  @override
+  String get delPassword => 'Mot de passe';
+
+  @override
+  String get delConfirm => 'Confirmer la demande';
+
+  @override
+  String get delPasswordWrong => 'Mot de passe incorrect.';
+
+  @override
+  String delPending(String date) {
+    return 'La suppression est demandée. L’organisation sera effacée à partir du $date.';
+  }
+
+  @override
+  String get delCancelAction => 'Annuler la demande';
+
+  @override
+  String get delCancelled => 'La demande de suppression est annulée.';
+
+  @override
+  String get delStatusFailedAction =>
+      'L’état de la demande n’a pas pu être lu.';
+
+  @override
+  String get delRequestFailedAction => 'La demande n’a pas pu être envoyée.';
+
+  @override
+  String get delCancelFailedAction => 'L’annulation a échoué.';
+
+  @override
+  String get delBannerTitle => 'Suppression de l’organisation demandée';
+
+  @override
+  String delBannerManager(String date) {
+    return 'Toutes les données seront effacées à partir du $date. Vous pouvez encore annuler.';
+  }
+
+  @override
+  String delBannerMember(String date) {
+    return 'Toutes les données seront effacées à partir du $date. Seul le responsable peut annuler.';
+  }
+
+  @override
+  String get delBannerSee => 'Voir la demande';
+
+  @override
+  String get accDeleteTitle => 'Supprimer mon compte';
+
+  @override
+  String get accDeleteExplain =>
+      'Vous quittez l’organisation, et votre adresse, votre mot de passe, votre téléphone et votre photo sont effacés tout de suite, sans retour possible. Votre nom reste sur les saisies que vous avez faites.';
+
+  @override
+  String get accDeleteAction => 'Supprimer mon compte';
+
+  @override
+  String get accDeletePasswordPrompt =>
+      'Saisissez votre mot de passe pour supprimer votre compte.';
+
+  @override
+  String get accDeleteConfirm => 'Supprimer définitivement';
+
+  @override
+  String get accDeleteFailedAction => 'Le compte n’a pas pu être supprimé.';
+
+  @override
   String get navSteering => 'Pilotage';
 
   @override

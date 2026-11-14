@@ -61,6 +61,8 @@ import { run as runEffacementTests } from './effacement.test.mjs';
 import { run as runArrivalTests } from './arrivage.test.mjs';
 import { run as runDirectTests } from './direct.test.mjs';
 import { run as runCurrencyTests } from './devise.test.mjs';
+import { run as runDeletionRequestTests } from './suppression-demandee.test.mjs';
+import { run as runAccountClosureTests } from './fermeture-de-compte.test.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, '..', 'migrations');
@@ -134,6 +136,8 @@ try {
   await runArrivalTests(client);
   await runDirectTests(client);
   await runCurrencyTests(client);
+  await runDeletionRequestTests(client);
+  await runAccountClosureTests(client);
 
   // APRES LES NOTIFICATIONS, jamais avant : cette suite retire le second
   // gestionnaire de son organisation, et un compte sans appartenance ne

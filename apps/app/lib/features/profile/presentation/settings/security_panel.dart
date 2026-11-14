@@ -9,6 +9,7 @@ import '../../../../core/i18n/l10n.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
 import '../../../../shared/widgets/wousson_text_field.dart';
+import 'account_deletion_section.dart';
 import 'settings_shared.dart';
 
 /// Ce qui ouvre le compte.
@@ -286,6 +287,8 @@ class _SecurityPanelState extends ConsumerState<SecurityPanel> {
             onDismiss: () => setState(() => _done = null),
           ),
         ],
+
+        const AccountDeletionSection(),
       ],
     );
   }

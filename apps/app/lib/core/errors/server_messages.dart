@@ -94,6 +94,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'future date: % has not happened yet',
   ),
   ServerMessage(
+    'dernier responsable actif : demandez la suppression de l’organisation, ou nommez d’abord un autre responsable',
+    'last active supervisor: request the deletion of the organisation, or appoint another supervisor first',
+  ),
+  ServerMessage(
     'dernier responsable actif : nommez-en un autre avant de le retirer',
     'last active supervisor: appoint another one before removing them',
   ),
@@ -111,6 +115,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ServerMessage('invitation déjà %', 'invitation already %'),
   ServerMessage('invitation expirée', 'invitation expired'),
   ServerMessage('invitation introuvable', 'invitation not found'),
+  ServerMessage(
+    'la demande de suppression ne se pose ni ne se retire à la main',
+    'a deletion request cannot be set or removed by hand',
+  ),
   ServerMessage(
     'la devise de l’organisation est % : rechargez l’application avant d’enregistrer ce montant',
     'the organisation’s currency is %: reload the app before recording this amount',
@@ -146,6 +154,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'the quantity moved to laying must be positive',
   ),
   ServerMessage(
+    'le délai d’annulation court encore : suppression possible à partir du %',
+    'the cancellation period is still running: deletion possible from %',
+  ),
+  ServerMessage(
     'le mois % n’est pas révolu : il se clôture à partir du %',
     'month % is not over: it can be closed from %',
   ),
@@ -176,6 +188,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ServerMessage(
     'le numéro d’une pièce émise ne se modifie pas',
     'the number of an issued document cannot be changed',
+  ),
+  ServerMessage(
+    'le responsable de cette organisation n’a pas demandé sa suppression',
+    'the supervisor of this organisation has not requested its deletion',
   ),
   ServerMessage(
     'le rôle agent terrain n’existe plus',
@@ -330,6 +346,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ServerMessage(
     'stock insuffisant : % disponible, % demandé',
     'insufficient stock: % available, % requested',
+  ),
+  ServerMessage(
+    'un compte de l’équipe ne se ferme pas depuis l’application',
+    'a team account cannot be closed from the app',
   ),
   ServerMessage(
     'un compte de l’équipe Wousson n’appartient à aucune organisation',
