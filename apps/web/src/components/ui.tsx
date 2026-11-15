@@ -330,7 +330,10 @@ export function PagerNav({
   }
   return (
     <nav aria-label={label} className="mt-16 border-t border-blue-light-2 pt-8">
-      <ul className="grid gap-6 md:grid-cols-3">
+      {/* Quatre liens sur trois colonnes en laisseraient un seul en dernière ligne. */}
+      <ul
+        className={`grid gap-6 ${links.length % 3 === 1 && links.length > 1 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}
+      >
         {links.map((link) => (
           <li key={link.href}>
             <Link

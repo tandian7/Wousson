@@ -171,6 +171,10 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
         label: 'Conditions générales',
       },
       { href: '/informations-legales/cookies', label: 'Cookies' },
+      {
+        href: '/informations-legales/suppression-de-compte',
+        label: 'Suppression du compte',
+      },
     ],
   },
 ];
