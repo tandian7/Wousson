@@ -1,9 +1,9 @@
 /**
- * Les quatre documents juridiques du produit.
+ * Les documents juridiques du produit.
  *
- * FOURNIS PAR L’ÉDITEUR, pas rédigés ici. Ce fichier les met en forme et
- * ne les invente pas : ce qui n’a pas été communiqué reste marqué comme
- * tel, avec `null`.
+ * Les quatre premiers sont FOURNIS PAR L’ÉDITEUR, pas rédigés ici. Ce
+ * fichier les met en forme et ne les invente pas : ce qui n’a pas été
+ * communiqué reste marqué comme tel, avec `null`.
  *
  * UNE PAGE CHACUN. Empilés sur une seule page, ils obligeaient à faire
  * défiler des conditions générales entières pour atteindre les cookies, et
@@ -846,6 +846,173 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'Cette politique peut évoluer si de nouveaux services ou ' +
               'outils nécessitant des cookies sont ajoutés à Wousson. Toute ' +
               'modification importante sera reflétée sur cette page.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------
+  // Décrit ce que l’application fait (ADR-026, ADR-039). Les magasins
+  // d’applications exigent cette page ; elle change avec le code.
+  {
+    slug: 'suppression-de-compte',
+    title: 'Suppression du compte et des données',
+    updated: '2026-11-14',
+    intro:
+      'Cette page explique comment supprimer un compte Wousson ou une ' +
+      'organisation entière, depuis l’application ou sans elle, et ce que ' +
+      'deviennent les données.',
+    articles: [
+      {
+        title: 'Supprimer son compte depuis l’application',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Tout membre d’une organisation peut supprimer son propre ' +
+              'compte dans l’application Wousson, éditée par Badiar Tech.',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Ouvrez Paramètres, puis Sécurité.',
+              'Choisissez « Supprimer mon compte ».',
+              'Confirmez avec votre mot de passe.',
+            ],
+          },
+          {
+            kind: 'text',
+            text:
+              'La suppression est immédiate et ne peut pas être annulée. ' +
+              'Vous êtes déconnecté et ne pouvez plus vous connecter avec ' +
+              'ce compte.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Le dernier responsable actif d’une organisation ne peut pas ' +
+              'supprimer son seul compte : il nomme d’abord un autre ' +
+              'responsable, ou demande la suppression de l’organisation.',
+          },
+        ],
+      },
+      {
+        title: 'Supprimer une organisation et toutes ses données',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Le responsable d’une organisation peut demander la ' +
+              'suppression de l’organisation entière.',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Ouvrez Paramètres, puis Exploitation.',
+              'Choisissez « Supprimer l’organisation », puis « Demander la ' +
+                'suppression ».',
+              'Confirmez avec votre mot de passe.',
+            ],
+          },
+          {
+            kind: 'text',
+            text:
+              'La demande peut être annulée pendant 30 jours, au même ' +
+              'endroit. Tous les membres en sont informés par un bandeau ' +
+              'dans l’application. Passé ce délai, l’équipe Wousson procède ' +
+              'à la suppression.',
+          },
+        ],
+      },
+      {
+        title: 'Demander la suppression sans l’application',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Si vous n’avez plus accès à l’application, ou si votre ' +
+              'compte n’est rattaché à aucune organisation, écrivez à ' +
+              `${CONTACT} depuis l’adresse électronique du compte, en ` +
+              'précisant si la demande porte sur votre compte ou sur ' +
+              'l’organisation.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Nous vérifions que la demande vient bien du titulaire du ' +
+              'compte avant de la traiter. La suppression d’une ' +
+              'organisation ne peut être demandée que par son responsable.',
+          },
+        ],
+      },
+      {
+        title: 'Données supprimées',
+        blocks: [
+          { kind: 'text', text: 'Lorsque vous supprimez votre compte :' },
+          {
+            kind: 'list',
+            items: [
+              'votre adresse électronique et votre mot de passe sont ' +
+                'détruits ;',
+              'vos sessions sont fermées sur tous vos appareils ;',
+              'votre numéro de téléphone et votre photo sont effacés ;',
+              'votre appartenance à l’organisation est retirée.',
+            ],
+          },
+          { kind: 'text', text: 'Lorsqu’une organisation est supprimée :' },
+          {
+            kind: 'list',
+            items: [
+              'ses fermes et toutes les saisies qu’elles portent sont ' +
+                'effacées : cheptel, collectes, stocks, ventes, dépenses, ' +
+                'règlements et justificatifs ;',
+              'les comptes de ses membres sont supprimés, sauf ceux qui ' +
+                'appartiennent aussi à une autre organisation ;',
+              'son abonnement et l’historique de ses règlements ' +
+                'd’abonnement sont effacés.',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Données conservées',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Lorsque vous supprimez votre seul compte, votre nom reste ' +
+              'affiché sur les saisies que vous avez faites. Ces écritures ' +
+              'appartiennent à l’organisation, qui doit pouvoir savoir qui ' +
+              'a enregistré quoi. Elles sont effacées si l’organisation est ' +
+              'supprimée à son tour.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Lorsqu’une organisation est supprimée, Wousson conserve la ' +
+              'trace de la suppression : sa date, l’identité de ' +
+              'l’organisation (son nom, ses mentions légales et ses ' +
+              'coordonnées) et le nombre de fermes et de membres qu’elle ' +
+              'comptait. Aucune saisie n’y figure.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Une adresse électronique supprimée peut servir à créer un ' +
+              'nouveau compte. Ce compte ne retrouve aucune donnée de ' +
+              'l’ancien.',
+          },
+        ],
+      },
+      {
+        title: 'Contact',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Pour toute question sur la suppression d’un compte ou de ' +
+              `données : ${CONTACT}`,
           },
         ],
       },

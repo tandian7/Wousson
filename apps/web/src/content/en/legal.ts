@@ -1,7 +1,7 @@
 import { type LegalDocument, PUBLISHER } from '../legal';
 
 /**
- * The four legal documents, in English.
+ * The legal documents, in English.
  *
  * A TRANSLATION, NOT THE REFERENCE. The French text in `../legal.ts` is the
  * one provided by the publisher and the only one that is binding; each page
@@ -781,6 +781,164 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'This policy may change if new services or tools that require ' +
               'cookies are added to Wousson. Any significant change will be ' +
               'reflected on this page.',
+          },
+        ],
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------
+  {
+    slug: 'suppression-de-compte',
+    title: 'Deleting your account and data',
+    updated: '2026-11-14',
+    intro:
+      'This page explains how to delete a Wousson account or a whole ' +
+      'organisation, from the app or without it, and what happens to the ' +
+      'data.',
+    articles: [
+      {
+        title: 'Deleting your account from the app',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Any member of an organisation can delete their own account ' +
+              'in the Wousson app, published by Badiar Tech.',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Open Settings, then Security.',
+              'Choose “Delete my account”.',
+              'Confirm with your password.',
+            ],
+          },
+          {
+            kind: 'text',
+            text:
+              'Deletion is immediate and cannot be undone. You are signed ' +
+              'out and can no longer sign in with this account.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The last active supervisor of an organisation cannot delete ' +
+              'their account alone: they first appoint another supervisor, ' +
+              'or request the deletion of the organisation.',
+          },
+        ],
+      },
+      {
+        title: 'Deleting an organisation and all its data',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'The supervisor of an organisation can request the deletion ' +
+              'of the whole organisation.',
+          },
+          {
+            kind: 'list',
+            items: [
+              'Open Settings, then Farm settings.',
+              'Choose “Delete the organisation”, then “Request deletion”.',
+              'Confirm with your password.',
+            ],
+          },
+          {
+            kind: 'text',
+            text:
+              'The request can be cancelled for 30 days, in the same place. ' +
+              'All members are informed by a banner in the app. After that ' +
+              'period, the Wousson team carries out the deletion.',
+          },
+        ],
+      },
+      {
+        title: 'Requesting deletion without the app',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'If you no longer have access to the app, or if your account ' +
+              `is not attached to any organisation, write to ${CONTACT} ` +
+              'from the email address of the account, stating whether the ' +
+              'request concerns your account or the organisation.',
+          },
+          {
+            kind: 'text',
+            text:
+              'We check that the request comes from the account holder ' +
+              'before acting on it. Only the supervisor of an organisation ' +
+              'can request its deletion.',
+          },
+        ],
+      },
+      {
+        title: 'Data that is deleted',
+        blocks: [
+          { kind: 'text', text: 'When you delete your account:' },
+          {
+            kind: 'list',
+            items: [
+              'your email address and password are destroyed;',
+              'your sessions are closed on all your devices;',
+              'your phone number and photo are erased;',
+              'your membership of the organisation is removed.',
+            ],
+          },
+          { kind: 'text', text: 'When an organisation is deleted:' },
+          {
+            kind: 'list',
+            items: [
+              'its farms and all the entries they hold are erased: flock, ' +
+                'collections, stock, sales, expenses, payments and ' +
+                'supporting documents;',
+              'the accounts of its members are deleted, except those that ' +
+                'also belong to another organisation;',
+              'its subscription and the history of its subscription ' +
+                'payments are erased.',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Data that is kept',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'When you delete your account alone, your name remains shown ' +
+              'on the entries you made. These records belong to the ' +
+              'organisation, which must be able to know who recorded what. ' +
+              'They are erased if the organisation is deleted in turn.',
+          },
+          {
+            kind: 'text',
+            text:
+              'When an organisation is deleted, Wousson keeps a record of ' +
+              'the deletion: its date, the identity of the organisation ' +
+              '(its name, legal details and contact details) and the number ' +
+              'of farms and members it had. No entry is kept in it.',
+          },
+          {
+            kind: 'text',
+            text:
+              'A deleted email address can be used to create a new ' +
+              'account. That account does not recover any data from the ' +
+              'old one.',
+          },
+        ],
+      },
+      {
+        title: 'Contact',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'For any question about deleting an account or data: ' +
+              `${CONTACT}`,
           },
         ],
       },
