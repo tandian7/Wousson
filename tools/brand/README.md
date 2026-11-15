@@ -8,6 +8,19 @@ visuelle.
 python tools/brand/generate.py
 ```
 
+## Fiche Google Play
+
+```bash
+py tools/brand/play_store.py
+```
+
+Icone 512, image de presentation 1024 x 500 et captures habillees
+1080 x 1920, en francais et en anglais, dans `apps/app/store/google-play/`.
+Les captures brutes vivent dans `captures/<langue>/` et sont versionnees :
+elles ont ete prises sur une base locale semee par `seed-demo.mjs`, puis
+neutralisee (nom de ferme, clients, euros, dates ramenees au jour). Jamais
+sur la production ni sur les donnees d'un client.
+
 ## Prerequis
 
 | Outil | Role |
