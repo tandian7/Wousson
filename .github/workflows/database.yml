@@ -151,7 +151,8 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # La version du poste de travail : « latest » a cassé ce job tout seul.
+          version: 2.115.0
 
       # La pile locale part d'une base vide : c'est le seul endroit ou l'on
       # verifie qu'une migration s'applique sur un schema neuf, et non sur
