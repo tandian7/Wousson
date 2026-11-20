@@ -339,7 +339,8 @@ barre haute — le rôle, le profil et la déconnexion vivent là, et nulle part
 ailleurs. La barre haute ne garde que le sélecteur de ferme, et seulement
 pour qui en a plusieurs.
 
-Retirer un écran d'une barre **ne retire aucun droit**. `farms.create`,
+Retirer un écran d'une barre **ne retire aucun droit**. `farms.create`
+(le responsable ouvre ses fermes depuis l'écran Fermes, ADR-042),
 `users.manage` et `livestock.read` restent accordées à qui les avait, et
 PostgreSQL autorise toujours ces opérations. C'est une décision de navigation,
 jamais un retrait d'accès — un test le vérifie écran par écran.

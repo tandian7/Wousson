@@ -197,6 +197,9 @@ abstract final class NavigationGroups {
           selectedIcon: Icons.payments,
           glyph: WoussonGlyph.depenses,
           permission: Permissions.financeRead,
+          // L'essai du 18 novembre ne l'a trouvee qu'en tapant son adresse :
+          // rattachee a l'accueil, elle sortait de « Autres fonctionnalites ».
+          alwaysInExtras: true,
         ),
         AppTab(
           path: '/sales',

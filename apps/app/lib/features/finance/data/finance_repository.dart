@@ -469,6 +469,7 @@ class FinanceRepository {
     String? customerName,
     String? customerPhone,
     String? notes,
+    int? culledCount,
     FinancialStatus status = FinancialStatus.confirmed,
   }) async {
     if (quantity <= 0) {
@@ -504,6 +505,7 @@ class FinanceRepository {
             customerName: customerName,
             customerPhone: customerPhone,
             notes: notes,
+            culledCount: type == SaleType.cullHens ? culledCount : null,
           ).toPayload(),
         )
         .select()
@@ -528,6 +530,7 @@ class FinanceRepository {
     String? customerName,
     String? customerPhone,
     String? notes,
+    int? culledCount,
   }) async {
     if (!sale.isEditable) {
       throw FinanceEntryLocked(currentL10n.finEntryLockedSale);
@@ -559,6 +562,7 @@ class FinanceRepository {
           'customer_name': ?customerName,
           'customer_phone': ?customerPhone,
           'notes': ?notes,
+          'culled_count': ?culledCount,
         })
         .eq('id', sale.id)
         .select()

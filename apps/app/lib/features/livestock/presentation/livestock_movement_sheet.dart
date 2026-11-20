@@ -744,7 +744,10 @@ class ArrivalsScreen extends StatelessWidget {
   }
 }
 
-/// Mouvements : les transferts entre fermes, et la mise en ponte.
+/// Mouvements : les transferts entre fermes, la reforme et la mise en ponte.
+///
+/// LA REFORME SANS VENTE VIT ICI (ADR-044) : betes consommees, donnees.
+/// Celle qui est vendue s'enregistre dans Ventes, qui l'ecrit ici aussi.
 ///
 /// LA MISE EN PONTE EST UN MOUVEMENT ENTRE CATEGORIES. Elle vivait sur la
 /// carte Poussins du Cheptel ; elle rejoint ici les autres passages d'un
@@ -772,11 +775,13 @@ class MovementsScreen extends StatelessWidget {
         types: const <LivestockEventType>{
           LivestockEventType.transferIn,
           LivestockEventType.transferOut,
+          LivestockEventType.culling,
           LivestockEventType.layingStartIn,
         },
         emptyMessage: context.l10n.lsNoMovement,
         actions: const <LivestockEventType>[
           LivestockEventType.transferOut,
+          LivestockEventType.culling,
           LivestockEventType.layingStartIn,
         ],
       ),

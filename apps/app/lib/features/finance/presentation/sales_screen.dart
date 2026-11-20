@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart';
+import '../../../app/shell/navigation_layout.dart' show NavLabel, tabsFor;
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
@@ -40,6 +42,64 @@ class SalesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return CurrentFarmGuard(
       builder: (context, farmId) => _SalesBody(farmId: farmId),
+    );
+  }
+}
+
+/// Les autres ecrans de l'argent, depuis l'onglet qui porte ce nom.
+///
+/// L'ESSAI DU 18 NOVEMBRE N'A PAS TROUVE LES DEPENSES : l'onglet « Argent »
+/// du responsable ouvre les ventes, et rien n'y menait ailleurs. Seuls
+/// apparaissent les ecrans permis et absents de la barre.
+class _MoneyShortcuts extends ConsumerWidget {
+  const _MoneyShortcuts();
+
+  static const List<(String, NavLabel, String, IconData)> _entries =
+      <(String, NavLabel, String, IconData)>[
+        (
+          '/expenses',
+          NavLabel.expenses,
+          Permissions.financeRead,
+          Icons.payments_outlined,
+        ),
+        (
+          '/receivables',
+          NavLabel.receivables,
+          Permissions.financeRead,
+          Icons.request_quote_outlined,
+        ),
+        (
+          '/margins',
+          NavLabel.margins,
+          Permissions.reportsRead,
+          Icons.trending_up_outlined,
+        ),
+      ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final access = ref.watch(accessProvider);
+    final onTabBar = tabsFor(access).map((tab) => tab.path).toSet();
+    final shown = <(String, NavLabel, String, IconData)>[
+      for (final entry in _entries)
+        if (access.can(entry.$3) && !onTabBar.contains(entry.$1)) entry,
+    ];
+    if (shown.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: WoussonSpacing.md),
+      child: Wrap(
+        spacing: WoussonSpacing.sm,
+        runSpacing: WoussonSpacing.sm,
+        children: <Widget>[
+          for (final (path, label, _, icon) in shown)
+            ActionChip(
+              avatar: Icon(icon, size: 18),
+              label: Text(label.of(context.l10n)),
+              onPressed: () => context.go(path),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -85,6 +145,7 @@ class _SalesBody extends ConsumerWidget {
                 children: <Widget>[
                   PeriodTotal(totals: totals),
                   const SizedBox(height: WoussonSpacing.md),
+                  const _MoneyShortcuts(),
                   ...sales.when(
                     loading: () => const <Widget>[WoussonLoader.inline()],
                     error: (error, _) => <Widget>[

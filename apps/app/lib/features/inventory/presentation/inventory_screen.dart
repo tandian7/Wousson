@@ -1323,6 +1323,15 @@ class _State extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // UN SEUIL SAISI N'EST PAS « SANS SEUIL ». Un article neuf n'a pas
+    // encore de niveau : l'essai du 18 novembre y lisait « Sans seuil »
+    // alors que le seuil venait d'etre saisi.
+    if (line.item.reorderThreshold != null && line.quantity == null) {
+      return WoussonBadge(
+        label: context.l10n.invStateNoStockYet,
+        tone: WoussonBadgeTone.pending,
+      );
+    }
     return switch (line.isBelowThreshold) {
       true => WoussonBadge(
         label: context.l10n.invStateLow,
@@ -1341,7 +1350,9 @@ class _State extends StatelessWidget {
 }
 
 /// Entree, Sortie, et le menu des autres gestes.
-class _RowActions extends StatelessWidget {
+///
+/// La sortie d'un aliment ouvre la feuille de sortie, consommation en tete.
+class _RowActions extends ConsumerWidget {
   const _RowActions({
     required this.line,
     required this.farmId,
@@ -1357,8 +1368,29 @@ class _RowActions extends StatelessWidget {
   void _move(BuildContext context, {required bool entry}) =>
       showMovementSheet(context, farmId: farmId, item: line.item, entry: entry);
 
+  Future<void> _exit(BuildContext context, WidgetRef ref) async {
+    if (line.item.category != InventoryCategory.feed) {
+      _move(context, entry: false);
+      return;
+    }
+    final lines = ref.read(stockProvider(farmId)).value ?? <StockLine>[line];
+    final message = await showFeedExitSheet(
+      context,
+      farmId: farmId,
+      lines: <StockLine>[
+        for (final other in lines)
+          if (other.item.category == InventoryCategory.feed) other,
+      ],
+      initialItemId: line.item.id,
+    );
+    if (message == null || !context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
 
     // Un texte agrandi par l'utilisateur reduit les boutons au lieu de
@@ -1379,7 +1411,7 @@ class _RowActions extends StatelessWidget {
             WoussonButton.secondary(
               label: l.invExit,
               icon: Icons.arrow_upward,
-              onPressed: () => _move(context, entry: false),
+              onPressed: () => _exit(context, ref),
             ),
           ] else ...<Widget>[
             IconButton.filled(
@@ -1391,7 +1423,7 @@ class _RowActions extends StatelessWidget {
             IconButton.outlined(
               tooltip: l.invExit,
               icon: const Icon(Icons.arrow_upward, size: 20),
-              onPressed: () => _move(context, entry: false),
+              onPressed: () => _exit(context, ref),
             ),
           ],
           PopupMenuButton<void>(

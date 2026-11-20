@@ -395,6 +395,15 @@ class HistoryRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: muted,
           ),
+        // LE BON SE VOIT DANS LA LISTE. Il ne s'imprimait que depuis le
+        // detail, et l'essai du 18 novembre a conclu qu'il n'existait pas.
+        if (m.voucherNumber != null)
+          Text(
+            l.stkVoucherInRow(m.voucherNumber!),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: muted,
+          ),
       ],
     );
 

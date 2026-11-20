@@ -162,6 +162,10 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-039](docs/architecture/ADR-039-le-compte-se-supprime-depuis-l-application.md) | Un membre ferme son compte depuis l’application : le nom reste sur ses saisies, le reste part. Une organisation supprimée à la demande emporte ses comptes |
 | [ADR-040](docs/architecture/ADR-040-pilotage-de-la-plateforme.md) | L’administrateur Wousson ouvre sur un tableau de bord : clients, abonnements, ventes, usage. Des comptages et ses propres encaissements, jamais une valeur de ferme |
 | [ADR-041](docs/architecture/ADR-041-une-alerte-se-supprime.md) | Chaque membre supprime une alerte, lue ou non. La ligne reste en base, masquée, pour que le calcul suivant ne la reproduise pas |
+| [ADR-042](docs/architecture/ADR-042-le-responsable-ouvre-ses-fermes.md) | Le responsable ouvre ses fermes par `create_farm`. La ferme naît vide et l’écran enchaîne sur le cheptel |
+| [ADR-043](docs/architecture/ADR-043-le-responsable-tient-sa-fiche-entreprise.md) | Le responsable tient la fiche entreprise des pièces. Le journal d’audit remplace l’interdiction |
+| [ADR-044](docs/architecture/ADR-044-la-vente-de-reforme-sort-du-cheptel.md) | La vente de réforme porte son nombre de bêtes et écrit la réforme dans la même transaction |
+| [ADR-045](docs/architecture/ADR-045-le-cout-suit-la-consommation.md) | L’aliment pèse quand il sort du stock, au coût moyen pondéré. L’achat est du stock ; la caisse se lit à part |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -169,7 +173,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 70 migrations : 28 tables, 5 vues calculées, 70 policies. Une migration appliquée ne se modifie pas |
+| `supabase/migrations/` | 77 migrations : 28 tables, 5 vues calculées, 70 policies. Une migration appliquée ne se modifie pas |
 | `supabase/tests/` | 1254 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |

@@ -111,9 +111,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'ouvrir-ferme',
         question: 'Comment ouvrir une nouvelle ferme',
         answer: [
-          'Écrivez-nous. Wousson met la ferme en service, avec son effectif ' +
-            'de départ et ses membres, pour qu’elle ne fausse pas vos ' +
-            'chiffres dès sa création.',
+          'Le responsable l’ouvre depuis l’écran Fermes, avec « Ajouter une ' +
+            'ferme » : un nom suffit. L’application ouvre ensuite le ' +
+            'Cheptel, pour enregistrer son effectif de départ.',
         ],
       },
       {
@@ -289,8 +289,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           'Il manque une mention à l’en-tête : raison sociale, NIF, RCCM ou ' +
             'adresse. La pièce sort quand même, marquée « Mentions légales ' +
             'incomplètes ».',
-          'Ces informations sont saisies par Wousson, et non dans ' +
-            'l’application : demandez-les-nous.',
+          'Le responsable les complète dans Paramètres, rubrique ' +
+            'Entreprise. La pièce suivante les porte.',
         ],
       },
       {

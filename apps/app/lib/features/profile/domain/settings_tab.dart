@@ -23,6 +23,11 @@ enum SettingsTab {
     Icons.tune_outlined,
     permission: Permissions.organizationsSettings,
   ),
+  company(
+    'entreprise',
+    Icons.business_outlined,
+    permission: Permissions.organizationsSettings,
+  ),
   billing(
     'facturation',
     Icons.credit_card_outlined,
@@ -46,6 +51,7 @@ enum SettingsTab {
     SettingsTab.notifications => l10n.settingsTabNotifications,
     SettingsTab.language => l10n.settingsTabLanguage,
     SettingsTab.operations => l10n.settingsTabOperations,
+    SettingsTab.company => l10n.settingsTabCompany,
     SettingsTab.billing => l10n.settingsTabBilling,
   };
 

@@ -81,8 +81,9 @@ function buildProbes() {
     },
     'farms.create': {
       kind: 'write',
-      sql: `insert into public.farms (organization_id, name)
-            values ($1, 'sonde-parite')`,
+      // `farms_insert` reste a la plateforme : le responsable ouvre une
+      // ferme par la fonction, qui est donc la sonde.
+      sql: `select public.create_farm($1, 'sonde-parite', gen_random_uuid())`,
       params: [ids.orgA],
     },
     'farms.update': {

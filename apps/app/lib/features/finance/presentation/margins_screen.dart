@@ -93,6 +93,7 @@ class _MarginsBody extends ConsumerWidget {
                       children: <Widget>[
                         for (final currency in currencies) ...<Widget>[
                           _MarginBreakdown(
+                            query: query,
                             latest: rows.lastWhere(
                               (row) => row.currency == currency,
                             ),
@@ -116,51 +117,104 @@ class _MarginsBody extends ConsumerWidget {
 }
 
 /// Le calcul, ligne a ligne.
-class _MarginBreakdown extends StatelessWidget {
-  const _MarginBreakdown({required this.latest});
+///
+/// LA MARGE RETIRE CE QUI A ETE CONSOMME (ADR-045). L'aliment achete et
+/// encore en stock n'est pas une charge : il pese le jour ou il sort. La
+/// caisse, achats compris, se lit en dessous, a part.
+class _MarginBreakdown extends ConsumerWidget {
+  const _MarginBreakdown({required this.latest, required this.query});
 
   final FinanceMetrics latest;
+  final InsightsQuery query;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final currency = latest.currency;
     final negative = latest.margin < 0;
+    final cost = ref
+        .watch(productionCostProvider(query))
+        .value
+        ?.where(
+          (row) =>
+              row.currency == currency &&
+              row.period.start == latest.period.start,
+        )
+        .firstOrNull;
+
+    String minus(double value) => '− ${formatAmount(value, currency)}';
 
     return WoussonCard(
-      title: context.l10n.finMarginIn(latest.currency),
+      title: l.finMarginIn(currency),
       child: Column(
         children: <Widget>[
           _Line(
-            label: context.l10n.finSales,
-            amount: formatAmount(latest.sales, latest.currency),
+            label: l.finSales,
+            amount: formatAmount(latest.sales, currency),
           ),
-          _Line(
-            label: context.l10n.finExpenses,
-            amount: '− ${formatAmount(latest.expenses, latest.currency)}',
-            tone: WoussonColors.redAccent,
-          ),
+          if (cost != null) ...<Widget>[
+            _Line(
+              label: l.finFeedConsumed,
+              amount: minus(cost.feedCost),
+              tone: WoussonColors.redAccent,
+            ),
+            _Line(
+              label: l.finOtherCosts,
+              amount: minus(cost.otherCosts),
+              tone: WoussonColors.redAccent,
+            ),
+            if (cost.rearingCost > 0)
+              _Line(
+                label: l.finRearingLine,
+                amount: minus(cost.rearingCost),
+                tone: WoussonColors.redAccent,
+              ),
+          ] else
+            _Line(
+              label: l.finCharges,
+              amount: minus(latest.sales - latest.margin),
+              tone: WoussonColors.redAccent,
+            ),
           const Divider(height: WoussonSpacing.lg),
           _Line(
-            label: context.l10n.finMargin,
-            amount: formatAmount(latest.margin, latest.currency),
+            label: l.finMargin,
+            amount: formatAmount(latest.margin, currency),
             tone: negative ? WoussonColors.redAccent : null,
             emphasis: true,
           ),
+          if (cost != null && cost.unvaluedFeed > 0) ...<Widget>[
+            const SizedBox(height: WoussonSpacing.sm),
+            Text(
+              l.finUnvaluedFeed(formatDecimal(cost.unvaluedFeed, 1)),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
+            ),
+          ],
           const SizedBox(height: WoussonSpacing.md),
 
-          // « Encaisse » n'entre PAS dans la marge, et le dire evite la
-          // question suivante. Une vente comptee non encore payee est un
-          // revenu ; c'est la creance qui porte le decalage.
+          // LA CAISSE, A PART. Ni l'encaisse ni les depenses payees
+          // n'entrent dans la marge ; les montrer ici evite de chercher
+          // pourquoi la marge differe de ce qui est sorti du tiroir.
           _Line(
-            label: context.l10n.finAlreadyCollected,
-            amount: formatAmount(latest.collected, latest.currency),
+            label: l.finExpensesPaid,
+            amount: formatAmount(latest.expenses, currency),
+            secondary: true,
+          ),
+          if (cost != null && cost.feedPurchases > 0)
+            _Line(
+              label: l.finFeedPurchasesInStock,
+              amount: formatAmount(cost.feedPurchases, currency),
+              secondary: true,
+            ),
+          _Line(
+            label: l.finAlreadyCollected,
+            amount: formatAmount(latest.collected, currency),
             secondary: true,
           ),
           _Line(
-            label: context.l10n.finStillToCollect,
-            amount: formatAmount(
-              latest.sales - latest.collected,
-              latest.currency,
-            ),
+            label: l.finStillToCollect,
+            amount: formatAmount(latest.sales - latest.collected, currency),
             secondary: true,
           ),
         ],
@@ -216,13 +270,14 @@ class _CostPerTray extends ConsumerWidget {
               ),
               MetricTile(
                 label: context.l10n.finTraysProduced,
-                value: formatInteger(latest.traysProduced),
+                value: formatTrays(latest.traysProduced),
               ),
             ],
           );
 
-          // Le cout d'elevage, hors alveole, en ligne plutot qu'en tuile.
-          if (latest.rearingCost <= 0) return grid;
+          final muted = Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted);
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,14 +285,25 @@ class _CostPerTray extends ConsumerWidget {
             children: <Widget>[
               grid,
               const SizedBox(height: WoussonSpacing.sm),
+              // La base du chiffre se dit : sans elle, on le compare a la
+              // caisse et on croit a une erreur (ADR-045).
               Text(
-                context.l10n.finRearingCost(
-                  formatAmount(latest.rearingCost, latest.currency),
+                context.l10n.finCostBasis(
+                  formatAmount(latest.feedCost, latest.currency),
+                  formatAmount(latest.otherCosts, latest.currency),
                 ),
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
+                style: muted,
               ),
+              // Le cout d'elevage, hors alveole, en ligne plutot qu'en tuile.
+              if (latest.rearingCost > 0) ...<Widget>[
+                const SizedBox(height: WoussonSpacing.xs),
+                Text(
+                  context.l10n.finRearingCost(
+                    formatAmount(latest.rearingCost, latest.currency),
+                  ),
+                  style: muted,
+                ),
+              ],
             ],
           );
         },

@@ -241,8 +241,8 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Il manque une mention à l’en-tête : raison sociale, NIF, RCCM ' +
             'ou adresse. La pièce sort quand même, marquée « Mentions ' +
-            'légales incomplètes ». Ces mentions sont saisies par Wousson, ' +
-            'pas dans l’application : demandez-les-nous.',
+            'légales incomplètes ». Le responsable les complète dans ' +
+            'Paramètres, rubrique Entreprise ; la pièce suivante les porte.',
         ],
       },
     ],

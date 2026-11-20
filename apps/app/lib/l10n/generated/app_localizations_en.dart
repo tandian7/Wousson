@@ -911,7 +911,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get farmsNoneDescription =>
-      'Your organisation has no farm yet, or none has been attached to you. Contact Wousson to open one.';
+      'Your organisation has no farm yet, or none has been assigned to you. The farm owner can open one.';
+
+  @override
+  String get farmAdd => 'Add a farm';
+
+  @override
+  String get farmAddHint =>
+      'The farm opens empty. You will then record its starting flock.';
+
+  @override
+  String get farmAddName => 'Farm name';
+
+  @override
+  String get farmAddLocation => 'Location (optional)';
+
+  @override
+  String get farmAddSubmit => 'Open the farm';
+
+  @override
+  String get farmAddFailedAction => 'The farm could not be opened.';
+
+  @override
+  String farmAdded(String name) {
+    return '$name is open. Now record its starting flock.';
+  }
 
   @override
   String get farmClosed => 'Closed';
@@ -1441,7 +1465,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lsHintTransferOut => 'Both farms are updated together.';
 
   @override
-  String get lsHintCulling => 'End-of-cycle exit.';
+  String get lsHintCulling =>
+      'Birds removed at the end of the cycle without being sold. A sold cull is recorded in Sales: it leaves the flock with the sale.';
 
   @override
   String get lsHintMortality => 'Dead hens.';
@@ -1516,7 +1541,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No arrival recorded. The first one sets the farm’s starting flock.';
 
   @override
-  String get lsNoMovement => 'No transfer or laying start recorded.';
+  String get lsNoMovement => 'No transfer, cull or laying start recorded.';
 
   @override
   String get lsLoading => 'Loading the flock';
@@ -3480,7 +3505,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String docMissingMentions(String items) {
-    return 'Document issued without $items: “Xxxxx” appears instead. Ask Wousson to complete the company record: without these details, the document is not legally valid.';
+    return 'Document issued without $items: “Xxxxx” appears instead. Complete them in Settings, Company section: without them, the document is not legally valid.';
   }
 
   @override
@@ -4004,7 +4029,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingHint =>
-      'Two names, and you can start recording. Your 14-day trial starts now.';
+      'Three names, and you can start recording. Your 14-day trial starts now.';
+
+  @override
+  String get onboardingFullName =>
+      'Your name, as it will appear on your records';
 
   @override
   String get onboardingOrganizationName => 'Name of your business';
@@ -4783,4 +4812,124 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashRecentPayments => 'Latest payments';
+
+  @override
+  String get settingsTabCompany => 'Company';
+
+  @override
+  String get companyTitle => 'Company details';
+
+  @override
+  String get companyHint =>
+      'These details appear at the top of your invoices, receipts and vouchers. An empty field prints as “Xxxxx”. Every change is kept in the log.';
+
+  @override
+  String get companyLoading => 'Loading company details…';
+
+  @override
+  String get companyUnavailable => 'Details unavailable';
+
+  @override
+  String get companyUnavailableDescription =>
+      'The company details could not be loaded. Check your connection.';
+
+  @override
+  String companyMissing(String items) {
+    return 'Still missing: $items. Your documents are not legally valid while they show “Xxxxx”.';
+  }
+
+  @override
+  String get companySectionIdentity => 'LEGAL IDENTITY';
+
+  @override
+  String get companySectionContact => 'CONTACT';
+
+  @override
+  String get companyLegalName => 'Registered name';
+
+  @override
+  String get companyLegalForm => 'Legal form';
+
+  @override
+  String get companyLegalFormHint => 'For example: LLC, sole trader';
+
+  @override
+  String get companyTaxId => 'Tax identification number';
+
+  @override
+  String get companyTradeRegister => 'Trade register number';
+
+  @override
+  String get companyTaxRegime => 'Tax regime';
+
+  @override
+  String get companyAddress => 'Address';
+
+  @override
+  String get companyPhone => 'Phone';
+
+  @override
+  String get companyEmail => 'Email address';
+
+  @override
+  String get companySaved =>
+      'Details saved. Your next documents will show them.';
+
+  @override
+  String get finCulledCount => 'Laying hens leaving the flock';
+
+  @override
+  String get finCulledCountHelper =>
+      'They leave the flock with the sale. Cancelling the sale puts them back.';
+
+  @override
+  String get finEnterCulledCount =>
+      'Enter how many laying hens leave the flock.';
+
+  @override
+  String get finFeedConsumed => 'Feed consumed';
+
+  @override
+  String get finOtherCosts => 'Other expenses';
+
+  @override
+  String get finRearingLine => 'Chick rearing';
+
+  @override
+  String get finCharges => 'Costs';
+
+  @override
+  String get finExpensesPaid => 'Expenses paid, feed purchases included';
+
+  @override
+  String get finFeedPurchasesInStock =>
+      'Of which feed purchases put into stock';
+
+  @override
+  String finUnvaluedFeed(String quantity) {
+    return '$quantity of feed used with no known purchase price: counted at zero. Enter a price on the opening stock to value it.';
+  }
+
+  @override
+  String finCostBasis(String feed, String other) {
+    return 'Feed counts when it is used, not when it is bought: $feed of feed, $other of other expenses.';
+  }
+
+  @override
+  String feedRationSuggestion(String quantity, String unit, String birds) {
+    return 'Daily ration: $quantity $unit for $birds';
+  }
+
+  @override
+  String get invStateNoStockYet => 'No stock yet';
+
+  @override
+  String stkVoucherInRow(String number) {
+    return 'Voucher $number: tap the row to print it';
+  }
+
+  @override
+  String docDownloaded(String file) {
+    return 'Document downloaded: $file. Open it to print or send it.';
+  }
 }

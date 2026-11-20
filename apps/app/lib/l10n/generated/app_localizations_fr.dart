@@ -923,7 +923,31 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get farmsNoneDescription =>
-      'Votre organisation n’a pas encore de ferme, ou aucune ne vous a été rattachée. Contactez Wousson pour en ouvrir une.';
+      'Votre organisation n’a pas encore de ferme, ou aucune ne vous a été rattachée. Le responsable peut en ouvrir une.';
+
+  @override
+  String get farmAdd => 'Ajouter une ferme';
+
+  @override
+  String get farmAddHint =>
+      'La ferme s’ouvre vide. Vous enregistrerez ensuite son cheptel de départ.';
+
+  @override
+  String get farmAddName => 'Nom de la ferme';
+
+  @override
+  String get farmAddLocation => 'Localité (facultatif)';
+
+  @override
+  String get farmAddSubmit => 'Ouvrir la ferme';
+
+  @override
+  String get farmAddFailedAction => 'La ferme n’a pas pu être ouverte.';
+
+  @override
+  String farmAdded(String name) {
+    return '$name est ouverte. Enregistrez maintenant son cheptel de départ.';
+  }
 
   @override
   String get farmClosed => 'Fermée';
@@ -1455,7 +1479,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lsHintTransferOut => 'Les deux fermes sont mises à jour ensemble.';
 
   @override
-  String get lsHintCulling => 'Sortie de fin de cycle.';
+  String get lsHintCulling =>
+      'Bêtes sorties en fin de cycle sans être vendues. Une réforme vendue s’enregistre dans Ventes : elle sort du cheptel avec la vente.';
 
   @override
   String get lsHintMortality => 'Poules mortes.';
@@ -1531,7 +1556,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucun arrivage enregistré. Le premier porte l’effectif de départ de la ferme.';
 
   @override
-  String get lsNoMovement => 'Aucun transfert ni mise en ponte enregistré.';
+  String get lsNoMovement =>
+      'Aucun transfert, réforme ni mise en ponte enregistré.';
 
   @override
   String get lsLoading => 'Chargement du cheptel';
@@ -3502,7 +3528,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String docMissingMentions(String items) {
-    return 'Pièce émise sans $items : « Xxxxx » figure à la place. Demandez à Wousson de compléter la fiche de l’entreprise : sans ces mentions, le document n’est pas opposable.';
+    return 'Pièce émise sans $items : « Xxxxx » figure à la place. Complétez la fiche dans Paramètres, rubrique Entreprise : sans ces mentions, le document n’est pas opposable.';
   }
 
   @override
@@ -4030,7 +4056,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingHint =>
-      'Deux noms, et vous saisissez. Vos 14 jours d’essai commencent maintenant.';
+      'Trois noms, et vous saisissez. Vos 14 jours d’essai commencent maintenant.';
+
+  @override
+  String get onboardingFullName =>
+      'Votre nom, tel qu’il figurera sur vos saisies';
 
   @override
   String get onboardingOrganizationName => 'Nom de votre exploitation';
@@ -4816,4 +4846,124 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashRecentPayments => 'Derniers règlements';
+
+  @override
+  String get settingsTabCompany => 'Entreprise';
+
+  @override
+  String get companyTitle => 'Fiche de l’entreprise';
+
+  @override
+  String get companyHint =>
+      'Ces mentions figurent en tête de vos factures, reçus et bons. Une mention vide s’imprime « Xxxxx ». Chaque changement est conservé dans le journal.';
+
+  @override
+  String get companyLoading => 'Chargement de la fiche…';
+
+  @override
+  String get companyUnavailable => 'Fiche indisponible';
+
+  @override
+  String get companyUnavailableDescription =>
+      'La fiche de l’entreprise n’a pas pu être lue. Vérifiez votre connexion.';
+
+  @override
+  String companyMissing(String items) {
+    return 'Il manque encore $items : vos pièces ne sont pas opposables tant qu’elles portent « Xxxxx ».';
+  }
+
+  @override
+  String get companySectionIdentity => 'IDENTITÉ LÉGALE';
+
+  @override
+  String get companySectionContact => 'COORDONNÉES';
+
+  @override
+  String get companyLegalName => 'Raison sociale';
+
+  @override
+  String get companyLegalForm => 'Forme juridique';
+
+  @override
+  String get companyLegalFormHint =>
+      'Par exemple : SARL, SA, entreprise individuelle';
+
+  @override
+  String get companyTaxId => 'NIF (numéro d’identification fiscale)';
+
+  @override
+  String get companyTradeRegister => 'RCCM';
+
+  @override
+  String get companyTaxRegime => 'Régime fiscal';
+
+  @override
+  String get companyAddress => 'Adresse';
+
+  @override
+  String get companyPhone => 'Téléphone';
+
+  @override
+  String get companyEmail => 'Adresse électronique';
+
+  @override
+  String get companySaved =>
+      'Fiche enregistrée. Les prochaines pièces la porteront.';
+
+  @override
+  String get finCulledCount => 'Pondeuses qui quittent le cheptel';
+
+  @override
+  String get finCulledCountHelper =>
+      'Elles sortent de l’effectif avec la vente. Annuler la vente les y remet.';
+
+  @override
+  String get finEnterCulledCount =>
+      'Indiquez combien de pondeuses quittent le cheptel.';
+
+  @override
+  String get finFeedConsumed => 'Aliment consommé';
+
+  @override
+  String get finOtherCosts => 'Autres dépenses';
+
+  @override
+  String get finRearingLine => 'Élevage des poussins';
+
+  @override
+  String get finCharges => 'Charges';
+
+  @override
+  String get finExpensesPaid => 'Dépenses payées, achats d’aliment compris';
+
+  @override
+  String get finFeedPurchasesInStock => 'Dont achats d’aliment entrés en stock';
+
+  @override
+  String finUnvaluedFeed(String quantity) {
+    return '$quantity d’aliment sortis sans prix d’achat connu : comptés à zéro. Saisissez un prix sur le stock initial pour les valoriser.';
+  }
+
+  @override
+  String finCostBasis(String feed, String other) {
+    return 'Aliment compté quand il est consommé, pas quand il est acheté : $feed d’aliment, $other d’autres dépenses.';
+  }
+
+  @override
+  String feedRationSuggestion(String quantity, String unit, String birds) {
+    return 'Ration du jour : $quantity $unit pour $birds';
+  }
+
+  @override
+  String get invStateNoStockYet => 'Pas encore de stock';
+
+  @override
+  String stkVoucherInRow(String number) {
+    return 'Bon $number : touchez la ligne pour l’imprimer';
+  }
+
+  @override
+  String docDownloaded(String file) {
+    return 'Pièce téléchargée : $file. Ouvrez-la pour l’imprimer ou l’envoyer.';
+  }
 }
