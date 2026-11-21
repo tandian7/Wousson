@@ -8730,6 +8730,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ration automatique'**
   String get stkOriginAuto;
+
+  /// No description provided for @finBadgeCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get finBadgeCancelled;
 }
 
 class _AppLocalizationsDelegate

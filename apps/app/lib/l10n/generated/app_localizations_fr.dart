@@ -4978,4 +4978,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get stkOriginAuto => 'Ration automatique';
+
+  @override
+  String get finBadgeCancelled => 'Annulée';
 }

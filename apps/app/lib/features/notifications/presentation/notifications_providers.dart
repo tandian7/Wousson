@@ -22,6 +22,13 @@ final notificationsRepositoryProvider = Provider<NotificationsRepository>((
 final notificationsProvider = FutureProvider<List<AppNotification>>((
   ref,
 ) async {
+  // LA BOITE APPARTIENT AU COMPTE CONNECTE. Sans cette dependance, elle
+  // survivait a la deconnexion : sur un telephone partage, le compte
+  // suivant lisait les alertes du precedent jusqu'au rechargement (essai
+  // du 21 novembre 2026). Changer de compte la relit ; aucun compte, rien.
+  final userId = ref.watch(authUserProvider.select((user) => user.value?.id));
+  if (userId == null) return const <AppNotification>[];
+
   final repository = ref.watch(notificationsRepositoryProvider);
 
   try {
@@ -45,5 +52,11 @@ final unreadNotificationsProvider = Provider<int>((ref) {
 
 final notificationPreferencesProvider =
     FutureProvider<List<NotificationPreference>>((ref) {
+      final userId = ref.watch(
+        authUserProvider.select((user) => user.value?.id),
+      );
+      if (userId == null) {
+        return Future.value(const <NotificationPreference>[]);
+      }
       return ref.watch(notificationsRepositoryProvider).preferences();
     });

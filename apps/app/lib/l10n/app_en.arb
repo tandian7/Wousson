@@ -1618,5 +1618,6 @@
   "docDownloaded": "Document downloaded: {file}. Open it to print or send it.",
   "finEggStock": "Eggs available on this date: {trays} trays",
   "finEggStockExceeded": "This sale exceeds the eggs collected: it will be refused. Record the collection first.",
-  "stkOriginAuto": "Automatic ration"
+  "stkOriginAuto": "Automatic ration",
+  "finBadgeCancelled": "Cancelled"
 }

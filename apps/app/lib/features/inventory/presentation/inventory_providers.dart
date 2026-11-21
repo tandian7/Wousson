@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/inventory.dart';
 
 /// Stock complet d'une ferme : articles et niveaux assembles.
@@ -102,7 +103,10 @@ void invalidateStock(WidgetRef ref, String farmId) {
     ..invalidate(feedExitsProvider)
     ..invalidate(itemMovementsProvider)
     ..invalidate(stockHistoryProvider)
-    ..invalidate(relatedMovementsProvider);
+    ..invalidate(relatedMovementsProvider)
+    // Un stock qui passe sous son seuil, ou le retrouve, change les
+    // alertes : elles se recalculent sans attendre un rechargement.
+    ..invalidate(notificationsProvider);
 }
 
 /// Une demande d'historique unifie : article, sens, recherche, et combien

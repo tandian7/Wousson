@@ -23,6 +23,7 @@ import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../../insights/presentation/period_selector.dart';
+import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 import 'finance_providers.dart';
@@ -283,7 +284,7 @@ class _SaleCard extends StatelessWidget {
                 )
               else
                 const Spacer(),
-              _SettlementBadge(balance: balance),
+              _SettlementBadge(balance: balance, status: sale.status),
 
               // LA FACTURE N'EXISTE QU'APRES CONFIRMATION. Un brouillon
               // n'a pas de numero, donc rien a imprimer : le bouton ne
@@ -461,7 +462,8 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
         ..invalidate(periodSalesProvider)
         ..invalidate(financeMetricsProvider)
         ..invalidate(saleBalancesProvider(widget.farmId))
-        ..invalidate(receivablesProvider(widget.farmId));
+        ..invalidate(receivablesProvider(widget.farmId))
+        ..invalidate(notificationsProvider);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -487,13 +489,24 @@ enum _SaleAction { edit, cancel, restore }
 /// marche : le confondre avec « a credit » ferait relancer un client qui a
 /// deja paye la moitie, et avec « payee » ferait oublier le reste.
 class _SettlementBadge extends StatelessWidget {
-  const _SettlementBadge({required this.balance});
+  const _SettlementBadge({required this.balance, required this.status});
 
   final SaleBalance? balance;
+  final FinancialStatus status;
 
   @override
   Widget build(BuildContext context) {
     final b = balance;
+
+    // UNE VENTE ANNULEE N'EST PAS UN BROUILLON. Elle sort aussi de la vue
+    // des creances, et l'essai du 21 novembre la lisait « Brouillon ».
+    if (status == FinancialStatus.cancelled ||
+        status == FinancialStatus.reversed) {
+      return WoussonBadge(
+        label: context.l10n.finBadgeCancelled,
+        tone: WoussonBadgeTone.neutral,
+      );
+    }
 
     // Pas de solde : la vente est en brouillon, donc absente de la vue des
     // creances. On ne dit ni « payee » ni « due », on dit ce qu'elle est.

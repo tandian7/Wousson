@@ -17,6 +17,7 @@ import '../../insights/presentation/insights_providers.dart'
     show financeMetricsProvider;
 import '../../insights/presentation/metric_widgets.dart' show formatAmountValue;
 import '../../livestock/presentation/livestock_providers.dart';
+import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/amount_entry.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -258,7 +259,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
         ..invalidate(saleBalancesProvider(widget.farmId))
         // Une reforme vendue sort des betes : le cheptel se relit.
         ..invalidate(farmPopulationProvider(widget.farmId))
-        ..invalidate(livestockEventsProvider(widget.farmId));
+        ..invalidate(livestockEventsProvider(widget.farmId))
+        ..invalidate(notificationsProvider);
 
       if (!mounted) return;
       Navigator.of(context).pop();

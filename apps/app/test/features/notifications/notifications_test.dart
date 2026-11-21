@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wousson/app/providers.dart' show authUserProvider;
 import 'package:wousson/app/theme/wousson_theme.dart';
+import 'package:wousson/core/auth/auth_repository.dart' show AuthUser;
 import 'package:wousson/core/i18n/l10n.dart';
 import 'package:wousson/features/notifications/data/notifications_repository.dart';
 import 'package:wousson/features/notifications/domain/app_notification.dart';
@@ -116,6 +120,11 @@ void main() {
       ProviderScope(
         overrides: [
           notificationsRepositoryProvider.overrideWithValue(repository),
+          // La boite appartient au compte connecte : sans compte, elle est
+          // vide (voir le test « sans compte, aucune alerte »).
+          authUserProvider.overrideWith(
+            (ref) => Stream.value(const AuthUser(id: 'membre-1')),
+          ),
         ],
         child: MaterialApp(
           locale: const Locale('fr'),
@@ -163,6 +172,58 @@ void main() {
       expect(NotificationChannel.inApp.isDelivered, isTrue);
       expect(NotificationChannel.email.isDelivered, isFalse);
       expect(NotificationChannel.sms.isDelivered, isFalse);
+    });
+  });
+
+  group('La boite suit le compte connecte', () {
+    // Essai du 21 novembre 2026 : apres une deconnexion, le compte suivant
+    // lisait les alertes du precedent jusqu'au rechargement de la page.
+    test('sans compte, aucune alerte, et rien n est lu', () async {
+      final repository = FakeNotificationsRepository(
+        items: <AppNotification>[
+          _alert(id: 'n1', kind: NotificationKind.inventoryLow, title: 'x'),
+        ],
+      );
+      final container = ProviderContainer(
+        overrides: [
+          notificationsRepositoryProvider.overrideWithValue(repository),
+          authUserProvider.overrideWith((ref) => Stream.value(null)),
+        ],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(notificationsProvider, (_, _) {});
+      addTearDown(subscription.close);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(await container.read(notificationsProvider.future), isEmpty);
+      expect(repository.refreshCalls, 0);
+    });
+
+    test('changer de compte relit la boite', () async {
+      final repository = FakeNotificationsRepository();
+      final controller = StreamController<AuthUser?>();
+      final container = ProviderContainer(
+        overrides: [
+          notificationsRepositoryProvider.overrideWithValue(repository),
+          authUserProvider.overrideWith((ref) => controller.stream),
+        ],
+      );
+      addTearDown(() {
+        container.dispose();
+        controller.close();
+      });
+      final subscription = container.listen(notificationsProvider, (_, _) {});
+      addTearDown(subscription.close);
+
+      controller.add(const AuthUser(id: 'premier'));
+      await Future<void>.delayed(Duration.zero);
+      await container.read(notificationsProvider.future);
+      expect(repository.refreshCalls, 1);
+
+      controller.add(const AuthUser(id: 'second'));
+      await Future<void>.delayed(Duration.zero);
+      await container.read(notificationsProvider.future);
+      expect(repository.refreshCalls, 2);
     });
   });
 

@@ -2946,5 +2946,6 @@
     }
   },
   "finEggStockExceeded": "Cette vente dépasse les œufs ramassés : PostgreSQL la refusera. Enregistrez d’abord la collecte.",
-  "stkOriginAuto": "Ration automatique"
+  "stkOriginAuto": "Ration automatique",
+  "finBadgeCancelled": "Annulée"
 }
