@@ -44,8 +44,12 @@ const MUTATIONS = [
         and app.has_org_role(
           organization_id,
           array['farm_manager', 'farm_operator']::public.org_role[]));`],
+  // Le responsable ouvre ses fermes par `create_farm` (ADR-042) : la faille
+  // frappe la fonction, que la sonde de parite appelle. Retirer la policy
+  // `farms_insert`, reservee a la plateforme, ne changerait plus rien.
   ['divergence interface / base : le responsable perd la creation de ferme',
-   `drop policy farms_insert on public.farms;`],
+   `revoke execute on function public.create_farm(uuid, text, uuid, text)
+      from authenticated;`],
   // Depuis ADR-008, l'idempotence ne repose plus que sur cette contrainte :
   // il n'y a plus de file locale pour dedoublonner en amont. Un reessai
   // apres coupure reseau creerait donc une seconde collecte, silencieusement.
@@ -126,8 +130,14 @@ async function pendingMigrations(client) {
     .filter((name) => !known.has(name.split('_')[0]));
 }
 
-let allDetected = true;
-for (const [label, sql] of MUTATIONS) {
+// `MUTATION=texte npm run test:mutations` ne rejoue que les failles dont le
+// libelle contient ce texte : pour verifier une faille sans attendre les
+// cinquante minutes de la suite entiere. Sans la variable, toutes passent.
+const only = process.env.MUTATION;
+const selected = MUTATIONS.filter(([label]) => !only || label.includes(only));
+
+let allDetected = selected.length > 0;
+for (const [label, sql] of selected) {
   const c = await connect();
   await c.query('begin');
   let failures = 0;
@@ -168,7 +178,7 @@ for (const [label, sql] of MUTATIONS) {
 }
 console.log(
   allDetected
-    ? `\nLes ${MUTATIONS.length} failles sont detectees : la suite est capable d echouer.`
+    ? `\nLes ${selected.length} failles sont detectees : la suite est capable d echouer.`
     : '\nUne faille est passee inapercue : la suite ne protege pas.',
 );
 process.exit(allDetected ? 0 : 1);
