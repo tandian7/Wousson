@@ -327,6 +327,7 @@ class InventoryMovement {
     this.voucherNumber,
     this.purchase,
     this.status = MovementStatus.normal,
+    this.automatic = false,
   }) : assert(quantity > 0, 'un mouvement porte une quantité positive');
 
   factory InventoryMovement.fromRow(Map<String, dynamic> row) =>
@@ -355,7 +356,12 @@ class InventoryMovement {
         notes: row['notes'] as String?,
         voucherNumber: row['voucher_number'] as String?,
         purchase: LinkedPurchase.tryFromRow(row['expense']),
+        automatic: row['source'] == 'auto_feed_ratio',
       );
+
+  /// Sortie deduite par le serveur a l'enregistrement de la collecte
+  /// (ADR-047) : la ration du jour, pas une saisie.
+  final bool automatic;
 
   final String id;
   final String organizationId;
@@ -447,6 +453,7 @@ class InventoryMovement {
     voucherNumber: voucherNumber,
     purchase: purchase,
     status: value,
+    automatic: automatic,
   );
 
   Map<String, Object?> toPayload() => <String, Object?>{

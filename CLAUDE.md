@@ -166,6 +166,8 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-043](docs/architecture/ADR-043-le-responsable-tient-sa-fiche-entreprise.md) | Le responsable tient la fiche entreprise des pièces. Le journal d’audit remplace l’interdiction |
 | [ADR-044](docs/architecture/ADR-044-la-vente-de-reforme-sort-du-cheptel.md) | La vente de réforme porte son nombre de bêtes et écrit la réforme dans la même transaction |
 | [ADR-045](docs/architecture/ADR-045-le-cout-suit-la-consommation.md) | L’aliment pèse quand il sort du stock, au coût moyen pondéré. L’achat est du stock ; la caisse se lit à part |
+| [ADR-046](docs/architecture/ADR-046-le-stock-d-oeufs.md) | On ne vend pas plus d’œufs qu’il n’en a été ramassé. Le stock se calcule ; PostgreSQL refuse la vente qui le rend négatif |
+| [ADR-047](docs/architecture/ADR-047-la-collecte-deduit-la-ration.md) | La collecte du jour sort la ration de chaque aliment pondeuse, sauf saisie déjà faite. Plafonnée au stock, elle ne refuse jamais la collecte |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -173,7 +175,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 77 migrations : 28 tables, 5 vues calculées, 70 policies. Une migration appliquée ne se modifie pas |
+| `supabase/migrations/` | 79 migrations : 28 tables, 5 vues calculées, 70 policies. Une migration appliquée ne se modifie pas |
 | `supabase/tests/` | 1254 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |

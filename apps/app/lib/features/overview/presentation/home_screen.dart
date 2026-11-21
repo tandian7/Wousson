@@ -1094,12 +1094,20 @@ class _FinanceCard extends ConsumerWidget {
                             value: formatAmount(month.sales, currency),
                             onTap: () => _open(context, ref, '/sales'),
                           ),
+                          // CHARGES ET NON DEPENSES (ADR-045). La marge retire
+                          // l'aliment consomme ; a cote d'elle, les depenses
+                          // payees affichaient 0 un jour de consommation et
+                          // une marge de -625 000. Ventes - Charges = Marge se
+                          // verifie a l'oeil.
                           _MoneyFigure(
                             icon: WoussonGlyph.depenses,
                             accent: WoussonColors.costInk,
-                            label: l.finExpenses,
-                            value: formatAmount(month.expenses, currency),
-                            onTap: () => _open(context, ref, '/expenses'),
+                            label: l.finCharges,
+                            value: formatAmount(
+                              month.sales - month.margin,
+                              currency,
+                            ),
+                            onTap: () => _open(context, ref, '/margins'),
                           ),
                           _MoneyFigure(
                             icon: WoussonGlyph.creances,

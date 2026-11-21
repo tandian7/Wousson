@@ -427,9 +427,11 @@ class _CurrencySummary extends ConsumerWidget {
                 label: context.l10n.finSales,
                 value: formatAmount(row.sales, row.currency),
               ),
+              // Charges, pour que Ventes - Charges = Marge (ADR-045). Le
+              // detail des depenses payees, poste par poste, suit plus bas.
               MetricTile(
-                label: context.l10n.finExpenses,
-                value: formatAmount(row.expenses, row.currency),
+                label: context.l10n.finCharges,
+                value: formatAmount(row.sales - row.margin, row.currency),
               ),
               MetricTile(
                 label: context.l10n.finMargin,

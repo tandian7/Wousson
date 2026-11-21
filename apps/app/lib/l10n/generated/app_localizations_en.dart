@@ -2468,7 +2468,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The expense detail could not be read. The totals above are still correct.';
 
   @override
-  String get finExpensesByItem => 'Expenses by item';
+  String get finExpensesByItem => 'Expenses paid, by item';
 
   @override
   String get finExpensesByAttachment => 'Expenses by population';
@@ -4932,4 +4932,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String docDownloaded(String file) {
     return 'Document downloaded: $file. Open it to print or send it.';
   }
+
+  @override
+  String finEggStock(String trays) {
+    return 'Eggs available on this date: $trays trays';
+  }
+
+  @override
+  String get finEggStockExceeded =>
+      'This sale exceeds the eggs collected: it will be refused. Record the collection first.';
+
+  @override
+  String get stkOriginAuto => 'Automatic ration';
 }

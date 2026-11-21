@@ -514,6 +514,18 @@ class FinanceRepository {
     return Sale.fromRow(created);
   }
 
+  /// Oeufs vendables d'une ferme a une date (ADR-046).
+  Future<int> eggStock(String farmId, DateTime day) async {
+    final result = await _client.rpc<dynamic>(
+      'egg_stock',
+      params: <String, Object?>{
+        'p_farm_id': farmId,
+        'p_on_date': asDate(productionDay(day)),
+      },
+    );
+    return (result as num?)?.toInt() ?? 0;
+  }
+
   /// Corrige une vente.
   ///
   /// LE SERVEUR PEUT REFUSER MEME DANS UN MOIS OUVERT :

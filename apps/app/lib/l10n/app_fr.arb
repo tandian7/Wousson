@@ -1424,7 +1424,7 @@
   },
   "finCloseFailedAction": "Le mois n’a pas pu être clôturé.",
   "finExpenseDetailUnreadable": "Le détail des dépenses n’a pas pu être lu. Les totaux ci-dessus restent justes.",
-  "finExpensesByItem": "Dépenses par poste",
+  "finExpensesByItem": "Dépenses payées, par poste",
   "finExpensesByAttachment": "Dépenses par rattachement",
   "finChicksOutsideCost": "Les poussins restent hors du coût par alvéole",
   "finShared": "Communes",
@@ -2936,5 +2936,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "finEggStock": "Œufs disponibles à cette date : {trays} alvéoles",
+  "@finEggStock": {
+    "placeholders": {
+      "trays": {
+        "type": "String"
+      }
+    }
+  },
+  "finEggStockExceeded": "Cette vente dépasse les œufs ramassés : PostgreSQL la refusera. Enregistrez d’abord la collecte.",
+  "stkOriginAuto": "Ration automatique"
 }

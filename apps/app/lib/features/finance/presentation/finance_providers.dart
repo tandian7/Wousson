@@ -76,6 +76,14 @@ final salesProvider = FutureProvider.family<List<Sale>, String>((ref, farmId) {
   return ref.watch(financeRepositoryProvider).sales(farmId);
 });
 
+/// Oeufs vendables d'une ferme a une date (ADR-046), sans entamer ce qui
+/// est deja vendu apres. La base refuse une vente qui le depasse ; la
+/// feuille de vente le dit avant l'envoi.
+final eggStockProvider = FutureProvider.autoDispose
+    .family<int, ({String farmId, DateTime day})>((ref, key) {
+      return ref.watch(financeRepositoryProvider).eggStock(key.farmId, key.day);
+    });
+
 /// Creances : ventes confirmees qui restent dues.
 ///
 /// C'est ce que le gestionnaire vient chercher, la liste de ce qu'il doit

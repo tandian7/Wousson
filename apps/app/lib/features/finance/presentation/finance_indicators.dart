@@ -132,11 +132,13 @@ class _CurrencyBlock extends StatelessWidget {
         ),
         const SizedBox(height: WoussonSpacing.md),
 
+        // Charges, pour que Ventes - Charges = Marge (ADR-045). Les depenses
+        // payees vivent dans l'ecran Depenses.
         _IndicatorCard(
-          label: context.l10n.finExpenses,
-          value: formatAmount(latest.expenses, latest.currency),
+          label: context.l10n.finCharges,
+          value: formatAmount(latest.sales - latest.margin, latest.currency),
           icon: WoussonGlyph.depenses,
-          path: '/expenses',
+          path: '/margins',
         ),
         const SizedBox(height: WoussonSpacing.md),
 

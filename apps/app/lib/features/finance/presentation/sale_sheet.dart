@@ -7,6 +7,7 @@ import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/models/measurement_unit.dart';
+import '../../../shared/utils/french_number.dart' show formatTrays;
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -368,6 +369,16 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               ],
             ),
             const SizedBox(height: WoussonSpacing.md),
+            if (_type == SaleType.eggs && !_isEditing)
+              _EggStockHint(
+                farmId: widget.farmId,
+                day: _occurredOn,
+                requestedEggs: switch (MeasurementUnit.fromWire(_unit)) {
+                  MeasurementUnit.tray => (_quantity * 30).round(),
+                  MeasurementUnit.piece => _quantity.round(),
+                  _ => null,
+                },
+              ),
             if (_isCull) ...<Widget>[
               WoussonTextField.number(
                 label: context.l10n.finCulledCount,
@@ -547,4 +558,49 @@ class _Label extends StatelessWidget {
       context,
     ).textTheme.labelSmall?.copyWith(color: WoussonColors.textMuted),
   );
+}
+
+/// Les oeufs disponibles a la date de la vente (ADR-046).
+///
+/// LE STOCK SE DIT AVANT L'ENVOI. La base refuse une vente qui depasse ce
+/// qui a ete ramasse ; l'essai du 21 novembre avait pu saisir 5 000
+/// alveoles contre 58. Une vente dans une autre unite que l'alveole ou
+/// l'oeuf ne se compare pas.
+class _EggStockHint extends ConsumerWidget {
+  const _EggStockHint({
+    required this.farmId,
+    required this.day,
+    required this.requestedEggs,
+  });
+
+  final String farmId;
+  final DateTime day;
+  final int? requestedEggs;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stock = ref
+        .watch(eggStockProvider((farmId: farmId, day: DateUtils.dateOnly(day))))
+        .value;
+    if (stock == null) return const SizedBox.shrink();
+
+    final available = stock < 0 ? 0 : stock;
+    final exceeded = requestedEggs != null && requestedEggs! > available;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: WoussonSpacing.md),
+      child: exceeded
+          ? WoussonNotification.error(
+              message:
+                  '${context.l10n.finEggStock(formatTrays(available / 30))} '
+                  '${context.l10n.finEggStockExceeded}',
+            )
+          : Text(
+              context.l10n.finEggStock(formatTrays(available / 30)),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
+            ),
+    );
+  }
 }

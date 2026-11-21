@@ -2485,7 +2485,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le détail des dépenses n’a pas pu être lu. Les totaux ci-dessus restent justes.';
 
   @override
-  String get finExpensesByItem => 'Dépenses par poste';
+  String get finExpensesByItem => 'Dépenses payées, par poste';
 
   @override
   String get finExpensesByAttachment => 'Dépenses par rattachement';
@@ -4966,4 +4966,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String docDownloaded(String file) {
     return 'Pièce téléchargée : $file. Ouvrez-la pour l’imprimer ou l’envoyer.';
   }
+
+  @override
+  String finEggStock(String trays) {
+    return 'Œufs disponibles à cette date : $trays alvéoles';
+  }
+
+  @override
+  String get finEggStockExceeded =>
+      'Cette vente dépasse les œufs ramassés : PostgreSQL la refusera. Enregistrez d’abord la collecte.';
+
+  @override
+  String get stkOriginAuto => 'Ration automatique';
 }

@@ -98,7 +98,8 @@ void main() {
     await pumpAt(tester, const Size(360, 900));
 
     expect(find.text('Ventes'), findsOneWidget);
-    expect(find.text('Dépenses'), findsOneWidget);
+    // Charges et non Dépenses : Ventes - Charges = Marge (ADR-045).
+    expect(find.text('Charges'), findsOneWidget);
     expect(find.text('Marge'), findsOneWidget);
     expect(find.text('Total des créances'), findsOneWidget);
   });
