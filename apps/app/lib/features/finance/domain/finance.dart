@@ -315,6 +315,7 @@ class Sale {
     this.customerPhone,
     this.notes,
     this.documentNumber,
+    this.culledCount,
   }) : assert(quantity > 0, 'une vente porte une quantité positive'),
        assert(unitPrice >= 0, 'un prix unitaire n’est jamais négatif');
 
@@ -334,6 +335,7 @@ class Sale {
     customerPhone: row['customer_phone'] as String?,
     notes: row['notes'] as String?,
     documentNumber: row['document_number'] as String?,
+    culledCount: (row['culled_count'] as num?)?.toInt(),
   );
 
   final String id;
@@ -360,6 +362,11 @@ class Sale {
   /// un trou dans la suite.
   final String? documentNumber;
 
+  /// Pondeuses sorties du cheptel par une vente de reforme (ADR-044). Le
+  /// serveur ecrit la reforme dans la meme transaction ; nul pour les
+  /// autres ventes, et pour les reformes anterieures au lien.
+  final int? culledCount;
+
   /// Miroir de la colonne generee cote serveur : `quantity * unit_price`.
   /// Recalcule ici pour l'affichage immediat, avant l'envoi.
   double get totalAmount => quantity * unitPrice;
@@ -380,6 +387,7 @@ class Sale {
     if (customerName != null) 'customer_name': customerName,
     if (customerPhone != null) 'customer_phone': customerPhone,
     if (notes != null) 'notes': notes,
+    if (culledCount != null) 'culled_count': culledCount,
   };
 }
 

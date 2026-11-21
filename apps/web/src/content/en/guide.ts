@@ -187,8 +187,9 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'A detail is missing from the header: company name, tax number, ' +
             'trade register number or address. The document is still ' +
-            'issued, marked “Incomplete legal details”. These details are ' +
-            'entered by Wousson, not in the app: ask us for them.',
+            'issued, marked “Incomplete legal details”. The farm owner ' +
+            'completes them in Settings, Company section; the next ' +
+            'document shows them.',
         ],
       },
     ],

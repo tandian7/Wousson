@@ -470,7 +470,21 @@
   "farmsLoading": "Chargement des fermes",
   "farmsUnavailableTitle": "Fermes indisponibles",
   "farmsUnavailableDescription": "La liste des fermes n’a pas pu être lue. Vérifiez votre connexion, puis réessayez.",
-  "farmsNoneDescription": "Votre organisation n’a pas encore de ferme, ou aucune ne vous a été rattachée. Contactez Wousson pour en ouvrir une.",
+  "farmsNoneDescription": "Votre organisation n’a pas encore de ferme, ou aucune ne vous a été rattachée. Le responsable peut en ouvrir une.",
+  "farmAdd": "Ajouter une ferme",
+  "farmAddHint": "La ferme s’ouvre vide. Vous enregistrerez ensuite son cheptel de départ.",
+  "farmAddName": "Nom de la ferme",
+  "farmAddLocation": "Localité (facultatif)",
+  "farmAddSubmit": "Ouvrir la ferme",
+  "farmAddFailedAction": "La ferme n’a pas pu être ouverte.",
+  "farmAdded": "{name} est ouverte. Enregistrez maintenant son cheptel de départ.",
+  "@farmAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "farmClosed": "Fermée",
   "farmCurrent": "En cours",
   "notifKindInventoryLow": "Rupture de stock",
@@ -812,7 +826,7 @@
   "lsHintArrival": "Renfort de poules ajouté au cheptel existant.",
   "lsHintTransferIn": "Poules reçues d’une autre ferme.",
   "lsHintTransferOut": "Les deux fermes sont mises à jour ensemble.",
-  "lsHintCulling": "Sortie de fin de cycle.",
+  "lsHintCulling": "Bêtes sorties en fin de cycle sans être vendues. Une réforme vendue s’enregistre dans Ventes : elle sort du cheptel avec la vente.",
   "lsHintMortality": "Poules mortes.",
   "lsHintLayingStart": "Des poussins passent en pondeuses.",
   "lsActionIn": "Entrant",
@@ -874,7 +888,7 @@
   "lsMovementsUnreadableCanRecord": "Les mouvements n’ont pas pu être lus. Vous pouvez tout de même en enregistrer un.",
   "lsMovementsUnreadable": "Les mouvements n’ont pas pu être lus.",
   "lsNoArrival": "Aucun arrivage enregistré. Le premier porte l’effectif de départ de la ferme.",
-  "lsNoMovement": "Aucun transfert ni mise en ponte enregistré.",
+  "lsNoMovement": "Aucun transfert, réforme ni mise en ponte enregistré.",
   "lsLoading": "Chargement du cheptel",
   "lsUnavailableTitle": "Cheptel indisponible",
   "lsUnavailableDescription": "L’effectif n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
@@ -2070,7 +2084,7 @@
   "docPreparing": "Préparation…",
   "docNoIssuer": "Aucune organisation rattachée à ce compte : il n’y a pas d’émetteur à inscrire sur la pièce.",
   "docIncompleteMentions": "Mentions légales incomplètes",
-  "docMissingMentions": "Pièce émise sans {items} : « Xxxxx » figure à la place. Demandez à Wousson de compléter la fiche de l’entreprise : sans ces mentions, le document n’est pas opposable.",
+  "docMissingMentions": "Pièce émise sans {items} : « Xxxxx » figure à la place. Complétez la fiche dans Paramètres, rubrique Entreprise : sans ces mentions, le document n’est pas opposable.",
   "@docMissingMentions": {
     "placeholders": {
       "items": {
@@ -2337,7 +2351,8 @@
   "legalMessage": "Pour continuer, lisez et acceptez les conditions générales et la politique de confidentialité en vigueur.",
   "legalAccept": "J’accepte",
   "onboardingTitle": "Votre ferme",
-  "onboardingHint": "Deux noms, et vous saisissez. Vos 14 jours d’essai commencent maintenant.",
+  "onboardingHint": "Trois noms, et vous saisissez. Vos 14 jours d’essai commencent maintenant.",
+  "onboardingFullName": "Votre nom, tel qu’il figurera sur vos saisies",
   "onboardingOrganizationName": "Nom de votre exploitation",
   "onboardingFarmName": "Nom de la ferme",
   "onboardingFieldRequired": "Ce champ est obligatoire.",
@@ -2836,5 +2851,90 @@
   "dashInventoryMovements": "Mouvements de stock",
   "dashSales": "Ventes saisies",
   "dashExpenses": "Dépenses saisies",
-  "dashRecentPayments": "Derniers règlements"
+  "dashRecentPayments": "Derniers règlements",
+  "settingsTabCompany": "Entreprise",
+  "companyTitle": "Fiche de l’entreprise",
+  "companyHint": "Ces mentions figurent en tête de vos factures, reçus et bons. Une mention vide s’imprime « Xxxxx ». Chaque changement est conservé dans le journal.",
+  "companyLoading": "Chargement de la fiche…",
+  "companyUnavailable": "Fiche indisponible",
+  "companyUnavailableDescription": "La fiche de l’entreprise n’a pas pu être lue. Vérifiez votre connexion.",
+  "companyMissing": "Il manque encore {items} : vos pièces ne sont pas opposables tant qu’elles portent « Xxxxx ».",
+  "@companyMissing": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "companySectionIdentity": "IDENTITÉ LÉGALE",
+  "companySectionContact": "COORDONNÉES",
+  "companyLegalName": "Raison sociale",
+  "companyLegalForm": "Forme juridique",
+  "companyLegalFormHint": "Par exemple : SARL, SA, entreprise individuelle",
+  "companyTaxId": "NIF (numéro d’identification fiscale)",
+  "companyTradeRegister": "RCCM",
+  "companyTaxRegime": "Régime fiscal",
+  "companyAddress": "Adresse",
+  "companyPhone": "Téléphone",
+  "companyEmail": "Adresse électronique",
+  "companySaved": "Fiche enregistrée. Les prochaines pièces la porteront.",
+  "finCulledCount": "Pondeuses qui quittent le cheptel",
+  "finCulledCountHelper": "Elles sortent de l’effectif avec la vente. Annuler la vente les y remet.",
+  "finEnterCulledCount": "Indiquez combien de pondeuses quittent le cheptel.",
+  "finFeedConsumed": "Aliment consommé",
+  "finOtherCosts": "Autres dépenses",
+  "finRearingLine": "Élevage des poussins",
+  "finCharges": "Charges",
+  "finExpensesPaid": "Dépenses payées, achats d’aliment compris",
+  "finFeedPurchasesInStock": "Dont achats d’aliment entrés en stock",
+  "finUnvaluedFeed": "{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Saisissez un prix sur le stock initial pour les valoriser.",
+  "@finUnvaluedFeed": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "finCostBasis": "Aliment compté quand il est consommé, pas quand il est acheté : {feed} d’aliment, {other} d’autres dépenses.",
+  "@finCostBasis": {
+    "placeholders": {
+      "feed": {
+        "type": "String"
+      },
+      "other": {
+        "type": "String"
+      }
+    }
+  },
+  "feedRationSuggestion": "Ration du jour : {quantity} {unit} pour {birds}",
+  "@feedRationSuggestion": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "birds": {
+        "type": "String"
+      }
+    }
+  },
+  "invStateNoStockYet": "Pas encore de stock",
+  "stkVoucherInRow": "Bon {number} : touchez la ligne pour l’imprimer",
+  "@stkVoucherInRow": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "docDownloaded": "Pièce téléchargée : {file}. Ouvrez-la pour l’imprimer ou l’envoyer.",
+  "@docDownloaded": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  }
 }

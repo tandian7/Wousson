@@ -82,9 +82,9 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'ouvrir-ferme',
         question: 'How do I open a new farm',
         answer: [
-          'Write to us. Wousson brings the farm into service, with its ' +
-            'starting headcount and its members, so that it does not skew ' +
-            'your figures from day one.',
+          'The farm owner opens it from the Farms screen, with “Add a ' +
+            'farm”: a name is enough. The app then opens the Flock screen ' +
+            'to record its starting headcount.',
         ],
       },
       {
@@ -257,8 +257,8 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
           'A detail is missing from the header: company name, tax number, ' +
             'trade register number or address. The document is still ' +
             'issued, marked “Incomplete legal details”.',
-          'These details are entered by Wousson, not in the app: ask us for ' +
-            'them.',
+          'The farm owner completes them in Settings, Company section. The ' +
+            'next document shows them.',
         ],
       },
       {

@@ -45,6 +45,16 @@ String formatQuantity(num value) => value == value.roundToDouble()
     ? formatInteger(value)
     : formatDecimal(value, 2);
 
+/// Des alveoles produites : « 28 », « 28,5 ». Jamais arrondies a l'entier :
+/// 855 oeufs font 28,5 alveoles, pas 29, et le coût par alveole se divise
+/// par ce nombre-la.
+String formatTrays(num value) {
+  final tenth = (value * 10).round() / 10;
+  return tenth == tenth.roundToDouble()
+      ? formatInteger(tenth)
+      : formatDecimal(tenth, 1);
+}
+
 String _group(String digits) {
   final buffer = StringBuffer();
   for (var i = 0; i < digits.length; i++) {

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
@@ -92,12 +93,22 @@ class _DocumentActionState extends ConsumerState<DocumentAction> {
         _say(l10n.docMissingMentions(_enumerate(issuer.missingIn(l10n), l10n)));
       }
 
-      // `layoutPdf` ouvre l'apercu du systeme : de la, l'exploitant imprime,
-      // enregistre ou partage. Un seul appel pour Web, Android et iOS.
-      await Printing.layoutPdf(
-        onLayout: (_) async => bytes,
-        name: document.fileName,
-      );
+      // SUR LE WEB, LA PIECE SE TELECHARGE. `layoutPdf` y ouvre le dialogue
+      // d'impression du navigateur, qui bloque l'onglet tant qu'il est
+      // ouvert : l'essai du 18 novembre a cru l'application figee. Le PDF
+      // telecharge s'ouvre, s'imprime et s'envoie comme tout fichier.
+      //
+      // Sur telephone, `layoutPdf` ouvre l'apercu du systeme : imprimer,
+      // enregistrer ou partager.
+      if (kIsWeb) {
+        await Printing.sharePdf(bytes: bytes, filename: document.fileName);
+        if (issuer.isComplete) _say(l10n.docDownloaded(document.fileName));
+      } else {
+        await Printing.layoutPdf(
+          onLayout: (_) async => bytes,
+          name: document.fileName,
+        );
+      }
     } on DocumentNotIssued catch (error) {
       _say(error.message);
     } on Object catch (error) {

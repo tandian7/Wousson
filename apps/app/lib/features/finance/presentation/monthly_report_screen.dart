@@ -451,7 +451,7 @@ class _CurrencySummary extends ConsumerWidget {
               ),
               MetricTile(
                 label: context.l10n.finTraysProduced,
-                value: cost == null ? null : formatInteger(cost.traysProduced),
+                value: cost == null ? null : formatTrays(cost.traysProduced),
               ),
             ],
           ),

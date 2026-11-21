@@ -203,6 +203,10 @@ class FinanceMetrics {
 /// Cout de production par alveole, sur une periode et pour une devise.
 ///
 /// Regle fondatrice de CLAUDE.md : accessible en moins de trois clics.
+///
+/// L'ALIMENT COMPTE QUAND IL SORT DU STOCK (ADR-045), valorise au cout
+/// moyen de ses entrees. Son achat est du stock : il reste dans
+/// [expenses], la caisse, et sort du cout.
 @immutable
 class ProductionCostMetrics {
   const ProductionCostMetrics({
@@ -213,6 +217,13 @@ class ProductionCostMetrics {
     required this.traysProduced,
     this.rearingCost = 0,
     this.costPerTray,
+    this.feedPurchases = 0,
+    this.feedCost = 0,
+    this.otherCosts = 0,
+    this.productionCost = 0,
+    this.unvaluedFeed = 0,
+    this.sales = 0,
+    this.operatingMargin = 0,
   });
 
   factory ProductionCostMetrics.fromRow(Map<String, dynamic> row) =>
@@ -224,15 +235,44 @@ class ProductionCostMetrics {
         totalEggs: _int(row['total_eggs']),
         traysProduced: _double(row['trays_produced']) ?? 0,
         costPerTray: _double(row['cost_per_tray']),
+        feedPurchases: _double(row['feed_purchases']) ?? 0,
+        feedCost: _double(row['feed_cost']) ?? 0,
+        otherCosts: _double(row['other_costs']) ?? 0,
+        productionCost: _double(row['production_cost']) ?? 0,
+        unvaluedFeed: _double(row['unvalued_feed']) ?? 0,
+        sales: _double(row['sales']) ?? 0,
+        operatingMargin: _double(row['operating_margin']) ?? 0,
       );
 
   final PeriodBounds period;
   final String currency;
 
-  /// Toutes les depenses confirmees, elevage compris.
+  /// Toutes les depenses confirmees, elevage et achats d'aliment compris :
+  /// la caisse.
   final double expenses;
 
-  /// Depenses poussins, hors du cout par alveole.
+  /// Achats d'aliment de la periode, entres en stock et hors du cout.
+  final double feedPurchases;
+
+  /// Aliment pondeuses et commun sorti du stock, valorise.
+  final double feedCost;
+
+  /// Depenses pondeuses et communes hors achat d'aliment.
+  final double otherCosts;
+
+  /// [feedCost] + [otherCosts] : ce que portent les alveoles.
+  final double productionCost;
+
+  /// Aliment sorti sans aucun prix d'entree connu, compte a zero.
+  final double unvaluedFeed;
+
+  final double sales;
+
+  /// Ventes moins toutes les charges consommees, elevage compris.
+  final double operatingMargin;
+
+  /// Elevage des poussins : leur aliment consomme et leurs depenses, hors
+  /// du cout par alveole.
   ///
   /// TODO(PRODUCTION): non amorti sur le cycle de ponte, voir ADR-021.
   final double rearingCost;

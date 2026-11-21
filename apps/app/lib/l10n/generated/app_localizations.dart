@@ -1715,8 +1715,50 @@ abstract class AppLocalizations {
   /// No description provided for @farmsNoneDescription.
   ///
   /// In fr, this message translates to:
-  /// **'Votre organisation n’a pas encore de ferme, ou aucune ne vous a été rattachée. Contactez Wousson pour en ouvrir une.'**
+  /// **'Votre organisation n’a pas encore de ferme, ou aucune ne vous a été rattachée. Le responsable peut en ouvrir une.'**
   String get farmsNoneDescription;
+
+  /// No description provided for @farmAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une ferme'**
+  String get farmAdd;
+
+  /// No description provided for @farmAddHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'La ferme s’ouvre vide. Vous enregistrerez ensuite son cheptel de départ.'**
+  String get farmAddHint;
+
+  /// No description provided for @farmAddName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la ferme'**
+  String get farmAddName;
+
+  /// No description provided for @farmAddLocation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localité (facultatif)'**
+  String get farmAddLocation;
+
+  /// No description provided for @farmAddSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir la ferme'**
+  String get farmAddSubmit;
+
+  /// No description provided for @farmAddFailedAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'La ferme n’a pas pu être ouverte.'**
+  String get farmAddFailedAction;
+
+  /// No description provided for @farmAdded.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} est ouverte. Enregistrez maintenant son cheptel de départ.'**
+  String farmAdded(String name);
 
   /// No description provided for @farmClosed.
   ///
@@ -2627,7 +2669,7 @@ abstract class AppLocalizations {
   /// No description provided for @lsHintCulling.
   ///
   /// In fr, this message translates to:
-  /// **'Sortie de fin de cycle.'**
+  /// **'Bêtes sorties en fin de cycle sans être vendues. Une réforme vendue s’enregistre dans Ventes : elle sort du cheptel avec la vente.'**
   String get lsHintCulling;
 
   /// No description provided for @lsHintMortality.
@@ -2753,7 +2795,7 @@ abstract class AppLocalizations {
   /// No description provided for @lsNoMovement.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun transfert ni mise en ponte enregistré.'**
+  /// **'Aucun transfert, réforme ni mise en ponte enregistré.'**
   String get lsNoMovement;
 
   /// No description provided for @lsLoading.
@@ -6167,7 +6209,7 @@ abstract class AppLocalizations {
   /// No description provided for @docMissingMentions.
   ///
   /// In fr, this message translates to:
-  /// **'Pièce émise sans {items} : « Xxxxx » figure à la place. Demandez à Wousson de compléter la fiche de l’entreprise : sans ces mentions, le document n’est pas opposable.'**
+  /// **'Pièce émise sans {items} : « Xxxxx » figure à la place. Complétez la fiche dans Paramètres, rubrique Entreprise : sans ces mentions, le document n’est pas opposable.'**
   String docMissingMentions(String items);
 
   /// No description provided for @docIssueFailedAction.
@@ -7085,8 +7127,14 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingHint.
   ///
   /// In fr, this message translates to:
-  /// **'Deux noms, et vous saisissez. Vos 14 jours d’essai commencent maintenant.'**
+  /// **'Trois noms, et vous saisissez. Vos 14 jours d’essai commencent maintenant.'**
   String get onboardingHint;
+
+  /// No description provided for @onboardingFullName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre nom, tel qu’il figurera sur vos saisies'**
+  String get onboardingFullName;
 
   /// No description provided for @onboardingOrganizationName.
   ///
@@ -8460,6 +8508,210 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Derniers règlements'**
   String get dashRecentPayments;
+
+  /// No description provided for @settingsTabCompany.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entreprise'**
+  String get settingsTabCompany;
+
+  /// No description provided for @companyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche de l’entreprise'**
+  String get companyTitle;
+
+  /// No description provided for @companyHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces mentions figurent en tête de vos factures, reçus et bons. Une mention vide s’imprime « Xxxxx ». Chaque changement est conservé dans le journal.'**
+  String get companyHint;
+
+  /// No description provided for @companyLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement de la fiche…'**
+  String get companyLoading;
+
+  /// No description provided for @companyUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche indisponible'**
+  String get companyUnavailable;
+
+  /// No description provided for @companyUnavailableDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fiche de l’entreprise n’a pas pu être lue. Vérifiez votre connexion.'**
+  String get companyUnavailableDescription;
+
+  /// No description provided for @companyMissing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manque encore {items} : vos pièces ne sont pas opposables tant qu’elles portent « Xxxxx ».'**
+  String companyMissing(String items);
+
+  /// No description provided for @companySectionIdentity.
+  ///
+  /// In fr, this message translates to:
+  /// **'IDENTITÉ LÉGALE'**
+  String get companySectionIdentity;
+
+  /// No description provided for @companySectionContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'COORDONNÉES'**
+  String get companySectionContact;
+
+  /// No description provided for @companyLegalName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raison sociale'**
+  String get companyLegalName;
+
+  /// No description provided for @companyLegalForm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Forme juridique'**
+  String get companyLegalForm;
+
+  /// No description provided for @companyLegalFormHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Par exemple : SARL, SA, entreprise individuelle'**
+  String get companyLegalFormHint;
+
+  /// No description provided for @companyTaxId.
+  ///
+  /// In fr, this message translates to:
+  /// **'NIF (numéro d’identification fiscale)'**
+  String get companyTaxId;
+
+  /// No description provided for @companyTradeRegister.
+  ///
+  /// In fr, this message translates to:
+  /// **'RCCM'**
+  String get companyTradeRegister;
+
+  /// No description provided for @companyTaxRegime.
+  ///
+  /// In fr, this message translates to:
+  /// **'Régime fiscal'**
+  String get companyTaxRegime;
+
+  /// No description provided for @companyAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse'**
+  String get companyAddress;
+
+  /// No description provided for @companyPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get companyPhone;
+
+  /// No description provided for @companyEmail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse électronique'**
+  String get companyEmail;
+
+  /// No description provided for @companySaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche enregistrée. Les prochaines pièces la porteront.'**
+  String get companySaved;
+
+  /// No description provided for @finCulledCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pondeuses qui quittent le cheptel'**
+  String get finCulledCount;
+
+  /// No description provided for @finCulledCountHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elles sortent de l’effectif avec la vente. Annuler la vente les y remet.'**
+  String get finCulledCountHelper;
+
+  /// No description provided for @finEnterCulledCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez combien de pondeuses quittent le cheptel.'**
+  String get finEnterCulledCount;
+
+  /// No description provided for @finFeedConsumed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aliment consommé'**
+  String get finFeedConsumed;
+
+  /// No description provided for @finOtherCosts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autres dépenses'**
+  String get finOtherCosts;
+
+  /// No description provided for @finRearingLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élevage des poussins'**
+  String get finRearingLine;
+
+  /// No description provided for @finCharges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Charges'**
+  String get finCharges;
+
+  /// No description provided for @finExpensesPaid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépenses payées, achats d’aliment compris'**
+  String get finExpensesPaid;
+
+  /// No description provided for @finFeedPurchasesInStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dont achats d’aliment entrés en stock'**
+  String get finFeedPurchasesInStock;
+
+  /// No description provided for @finUnvaluedFeed.
+  ///
+  /// In fr, this message translates to:
+  /// **'{quantity} d’aliment sortis sans prix d’achat connu : comptés à zéro. Saisissez un prix sur le stock initial pour les valoriser.'**
+  String finUnvaluedFeed(String quantity);
+
+  /// No description provided for @finCostBasis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aliment compté quand il est consommé, pas quand il est acheté : {feed} d’aliment, {other} d’autres dépenses.'**
+  String finCostBasis(String feed, String other);
+
+  /// No description provided for @feedRationSuggestion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ration du jour : {quantity} {unit} pour {birds}'**
+  String feedRationSuggestion(String quantity, String unit, String birds);
+
+  /// No description provided for @invStateNoStockYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de stock'**
+  String get invStateNoStockYet;
+
+  /// No description provided for @stkVoucherInRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon {number} : touchez la ligne pour l’imprimer'**
+  String stkVoucherInRow(String number);
+
+  /// No description provided for @docDownloaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce téléchargée : {file}. Ouvrez-la pour l’imprimer ou l’envoyer.'**
+  String docDownloaded(String file);
 }
 
 class _AppLocalizationsDelegate

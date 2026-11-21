@@ -15,6 +15,7 @@ import '../../../shared/widgets/wousson_unit_field.dart';
 import '../../insights/presentation/insights_providers.dart'
     show financeMetricsProvider;
 import '../../insights/presentation/metric_widgets.dart' show formatAmountValue;
+import '../../livestock/presentation/livestock_providers.dart';
 import '../domain/amount_entry.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -60,6 +61,15 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
   );
   final _paidController = TextEditingController();
 
+  /// Pondeuses qui quittent le cheptel avec une vente de reforme
+  /// (ADR-044). Elles suivent la quantite tant qu'elle se compte en poules
+  /// et que personne n'a touche ce champ : une reforme vendue au kilo dit
+  /// son nombre de betes a part.
+  late final _culledController = TextEditingController(
+    text: widget.existing?.culledCount?.toString() ?? '',
+  );
+  late bool _culledEdited = widget.existing?.culledCount != null;
+
   late SaleType _type = widget.existing?.type ?? SaleType.eggs;
   late String _unit = widget.existing?.unit ?? _type.defaultUnit;
   late DateTime _occurredOn = widget.existing?.occurredOn ?? DateTime.now();
@@ -88,6 +98,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
     _customerNameController.dispose();
     _customerPhoneController.dispose();
     _paidController.dispose();
+    _culledController.dispose();
     super.dispose();
   }
 
@@ -97,6 +108,19 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
   double get _quantity => _parse(_quantityController) ?? 0;
   double get _unitPrice => _parse(_priceController) ?? 0;
   double get _paid => _parse(_paidController) ?? 0;
+  int? get _culled => int.tryParse(_culledController.text.trim());
+  bool get _isCull => _type == SaleType.cullHens;
+
+  /// Recopie la quantite dans le nombre de betes, tant qu'elle se compte
+  /// en poules et que le champ n'a pas ete saisi a la main.
+  void _followQuantity() {
+    if (!_isCull || _culledEdited) return;
+    if (MeasurementUnit.fromWire(_unit) != MeasurementUnit.hen) return;
+    final q = _quantity;
+    _culledController.text = q > 0 && q == q.roundToDouble()
+        ? q.toInt().toString()
+        : '';
+  }
 
   /// Les trois montants, tels qu'ils sont saisis.
   AmountEntry get _amounts => AmountEntry(
@@ -157,6 +181,10 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
       setState(() => _error = context.l10n.finEnterQuantitySold);
       return;
     }
+    if (_isCull && !_isEditing && (_culled ?? 0) <= 0) {
+      setState(() => _error = context.l10n.finEnterCulledCount);
+      return;
+    }
 
     final userContext = ref.read(userContextProvider).value;
     final organizationId = userContext?.organizationId;
@@ -188,6 +216,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
           occurredOn: _occurredOn,
           customerName: name.isEmpty ? null : name,
           customerPhone: phone.isEmpty ? null : phone,
+          culledCount: _isCull ? _culled : null,
         );
       } else {
         final sale = await repository.createSale(
@@ -201,6 +230,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
           occurredOn: _occurredOn,
           customerName: name.isEmpty ? null : name,
           customerPhone: phone.isEmpty ? null : phone,
+          culledCount: _isCull ? _culled : null,
         );
 
         // Le reglement est facultatif : une vente a credit n'en a pas. Le
@@ -224,7 +254,10 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
         ..invalidate(periodSalesProvider)
         ..invalidate(financeMetricsProvider)
         ..invalidate(receivablesProvider(widget.farmId))
-        ..invalidate(saleBalancesProvider(widget.farmId));
+        ..invalidate(saleBalancesProvider(widget.farmId))
+        // Une reforme vendue sort des betes : le cheptel se relit.
+        ..invalidate(farmPopulationProvider(widget.farmId))
+        ..invalidate(livestockEventsProvider(widget.farmId));
 
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -297,6 +330,7 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                             // Elle est donc proposee, puis modifiable
                             // juste en dessous.
                             _unit = type.defaultUnit;
+                            _followQuantity();
                           }),
                   ),
               ],
@@ -314,8 +348,10 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                     controller: _quantityController,
                     decimal: true,
                     enabled: !_submitting,
-                    onChanged: (_) =>
-                        setState(() => _derive(AmountField.quantity)),
+                    onChanged: (_) => setState(() {
+                      _derive(AmountField.quantity);
+                      _followQuantity();
+                    }),
                   ),
                 ),
                 const SizedBox(width: WoussonSpacing.md),
@@ -323,12 +359,25 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
                   child: WoussonUnitField(
                     value: _unit,
                     enabled: !_submitting,
-                    onChanged: (unit) => setState(() => _unit = unit),
+                    onChanged: (unit) => setState(() {
+                      _unit = unit;
+                      _followQuantity();
+                    }),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: WoussonSpacing.md),
+            if (_isCull) ...<Widget>[
+              WoussonTextField.number(
+                label: context.l10n.finCulledCount,
+                helper: context.l10n.finCulledCountHelper,
+                controller: _culledController,
+                enabled: !_submitting,
+                onChanged: (_) => setState(() => _culledEdited = true),
+              ),
+              const SizedBox(height: WoussonSpacing.md),
+            ],
 
             // TROIS CHAMPS, DEUX SUFFISENT. Prix unitaire et total se
             // deduisent l'un de l'autre des que la quantite est connue.

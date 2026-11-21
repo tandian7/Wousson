@@ -25,8 +25,8 @@ vide — un écran vide sans erreur est le pire des deux mondes.
 | `production_by_period` | œufs, alvéoles, casses, sales, jours saisis, taux de ponte |
 | `livestock_by_period` | arrivages, mortalités, réformes, transferts, mises en ponte, effectif de fin, taux de mortalité |
 | `feed_by_period` | aliment consommé et acheté, poules-jours, ratio par poule et par jour |
-| `finance_by_period` | dépenses, ventes, encaissements, marge — **par devise** |
-| `production_cost_by_period` | coût par alvéole de 30 œufs, et coût d'élevage des poussins à côté |
+| `finance_by_period` | dépenses payées, ventes, encaissements, marge sur consommation — **par devise** |
+| `production_cost_by_period` | coût par alvéole de 30 œufs, aliment consommé, autres dépenses, achats d'aliment mis en stock, et coût d'élevage des poussins à côté |
 
 Toutes ont la même signature : `(farm_id, grain, from, to)`.
 
@@ -140,6 +140,14 @@ poules-jours que son effectif.
 interdit d'additionner deux monnaies, et cette fonction ne fait pas
 exception. Une ferme guinéenne n'en emploie qu'une, mais masquer le problème
 produirait un jour un total faux qui aurait l'air juste.
+
+### L'aliment pèse quand il sort du stock
+
+L'achat d'aliment entre en stock ; il ne pèse ni sur la marge ni sur le coût
+de l'alvéole le jour où il est payé. La charge naît à la sortie (consommation
+ou perte), valorisée au coût moyen pondéré des entrées de l'article à cette
+date. `expenses` reste la caisse, achats compris, et s'affiche à part. Voir
+l'[ADR-045](architecture/ADR-045-le-cout-suit-la-consommation.md).
 
 ### Un coût par alvéole nul n'existe pas
 

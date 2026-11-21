@@ -521,20 +521,47 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ),
   ServerMessage('une justification est obligatoire', 'a reason is required'),
 
+  // --- Retours de l'essai du 18 novembre 2026 ---------------------------
+  ServerMessage('votre nom est obligatoire', 'your name is required'),
+  ServerMessage(
+    'seul le responsable ouvre une ferme',
+    'only the farm owner can open a farm',
+  ),
+  ServerMessage(
+    'une ferme porte déjà ce nom dans votre organisation',
+    'a farm already has this name in your organisation',
+  ),
+  ServerMessage(
+    'seul le responsable tient la fiche de l’entreprise',
+    'only the farm owner can edit the company details',
+  ),
+  ServerMessage(
+    'une mention dépasse la longueur permise',
+    'one of the details is too long',
+  ),
+  ServerMessage(
+    'ce numéro de téléphone n’est pas valide',
+    'this phone number is not valid',
+  ),
+  ServerMessage(
+    'cette adresse électronique n’est pas valide',
+    'this email address is not valid',
+  ),
+
   // --- Notifications, rédigées par `app.refresh_notifications` -----------
   ServerMessage('Stock bas : %', 'Low stock: %'),
   ServerMessage(
-    'Il reste % % sur un seuil de % % a %.',
+    'Il reste % % sur un seuil de % % à %.',
     '% % left, against a threshold of % % at %.',
   ),
-  ServerMessage('Creance en retard : %', 'Overdue receivable: %'),
+  ServerMessage('Créance en retard : %', 'Overdue receivable: %'),
   ServerMessage(
     '% % restent dus depuis la vente du %.',
     '% % still owed since the sale of %.',
   ),
-  ServerMessage('Collecte non saisie a %', 'Collection not entered at %'),
+  ServerMessage('Collecte non saisie à %', 'Collection not entered at %'),
   ServerMessage(
-    'Aucune collecte n a ete enregistree pour la journee du %.',
+    'Aucune collecte n’a été enregistrée pour la journée du %.',
     'No collection has been recorded for %.',
   ),
 ];

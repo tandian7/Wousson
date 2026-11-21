@@ -56,11 +56,15 @@ void main() {
       //
       // Le stock d aliment se consulte, rarement : aucun onglet (ADR-032).
       //
+      // Depenses y figure aussi : l'essai du 18 novembre 2026 ne l'a
+      // trouvee qu'en tapant son adresse.
+      //
       // Fermes et Utilisateurs sont des ecrans de structure : aucun onglet
       // ne les porte, ils restent ici.
       expect(extras, <String>{
         '/arrivals',
         '/movements',
+        '/expenses',
         '/receivables',
         '/bilan',
         '/stock-aliment',

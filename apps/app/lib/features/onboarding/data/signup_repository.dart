@@ -67,8 +67,10 @@ abstract interface class SignupRepository {
   /// Cree l'organisation de l'appelant, sa premiere ferme et son essai.
   ///
   /// [operationId] rend l'appel rejouable : une reponse perdue suivie d'un
-  /// nouvel appui ne cree pas deux organisations.
+  /// nouvel appui ne cree pas deux organisations. [fullName] est le nom
+  /// que porteront ses saisies : le profil le prend.
   Future<void> createOwnOrganization({
+    required String fullName,
     required String name,
     required String farmName,
     required Set<MemberDuty> duties,
@@ -162,6 +164,7 @@ class SupabaseSignupRepository implements SignupRepository {
 
   @override
   Future<void> createOwnOrganization({
+    required String fullName,
     required String name,
     required String farmName,
     required Set<MemberDuty> duties,
@@ -174,6 +177,7 @@ class SupabaseSignupRepository implements SignupRepository {
         'p_farm_name': farmName.trim(),
         'p_operation_id': operationId,
         'p_duties': <String>[for (final duty in duties) duty.wireName],
+        'p_full_name': fullName.trim(),
       },
     );
   }

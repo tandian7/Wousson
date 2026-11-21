@@ -12,7 +12,9 @@ import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show productionDay;
+import '../../livestock/presentation/livestock_providers.dart';
 import '../domain/inventory.dart';
 import 'inventory_providers.dart';
 import 'stock_format.dart';
@@ -42,9 +44,18 @@ import 'stock_format.dart';
 /// EXIGE LE RESEAU (ADR-008). Le bouton attend la reponse de PostgreSQL.
 /// Ce qu'il confirme est acquis, jamais « en attente d'envoi ».
 class FeedExitSheet extends ConsumerStatefulWidget {
-  const FeedExitSheet({required this.farmId, required this.lines, super.key});
+  const FeedExitSheet({
+    required this.farmId,
+    required this.lines,
+    this.initialItemId,
+    super.key,
+  });
 
   final String farmId;
+
+  /// L'aliment deja choisi, quand la sortie part de sa fiche : le choisir
+  /// une seconde fois n'apprendrait rien.
+  final String? initialItemId;
 
   /// Articles d'aliment de la ferme, avec leur niveau courant.
   final List<StockLine> lines;
@@ -56,13 +67,15 @@ class FeedExitSheet extends ConsumerStatefulWidget {
 class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
   final _notesController = TextEditingController();
 
-  String? _itemId;
+  late String? _itemId = widget.initialItemId;
   int _quantity = 0;
   InventoryMovementType _type = InventoryMovementType.consumption;
 
   /// A qui l'aliment est donne. Preremplie avec ce que l'article nourrit ;
   /// une analyse, pas un second stock (ADR-036).
-  StockDestination? _destination;
+  late StockDestination? _destination = StockDestination.fromCategory(
+    _selected?.item.livestockCategory,
+  );
 
   /// Le jour de la distribution, pas celui de la saisie.
   ///
@@ -285,6 +298,13 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
               enabled: !_submitting && selected != null,
               onChanged: (value) => setState(() => _quantity = value),
             ),
+            if (_type == InventoryMovementType.consumption)
+              _RationSuggestion(
+                farmId: widget.farmId,
+                line: selected,
+                enabled: !_submitting,
+                onPick: (value) => setState(() => _quantity = value),
+              ),
 
             if (_exceedsStock) ...<Widget>[
               const SizedBox(height: WoussonSpacing.md),
@@ -421,10 +441,64 @@ Future<String?> showFeedExitSheet(
   BuildContext context, {
   required String farmId,
   required List<StockLine> lines,
+  String? initialItemId,
 }) {
   return showModalBottomSheet<String>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => FeedExitSheet(farmId: farmId, lines: lines),
+    builder: (_) => FeedExitSheet(
+      farmId: farmId,
+      lines: lines,
+      initialItemId: initialItemId,
+    ),
   );
+}
+
+/// La ration du jour, proposee d'un appui.
+///
+/// L'ARTICLE DECLARE SA RATION ET LA BETE QU'IL NOURRIT : ration x effectif
+/// de cette categorie donne ce qu'on distribue un jour ordinaire. Une
+/// proposition, jamais une saisie : rien ne part sans le bouton.
+class _RationSuggestion extends ConsumerWidget {
+  const _RationSuggestion({
+    required this.farmId,
+    required this.line,
+    required this.enabled,
+    required this.onPick,
+  });
+
+  final String farmId;
+  final StockLine? line;
+  final bool enabled;
+  final ValueChanged<int> onPick;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final item = line?.item;
+    final ration = item?.dailyRationPerHen;
+    final population = ref.watch(farmPopulationProvider(farmId)).value;
+    if (item == null || ration == null || ration <= 0 || population == null) {
+      return const SizedBox.shrink();
+    }
+
+    final category = item.livestockCategory ?? LivestockCategory.layer;
+    final birds = population.countOf(category);
+    final daily = (ration * birds).round();
+    if (daily <= 0) return const SizedBox.shrink();
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        icon: const Icon(Icons.auto_fix_high_outlined, size: 18),
+        label: Text(
+          context.l10n.feedRationSuggestion(
+            formatInteger(daily),
+            stockUnitLabel(item.unit, context.l10n),
+            category.countIn(birds, context.l10n),
+          ),
+        ),
+        onPressed: enabled ? () => onPick(daily) : null,
+      ),
+    );
+  }
 }

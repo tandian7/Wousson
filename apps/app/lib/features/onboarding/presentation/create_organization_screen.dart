@@ -20,6 +20,10 @@ import 'onboarding_frame.dart';
 /// blocs sont coches (ADR-027). Il decoche ce qu'un gestionnaire fera, et
 /// l'invitera ensuite depuis Utilisateurs.
 ///
+/// SON NOM D'ABORD, PREREMPLI. Un compte qui a servi ailleurs garde le nom
+/// de son profil ; sans ce champ, chaque saisie aurait porte celui d'une
+/// autre personne.
+///
 /// UNE CREATION, MEME APRES DEUX APPUIS. L'identifiant d'operation est tire
 /// une fois par ecran : une reponse perdue suivie d'un nouvel appui rend
 /// l'organisation deja creee au lieu d'en ouvrir une seconde.
@@ -34,6 +38,9 @@ class CreateOrganizationScreen extends ConsumerStatefulWidget {
 class _CreateOrganizationScreenState
     extends ConsumerState<CreateOrganizationScreen> {
   final _formKey = GlobalKey<FormState>();
+  late final _fullNameController = TextEditingController(
+    text: ref.read(userContextProvider).value?.fullName ?? '',
+  );
   final _nameController = TextEditingController();
   final _farmController = TextEditingController();
   final String _operationId = const Uuid().v4();
@@ -44,6 +51,7 @@ class _CreateOrganizationScreenState
 
   @override
   void dispose() {
+    _fullNameController.dispose();
     _nameController.dispose();
     _farmController.dispose();
     super.dispose();
@@ -60,6 +68,7 @@ class _CreateOrganizationScreenState
       await ref
           .read(signupRepositoryProvider)
           .createOwnOrganization(
+            fullName: _fullNameController.text,
             name: _nameController.text,
             farmName: _farmController.text,
             duties: _duties,
@@ -106,6 +115,15 @@ class _CreateOrganizationScreenState
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              WoussonTextField(
+                label: context.l10n.onboardingFullName,
+                controller: _fullNameController,
+                enabled: !_busy,
+                textInputAction: TextInputAction.next,
+                prefixIcon: Icons.person_outline,
+                validator: required,
+              ),
+              const SizedBox(height: WoussonSpacing.md),
               WoussonTextField(
                 label: context.l10n.onboardingOrganizationName,
                 controller: _nameController,

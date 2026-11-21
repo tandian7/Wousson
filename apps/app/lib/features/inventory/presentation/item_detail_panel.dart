@@ -12,6 +12,7 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_icon.dart';
 import '../../livestock/presentation/livestock_providers.dart';
 import '../domain/inventory.dart';
+import 'feed_exit_sheet.dart';
 import 'inventory_providers.dart';
 import 'movement_sheet.dart';
 import 'stock_format.dart';
@@ -281,7 +282,11 @@ class _ItemDetail extends ConsumerWidget {
 
 /// Entree et Sortie, cote a cote ; l'une sous l'autre quand la largeur
 /// ne tient pas deux libelles.
-class _MoveButtons extends StatelessWidget {
+/// LA SORTIE D'UN ALIMENT EST D'ABORD UNE CONSOMMATION. Elle ouvrait la
+/// feuille des corrections (perte, ajustement, transfert) : l'essai du
+/// 18 novembre n'a trouve aucun moyen de distribuer l'aliment. Elle ouvre
+/// desormais la feuille de sortie, aliment deja choisi.
+class _MoveButtons extends ConsumerWidget {
   const _MoveButtons({required this.farmId, required this.item});
 
   final String farmId;
@@ -289,8 +294,29 @@ class _MoveButtons extends StatelessWidget {
 
   static const double _sideBySide = 360;
 
+  Future<void> _exit(BuildContext context, WidgetRef ref) async {
+    if (item.category != InventoryCategory.feed) {
+      showMovementSheet(context, farmId: farmId, item: item, entry: false);
+      return;
+    }
+    final lines = ref.read(stockProvider(farmId)).value ?? const <StockLine>[];
+    final message = await showFeedExitSheet(
+      context,
+      farmId: farmId,
+      lines: <StockLine>[
+        for (final line in lines)
+          if (line.item.category == InventoryCategory.feed) line,
+      ],
+      initialItemId: item.id,
+    );
+    if (message == null || !context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final entry = WoussonButton.primary(
       label: l.invEntry,
@@ -303,8 +329,7 @@ class _MoveButtons extends StatelessWidget {
       label: l.invExit,
       icon: Icons.arrow_upward,
       expanded: true,
-      onPressed: () =>
-          showMovementSheet(context, farmId: farmId, item: item, entry: false),
+      onPressed: () => _exit(context, ref),
     );
 
     return LayoutBuilder(

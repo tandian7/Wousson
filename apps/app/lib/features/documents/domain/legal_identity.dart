@@ -5,10 +5,9 @@ import '../../../core/i18n/l10n.dart';
 /// L'identite legale de l'exploitation, telle qu'elle doit figurer en tete
 /// de chaque piece qu'elle emet.
 ///
-/// ELLE N'EST PAS SAISIE DANS L'APPLICATION. `organizations_update` est
-/// reservee a l'equipe Wousson : ces champs engagent toutes les pieces deja
-/// imprimees, et un NIF corrige apres coup rendrait faux ce qui est sorti
-/// avant. Le client la lit, la console plateforme l'ecrit.
+/// LE RESPONSABLE LA TIENT, dans Parametres > Entreprise (ADR-043). Le
+/// serveur journalise chaque changement : une piece deja imprimee se
+/// rapproche de la fiche qui etait en vigueur.
 @immutable
 class LegalIdentity {
   const LegalIdentity({
@@ -69,7 +68,7 @@ class LegalIdentity {
   ///
   /// QUATRE MENTIONS, PAS UNE DE PLUS. La piece s'emet quand meme
   /// (ADR-029) ; on les nomme une par une pour que l'ecran dise quoi
-  /// demander a Wousson.
+  /// completer.
   List<String> missingIn(AppLocalizations l) => <String>[
     if (legalName == null) l.docMissingLegalName,
     if (taxId == null) l.docMissingTaxId,
