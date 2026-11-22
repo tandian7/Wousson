@@ -30,6 +30,7 @@ depart le jour ou la question se rouvre.
 | [ADR-019](ADR-019-fournisseurs-de-paiement-interchangeables.md) | Un fournisseur de paiement s'ajoute par un adaptateur | accepte |
 | [ADR-020](ADR-020-le-gestionnaire-absorbe-l-agent.md) | Le gestionnaire absorbe l'agent terrain | accepte |
 | [ADR-021](ADR-021-le-cheptel-se-compte-en-deux-categories.md) | Le cheptel se compte en deux categories : poussin, pondeuse | accepte |
+| [ADR-022](ADR-022-deux-langues-francais-et-anglais.md) | Deux langues, le français et l'anglais | accepte |
 | [ADR-023](ADR-023-inscription-en-libre-service.md) | L'inscription en libre-service | accepte |
 | [ADR-024](ADR-024-le-responsable-peut-aussi-saisir.md) | Le responsable peut aussi saisir | **remplacee par ADR-027** |
 | [ADR-025](ADR-025-organisation-de-demonstration.md) | Une organisation de demonstration, en lecture seule | **remplacee par ADR-031** |
@@ -40,6 +41,22 @@ depart le jour ou la question se rouvre.
 | [ADR-030](ADR-030-ponte-en-direct.md) | Ponte se met a jour en direct, et relit le serveur | accepte |
 | [ADR-031](ADR-031-pas-de-demonstration.md) | Pas d'organisation de demonstration | accepte |
 | [ADR-032](ADR-032-le-responsable-ouvre-sur-l-accueil.md) | Le responsable ouvre sur l'accueil, qui porte l'argent du mois | accepte |
+| [ADR-033](ADR-033-le-responsable-choisit-la-devise.md) | Le responsable choisit la devise, tant que rien n’est chiffré | accepte |
+| [ADR-034](ADR-034-stocks-et-sorties-sur-une-page.md) | Stocks réunit l’inventaire et les sorties, et le stock ne passe jamais sous zéro | accepte |
+| [ADR-035](ADR-035-accueil-personnalisable.md) | Le responsable compose son accueil, et le choix suit son compte | accepte |
+| [ADR-036](ADR-036-l-achat-d-aliment-entre-en-stock.md) | L’achat d’aliment entre en stock par la dépense, et un mouvement se corrige sans s’effacer | accepte |
+| [ADR-037](ADR-037-un-arrivage-se-corrige-s-annule-s-efface.md) | Un arrivage se corrige, s’annule ou s’efface, sans que l’effectif passe sous zéro | accepte |
+| [ADR-038](ADR-038-stripe-pilote-le-cycle.md) | Stripe pilote le cycle, la base décide de l’accès | accepte |
+| [ADR-039](ADR-039-le-compte-se-supprime-depuis-l-application.md) | Le compte se supprime depuis l’application | accepte |
+| [ADR-040](ADR-040-pilotage-de-la-plateforme.md) | L’équipe Wousson ouvre sur un tableau de bord | accepte |
+| [ADR-041](ADR-041-une-alerte-se-supprime.md) | Une alerte se supprime, lue ou non | accepte |
+| [ADR-042](ADR-042-le-responsable-ouvre-ses-fermes.md) | Le responsable ouvre ses fermes | accepte |
+| [ADR-043](ADR-043-le-responsable-tient-sa-fiche-entreprise.md) | Le responsable tient sa fiche entreprise | accepte |
+| [ADR-044](ADR-044-la-vente-de-reforme-sort-du-cheptel.md) | La vente de réforme sort les bêtes du cheptel | accepte |
+| [ADR-045](ADR-045-le-cout-suit-la-consommation.md) | Le coût de l’alvéole et la marge suivent la consommation | accepte |
+| [ADR-046](ADR-046-le-stock-d-oeufs.md) | On ne vend pas plus d’œufs qu’il n’en a été ramassé | accepte |
+| [ADR-047](ADR-047-la-collecte-deduit-la-ration.md) | La collecte déduit la ration | accepte |
+| [ADR-048](ADR-048-le-justificatif-suit-la-depense.md) | Le justificatif suit la dépense | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 
