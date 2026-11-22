@@ -25,6 +25,7 @@ import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 import 'expense_sheet.dart';
 import 'finance_providers.dart';
+import 'justificatifs_sheet.dart';
 import 'period_total.dart';
 
 /// Depenses de la ferme.
@@ -61,12 +62,15 @@ class _ExpensesBody extends ConsumerStatefulWidget {
 
 class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
   ExpenseScope _scope = ExpenseScope.all;
+  bool _withoutProof = false;
+
+  bool get _filtered => _scope != ExpenseScope.all || _withoutProof;
 
   @override
   Widget build(BuildContext context) {
     final farmId = widget.farmId;
     final window = ref.watch(focusedWindowProvider);
-    final query = ExpenseListQuery(farmId, window, _scope);
+    final query = ExpenseListQuery(farmId, window, _scope, _withoutProof);
     final expenses = ref.watch(expensesProvider(query));
     final canWrite = ref.watch(accessProvider).can(Permissions.expensesCreate);
     final closures = ref.watch(closureCalendarProvider(farmId));
@@ -87,10 +91,19 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
                 value: _scope,
                 onChanged: (scope) => setState(() => _scope = scope),
               ),
+              WoussonFilterPill(
+                icon: Icons.receipt_long_outlined,
+                label: context.l10n.filterWithoutProof,
+                active: _withoutProof,
+                onTap: () => setState(() => _withoutProof = !_withoutProof),
+              ),
             ],
-            onReset: _scope == ExpenseScope.all
-                ? null
-                : () => setState(() => _scope = ExpenseScope.all),
+            onReset: _filtered
+                ? () => setState(() {
+                    _scope = ExpenseScope.all;
+                    _withoutProof = false;
+                  })
+                : null,
           ),
           Expanded(
             child: RefreshIndicator(
@@ -118,21 +131,22 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
                         ? <Widget>[
                             WoussonEmptyState(
                               icon: Icons.filter_alt_outlined,
-                              glyph: _scope == ExpenseScope.all
-                                  ? WoussonGlyph.depenses
-                                  : null,
-                              title: switch (_scope) {
-                                ExpenseScope.chicks =>
-                                  context.l10n.finExpNoneChicks,
-                                ExpenseScope.layers =>
-                                  context.l10n.finExpNoneLayers,
-                                ExpenseScope.shared =>
-                                  context.l10n.finExpNoneShared,
-                                ExpenseScope.all => context.l10n.finExpNone,
-                              },
-                              description: _scope == ExpenseScope.all
-                                  ? context.l10n.finExpNoneDescription
-                                  : context.l10n.finExpOthersInAll,
+                              glyph: _filtered ? null : WoussonGlyph.depenses,
+                              title: _withoutProof
+                                  ? context.l10n.finExpAllHaveProof
+                                  : switch (_scope) {
+                                      ExpenseScope.chicks =>
+                                        context.l10n.finExpNoneChicks,
+                                      ExpenseScope.layers =>
+                                        context.l10n.finExpNoneLayers,
+                                      ExpenseScope.shared =>
+                                        context.l10n.finExpNoneShared,
+                                      ExpenseScope.all =>
+                                        context.l10n.finExpNone,
+                                    },
+                              description: _filtered
+                                  ? context.l10n.finExpOthersInAll
+                                  : context.l10n.finExpNoneDescription,
                             ),
                           ]
                         : <Widget>[
@@ -236,16 +250,41 @@ class _ExpenseCard extends ConsumerWidget {
                 ),
               ],
               const Spacer(),
-              if (expense.attachmentCount > 0) ...<Widget>[
-                const Icon(
-                  Icons.attach_file,
-                  size: 14,
-                  color: WoussonColors.textMuted,
-                ),
-                Text(
-                  '${expense.attachmentCount}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: WoussonColors.textMuted,
+              // Hors du toucher de la ligne : une dépense d'un mois clos
+              // ne s'ouvre plus, mais ses pièces se consultent et s'ajoutent.
+              if (expense.attachmentCount > 0 || canWrite) ...<Widget>[
+                InkWell(
+                  borderRadius: BorderRadius.circular(WoussonRadius.control),
+                  onTap: () => showJustificatifsSheet(
+                    context,
+                    expense: expense,
+                    canWrite: canWrite,
+                    monthClosed: monthClosed,
+                  ),
+                  child: Tooltip(
+                    message: context.l10n.finProofOpen,
+                    child: Padding(
+                      padding: const EdgeInsets.all(WoussonSpacing.xs),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Icon(
+                            expense.attachmentCount > 0
+                                ? Icons.attach_file
+                                : Icons.add_a_photo_outlined,
+                            size: 16,
+                            color: WoussonColors.textMuted,
+                          ),
+                          if (expense.attachmentCount > 0)
+                            Text(
+                              '${expense.attachmentCount}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: WoussonColors.textMuted,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: WoussonSpacing.sm),

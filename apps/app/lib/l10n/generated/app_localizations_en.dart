@@ -4947,4 +4947,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finBadgeCancelled => 'Cancelled';
+
+  @override
+  String get finProofTitle => 'Receipts';
+
+  @override
+  String get finProofOpen => 'View receipts';
+
+  @override
+  String get finProofAdd => 'Add a photo';
+
+  @override
+  String get finProofCamera => 'Take a photo';
+
+  @override
+  String get finProofGallery => 'Choose from gallery';
+
+  @override
+  String get finProofNone => 'No receipt for this expense.';
+
+  @override
+  String get finProofRemove => 'Remove';
+
+  @override
+  String get finProofRemoveConfirm =>
+      'Remove this receipt? The removal is recorded in the log.';
+
+  @override
+  String get finProofTooLarge =>
+      'This image is larger than 3 MB. Choose a lighter image.';
+
+  @override
+  String get finProofLimit => 'Five receipts at most per expense.';
+
+  @override
+  String get finProofClosedMonth =>
+      'Month closed: receipts can still be added, but no longer removed.';
+
+  @override
+  String get finProofNotRemovable => 'This receipt cannot be removed.';
+
+  @override
+  String get finProofUploadFailed => 'The receipt could not be sent.';
+
+  @override
+  String get finProofRemoveFailed => 'The receipt could not be removed.';
+
+  @override
+  String get finProofLoadFailed =>
+      'The receipts could not be read. Check your connection, then try again.';
+
+  @override
+  String finProofUnsent(int count) {
+    return 'Expense saved. Photos not sent: $count. Add them from the expense list.';
+  }
+
+  @override
+  String get filterWithoutProof => 'Without receipt';
+
+  @override
+  String get finExpAllHaveProof =>
+      'Every expense in this period has its receipt.';
 }

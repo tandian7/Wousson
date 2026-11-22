@@ -86,6 +86,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'this sale would drop to % although % has already been collected',
   ),
   ServerMessage(
+    'cinq justificatifs au plus par dépense : retirez-en un avant d’en joindre un autre',
+    'five receipts at most per expense: remove one before attaching another',
+  ),
+  ServerMessage(
     'clôturez d’abord % : un mois antérieur porte des données et reste ouvert',
     'close % first: an earlier month has data and is still open',
   ),

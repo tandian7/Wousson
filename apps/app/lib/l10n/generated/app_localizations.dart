@@ -8736,6 +8736,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Annulée'**
   String get finBadgeCancelled;
+
+  /// No description provided for @finProofTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Justificatifs'**
+  String get finProofTitle;
+
+  /// No description provided for @finProofOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir les justificatifs'**
+  String get finProofOpen;
+
+  /// No description provided for @finProofAdd.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get finProofAdd;
+
+  /// No description provided for @finProofCamera.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get finProofCamera;
+
+  /// No description provided for @finProofGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir dans la galerie'**
+  String get finProofGallery;
+
+  /// No description provided for @finProofNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun justificatif pour cette dépense.'**
+  String get finProofNone;
+
+  /// No description provided for @finProofRemove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer'**
+  String get finProofRemove;
+
+  /// No description provided for @finProofRemoveConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer ce justificatif ? Le retrait est inscrit au journal.'**
+  String get finProofRemoveConfirm;
+
+  /// No description provided for @finProofTooLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette image pèse plus de 3 Mo. Choisissez une image plus légère.'**
+  String get finProofTooLarge;
+
+  /// No description provided for @finProofLimit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cinq justificatifs au plus par dépense.'**
+  String get finProofLimit;
+
+  /// No description provided for @finProofClosedMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois clôturé : les justificatifs s’ajoutent encore, mais ne se retirent plus.'**
+  String get finProofClosedMonth;
+
+  /// No description provided for @finProofNotRemovable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce justificatif ne peut pas être retiré.'**
+  String get finProofNotRemovable;
+
+  /// No description provided for @finProofUploadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le justificatif n’a pas pu être envoyé.'**
+  String get finProofUploadFailed;
+
+  /// No description provided for @finProofRemoveFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le justificatif n’a pas pu être retiré.'**
+  String get finProofRemoveFailed;
+
+  /// No description provided for @finProofLoadFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les justificatifs n’ont pas pu être lus. Vérifiez votre connexion, puis réessayez.'**
+  String get finProofLoadFailed;
+
+  /// No description provided for @finProofUnsent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense enregistrée. Photos non envoyées : {count}. Ajoutez-les depuis la liste des dépenses.'**
+  String finProofUnsent(int count);
+
+  /// No description provided for @filterWithoutProof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sans justificatif'**
+  String get filterWithoutProof;
+
+  /// No description provided for @finExpAllHaveProof.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les dépenses de la période ont leur justificatif.'**
+  String get finExpAllHaveProof;
 }
 
 class _AppLocalizationsDelegate
