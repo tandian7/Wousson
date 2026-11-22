@@ -16,6 +16,7 @@ import '../../documents/domain/business_document.dart';
 import '../../documents/domain/document_assembly.dart';
 import '../../documents/presentation/document_action.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
+import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/finance.dart';
 import 'finance_providers.dart';
 
@@ -106,7 +107,9 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
       ref
         ..invalidate(receivablesProvider(widget.farmId))
         ..invalidate(saleBalancesProvider(widget.farmId))
-        ..invalidate(paymentsProvider(widget.sale.id));
+        ..invalidate(paymentsProvider(widget.sale.id))
+        // Une creance reglee perd son alerte de retard.
+        ..invalidate(notificationsProvider);
 
       if (!mounted) return;
       Navigator.of(context).pop();

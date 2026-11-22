@@ -403,4 +403,91 @@ async function parcours(client) {
   const lendemain = await one(client,
     `select public.layers_counted_on($1, ${jour(0)}) as n`, [FERME_Y]);
   expectEqual('le lendemain, elles comptent', lendemain.n, 150);
+  // ===================================================================
+  group('Essai : on ne vend pas plus d oeufs qu il n en a ete ramasse (ADR-046)');
+  // ===================================================================
+
+  const vendreOeufs = (alveoles, decalage, unite = 'alveole') =>
+    asUser(client, ids.aOperator, () => tenter(client,
+      `insert into public.sales
+         (organization_id, farm_id, sale_type, quantity, unit, unit_price,
+          currency, status, occurred_on, operation_id)
+       values ($1, $2, 'eggs', $3, $4, 40000, 'GNF', 'confirmed',
+               ${jour(decalage)}, gen_random_uuid())`,
+      [ids.orgA, FERME_Y, alveoles, unite]));
+
+  // Ferme Y : une seule collecte, hier, de 90 oeufs.
+  check('2 alveoles sur 3 ramassees : acceptee', (await vendreOeufs(2, 1)).ok);
+  const deTrop = await vendreOeufs(2, 1);
+  expectEqual('2 de plus depasseraient le stock : refusee', deTrop.code, '23514');
+  check('le message donne le stock et la demande',
+    /30 œufs disponibles .* la vente en demande 60/.test(deTrop.message ?? ''),
+    deTrop.message ?? '');
+  expectEqual('avant la collecte, aucun oeuf a vendre',
+    (await vendreOeufs(1, 2)).code, '23514');
+  check('une vente au kilo ne se convertit pas, et passe',
+    (await vendreOeufs(5, 1, 'kg')).ok);
+  const stockOeufs = await asUser(client, ids.aOperator, () => one(client,
+    `select public.egg_stock($1, ${jour(1)}) as n`, [FERME_Y]));
+  expectEqual('le stock d oeufs se lit : 30', stockOeufs.n, 30);
+  const stockAilleurs = await asUser(client, ids.bManager, () => tenter(client,
+    `select public.egg_stock($1, ${jour(1)})`, [FERME_Y]));
+  expectEqual('pas celui d une autre organisation', stockAilleurs.code, '42501');
+
+  // ===================================================================
+  group('Essai : la collecte deduit la ration (ADR-047)');
+  // ===================================================================
+
+  const rations = [];
+  for (const [nom, ration, stock] of [['Ponte essai', 0.1, 50], ['Complement essai', 1, 5]]) {
+    const article = await one(client,
+      `insert into public.inventory_items
+         (organization_id, farm_id, name, category, unit, livestock_category,
+          daily_ration_per_hen)
+       values ($1, $2, $3, 'feed', 'kg', 'layer', $4) returning id`,
+      [ids.orgA, FERME_Y, nom, ration]);
+    await client.query(
+      `insert into public.inventory_movements
+         (organization_id, farm_id, item_id, movement_type, quantity,
+          occurred_on, is_opening, operation_id)
+       values ($1, $2, $3, 'adjustment_in', $4, ${jour(3)}, true, gen_random_uuid())`,
+      [ids.orgA, FERME_Y, article.id, stock]);
+    rations.push(article.id);
+  }
+
+  const collecte = await asUser(client, ids.aOperator, () => tenter(client,
+    `insert into public.egg_collections
+       (organization_id, farm_id, collection_date, trays, units, operation_id)
+     values ($1, $2, ${jour(2)}, 3, 0, gen_random_uuid())`, [ids.orgA, FERME_Y]));
+  check('la collecte est enregistree', collecte.ok, collecte.message ?? '');
+
+  const sortie = async (item, decalage) => (await client.query(
+    `select quantity::numeric as q, source::text as source, notes
+       from public.inventory_movements
+      where item_id = $1 and movement_type = 'consumption'
+        and occurred_on = ${jour(decalage)}`, [item])).rows;
+
+  const ponte = await sortie(rations[0], 2);
+  expectEqual('0,1 kg x 100 pondeuses : 10 kg sortis', Number(ponte[0]?.q), 10);
+  expectEqual('marques automatiques', ponte[0]?.source, 'auto_feed_ratio');
+  const complement = await sortie(rations[1], 2);
+  expectEqual('limitee au stock : 5 kg au lieu de 100', Number(complement[0]?.q), 5);
+  check('et la note le dit', /limitée au stock/.test(complement[0]?.notes ?? ''),
+    complement[0]?.notes ?? '');
+
+  await client.query(
+    `insert into public.inventory_movements
+       (organization_id, farm_id, item_id, movement_type, quantity,
+        occurred_on, destination, operation_id)
+     values ($1, $2, $3, 'consumption', 7, ${jour(0)}, 'layer', gen_random_uuid())`,
+    [ids.orgA, FERME_Y, rations[0]]);
+  await asUser(client, ids.aOperator, () => tenter(client,
+    `insert into public.egg_collections
+       (organization_id, farm_id, collection_date, trays, units, operation_id)
+     values ($1, $2, ${jour(0)}, 3, 0, gen_random_uuid())`, [ids.orgA, FERME_Y]));
+  const deja = await sortie(rations[0], 0);
+  expectEqual('une consommation deja saisie n est pas doublee', deja.length, 1);
+  expectEqual('elle reste celle saisie', Number(deja[0]?.q), 7);
+  expectEqual('un stock vide ne sort rien',
+    (await sortie(rations[1], 0)).length, 0);
 }

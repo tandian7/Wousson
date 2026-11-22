@@ -524,6 +524,11 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   // --- Retours de l'essai du 18 novembre 2026 ---------------------------
   ServerMessage('votre nom est obligatoire', 'your name is required'),
   ServerMessage(
+    'stock d’œufs insuffisant : % œufs disponibles le %, la vente en demande %',
+    'not enough eggs: % eggs available on %, the sale requires %',
+  ),
+  ServerMessage('ferme inaccessible', 'farm not accessible'),
+  ServerMessage(
     'seul le responsable ouvre une ferme',
     'only the farm owner can open a farm',
   ),

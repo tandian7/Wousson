@@ -758,7 +758,7 @@
   "finNowClosed": "{month} is closed.",
   "finCloseFailedAction": "The month could not be closed.",
   "finExpenseDetailUnreadable": "The expense detail could not be read. The totals above are still correct.",
-  "finExpensesByItem": "Expenses by item",
+  "finExpensesByItem": "Expenses paid, by item",
   "finExpensesByAttachment": "Expenses by population",
   "finChicksOutsideCost": "Chicks stay outside the cost per tray",
   "finShared": "Shared",
@@ -1615,5 +1615,9 @@
   "feedRationSuggestion": "Daily ration: {quantity} {unit} for {birds}",
   "invStateNoStockYet": "No stock yet",
   "stkVoucherInRow": "Voucher {number}: tap the row to print it",
-  "docDownloaded": "Document downloaded: {file}. Open it to print or send it."
+  "docDownloaded": "Document downloaded: {file}. Open it to print or send it.",
+  "finEggStock": "Eggs available on this date: {trays} trays",
+  "finEggStockExceeded": "This sale exceeds the eggs collected: it will be refused. Record the collection first.",
+  "stkOriginAuto": "Automatic ration",
+  "finBadgeCancelled": "Cancelled"
 }

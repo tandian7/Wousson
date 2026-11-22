@@ -4445,7 +4445,7 @@ abstract class AppLocalizations {
   /// No description provided for @finExpensesByItem.
   ///
   /// In fr, this message translates to:
-  /// **'Dépenses par poste'**
+  /// **'Dépenses payées, par poste'**
   String get finExpensesByItem;
 
   /// No description provided for @finExpensesByAttachment.
@@ -8712,6 +8712,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pièce téléchargée : {file}. Ouvrez-la pour l’imprimer ou l’envoyer.'**
   String docDownloaded(String file);
+
+  /// No description provided for @finEggStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Œufs disponibles à cette date : {trays} alvéoles'**
+  String finEggStock(String trays);
+
+  /// No description provided for @finEggStockExceeded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette vente dépasse les œufs ramassés : PostgreSQL la refusera. Enregistrez d’abord la collecte.'**
+  String get finEggStockExceeded;
+
+  /// No description provided for @stkOriginAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ration automatique'**
+  String get stkOriginAuto;
+
+  /// No description provided for @finBadgeCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get finBadgeCancelled;
 }
 
 class _AppLocalizationsDelegate

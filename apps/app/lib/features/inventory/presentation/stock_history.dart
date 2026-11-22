@@ -407,7 +407,9 @@ class HistoryRow extends StatelessWidget {
       ],
     );
 
-    final origin = m.fromExpense ? l.stkOriginExpense : l.stkOriginManual;
+    final origin = m.fromExpense
+        ? l.stkOriginExpense
+        : (m.automatic ? l.stkOriginAuto : l.stkOriginManual);
     final who = author ?? l.commonNotProvided;
     final date = formatStockDate(m.occurredOn);
 

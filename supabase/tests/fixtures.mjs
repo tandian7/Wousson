@@ -193,6 +193,22 @@ export async function seed(client) {
     [ids.collectionA1, ids.orgA, ids.farmA1],
   );
 
+  // --- Stock d'oeufs de depart (ADR-046) --------------------------------
+  //
+  // Les suites qui vendent des oeufs (numerotation, trop-percu, cloture,
+  // devise...) ne testent pas le stock : sans ce depot, PostgreSQL
+  // refuserait leurs ventes. Decembre 2025, avant toute date que lisent
+  // les tests d'indicateurs (janvier doit rester sans production) et avant
+  // la plus ancienne vente d'essai (30/12/2025).
+  await client.query(
+    `insert into public.egg_collections
+       (organization_id, farm_id, collection_date, trays, units, operation_id)
+     values ($1, $2, date '2025-12-01', 10000, 0, gen_random_uuid()),
+            ($1, $3, date '2025-12-01', 10000, 0, gen_random_uuid()),
+            ($4, $5, date '2025-12-01', 10000, 0, gen_random_uuid())`,
+    [ids.orgA, ids.farmA1, ids.farmA2, ids.orgB, ids.farmB1],
+  );
+
   // --- Stocks -----------------------------------------------------------
   await client.query(
     `insert into public.inventory_items
