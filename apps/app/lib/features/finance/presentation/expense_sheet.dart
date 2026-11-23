@@ -13,6 +13,9 @@ import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
+import '../../contacts/domain/contact.dart';
+import '../../contacts/presentation/contact_field.dart';
+import '../../contacts/presentation/contacts_providers.dart';
 import '../../insights/presentation/insights_providers.dart'
     show financeMetricsProvider, productionCostProvider;
 import '../../inventory/domain/inventory.dart';
@@ -111,6 +114,10 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   /// créée : une pièce ne se rattache qu'à une dépense qui existe.
   final List<PickedJustificatif> _photos = <PickedJustificatif>[];
 
+  /// Fiche du fournisseur. En reprise, retrouvee dans le carnet.
+  Contact? _supplierContact;
+  late bool _supplierResolved = widget.existing?.contactId == null;
+
   bool get _isEditing => widget.existing != null;
 
   /// Achat d'aliment : nouvelle depense d'aliment, ou depense deja liee a
@@ -182,7 +189,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     });
 
     final repository = ref.read(financeRepositoryProvider);
-    final supplier = _supplierController.text.trim();
+    final supplier = _supplierContact?.name ?? _supplierController.text.trim();
     final description = _descriptionController.text.trim();
 
     try {
@@ -239,6 +246,17 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         if (updated.status == FinancialStatus.draft) {
           await repository.confirmExpense(updated);
         }
+      }
+
+      // Le rattachement ne change aucun montant : il suit l'enregistrement,
+      // y compris pour l'achat d'aliment, que sa fonction ecrit seule.
+      final savedId = created?.id ?? existing?.id;
+      final contactId = _supplierContact?.id;
+      if (savedId != null && contactId != existing?.contactId) {
+        await ref
+            .read(contactsRepositoryProvider)
+            .linkExpense(savedId, contactId);
+        invalidateContacts(ref, contactId: contactId ?? existing?.contactId);
       }
 
       ref
@@ -329,6 +347,15 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
     final theme = Theme.of(context);
     final l = context.l10n;
     final currency = ref.watch(workingCurrencyProvider);
+    if (!_supplierResolved) {
+      final all = ref.watch(contactsProvider).value;
+      if (all != null) {
+        _supplierResolved = true;
+        _supplierContact = all
+            .where((c) => c.id == widget.existing?.contactId)
+            .firstOrNull;
+      }
+    }
     final feed =
         ref.watch(feedStockProvider(widget.farmId)).value ??
         const <StockLine>[];
@@ -454,11 +481,14 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
             ],
             const SizedBox(height: WoussonSpacing.md),
 
-            WoussonTextField(
+            ContactField(
+              role: ContactRole.supplier,
               label: l.finExpSupplier,
               helper: l.finOptional,
-              controller: _supplierController,
+              selected: _supplierContact,
+              nameController: _supplierController,
               enabled: !_submitting,
+              onSelected: (c) => setState(() => _supplierContact = c),
             ),
             const SizedBox(height: WoussonSpacing.md),
 

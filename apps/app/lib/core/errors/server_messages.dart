@@ -573,6 +573,31 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'Aucune collecte n’a été enregistrée pour la journée du %.',
     'No collection has been recorded for %.',
   ),
+  // Le carnet des partenaires (ADR-049).
+  ServerMessage(
+    'une vente à crédit nomme son client : choisissez ou créez sa fiche',
+    'a credit sale names its customer: choose or create their contact',
+  ),
+  ServerMessage(
+    'cette fiche n’appartient pas à votre organisation',
+    'this contact does not belong to your organisation',
+  ),
+  ServerMessage(
+    'seul le responsable archive une fiche',
+    'only the supervisor archives a contact',
+  ),
+  ServerMessage(
+    'seul le responsable fusionne deux fiches de son organisation',
+    'only the supervisor merges two contacts of their organisation',
+  ),
+  ServerMessage(
+    'une fiche ne se fusionne pas avec elle-même',
+    'a contact cannot be merged with itself',
+  ),
+  ServerMessage(
+    'un règlement n’est jamais négatif',
+    'a payment is never negative',
+  ),
 ];
 
 /// Le motif d'un message : `%` devient une capture, le reste se compare au

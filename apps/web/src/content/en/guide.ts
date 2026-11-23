@@ -105,15 +105,15 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'gerer-les-ventes',
     title: 'Managing sales',
-    summary: 'Quantity, unit, amounts, customer, payment.',
+    summary: 'Quantity, unit, amounts, customer, payment, contacts.',
     audience: 'manager',
     steps: [
       {
         title: 'Enter a sale',
         body: [
-          'Sales tab. The product, then the quantity and its unit. The ' +
-            'customer is entered at the time of sale, with no directory to ' +
-            'keep.',
+          'Sales tab. The product, then the quantity and its unit. Type the ' +
+            'first letters of the customer: their contact comes up, with their ' +
+            'phone number and the last price charged.',
         ],
       },
       {
@@ -128,6 +128,19 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'A partial payment is accepted. What is still owed becomes a ' +
             'receivable, and shows in the Receivables screen.',
+          'A credit sale needs the customer’s contact. Paid in cash, a typed ' +
+            'name is enough.',
+        ],
+      },
+      {
+        title: 'The contact book',
+        body: [
+          'Finances, then Contacts. Each contact shows what the customer ' +
+            'bought, what they still owe, farm by farm, and their last ' +
+            'purchase. A supplier contact shows their expenses and prices.',
+          'Names already typed on sales are offered there: a contact is ' +
+            'created in one tap and takes over those sales. Two duplicate ' +
+            'contacts can be merged.',
         ],
       },
     ],

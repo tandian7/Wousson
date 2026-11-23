@@ -8844,6 +8844,342 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Toutes les dépenses de la période ont leur justificatif.'**
   String get finExpAllHaveProof;
+
+  /// No description provided for @navContacts.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carnet'**
+  String get navContacts;
+
+  /// No description provided for @ctcNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle fiche'**
+  String get ctcNew;
+
+  /// No description provided for @ctcEdit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la fiche'**
+  String get ctcEdit;
+
+  /// No description provided for @ctcSave.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer la fiche'**
+  String get ctcSave;
+
+  /// No description provided for @ctcSaveFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La fiche n’a pas pu être enregistrée.'**
+  String get ctcSaveFailed;
+
+  /// No description provided for @ctcEnterName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indiquez le nom.'**
+  String get ctcEnterName;
+
+  /// No description provided for @ctcChooseRole.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une fiche est cliente, fournisseuse, ou les deux.'**
+  String get ctcChooseRole;
+
+  /// No description provided for @ctcPhoneInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro n’est pas valide. Indiquez-le avec son indicatif, par exemple +224 622 12 34 56.'**
+  String get ctcPhoneInvalid;
+
+  /// No description provided for @ctcPhoneHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un numéro local reçoit {code}.'**
+  String ctcPhoneHelper(String code);
+
+  /// No description provided for @ctcPhoneHelperNoCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avec l’indicatif du pays, par exemple +224.'**
+  String get ctcPhoneHelperNoCode;
+
+  /// No description provided for @ctcPhoneShared.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce numéro est déjà sur la fiche « {name} ». Vous pouvez enregistrer quand même, ou les fusionner depuis le carnet.'**
+  String ctcPhoneShared(String name);
+
+  /// No description provided for @ctcLocality.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localité'**
+  String get ctcLocality;
+
+  /// No description provided for @ctcNotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notes'**
+  String get ctcNotes;
+
+  /// No description provided for @ctcRoleCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get ctcRoleCustomer;
+
+  /// No description provided for @ctcRoleSupplier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseur'**
+  String get ctcRoleSupplier;
+
+  /// No description provided for @ctcArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivée'**
+  String get ctcArchived;
+
+  /// No description provided for @ctcLinksSalesNamed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les ventes au nom de « {name} » seront rattachées à cette fiche.'**
+  String ctcLinksSalesNamed(String name);
+
+  /// No description provided for @ctcCreateNamed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer la fiche « {name} »'**
+  String ctcCreateNamed(String name);
+
+  /// No description provided for @ctcUnlink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la fiche'**
+  String get ctcUnlink;
+
+  /// No description provided for @ctcCustomerHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tapez les premières lettres. Une vente à crédit demande une fiche.'**
+  String get ctcCustomerHelper;
+
+  /// No description provided for @ctcCreditNeedsContact.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il reste un montant à régler : choisissez ou créez la fiche du client.'**
+  String get ctcCreditNeedsContact;
+
+  /// No description provided for @ctcSearch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un nom ou un numéro'**
+  String get ctcSearch;
+
+  /// No description provided for @ctcFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get ctcFilterAll;
+
+  /// No description provided for @ctcFilterCustomers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clients'**
+  String get ctcFilterCustomers;
+
+  /// No description provided for @ctcFilterSuppliers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fournisseurs'**
+  String get ctcFilterSuppliers;
+
+  /// No description provided for @ctcFilterArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivées'**
+  String get ctcFilterArchived;
+
+  /// No description provided for @ctcUnavailableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carnet indisponible'**
+  String get ctcUnavailableTitle;
+
+  /// No description provided for @ctcUnavailableDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le carnet n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.'**
+  String get ctcUnavailableDescription;
+
+  /// No description provided for @ctcNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune fiche'**
+  String get ctcNone;
+
+  /// No description provided for @ctcNoneDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clients et fournisseurs : créez une fiche ici, ou directement depuis une vente ou une dépense.'**
+  String get ctcNoneDescription;
+
+  /// No description provided for @ctcNoMatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune fiche ne correspond'**
+  String get ctcNoMatch;
+
+  /// No description provided for @ctcNoMatchDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essayez un autre nom, ou retirez un filtre.'**
+  String get ctcNoMatchDescription;
+
+  /// No description provided for @ctcFoundInSales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clients trouvés dans vos ventes'**
+  String get ctcFoundInSales;
+
+  /// No description provided for @ctcFoundInSalesHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ces noms ont été tapés sur des ventes. Touchez-en un pour créer sa fiche : elle reprendra ses ventes.'**
+  String get ctcFoundInSalesHelp;
+
+  /// No description provided for @ctcSalesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes : {count}'**
+  String ctcSalesCount(int count);
+
+  /// No description provided for @ctcSalesAndDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes : {count}. Reste dû : {amount}'**
+  String ctcSalesAndDue(int count, String amount);
+
+  /// No description provided for @ctcArchive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archiver'**
+  String get ctcArchive;
+
+  /// No description provided for @ctcRestore.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rétablir'**
+  String get ctcRestore;
+
+  /// No description provided for @ctcMerge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fusionner avec une autre fiche'**
+  String get ctcMerge;
+
+  /// No description provided for @ctcMergePick.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quelle fiche fondre dans « {name} » ?'**
+  String ctcMergePick(String name);
+
+  /// No description provided for @ctcMergeConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les ventes et dépenses de « {absorbed} » passeront à « {kept} », puis « {absorbed} » disparaîtra. C’est définitif.'**
+  String ctcMergeConfirm(String absorbed, String kept);
+
+  /// No description provided for @ctcDelete.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la fiche'**
+  String get ctcDelete;
+
+  /// No description provided for @ctcDeleteConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer la fiche « {name} » ?'**
+  String ctcDeleteConfirm(String name);
+
+  /// No description provided for @ctcDeleteLinked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette fiche est rattachée à des ventes ou des dépenses : elle ne s’efface pas. Archivez-la.'**
+  String get ctcDeleteLinked;
+
+  /// No description provided for @ctcAsCustomer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme client'**
+  String get ctcAsCustomer;
+
+  /// No description provided for @ctcAsSupplier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comme fournisseur'**
+  String get ctcAsSupplier;
+
+  /// No description provided for @ctcNoSales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune vente rattachée à cette fiche.'**
+  String get ctcNoSales;
+
+  /// No description provided for @ctcNoExpenses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune dépense rattachée à cette fiche.'**
+  String get ctcNoExpenses;
+
+  /// No description provided for @ctcSalesHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes'**
+  String get ctcSalesHistory;
+
+  /// No description provided for @ctcOutstanding.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reste dû'**
+  String get ctcOutstanding;
+
+  /// No description provided for @ctcTotalBought.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total acheté'**
+  String get ctcTotalBought;
+
+  /// No description provided for @ctcLastSale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier achat'**
+  String get ctcLastSale;
+
+  /// No description provided for @ctcAverageTrayPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix moyen de l’alvéole'**
+  String get ctcAverageTrayPrice;
+
+  /// No description provided for @ctcAveragePricePer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix moyen par {unit}'**
+  String ctcAveragePricePer(String unit);
+
+  /// No description provided for @ctcLastPricePer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dernier prix par {unit}'**
+  String ctcLastPricePer(String unit);
+
+  /// No description provided for @navContactCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fiche'**
+  String get navContactCard;
 }
 
 class _AppLocalizationsDelegate

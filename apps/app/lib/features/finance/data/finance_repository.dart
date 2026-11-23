@@ -532,20 +532,26 @@ class FinanceRepository {
   /// fait constate au comptoir, pas une piece a relire : la laisser en
   /// brouillon la tiendrait hors du chiffre d'affaires et hors des
   /// creances, donc invisible la ou on la cherche.
+  /// Enregistre une vente et son règlement dans une transaction (ADR-049).
+  ///
+  /// `record_sale` refuse une vente qui laisse un reste dû sans [contactId].
+  /// Avec une fiche, le serveur recopie son nom et son téléphone : ce que
+  /// l'écran envoie dans [customerName] ne sert qu'à une vente sans fiche.
+  /// [operationId] rend le geste rejouable sans doublon.
   Future<Sale> createSale({
-    required String organizationId,
     required String farmId,
     required SaleType type,
     required double quantity,
     required String unit,
     required double unitPrice,
-    required String currency,
     required DateTime occurredOn,
+    required String operationId,
+    String? contactId,
     String? customerName,
     String? customerPhone,
-    String? notes,
     int? culledCount,
-    FinancialStatus status = FinancialStatus.confirmed,
+    double paidAmount = 0,
+    PaymentMethod paymentMethod = PaymentMethod.cash,
   }) async {
     if (quantity <= 0) {
       throw ArgumentError.value(
@@ -562,31 +568,31 @@ class FinanceRepository {
       );
     }
 
-    final created = await _client
-        .from('sales')
-        .insert(
-          Sale(
-            id: '',
-            organizationId: organizationId,
-            farmId: farmId,
-            type: type,
-            quantity: quantity,
-            unit: unit,
-            unitPrice: unitPrice,
-            currency: currency,
-            occurredOn: productionDay(occurredOn),
-            operationId: _uuid.v4(),
-            status: status,
-            customerName: customerName,
-            customerPhone: customerPhone,
-            notes: notes,
-            culledCount: type == SaleType.cullHens ? culledCount : null,
-          ).toPayload(),
-        )
-        .select()
-        .single();
+    final result = await _client.rpc<Map<String, dynamic>>(
+      'record_sale',
+      params: <String, Object?>{
+        'p_farm_id': farmId,
+        'p_sale_type': type.wireName,
+        'p_quantity': quantity,
+        'p_unit': unit,
+        'p_unit_price': unitPrice,
+        'p_occurred_on': asDate(productionDay(occurredOn)),
+        'p_operation_id': operationId,
+        'p_contact_id': contactId,
+        'p_customer_name': customerName,
+        'p_customer_phone': customerPhone,
+        'p_culled_count': type == SaleType.cullHens ? culledCount : null,
+        'p_paid_amount': paidAmount,
+        'p_payment_method': paymentMethod.wireName,
+      },
+    );
 
-    return Sale.fromRow(created);
+    final row = await _client
+        .from('sales')
+        .select()
+        .eq('id', result['sale_id'] as String)
+        .single();
+    return Sale.fromRow(row);
   }
 
   /// Oeufs vendables d'une ferme a une date (ADR-046).
@@ -618,6 +624,7 @@ class FinanceRepository {
     String? customerPhone,
     String? notes,
     int? culledCount,
+    ({String? id})? contact,
   }) async {
     if (!sale.isEditable) {
       throw FinanceEntryLocked(currentL10n.finEntryLockedSale);
@@ -648,6 +655,7 @@ class FinanceRepository {
             'occurred_on': asDate(productionDay(occurredOn)),
           'customer_name': ?customerName,
           'customer_phone': ?customerPhone,
+          if (contact != null) 'contact_id': contact.id,
           'notes': ?notes,
           'culled_count': ?culledCount,
         })

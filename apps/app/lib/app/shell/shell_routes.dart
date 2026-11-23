@@ -2,6 +2,8 @@
 
 import '../../core/permissions/permissions.dart';
 import '../../features/billing/presentation/subscription_screen.dart';
+import '../../features/contacts/presentation/contact_detail_screen.dart';
+import '../../features/contacts/presentation/contacts_screen.dart';
 import '../../features/farms/presentation/farms_screen.dart';
 import '../../features/finance/presentation/expenses_screen.dart';
 import '../../features/finance/presentation/margins_screen.dart';
@@ -298,6 +300,20 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: NavLabel.receivables,
     permission: Permissions.financeRead,
     builder: ReceivablesScreen.new,
+    parentTab: '/home',
+  ),
+  ShellRouteSpec(
+    path: '/contacts',
+    title: NavLabel.contacts,
+    permission: Permissions.contactsRead,
+    builder: ContactsScreen.new,
+    parentTab: '/home',
+  ),
+  ShellRouteSpec(
+    path: '/contacts/:id',
+    title: NavLabel.contactCard,
+    permission: Permissions.contactsRead,
+    paramBuilder: (params) => ContactDetailScreen(contactId: params['id']!),
     parentTab: '/home',
   ),
   ShellRouteSpec(

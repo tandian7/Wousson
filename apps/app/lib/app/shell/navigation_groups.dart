@@ -227,6 +227,16 @@ abstract final class NavigationGroups {
           alwaysInExtras: true,
         ),
         AppTab(
+          path: '/contacts',
+          label: NavLabel.contacts,
+          icon: Icons.contacts_outlined,
+          selectedIcon: Icons.contacts,
+          permission: Permissions.contactsRead,
+          // Le carnet se va chercher : pour retrouver un client, ce qu'il
+          // doit, ce qu'il achete (ADR-049).
+          alwaysInExtras: true,
+        ),
+        AppTab(
           path: '/margins',
           label: NavLabel.margins,
           icon: Icons.trending_up_outlined,

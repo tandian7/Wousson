@@ -7,6 +7,7 @@ import '../core/identity/user_context.dart';
 import '../core/identity/user_context_repository.dart';
 import '../core/permissions/access_control.dart';
 import '../core/permissions/access_scope.dart';
+import '../features/contacts/data/contacts_repository.dart';
 import '../features/farms/data/farms_repository.dart';
 import '../features/farms/domain/farm.dart';
 import '../features/finance/data/finance_repository.dart';
@@ -259,6 +260,10 @@ final homeLayoutRepositoryProvider = Provider<HomeLayoutRepository>((ref) {
 
 final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
   return FinanceRepository(ref.watch(supabaseClientProvider));
+});
+
+final contactsRepositoryProvider = Provider<ContactsRepository>((ref) {
+  return ContactsRepository(ref.watch(supabaseClientProvider));
 });
 
 // --- Suivi par periode --------------------------------------------------------

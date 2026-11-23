@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
@@ -13,6 +14,9 @@ import '../../../shared/widgets/wousson_date_field.dart';
 import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../../../shared/widgets/wousson_unit_field.dart';
+import '../../contacts/domain/contact.dart';
+import '../../contacts/presentation/contact_field.dart';
+import '../../contacts/presentation/contacts_providers.dart';
 import '../../insights/presentation/insights_providers.dart'
     show financeMetricsProvider;
 import '../../insights/presentation/metric_widgets.dart' show formatAmountValue;
@@ -25,10 +29,10 @@ import 'finance_providers.dart';
 
 /// Enregistrement d'une vente.
 ///
-/// LE CLIENT EST SAISI ICI, pas choisi dans une liste. Il n'y a pas de
-/// referentiel clients, et c'est une decision produit : un acheteur de
-/// marche ne revient pas forcement, et l'obliger a exister avant la vente
-/// ajouterait un ecran au geste le plus frequent du gestionnaire.
+/// LE CLIENT SE CHOISIT DANS LE CARNET, ou se tape (ADR-049). Une vente
+/// payee comptant n'exige pas de fiche : un acheteur de marche ne revient
+/// pas forcement. Une vente a credit, si : une creance sans client ne se
+/// relance pas, et `record_sale` la refuse.
 ///
 /// PAYE OU CREDIT N'EST PAS UN INTERRUPTEUR. C'est le montant deja regle
 /// qui le decide : zero fait une creance, le total fait une vente payee, et
@@ -76,6 +80,13 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
   late String _unit = widget.existing?.unit ?? _type.defaultUnit;
   late DateTime _occurredOn = widget.existing?.occurredOn ?? DateTime.now();
   PaymentMethod _method = PaymentMethod.cash;
+
+  /// Fiche choisie. En reprise, retrouvee dans le carnet a son chargement.
+  Contact? _contact;
+  late bool _contactResolved = widget.existing?.contactId == null;
+
+  /// Le meme d'un essai a l'autre : un double appui n'enregistre qu'une vente.
+  final String _operationId = const Uuid().v4();
 
   bool _submitting = false;
   String? _error;
@@ -188,10 +199,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
       return;
     }
 
-    final userContext = ref.read(userContextProvider).value;
-    final organizationId = userContext?.organizationId;
-    if (organizationId == null) {
-      setState(() => _error = context.l10n.prodOrgUnknown);
+    if (!_isEditing && _contact == null && _storedTotal - _paid > 0) {
+      setState(() => _error = context.l10n.ctcCreditNeedsContact);
       return;
     }
 
@@ -201,9 +210,11 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
     });
 
     final repository = ref.read(financeRepositoryProvider);
-    final currency = ref.read(workingCurrencyProvider);
-    final name = _customerNameController.text.trim();
-    final phone = _customerPhoneController.text.trim();
+    final contact = _contact;
+    final name = contact?.name ?? _customerNameController.text.trim();
+    final phone = contact == null
+        ? _customerPhoneController.text.trim()
+        : (contact.phone ?? '');
 
     try {
       final existing = widget.existing;
@@ -219,37 +230,28 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
           customerName: name.isEmpty ? null : name,
           customerPhone: phone.isEmpty ? null : phone,
           culledCount: _isCull ? _culled : null,
+          contact: (id: contact?.id),
         );
       } else {
-        final sale = await repository.createSale(
-          organizationId: organizationId,
+        // Vente et reglement partent ensemble : un reglement perdu ne laisse
+        // plus une creance que personne n'a voulue.
+        await repository.createSale(
           farmId: widget.farmId,
           type: _type,
           quantity: _quantity,
           unit: _unit,
           unitPrice: _unitPrice,
-          currency: currency,
           occurredOn: _occurredOn,
+          operationId: _operationId,
+          contactId: contact?.id,
           customerName: name.isEmpty ? null : name,
           customerPhone: phone.isEmpty ? null : phone,
           culledCount: _isCull ? _culled : null,
+          paidAmount: _paid,
+          paymentMethod: _method,
         );
-
-        // Le reglement est facultatif : une vente a credit n'en a pas. Le
-        // saisir ici evite au gestionnaire de rouvrir la vente juste apres
-        // l'avoir enregistree, pour le cas le plus courant, payee au
-        // comptant.
-        if (_paid > 0) {
-          await repository.recordPayment(
-            organizationId: organizationId,
-            saleId: sale.id,
-            amount: _paid,
-            currency: currency,
-            method: _method,
-            paidOn: _occurredOn,
-          );
-        }
       }
+      if (contact != null) invalidateContacts(ref, contactId: contact.id);
 
       ref
         ..invalidate(salesProvider(widget.farmId))
@@ -278,10 +280,35 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
     }
   }
 
+  /// Le dernier prix pratique avec ce client se propose, s'il n'y a rien.
+  Future<void> _selectContact(Contact? contact) async {
+    setState(() => _contact = contact);
+    if (contact == null || _priceController.text.trim().isNotEmpty) return;
+    final price = await ref
+        .read(contactsRepositoryProvider)
+        .lastUnitPrice(contact.id, _type);
+    if (price == null || !mounted || _priceController.text.trim().isNotEmpty) {
+      return;
+    }
+    setState(() {
+      _write(_priceController, price);
+      _derive(AmountField.unitPrice);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final currency = ref.watch(workingCurrencyProvider);
+    if (!_contactResolved) {
+      final all = ref.watch(contactsProvider).value;
+      if (all != null) {
+        _contactResolved = true;
+        _contact = all
+            .where((c) => c.id == widget.existing?.contactId)
+            .firstOrNull;
+      }
+    }
     final outstanding = _storedTotal - _paid;
 
     // LE MOIS CLOS SE DIT AVANT L'ENVOI. Le serveur refusera de toute
@@ -441,22 +468,25 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            _Label(text: context.l10n.finCustomer),
-            const SizedBox(height: WoussonSpacing.sm),
-            WoussonTextField(
-              label: context.l10n.commonLastName,
-              helper: context.l10n.finCustomerNameHelper,
-              controller: _customerNameController,
+            ContactField(
+              role: ContactRole.customer,
+              label: context.l10n.finCustomer,
+              helper: context.l10n.ctcCustomerHelper,
+              selected: _contact,
+              nameController: _customerNameController,
               enabled: !_submitting,
+              onSelected: _selectContact,
             ),
-            const SizedBox(height: WoussonSpacing.md),
-            WoussonTextField(
-              label: context.l10n.commonPhone,
-              helper: context.l10n.finCustomerPhoneHelper,
-              controller: _customerPhoneController,
-              keyboardType: TextInputType.phone,
-              enabled: !_submitting,
-            ),
+            if (_contact == null) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              WoussonTextField(
+                label: context.l10n.commonPhone,
+                helper: context.l10n.finCustomerPhoneHelper,
+                controller: _customerPhoneController,
+                keyboardType: TextInputType.phone,
+                enabled: !_submitting,
+              ),
+            ],
             const SizedBox(height: WoussonSpacing.lg),
 
             if (!_isEditing) ...<Widget>[

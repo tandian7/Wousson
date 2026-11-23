@@ -51,6 +51,7 @@ export const ids = {
   expenseA1: 'a0000000-0000-4000-8000-0000000000e1',
   expenseConfirmed: 'a0000000-0000-4000-8000-0000000000e2',
   saleA1: 'a0000000-0000-4000-8000-00000000005a',
+  contactA1: 'a0000000-0000-4000-8000-0000000000c1',
   eventA1: 'a0000000-0000-4000-8000-0000000000ec',
   collectionA1: 'a0000000-0000-4000-8000-0000000000cc',
   planFree: 'd0000000-0000-4000-8000-0000000000f0',
@@ -268,6 +269,12 @@ export async function seed(client) {
     [ids.orgA, ids.expenseA1, `${ids.orgA}/expenses/${ids.expenseA1}/facture-test.pdf`],
   );
 
+  await client.query(
+    `insert into public.contacts (id, organization_id, name, phone, operation_id)
+     values ($1, $2, 'Marche Madina', '+224622000000', gen_random_uuid())`,
+    [ids.contactA1, ids.orgA],
+  );
+
   // --- Abonnements -------------------------------------------------------
   await client.query(
     `insert into public.plans
@@ -385,6 +392,12 @@ async function seedMirrorForOrgB(client) {
   );
 
   await client.query(
+    `insert into public.contacts (organization_id, name, operation_id)
+     values ($1, 'Client Beta', gen_random_uuid())`,
+    [ids.orgB],
+  );
+
+  await client.query(
     `insert into public.subscription_events
        (organization_id, event_type, provider)
      values ($1, 'activated', 'manual')`,
@@ -421,6 +434,7 @@ export const TENANT_TABLES = [
   'sales',
   'payments',
   'attachments',
+  'contacts',
   'subscriptions',
   'subscription_events',
   'audit_log',
