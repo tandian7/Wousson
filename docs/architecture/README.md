@@ -57,6 +57,7 @@ depart le jour ou la question se rouvre.
 | [ADR-046](ADR-046-le-stock-d-oeufs.md) | On ne vend pas plus d’œufs qu’il n’en a été ramassé | accepte |
 | [ADR-047](ADR-047-la-collecte-deduit-la-ration.md) | La collecte déduit la ration | accepte |
 | [ADR-048](ADR-048-le-justificatif-suit-la-depense.md) | Le justificatif suit la dépense | accepte |
+| [ADR-049](ADR-049-le-carnet-des-partenaires.md) | Le carnet des partenaires | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 
