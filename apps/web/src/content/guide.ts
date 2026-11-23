@@ -205,8 +205,15 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Justificatifs',
         body: [
-          'Une pièce jointe se dépose sur une dépense. Elle reste privée et ' +
-            'cloisonnée à votre organisation.',
+          'Photographiez le reçu en saisissant la dépense, ou plus tard : ' +
+            'l’icône de la ligne ouvre ses justificatifs. Cinq au plus par ' +
+            'dépense, en plein écran d’un geste.',
+          'Le filtre « Sans justificatif » montre les dépenses à compléter. ' +
+            'Une pièce s’ajoute même sur un mois clôturé ; elle ne se retire ' +
+            'que tant que le mois est ouvert. Une dépense annulée garde la ' +
+            'sienne.',
+          'Les pièces restent privées : seuls les membres qui voient la ' +
+            'ferme de la dépense les ouvrent.',
         ],
       },
     ],

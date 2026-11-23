@@ -1619,5 +1619,30 @@
   "finEggStock": "Eggs available on this date: {trays} trays",
   "finEggStockExceeded": "This sale exceeds the eggs collected: it will be refused. Record the collection first.",
   "stkOriginAuto": "Automatic ration",
-  "finBadgeCancelled": "Cancelled"
+  "finBadgeCancelled": "Cancelled",
+  "finProofTitle": "Receipts",
+  "finProofOpen": "View receipts",
+  "finProofAdd": "Add a photo",
+  "finProofCamera": "Take a photo",
+  "finProofGallery": "Choose from gallery",
+  "finProofNone": "No receipt for this expense.",
+  "finProofRemove": "Remove",
+  "finProofRemoveConfirm": "Remove this receipt? The removal is recorded in the log.",
+  "finProofTooLarge": "This image is larger than 3 MB. Choose a lighter image.",
+  "finProofLimit": "Five receipts at most per expense.",
+  "finProofClosedMonth": "Month closed: receipts can still be added, but no longer removed.",
+  "finProofNotRemovable": "This receipt cannot be removed.",
+  "finProofUploadFailed": "The receipt could not be sent.",
+  "finProofRemoveFailed": "The receipt could not be removed.",
+  "finProofLoadFailed": "The receipts could not be read. Check your connection, then try again.",
+  "finProofUnsent": "Expense saved. Photos not sent: {count}. Add them from the expense list.",
+  "filterWithoutProof": "Without receipt",
+  "finExpAllHaveProof": "Every expense in this period has its receipt.",
+  "@finProofUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

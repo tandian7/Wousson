@@ -34,6 +34,7 @@ import { run as runPeriodTests } from './period-tracking.test.mjs';
 import { run as runTerrainWriteTests } from './terrain-writes.test.mjs';
 import { run as runOperatorWriteTests } from './operator-writes.test.mjs';
 import { run as runStorageTests } from './storage.test.mjs';
+import { run as runAttachmentTests } from './justificatifs.test.mjs';
 import { run as runAvatarTests } from './avatars.test.mjs';
 import { run as runNotificationTests } from './notifications.test.mjs';
 import { run as runTransferTests } from './transfers.test.mjs';
@@ -113,6 +114,7 @@ try {
   await runTerrainWriteTests(client);
   await runOperatorWriteTests(client);
   await runStorageTests(client);
+  await runAttachmentTests(client);
   await runAvatarTests(client);
   await runNotificationTests(client);
   await runTransferTests(client);

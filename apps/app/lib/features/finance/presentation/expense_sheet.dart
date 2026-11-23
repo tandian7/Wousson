@@ -23,8 +23,10 @@ import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/presentation/category_choice.dart';
 import '../data/finance_repository.dart';
 import '../domain/finance.dart';
+import '../domain/justificatif.dart';
 import '../domain/period_closure.dart';
 import 'finance_providers.dart';
+import 'justificatifs_sheet.dart';
 
 /// Saisie ou reprise d'une depense.
 ///
@@ -105,6 +107,10 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
   bool _submitting = false;
   String? _error;
 
+  /// Photos choisies avant l'enregistrement, envoyées une fois la dépense
+  /// créée : une pièce ne se rattache qu'à une dépense qui existe.
+  final List<PickedJustificatif> _photos = <PickedJustificatif>[];
+
   bool get _isEditing => widget.existing != null;
 
   /// Achat d'aliment : nouvelle depense d'aliment, ou depense deja liee a
@@ -181,8 +187,9 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
     try {
       final existing = widget.existing;
+      Expense? created;
       if (existing == null && _isPurchase) {
-        await repository.recordFeedPurchase(
+        created = await repository.recordFeedPurchase(
           farmId: widget.farmId,
           itemId: item!.id,
           amount: amount,
@@ -194,7 +201,7 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
           description: description.isEmpty ? null : description,
         );
       } else if (existing == null) {
-        await repository.createExpense(
+        created = await repository.createExpense(
           organizationId: organizationId,
           farmId: widget.farmId,
           category: _category,
@@ -241,8 +248,33 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         ..invalidate(productionCostProvider);
       if (_isPurchase) invalidateStock(ref, widget.farmId);
 
+      // La dépense est enregistrée : un envoi raté ne l'annule pas, il se dit.
+      var unsent = 0;
+      if (created != null) {
+        for (final photo in _photos) {
+          try {
+            await repository.attachToExpense(
+              organizationId: created.organizationId,
+              expenseId: created.id,
+              fileName: photo.fileName,
+              bytes: photo.bytes,
+              mimeType: photo.mimeType,
+            );
+          } on Object catch (error) {
+            debugPrint('Justificatif non envoyé : $error');
+            unsent++;
+          }
+        }
+        if (_photos.isNotEmpty) ref.invalidate(expensesProvider);
+      }
+
       if (!mounted) return;
+      final messenger = ScaffoldMessenger.of(context);
+      final unsentMessage = context.l10n.finProofUnsent(unsent);
       Navigator.of(context).pop();
+      if (unsent > 0) {
+        messenger.showSnackBar(SnackBar(content: Text(unsentMessage)));
+      }
     } on FinanceEntryLocked catch (locked) {
       if (!mounted) return;
       setState(() {
@@ -259,6 +291,19 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
         ).message;
       });
     }
+  }
+
+  Future<void> _addPhoto() async {
+    final picked = await pickJustificatif(context);
+    if (picked == null || !mounted) return;
+    if (isJustificatifTooLarge(picked.bytes.length)) {
+      setState(() => _error = context.l10n.finProofTooLarge);
+      return;
+    }
+    setState(() {
+      _error = null;
+      _photos.add(picked);
+    });
   }
 
   Future<void> _newItem() async {
@@ -449,6 +494,15 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
               const SizedBox(height: WoussonSpacing.md),
               WoussonNotification(
                 message: l.finMonthClosedNoEntry(formatMonth(_incurredOn)),
+              ),
+            ],
+
+            if (!_isEditing) ...<Widget>[
+              const SizedBox(height: WoussonSpacing.md),
+              _PendingPhotos(
+                photos: _photos,
+                onAdd: _submitting ? null : _addPhoto,
+                onRemove: (photo) => setState(() => _photos.remove(photo)),
               ),
             ],
 
@@ -737,6 +791,83 @@ class _PurchaseSummary extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Photos à joindre, avant que la dépense n'existe.
+class _PendingPhotos extends StatelessWidget {
+  const _PendingPhotos({
+    required this.photos,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  static const double _size = 64;
+
+  final List<PickedJustificatif> photos;
+  final VoidCallback? onAdd;
+  final ValueChanged<PickedJustificatif> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (photos.isNotEmpty) ...<Widget>[
+          Wrap(
+            spacing: WoussonSpacing.sm,
+            runSpacing: WoussonSpacing.sm,
+            children: <Widget>[
+              for (final photo in photos)
+                Stack(
+                  children: <Widget>[
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        WoussonRadius.control,
+                      ),
+                      child: Image.memory(
+                        photo.bytes,
+                        width: _size,
+                        height: _size,
+                        fit: BoxFit.cover,
+                        semanticLabel: photo.fileName,
+                      ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: IconButton(
+                        tooltip: l.finProofRemove,
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.close, size: 16),
+                        style: IconButton.styleFrom(
+                          backgroundColor: WoussonColors.white,
+                        ),
+                        onPressed: () => onRemove(photo),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          const SizedBox(height: WoussonSpacing.sm),
+        ],
+        if (photos.length < maxJustificatifsPerExpense)
+          WoussonButton.secondary(
+            label: l.finProofAdd,
+            icon: Icons.add_a_photo_outlined,
+            onPressed: onAdd,
+          )
+        else
+          Text(
+            l.finProofLimit,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),
+          ),
+      ],
     );
   }
 }

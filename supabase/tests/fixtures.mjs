@@ -263,9 +263,9 @@ export async function seed(client) {
   await client.query(
     `insert into public.attachments
        (organization_id, expense_id, storage_path, file_name, operation_id)
-     values ($1, $2, 'org-a/expenses/facture-test.pdf', 'facture-test.pdf',
+     values ($1, $2, $3, 'facture-test.pdf',
              gen_random_uuid())`,
-    [ids.orgA, ids.expenseA1],
+    [ids.orgA, ids.expenseA1, `${ids.orgA}/expenses/${ids.expenseA1}/facture-test.pdf`],
   );
 
   // --- Abonnements -------------------------------------------------------
@@ -379,9 +379,9 @@ async function seedMirrorForOrgB(client) {
   await client.query(
     `insert into public.attachments
        (organization_id, expense_id, storage_path, file_name, operation_id)
-     values ($1, $2, 'org-b/expenses/piece.pdf', 'piece.pdf',
+     values ($1, $2, $3, 'piece.pdf',
              gen_random_uuid())`,
-    [ids.orgB, expense],
+    [ids.orgB, expense, `${ids.orgB}/expenses/${expense}/piece.pdf`],
   );
 
   await client.query(

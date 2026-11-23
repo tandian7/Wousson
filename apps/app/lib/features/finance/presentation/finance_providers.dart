@@ -18,6 +18,7 @@ final expensesProvider = FutureProvider.family<List<Expense>, ExpenseListQuery>(
           from: query.window.from,
           to: query.window.to,
           scope: query.scope,
+          withoutProofOnly: query.withoutProofOnly,
         );
   },
 );
@@ -41,21 +42,26 @@ class ExpenseListQuery {
     this.farmId,
     this.window, [
     this.scope = ExpenseScope.all,
+    this.withoutProofOnly = false,
   ]);
 
   final String farmId;
   final PeriodWindow window;
   final ExpenseScope scope;
 
+  /// Filtre de la liste seulement : le total reste celui de la période.
+  final bool withoutProofOnly;
+
   @override
   bool operator ==(Object other) =>
       other is ExpenseListQuery &&
       other.farmId == farmId &&
       other.window == window &&
-      other.scope == scope;
+      other.scope == scope &&
+      other.withoutProofOnly == withoutProofOnly;
 
   @override
-  int get hashCode => Object.hash(farmId, window, scope);
+  int get hashCode => Object.hash(farmId, window, scope, withoutProofOnly);
 }
 
 /// Ventes de la periode choisie.
@@ -214,6 +220,11 @@ final monthSalesProvider = FutureProvider.family<List<Sale>, MonthQuery>((
 /// bout d'une heure, et les garder en memoire apres fermeture de l'ecran
 /// ne servirait qu'a en afficher de perimees.
 final expenseAttachmentsProvider =
-    FutureProvider.family<List<AttachmentLink>, String>((ref, expenseId) {
-      return ref.watch(financeRepositoryProvider).expenseAttachments(expenseId);
+    FutureProvider.family<
+      List<AttachmentLink>,
+      ({String organizationId, String expenseId})
+    >((ref, key) {
+      return ref
+          .watch(financeRepositoryProvider)
+          .expenseAttachments(key.organizationId, key.expenseId);
     });

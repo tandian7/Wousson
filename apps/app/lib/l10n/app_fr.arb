@@ -2947,5 +2947,30 @@
   },
   "finEggStockExceeded": "Cette vente dépasse les œufs ramassés : PostgreSQL la refusera. Enregistrez d’abord la collecte.",
   "stkOriginAuto": "Ration automatique",
-  "finBadgeCancelled": "Annulée"
+  "finBadgeCancelled": "Annulée",
+  "finProofTitle": "Justificatifs",
+  "finProofOpen": "Voir les justificatifs",
+  "finProofAdd": "Ajouter une photo",
+  "finProofCamera": "Prendre une photo",
+  "finProofGallery": "Choisir dans la galerie",
+  "finProofNone": "Aucun justificatif pour cette dépense.",
+  "finProofRemove": "Retirer",
+  "finProofRemoveConfirm": "Retirer ce justificatif ? Le retrait est inscrit au journal.",
+  "finProofTooLarge": "Cette image pèse plus de 3 Mo. Choisissez une image plus légère.",
+  "finProofLimit": "Cinq justificatifs au plus par dépense.",
+  "finProofClosedMonth": "Mois clôturé : les justificatifs s’ajoutent encore, mais ne se retirent plus.",
+  "finProofNotRemovable": "Ce justificatif ne peut pas être retiré.",
+  "finProofUploadFailed": "Le justificatif n’a pas pu être envoyé.",
+  "finProofRemoveFailed": "Le justificatif n’a pas pu être retiré.",
+  "finProofLoadFailed": "Les justificatifs n’ont pas pu être lus. Vérifiez votre connexion, puis réessayez.",
+  "finProofUnsent": "Dépense enregistrée. Photos non envoyées : {count}. Ajoutez-les depuis la liste des dépenses.",
+  "filterWithoutProof": "Sans justificatif",
+  "finExpAllHaveProof": "Toutes les dépenses de la période ont leur justificatif.",
+  "@finProofUnsent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

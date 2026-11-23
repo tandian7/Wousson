@@ -25,6 +25,7 @@ void main() {
     String id,
     DateTime day, {
     FinancialStatus status = FinancialStatus.confirmed,
+    int attachmentCount = 0,
   }) => Expense(
     id: id,
     organizationId: 'org',
@@ -35,12 +36,14 @@ void main() {
     incurredOn: day,
     operationId: 'op-$id',
     status: status,
+    attachmentCount: attachmentCount,
   );
 
   Future<void> pump(
     WidgetTester tester, {
     required List<Expense> rows,
     ClosureCalendar calendar = ClosureCalendar.open,
+    List<AttachmentLink> attachments = const <AttachmentLink>[],
   }) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1;
@@ -50,7 +53,11 @@ void main() {
       ProviderScope(
         overrides: [
           financeRepositoryProvider.overrideWithValue(
-            FakeFinanceRepository(rows: rows, calendar: calendar),
+            FakeFinanceRepository(
+              rows: rows,
+              calendar: calendar,
+              attachments: attachments,
+            ),
           ),
           currentFarmIdProvider.overrideWith(StubCurrentFarm.new),
           userContextProvider.overrideWith(
@@ -132,6 +139,75 @@ void main() {
     expect(find.textContaining('est clôturé'), findsNothing);
     expect(find.byIcon(Icons.more_vert), findsNothing);
   });
+
+  // ADR-048 : une pièce s'ajoute même mois clos ; elle ne s'y retire plus.
+  testWidgets('un mois clos garde ses justificatifs, sans le retrait', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      rows: <Expense>[expenseOn('juillet', juillet, attachmentCount: 1)],
+      calendar: ClosureCalendar.of(<PeriodClosure>[
+        PeriodClosure(
+          farmId: 'farm-1',
+          month: DateTime(2026, 7),
+          closedAt: DateTime(2026, 8, 3),
+        ),
+      ]),
+      attachments: const <AttachmentLink>[
+        AttachmentLink(
+          id: 'a1',
+          fileName: 'recu.jpg',
+          signedUrl: 'https://example.invalid/recu.jpg',
+        ),
+      ],
+    );
+
+    await tester.tap(find.byIcon(Icons.attach_file));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('ne se retirent plus'), findsOneWidget);
+    expect(find.text('Ajouter une photo'), findsOneWidget);
+    expect(find.byTooltip('Retirer'), findsNothing);
+  });
+
+  testWidgets('un mois ouvert laisse retirer un justificatif', (tester) async {
+    await pump(
+      tester,
+      rows: <Expense>[expenseOn('aout', aout, attachmentCount: 1)],
+      attachments: const <AttachmentLink>[
+        AttachmentLink(
+          id: 'a1',
+          fileName: 'recu.jpg',
+          signedUrl: 'https://example.invalid/recu.jpg',
+        ),
+      ],
+    );
+
+    await tester.tap(find.byIcon(Icons.attach_file));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Retirer'), findsOneWidget);
+  });
+
+  testWidgets('« Sans justificatif » ne garde que les dépenses à compléter', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      rows: <Expense>[
+        expenseOn('avec', aout, attachmentCount: 2),
+        expenseOn('sans', aout),
+      ],
+    );
+    expect(find.byIcon(Icons.attach_file), findsOneWidget);
+
+    await tester.tap(find.text('Sans justificatif'));
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.attach_file), findsNothing);
+    expect(find.byIcon(Icons.add_a_photo_outlined), findsOneWidget);
+  });
 }
 
 class StubCurrentFarm extends CurrentFarm {
@@ -145,10 +221,21 @@ class StubCurrentFarm extends CurrentFarm {
 /// deux lectures, et les ecrire toutes ferait passer le decor avant le
 /// sujet du test.
 class FakeFinanceRepository implements FinanceRepository {
-  FakeFinanceRepository({required this.rows, required this.calendar});
+  FakeFinanceRepository({
+    required this.rows,
+    required this.calendar,
+    this.attachments = const <AttachmentLink>[],
+  });
 
   final List<Expense> rows;
   final ClosureCalendar calendar;
+  final List<AttachmentLink> attachments;
+
+  @override
+  Future<List<AttachmentLink>> expenseAttachments(
+    String organizationId,
+    String expenseId,
+  ) async => attachments;
 
   @override
   Future<List<Expense>> expenses(
@@ -158,7 +245,11 @@ class FakeFinanceRepository implements FinanceRepository {
     DateTime? from,
     DateTime? to,
     ExpenseScope scope = ExpenseScope.all,
-  }) async => rows.where(scope.admits).toList();
+    bool withoutProofOnly = false,
+  }) async => rows
+      .where(scope.admits)
+      .where((e) => !withoutProofOnly || e.attachmentCount == 0)
+      .toList();
 
   @override
   Future<List<CurrencyTotal>> expenseTotals(

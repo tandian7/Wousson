@@ -151,8 +151,15 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
       {
         title: 'Receipts',
         body: [
-          'An attachment can be added to an expense. It stays private and ' +
-            'walled off to your organisation.',
+          'Photograph the receipt when you record the expense, or later: ' +
+            'the icon on the row opens its receipts. Five at most per ' +
+            'expense, full screen in one tap.',
+          'The “Without receipt” filter shows the expenses still to ' +
+            'complete. A receipt can be added even to a closed month; it can ' +
+            'only be removed while the month is open. A cancelled expense ' +
+            'keeps its own.',
+          'Receipts stay private: only members who can see the expense’s ' +
+            'farm can open them.',
         ],
       },
     ],

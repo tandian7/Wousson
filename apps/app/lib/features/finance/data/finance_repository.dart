@@ -7,6 +7,7 @@ import '../../inventory/domain/inventory.dart' show FeedPackaging;
 import '../../livestock/domain/livestock_category.dart';
 import '../../livestock/domain/livestock_event.dart' show asDate, productionDay;
 import '../domain/finance.dart';
+import '../domain/justificatif.dart';
 import '../domain/period_closure.dart';
 
 /// Bucket prive des justificatifs. Aucune URL permanente : l'acces passe
@@ -61,11 +62,15 @@ class FinanceRepository {
     DateTime? from,
     DateTime? to,
     ExpenseScope scope = ExpenseScope.all,
+    bool withoutProofOnly = false,
   }) async {
     var query = _client
         .from('expenses')
         .select('*, attachments(id)')
         .eq('farm_id', farmId);
+
+    // Filtre de PostgREST sur la relation : une dépense sans aucune pièce.
+    if (withoutProofOnly) query = query.isFilter('attachments', null);
 
     query = switch (scope) {
       ExpenseScope.all => query,
@@ -360,6 +365,10 @@ class FinanceRepository {
     required Uint8List bytes,
     String? mimeType,
   }) async {
+    if (isJustificatifTooLarge(bytes.length)) {
+      throw JustificatifTooLarge(bytes.length);
+    }
+
     final path = '$organizationId/expenses/$expenseId/${_uuid.v4()}-$fileName';
 
     await _client.storage
@@ -381,10 +390,67 @@ class FinanceRepository {
         'size_bytes': bytes.length,
       });
     } on Object {
-      // Le fichier n'a plus de raison d'exister : personne ne pourra le
-      // retrouver. On efface avant de relancer l'erreur d'origine.
-      await _client.storage.from(justificatifsBucket).remove(<String>[path]);
+      // Si ce retrait échoue aussi, le balayage s'en chargera.
+      await _removeFileQuietly(path);
       rethrow;
+    }
+  }
+
+  /// Retire un justificatif : la ligne d'abord, qui porte les contrôles et
+  /// l'audit, puis le fichier, que le bucket ne lâche qu'une fois sa ligne
+  /// partie.
+  Future<void> removeAttachment(String attachmentId) async {
+    final deleted = await _client
+        .from('attachments')
+        .delete()
+        .eq('id', attachmentId)
+        .select('storage_path');
+
+    // RLS ne lève rien sur un delete refusé : il touche zéro ligne.
+    if (deleted.isEmpty) {
+      throw const JustificatifNotRemovable();
+    }
+
+    await _removeFileQuietly(deleted.first['storage_path'] as String);
+  }
+
+  /// Retire les fichiers du dossier de la dépense qu'aucune ligne ne
+  /// désigne. Au mieux : un échec laisse l'orphelin au prochain passage.
+  Future<void> _sweepOrphans(
+    String organizationId,
+    String expenseId,
+    Set<String> attachedPaths,
+  ) async {
+    final folder = '$organizationId/expenses/$expenseId';
+    try {
+      final files = await _client.storage
+          .from(justificatifsBucket)
+          .list(path: folder);
+      final orphans = orphanFileNames(
+        files: [
+          for (final f in files)
+            StoredFile(
+              name: f.name,
+              createdAt: DateTime.tryParse(f.createdAt ?? ''),
+            ),
+        ],
+        attachedNames: {for (final p in attachedPaths) p.split('/').last},
+        now: DateTime.now().toUtc(),
+      );
+      if (orphans.isEmpty) return;
+      await _client.storage.from(justificatifsBucket).remove(<String>[
+        for (final name in orphans) '$folder/$name',
+      ]);
+    } on Object catch (error) {
+      debugPrint('Balayage des justificatifs : $error');
+    }
+  }
+
+  Future<void> _removeFileQuietly(String path) async {
+    try {
+      await _client.storage.from(justificatifsBucket).remove(<String>[path]);
+    } on Object catch (error) {
+      debugPrint('Retrait du fichier $path : $error');
     }
   }
 
@@ -393,12 +459,21 @@ class FinanceRepository {
   /// Le bucket est prive : sans signature, aucun de ces fichiers n'est
   /// lisible. L'URL expire, ce qui evite qu'un lien copie dans une
   /// conversation reste ouvert indefiniment.
-  Future<List<AttachmentLink>> expenseAttachments(String expenseId) async {
+  ///
+  /// Le chargement balaie les orphelins du dossier au passage (ADR-048).
+  Future<List<AttachmentLink>> expenseAttachments(
+    String organizationId,
+    String expenseId,
+  ) async {
     final rows = await _client
         .from('attachments')
         .select()
         .eq('expense_id', expenseId)
         .order('created_at');
+
+    await _sweepOrphans(organizationId, expenseId, {
+      for (final row in rows) row['storage_path'] as String,
+    });
 
     final links = <AttachmentLink>[];
     for (final row in rows) {

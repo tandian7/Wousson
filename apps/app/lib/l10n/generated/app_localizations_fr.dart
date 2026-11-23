@@ -4981,4 +4981,65 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get finBadgeCancelled => 'Annulée';
+
+  @override
+  String get finProofTitle => 'Justificatifs';
+
+  @override
+  String get finProofOpen => 'Voir les justificatifs';
+
+  @override
+  String get finProofAdd => 'Ajouter une photo';
+
+  @override
+  String get finProofCamera => 'Prendre une photo';
+
+  @override
+  String get finProofGallery => 'Choisir dans la galerie';
+
+  @override
+  String get finProofNone => 'Aucun justificatif pour cette dépense.';
+
+  @override
+  String get finProofRemove => 'Retirer';
+
+  @override
+  String get finProofRemoveConfirm =>
+      'Retirer ce justificatif ? Le retrait est inscrit au journal.';
+
+  @override
+  String get finProofTooLarge =>
+      'Cette image pèse plus de 3 Mo. Choisissez une image plus légère.';
+
+  @override
+  String get finProofLimit => 'Cinq justificatifs au plus par dépense.';
+
+  @override
+  String get finProofClosedMonth =>
+      'Mois clôturé : les justificatifs s’ajoutent encore, mais ne se retirent plus.';
+
+  @override
+  String get finProofNotRemovable => 'Ce justificatif ne peut pas être retiré.';
+
+  @override
+  String get finProofUploadFailed => 'Le justificatif n’a pas pu être envoyé.';
+
+  @override
+  String get finProofRemoveFailed => 'Le justificatif n’a pas pu être retiré.';
+
+  @override
+  String get finProofLoadFailed =>
+      'Les justificatifs n’ont pas pu être lus. Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String finProofUnsent(int count) {
+    return 'Dépense enregistrée. Photos non envoyées : $count. Ajoutez-les depuis la liste des dépenses.';
+  }
+
+  @override
+  String get filterWithoutProof => 'Sans justificatif';
+
+  @override
+  String get finExpAllHaveProof =>
+      'Toutes les dépenses de la période ont leur justificatif.';
 }
