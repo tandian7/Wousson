@@ -675,11 +675,18 @@ flutter build appbundle --release   --dart-define=SUPABASE_URL=... --dart-define
 Sans `key.properties`, ce build aboutit quand même, signé en debug : il se
 lance sur un téléphone, et Google Play le refuse à l'envoi.
 
+Les visuels de la fiche (icône 512, image de présentation, captures en
+français et en anglais) sont dans `apps/app/store/google-play/`, produits
+par `tools/brand/play_store.py`.
+
 ### iOS : il faut un Mac
 
 Xcode ne tourne que sur macOS. Le build se fait sur un Mac, un Mac loué, ou
 un service de build ; pas sur la CI du dépôt, qui devrait alors porter les
 certificats en secrets (voir « Secrets et variables GitHub »).
+
+Le détail, du compte développeur à la soumission, est dans
+[publication-app-store.md](publication-app-store.md).
 
 ### Ce que les deux magasins vérifient
 
