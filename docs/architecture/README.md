@@ -59,6 +59,7 @@ depart le jour ou la question se rouvre.
 | [ADR-048](ADR-048-le-justificatif-suit-la-depense.md) | Le justificatif suit la dépense | accepte |
 | [ADR-049](ADR-049-le-carnet-des-partenaires.md) | Le carnet des partenaires | accepte |
 | [ADR-050](ADR-050-la-relance-part-du-telephone.md) | La relance part du téléphone | accepte |
+| [ADR-051](ADR-051-les-exports-du-responsable.md) | Les exports du responsable | accepte |
 | [ADR-052](ADR-052-saisir-par-whatsapp.md) | Saisir par WhatsApp | accepte |
 | [ADR-053](ADR-053-un-oeuf-est-bon-ou-casse.md) | Un œuf est bon ou cassé | accepte |
 | [ADR-054](ADR-054-paddle-marchand-de-reference.md) | Paddle, marchand de référence | accepte |
