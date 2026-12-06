@@ -252,6 +252,23 @@ function buildProbes() {
       sql: `select public.close_period($1, date '2019-01-01')`,
       params: [ids.farmA1],
     },
+    'contacts.read': {
+      kind: 'read',
+      sql: 'select 1 from public.contacts where organization_id = $1',
+      params: [ids.orgA],
+    },
+    'contacts.write': {
+      kind: 'write',
+      sql: `insert into public.contacts (organization_id, name, operation_id)
+            values ($1, 'Sonde', gen_random_uuid())`,
+      params: [ids.orgA],
+    },
+    // L'archivage est le geste reserve : le declencheur le refuse aux autres.
+    'contacts.manage': {
+      kind: 'update',
+      sql: 'update public.contacts set archived_at = now() where id = $1',
+      params: [ids.contactA1],
+    },
     'billing.read': {
       kind: 'read',
       sql: 'select 1 from public.subscriptions where organization_id = $1',

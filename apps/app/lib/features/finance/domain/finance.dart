@@ -161,6 +161,7 @@ class Expense {
     required this.operationId,
     this.status = FinancialStatus.draft,
     this.supplier,
+    this.contactId,
     this.description,
     this.livestockCategory,
     this.attachmentCount = 0,
@@ -185,6 +186,7 @@ class Expense {
     operationId: row['operation_id'] as String,
     status: FinancialStatus.fromWire(row['status'] as String),
     supplier: row['supplier'] as String?,
+    contactId: row['contact_id'] as String?,
     description: row['description'] as String?,
     livestockCategory: LivestockCategory.tryFromWire(
       row['livestock_category'] as String?,
@@ -223,6 +225,9 @@ class Expense {
 
   final String operationId;
   final String? supplier;
+
+  /// Fiche du fournisseur (ADR-049). [supplier] garde le nom écrit.
+  final String? contactId;
   final String? description;
 
   /// Nombre de justificatifs joints, lu par jointure imbriquee.
@@ -258,6 +263,7 @@ class Expense {
     'incurred_on': asDate(incurredOn),
     'operation_id': operationId,
     if (supplier != null) 'supplier': supplier,
+    if (contactId != null) 'contact_id': contactId,
     if (description != null) 'description': description,
     if (livestockCategory != null)
       'livestock_category': livestockCategory!.wireName,
@@ -313,6 +319,7 @@ class Sale {
     this.status = FinancialStatus.draft,
     this.customerName,
     this.customerPhone,
+    this.contactId,
     this.notes,
     this.documentNumber,
     this.culledCount,
@@ -333,6 +340,7 @@ class Sale {
     status: FinancialStatus.fromWire(row['status'] as String),
     customerName: row['customer_name'] as String?,
     customerPhone: row['customer_phone'] as String?,
+    contactId: row['contact_id'] as String?,
     notes: row['notes'] as String?,
     documentNumber: row['document_number'] as String?,
     culledCount: (row['culled_count'] as num?)?.toInt(),
@@ -354,6 +362,9 @@ class Sale {
   /// passant n'a pas de nom, et l'exiger ferait inventer des « Client ».
   final String? customerName;
   final String? customerPhone;
+
+  /// Fiche du client (ADR-049). Nom et téléphone ci-dessus en sont la copie.
+  final String? contactId;
 
   final String? notes;
 
@@ -386,6 +397,7 @@ class Sale {
     'operation_id': operationId,
     if (customerName != null) 'customer_name': customerName,
     if (customerPhone != null) 'customer_phone': customerPhone,
+    if (contactId != null) 'contact_id': contactId,
     if (notes != null) 'notes': notes,
     if (culledCount != null) 'culled_count': culledCount,
   };

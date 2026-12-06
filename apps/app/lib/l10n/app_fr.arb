@@ -2972,5 +2972,144 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navContacts": "Carnet",
+  "ctcNew": "Nouvelle fiche",
+  "ctcEdit": "Modifier la fiche",
+  "ctcSave": "Enregistrer la fiche",
+  "ctcSaveFailed": "La fiche n’a pas pu être enregistrée.",
+  "ctcEnterName": "Indiquez le nom.",
+  "ctcChooseRole": "Une fiche est cliente, fournisseuse, ou les deux.",
+  "ctcPhoneInvalid": "Ce numéro n’est pas valide. Indiquez-le avec son indicatif, par exemple +224 622 12 34 56.",
+  "ctcPhoneHelper": "Un numéro local reçoit {code}.",
+  "@ctcPhoneHelper": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "ctcPhoneHelperNoCode": "Avec l’indicatif du pays, par exemple +224.",
+  "ctcPhoneShared": "Ce numéro est déjà sur la fiche « {name} ». Vous pouvez enregistrer quand même, ou les fusionner depuis le carnet.",
+  "@ctcPhoneShared": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctcLocality": "Localité",
+  "ctcNotes": "Notes",
+  "ctcRoleCustomer": "Client",
+  "ctcRoleSupplier": "Fournisseur",
+  "ctcArchived": "Archivée",
+  "ctcLinksSalesNamed": "Les ventes au nom de « {name} » seront rattachées à cette fiche.",
+  "@ctcLinksSalesNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctcCreateNamed": "Créer la fiche « {name} »",
+  "@ctcCreateNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctcUnlink": "Retirer la fiche",
+  "ctcCustomerHelper": "Tapez les premières lettres. Une vente à crédit demande une fiche.",
+  "ctcCreditNeedsContact": "Il reste un montant à régler : choisissez ou créez la fiche du client.",
+  "ctcSearch": "Rechercher un nom ou un numéro",
+  "ctcFilterAll": "Tous",
+  "ctcFilterCustomers": "Clients",
+  "ctcFilterSuppliers": "Fournisseurs",
+  "ctcFilterArchived": "Archivées",
+  "ctcUnavailableTitle": "Carnet indisponible",
+  "ctcUnavailableDescription": "Le carnet n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
+  "ctcNone": "Aucune fiche",
+  "ctcNoneDescription": "Clients et fournisseurs : créez une fiche ici, ou directement depuis une vente ou une dépense.",
+  "ctcNoMatch": "Aucune fiche ne correspond",
+  "ctcNoMatchDescription": "Essayez un autre nom, ou retirez un filtre.",
+  "ctcFoundInSales": "Clients trouvés dans vos ventes",
+  "ctcFoundInSalesHelp": "Ces noms ont été tapés sur des ventes. Touchez-en un pour créer sa fiche : elle reprendra ses ventes.",
+  "ctcSalesCount": "Ventes : {count}",
+  "@ctcSalesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ctcSalesAndDue": "Ventes : {count}. Reste dû : {amount}",
+  "@ctcSalesAndDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ctcArchive": "Archiver",
+  "ctcRestore": "Rétablir",
+  "ctcMerge": "Fusionner avec une autre fiche",
+  "ctcMergePick": "Quelle fiche fondre dans « {name} » ?",
+  "@ctcMergePick": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctcMergeConfirm": "Les ventes et dépenses de « {absorbed} » passeront à « {kept} », puis « {absorbed} » disparaîtra. C’est définitif.",
+  "@ctcMergeConfirm": {
+    "placeholders": {
+      "absorbed": {
+        "type": "String"
+      },
+      "kept": {
+        "type": "String"
+      }
+    }
+  },
+  "ctcDelete": "Effacer la fiche",
+  "ctcDeleteConfirm": "Effacer la fiche « {name} » ?",
+  "@ctcDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ctcDeleteLinked": "Cette fiche est rattachée à des ventes ou des dépenses : elle ne s’efface pas. Archivez-la.",
+  "ctcAsCustomer": "Comme client",
+  "ctcAsSupplier": "Comme fournisseur",
+  "ctcNoSales": "Aucune vente rattachée à cette fiche.",
+  "ctcNoExpenses": "Aucune dépense rattachée à cette fiche.",
+  "ctcSalesHistory": "Ventes",
+  "ctcOutstanding": "Reste dû",
+  "ctcTotalBought": "Total acheté",
+  "ctcLastSale": "Dernier achat",
+  "ctcAverageTrayPrice": "Prix moyen de l’alvéole",
+  "ctcAveragePricePer": "Prix moyen par {unit}",
+  "@ctcAveragePricePer": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "ctcLastPricePer": "Dernier prix par {unit}",
+  "@ctcLastPricePer": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "navContactCard": "Fiche"
 }

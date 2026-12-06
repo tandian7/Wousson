@@ -160,14 +160,15 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
   {
     slug: 'gerer-les-ventes',
     title: 'Gérer les ventes',
-    summary: 'Quantité, unité, montants, client, règlement.',
+    summary: 'Quantité, unité, montants, client, règlement, carnet.',
     audience: 'manager',
     steps: [
       {
         title: 'Saisir une vente',
         body: [
-          'Onglet Ventes. Le produit, puis la quantité et son unité. Le ' +
-            'client se saisit au moment de la vente, sans répertoire à tenir.',
+          'Onglet Ventes. Le produit, puis la quantité et son unité. Tapez ' +
+            'les premières lettres du client : sa fiche se propose, avec son ' +
+            'téléphone et le dernier prix pratiqué.',
         ],
       },
       {
@@ -182,6 +183,19 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         body: [
           'Un règlement partiel est accepté. Ce qui reste dû devient une ' +
             'créance, et se retrouve dans l’écran Créances.',
+          'Une vente à crédit demande la fiche du client. Payée comptant, ' +
+            'un nom tapé suffit.',
+        ],
+      },
+      {
+        title: 'Le carnet',
+        body: [
+          'Finances, puis Carnet. Chaque fiche montre ce que le client a ' +
+            'acheté, ce qu’il doit encore, ferme par ferme, et son dernier ' +
+            'achat. Une fiche fournisseur montre ses dépenses et ses prix.',
+          'Les noms déjà tapés sur des ventes y sont proposés : une fiche ' +
+            'se crée d’un geste et reprend ces ventes. Deux fiches en double ' +
+            'se fusionnent.',
         ],
       },
     ],

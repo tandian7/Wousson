@@ -204,6 +204,7 @@ void main() {
       '/farms', // les fermes d UN client
       '/livestock', '/production', '/finance', '/collection', '/inventory',
       '/sales', '/expenses', '/receivables', '/margins', '/bilan',
+      '/contacts',
     ];
 
     test('aucun écran client ne lui est propose', () {
@@ -424,6 +425,8 @@ void main() {
           // Stocks (ADR-034).
           '/history', '/mortality',
           '/receivables', '/livestock', '/arrivals', '/movements',
+          // Le carnet des clients et fournisseurs (ADR-049).
+          '/contacts',
         ],
       ),
       'farm_manager': (
@@ -443,6 +446,8 @@ void main() {
           // (/reports) et « Reformes » (/culling).
           '/arrivals', '/movements',
           '/receivables', '/margins', '/bilan', '/farms', '/users',
+          // Le carnet, et la page d'une fiche rattachee a l'accueil (ADR-049).
+          '/contacts', '/contacts/:id',
           // Atteints depuis leur onglet, pas depuis la fiche Compte :
           // l accueil mene aux depenses, Ponte mene a l historique.
           '/expenses', '/history',

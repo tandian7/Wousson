@@ -115,6 +115,16 @@ abstract final class Permissions {
   /// tous les roles et sans reouverture (ADR-016).
   static const String financeClose = 'finance.close';
 
+  // --- Carnet (ADR-049) --------------------------------------------------
+  /// Lire le carnet : il porte des téléphones, il suit la lecture des finances.
+  static const String contactsRead = 'contacts.read';
+
+  /// Créer ou corriger une fiche, depuis le carnet ou un formulaire.
+  static const String contactsWrite = 'contacts.write';
+
+  /// Archiver, fusionner, effacer une fiche.
+  static const String contactsManage = 'contacts.manage';
+
   // --- Pilotage ----------------------------------------------------------
   static const String dashboardRead = 'dashboard.read';
   static const String reportsRead = 'reports.read';
@@ -180,6 +190,9 @@ abstract final class Permissions {
     expensesCreate,
     expensesApprove,
     financeClose,
+    contactsRead,
+    contactsWrite,
+    contactsManage,
     dashboardRead,
     reportsRead,
     billingRead,
@@ -283,6 +296,11 @@ abstract final class PermissionMatrix {
     Permissions.financeRead,
     Permissions.financeClose,
 
+    // Le carnet se lit avec les finances. Archiver et fusionner touchent
+    // l'historique de toute l'organisation : c'est une décision (ADR-049).
+    Permissions.contactsRead,
+    Permissions.contactsManage,
+
     // `reports.read` et NON `dashboard.read`. Les deux se ressemblaient
     // au point que « Accueil » et « Activite » apparaissaient chez les deux
     // roles, pour la meme permission.
@@ -317,6 +335,7 @@ abstract final class PermissionMatrix {
     Permissions.productionRead,
     Permissions.inventoryRead,
     Permissions.financeRead,
+    Permissions.contactsRead,
     Permissions.dashboardRead,
     Permissions.billingRead,
     Permissions.profileRead,
@@ -347,10 +366,12 @@ abstract final class PermissionMatrix {
     MemberDuty.sales: <String>{
       Permissions.salesCreate,
       Permissions.salesApprove,
+      Permissions.contactsWrite,
     },
     MemberDuty.expenses: <String>{
       Permissions.expensesCreate,
       Permissions.expensesApprove,
+      Permissions.contactsWrite,
     },
   };
 

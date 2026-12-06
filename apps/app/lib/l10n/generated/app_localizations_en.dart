@@ -5008,4 +5008,201 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get finExpAllHaveProof =>
       'Every expense in this period has its receipt.';
+
+  @override
+  String get navContacts => 'Contacts';
+
+  @override
+  String get ctcNew => 'New contact';
+
+  @override
+  String get ctcEdit => 'Edit contact';
+
+  @override
+  String get ctcSave => 'Save contact';
+
+  @override
+  String get ctcSaveFailed => 'The contact could not be saved.';
+
+  @override
+  String get ctcEnterName => 'Enter the name.';
+
+  @override
+  String get ctcChooseRole => 'A contact is a customer, a supplier, or both.';
+
+  @override
+  String get ctcPhoneInvalid =>
+      'This number is not valid. Enter it with its country code, for example +224 622 12 34 56.';
+
+  @override
+  String ctcPhoneHelper(String code) {
+    return 'A local number gets $code.';
+  }
+
+  @override
+  String get ctcPhoneHelperNoCode => 'With the country code, for example +224.';
+
+  @override
+  String ctcPhoneShared(String name) {
+    return 'This number is already on the contact “$name”. You can save anyway, or merge them from the contact book.';
+  }
+
+  @override
+  String get ctcLocality => 'Town';
+
+  @override
+  String get ctcNotes => 'Comments';
+
+  @override
+  String get ctcRoleCustomer => 'Customer';
+
+  @override
+  String get ctcRoleSupplier => 'Supplier';
+
+  @override
+  String get ctcArchived => 'Archived';
+
+  @override
+  String ctcLinksSalesNamed(String name) {
+    return 'Sales under the name “$name” will be linked to this contact.';
+  }
+
+  @override
+  String ctcCreateNamed(String name) {
+    return 'Create the contact “$name”';
+  }
+
+  @override
+  String get ctcUnlink => 'Remove the contact';
+
+  @override
+  String get ctcCustomerHelper =>
+      'Type the first letters. A credit sale needs a contact.';
+
+  @override
+  String get ctcCreditNeedsContact =>
+      'An amount is still due: choose or create the customer’s contact.';
+
+  @override
+  String get ctcSearch => 'Search a name or a number';
+
+  @override
+  String get ctcFilterAll => 'All';
+
+  @override
+  String get ctcFilterCustomers => 'Customers';
+
+  @override
+  String get ctcFilterSuppliers => 'Suppliers';
+
+  @override
+  String get ctcFilterArchived => 'Archived';
+
+  @override
+  String get ctcUnavailableTitle => 'Contacts unavailable';
+
+  @override
+  String get ctcUnavailableDescription =>
+      'The contact book could not be read. Check your connection, then try again.';
+
+  @override
+  String get ctcNone => 'No contacts';
+
+  @override
+  String get ctcNoneDescription =>
+      'Customers and suppliers: create a contact here, or straight from a sale or an expense.';
+
+  @override
+  String get ctcNoMatch => 'No contact matches';
+
+  @override
+  String get ctcNoMatchDescription => 'Try another name, or remove a filter.';
+
+  @override
+  String get ctcFoundInSales => 'Customers found in your sales';
+
+  @override
+  String get ctcFoundInSalesHelp =>
+      'These names were typed on sales. Tap one to create its contact: it will take over those sales.';
+
+  @override
+  String ctcSalesCount(int count) {
+    return 'Sales: $count';
+  }
+
+  @override
+  String ctcSalesAndDue(int count, String amount) {
+    return 'Sales: $count. Still due: $amount';
+  }
+
+  @override
+  String get ctcArchive => 'Archive';
+
+  @override
+  String get ctcRestore => 'Restore';
+
+  @override
+  String get ctcMerge => 'Merge with another contact';
+
+  @override
+  String ctcMergePick(String name) {
+    return 'Which contact should be merged into “$name”?';
+  }
+
+  @override
+  String ctcMergeConfirm(String absorbed, String kept) {
+    return 'The sales and expenses of “$absorbed” will move to “$kept”, then “$absorbed” will disappear. This is final.';
+  }
+
+  @override
+  String get ctcDelete => 'Delete the contact';
+
+  @override
+  String ctcDeleteConfirm(String name) {
+    return 'Delete the contact “$name”?';
+  }
+
+  @override
+  String get ctcDeleteLinked =>
+      'This contact is linked to sales or expenses: it cannot be deleted. Archive it.';
+
+  @override
+  String get ctcAsCustomer => 'As a customer';
+
+  @override
+  String get ctcAsSupplier => 'As a supplier';
+
+  @override
+  String get ctcNoSales => 'No sale linked to this contact.';
+
+  @override
+  String get ctcNoExpenses => 'No expense linked to this contact.';
+
+  @override
+  String get ctcSalesHistory => 'Sales';
+
+  @override
+  String get ctcOutstanding => 'Still due';
+
+  @override
+  String get ctcTotalBought => 'Total bought';
+
+  @override
+  String get ctcLastSale => 'Last purchase';
+
+  @override
+  String get ctcAverageTrayPrice => 'Average tray price';
+
+  @override
+  String ctcAveragePricePer(String unit) {
+    return 'Average price per $unit';
+  }
+
+  @override
+  String ctcLastPricePer(String unit) {
+    return 'Last price per $unit';
+  }
+
+  @override
+  String get navContactCard => 'Contact card';
 }

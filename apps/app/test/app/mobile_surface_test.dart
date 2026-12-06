@@ -66,6 +66,7 @@ void main() {
         '/movements',
         '/expenses',
         '/receivables',
+        '/contacts',
         '/bilan',
         '/stock-aliment',
         '/farms',

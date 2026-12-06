@@ -5042,4 +5042,204 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get finExpAllHaveProof =>
       'Toutes les dépenses de la période ont leur justificatif.';
+
+  @override
+  String get navContacts => 'Carnet';
+
+  @override
+  String get ctcNew => 'Nouvelle fiche';
+
+  @override
+  String get ctcEdit => 'Modifier la fiche';
+
+  @override
+  String get ctcSave => 'Enregistrer la fiche';
+
+  @override
+  String get ctcSaveFailed => 'La fiche n’a pas pu être enregistrée.';
+
+  @override
+  String get ctcEnterName => 'Indiquez le nom.';
+
+  @override
+  String get ctcChooseRole =>
+      'Une fiche est cliente, fournisseuse, ou les deux.';
+
+  @override
+  String get ctcPhoneInvalid =>
+      'Ce numéro n’est pas valide. Indiquez-le avec son indicatif, par exemple +224 622 12 34 56.';
+
+  @override
+  String ctcPhoneHelper(String code) {
+    return 'Un numéro local reçoit $code.';
+  }
+
+  @override
+  String get ctcPhoneHelperNoCode =>
+      'Avec l’indicatif du pays, par exemple +224.';
+
+  @override
+  String ctcPhoneShared(String name) {
+    return 'Ce numéro est déjà sur la fiche « $name ». Vous pouvez enregistrer quand même, ou les fusionner depuis le carnet.';
+  }
+
+  @override
+  String get ctcLocality => 'Localité';
+
+  @override
+  String get ctcNotes => 'Notes';
+
+  @override
+  String get ctcRoleCustomer => 'Client';
+
+  @override
+  String get ctcRoleSupplier => 'Fournisseur';
+
+  @override
+  String get ctcArchived => 'Archivée';
+
+  @override
+  String ctcLinksSalesNamed(String name) {
+    return 'Les ventes au nom de « $name » seront rattachées à cette fiche.';
+  }
+
+  @override
+  String ctcCreateNamed(String name) {
+    return 'Créer la fiche « $name »';
+  }
+
+  @override
+  String get ctcUnlink => 'Retirer la fiche';
+
+  @override
+  String get ctcCustomerHelper =>
+      'Tapez les premières lettres. Une vente à crédit demande une fiche.';
+
+  @override
+  String get ctcCreditNeedsContact =>
+      'Il reste un montant à régler : choisissez ou créez la fiche du client.';
+
+  @override
+  String get ctcSearch => 'Rechercher un nom ou un numéro';
+
+  @override
+  String get ctcFilterAll => 'Tous';
+
+  @override
+  String get ctcFilterCustomers => 'Clients';
+
+  @override
+  String get ctcFilterSuppliers => 'Fournisseurs';
+
+  @override
+  String get ctcFilterArchived => 'Archivées';
+
+  @override
+  String get ctcUnavailableTitle => 'Carnet indisponible';
+
+  @override
+  String get ctcUnavailableDescription =>
+      'Le carnet n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String get ctcNone => 'Aucune fiche';
+
+  @override
+  String get ctcNoneDescription =>
+      'Clients et fournisseurs : créez une fiche ici, ou directement depuis une vente ou une dépense.';
+
+  @override
+  String get ctcNoMatch => 'Aucune fiche ne correspond';
+
+  @override
+  String get ctcNoMatchDescription =>
+      'Essayez un autre nom, ou retirez un filtre.';
+
+  @override
+  String get ctcFoundInSales => 'Clients trouvés dans vos ventes';
+
+  @override
+  String get ctcFoundInSalesHelp =>
+      'Ces noms ont été tapés sur des ventes. Touchez-en un pour créer sa fiche : elle reprendra ses ventes.';
+
+  @override
+  String ctcSalesCount(int count) {
+    return 'Ventes : $count';
+  }
+
+  @override
+  String ctcSalesAndDue(int count, String amount) {
+    return 'Ventes : $count. Reste dû : $amount';
+  }
+
+  @override
+  String get ctcArchive => 'Archiver';
+
+  @override
+  String get ctcRestore => 'Rétablir';
+
+  @override
+  String get ctcMerge => 'Fusionner avec une autre fiche';
+
+  @override
+  String ctcMergePick(String name) {
+    return 'Quelle fiche fondre dans « $name » ?';
+  }
+
+  @override
+  String ctcMergeConfirm(String absorbed, String kept) {
+    return 'Les ventes et dépenses de « $absorbed » passeront à « $kept », puis « $absorbed » disparaîtra. C’est définitif.';
+  }
+
+  @override
+  String get ctcDelete => 'Effacer la fiche';
+
+  @override
+  String ctcDeleteConfirm(String name) {
+    return 'Effacer la fiche « $name » ?';
+  }
+
+  @override
+  String get ctcDeleteLinked =>
+      'Cette fiche est rattachée à des ventes ou des dépenses : elle ne s’efface pas. Archivez-la.';
+
+  @override
+  String get ctcAsCustomer => 'Comme client';
+
+  @override
+  String get ctcAsSupplier => 'Comme fournisseur';
+
+  @override
+  String get ctcNoSales => 'Aucune vente rattachée à cette fiche.';
+
+  @override
+  String get ctcNoExpenses => 'Aucune dépense rattachée à cette fiche.';
+
+  @override
+  String get ctcSalesHistory => 'Ventes';
+
+  @override
+  String get ctcOutstanding => 'Reste dû';
+
+  @override
+  String get ctcTotalBought => 'Total acheté';
+
+  @override
+  String get ctcLastSale => 'Dernier achat';
+
+  @override
+  String get ctcAverageTrayPrice => 'Prix moyen de l’alvéole';
+
+  @override
+  String ctcAveragePricePer(String unit) {
+    return 'Prix moyen par $unit';
+  }
+
+  @override
+  String ctcLastPricePer(String unit) {
+    return 'Dernier prix par $unit';
+  }
+
+  @override
+  String get navContactCard => 'Fiche';
 }
