@@ -59,6 +59,7 @@ depart le jour ou la question se rouvre.
 | [ADR-048](ADR-048-le-justificatif-suit-la-depense.md) | Le justificatif suit la dépense | accepte |
 | [ADR-049](ADR-049-le-carnet-des-partenaires.md) | Le carnet des partenaires | accepte |
 | [ADR-050](ADR-050-la-relance-part-du-telephone.md) | La relance part du téléphone | accepte |
+| [ADR-052](ADR-052-saisir-par-whatsapp.md) | Saisir par WhatsApp | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 
