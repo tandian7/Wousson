@@ -92,6 +92,7 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 | Dépenses, ventes, paiements | support | consultation | **oui** |
 | Créances | support | consultation | **oui** |
 | Relancer un client (ADR-050) | non | **oui** | avec le bloc Ventes |
+| Exporter écritures, bilan, relevé (ADR-051) | non | **oui** | non |
 | Marges, rapports | support | **oui** | non |
 | Clôture mensuelle | non | **oui** | non |
 | Abonnement | oui | consultation | consultation |

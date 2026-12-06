@@ -127,6 +127,8 @@ abstract final class Permissions {
 
   /// Relancer un client qui doit de l’argent (ADR-050).
   static const String receivablesRemind = 'receivables.remind';
+  /// Sortir écritures, bilan ou relevé de l’application (ADR-051).
+  static const String exportsCreate = 'exports.create';
 
   // --- Pilotage ----------------------------------------------------------
   static const String dashboardRead = 'dashboard.read';
@@ -197,6 +199,7 @@ abstract final class Permissions {
     contactsWrite,
     contactsManage,
     receivablesRemind,
+    exportsCreate,
     dashboardRead,
     reportsRead,
     billingRead,
@@ -308,6 +311,8 @@ abstract final class PermissionMatrix {
     // L’argent lui revient, et relancer n’écrit rien en comptabilité : il
     // relance sans le bloc Ventes (ADR-050).
     Permissions.receivablesRemind,
+    // Un export ne se retire plus : c’est une décision (ADR-051).
+    Permissions.exportsCreate,
 
     // `reports.read` et NON `dashboard.read`. Les deux se ressemblaient
     // au point que « Accueil » et « Activite » apparaissaient chez les deux

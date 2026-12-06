@@ -37,6 +37,8 @@ const WITHOUT_PROBE = {
     "operation serveur : close_account n'est ouverte qu'a service_role, mot de passe verifie par la fonction Edge",
   'billing.manage':
     "operation serveur : subscriptions n'a aucune policy d'ecriture, par conception",
+  'exports.create':
+    "fichier compose sur l'appareil a partir de lectures deja sondees (ADR-051)",
 };
 
 /**

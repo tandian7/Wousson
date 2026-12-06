@@ -208,4 +208,3 @@ quatre autres, qui vont bien.
 ## Ce qui reste à construire
 
 * Seuils d'alerte : à partir de quel écart de taux de ponte prévient-on ?
-* Export CSV d'une période, pour le comptable.

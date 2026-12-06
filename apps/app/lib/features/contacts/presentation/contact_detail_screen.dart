@@ -14,6 +14,7 @@ import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_list_row.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../exports/presentation/export_actions.dart';
 import '../../finance/domain/finance.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../domain/contact.dart';
@@ -309,6 +310,8 @@ class _CustomerSection extends ConsumerWidget {
                       ReminderButton(contactId: contactId),
                       LastReminderLine(contactId: contactId),
                     ],
+                    if (farms.any((f) => f.outstanding > 0))
+                      _StatementAction(contactId: contactId),
                   ],
                 ),
         ),
@@ -343,6 +346,24 @@ class _CustomerSection extends ConsumerWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Le relevé a besoin du nom et du téléphone de la fiche.
+class _StatementAction extends ConsumerWidget {
+  const _StatementAction({required this.contactId});
+
+  final String contactId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final contact = ref.watch(contactProvider(contactId)).value;
+    if (contact == null) return const SizedBox.shrink();
+    return StatementButton(
+      contactId: contactId,
+      customerName: contact.name,
+      customerPhone: contact.phone,
     );
   }
 }

@@ -9648,6 +9648,210 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'WhatsApp n’a pas accepté le message. Réessayez dans un instant.'**
   String get waDeskReplySendFailed;
+
+  /// No description provided for @expExport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exporter'**
+  String get expExport;
+
+  /// No description provided for @expMonthlyReportPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bilan du mois (PDF)'**
+  String get expMonthlyReportPdf;
+
+  /// No description provided for @expMonthCsv.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écritures du mois (CSV)'**
+  String get expMonthCsv;
+
+  /// No description provided for @expYearCsv.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écritures de {year} (CSV)'**
+  String expYearCsv(int year);
+
+  /// No description provided for @expFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’export n’a pas pu être préparé.'**
+  String get expFailed;
+
+  /// No description provided for @expStatement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevé de compte'**
+  String get expStatement;
+
+  /// No description provided for @expStatementAsOf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Au {date}'**
+  String expStatementAsOf(String date);
+
+  /// No description provided for @expStatementHeading.
+  ///
+  /// In fr, this message translates to:
+  /// **'RELEVÉ DE COMPTE'**
+  String get expStatementHeading;
+
+  /// No description provided for @expStatementSales.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ventes non soldées'**
+  String get expStatementSales;
+
+  /// No description provided for @expStatementFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'releve'**
+  String get expStatementFile;
+
+  /// No description provided for @expMonthlyReportHeading.
+  ///
+  /// In fr, this message translates to:
+  /// **'BILAN MENSUEL'**
+  String get expMonthlyReportHeading;
+
+  /// No description provided for @expMonthlyReportFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'bilan'**
+  String get expMonthlyReportFile;
+
+  /// No description provided for @expLedgerFile.
+  ///
+  /// In fr, this message translates to:
+  /// **'ecritures'**
+  String get expLedgerFile;
+
+  /// No description provided for @expProvisional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mois non clôturé, chiffres provisoires.'**
+  String get expProvisional;
+
+  /// No description provided for @expMonthFigures.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffres du mois'**
+  String get expMonthFigures;
+
+  /// No description provided for @expNotAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non disponible'**
+  String get expNotAvailable;
+
+  /// No description provided for @expTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get expTotal;
+
+  /// No description provided for @expKindSale.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vente'**
+  String get expKindSale;
+
+  /// No description provided for @expKindPayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Encaissement'**
+  String get expKindPayment;
+
+  /// No description provided for @expKindExpense.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense'**
+  String get expKindExpense;
+
+  /// No description provided for @expColType.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type'**
+  String get expColType;
+
+  /// No description provided for @expColDate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date'**
+  String get expColDate;
+
+  /// No description provided for @expColFarm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ferme'**
+  String get expColFarm;
+
+  /// No description provided for @expColCategory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get expColCategory;
+
+  /// No description provided for @expColDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Désignation'**
+  String get expColDescription;
+
+  /// No description provided for @expColParty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client ou fournisseur'**
+  String get expColParty;
+
+  /// No description provided for @expColQuantity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité'**
+  String get expColQuantity;
+
+  /// No description provided for @expColUnit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Unité'**
+  String get expColUnit;
+
+  /// No description provided for @expColUnitPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix unitaire'**
+  String get expColUnitPrice;
+
+  /// No description provided for @expColAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant'**
+  String get expColAmount;
+
+  /// No description provided for @expColCurrency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devise'**
+  String get expColCurrency;
+
+  /// No description provided for @expColStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get expColStatus;
+
+  /// No description provided for @expColDocument.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° de pièce'**
+  String get expColDocument;
+
+  /// No description provided for @expColMethod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de règlement'**
+  String get expColMethod;
 }
 
 class _AppLocalizationsDelegate

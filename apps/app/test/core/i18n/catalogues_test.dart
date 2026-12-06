@@ -56,6 +56,8 @@ const Set<String> _identiqueAdmis = <String>{
   'currencyEur',
   'docCorrection',
   'docTotal',
+  'expColDate',
+  'expTotal',
   'finActions',
   'finExpDescription',
   'finExpTransport',

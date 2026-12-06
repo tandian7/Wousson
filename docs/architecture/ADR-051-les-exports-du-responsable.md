@@ -40,8 +40,9 @@ fichier sur l’appareil. La permission n’a donc pas de sonde de parité : ell
 ne fait qu’afficher ou masquer un bouton. Un membre qui la contournerait
 n’obtiendrait que ce qu’il lit déjà à l’écran.
 
-**Le fichier parle la langue du compte** (ADR-022) : en-têtes de colonnes,
-libellés, dates.
+**Le fichier parle la langue du compte** (ADR-022) : en-têtes de colonnes et
+libellés. Les nombres et les dates du CSV gardent un seul format, celui
+qu’attend un tableur réglé pour le point-virgule.
 
 ### Le CSV des écritures
 
@@ -81,8 +82,12 @@ relevé. Il se tire depuis la fiche du client.
 ### Comment le fichier sort
 
 Sur téléphone, la feuille de partage du système : enregistrer, envoyer par
-WhatsApp, par courriel. Sur le Web, un téléchargement. `printing` le fait déjà
-pour le PDF ; `share_plus` le fait pour le CSV.
+WhatsApp, par courriel. `printing` la donne pour le PDF, `share_plus` pour le
+CSV.
+
+Sur le Web, un téléchargement, par `printing` dans les deux cas. `share_plus`
+ouvrirait d’abord la feuille de partage du navigateur, et celle de Windows ne
+propose pas d’enregistrer : le comptable sur PC n’aurait pas son fichier.
 
 ## Conséquences
 
@@ -100,7 +105,8 @@ pour le PDF ; `share_plus` le fait pour le CSV.
 * Le CSV d’un mois contient chaque vente, encaissement et dépense non
   brouillon, et rien d’autre ; ses totaux égalent ceux de l’écran.
 * Une valeur contenant un point-virgule, un guillemet ou un retour à la ligne
-  reste dans sa cellule. Une valeur qui commence par `=` est neutralisée.
+  reste dans sa cellule. Une valeur qui commence par `=` est neutralisée ;
+  un montant négatif reste un nombre.
 * Le fichier commence par le BOM UTF-8 ; « Œufs » et « Condé » y survivent.
 * Le bilan d’un mois ouvert porte la mention « provisoires ».
 * Le reste dû du relevé égale celui de `sale_balances` pour ce client.
