@@ -10,6 +10,7 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_empty_state.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
+import '../../contacts/presentation/reminder_button.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/metric_widgets.dart'
     show formatAmount, formatAmountValue;
@@ -265,15 +266,23 @@ class _ReceivableBlock extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(
-              balance.customerName ?? context.l10n.finCustomerUnknown,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: balance.customerName == null
-                    ? WoussonColors.textMuted
-                    : null,
-              ),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    balance.customerName ?? context.l10n.finCustomerUnknown,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: balance.customerName == null
+                          ? WoussonColors.textMuted
+                          : null,
+                    ),
+                  ),
+                ),
+                if (sale?.contactId != null)
+                  ReminderButton(contactId: sale!.contactId!, compact: true),
+              ],
             ),
             if (sale?.customerPhone != null)
               Text(
@@ -282,6 +291,8 @@ class _ReceivableBlock extends StatelessWidget {
                   color: WoussonColors.textMuted,
                 ),
               ),
+            if (sale?.contactId != null)
+              LastReminderLine(contactId: sale!.contactId!),
             const SizedBox(height: WoussonSpacing.sm),
 
             // TROIS LIGNES, UN LIBELLE PAR LIGNE. Les chiffres se lisent

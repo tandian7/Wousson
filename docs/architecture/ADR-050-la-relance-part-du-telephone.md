@@ -92,8 +92,8 @@ du carnet.
   l’historique.
 * Le message dépend de l’application installée sur l’appareil. Sans WhatsApp,
   le SMS reste proposé.
-* L’alerte « Créance en retard » ne change pas. Elle mène désormais à la fiche
-  du client, d’où l’on relance.
+* L’alerte « Créance en retard » ne change pas. On relance depuis la fiche ou
+  depuis Créances.
 * Les montants du message sont ceux que le membre voit. Un gestionnaire limité
   à une ferme ne réclame pas la dette d’une autre ferme qu’il ne lit pas.
 

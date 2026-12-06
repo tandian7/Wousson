@@ -591,6 +591,18 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'only the supervisor merges two contacts of their organisation',
   ),
   ServerMessage(
+    'ajoutez un numéro à la fiche pour relancer ce client',
+    'add a number to the contact card to remind this customer',
+  ),
+  ServerMessage(
+    'ce client ne doit rien dans vos fermes',
+    'this customer owes nothing on your farms',
+  ),
+  ServerMessage(
+    'les ventes de ce client sont dans plusieurs devises',
+    'this customer’s sales are in several currencies',
+  ),
+  ServerMessage(
     'une fiche ne se fusionne pas avec elle-même',
     'a contact cannot be merged with itself',
   ),

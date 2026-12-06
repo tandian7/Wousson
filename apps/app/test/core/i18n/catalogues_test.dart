@@ -78,6 +78,8 @@ const Set<String> _identiqueAdmis = <String>{
   'platFarmsAndMembers',
   'platOrganisation',
   'prodTotal',
+  'remindSms',
+  'remindWhatsapp',
   'settingsTabNotifications',
   'teamInvitations',
   'unitDose',

@@ -3111,5 +3111,84 @@
       }
     }
   },
-  "navContactCard": "Fiche"
+  "navContactCard": "Fiche",
+  "remindAction": "Relancer",
+  "remindPreparing": "Préparation…",
+  "remindNoPhone": "Ajoutez un numéro à la fiche pour relancer ce client.",
+  "remindNothingDue": "Ce client ne doit rien dans vos fermes.",
+  "remindChooseChannel": "Relancer par",
+  "remindWhatsapp": "WhatsApp",
+  "remindSms": "SMS",
+  "remindRecentWarning": "{name} a déjà été relancé il y a moins de 24 heures. Relancer quand même ?",
+  "@remindRecentWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindAnyway": "Relancer quand même",
+  "remindFailed": "La relance n’a pas pu être notée. Rien n’a été ouvert.",
+  "remindOpenFailed": "La relance est notée, mais l’application de messagerie ne s’est pas ouverte.",
+  "remindGreeting": "Bonjour {name},",
+  "@remindGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindIntro": "Sauf erreur de notre part, il reste à régler :",
+  "remindLine": "{date}, {farm} : {amount}",
+  "@remindLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "farm": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindTotal": "Total : {amount}",
+  "@remindTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remindClosing": "Merci de nous dire quand vous pourrez régler.",
+  "remindWhenToday": "aujourd’hui",
+  "remindWhenYesterday": "hier",
+  "remindWhenDays": "il y a {count} jours",
+  "@remindWhenDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "remindLast": "Relancé {when}",
+  "@remindLast": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "remindLastBy": "Relancé {when} par {author}",
+  "@remindLastBy": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      }
+    }
+  }
 }

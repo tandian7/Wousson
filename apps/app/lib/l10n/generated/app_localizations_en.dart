@@ -5205,4 +5205,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navContactCard => 'Contact card';
+
+  @override
+  String get remindAction => 'Remind';
+
+  @override
+  String get remindPreparing => 'Preparing…';
+
+  @override
+  String get remindNoPhone =>
+      'Add a number to the contact card to remind this customer.';
+
+  @override
+  String get remindNothingDue => 'This customer owes nothing on your farms.';
+
+  @override
+  String get remindChooseChannel => 'Remind by';
+
+  @override
+  String get remindWhatsapp => 'WhatsApp';
+
+  @override
+  String get remindSms => 'SMS';
+
+  @override
+  String remindRecentWarning(String name) {
+    return '$name was already reminded less than 24 hours ago. Remind anyway?';
+  }
+
+  @override
+  String get remindAnyway => 'Remind anyway';
+
+  @override
+  String get remindFailed =>
+      'The reminder could not be recorded. Nothing was opened.';
+
+  @override
+  String get remindOpenFailed =>
+      'The reminder is recorded, but the messaging app did not open.';
+
+  @override
+  String remindGreeting(String name) {
+    return 'Hello $name,';
+  }
+
+  @override
+  String get remindIntro =>
+      'Unless we are mistaken, the following remains to be paid:';
+
+  @override
+  String remindLine(String date, String farm, String amount) {
+    return '$date, $farm: $amount';
+  }
+
+  @override
+  String remindTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String get remindClosing =>
+      'Please let us know when you will be able to pay.';
+
+  @override
+  String get remindWhenToday => 'today';
+
+  @override
+  String get remindWhenYesterday => 'yesterday';
+
+  @override
+  String remindWhenDays(int count) {
+    return '$count days ago';
+  }
+
+  @override
+  String remindLast(String when) {
+    return 'Reminded $when';
+  }
+
+  @override
+  String remindLastBy(String when, String author) {
+    return 'Reminded $when by $author';
+  }
 }

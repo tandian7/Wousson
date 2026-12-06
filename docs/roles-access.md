@@ -91,6 +91,7 @@ la lecture ; il n'obtient l'écriture que s'il exécute réellement l'action.
 | Sortie d'aliment | support | non | **oui** |
 | Dépenses, ventes, paiements | support | consultation | **oui** |
 | Créances | support | consultation | **oui** |
+| Relancer un client (ADR-050) | non | **oui** | avec le bloc Ventes |
 | Marges, rapports | support | **oui** | non |
 | Clôture mensuelle | non | **oui** | non |
 | Abonnement | oui | consultation | consultation |
