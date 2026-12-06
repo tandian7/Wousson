@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:wousson/features/documents/application/document_pdf.dart';
@@ -12,6 +14,8 @@ import 'package:wousson/features/documents/domain/legal_identity.dart';
 /// complementaire. Une piece qui echoue au moment de l'impression echoue
 /// devant le client, comptoir ouvert.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   const issuer = LegalIdentity(
     organizationId: 'org-1',
     displayName: 'Ferme de Kindia',
@@ -149,6 +153,29 @@ void main() {
         expectPdf(bytes);
       });
     }
+  });
+
+  // « Œufs » est la ligne de presque chaque facture. Une police sans ce
+  // glyphe l'imprime « ufs », sans erreur : seul l'avertissement du moteur
+  // le trahit.
+  test('chaque caractère français a son glyphe', () async {
+    final warnings = <String>[];
+    await runZoned(
+      () => buildDocumentPdf(
+        document(
+          kind: DocumentKind.invoice,
+          counterparty: 'Aïssatou Condé, l’Œillet',
+          fields: const <DocumentField>[
+            DocumentField('Reste dû', '« 1 840 000 GNF »'),
+          ],
+        ),
+      ),
+      zoneSpecification: ZoneSpecification(
+        print: (self, parent, zone, line) => warnings.add(line),
+      ),
+    );
+
+    expect(warnings.where((w) => w.contains('Unable to find a font')), isEmpty);
   });
 
   group('Mise en forme', () {

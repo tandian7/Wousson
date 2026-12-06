@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -12,18 +13,10 @@ import '../domain/legal_identity.dart';
 
 /// Rend une piece en PDF.
 ///
-/// POLICES INTEGREES AU FORMAT, PAS EMBARQUEES. Helvetica fait partie des
-/// polices que tout lecteur PDF possede : le fichier reste leger, s'ouvre
-/// partout, et ne depend pas d'un fichier de fonte a charger, ce qui
-/// echouerait silencieusement sur un appareil ou l'asset manque.
-///
-/// CE QUE CELA COUTE : l'encodage WinAnsi, qui couvre le latin accentue,
-/// « Conde », « Aissatou », « Barry » s'impriment correctement, mais pas
-/// au-dela. Un nom de client en alphabet non latin ne sortirait pas juste.
-/// Le jour ou ce cas se presente, la reponse est d'embarquer une fonte
-/// complete, pas de rogner la saisie. `dart_pdf` avertit a chaque rendu
-/// qu'une police standard n'est pas Unicode : c'est un rappel general, pas
-/// le signe d'un caractere perdu.
+/// LA POLICE EST EMBARQUEE : Inter, celle de l’application. Les polices
+/// standard du format (Helvetica) n’ont ni « Œ » ni « ’ » : « Œufs »
+/// sortait « ufs » sur presque chaque facture, sans aucune erreur. Le moteur
+/// n’embarque que les glyphes utilises, le fichier reste leger.
 ///
 /// A4 PORTRAIT, une seule fois. Les trois pieces partagent la meme mise en
 /// page : l'exploitant les classe dans le meme dossier, et une facture qui
@@ -33,6 +26,7 @@ Future<Uint8List> buildDocumentPdf(BusinessDocument document) async {
     title: document.number,
     author: document.issuer.headerName,
     producer: 'Wousson',
+    theme: await _documentTheme(),
   );
 
   pdf.addPage(
@@ -61,6 +55,26 @@ Future<Uint8List> buildDocumentPdf(BusinessDocument document) async {
   );
 
   return pdf.save();
+}
+
+Future<pw.ThemeData>? _theme;
+
+/// Chargee une fois par session. Un echec n’est pas garde en cache : la
+/// piece suivante retente.
+Future<pw.ThemeData> _documentTheme() => _theme ??= _loadTheme();
+
+Future<pw.ThemeData> _loadTheme() async {
+  try {
+    final regular = await rootBundle.load('assets/fonts/Inter-Regular.ttf');
+    final bold = await rootBundle.load('assets/fonts/Inter-Bold.ttf');
+    return pw.ThemeData.withFont(
+      base: pw.Font.ttf(regular),
+      bold: pw.Font.ttf(bold),
+    );
+  } catch (_) {
+    _theme = null;
+    rethrow;
+  }
 }
 
 // Bleu de marque, repris de `WoussonColors.bluePrimary`. Redeclare ici
