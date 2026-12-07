@@ -37,6 +37,7 @@ import { run as runStorageTests } from './storage.test.mjs';
 import { run as runAttachmentTests } from './justificatifs.test.mjs';
 import { run as runContactTests } from './carnet.test.mjs';
 import { run as runReminderTests } from './relance.test.mjs';
+import { run as runWhatsappTests } from './whatsapp.test.mjs';
 import { run as runAvatarTests } from './avatars.test.mjs';
 import { run as runNotificationTests } from './notifications.test.mjs';
 import { run as runTransferTests } from './transfers.test.mjs';
@@ -119,6 +120,7 @@ try {
   await runAttachmentTests(client);
   await runContactTests(client);
   await runReminderTests(client);
+  await runWhatsappTests(client);
   await runAvatarTests(client);
   await runNotificationTests(client);
   await runTransferTests(client);

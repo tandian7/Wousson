@@ -111,6 +111,9 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           APP_URL: ${{ vars.APP_URL || 'https://app.wousson.com' }}
+          # Variable de depot, pas un secret : c est le numero auquel les
+          # membres ecrivent (ADR-052). Vide, la saisie WhatsApp est fermee.
+          WHATSAPP_NUMBER: ${{ vars.WHATSAPP_NUMBER || '' }}
         run: |
           {
             echo "APP_ENV=production"
@@ -120,6 +123,7 @@ jobs:
             # Compose le lien d invitation quand l Edge Function n a pas
             # repondu. Sans lui, l ecran affichait un jeton nu.
             echo "APP_URL=${APP_URL}"
+            echo "WHATSAPP_NUMBER=${WHATSAPP_NUMBER}"
           } > .env
 
       # UN BUILD SANS BACKEND SE COMPILE SANS BRONCHER, et s installe chez

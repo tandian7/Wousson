@@ -46,8 +46,10 @@ numéro de l’expéditeur qui désigne le membre.
 ### Un numéro se relie par l’utilisateur lui-même
 
 1. Dans l’application, le membre ouvre « Saisir par WhatsApp ». L’écran
-   affiche un code à six chiffres, valable 15 minutes, et un bouton qui ouvre
-   WhatsApp vers le numéro Wousson, code prérempli.
+   affiche un code de huit caractères, valable 15 minutes, et un bouton qui
+   ouvre WhatsApp vers le numéro Wousson, code prérempli. Prérempli, il n’a
+   pas à être court : huit caractères parmi trente-deux ne se devinent pas.
+   Un numéro qui échoue cinq fois en une heure est refusé pendant une heure.
 2. Le membre envoie le message. Le webhook reçoit le code avec le numéro de
    l’expéditeur, que Meta garantit. Le numéro est relié au membre.
 

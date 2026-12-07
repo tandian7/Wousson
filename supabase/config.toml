@@ -214,6 +214,11 @@ verify_jwt = false
 [functions.orange-money-webhook]
 verify_jwt = false
 
+# Meta n'a pas de session non plus : `X-Hub-Signature-256` est la seule
+# autorisation, et l'absence de secret rend 503 (ADR-052).
+[functions.whatsapp-webhook]
+verify_jwt = false
+
 # `payments-checkout` garde le defaut, `verify_jwt = true` : c'est le
 # client connecte qui demande a payer, et la fonction rappelle la base
 # AVEC SON JETON -- donc sous RLS et sous le controle de role.
