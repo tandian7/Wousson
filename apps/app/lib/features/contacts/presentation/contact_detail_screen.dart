@@ -19,6 +19,7 @@ import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../domain/contact.dart';
 import 'contact_form_sheet.dart';
 import 'contacts_providers.dart';
+import 'reminder_button.dart';
 
 /// La page d'une fiche (ADR-049). Chaque chiffre se calcule à la lecture.
 class ContactDetailScreen extends ConsumerWidget {
@@ -301,8 +302,13 @@ class _CustomerSection extends ConsumerWidget {
                   ),
                 )
               : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     for (final f in farms) _FarmSummaryCard(summary: f),
+                    if (farms.any((f) => f.outstanding > 0)) ...<Widget>[
+                      ReminderButton(contactId: contactId),
+                      LastReminderLine(contactId: contactId),
+                    ],
                   ],
                 ),
         ),

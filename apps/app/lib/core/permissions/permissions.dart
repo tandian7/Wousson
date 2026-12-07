@@ -125,6 +125,9 @@ abstract final class Permissions {
   /// Archiver, fusionner, effacer une fiche.
   static const String contactsManage = 'contacts.manage';
 
+  /// Relancer un client qui doit de l’argent (ADR-050).
+  static const String receivablesRemind = 'receivables.remind';
+
   // --- Pilotage ----------------------------------------------------------
   static const String dashboardRead = 'dashboard.read';
   static const String reportsRead = 'reports.read';
@@ -193,6 +196,7 @@ abstract final class Permissions {
     contactsRead,
     contactsWrite,
     contactsManage,
+    receivablesRemind,
     dashboardRead,
     reportsRead,
     billingRead,
@@ -301,6 +305,10 @@ abstract final class PermissionMatrix {
     Permissions.contactsRead,
     Permissions.contactsManage,
 
+    // L’argent lui revient, et relancer n’écrit rien en comptabilité : il
+    // relance sans le bloc Ventes (ADR-050).
+    Permissions.receivablesRemind,
+
     // `reports.read` et NON `dashboard.read`. Les deux se ressemblaient
     // au point que « Accueil » et « Activite » apparaissaient chez les deux
     // roles, pour la meme permission.
@@ -367,6 +375,7 @@ abstract final class PermissionMatrix {
       Permissions.salesCreate,
       Permissions.salesApprove,
       Permissions.contactsWrite,
+      Permissions.receivablesRemind,
     },
     MemberDuty.expenses: <String>{
       Permissions.expensesCreate,

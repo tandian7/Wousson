@@ -9180,6 +9180,132 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fiche'**
   String get navContactCard;
+
+  /// No description provided for @remindAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer'**
+  String get remindAction;
+
+  /// No description provided for @remindPreparing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préparation…'**
+  String get remindPreparing;
+
+  /// No description provided for @remindNoPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez un numéro à la fiche pour relancer ce client.'**
+  String get remindNoPhone;
+
+  /// No description provided for @remindNothingDue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ce client ne doit rien dans vos fermes.'**
+  String get remindNothingDue;
+
+  /// No description provided for @remindChooseChannel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer par'**
+  String get remindChooseChannel;
+
+  /// No description provided for @remindWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get remindWhatsapp;
+
+  /// No description provided for @remindSms.
+  ///
+  /// In fr, this message translates to:
+  /// **'SMS'**
+  String get remindSms;
+
+  /// No description provided for @remindRecentWarning.
+  ///
+  /// In fr, this message translates to:
+  /// **'{name} a déjà été relancé il y a moins de 24 heures. Relancer quand même ?'**
+  String remindRecentWarning(String name);
+
+  /// No description provided for @remindAnyway.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancer quand même'**
+  String get remindAnyway;
+
+  /// No description provided for @remindFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La relance n’a pas pu être notée. Rien n’a été ouvert.'**
+  String get remindFailed;
+
+  /// No description provided for @remindOpenFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La relance est notée, mais l’application de messagerie ne s’est pas ouverte.'**
+  String get remindOpenFailed;
+
+  /// No description provided for @remindGreeting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour {name},'**
+  String remindGreeting(String name);
+
+  /// No description provided for @remindIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sauf erreur de notre part, il reste à régler :'**
+  String get remindIntro;
+
+  /// No description provided for @remindLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{date}, {farm} : {amount}'**
+  String remindLine(String date, String farm, String amount);
+
+  /// No description provided for @remindTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total : {amount}'**
+  String remindTotal(String amount);
+
+  /// No description provided for @remindClosing.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci de nous dire quand vous pourrez régler.'**
+  String get remindClosing;
+
+  /// No description provided for @remindWhenToday.
+  ///
+  /// In fr, this message translates to:
+  /// **'aujourd’hui'**
+  String get remindWhenToday;
+
+  /// No description provided for @remindWhenYesterday.
+  ///
+  /// In fr, this message translates to:
+  /// **'hier'**
+  String get remindWhenYesterday;
+
+  /// No description provided for @remindWhenDays.
+  ///
+  /// In fr, this message translates to:
+  /// **'il y a {count} jours'**
+  String remindWhenDays(int count);
+
+  /// No description provided for @remindLast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancé {when}'**
+  String remindLast(String when);
+
+  /// No description provided for @remindLastBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relancé {when} par {author}'**
+  String remindLastBy(String when, String author);
 }
 
 class _AppLocalizationsDelegate

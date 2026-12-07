@@ -269,6 +269,13 @@ function buildProbes() {
       sql: 'update public.contacts set archived_at = now() where id = $1',
       params: [ids.contactA1],
     },
+    // La vente A1 lui est rattachée le temps des sondes : sans dette, la
+    // relance serait refusée pour le montant, pas pour le droit.
+    'receivables.remind': {
+      kind: 'write',
+      sql: `select public.record_receivable_reminder($1, 'whatsapp', gen_random_uuid())`,
+      params: [ids.contactA1],
+    },
     'billing.read': {
       kind: 'read',
       sql: 'select 1 from public.subscriptions where organization_id = $1',
@@ -403,6 +410,11 @@ export async function run(client) {
     [ids.orgA, ids.farmA1],
   );
 
+  await client.query('update public.sales set contact_id = $1 where id = $2', [
+    ids.contactA1,
+    ids.saleA1,
+  ]);
+
   // Aucune permission ne doit echapper au controle.
   const covered = new Set([
     ...Object.keys(probes),
@@ -458,6 +470,9 @@ export async function run(client) {
   );
   await client.query('delete from public.livestock_events where id = $1', [
     poussinsDeSonde,
+  ]);
+  await client.query('update public.sales set contact_id = null where id = $1', [
+    ids.saleA1,
   ]);
 
   check(

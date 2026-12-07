@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/providers.dart';
 import '../../finance/domain/finance.dart';
 import '../domain/contact.dart';
+import '../domain/receivable_reminder.dart';
 
 /// Tout le carnet de l'organisation. Une écriture l'invalide.
 final contactsProvider = FutureProvider<List<Contact>>((ref) {
@@ -49,11 +50,18 @@ final unlinkedCustomerNamesProvider =
       return ref.watch(contactsRepositoryProvider).unlinkedCustomerNames();
     });
 
+/// Dernière relance de chaque client (ADR-050), une seule lecture pour
+/// la fiche comme pour Créances.
+final lastRemindersProvider = FutureProvider<Map<String, ReceivableReminder>>(
+  (ref) => ref.watch(contactsRepositoryProvider).lastReminders(),
+);
+
 /// Relit tout ce qui dépend du carnet après une écriture.
 void invalidateContacts(WidgetRef ref, {String? contactId}) {
   ref
     ..invalidate(contactsProvider)
-    ..invalidate(unlinkedCustomerNamesProvider);
+    ..invalidate(unlinkedCustomerNamesProvider)
+    ..invalidate(lastRemindersProvider);
   if (contactId != null) {
     ref
       ..invalidate(contactProvider(contactId))

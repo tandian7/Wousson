@@ -5242,4 +5242,84 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get navContactCard => 'Fiche';
+
+  @override
+  String get remindAction => 'Relancer';
+
+  @override
+  String get remindPreparing => 'Préparation…';
+
+  @override
+  String get remindNoPhone =>
+      'Ajoutez un numéro à la fiche pour relancer ce client.';
+
+  @override
+  String get remindNothingDue => 'Ce client ne doit rien dans vos fermes.';
+
+  @override
+  String get remindChooseChannel => 'Relancer par';
+
+  @override
+  String get remindWhatsapp => 'WhatsApp';
+
+  @override
+  String get remindSms => 'SMS';
+
+  @override
+  String remindRecentWarning(String name) {
+    return '$name a déjà été relancé il y a moins de 24 heures. Relancer quand même ?';
+  }
+
+  @override
+  String get remindAnyway => 'Relancer quand même';
+
+  @override
+  String get remindFailed =>
+      'La relance n’a pas pu être notée. Rien n’a été ouvert.';
+
+  @override
+  String get remindOpenFailed =>
+      'La relance est notée, mais l’application de messagerie ne s’est pas ouverte.';
+
+  @override
+  String remindGreeting(String name) {
+    return 'Bonjour $name,';
+  }
+
+  @override
+  String get remindIntro => 'Sauf erreur de notre part, il reste à régler :';
+
+  @override
+  String remindLine(String date, String farm, String amount) {
+    return '$date, $farm : $amount';
+  }
+
+  @override
+  String remindTotal(String amount) {
+    return 'Total : $amount';
+  }
+
+  @override
+  String get remindClosing => 'Merci de nous dire quand vous pourrez régler.';
+
+  @override
+  String get remindWhenToday => 'aujourd’hui';
+
+  @override
+  String get remindWhenYesterday => 'hier';
+
+  @override
+  String remindWhenDays(int count) {
+    return 'il y a $count jours';
+  }
+
+  @override
+  String remindLast(String when) {
+    return 'Relancé $when';
+  }
+
+  @override
+  String remindLastBy(String when, String author) {
+    return 'Relancé $when par $author';
+  }
 }

@@ -3,6 +3,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../finance/domain/finance.dart';
 import '../domain/contact.dart';
+import '../domain/receivable_reminder.dart';
 
 /// Accès au carnet (ADR-049). RLS borne tout à l'organisation.
 class ContactsRepository {
@@ -191,6 +192,84 @@ class ContactsRepository {
       .from('expenses')
       .update(<String, Object?>{'contact_id': contactId})
       .eq('id', expenseId);
+
+  // --- Relance (ADR-050) ----------------------------------------------
+
+  /// Ventes du client pas encore soldées. La RLS les borne aux fermes du
+  /// membre, comme le montant que la base enregistrera.
+  Future<List<UnpaidSale>> unpaidSales(String contactId) async {
+    final rows = await _client
+        .from('sale_balances')
+        .select('farm_id, occurred_on, outstanding_amount, currency')
+        .eq('contact_id', contactId)
+        .gt('outstanding_amount', 0)
+        .order('occurred_on');
+    return rows.map(UnpaidSale.fromRow).toList(growable: false);
+  }
+
+  /// Écrit la trace. [operationId] rend un second appui inerte.
+  Future<ReceivableReminder> recordReminder({
+    required String contactId,
+    required ReminderChannel channel,
+    required String operationId,
+  }) async {
+    final rows = await _client.rpc<List<dynamic>>(
+      'record_receivable_reminder',
+      params: <String, Object?>{
+        'p_contact_id': contactId,
+        'p_channel': channel.wireName,
+        'p_operation_id': operationId,
+      },
+    );
+    final row = rows.cast<Map<String, dynamic>>().single;
+    return ReceivableReminder.fromRow(<String, dynamic>{
+      ...row,
+      'contact_id': contactId,
+      'channel': channel.wireName,
+    });
+  }
+
+  /// La dernière relance de chaque client, avec le nom de son auteur.
+  ///
+  /// Les 500 plus récentes suffisent : une relance plus ancienne ne
+  /// déclenche plus l’avertissement des 24 heures.
+  Future<Map<String, ReceivableReminder>> lastReminders() async {
+    final rows = await _client
+        .from('receivable_reminders')
+        .select()
+        .order('created_at', ascending: false)
+        .limit(500);
+
+    final latest = <String, Map<String, dynamic>>{};
+    for (final row in rows) {
+      latest.putIfAbsent(row['contact_id'] as String, () => row);
+    }
+
+    final authorIds = latest.values
+        .map((r) => r['created_by'] as String?)
+        .nonNulls
+        .toSet()
+        .toList(growable: false);
+    final names = <String, String>{};
+    if (authorIds.isNotEmpty) {
+      final profiles = await _client
+          .from('profiles')
+          .select('id, full_name')
+          .inFilter('id', authorIds);
+      for (final p in profiles) {
+        final name = (p['full_name'] as String?)?.trim();
+        if (name != null && name.isNotEmpty) names[p['id'] as String] = name;
+      }
+    }
+
+    return <String, ReceivableReminder>{
+      for (final entry in latest.entries)
+        entry.key: ReceivableReminder.fromRow(
+          entry.value,
+          authorName: names[entry.value['created_by']],
+        ),
+    };
+  }
 }
 
 String? _blankToNull(String? value) {
