@@ -1721,5 +1721,32 @@
   "remindWhenYesterday": "yesterday",
   "remindWhenDays": "{count} days ago",
   "remindLast": "Reminded {when}",
-  "remindLastBy": "Reminded {when} by {author}"
+  "remindLastBy": "Reminded {when} by {author}",
+  "waSection": "Enter by WhatsApp",
+  "waNotOpen": "Entering data by WhatsApp is not open yet.",
+  "waUnreadable": "Could not check whether a number is linked. Try again later.",
+  "waExplain": "Link your WhatsApp number to record the collection by writing to Wousson, without opening the app.",
+  "waLink": "Link my WhatsApp",
+  "waCodeShown": "Your code: {code}",
+  "@waCodeShown": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "waCodeHelp": "Send “WOUSSON” followed by the code from the WhatsApp to link, within 15 minutes. The button writes it for you.",
+  "waOpen": "Open WhatsApp",
+  "waLinkedCheck": "I have sent the code",
+  "waLinkedTo": "Linked to {phone}",
+  "@waLinkedTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "waLinkedHelp": "Write to Wousson on WhatsApp to record the collection. Every entry is confirmed before it is recorded.",
+  "waUnlink": "Unlink this number",
+  "waFailed": "The operation did not complete."
 }

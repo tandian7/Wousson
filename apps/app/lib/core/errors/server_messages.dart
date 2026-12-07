@@ -46,6 +46,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'this account already belongs to another organisation',
   ),
   ServerMessage(
+    'seul un membre actif relie un numéro WhatsApp',
+    'only an active member links a WhatsApp number',
+  ),
+  ServerMessage(
     'ce geste n’appartient pas à votre rôle',
     'this action is not part of your role',
   ),

@@ -5287,4 +5287,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String remindLastBy(String when, String author) {
     return 'Reminded $when by $author';
   }
+
+  @override
+  String get waSection => 'Enter by WhatsApp';
+
+  @override
+  String get waNotOpen => 'Entering data by WhatsApp is not open yet.';
+
+  @override
+  String get waUnreadable =>
+      'Could not check whether a number is linked. Try again later.';
+
+  @override
+  String get waExplain =>
+      'Link your WhatsApp number to record the collection by writing to Wousson, without opening the app.';
+
+  @override
+  String get waLink => 'Link my WhatsApp';
+
+  @override
+  String waCodeShown(String code) {
+    return 'Your code: $code';
+  }
+
+  @override
+  String get waCodeHelp =>
+      'Send “WOUSSON” followed by the code from the WhatsApp to link, within 15 minutes. The button writes it for you.';
+
+  @override
+  String get waOpen => 'Open WhatsApp';
+
+  @override
+  String get waLinkedCheck => 'I have sent the code';
+
+  @override
+  String waLinkedTo(String phone) {
+    return 'Linked to $phone';
+  }
+
+  @override
+  String get waLinkedHelp =>
+      'Write to Wousson on WhatsApp to record the collection. Every entry is confirmed before it is recorded.';
+
+  @override
+  String get waUnlink => 'Unlink this number';
+
+  @override
+  String get waFailed => 'The operation did not complete.';
 }

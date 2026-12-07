@@ -88,6 +88,10 @@ A fournir, tous secrets :
 | `PAYPAL_WEBHOOK_ID` | `paypal-webhook/` |
 | `STRIPE_SECRET_KEY` | `payments-checkout/` |
 | `STRIPE_WEBHOOK_SECRET` | `stripe-webhook/` |
+| `WHATSAPP_ACCESS_TOKEN` | `whatsapp-webhook/` (envoi des réponses, ADR-052) |
+| `WHATSAPP_APP_SECRET` | `whatsapp-webhook/` (signature `X-Hub-Signature-256`) |
+| `WHATSAPP_VERIFY_TOKEN` | `whatsapp-webhook/` (abonnement du webhook chez Meta) |
+| `WHATSAPP_PHONE_NUMBER_ID` | `whatsapp-webhook/` (identifiant du numéro chez Meta, pas un secret) |
 
 Un fournisseur s'ajoute par une ligne dans `payment_providers`, un adaptateur
 et un jeu de secrets a lui

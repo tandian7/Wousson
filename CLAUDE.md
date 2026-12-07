@@ -171,6 +171,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-048](docs/architecture/ADR-048-le-justificatif-suit-la-depense.md) | Le justificatif suit les droits de sa dépense, ferme comprise. Il s’ajoute toujours, se retire mois ouvert, cinq au plus, 3 Mo chacun. Une dépense annulée le garde |
 | [ADR-049](docs/architecture/ADR-049-le-carnet-des-partenaires.md) | Une fiche par partenaire, à l’organisation. La saisie rattache et copie ; une vente à crédit nomme son client ; rattacher se fait même mois clos |
 | [ADR-050](docs/architecture/ADR-050-la-relance-part-du-telephone.md) | Le message part du téléphone de l’utilisateur, composé par Wousson. Chaque relance ouverte laisse une trace ; le montant vient du serveur |
+| [ADR-052](docs/architecture/ADR-052-saisir-par-whatsapp.md) | Le membre relie son numéro par un code qu’il renvoie lui-même ; la conversation est guidée et confirmée ; la fonction Edge écrit au nom du membre, sous RLS |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
@@ -178,8 +179,8 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 
 | Emplacement | Rôle |
 | --- | --- |
-| `supabase/migrations/` | 82 migrations : 30 tables, 5 vues calculées, 75 policies. Une migration appliquée ne se modifie pas |
-| `supabase/tests/` | 1432 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
+| `supabase/migrations/` | 83 migrations : 35 tables, 5 vues calculées, 77 policies. Une migration appliquée ne se modifie pas |
+| `supabase/tests/` | 1459 vérifications, tout en transaction annulée. Plus 31 en authentification HTTP réelle, et 25 sur le changement d'adresse — la seule suite qui écrit, faute de pouvoir annuler GoTrue |
 | `apps/app/lib/core/permissions/` | `access.can('production.create')`. Aucun test de rôle ailleurs |
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |

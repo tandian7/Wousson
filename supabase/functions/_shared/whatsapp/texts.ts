@@ -29,7 +29,7 @@ const fr = {
   noFarm: 'Aucune ferme ne vous est rattachée. Demandez au responsable de vous y ajouter.',
   unsupported: 'Je ne lis que le texte et les boutons. Répondez par un nombre, ou écrivez « annuler ».',
   unknownNumber:
-    'Ce numéro n’est relié à aucun compte Wousson. Dans l’application, ouvrez Profil, puis « Saisir par WhatsApp » pour le relier.',
+    'Ce numéro n’est relié à aucun compte Wousson. Dans l’application, ouvrez Paramètres, onglet Sécurité, puis « Saisir par WhatsApp » pour le relier.',
   linked: 'C’est fait : ce numéro est relié à votre compte Wousson. Écrivez-moi pour saisir la collecte.',
   linkFailed:
     'Ce code ne vaut rien : il est faux, expiré ou déjà utilisé. Demandez-en un nouveau dans l’application.',
@@ -64,7 +64,7 @@ const en: Texts = {
   noFarm: 'No farm is assigned to you. Ask the supervisor to add you to one.',
   unsupported: 'I only read text and buttons. Reply with a number, or write “cancel”.',
   unknownNumber:
-    'This number is not linked to any Wousson account. In the app, open Profile, then “Enter by WhatsApp” to link it.',
+    'This number is not linked to any Wousson account. In the app, open Settings, Security tab, then “Enter by WhatsApp” to link it.',
   linked: 'Done: this number is linked to your Wousson account. Write to me to record the collection.',
   linkFailed: 'This code is not valid: it is wrong, expired or already used. Ask for a new one in the app.',
 };

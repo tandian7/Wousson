@@ -24,6 +24,7 @@ import '../features/profile/data/organization_deletion_repository.dart';
 import '../features/profile/data/profile_repository.dart';
 import '../features/profile/domain/deletion_request.dart';
 import '../features/profile/domain/user_profile.dart';
+import '../features/whatsapp/data/whatsapp_link_repository.dart';
 
 /// Graphe de dependances de l'application.
 ///
@@ -264,6 +265,10 @@ final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
 
 final contactsRepositoryProvider = Provider<ContactsRepository>((ref) {
   return ContactsRepository(ref.watch(supabaseClientProvider));
+});
+
+final whatsappLinkRepositoryProvider = Provider<WhatsappLinkRepository>((ref) {
+  return WhatsappLinkRepository(ref.watch(supabaseClientProvider));
 });
 
 // --- Suivi par periode --------------------------------------------------------
