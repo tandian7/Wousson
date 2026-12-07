@@ -127,6 +127,7 @@ abstract final class Permissions {
 
   /// Relancer un client qui doit de l’argent (ADR-050).
   static const String receivablesRemind = 'receivables.remind';
+
   /// Sortir écritures, bilan ou relevé de l’application (ADR-051).
   static const String exportsCreate = 'exports.create';
 
