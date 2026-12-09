@@ -3,8 +3,17 @@
 // La fonction Edge endosse l'identité du membre exactement comme `asUser` :
 // ce qu'elle peut écrire se prouve donc ici, par les mêmes policies.
 
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { asUser, check, expectEqual, group } from './harness.mjs';
 import { ids } from './fixtures.mjs';
+
+const WEBHOOK = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..', 'functions', 'whatsapp-webhook', 'index.ts',
+);
 
 async function essai(client, sql, params = []) {
   await client.query('savepoint whatsapp');
@@ -230,4 +239,43 @@ export async function run(client) {
     const responsable = await collecte(ids.aManager, ids.farmA1, await nouvelleOperation(), '2026-11-26');
     expectEqual('le responsable ne saisit pas la collecte', responsable.code, '42501');
   });
+
+  // ===================================================================
+  group('WhatsApp : le contexte se lit avec les droits du membre');
+  // ===================================================================
+
+  // La fonction Edge lit rôle, blocs et fermes en endossant le membre. Le
+  // 2026-12-09, elle appelait une fonction `app` que `authenticated` ne peut
+  // pas exécuter : chaque message après la liaison échouait en silence.
+
+  // Même requête que `contextOf` dans whatsapp-webhook/index.ts.
+  const fermes = await asUser(client, ids.aOperator, () =>
+    essai(
+      client,
+      `select f.id::text as id, f.name
+         from public.farms f
+        where f.is_active and f.organization_id = $1
+        order by f.name`,
+      [ids.orgA],
+    ),
+  );
+  check('le gestionnaire lit les fermes de son contexte', fermes.ok, fermes.message);
+  expectEqual(
+    'la RLS ne lui montre que sa ferme',
+    fermes.rows?.map((f) => f.id).join(','),
+    ids.farmA1,
+  );
+
+  const source = readFileSync(WEBHOOK, 'utf8').replace(/\/\/.*$/gm, '');
+  const appelees = [...new Set([...source.matchAll(/\bapp\.(\w+)\s*\(/g)].map((m) => m[1]))];
+  for (const nom of appelees) {
+    const droit = await essai(
+      client,
+      `select bool_or(has_function_privilege('authenticated', p.oid, 'execute')) as permis
+         from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'app' and p.proname = $1`,
+      [nom],
+    );
+    expectEqual(`le webhook peut appeler app.${nom} au nom du membre`, droit.rows?.[0]?.permis, true);
+  }
 }

@@ -3,7 +3,7 @@
 //   cd supabase/tests && npm run test:functions
 
 import { converse, parseCount, type Context, type State } from './conversation.ts';
-import { hasValidSignature, parseInbound, toCloudApi, type Inbound } from './meta.ts';
+import { describePayload, hasValidSignature, maskPhone, parseInbound, toCloudApi, type Inbound } from './meta.ts';
 import { hmacSha256Hex } from '../signature.ts';
 
 function egal<T>(obtenu: T, attendu: T, message: string): void {
@@ -151,4 +151,20 @@ Deno.test('meta : les boutons et la liste respectent les limites de Meta', () =>
   egal(boutons.to, '224622000000', 'le destinataire sans +');
   egal(boutons.interactive.action.buttons.length, 3, 'trois boutons au plus');
   vrai(boutons.interactive.action.buttons[0].reply.title.length <= 20, 'titre de 20 caractères au plus');
+});
+
+Deno.test('meta : le journal dit ce que porte un webhook, sans le numéro entier', () => {
+  const webhook = {
+    entry: [{
+      changes: [
+        { field: 'messages', value: { messages: [{ id: 'w1', from: '224622123456', type: 'text', text: { body: 'Bonjour' } }] } },
+        { field: 'messages', value: { statuses: [{ id: 's1' }] } },
+        { field: 'account_update', value: {} },
+      ],
+    }],
+  };
+  egal(describePayload(webhook), { fields: ['messages', 'account_update'], messages: 1, statuses: 1 }, 'champs et comptes');
+  egal(describePayload(null), { fields: [], messages: 0, statuses: 0 }, 'corps vide');
+  egal(maskPhone('+224622123456'), '+22••••••••56', 'numéro masqué');
+  egal(maskPhone('+1'), '•••', 'numéro trop court');
 });

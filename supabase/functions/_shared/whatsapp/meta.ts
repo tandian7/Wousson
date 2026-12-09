@@ -35,6 +35,28 @@ export async function hasValidSignature(
   return equalsConstantTime(header.slice('sha256='.length), expected);
 }
 
+/** Ce que porte un webhook, pour le journal : champs, messages, statuts. */
+export function describePayload(payload: unknown): { fields: string[]; messages: number; statuses: number } {
+  const fields = new Set<string>();
+  let messages = 0;
+  let statuses = 0;
+  for (const entry of (payload as { entry?: unknown[] })?.entry ?? []) {
+    for (const change of (entry as { changes?: unknown[] })?.changes ?? []) {
+      const c = change as { field?: unknown; value?: { messages?: unknown[]; statuses?: unknown[] } };
+      fields.add(typeof c?.field === 'string' ? c.field : '?');
+      messages += c?.value?.messages?.length ?? 0;
+      statuses += c?.value?.statuses?.length ?? 0;
+    }
+  }
+  return { fields: [...fields], messages, statuses };
+}
+
+/** `+33612345678` devient `+33•••••••78` : assez pour se reconnaître, pas pour appeler. */
+export function maskPhone(phone: string): string {
+  if (phone.length <= 5) return '•••';
+  return `${phone.slice(0, 3)}${'•'.repeat(phone.length - 5)}${phone.slice(-2)}`;
+}
+
 /** Les messages d'un webhook. Les statuts de livraison sont ignorés. */
 export function parseInbound(payload: unknown): Inbound[] {
   const out: Inbound[] = [];

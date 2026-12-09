@@ -13,7 +13,15 @@ import postgres from 'npm:postgres@3.4.5';
 
 import { serviceClient } from '../_shared/service.ts';
 import { converse, type Context, type State } from '../_shared/whatsapp/conversation.ts';
-import { hasValidSignature, parseInbound, toCloudApi, type Inbound, type Outbound } from '../_shared/whatsapp/meta.ts';
+import {
+  describePayload,
+  hasValidSignature,
+  maskPhone,
+  parseInbound,
+  toCloudApi,
+  type Inbound,
+  type Outbound,
+} from '../_shared/whatsapp/meta.ts';
 import { texts, type Locale } from '../_shared/whatsapp/texts.ts';
 
 const APP_SECRET = Deno.env.get('WHATSAPP_APP_SECRET');
@@ -49,6 +57,9 @@ Deno.serve(async (request) => {
 
   const raw = await request.text();
   if (!(await hasValidSignature(raw, request.headers.get('x-hub-signature-256'), APP_SECRET))) {
+    console.warn('whatsapp-webhook : signature refusée', {
+      header: request.headers.has('x-hub-signature-256') ? 'présent' : 'absent',
+    });
     return new Response('signature', { status: 401 });
   }
 
@@ -56,10 +67,14 @@ Deno.serve(async (request) => {
   try {
     payload = JSON.parse(raw);
   } catch {
+    console.warn('whatsapp-webhook : corps illisible');
     return new Response('corps', { status: 400 });
   }
 
-  for (const message of parseInbound(payload)) {
+  const inbound = parseInbound(payload);
+  console.log('whatsapp-webhook : reçu', { ...describePayload(payload), lus: inbound.length });
+
+  for (const message of inbound) {
     try {
       await handle(message);
     } catch (error) {
@@ -73,20 +88,31 @@ Deno.serve(async (request) => {
 
 async function handle(message: Inbound): Promise<void> {
   const admin = serviceClient();
+  const who = maskPhone(message.phone);
 
   const { data: fresh, error: claimError } = await admin.rpc('whatsapp_claim_message', {
     p_wamid: message.wamid,
   });
   if (claimError) throw claimError;
-  if (!fresh) return;
+  if (!fresh) {
+    console.log('whatsapp-webhook : message déjà traité, ignoré', { de: who });
+    return;
+  }
 
   const linkCode = message.text.match(LINK_CODE)?.[1];
+  console.log('whatsapp-webhook : message', {
+    de: who,
+    genre: message.choice ? (message.choice === '__unsupported' ? 'non pris en charge' : 'bouton') : 'texte',
+    longueur: message.text.length,
+    code: linkCode ? 'détecté' : message.text.trim().toUpperCase().startsWith('WOUSSON') ? 'mal formé' : 'non',
+  });
   if (linkCode) {
     const { data: userId, error } = await admin.rpc('whatsapp_link', {
       p_phone: message.phone,
       p_code: linkCode,
     });
     if (error) throw error;
+    console.log('whatsapp-webhook : liaison', { de: who, résultat: userId ? 'reliée' : 'code refusé' });
     const locale = userId ? await localeOf(userId) : 'fr';
     await send(message.phone, [{ kind: 'text', body: userId ? texts(locale).linked : texts(locale).linkFailed }]);
     return;
@@ -96,6 +122,7 @@ async function handle(message: Inbound): Promise<void> {
     p_phone: message.phone,
   });
   if (memberError) throw memberError;
+  console.log('whatsapp-webhook : membre', { de: who, connu: Boolean(userId) });
   if (!userId) {
     await send(message.phone, [{ kind: 'text', body: texts('fr').unknownNumber }]);
     return;
@@ -163,10 +190,13 @@ async function contextOf(userId: string): Promise<Context & { organizationId: st
       left join public.profiles p on p.id = m.user_id
       where m.user_id = ${userId} and m.status = 'active'
       limit 1`;
+    // `farms_select` ne laisse voir au membre que ses fermes : la RLS fait le
+    // tri. Toute fonction `app` appelée ici doit être exécutable par
+    // `authenticated` : whatsapp.test.mjs le vérifie.
     const farms = await tx`
       select f.id::text as id, f.name
       from public.farms f
-      where f.is_active and f.id = any (app.current_user_farm_ids())
+      where f.is_active and f.organization_id = ${member.organization_id}
       order by f.name`;
     const [y, m, d] = String(member.today).split('-');
     return {
@@ -223,7 +253,11 @@ async function send(phone: string, messages: Outbound[]): Promise<void> {
       },
       body: JSON.stringify(toCloudApi(phone, message)),
     });
-    if (!response.ok) {
+    if (response.ok) {
+      console.log('whatsapp-webhook : envoi accepté par Meta', { à: maskPhone(phone), genre: message.kind, http: response.status });
+    } else {
+      // Le corps d'erreur de Meta décrit le refus (code, message, fbtrace_id) ;
+      // il ne contient ni le jeton ni le texte envoyé.
       console.error('whatsapp-webhook : envoi refusé', response.status, await response.text());
     }
   }
