@@ -8,7 +8,7 @@
 import type { Choice, Inbound, Outbound } from './meta.ts';
 import { texts, type Locale } from './texts.ts';
 
-export type Step = 'farm' | 'trays' | 'units' | 'broken' | 'dirty' | 'confirm';
+export type Step = 'farm' | 'trays' | 'units' | 'broken' | 'confirm';
 
 export type Draft = {
   farmId?: string;
@@ -16,7 +16,6 @@ export type Draft = {
   trays?: number;
   units?: number;
   broken?: number;
-  dirty?: number;
   operationId?: string;
 };
 
@@ -39,7 +38,6 @@ export type CollectionAction = {
   trays: number;
   units: number;
   broken: number;
-  dirty: number;
   operationId: string;
 };
 
@@ -98,17 +96,12 @@ export function converse(message: Inbound, state: State | null, ctx: Context): T
           state: { step: 'trays', draft: { ...draft, trays: undefined } },
         };
       }
-      return askLoss('broken', t.askBroken, { ...draft, units: n }, ctx);
+      return askBroken(t.askBroken, { ...draft, units: n }, ctx);
     }
     case 'broken': {
       const n = message.choice === 'none' ? 0 : parseCount(message.text);
-      if (n === null) return askLoss('broken', `${t.notANumber}\n\n${t.askBroken}`, draft, ctx);
-      return askLoss('dirty', t.askDirty, { ...draft, broken: n }, ctx);
-    }
-    case 'dirty': {
-      const n = message.choice === 'none' ? 0 : parseCount(message.text);
-      if (n === null) return askLoss('dirty', `${t.notANumber}\n\n${t.askDirty}`, draft, ctx);
-      return recap({ ...draft, dirty: n, operationId: ctx.newId() }, ctx);
+      if (n === null) return askBroken(`${t.notANumber}\n\n${t.askBroken}`, draft, ctx);
+      return recap({ ...draft, broken: n, operationId: ctx.newId() }, ctx);
     }
     case 'confirm': {
       if (message.choice !== 'confirm') return recap(draft, ctx);
@@ -122,11 +115,14 @@ export function converse(message: Inbound, state: State | null, ctx: Context): T
           trays: draft.trays ?? 0,
           units: draft.units ?? 0,
           broken: draft.broken ?? 0,
-          dirty: draft.dirty ?? 0,
           operationId: draft.operationId!,
         },
       };
     }
+    default:
+      // Une étape que cette version ne connaît plus, gardée en base avant
+      // un déploiement (les œufs sales, ADR-053) : on repart du début.
+      return start(ctx);
   }
 }
 
@@ -161,11 +157,11 @@ function askTrays(draft: Draft, ctx: Context, intro?: string): Turn {
   };
 }
 
-function askLoss(step: 'broken' | 'dirty', body: string, draft: Draft, ctx: Context): Turn {
+function askBroken(body: string, draft: Draft, ctx: Context): Turn {
   const t = texts(ctx.locale);
   return {
     replies: [{ kind: 'buttons', body, buttons: [{ id: 'none', title: t.none }] }],
-    state: { step, draft },
+    state: { step: 'broken', draft },
   };
 }
 
@@ -175,7 +171,7 @@ function recap(draft: Draft, ctx: Context): Turn {
     replies: [
       {
         kind: 'buttons',
-        body: t.recap(draft.farmName!, ctx.todayLabel, draft.trays ?? 0, draft.units ?? 0, draft.broken ?? 0, draft.dirty ?? 0),
+        body: t.recap(draft.farmName!, ctx.todayLabel, draft.trays ?? 0, draft.units ?? 0, draft.broken ?? 0),
         buttons: [
           { id: 'confirm', title: t.confirm },
           { id: 'cancel', title: t.cancel },

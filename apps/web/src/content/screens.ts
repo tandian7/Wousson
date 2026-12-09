@@ -18,10 +18,10 @@ const SCREENS = {
     alt: {
       fr:
         'L’écran Collecte : les collectes des derniers jours, et la saisie ' +
-        'd’une nouvelle collecte en alvéoles, œufs à l’unité, cassés et sales.',
+        'd’une nouvelle collecte en alvéoles, œufs à l’unité et cassés.',
       en:
         'The Collection screen: the last days’ collections, and a new ' +
-        'collection being entered in trays, single eggs, broken and dirty.',
+        'collection being entered in trays, single eggs and broken eggs.',
     },
   },
   cheptel: {

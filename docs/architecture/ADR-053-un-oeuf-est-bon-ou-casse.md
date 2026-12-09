@@ -30,6 +30,11 @@ cassés : il se serait nettoyé et vendu. La collecte du 18 novembre garde son
 total et ses cassés. Le stock d’œufs de sa ferme gagne un œuf à partir de
 cette date.
 
+**Aucune collecte n’est réécrite.** L’œuf redevient bon parce que plus aucun
+calcul ne lit la colonne, puis il disparaît avec elle. Le réécrire aurait
+demandé de passer outre la garde d’abonnement : l’organisation qui le porte
+a un abonnement échu, et cette garde ne connaît pas d’exception.
+
 **La notion disparaît partout** : saisie et correction de collecte, affichage
 des collectes, suivi par période, stock d’œufs, conversation WhatsApp, site
 public en français et en anglais, documentation. Le taux de perte « cassés et
@@ -41,14 +46,13 @@ version soit en ligne ferait refuser toutes les collectes pendant la CI, qui
 dure environ une heure, puis jusqu’au build de `main`. Une collecte refusée
 est une donnée perdue.
 
-1. **Avec ce chantier, avant la fusion** : la reprise de l’œuf sale, puis le
-   stock d’œufs et `production_by_period` cessent de lire la colonne. Elle
+1. **Avec ce chantier, avant la fusion** : le stock d’œufs et
+   `production_by_period` cessent de lire la colonne. Elle
    reste en base, sans effet. Une valeur envoyée entre-temps par l’ancienne
    version n’est pas refusée : elle est ignorée, et ses œufs comptent comme
    bons, ce qui est la règle désormais.
 2. **Dans la PR suivante**, une fois le build de `main` en ligne et la fonction
-   WhatsApp redéployée : nouvelle reprise de ce qui aurait été saisi
-   entre-temps, puis suppression de la colonne. Les contraintes ne portent
+   WhatsApp redéployée : suppression de la colonne. Les contraintes ne portent
    plus que sur les cassés : jamais négatifs, jamais plus nombreux que le
    total.
 
@@ -64,14 +68,14 @@ partie.
 * `production_by_period` ne rend plus de colonne `dirty`. Son type de retour
   change : la fonction est recréée, pas remplacée.
 * La première migration se défait sans perte. La seconde non : la colonne
-  disparaît. À ce moment-là, aucune valeur non nulle n’y reste.
+  disparaît, avec les valeurs qu’elle porte encore. Aucun calcul ne les lisait
+  plus depuis la première.
 
 ## Vérifications
 
 * Tests base : le stock d’œufs ne retranche que les cassés et les ventes ; une
   collecte avec une valeur `dirty` héritée compte ses œufs comme bons ;
   `production_by_period` ne rend plus que les cassés.
-* La reprise : après la première migration, aucune collecte n’a d’œuf sale.
 * Application : aucun champ, libellé ni affichage d’œufs sales. Le contrôle du
   français et la parité avec le site public restent verts.
 * WhatsApp : la conversation passe des cassés au récapitulatif, et le

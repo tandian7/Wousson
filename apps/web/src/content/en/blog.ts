@@ -28,8 +28,8 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
       {
         title: 'Count the way you do on the farm',
         body: [
-          'Eggs are counted in trays of 30, then one by one. Broken and ' +
-            'dirty eggs are noted separately, at the same time. The total is ' +
+          'Eggs are counted in trays of 30, then one by one. Broken eggs ' +
+            'are noted separately, at the same time. The total is ' +
             'worked out while you enter.',
         ],
       },

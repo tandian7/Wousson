@@ -44,22 +44,33 @@ function jouer(messages: Inbound[], c = ctx()) {
 }
 
 Deno.test('conversation : une collecte complète ne s’écrit qu’après Confirmer', () => {
-  const avant = jouer([msg('bonjour'), msg('28'), msg('15'), msg('Aucun', 'none'), msg('2')]);
+  const avant = jouer([msg('bonjour'), msg('28'), msg('15'), msg('3')]);
   vrai(avant.action === undefined, 'rien ne s’écrit avant Confirmer');
-  egal(avant.state?.step, 'confirm', 'le récapitulatif attend la confirmation');
+  egal(avant.state?.step, 'confirm', 'après les cassés, le récapitulatif attend la confirmation');
+  const recap = avant.replies[0];
+  vrai(
+    recap.kind === 'buttons' && recap.body.includes('Cassés : 3') && !/sale/i.test(recap.body),
+    'le récapitulatif ne parle que des cassés (ADR-053)',
+  );
 
-  const apres = jouer([msg('bonjour'), msg('28'), msg('15'), msg('Aucun', 'none'), msg('2'), msg('Confirmer', 'confirm')]);
+  const apres = jouer([msg('bonjour'), msg('28'), msg('15'), msg('3'), msg('Confirmer', 'confirm')]);
   egal(apres.action, {
     kind: 'collection',
     farmId: 'f1',
     farmName: 'Ferme A',
     trays: 28,
     units: 15,
-    broken: 0,
-    dirty: 2,
+    broken: 3,
     operationId: 'op-1',
   }, 'l’écriture porte chaque champ et l’identifiant de l’opération');
   egal(apres.state, null, 'la conversation se termine');
+});
+
+Deno.test('conversation : une étape d’avant le déploiement repart du début', () => {
+  const ancienne = { step: 'dirty', draft: { farmId: 'f1', farmName: 'Ferme A', trays: 28 } } as unknown as State;
+  const t = converse(msg('2'), ancienne, ctx());
+  egal(t.state?.step, 'trays', 'la collecte recommence aux alvéoles');
+  vrai(t.action === undefined, 'rien ne s’écrit');
 });
 
 Deno.test('conversation : annuler efface le brouillon à toute étape', () => {

@@ -2018,12 +2018,6 @@ abstract class AppLocalizations {
   /// **', {count} cassés'**
   String prodBrokenSuffix(int count);
 
-  /// No description provided for @prodDirtySuffix.
-  ///
-  /// In fr, this message translates to:
-  /// **', {count} sales'**
-  String prodDirtySuffix(int count);
-
   /// No description provided for @prodEggs.
   ///
   /// In fr, this message translates to:
@@ -2131,12 +2125,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cassés'**
   String get prodBroken;
-
-  /// No description provided for @prodDirty.
-  ///
-  /// In fr, this message translates to:
-  /// **'Sales'**
-  String get prodDirty;
 
   /// No description provided for @prodNoLayers.
   ///

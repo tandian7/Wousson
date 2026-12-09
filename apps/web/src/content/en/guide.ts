@@ -31,7 +31,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         ],
       },
       {
-        title: 'Broken and dirty',
+        title: 'Broken eggs',
         body: ['They are counted apart from what goes on sale.'],
       },
       {

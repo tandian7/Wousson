@@ -2,7 +2,7 @@ import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../domain/egg_collection.dart';
 
-/// « 12 alvéoles et 4 œufs, 3 cassés, 1 sales ».
+/// « 12 alvéoles et 4 œufs, 3 cassés ».
 ///
 /// UNE SEULE ECRITURE pour la collecte du jour, l'historique et la carte
 /// « déjà enregistrée » : trois phrases qui divergent feraient douter de
@@ -10,7 +10,6 @@ import '../domain/egg_collection.dart';
 String collectionBreakdown(EggCollection c, AppLocalizations l) {
   final buffer = StringBuffer(l.prodTraysAndUnits(c.trays, c.units));
   if (c.broken > 0) buffer.write(l.prodBrokenSuffix(c.broken));
-  if (c.dirty > 0) buffer.write(l.prodDirtySuffix(c.dirty));
   return buffer.toString();
 }
 

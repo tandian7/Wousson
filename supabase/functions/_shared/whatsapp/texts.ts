@@ -10,12 +10,11 @@ const fr = {
   askTrays: 'Combien d’alvéoles pleines (30 œufs) ?',
   askUnits: 'Et combien d’œufs à l’unité, hors alvéoles ?',
   askBroken: 'Combien d’œufs cassés ?',
-  askDirty: 'Combien d’œufs sales ?',
   none: 'Aucun',
   notANumber: 'Je n’ai pas compris ce nombre.',
   emptyCollection: 'Une collecte sans aucun œuf ne s’enregistre pas.',
-  recap: (farm: string, day: string, trays: number, units: number, broken: number, dirty: number) =>
-    `${farm}, ${day} :\n${trays} alvéoles et ${units} œufs\nCassés : ${broken}, sales : ${dirty}\n\nJ’enregistre ?`,
+  recap: (farm: string, day: string, trays: number, units: number, broken: number) =>
+    `${farm}, ${day} :\n${trays} alvéoles et ${units} œufs\nCassés : ${broken}\n\nJ’enregistre ?`,
   confirm: 'Confirmer',
   cancel: 'Annuler',
   cancelled: 'C’est annulé, rien n’a été enregistré. Écrivez-moi quand vous voulez recommencer.',
@@ -45,12 +44,11 @@ const en: Texts = {
   askTrays: 'How many full trays (30 eggs)?',
   askUnits: 'And how many loose eggs, outside trays?',
   askBroken: 'How many broken eggs?',
-  askDirty: 'How many dirty eggs?',
   none: 'None',
   notANumber: 'I did not understand that number.',
   emptyCollection: 'A collection without any egg is not recorded.',
-  recap: (farm, day, trays, units, broken, dirty) =>
-    `${farm}, ${day}:\n${trays} trays and ${units} eggs\nBroken: ${broken}, dirty: ${dirty}\n\nShall I record it?`,
+  recap: (farm, day, trays, units, broken) =>
+    `${farm}, ${day}:\n${trays} trays and ${units} eggs\nBroken: ${broken}\n\nShall I record it?`,
   confirm: 'Confirm',
   cancel: 'Cancel',
   cancelled: 'Cancelled, nothing was recorded. Write to me whenever you want to start again.',

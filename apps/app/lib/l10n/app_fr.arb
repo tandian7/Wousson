@@ -566,14 +566,6 @@
       }
     }
   },
-  "prodDirtySuffix": ", {count} sales",
-  "@prodDirtySuffix": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "prodEggs": "{count} œufs",
   "@prodEggs": {
     "placeholders": {
@@ -627,7 +619,6 @@
   "prodLooseEggs": "Œufs à l’unité",
   "prodTotal": "Total",
   "prodBroken": "Cassés",
-  "prodDirty": "Sales",
   "prodNoLayers": "Aucune pondeuse déclarée : pas de taux de ponte. La collecte s’enregistre quand même.",
   "prodLayingRateOf": "Taux de ponte : {rate} % sur {layers} pondeuses",
   "@prodLayingRateOf": {

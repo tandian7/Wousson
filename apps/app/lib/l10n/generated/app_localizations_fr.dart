@@ -1093,11 +1093,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String prodDirtySuffix(int count) {
-    return ', $count sales';
-  }
-
-  @override
   String prodEggs(String count) {
     return '$count œufs';
   }
@@ -1164,9 +1159,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get prodBroken => 'Cassés';
-
-  @override
-  String get prodDirty => 'Sales';
 
   @override
   String get prodNoLayers =>

@@ -182,11 +182,9 @@ class _RecentCollections extends ConsumerWidget {
                       // Un oeuf casse EST produit : il compte dans le taux
                       // de ponte, mais pas dans ce qui se vend. Il se lit
                       // donc a part, jamais deduit du total en silence.
-                      if (collection.broken + collection.dirty > 0)
+                      if (collection.broken > 0)
                         Text(
-                          context.l10n.prodLost(
-                            collection.broken + collection.dirty,
-                          ),
+                          context.l10n.prodLost(collection.broken),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: WoussonColors.redAccent,
                           ),

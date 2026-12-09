@@ -56,7 +56,7 @@ export const BLOG_ARTICLES: readonly BlogArticle[] = [
         title: 'Compter comme sur le terrain',
         body: [
           'Les œufs se comptent en alvéoles de 30, puis à l’unité. Les ' +
-            'cassés et les sales se notent à part, au même moment. Le total ' +
+            'cassés se notent à part, au même moment. Le total ' +
             'se fait pendant la saisie.',
         ],
       },

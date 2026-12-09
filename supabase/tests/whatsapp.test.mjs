@@ -219,8 +219,8 @@ export async function run(client) {
         essai(
           client,
           `insert into public.egg_collections
-             (organization_id, farm_id, collection_date, trays, units, broken, dirty, operation_id)
-           values ($1, $2, $4::date, 28, 15, 3, 0, $3)
+             (organization_id, farm_id, collection_date, trays, units, broken, operation_id)
+           values ($1, $2, $4::date, 28, 15, 3, $3)
            on conflict (organization_id, operation_id) do nothing`,
           [ids.orgA, farmId, op, jour],
         ),

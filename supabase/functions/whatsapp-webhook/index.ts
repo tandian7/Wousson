@@ -217,16 +217,16 @@ async function contextOf(userId: string): Promise<Context & { organizationId: st
 async function recordCollection(
   userId: string,
   ctx: Awaited<ReturnType<typeof contextOf>>,
-  a: { farmId: string; farmName: string; trays: number; units: number; broken: number; dirty: number; operationId: string },
+  a: { farmId: string; farmName: string; trays: number; units: number; broken: number; operationId: string },
 ): Promise<string> {
   const t = texts(ctx.locale);
   try {
     await asMember(userId, (tx) => tx`
       insert into public.egg_collections
-        (organization_id, farm_id, collection_date, trays, units, broken, dirty, operation_id)
+        (organization_id, farm_id, collection_date, trays, units, broken, operation_id)
       values
         (${ctx.organizationId}, ${a.farmId}, ${ctx.today}::date,
-         ${a.trays}, ${a.units}, ${a.broken}, ${a.dirty}, ${a.operationId})
+         ${a.trays}, ${a.units}, ${a.broken}, ${a.operationId})
       on conflict (organization_id, operation_id) do nothing`);
     return t.saved(a.farmName, ctx.todayLabel);
   } catch (error) {
