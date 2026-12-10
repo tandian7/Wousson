@@ -1,17 +1,19 @@
 // Le registre des adaptateurs.
 //
-// C'EST LE SEUL ENDROIT DU CODE QUI NOMME LES TROIS FOURNISSEURS. Un
-// quatrieme s'ajoute par une ligne ici, un fichier a cote, une ligne dans
+// C'EST LE SEUL ENDROIT DU CODE QUI NOMME LES FOURNISSEURS. Un
+// nouveau s'ajoute par une ligne ici, un fichier a cote, une ligne dans
 // `payment_providers` et un dossier `<code>-webhook`. Ni le SQL, ni
 // Flutter, ni `payments-checkout` ne changent.
 
 import type { PaymentProvider } from './provider.ts';
 import { orangeMoneyProvider } from './orange_money.ts';
+import { paddleProvider } from './paddle.ts';
 import { paypalProvider } from './paypal.ts';
 import { stripeProvider } from './stripe.ts';
 
 const ADAPTATEURS: readonly PaymentProvider[] = [
   orangeMoneyProvider,
+  paddleProvider,
   paypalProvider,
   stripeProvider,
 ];

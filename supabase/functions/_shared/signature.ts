@@ -90,3 +90,31 @@ export async function verifyStripeSignature(
   const expected = await hmacSha256Hex(secret, `${timestamp}.${body}`);
   return signatures.some((v1) => equalsConstantTime(expected, v1));
 }
+
+/**
+ * Signature Paddle : `Paddle-Signature: ts=1671552777;h1=…`. `h1` est le
+ * HMAC SHA-256 de `ts:corps` avec le secret de la destination. Plusieurs
+ * `h1` pendant une rotation du secret : une seule qui correspond suffit.
+ * L'horodatage borne le rejeu ; l'index unique des événements fait le reste.
+ */
+export async function verifyPaddleSignature(
+  secret: string,
+  header: string,
+  body: string,
+  toleranceSeconds = 300,
+): Promise<boolean> {
+  const parts = header.split(';').map((p) => {
+    const i = p.indexOf('=');
+    return [p.slice(0, i).trim(), p.slice(i + 1).trim()] as const;
+  });
+
+  const timestamp = parts.find(([cle]) => cle === 'ts')?.[1];
+  const signatures = parts.filter(([cle]) => cle === 'h1').map(([, v]) => v);
+  if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return false;
+
+  const age = Math.abs(Date.now() / 1000 - Number(timestamp));
+  if (!Number.isFinite(age) || age > toleranceSeconds) return false;
+
+  const expected = await hmacSha256Hex(secret, `${timestamp}:${body}`);
+  return signatures.some((h1) => equalsConstantTime(expected, h1));
+}
