@@ -1093,11 +1093,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String prodDirtySuffix(int count) {
-    return ', $count sales';
-  }
-
-  @override
   String prodEggs(String count) {
     return '$count œufs';
   }
@@ -1164,9 +1159,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get prodBroken => 'Cassés';
-
-  @override
-  String get prodDirty => 'Sales';
 
   @override
   String get prodNoLayers =>
@@ -5335,7 +5327,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get waExplain =>
-      'Reliez votre numéro WhatsApp pour saisir la collecte en écrivant à Wousson, sans ouvrir l’application.';
+      'Reliez votre numéro WhatsApp pour saisir la collecte, la mortalité ou la sortie d’aliment en écrivant à Wousson, sans ouvrir l’application.';
 
   @override
   String get waLink => 'Relier mon WhatsApp';
@@ -5362,7 +5354,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get waLinkedHelp =>
-      'Écrivez à Wousson sur WhatsApp pour saisir la collecte. Chaque saisie se confirme avant d’être enregistrée.';
+      'Écrivez à Wousson sur WhatsApp pour saisir la collecte, la mortalité ou la sortie d’aliment. Chaque saisie se confirme avant d’être enregistrée.';
 
   @override
   String get waUnlink => 'Délier ce numéro';

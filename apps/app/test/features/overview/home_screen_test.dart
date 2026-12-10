@@ -375,7 +375,6 @@ class _Insights implements InsightsRepository {
           trays: 41,
           units: 10,
           broken: 0,
-          dirty: 0,
           collectionDays: i > last ? 0 : 1,
           layingRatePercent: i > last
               ? null

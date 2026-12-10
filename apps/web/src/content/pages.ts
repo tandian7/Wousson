@@ -224,7 +224,7 @@ export const PAGES: PageTexts = {
         slug: 'production',
         body:
           'La collecte du jour se saisit en alvéoles et en œufs à l’unité, ' +
-          'avec les œufs cassés ou sales.',
+          'avec les œufs cassés.',
       },
       {
         slug: 'aliment-stocks',

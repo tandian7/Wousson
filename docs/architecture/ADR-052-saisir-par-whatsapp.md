@@ -125,6 +125,27 @@ Le jeton d’accès Meta, le secret de l’application (signature
 dans les secrets des fonctions Edge, jamais sur GitHub ni dans le client.
 Un webhook dont la signature ne correspond pas est rejeté sans être lu.
 
+### Amendement du 10 décembre 2026 : les gestes arrivent en trois temps
+
+1. Collecte, mortalité, sortie d’aliment. Le bloc Collecte ouvre les deux
+   premières, le bloc Stocks la troisième. Un seul geste ouvert : pas de menu.
+2. Dépense, y compris l’achat d’aliment avec sa quantité, qui entre en stock
+   (ADR-036) ; vente d’œufs, comptant ou à crédit, le client choisi dans le
+   carnet (ADR-049). La vente de réforme reste dans l’application.
+3. Le récapitulatif à la demande, qui fait de WhatsApp un canal de lecture :
+   il demande sa propre ADR.
+
+**Une liste montre les neuf choix les plus utilisés, puis « Autre »**, qui
+fait taper le nom ; sans accent ni majuscule, son début suffit s’il ne
+désigne qu’un choix. Les causes se classent sur l’année, les aliments sur
+trois mois. La mortalité ajoute « Sans cause ».
+
+**Comme l’application, la conversation plafonne** : pas plus de mortes que
+l’effectif du jour, pas plus d’aliment que le stock. Pour l’aliment, PostgreSQL
+refuse aussi (ADR-034). Pour la mortalité, aucune garde en base ne l’impose
+encore : un appel direct à l’API peut l’écrire, depuis l’application comme
+d’ici.
+
 ## Conséquences
 
 * L’ADR-012 reste vraie pour les alertes : elles ne partent pas par

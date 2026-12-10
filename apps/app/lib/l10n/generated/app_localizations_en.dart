@@ -1080,11 +1080,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String prodDirtySuffix(int count) {
-    return ', $count dirty';
-  }
-
-  @override
   String prodEggs(String count) {
     return '$count eggs';
   }
@@ -1150,9 +1145,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prodBroken => 'Broken';
-
-  @override
-  String get prodDirty => 'Dirty';
 
   @override
   String get prodNoLayers =>
@@ -5300,7 +5292,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waExplain =>
-      'Link your WhatsApp number to record the collection by writing to Wousson, without opening the app.';
+      'Link your WhatsApp number to record the collection, deaths or feed used by writing to Wousson, without opening the app.';
 
   @override
   String get waLink => 'Link my WhatsApp';
@@ -5327,7 +5319,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waLinkedHelp =>
-      'Write to Wousson on WhatsApp to record the collection. Every entry is confirmed before it is recorded.';
+      'Write to Wousson on WhatsApp to record the collection, deaths or feed used. Every entry is confirmed before it is recorded.';
 
   @override
   String get waUnlink => 'Unlink this number';

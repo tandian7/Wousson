@@ -354,7 +354,6 @@
   "metricNotComputed": "Not calculated",
   "prodTraysAndUnits": "{trays} trays and {units} eggs",
   "prodBrokenSuffix": ", {count} broken",
-  "prodDirtySuffix": ", {count} dirty",
   "prodEggs": "{count} eggs",
   "prodLost": "{count} lost",
   "prodRecorded": "Collection saved",
@@ -373,7 +372,6 @@
   "prodLooseEggs": "Loose eggs",
   "prodTotal": "Total",
   "prodBroken": "Broken",
-  "prodDirty": "Dirty",
   "prodNoLayers": "No laying hens recorded: no laying rate. The collection is still saved.",
   "prodLayingRateOf": "Laying rate: {rate}% of {layers} laying hens",
   "prodTodayCollection": "Today’s collection",
@@ -1725,7 +1723,7 @@
   "waSection": "Enter by WhatsApp",
   "waNotOpen": "Entering data by WhatsApp is not open yet.",
   "waUnreadable": "Could not check whether a number is linked. Try again later.",
-  "waExplain": "Link your WhatsApp number to record the collection by writing to Wousson, without opening the app.",
+  "waExplain": "Link your WhatsApp number to record the collection, deaths or feed used by writing to Wousson, without opening the app.",
   "waLink": "Link my WhatsApp",
   "waCodeShown": "Your code: {code}",
   "@waCodeShown": {
@@ -1746,7 +1744,7 @@
       }
     }
   },
-  "waLinkedHelp": "Write to Wousson on WhatsApp to record the collection. Every entry is confirmed before it is recorded.",
+  "waLinkedHelp": "Write to Wousson on WhatsApp to record the collection, deaths or feed used. Every entry is confirmed before it is recorded.",
   "waUnlink": "Unlink this number",
   "waFailed": "The operation did not complete."
 }

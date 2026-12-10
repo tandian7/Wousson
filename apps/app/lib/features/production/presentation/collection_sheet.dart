@@ -63,7 +63,6 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
   int _trays = 0;
   int _units = 0;
   int _broken = 0;
-  int _dirty = 0;
   bool _submitting = false;
   String? _error;
 
@@ -106,7 +105,6 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
             trays: _trays,
             units: _units,
             broken: _broken,
-            dirty: _dirty,
           );
 
       // L'historique vient du serveur : sans cette relecture, l'ecran
@@ -264,31 +262,13 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
       ),
 
       const SizedBox(height: WoussonSpacing.lg),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Expanded(
-            child: WoussonCounter(
-              label: context.l10n.prodBroken,
-              value: _broken,
-              size: WoussonCounterSize.compact,
-              maximum: _total,
-              enabled: !_submitting,
-              onChanged: (value) => setState(() => _broken = value),
-            ),
-          ),
-          const SizedBox(width: WoussonSpacing.md),
-          Expanded(
-            child: WoussonCounter(
-              label: context.l10n.prodDirty,
-              value: _dirty,
-              size: WoussonCounterSize.compact,
-              maximum: _total - _broken,
-              enabled: !_submitting,
-              onChanged: (value) => setState(() => _dirty = value),
-            ),
-          ),
-        ],
+      WoussonCounter(
+        label: context.l10n.prodBroken,
+        value: _broken,
+        size: WoussonCounterSize.compact,
+        maximum: _total,
+        enabled: !_submitting,
+        onChanged: (value) => setState(() => _broken = value),
       ),
 
       if (_error != null) ...<Widget>[

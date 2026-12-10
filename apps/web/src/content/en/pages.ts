@@ -73,7 +73,7 @@ export const PAGES: PageTexts = {
         slug: 'production',
         body:
           'The day’s collection is entered in trays and single eggs, with ' +
-          'broken or dirty eggs.',
+          'broken eggs.',
       },
       {
         slug: 'aliment-stocks',

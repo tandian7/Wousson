@@ -31,7 +31,6 @@ class ProductionMetrics {
     required this.trays,
     required this.units,
     required this.broken,
-    required this.dirty,
     required this.collectionDays,
     this.layingRatePercent,
   });
@@ -43,7 +42,6 @@ class ProductionMetrics {
         trays: _int(row['trays']),
         units: _int(row['units']),
         broken: _int(row['broken']),
-        dirty: _int(row['dirty']),
         collectionDays: _int(row['collection_days']),
         layingRatePercent: _double(row['laying_rate_percent']),
       );
@@ -53,7 +51,6 @@ class ProductionMetrics {
   final int trays;
   final int units;
   final int broken;
-  final int dirty;
 
   /// Nombre de jours effectivement saisis dans la periode.
   ///
@@ -68,10 +65,6 @@ class ProductionMetrics {
 
   /// Alveoles completes produites sur la periode.
   double get traysProduced => totalEggs / 30;
-
-  /// Part des oeufs perdus, casses ou sales.
-  double? get lossRatePercent =>
-      totalEggs == 0 ? null : (broken + dirty) / totalEggs * 100;
 }
 
 /// Mouvements de cheptel sur une periode.

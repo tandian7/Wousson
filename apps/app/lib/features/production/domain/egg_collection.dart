@@ -25,7 +25,6 @@ class EggCollection {
     this.trays = 0,
     this.units = 0,
     this.broken = 0,
-    this.dirty = 0,
     this.notes,
   }) : assert(
          trays >= 0 && units >= 0,
@@ -41,7 +40,6 @@ class EggCollection {
     trays: (row['trays'] as num?)?.toInt() ?? 0,
     units: (row['units'] as num?)?.toInt() ?? 0,
     broken: (row['broken'] as num?)?.toInt() ?? 0,
-    dirty: (row['dirty'] as num?)?.toInt() ?? 0,
     notes: row['notes'] as String?,
   );
 
@@ -72,12 +70,11 @@ class EggCollection {
   /// Oeufs restants, hors alveole complete.
   final int units;
 
-  /// Oeufs casses et oeufs sales, comptes a part.
+  /// Oeufs casses, comptes a part. Un oeuf est bon ou casse (ADR-053).
   ///
-  /// Ils sont produits mais invendables au prix normal : les fondre dans le
-  /// total fausserait la marge, les oublier fausserait le taux de ponte.
+  /// Ils sont produits mais invendables : les fondre dans le total
+  /// fausserait la marge, les oublier fausserait le taux de ponte.
   final int broken;
-  final int dirty;
 
   final String? notes;
 
@@ -87,8 +84,8 @@ class EggCollection {
   /// Recalcule ici pour l'affichage immediat, avant meme l'envoi.
   int get totalEggs => trays * 30 + units;
 
-  /// Oeufs vendables au prix normal.
-  int get sellableEggs => totalEggs - broken - dirty;
+  /// Oeufs vendables.
+  int get sellableEggs => totalEggs - broken;
 
   /// La saisie a-t-elle un sens ?
   ///
@@ -103,7 +100,6 @@ class EggCollection {
     'trays': trays,
     'units': units,
     'broken': broken,
-    'dirty': dirty,
     'operation_id': operationId,
     if (notes != null) 'notes': notes,
   };

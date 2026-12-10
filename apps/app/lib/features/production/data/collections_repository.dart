@@ -98,7 +98,6 @@ class CollectionsRepository {
     required int trays,
     required int units,
     int broken = 0,
-    int dirty = 0,
     String? notes,
   }) async {
     final date = productionDay(day);
@@ -115,7 +114,6 @@ class CollectionsRepository {
       trays: trays,
       units: units,
       broken: broken,
-      dirty: dirty,
       notes: notes,
     );
 
@@ -126,10 +124,10 @@ class CollectionsRepository {
         'une collecte vide est une saisie erronée, pas une journée sans ponte',
       );
     }
-    if (collection.broken + collection.dirty > collection.totalEggs) {
+    if (collection.broken > collection.totalEggs) {
       throw ArgumentError.value(
-        collection.broken + collection.dirty,
-        'broken/dirty',
+        collection.broken,
+        'broken',
         'on ne peut pas casser plus d œufs qu’on n’en a ramassés',
       );
     }
@@ -168,7 +166,6 @@ class CollectionsRepository {
     required int trays,
     required int units,
     required int broken,
-    required int dirty,
     String? notes,
   }) async {
     if (trays == 0 && units == 0) {
@@ -178,10 +175,10 @@ class CollectionsRepository {
         'une collecte vide est une saisie erronée, pas une journée sans ponte',
       );
     }
-    if (broken + dirty > trays * 30 + units) {
+    if (broken > trays * 30 + units) {
       throw ArgumentError.value(
-        broken + dirty,
-        'broken/dirty',
+        broken,
+        'broken',
         'on ne peut pas casser plus d œufs qu’on n’en a ramassés',
       );
     }
@@ -192,7 +189,6 @@ class CollectionsRepository {
           'trays': trays,
           'units': units,
           'broken': broken,
-          'dirty': dirty,
           'notes': ?notes,
         })
         .eq('id', collection.id)

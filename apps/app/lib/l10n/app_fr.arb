@@ -566,14 +566,6 @@
       }
     }
   },
-  "prodDirtySuffix": ", {count} sales",
-  "@prodDirtySuffix": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "prodEggs": "{count} œufs",
   "@prodEggs": {
     "placeholders": {
@@ -627,7 +619,6 @@
   "prodLooseEggs": "Œufs à l’unité",
   "prodTotal": "Total",
   "prodBroken": "Cassés",
-  "prodDirty": "Sales",
   "prodNoLayers": "Aucune pondeuse déclarée : pas de taux de ponte. La collecte s’enregistre quand même.",
   "prodLayingRateOf": "Taux de ponte : {rate} % sur {layers} pondeuses",
   "@prodLayingRateOf": {
@@ -3194,7 +3185,7 @@
   "waSection": "Saisir par WhatsApp",
   "waNotOpen": "La saisie par WhatsApp n’est pas encore ouverte.",
   "waUnreadable": "Impossible de savoir si un numéro est relié. Réessayez plus tard.",
-  "waExplain": "Reliez votre numéro WhatsApp pour saisir la collecte en écrivant à Wousson, sans ouvrir l’application.",
+  "waExplain": "Reliez votre numéro WhatsApp pour saisir la collecte, la mortalité ou la sortie d’aliment en écrivant à Wousson, sans ouvrir l’application.",
   "waLink": "Relier mon WhatsApp",
   "waCodeShown": "Votre code : {code}",
   "@waCodeShown": {
@@ -3215,7 +3206,7 @@
       }
     }
   },
-  "waLinkedHelp": "Écrivez à Wousson sur WhatsApp pour saisir la collecte. Chaque saisie se confirme avant d’être enregistrée.",
+  "waLinkedHelp": "Écrivez à Wousson sur WhatsApp pour saisir la collecte, la mortalité ou la sortie d’aliment. Chaque saisie se confirme avant d’être enregistrée.",
   "waUnlink": "Délier ce numéro",
   "waFailed": "L’opération n’a pas abouti."
 }

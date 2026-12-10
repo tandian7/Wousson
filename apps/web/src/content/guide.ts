@@ -83,7 +83,7 @@ export const GUIDE_JOURNEYS: readonly GuideJourney[] = [
         ],
       },
       {
-        title: 'Cassés et sales',
+        title: 'Les œufs cassés',
         body: ['Ils se comptent à part, séparément de ce qui part à la vente.'],
       },
       {

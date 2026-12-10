@@ -157,7 +157,6 @@ class FakeInsights implements InsightsRepository {
         trays: server.eggs ~/ 30,
         units: server.eggs % 30,
         broken: 0,
-        dirty: 0,
         collectionDays: 1,
         layingRatePercent: 80,
       ),

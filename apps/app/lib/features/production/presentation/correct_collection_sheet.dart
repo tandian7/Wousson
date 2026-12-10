@@ -43,7 +43,6 @@ class _CorrectCollectionSheetState
   late int _trays = widget.collection.trays;
   late int _units = widget.collection.units;
   late int _broken = widget.collection.broken;
-  late int _dirty = widget.collection.dirty;
 
   bool _submitting = false;
   String? _error;
@@ -53,8 +52,7 @@ class _CorrectCollectionSheetState
   bool get _changed =>
       _trays != widget.collection.trays ||
       _units != widget.collection.units ||
-      _broken != widget.collection.broken ||
-      _dirty != widget.collection.dirty;
+      _broken != widget.collection.broken;
 
   Future<void> _submit() async {
     setState(() {
@@ -70,7 +68,6 @@ class _CorrectCollectionSheetState
             trays: _trays,
             units: _units,
             broken: _broken,
-            dirty: _dirty,
           );
 
       ref
@@ -138,31 +135,13 @@ class _CorrectCollectionSheetState
             ),
             const SizedBox(height: WoussonSpacing.lg),
 
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: WoussonCounter(
-                    label: context.l10n.prodBroken,
-                    value: _broken,
-                    size: WoussonCounterSize.compact,
-                    maximum: _total,
-                    enabled: !_submitting,
-                    onChanged: (v) => setState(() => _broken = v),
-                  ),
-                ),
-                const SizedBox(width: WoussonSpacing.md),
-                Expanded(
-                  child: WoussonCounter(
-                    label: context.l10n.prodDirty,
-                    value: _dirty,
-                    size: WoussonCounterSize.compact,
-                    maximum: _total - _broken,
-                    enabled: !_submitting,
-                    onChanged: (v) => setState(() => _dirty = v),
-                  ),
-                ),
-              ],
+            WoussonCounter(
+              label: context.l10n.prodBroken,
+              value: _broken,
+              size: WoussonCounterSize.compact,
+              maximum: _total,
+              enabled: !_submitting,
+              onChanged: (v) => setState(() => _broken = v),
             ),
 
             const SizedBox(height: WoussonSpacing.md),

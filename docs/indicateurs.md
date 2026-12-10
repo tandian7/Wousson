@@ -22,7 +22,7 @@ vide — un écran vide sans erreur est le pire des deux mondes.
 
 | Fonction | Ce qu'elle rend |
 | --- | --- |
-| `production_by_period` | œufs, alvéoles, casses, sales, jours saisis, taux de ponte |
+| `production_by_period` | œufs, alvéoles, cassés, jours saisis, taux de ponte (ADR-053 : un œuf est bon ou cassé) |
 | `livestock_by_period` | arrivages, mortalités, réformes, transferts, mises en ponte, effectif de fin, taux de mortalité |
 | `feed_by_period` | aliment consommé et acheté, poules-jours, ratio par poule et par jour |
 | `finance_by_period` | dépenses payées, ventes, encaissements, marge sur consommation — **par devise** |
