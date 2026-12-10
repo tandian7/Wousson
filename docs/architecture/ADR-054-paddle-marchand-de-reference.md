@@ -96,7 +96,7 @@ Aucune valeur nouvelle dans l’énumération : les cinq existantes suffisent.
 | `trialing` | `trialing` | Wousson n’ouvre pas d’essai chez Paddle (voir Essais) ; la valeur est reprise si elle arrive |
 | `active` | `active` | |
 | `past_due` | `past_due` | Paddle relance ; la grâce de sept jours s’applique |
-| `paused` | `expired` | Une pause est un choix, pas un impayé : aucune relance en cours, donc aucune grâce due. Lecture seule tout de suite ; la reprise revient par webhook en `active` |
+| `paused` | `cancelled` | Une pause est un choix, pas un impayé : aucune relance en cours, donc aucune grâce due. Lecture seule tout de suite ; la reprise revient par webhook en `active`. *Amendé le 10 décembre 2026 : `sync_provider_subscription` ne reçoit pas `expired`, et `cancelled` produit le même accès sans migration* |
 | `active` avec résiliation programmée | `active`, `cancel_at` à la fin de période payée | Le client a payé jusqu’à l’échéance : l’accès court jusque-là |
 | `canceled` | `cancelled` | L’abonnement est terminé (échéance atteinte ou résiliation immédiate) : lecture seule |
 

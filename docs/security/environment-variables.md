@@ -88,6 +88,10 @@ A fournir, tous secrets :
 | `PAYPAL_WEBHOOK_ID` | `paypal-webhook/` |
 | `STRIPE_SECRET_KEY` | `payments-checkout/` |
 | `STRIPE_WEBHOOK_SECRET` | `stripe-webhook/` |
+| `PADDLE_API_KEY` | `payments-checkout/`, `paddle-webhook/`, `billing-portal/` |
+| `PADDLE_WEBHOOK_SECRET` | `paddle-webhook/` |
+| `PADDLE_ENVIRONMENT` | `production` pour l’API de production ; absente, le bac à sable |
+| `PADDLE_PRICE_<PLAN>_<INTERVALLE>_<DEVISE>` | identifiant de prix Paddle, par exemple `PADDLE_PRICE_STANDARD_MONTH_EUR` |
 | `WHATSAPP_ACCESS_TOKEN` | `whatsapp-webhook/` (envoi des réponses, ADR-052) |
 | `WHATSAPP_APP_SECRET` | `whatsapp-webhook/` (signature `X-Hub-Signature-256`) |
 | `WHATSAPP_VERIFY_TOKEN` | `whatsapp-webhook/` (abonnement du webhook chez Meta) |
