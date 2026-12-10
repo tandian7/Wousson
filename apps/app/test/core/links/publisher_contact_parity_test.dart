@@ -18,7 +18,7 @@ void main() {
   test('le lien WhatsApp porte le numéro sans le plus', () {
     final uri = PublisherContact.whatsapp('Bonjour');
     expect(uri.host, 'wa.me');
-    expect(uri.path, '/33766633623');
+    expect(uri.path, '/33753039497');
     expect(uri.queryParameters['text'], 'Bonjour');
   });
 }

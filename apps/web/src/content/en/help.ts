@@ -339,9 +339,10 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Settings, Billing section: the current period and the account ' +
             'status are shown there.',
-          'Payment is made directly with Wousson: write to us on WhatsApp ' +
-            'and we will tell you how to pay. The period is extended as soon ' +
-            'as the payment is received.',
+          'Payment is made by card, secured by Paddle, the official ' +
+            'reseller of Wousson. The subscription renews automatically and ' +
+            'can be cancelled at any time from the customer area; the period ' +
+            'is extended as soon as the payment is confirmed.',
         ],
       },
       {

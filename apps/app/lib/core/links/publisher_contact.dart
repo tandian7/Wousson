@@ -10,7 +10,7 @@ abstract final class PublisherContact {
   const PublisherContact._();
 
   /// Au format international, sans espace.
-  static const String phone = '+33766633623';
+  static const String phone = '+33753039497';
 
   /// Une conversation WhatsApp ouverte sur [message].
   static Uri whatsapp(String message) => Uri.https(

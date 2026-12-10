@@ -97,7 +97,8 @@ export const MAIN_NAV: readonly NavLink[] = [
  * Où mène « Essayer Wousson » : l’inscription en libre-service (ADR-023).
  *
  * Le visiteur crée son compte et sa ferme dans l’application, sans passer
- * par l’éditeur. WhatsApp reste le canal des questions et du règlement.
+ * par l’éditeur. Le paiement passe par Paddle (ADR-054) ; WhatsApp et le
+ * courriel restent les canaux des questions.
  */
 export const SIGNUP_URL = `${APP_URL}/sign-up`;
 
@@ -126,7 +127,9 @@ export const WHATSAPP_URL = whatsappUrl(
  * le montant que le serveur réclame. Le site ne publie que l’euro.
  */
 export const PRICE = {
+  /** HT, tenus égaux à `plan_prices` et au catalogue Paddle (ADR-054). */
   eur: '22 €',
+  yearEur: '220 €',
   trialDays: 14,
 } as const;
 
@@ -169,6 +172,10 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       {
         href: '/informations-legales/conditions-generales',
         label: 'Conditions générales',
+      },
+      {
+        href: '/informations-legales/remboursement',
+        label: 'Remboursement',
       },
       { href: '/informations-legales/cookies', label: 'Cookies' },
       {
