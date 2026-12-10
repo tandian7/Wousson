@@ -197,6 +197,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 | `apps/web/src/content/` | Contenu du site public, typé et versionné. Les pages le lisent, elles ne l'écrivent pas |
 | `tools/brand/` | Régénération des rasters de marque |
 | `tools/french/` | Reprise des accents : application, messages du serveur, site public. Un seul dictionnaire. Le contrat qui tient dans la durée est le test, pas l'outil |
+| `security/pentest/` | Pentest dynamique en Deno contre la stack **locale** seulement (liste blanche codée en dur) : authz, RLS, webhooks, web, abus. CI `pentest.yml`, failles acceptées dans `known.json`, agent `pentesteur` |
 
 ## Quatre contrats vérifiés automatiquement
 
