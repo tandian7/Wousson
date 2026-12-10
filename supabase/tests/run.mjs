@@ -69,6 +69,7 @@ import { run as runDeletionRequestTests } from './suppression-demandee.test.mjs'
 import { run as runAccountClosureTests } from './fermeture-de-compte.test.mjs';
 import { run as runTrialFeedbackTests } from './retours-essai.test.mjs';
 import { run as runGoodOrBrokenTests } from './oeufs-bons-ou-casses.test.mjs';
+import { run as runPaddleAccessTests } from './paddle-acces.test.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, '..', 'migrations');
@@ -150,6 +151,7 @@ try {
   await runAccountClosureTests(client);
   await runTrialFeedbackTests(client);
   await runGoodOrBrokenTests(client);
+  await runPaddleAccessTests(client);
 
   // APRES LES NOTIFICATIONS, jamais avant : cette suite retire le second
   // gestionnaire de son organisation, et un compte sans appartenance ne
