@@ -241,6 +241,150 @@ export async function run(client) {
   });
 
   // ===================================================================
+  group('WhatsApp : mortalité et sortie d’aliment passent par les mêmes portes');
+  // ===================================================================
+
+  await puisAnnuler(client, async () => {
+    const op = async () => (await client.query('select gen_random_uuid() as op')).rows[0].op;
+    // Mêmes insertions que `record` dans whatsapp-webhook/index.ts.
+    const mortalite = (userId, farmId, operation, quantite, cause) =>
+      asUser(client, userId, () =>
+        essai(
+          client,
+          `insert into public.livestock_events
+             (organization_id, farm_id, category, event_type, quantity,
+              occurred_on, is_initial, operation_id, notes)
+           values ($1, $2, 'layer'::public.livestock_category, 'mortality', $4,
+                   date '2026-11-28', false, $3, $5)
+           on conflict (organization_id, operation_id) do nothing`,
+          [ids.orgA, farmId, operation, quantite, cause],
+        ),
+      );
+    const sortie = (userId, operation, quantite) =>
+      asUser(client, userId, () =>
+        essai(
+          client,
+          `insert into public.inventory_movements
+             (organization_id, farm_id, item_id, movement_type, quantity,
+              occurred_on, destination, operation_id)
+           values ($1, $2, $3, 'consumption', $5, date '2026-11-28', 'layer', $4)
+           on conflict (organization_id, operation_id) do nothing`,
+          [ids.orgA, ids.farmA1, ids.itemA1, operation, quantite],
+        ),
+      );
+
+    const m = await op();
+    const morts = await mortalite(ids.aOperator, ids.farmA1, m, 4, 'Maladie');
+    check('le gestionnaire au bloc Collecte déclare une mortalité', morts.ok && morts.count === 1, morts.message);
+    const rejeu = await mortalite(ids.aOperator, ids.farmA1, m, 4, 'Maladie');
+    check('le même Confirmer rejoué n’écrit rien de plus', rejeu.ok && rejeu.count === 0, rejeu.message);
+    expectEqual(
+      'une mortalité hors de son périmètre est refusée',
+      (await mortalite(ids.aOperator, ids.farmA2, await op(), 1, null)).code,
+      '42501',
+    );
+    expectEqual(
+      'le responsable ne la déclare pas par cette voie',
+      (await mortalite(ids.aManager, ids.farmA1, await op(), 1, null)).code,
+      '42501',
+    );
+    const s = await op();
+    const ok = await sortie(ids.aOperator, s, 40);
+    check('le gestionnaire au bloc Stocks sort de l’aliment', ok.ok && ok.count === 1, ok.message);
+    const rejeuSortie = await sortie(ids.aOperator, s, 40);
+    check('la même sortie rejouée n’écrit rien de plus', rejeuSortie.ok && rejeuSortie.count === 0, rejeuSortie.message);
+    const trop = await sortie(ids.aOperator, await op(), 100000);
+    check(
+      'une sortie au-delà du stock est refusée, avec un message lisible',
+      !trop.ok && !trop.message.includes('"') && !/violates|permission denied/i.test(trop.message),
+      trop.message,
+    );
+
+    await client.query(
+      `update public.organization_members set duties = array['collection']::public.member_duty[]
+        where user_id = $1 and organization_id = $2`,
+      [ids.aOperator, ids.orgA],
+    );
+    expectEqual(
+      'sans le bloc Stocks, la sortie est refusée',
+      (await sortie(ids.aOperator, await op(), 1)).code,
+      '42501',
+    );
+  });
+
+  // Mêmes lectures que `contextOf` : causes et aliments, sous la RLS.
+  await puisAnnuler(client, async () => {
+    await client.query(
+      `insert into public.mortality_causes (organization_id, label, position)
+       values ($1, 'Zz rare', 0), ($1, 'Zz courante', 99)
+       on conflict (organization_id, label) do nothing`,
+      [ids.orgA],
+    );
+    for (let i = 0; i < 3; i++) {
+      await client.query(
+        `insert into public.livestock_events
+           (organization_id, farm_id, category, event_type, quantity, occurred_on, is_initial, operation_id, notes)
+         values ($1, $2, 'layer', 'mortality', 1, date '2026-11-20', false, gen_random_uuid(), 'Zz courante')`,
+        [ids.orgA, ids.farmA1],
+      );
+    }
+    const causes = await asUser(client, ids.aOperator, () =>
+      essai(
+        client,
+        `select c.label
+           from public.mortality_causes c
+           left join lateral (
+             select count(*) as n from public.livestock_events e
+              where e.organization_id = c.organization_id
+                and e.event_type = 'mortality'
+                and e.notes = c.label
+                and e.occurred_on > $2::date - 365
+           ) u on true
+          where c.organization_id = $1 and c.is_active
+          order by u.n desc, c.position, c.label`,
+        [ids.orgA, '2026-11-28'],
+      ),
+    );
+    check('le gestionnaire lit les causes', causes.ok, causes.message);
+    const labels = causes.rows?.map((r) => r.label) ?? [];
+    check(
+      'la cause la plus déclarée passe devant, quelle que soit sa position',
+      labels.indexOf('Zz courante') === 0 && labels.includes('Zz rare'),
+      labels.join(', '),
+    );
+
+    const aliments = await asUser(client, ids.aOperator, () =>
+      essai(
+        client,
+        `select i.id::text as id, i.farm_id::text as farm_id, i.name, i.unit,
+                coalesce(l.current_quantity, 0)::float8 as available,
+                coalesce(i.livestock_category::text, 'shared') as destination
+           from public.inventory_items i
+           left join public.inventory_levels l on l.item_id = i.id
+           left join lateral (
+             select count(*) as n from public.inventory_movements mv
+              where mv.item_id = i.id
+                and mv.movement_type = 'consumption'
+                and mv.occurred_on > $2::date - 90
+           ) u on true
+          where i.organization_id = $1
+            and i.is_active and i.category = 'feed'
+          order by u.n desc, i.name`,
+        [ids.orgA, '2026-11-28'],
+      ),
+    );
+    check('le gestionnaire lit les aliments et leur stock', aliments.ok, aliments.message);
+    check(
+      'la RLS ne lui montre que les aliments de sa ferme',
+      (aliments.rows ?? []).length > 0 && aliments.rows.every((r) => r.farm_id === ids.farmA1),
+      JSON.stringify(aliments.rows),
+    );
+    const ponte = aliments.rows?.find((r) => r.id === ids.itemA1);
+    check('le stock de l’aliment est lu', ponte !== undefined && ponte.available > 0, JSON.stringify(ponte));
+    expectEqual('la destination vient de l’article', ponte?.destination, 'layer');
+  });
+
+  // ===================================================================
   group('WhatsApp : le contexte se lit avec les droits du membre');
   // ===================================================================
 
@@ -252,11 +396,13 @@ export async function run(client) {
   const fermes = await asUser(client, ids.aOperator, () =>
     essai(
       client,
-      `select f.id::text as id, f.name
+      `select f.id::text as id, f.name,
+              public.farm_population_at(f.id, $2::date, 'layer') as layers,
+              public.farm_population_at(f.id, $2::date, 'chick') as chicks
          from public.farms f
         where f.is_active and f.organization_id = $1
         order by f.name`,
-      [ids.orgA],
+      [ids.orgA, '2026-11-28'],
     ),
   );
   check('le gestionnaire lit les fermes de son contexte', fermes.ok, fermes.message);
@@ -264,6 +410,11 @@ export async function run(client) {
     'la RLS ne lui montre que sa ferme',
     fermes.rows?.map((f) => f.id).join(','),
     ids.farmA1,
+  );
+  check(
+    'il lit l’effectif du jour, qui plafonne la mortalité déclarée',
+    fermes.rows?.[0]?.layers > 0,
+    JSON.stringify(fermes.rows?.[0]),
   );
 
   const source = readFileSync(WEBHOOK, 'utf8').replace(/\/\/.*$/gm, '');

@@ -9316,7 +9316,7 @@ abstract class AppLocalizations {
   /// No description provided for @waExplain.
   ///
   /// In fr, this message translates to:
-  /// **'Reliez votre numéro WhatsApp pour saisir la collecte en écrivant à Wousson, sans ouvrir l’application.'**
+  /// **'Reliez votre numéro WhatsApp pour saisir la collecte, la mortalité ou la sortie d’aliment en écrivant à Wousson, sans ouvrir l’application.'**
   String get waExplain;
 
   /// No description provided for @waLink.
@@ -9358,7 +9358,7 @@ abstract class AppLocalizations {
   /// No description provided for @waLinkedHelp.
   ///
   /// In fr, this message translates to:
-  /// **'Écrivez à Wousson sur WhatsApp pour saisir la collecte. Chaque saisie se confirme avant d’être enregistrée.'**
+  /// **'Écrivez à Wousson sur WhatsApp pour saisir la collecte, la mortalité ou la sortie d’aliment. Chaque saisie se confirme avant d’être enregistrée.'**
   String get waLinkedHelp;
 
   /// No description provided for @waUnlink.
