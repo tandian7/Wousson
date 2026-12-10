@@ -25,12 +25,14 @@ export async function run(client) {
   const essai = Number(bloc.match(/trialDays:\s*(\d+)/)?.[1]);
 
   const { rows } = await client.query(
-    `select pp.currency, pp.amount::numeric as amount, p.trial_days
+    `select pp.currency, pp.billing_interval::text as billing_interval,
+            pp.amount::numeric as amount, p.trial_days
        from public.plan_prices pp
        join public.plans p on p.id = pp.plan_id
       where p.code = 'standard' and pp.is_active`,
   );
-  const prix = Object.fromEntries(rows.map((r) => [r.currency, Number(r.amount)]));
+  const mensuel = rows.filter((r) => r.billing_interval === 'month');
+  const prix = Object.fromEntries(mensuel.map((r) => [r.currency, Number(r.amount)]));
 
   // Le site ne publie que l'euro : le prix en francs guineens reste en
   // base pour le reglement, pas sur la page.

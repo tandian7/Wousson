@@ -89,6 +89,20 @@ export async function run(client) {
     paddle.rows[0]?.is_client_selectable === false,
   );
 
+  // Les deux formules, aux prix que Paddle porte aussi : l'adaptateur refuse
+  // d'ouvrir un paiement si la base et Paddle diffèrent.
+  const prix = await client.query(
+    `select pp.billing_interval::text as intervalle, pp.amount::numeric as montant
+       from public.plan_prices pp join public.plans p on p.id = pp.plan_id
+      where p.code = 'standard' and pp.currency = 'EUR' and pp.is_active
+      order by 1`,
+  );
+  expectEqual(
+    'standard en euros : mensuel 22, annuel 220',
+    prix.rows.map((r) => `${r.intervalle}=${Number(r.montant)}`).join(','),
+    'month=22,year=220',
+  );
+
   // ===================================================================
   group('has_active_access : chaque état d’abonnement');
   // ===================================================================
