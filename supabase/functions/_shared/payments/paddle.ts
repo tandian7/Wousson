@@ -27,6 +27,13 @@ function api(): string {
     : 'https://sandbox-api.paddle.com';
 }
 
+/**
+ * L'objet désigné n'existe pas chez Paddle : un événement de simulation, ou
+ * venu d'un autre compte. Il ne deviendra jamais trouvable ; le rejouer ne
+ * sert à rien.
+ */
+export class IntrouvableChezPaddle extends Error {}
+
 async function paddle(path: string, body?: unknown): Promise<Objet> {
   const key = Deno.env.get('PADDLE_API_KEY');
   if (!key) throw new Error('PADDLE_API_KEY absente');
@@ -40,6 +47,10 @@ async function paddle(path: string, body?: unknown): Promise<Objet> {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
+  if (response.status === 404) {
+    await response.body?.cancel();
+    throw new IntrouvableChezPaddle(`Paddle ${path} : introuvable`);
+  }
   if (!response.ok) {
     // Le corps d'erreur de Paddle ne porte ni carte ni clé ; il nomme l'objet.
     throw new Error(`Paddle ${path} : ${response.status} ${await response.text()}`);
@@ -142,6 +153,22 @@ export function readTransaction(event: WebhookEvent, transaction: Objet): Webhoo
   };
 }
 
+/** Relit chez Paddle l'objet qu'un événement désigne. */
+async function relire(event: WebhookEvent): Promise<WebhookEvent> {
+  if (event.outcome === 'subscription') {
+    if (!event.providerSubscriptionId) return { ...event, outcome: 'ignored', reason: 'sans abonnement' };
+    const abonnement = await paddle(`/subscriptions/${encodeURIComponent(event.providerSubscriptionId)}`);
+    return readSubscription(event, abonnement, Deno.env.toObject());
+  }
+
+  if (event.outcome === 'succeeded' && event.providerPaymentId) {
+    const transaction = await paddle(`/transactions/${encodeURIComponent(event.providerPaymentId)}`);
+    return readTransaction(event, transaction);
+  }
+
+  return event;
+}
+
 export const paddleProvider: PaymentProvider = {
   code: 'paddle',
 
@@ -233,18 +260,18 @@ export const paddleProvider: PaymentProvider = {
   },
 
   async finalize(event: WebhookEvent): Promise<WebhookEvent> {
-    if (event.outcome === 'subscription') {
-      if (!event.providerSubscriptionId) return { ...event, outcome: 'ignored', reason: 'sans abonnement' };
-      const abonnement = await paddle(`/subscriptions/${encodeURIComponent(event.providerSubscriptionId)}`);
-      return readSubscription(event, abonnement, Deno.env.toObject());
+    try {
+      return await relire(event);
+    } catch (error) {
+      // 200 et non 503 : Paddle rejouerait sans fin un objet qui n'existe
+      // pas, puis désactiverait la destination. Une panne, une clé refusée,
+      // Paddle indisponible lèvent toujours : 503, Paddle réessaie, aucun
+      // paiement ne se perd.
+      if (error instanceof IntrouvableChezPaddle) {
+        return { ...event, outcome: 'ignored', reason: 'introuvable chez Paddle' };
+      }
+      throw error;
     }
-
-    if (event.outcome === 'succeeded' && event.providerPaymentId) {
-      const transaction = await paddle(`/transactions/${encodeURIComponent(event.providerPaymentId)}`);
-      return readTransaction(event, transaction);
-    }
-
-    return event;
   },
 
   async createPortal(customerId: string, _returnUrl: string): Promise<string> {

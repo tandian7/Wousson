@@ -259,3 +259,59 @@ Deno.test('production : l’API de production seulement si on le dit', async () 
     vrai(appels[0].url.startsWith('https://api.paddle.com/'), 'production');
   }, { PADDLE_ENVIRONMENT: 'production' });
 });
+
+// --- Un objet inconnu de Paddle ------------------------------------------------
+
+Deno.test('finalize : un objet introuvable chez Paddle est ignoré, pas rejoué', async () => {
+  await avecPaddle({}, async () => {
+    const e = await paddleProvider.finalize!(evenement('subscription', { providerSubscriptionId: 'sub_inconnu' }));
+    egal([e.outcome, e.reason], ['ignored', 'introuvable chez Paddle'], 'abonnement inconnu');
+    const t = await paddleProvider.finalize!(evenement('succeeded', { providerPaymentId: 'txn_inconnu' }));
+    egal(t.outcome, 'ignored', 'transaction inconnue');
+  });
+});
+
+Deno.test('finalize : une panne de Paddle lève toujours, pour que Paddle réessaie', async () => {
+  const original = globalThis.fetch;
+  Deno.env.set('PADDLE_API_KEY', 'pdl_sdbx_faux');
+  globalThis.fetch = (() => Promise.resolve(new Response('indisponible', { status: 500 }))) as typeof fetch;
+  try {
+    let leve = false;
+    try {
+      await paddleProvider.finalize!(evenement('subscription', { providerSubscriptionId: 'sub_1' }));
+    } catch {
+      leve = true;
+    }
+    vrai(leve, 'une erreur 500 n’est pas un objet introuvable');
+  } finally {
+    globalThis.fetch = original;
+    Deno.env.delete('PADDLE_API_KEY');
+  }
+});
+
+Deno.test('webhook : la simulation « AeroEdit » de Paddle reçoit 200, sans rien écrire', async () => {
+  // Les variables du serveur se lisent au chargement : on les pose avant.
+  Deno.env.set('SUPABASE_URL', 'https://wousson.invalid');
+  Deno.env.set('SUPABASE_SERVICE_ROLE_KEY', 'cle-de-test');
+  Deno.env.set('PADDLE_WEBHOOK_SECRET', 'pdl_ntfset_test');
+  const { handleWebhook } = await import('./webhook.ts');
+
+  const corps = charge('subscription.created', {
+    id: 'sub_01hv8y5ehszzq0yv20ttx3166y',
+    status: 'active',
+    customer_id: 'ctm_01hv8wt8nffez4p2t6typn4a5j',
+    items: [{ price: { id: 'pri_01gsz8x8sawmvhz1pv30nge1ke', unit_price: { currency_code: 'USD' } } }],
+    custom_data: null,
+  });
+  await avecPaddle({}, async (appels) => {
+    const reponse = await handleWebhook(paddleProvider, new Request('https://fn/paddle-webhook', {
+      method: 'POST',
+      headers: { 'Paddle-Signature': await signer('pdl_ntfset_test', corps) },
+      body: corps,
+    }));
+    egal(reponse.status, 200, 'Paddle ne rejoue pas');
+    egal((await reponse.json()).ignored, true, 'ignoré');
+    vrai(appels.every((a) => a.url.includes('paddle.com')), 'aucun appel à la base');
+  });
+  for (const k of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'PADDLE_WEBHOOK_SECRET']) Deno.env.delete(k);
+});
