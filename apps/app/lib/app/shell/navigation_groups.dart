@@ -333,6 +333,13 @@ abstract final class NavigationGroups {
           selectedIcon: Icons.support_agent,
           permission: Permissions.organizationsManage,
         ),
+        AppTab(
+          path: '/platform/whatsapp',
+          label: NavLabel.whatsapp,
+          icon: Icons.forum_outlined,
+          selectedIcon: Icons.forum,
+          permission: Permissions.organizationsManage,
+        ),
       ],
     ),
 

@@ -92,10 +92,16 @@ A fournir, tous secrets :
 | `PADDLE_WEBHOOK_SECRET` | `paddle-webhook/` |
 | `PADDLE_ENVIRONMENT` | `production` pour l’API de production ; absente, le bac à sable |
 | `PADDLE_PRICE_<PLAN>_<INTERVALLE>_<DEVISE>` | identifiant de prix Paddle, par exemple `PADDLE_PRICE_STANDARD_MONTH_EUR` |
-| `WHATSAPP_ACCESS_TOKEN` | `whatsapp-webhook/` (envoi des réponses, ADR-052) |
+| `WHATSAPP_ACCESS_TOKEN` | `whatsapp-webhook/`, `whatsapp-support-reply/` (envoi des réponses, ADR-052, ADR-055) |
 | `WHATSAPP_APP_SECRET` | `whatsapp-webhook/` (signature `X-Hub-Signature-256`) |
 | `WHATSAPP_VERIFY_TOKEN` | `whatsapp-webhook/` (abonnement du webhook chez Meta) |
-| `WHATSAPP_PHONE_NUMBER_ID` | `whatsapp-webhook/` (identifiant du numéro chez Meta, pas un secret) |
+| `WHATSAPP_PHONE_NUMBER_ID` | `whatsapp-webhook/`, `whatsapp-support-reply/` (identifiant du numéro chez Meta, pas un secret) |
+| `BREVO_API_KEY` | `whatsapp-webhook/` (courriel d’escalade du support à contact@wousson.com, ADR-055). Absente : l’escalade reste visible dans l’application, aucun courriel ne part |
+| `SUPPORT_EMAIL_FROM` | `whatsapp-webhook/` (expéditeur du courriel d’escalade, pas un secret ; défaut `noreply@wousson.com`, adresse d’un domaine validé chez Brevo) |
+| `SUPPORT_BOT_ENABLED` | `whatsapp-webhook/` (pas un secret ; `false` coupe l’assistant support : une phrase fixe et escalade directe, ADR-055) |
+
+`BREVO_API_KEY` est une clé d’API transactionnelle, distincte de
+`BREVO_SMTP_KEY` que GoTrue emploie pour les courriels d’authentification.
 
 Un fournisseur s'ajoute par une ligne dans `payment_providers`, un adaptateur
 et un jeu de secrets a lui

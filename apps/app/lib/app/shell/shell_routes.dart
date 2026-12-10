@@ -22,6 +22,7 @@ import '../../features/platform/presentation/organizations_screen.dart';
 import '../../features/platform/presentation/platform_dashboard_screen.dart';
 import '../../features/platform/presentation/platform_farms_screen.dart';
 import '../../features/platform/presentation/platform_screens.dart';
+import '../../features/platform/presentation/whatsapp_support_screens.dart';
 import '../../features/production/presentation/collection_screen.dart';
 import '../../features/production/presentation/history_screen.dart';
 import '../../features/production/presentation/production_screen.dart';
@@ -182,6 +183,20 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: NavLabel.support,
     permission: Permissions.organizationsManage,
     builder: SupportScreen.new,
+  ),
+  ShellRouteSpec(
+    path: '/platform/whatsapp',
+    title: NavLabel.whatsapp,
+    permission: Permissions.organizationsManage,
+    builder: WhatsappSupportScreen.new,
+  ),
+  ShellRouteSpec(
+    path: '/platform/whatsapp/:id',
+    title: NavLabel.whatsapp,
+    permission: Permissions.organizationsManage,
+    parentTab: '/platform/whatsapp',
+    paramBuilder: (params) =>
+        WhatsappConversationScreen(conversationId: params['id']!),
   ),
   // --- Responsable ferme -------------------------------------------------
   //

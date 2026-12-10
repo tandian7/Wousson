@@ -9372,6 +9372,180 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'L’opération n’a pas abouti.'**
   String get waFailed;
+
+  /// No description provided for @navWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get navWhatsapp;
+
+  /// No description provided for @waDeskLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement des conversations'**
+  String get waDeskLoading;
+
+  /// No description provided for @waDeskUnavailableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conversations indisponibles'**
+  String get waDeskUnavailableTitle;
+
+  /// No description provided for @waDeskUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les conversations WhatsApp n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.'**
+  String get waDeskUnavailable;
+
+  /// No description provided for @waDeskEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune conversation'**
+  String get waDeskEmptyTitle;
+
+  /// No description provided for @waDeskEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les messages reçus par l’assistant WhatsApp apparaîtront ici.'**
+  String get waDeskEmpty;
+
+  /// No description provided for @waDeskStatusToHandle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get waDeskStatusToHandle;
+
+  /// No description provided for @waDeskStatusAuto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assistant'**
+  String get waDeskStatusAuto;
+
+  /// No description provided for @waDeskStatusClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Close'**
+  String get waDeskStatusClosed;
+
+  /// No description provided for @waDeskLinked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte relié'**
+  String get waDeskLinked;
+
+  /// No description provided for @waDeskUnmatched.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, one{{count} message non compris} other{{count} messages non compris}}'**
+  String waDeskUnmatched(int count);
+
+  /// No description provided for @waDeskMessagesLoading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement des échanges'**
+  String get waDeskMessagesLoading;
+
+  /// No description provided for @waDeskMessagesUnavailableTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échanges indisponibles'**
+  String get waDeskMessagesUnavailableTitle;
+
+  /// No description provided for @waDeskMessagesUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les échanges n’ont pas pu être lus. Vérifiez votre connexion, puis réessayez.'**
+  String get waDeskMessagesUnavailable;
+
+  /// No description provided for @waDeskMessagesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun échange dans cette conversation.'**
+  String get waDeskMessagesEmpty;
+
+  /// No description provided for @waDeskNotFoundTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conversation introuvable'**
+  String get waDeskNotFoundTitle;
+
+  /// No description provided for @waDeskNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Elle a pu être effacée : rien ne se garde au-delà de 90 jours.'**
+  String get waDeskNotFound;
+
+  /// No description provided for @waDeskSourceUser.
+  ///
+  /// In fr, this message translates to:
+  /// **'Interlocuteur'**
+  String get waDeskSourceUser;
+
+  /// No description provided for @waDeskSourceBot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assistant'**
+  String get waDeskSourceBot;
+
+  /// No description provided for @waDeskSourceAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Équipe Wousson'**
+  String get waDeskSourceAdmin;
+
+  /// No description provided for @waDeskNotUnderstood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Non compris'**
+  String get waDeskNotUnderstood;
+
+  /// No description provided for @waDeskClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clore'**
+  String get waDeskClose;
+
+  /// No description provided for @waDeskCloseFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La conversation n’a pas pu être close.'**
+  String get waDeskCloseFailed;
+
+  /// No description provided for @waDeskReplyLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse'**
+  String get waDeskReplyLabel;
+
+  /// No description provided for @waDeskSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get waDeskSend;
+
+  /// No description provided for @waDeskWindowClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fenêtre fermée : le dernier message date de plus de 24 heures. Répondez par e-mail.'**
+  String get waDeskWindowClosed;
+
+  /// No description provided for @waDeskReplyFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'La réponse n’a pas pu être envoyée.'**
+  String get waDeskReplyFailed;
+
+  /// No description provided for @waDeskReplyForbidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservé à l’équipe Wousson.'**
+  String get waDeskReplyForbidden;
+
+  /// No description provided for @waDeskReplySendFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp n’a pas accepté le message. Réessayez dans un instant.'**
+  String get waDeskReplySendFailed;
 }
 
 class _AppLocalizationsDelegate

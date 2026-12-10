@@ -3208,5 +3208,41 @@
   },
   "waLinkedHelp": "Écrivez à Wousson sur WhatsApp pour saisir la collecte, la mortalité ou la sortie d’aliment. Chaque saisie se confirme avant d’être enregistrée.",
   "waUnlink": "Délier ce numéro",
-  "waFailed": "L’opération n’a pas abouti."
+  "waFailed": "L’opération n’a pas abouti.",
+  "navWhatsapp": "WhatsApp",
+  "waDeskLoading": "Chargement des conversations",
+  "waDeskUnavailableTitle": "Conversations indisponibles",
+  "waDeskUnavailable": "Les conversations WhatsApp n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.",
+  "waDeskEmptyTitle": "Aucune conversation",
+  "waDeskEmpty": "Les messages reçus par l’assistant WhatsApp apparaîtront ici.",
+  "waDeskStatusToHandle": "À traiter",
+  "waDeskStatusAuto": "Assistant",
+  "waDeskStatusClosed": "Close",
+  "waDeskLinked": "Compte relié",
+  "waDeskUnmatched": "{count, plural, one{{count} message non compris} other{{count} messages non compris}}",
+  "@waDeskUnmatched": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waDeskMessagesLoading": "Chargement des échanges",
+  "waDeskMessagesUnavailableTitle": "Échanges indisponibles",
+  "waDeskMessagesUnavailable": "Les échanges n’ont pas pu être lus. Vérifiez votre connexion, puis réessayez.",
+  "waDeskMessagesEmpty": "Aucun échange dans cette conversation.",
+  "waDeskNotFoundTitle": "Conversation introuvable",
+  "waDeskNotFound": "Elle a pu être effacée : rien ne se garde au-delà de 90 jours.",
+  "waDeskSourceUser": "Interlocuteur",
+  "waDeskSourceBot": "Assistant",
+  "waDeskSourceAdmin": "Équipe Wousson",
+  "waDeskNotUnderstood": "Non compris",
+  "waDeskClose": "Clore",
+  "waDeskCloseFailed": "La conversation n’a pas pu être close.",
+  "waDeskReplyLabel": "Votre réponse",
+  "waDeskSend": "Envoyer",
+  "waDeskWindowClosed": "Fenêtre fermée : le dernier message date de plus de 24 heures. Répondez par e-mail.",
+  "waDeskReplyFailed": "La réponse n’a pas pu être envoyée.",
+  "waDeskReplyForbidden": "Réservé à l’équipe Wousson.",
+  "waDeskReplySendFailed": "WhatsApp n’a pas accepté le message. Réessayez dans un instant."
 }

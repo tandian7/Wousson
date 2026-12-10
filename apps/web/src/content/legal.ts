@@ -379,6 +379,28 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         ],
       },
       {
+        title: 'Échanges avec l’assistant WhatsApp',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Lorsque vous écrivez à l’assistant WhatsApp de Wousson, vos ' +
+              'messages, ses réponses et votre numéro de téléphone sont ' +
+              'conservés 90 jours au plus après votre dernier message, puis ' +
+              'supprimés. Si votre numéro est relié à un compte Wousson, ces ' +
+              'échanges sont aussi supprimés avec le compte.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Lorsque vous demandez à parler à l’équipe, votre demande et ' +
+              'vos derniers messages lui sont transmis par courriel, par ' +
+              'l’intermédiaire de notre prestataire d’envoi de courriels, ' +
+              'Brevo.',
+          },
+        ],
+      },
+      {
         title: 'Sécurité',
         blocks: [
           {

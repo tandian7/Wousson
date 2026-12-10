@@ -148,6 +148,7 @@ abstract final class AppConfig {
     'STRIPE_WEBHOOK_SECRET',
     'PADDLE_API_KEY',
     'PADDLE_WEBHOOK_SECRET',
+    'BREVO_API_KEY',
     // Un jeu de secrets par fournisseur (ADR-019). `MOBILE_MONEY_*` a
     // disparu avec le webhook generique qu'il servait : Orange Money a son
     // propre adaptateur, et les deux autres n'ont jamais partage de cle.
@@ -179,6 +180,7 @@ abstract final class AppConfig {
     'STRIPE_WEBHOOK_SECRET': _stripeWebhookSecret,
     'PADDLE_API_KEY': _paddleApiKey,
     'PADDLE_WEBHOOK_SECRET': _paddleWebhookSecret,
+    'BREVO_API_KEY': _brevoApiKey,
     'PAYPAL_CLIENT_SECRET': _paypalClientSecret,
     'ORANGE_CLIENT_SECRET': _orangeClientSecret,
     'ORANGE_MERCHANT_KEY': _orangeMerchantKey,
@@ -240,6 +242,7 @@ abstract final class AppConfig {
   static const String _paddleWebhookSecret = String.fromEnvironment(
     'PADDLE_WEBHOOK_SECRET',
   );
+  static const String _brevoApiKey = String.fromEnvironment('BREVO_API_KEY');
   static const String _paypalClientSecret = String.fromEnvironment(
     'PAYPAL_CLIENT_SECRET',
   );

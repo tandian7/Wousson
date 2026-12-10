@@ -324,6 +324,27 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         ],
       },
       {
+        title: 'Conversations with the WhatsApp assistant',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'When you write to the Wousson WhatsApp assistant, your ' +
+              'messages, its replies and your phone number are kept for at ' +
+              'most 90 days after your last message, then deleted. If your ' +
+              'number is linked to a Wousson account, these conversations ' +
+              'are also deleted with the account.',
+          },
+          {
+            kind: 'text',
+            text:
+              'When you ask to speak to the team, your request and your ' +
+              'latest messages are sent to it by email, through our email ' +
+              'provider, Brevo.',
+          },
+        ],
+      },
+      {
         title: 'Security',
         blocks: [
           {

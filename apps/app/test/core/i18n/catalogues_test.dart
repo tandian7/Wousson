@@ -73,6 +73,7 @@ const Set<String> _identiqueAdmis = <String>{
   'navOrganisation',
   'navProduction',
   'navSupport',
+  'navWhatsapp',
   'notifChannelSms',
   'platFarmActive',
   'platFarmsAndMembers',
