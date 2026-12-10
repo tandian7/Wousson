@@ -35,7 +35,34 @@ function formatDate(iso: string, dateLocale: string): string {
   }).format(new Date(`${iso}T00:00:00Z`));
 }
 
-function Block({ block, pending }: { block: LegalBlock; pending: string }) {
+function Block({
+  block,
+  pending,
+  locale,
+}: {
+  block: LegalBlock;
+  pending: string;
+  locale: Locale;
+}) {
+  if (block.kind === 'link') {
+    const external = block.href.startsWith('https://');
+    return (
+      <p className="leading-relaxed text-blue-primary/80">
+        {block.text}{' '}
+        <a
+          className="font-medium text-blue-primary underline underline-offset-4 hover:no-underline"
+          href={external ? block.href : `${localePath(locale, block.href)}/`}
+          {...(external
+            ? { target: '_blank', rel: 'noopener noreferrer' }
+            : {})}
+        >
+          {block.label}
+        </a>
+        .
+      </p>
+    );
+  }
+
   if (block.kind === 'text') {
     return <p className="leading-relaxed text-blue-primary/80">{block.text}</p>;
   }
@@ -130,6 +157,7 @@ export function LegalDocumentPage({
                     key={i}
                     block={block}
                     pending={c.pages.chrome.pending}
+                    locale={locale}
                   />
                 ))}
               </div>

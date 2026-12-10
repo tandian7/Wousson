@@ -1,4 +1,11 @@
-import { type LegalDocument, PUBLISHER } from '../legal';
+import {
+  type LegalDocument,
+  PADDLE_BUYER_TERMS,
+  PHONE_DISPLAY,
+  PUBLISHER,
+  REFUND_PATH,
+  UPDATED_BILLING,
+} from '../legal';
 
 /**
  * The legal documents, in English.
@@ -18,7 +25,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   {
     slug: 'mentions-legales',
     title: 'Legal notice',
-    updated: UPDATED,
+    updated: UPDATED_BILLING,
     intro:
       'This page identifies the publisher of the Wousson website and sets ' +
       'out the main information about the service.',
@@ -32,6 +39,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               { term: 'Name', value: 'Badiar Tech' },
               { term: 'Registered office', value: PUBLISHER_PLACE },
               { term: 'Email address', value: CONTACT },
+              { term: 'Phone and WhatsApp', value: PHONE_DISPLAY },
             ],
           },
           {
@@ -127,7 +135,9 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         blocks: [
           {
             kind: 'text',
-            text: `For any question about Wousson or Badiar Tech: ${CONTACT}`,
+            text:
+              `For any question about Wousson or Badiar Tech: ${CONTACT}, ` +
+              `or ${PHONE_DISPLAY} by phone or WhatsApp.`,
           },
         ],
       },
@@ -138,7 +148,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   {
     slug: 'confidentialite',
     title: 'Privacy policy',
-    updated: UPDATED,
+    updated: UPDATED_BILLING,
     intro:
       'Wousson only collects the information needed to create accounts, run ' +
       'the service and manage farms. This page explains what information is ' +
@@ -285,7 +295,25 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'authentication',
               'storage',
               'sending emails',
+              'subscription payments',
             ],
+          },
+          {
+            kind: 'text',
+            text:
+              'Subscriptions are paid to Paddle.com, the official reseller ' +
+              '(Merchant of Record) of Wousson. Paddle collects and ' +
+              'processes billing and payment data: name, email address, ' +
+              'country, billing address, VAT number where applicable and ' +
+              'payment method. Wousson never receives or stores any card ' +
+              'number. Paddle only sends us what is needed to follow the ' +
+              'subscription: its status, plan, dates and invoices.',
+          },
+          {
+            kind: 'link',
+            text: 'Paddle processes this data under its own policy:',
+            label: 'Paddle privacy policy',
+            href: 'https://www.paddle.com/legal/privacy',
           },
           {
             kind: 'text',
@@ -369,7 +397,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   {
     slug: 'conditions-generales',
     title: 'Terms of use',
-    updated: UPDATED,
+    updated: UPDATED_BILLING,
     intro:
       'These terms govern access to Wousson and the use of its features. ' +
       'They also set out the responsibilities of Badiar Tech and those of ' +
@@ -552,20 +580,55 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         ],
       },
       {
-        title: 'Subscription and payment',
+        title: 'Payment and invoicing',
         blocks: [
           {
             kind: 'text',
             text:
-              'Some Wousson features may be available as part of a paid ' +
-              'subscription.',
+              'Orders are processed by Paddle.com, the official reseller ' +
+              '(Merchant of Record) of Wousson. Paddle collects payment, ' +
+              'issues invoices, calculates and remits VAT, and handles ' +
+              'refunds. Customer service for payments is provided by ' +
+              `Paddle; for any other question, write to ${CONTACT}.`,
           },
           {
-            kind: 'text',
-            text:
-              'When the service is paid for, the prices, duration and ' +
-              'payment terms are shown before subscribing. Access to some ' +
-              'features may depend on the plan subscribed to.',
+            kind: 'link',
+            text: 'The purchase is also subject to Paddle’s terms:',
+            label: 'Paddle checkout buyer terms',
+            href: PADDLE_BUYER_TERMS,
+          },
+        ],
+      },
+      {
+        title: 'Prices, trial and renewal',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Monthly plan: €22 excl. VAT per month.',
+              'Annual plan: €220 excl. VAT per year, two months free.',
+              'Applicable VAT is calculated according to the customer’s ' +
+                'country at the time of payment.',
+              'Every organisation that creates its account gets a ' +
+                'fourteen-day free trial, with no card. When the trial ends, ' +
+                'data entry is suspended until a subscription is taken out; ' +
+                'the data stays readable.',
+              'The subscription has no commitment. It renews automatically ' +
+                'at the end of each period, monthly or annual, by charging ' +
+                'the saved payment method.',
+              'The subscription can be cancelled at any time from the ' +
+                'customer area. Cancellation takes effect at the end of the ' +
+                'current period, already paid.',
+              'If a payment fails, full access is kept for seven days; ' +
+                'after that, the data stays readable but data entry is ' +
+                'suspended until payment.',
+            ],
+          },
+          {
+            kind: 'link',
+            text: 'Refund conditions are set out in our',
+            label: 'refund policy',
+            href: REFUND_PATH,
           },
         ],
       },
@@ -705,6 +768,91 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             text:
               'For any question about these terms: Badiar Tech, Koundara, ' +
               `Republic of Guinea, ${CONTACT}`,
+          },
+        ],
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------
+  {
+    slug: 'remboursement',
+    title: 'Refund policy',
+    updated: UPDATED_BILLING,
+    intro:
+      'This page explains when and how a Wousson subscription payment can ' +
+      'be refunded.',
+    articles: [
+      {
+        title: 'Who refunds',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Wousson subscriptions are sold by Paddle.com, the official ' +
+              'reseller (Merchant of Record). Refunds are processed by ' +
+              'Paddle, to the payment method used for the purchase.',
+          },
+        ],
+      },
+      {
+        title: 'Right of withdrawal',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'If you are a consumer, you have fourteen days from the ' +
+              'subscription to withdraw, without giving any reason.',
+          },
+        ],
+      },
+      {
+        title: 'Refund within fourteen days',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Any customer can ask for a payment to be refunded within ' +
+              `fourteen days of it. Write to ${CONTACT}, stating the ` +
+              'organisation and the payment date. The refund is made by ' +
+              'Paddle to the original payment method; how long it takes to ' +
+              'appear depends on your bank.',
+          },
+        ],
+      },
+      {
+        title: 'After fourteen days',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'After that period, a payment is no longer refunded. You can ' +
+              'cancel at any time from the customer area: cancellation ' +
+              'takes effect at the end of the current period, and no ' +
+              'prorated refund is given for the remaining period.',
+          },
+          {
+            kind: 'text',
+            text:
+              'After cancellation, your data stays readable; only data ' +
+              'entry is suspended.',
+          },
+        ],
+      },
+      {
+        title: 'Contact',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              `For any refund request: ${CONTACT}, or ${PHONE_DISPLAY} by ` +
+              'phone or WhatsApp.',
+          },
+          {
+            kind: 'link',
+            text: 'See also the',
+            label: 'Paddle checkout buyer terms',
+            href: PADDLE_BUYER_TERMS,
           },
         ],
       },

@@ -23,7 +23,17 @@ export type LegalItem = {
 export type LegalBlock =
   | { readonly kind: 'text'; readonly text: string }
   | { readonly kind: 'list'; readonly items: readonly string[] }
-  | { readonly kind: 'facts'; readonly items: readonly LegalItem[] };
+  | { readonly kind: 'facts'; readonly items: readonly LegalItem[] }
+  /**
+   * Une phrase suivie d’un lien. `href` commence par `/` pour une page
+   * du site (la langue s’y ajoute), par `https://` pour un site tiers.
+   */
+  | {
+      readonly kind: 'link';
+      readonly text: string;
+      readonly label: string;
+      readonly href: string;
+    };
 
 export type LegalArticle = {
   readonly title: string;
@@ -40,14 +50,22 @@ export type LegalDocument = {
 };
 
 const UPDATED = '2026-08-31';
+/** Date des textes revus pour le paiement par Paddle (ADR-054). */
+export const UPDATED_BILLING = '2026-12-10';
 const CONTACT = 'contact@wousson.com';
+/** Téléphone et WhatsApp de l’éditeur, tel qu’il se lit. */
+export const PHONE_DISPLAY = '+33 7 53 03 94 97';
+/** Conditions d’achat de Paddle, revendeur des abonnements. */
+export const PADDLE_BUYER_TERMS =
+  'https://www.paddle.com/legal/checkout-buyer-terms';
+export const REFUND_PATH = '/informations-legales/remboursement';
 
 export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   // -------------------------------------------------------------------
   {
     slug: 'mentions-legales',
     title: 'Mentions légales',
-    updated: UPDATED,
+    updated: UPDATED_BILLING,
     intro:
       'Cette page identifie l’éditeur du site Wousson et présente les ' +
       'principales informations relatives au service.',
@@ -61,6 +79,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               { term: 'Dénomination', value: 'Badiar Tech' },
               { term: 'Siège', value: 'Koundara, République de Guinée' },
               { term: 'Adresse électronique', value: CONTACT },
+              { term: 'Téléphone et WhatsApp', value: PHONE_DISPLAY },
             ],
           },
           {
@@ -162,7 +181,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'text',
             text:
               'Pour toute question concernant Wousson ou Badiar Tech : ' +
-              `${CONTACT}`,
+              `${CONTACT}, ou ${PHONE_DISPLAY} par téléphone ou WhatsApp.`,
           },
         ],
       },
@@ -173,7 +192,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   {
     slug: 'confidentialite',
     title: 'Politique de confidentialité',
-    updated: UPDATED,
+    updated: UPDATED_BILLING,
     intro:
       'Wousson collecte uniquement les informations nécessaires à la ' +
       'création des comptes, au fonctionnement du service et à la gestion ' +
@@ -329,7 +348,26 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'l’authentification',
               'le stockage',
               'l’envoi de courriels',
+              'le paiement des abonnements',
             ],
+          },
+          {
+            kind: 'text',
+            text:
+              'Les abonnements sont payés auprès de Paddle.com, revendeur ' +
+              'officiel (Merchant of Record) de Wousson. Paddle collecte et ' +
+              'traite les données de facturation et de paiement : nom, ' +
+              'adresse électronique, pays, adresse de facturation, numéro ' +
+              'de TVA le cas échéant et moyen de paiement. Wousson ne ' +
+              'reçoit ni ne stocke aucun numéro de carte bancaire. Paddle ' +
+              'nous transmet uniquement ce qui sert à suivre l’abonnement : ' +
+              'son état, sa formule, ses dates et ses factures.',
+          },
+          {
+            kind: 'link',
+            text: 'Paddle traite ces données selon sa propre politique :',
+            label: 'politique de confidentialité de Paddle',
+            href: 'https://www.paddle.com/legal/privacy',
           },
           {
             kind: 'text',
@@ -417,7 +455,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   {
     slug: 'conditions-generales',
     title: 'Conditions générales d’utilisation',
-    updated: UPDATED,
+    updated: UPDATED_BILLING,
     intro:
       'Ces conditions encadrent l’accès à Wousson et l’utilisation de ses ' +
       'fonctionnalités. Elles précisent également les responsabilités de ' +
@@ -612,21 +650,58 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
         ],
       },
       {
-        title: 'Abonnement et paiement',
+        title: 'Paiement et facturation',
         blocks: [
           {
             kind: 'text',
             text:
-              'Certaines fonctionnalités de Wousson peuvent être ' +
-              'accessibles dans le cadre d’un abonnement payant.',
+              'Les commandes sont traitées par Paddle.com, revendeur ' +
+              'officiel (Merchant of Record) de Wousson. Paddle encaisse le ' +
+              'paiement, émet les factures, calcule et reverse la TVA, et ' +
+              'traite les remboursements. Le service client lié au paiement ' +
+              'relève de Paddle ; pour toute autre question, écrivez à ' +
+              `${CONTACT}.`,
           },
           {
-            kind: 'text',
-            text:
-              'Lorsque le service est payant, les tarifs, la durée et les ' +
-              'modalités de paiement sont indiqués avant la souscription. ' +
-              'L’accès à certaines fonctionnalités peut dépendre de l’offre ' +
-              'souscrite.',
+            kind: 'link',
+            text: 'L’achat est également soumis aux conditions de Paddle :',
+            label: 'conditions d’achat de Paddle',
+            href: PADDLE_BUYER_TERMS,
+          },
+        ],
+      },
+      {
+        title: 'Tarifs, essai et renouvellement',
+        blocks: [
+          {
+            kind: 'list',
+            items: [
+              'Formule mensuelle : 22 € HT par mois.',
+              'Formule annuelle : 220 € HT par an, soit deux mois offerts.',
+              'La TVA applicable est calculée selon le pays du client au ' +
+                'moment du paiement.',
+              'Toute organisation qui crée son compte bénéficie de quatorze ' +
+                'jours d’essai gratuit, sans carte bancaire. À la fin de ' +
+                'l’essai, la saisie est suspendue tant qu’aucun abonnement ' +
+                'n’est souscrit ; les données restent consultables.',
+              'L’abonnement est sans engagement. Il se renouvelle ' +
+                'automatiquement à la fin de chaque période, mensuelle ou ' +
+                'annuelle, par prélèvement sur le moyen de paiement ' +
+                'enregistré.',
+              'L’abonnement se résilie à tout moment depuis l’espace client. ' +
+                'La résiliation prend effet à la fin de la période en cours, ' +
+                'déjà payée.',
+              'En cas d’échec de paiement, l’accès complet est maintenu ' +
+                'pendant sept jours ; au-delà, les données restent ' +
+                'consultables mais la saisie est suspendue jusqu’au ' +
+                'règlement.',
+            ],
+          },
+          {
+            kind: 'link',
+            text: 'Les conditions de remboursement sont précisées dans notre',
+            label: 'politique de remboursement',
+            href: REFUND_PATH,
           },
         ],
       },
@@ -769,6 +844,95 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             text:
               'Pour toute question relative aux présentes conditions : ' +
               `Badiar Tech, Koundara, République de Guinée, ${CONTACT}`,
+          },
+        ],
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------------
+  {
+    slug: 'remboursement',
+    title: 'Politique de remboursement',
+    updated: UPDATED_BILLING,
+    intro:
+      'Cette page explique quand et comment un paiement d’abonnement ' +
+      'Wousson peut être remboursé.',
+    articles: [
+      {
+        title: 'Qui rembourse',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Les abonnements Wousson sont vendus par Paddle.com, revendeur ' +
+              'officiel (Merchant of Record). Les remboursements sont ' +
+              'traités par Paddle, sur le moyen de paiement utilisé lors de ' +
+              'l’achat.',
+          },
+        ],
+      },
+      {
+        title: 'Droit de rétractation',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Si vous êtes un consommateur, vous disposez d’un délai de ' +
+              'quatorze jours à compter de la souscription pour vous ' +
+              'rétracter, sans avoir à vous justifier.',
+          },
+        ],
+      },
+      {
+        title: 'Remboursement dans les quatorze jours',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Tout client peut demander le remboursement d’un paiement ' +
+              'dans les quatorze jours qui le suivent. Écrivez à ' +
+              `${CONTACT} en indiquant l’organisation concernée et la date ` +
+              'du paiement. Le remboursement est effectué par Paddle sur le ' +
+              'moyen de paiement d’origine ; le délai d’apparition sur votre ' +
+              'compte dépend de votre banque.',
+          },
+        ],
+      },
+      {
+        title: 'Après quatorze jours',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Passé ce délai, un paiement n’est plus remboursé. Vous pouvez ' +
+              'résilier à tout moment depuis l’espace client : la ' +
+              'résiliation prend effet à la fin de la période en cours, et ' +
+              'aucun remboursement au prorata n’est accordé pour la période ' +
+              'restante.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Après la résiliation, vos données restent consultables ; ' +
+              'seule la saisie est suspendue.',
+          },
+        ],
+      },
+      {
+        title: 'Contact',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              `Pour toute demande de remboursement : ${CONTACT}, ou ` +
+              `${PHONE_DISPLAY} par téléphone ou WhatsApp.`,
+          },
+          {
+            kind: 'link',
+            text: 'Voir aussi les',
+            label: 'conditions d’achat de Paddle',
+            href: PADDLE_BUYER_TERMS,
           },
         ],
       },
@@ -1026,13 +1190,11 @@ export const PUBLISHER = {
   place: 'Koundara, République de Guinée',
   email: CONTACT,
   /**
-   * Le canal par lequel un abonnement se règle tant que le paiement en
-   * ligne est suspendu. Format international : `wa.me` refuse un numéro
-   * national, et le client qui paie depuis l’Europe compose autrement que
-   * celui qui appelle de Guinée.
+   * Téléphone et WhatsApp de l’éditeur. Format international : `wa.me` et
+   * `tel:` refusent un numéro national.
    */
-  whatsapp: '+33766633623',
+  whatsapp: '+33753039497',
 } as const;
 
-/** Le numéro WhatsApp tel qu’il se lit, espacé par paires. */
-export const WHATSAPP_DISPLAY = '+33 7 66 63 36 23';
+/** Le numéro tel qu’il se lit, espacé par paires. */
+export const WHATSAPP_DISPLAY = PHONE_DISPLAY;

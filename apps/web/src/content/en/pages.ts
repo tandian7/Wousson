@@ -26,13 +26,14 @@ export const PAGES: PageTexts = {
     meta: {
       title: 'Wousson: management software for laying hen farms',
       description:
-        'Run your laying hen farm: flock, laying, stock, expenses, sales ' +
-        'and margins in one place.',
+        'Wousson is online software to manage a laying hen farm: flock, ' +
+        'laying, stock, expenses, sales and margins in one place.',
     },
     heroTitle: 'Run your poultry farm. Master your numbers at last.',
     heroLead:
-      'Laying, stock, expenses and sales in one place. Your team records ' +
-      'in the field, you see what each farm produces and earns.',
+      'Wousson is online software to manage your laying hen farm: laying, ' +
+      'stock, expenses and sales in one place. Your team records in the ' +
+      'field, you see what each farm produces and earns.',
     seeFeatures: 'See the features',
     problemTitle: 'The farm runs, its numbers far less so',
     problemLead:
@@ -205,7 +206,7 @@ export const PAGES: PageTexts = {
     title: 'Contact us',
     lead: 'Someone from the team answers you.',
     whatsappTitle: 'WhatsApp',
-    whatsappBody: 'The fastest way, subscription included.',
+    whatsappBody: 'The quickest way to ask a question.',
     emailTitle: 'Email',
     emailBody: 'For a document or a written request.',
     usersTitle: 'You already use Wousson',
@@ -216,31 +217,49 @@ export const PAGES: PageTexts = {
     meta: {
       title: 'Pricing',
       description:
-        'One Wousson subscription, everything included, with a fourteen-day ' +
-        'trial and no card required.',
+        'Wousson monthly at €22 excl. VAT or yearly at €220 excl. VAT, ' +
+        'everything included, with a fourteen-day free trial and no card. ' +
+        'Payment secured by Paddle.',
     },
     title: 'Pricing',
-    lead: 'One subscription, everything included.',
-    planName: 'Wousson',
+    lead:
+      'Online software to manage your laying hen farm. Two plans, the same ' +
+      'features.',
+    monthlyName: 'Monthly',
     perMonth: 'excl. VAT, per month',
-    includedTitle: 'What the subscription includes',
+    monthlyNote: 'That is €26.40 incl. VAT per month for a customer in France.',
+    yearlyName: 'Yearly',
+    perYear: 'excl. VAT, per year',
+    yearlyNote: 'Two months free compared with the monthly plan.',
+    vatNote:
+      'Applicable VAT is calculated according to the customer’s country at ' +
+      'the time of payment.',
+    includedTitle: 'What both plans include',
     included: [
-      'Every feature',
+      'Daily laying records',
+      'Feed stock and consumption',
+      'Expenses and sales',
+      'Margins and production cost',
       'As many farms and members as you need',
+      'Data entry by WhatsApp',
+      'PDF export',
       'Phone, tablet and computer',
-      'The user guide and the help centre',
     ],
-    trialTitle: 'The trial',
+    trialTitle: 'Fourteen-day trial',
     trialBody: (days) =>
-      `${days} days to record your collections and see your first ` +
-      'indicators. No card is required.',
-    paymentTitle: 'Payment',
+      `${days}-day free trial, no card required, to record your ` +
+      'collections and see your first indicators. No commitment.',
+    paymentTitle: 'Payment secured by Paddle',
     paymentBody:
-      'By mobile money or bank transfer. At the end of the trial, message ' +
-      'us on WhatsApp: the subscription is extended as soon as payment ' +
-      'arrives.',
-    endTitle: 'If you do not pay',
+      'Card payment is processed by Paddle, the official reseller of ' +
+      'Wousson, which issues the invoice and applies VAT. The subscription ' +
+      'renews automatically and can be cancelled at any time from the ' +
+      'customer area.',
+    endTitle: 'Without a subscription',
     endBody: 'Your data stays readable. Only data entry stops, until payment.',
+    refundText: 'Refunds are possible within fourteen days:',
+    refundLink: 'refund policy',
+    termsLink: 'terms and conditions',
     cta: 'Start the trial',
     demo: 'Try the demo',
   },

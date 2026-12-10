@@ -372,9 +372,11 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         answer: [
           'Paramètres, rubrique Facturation : la période en cours et l’état ' +
             'du compte y sont lisibles.',
-          'Le règlement se fait directement avec Wousson : écrivez-nous sur ' +
-            'WhatsApp, nous vous indiquons comment payer. La période est ' +
-            'prolongée dès réception du paiement.',
+          'Le paiement se fait par carte, de façon sécurisée par Paddle, ' +
+            'revendeur officiel de Wousson. L’abonnement se renouvelle ' +
+            'automatiquement et se résilie à tout moment depuis l’espace ' +
+            'client ; la période est prolongée dès que le paiement est ' +
+            'confirmé.',
         ],
       },
       {

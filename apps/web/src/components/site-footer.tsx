@@ -2,11 +2,11 @@ import Link from 'next/link';
 
 import { LanguageSwitch } from '@/components/language-switch';
 import { content, languageNames } from '@/content';
-import { PUBLISHER } from '@/content/legal';
+import { PUBLISHER, WHATSAPP_DISPLAY } from '@/content/legal';
 import { SITE_NAME } from '@/content/site';
 import { type Locale, localePath } from '@/i18n/locale';
 
-/** Pied de page : la marque et WhatsApp, puis le plan du site. */
+/** Pied de page : la marque et les contacts, puis le plan du site. */
 export function SiteFooter({ locale }: { locale: Locale }) {
   const year = new Date().getFullYear();
   const c = content(locale);
@@ -30,6 +30,22 @@ export function SiteFooter({ locale }: { locale: Locale }) {
                   className="text-blue-primary underline underline-offset-4 hover:no-underline"
                 >
                   {t.footerWhatsapp}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${PUBLISHER.email}`}
+                  className="text-blue-primary underline underline-offset-4 hover:no-underline"
+                >
+                  {PUBLISHER.email}
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`tel:${PUBLISHER.whatsapp}`}
+                  className="text-blue-primary underline underline-offset-4 hover:no-underline"
+                >
+                  {WHATSAPP_DISPLAY}
                 </a>
               </li>
             </ul>

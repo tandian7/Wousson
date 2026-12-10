@@ -82,8 +82,13 @@ export type PageTexts = {
     readonly meta: Meta;
     readonly title: string;
     readonly lead: string;
-    readonly planName: string;
+    readonly monthlyName: string;
     readonly perMonth: string;
+    readonly monthlyNote: string;
+    readonly yearlyName: string;
+    readonly perYear: string;
+    readonly yearlyNote: string;
+    readonly vatNote: string;
     readonly includedTitle: string;
     readonly included: readonly string[];
     readonly trialTitle: string;
@@ -92,6 +97,9 @@ export type PageTexts = {
     readonly paymentBody: string;
     readonly endTitle: string;
     readonly endBody: string;
+    readonly refundText: string;
+    readonly refundLink: string;
+    readonly termsLink: string;
     readonly cta: string;
     readonly demo: string;
   };
@@ -171,14 +179,16 @@ export const PAGES: PageTexts = {
     meta: {
       title: 'Wousson : gestion de fermes avicoles pondeuses',
       description:
-        'Pilotez votre ferme de pondeuses : cheptel, ponte, stocks, ' +
-        'dépenses, ventes et marges au même endroit.',
+        'Wousson est un logiciel en ligne pour gérer un élevage de poules ' +
+        'pondeuses : cheptel, ponte, stocks, dépenses, ventes et marges au ' +
+        'même endroit.',
     },
     heroTitle: 'Pilotez votre ferme avicole. Maîtrisez enfin vos chiffres.',
     heroLead:
-      'La ponte, les stocks, les dépenses et les ventes au même endroit. ' +
-      'Votre équipe saisit sur le terrain, vous voyez ce que chaque ferme ' +
-      'produit et rapporte.',
+      'Wousson est un logiciel en ligne pour gérer votre élevage de poules ' +
+      'pondeuses : la ponte, les stocks, les dépenses et les ventes au même ' +
+      'endroit. Votre équipe saisit sur le terrain, vous voyez ce que ' +
+      'chaque ferme produit et rapporte.',
     seeFeatures: 'Voir les fonctionnalités',
     problemTitle: 'La ferme tourne, ses chiffres beaucoup moins',
     problemLead:
@@ -360,7 +370,7 @@ export const PAGES: PageTexts = {
     title: 'Nous contacter',
     lead: 'Une personne de l’équipe vous répond.',
     whatsappTitle: 'WhatsApp',
-    whatsappBody: 'Le plus rapide, abonnement compris.',
+    whatsappBody: 'Le plus rapide pour une question.',
     emailTitle: 'Courriel',
     emailBody: 'Pour un document ou une demande écrite.',
     usersTitle: 'Vous utilisez déjà Wousson',
@@ -371,32 +381,51 @@ export const PAGES: PageTexts = {
     meta: {
       title: 'Tarifs',
       description:
-        'Un seul abonnement Wousson, tout compris, avec quatorze jours ' +
-        'd’essai sans carte bancaire.',
+        'Wousson en formule mensuelle à 22 € HT ou annuelle à 220 € HT, ' +
+        'tout compris, avec quatorze jours d’essai gratuit sans carte ' +
+        'bancaire. Paiement sécurisé par Paddle.',
     },
     title: 'Tarifs',
-    lead: 'Un seul abonnement, tout compris.',
-    planName: 'Wousson',
+    lead:
+      'Un logiciel en ligne pour gérer votre élevage de poules pondeuses. ' +
+      'Deux formules, les mêmes fonctionnalités.',
+    monthlyName: 'Mensuel',
     perMonth: 'HT par mois',
-    includedTitle: 'Ce que l’abonnement comprend',
+    monthlyNote: 'Soit 26,40 € TTC par mois pour un client en France.',
+    yearlyName: 'Annuel',
+    perYear: 'HT par an',
+    yearlyNote: 'Soit deux mois offerts par rapport à la formule mensuelle.',
+    vatNote:
+      'La TVA applicable est calculée selon le pays du client au moment du ' +
+      'paiement.',
+    includedTitle: 'Ce que comprennent les deux formules',
     included: [
-      'Toutes les fonctionnalités',
+      'La saisie de la ponte, chaque jour',
+      'Le stock et la consommation d’aliment',
+      'Les dépenses et les ventes',
+      'Les marges et le coût de production',
       'Autant de fermes et de membres que nécessaire',
+      'La saisie par WhatsApp',
+      'L’export en PDF',
       'Le téléphone, la tablette et l’ordinateur',
-      'Le guide et le centre d’aide',
     ],
-    trialTitle: 'L’essai',
+    trialTitle: 'Quatorze jours d’essai',
     trialBody: (days) =>
-      `${days} jours pour saisir vos collectes et voir vos premiers ` +
-      'indicateurs. Aucune carte bancaire n’est demandée.',
-    paymentTitle: 'Le règlement',
+      `${days} jours d’essai gratuit, sans carte bancaire, pour saisir vos ` +
+      'collectes et voir vos premiers indicateurs. Sans engagement.',
+    paymentTitle: 'Paiement sécurisé par Paddle',
     paymentBody:
-      'Par mobile money ou par virement. À la fin de l’essai, écrivez-nous ' +
-      'sur WhatsApp : l’abonnement est prolongé dès réception du règlement.',
-    endTitle: 'Si vous ne réglez pas',
+      'Le paiement par carte est traité par Paddle, revendeur officiel de ' +
+      'Wousson, qui émet la facture et applique la TVA. L’abonnement se ' +
+      'renouvelle automatiquement et se résilie à tout moment depuis ' +
+      'l’espace client.',
+    endTitle: 'Sans abonnement',
     endBody:
-      'Vos données restent consultables. Seule la saisie s’arrête, ' +
-      'jusqu’au règlement.',
+      'Vos données restent consultables. Seule la saisie s’arrête, jusqu’au ' +
+      'paiement.',
+    refundText: 'Remboursement possible dans les quatorze jours :',
+    refundLink: 'politique de remboursement',
+    termsLink: 'conditions générales',
     cta: 'Commencer l’essai',
     demo: 'Tester la démo',
   },

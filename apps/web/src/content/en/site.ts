@@ -72,6 +72,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
         href: '/informations-legales/conditions-generales',
         label: 'Terms of use',
       },
+      { href: '/informations-legales/remboursement', label: 'Refunds' },
       { href: '/informations-legales/cookies', label: 'Cookies' },
       {
         href: '/informations-legales/suppression-de-compte',
