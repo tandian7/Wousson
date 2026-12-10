@@ -83,9 +83,9 @@ vers une `success_url` : le client peut l'ouvrir lui-même.
 `greatest(now(), current_period_end)` — payer en avance ne perd pas les
 jours restants, payer en retard ne les rattrape pas.
 
-Quand le fournisseur pilote l'abonnement (Stripe, ADR-038), la fin de
-période est celle de la **facture payée**, jamais celle que l'abonnement
-affiche : Stripe avance la sienne même quand le prélèvement échoue.
+Quand le fournisseur pilote l'abonnement (Paddle, ADR-054), la fin de
+période est celle de la **transaction terminée**, jamais celle que
+l'abonnement affiche.
 
 ## Paiements
 
@@ -162,34 +162,30 @@ Ce n'est pas une précaution théorique côté abonnement : **ni Stripe ni PayPa
 ne facturent en GNF.** PayPal ne connaît pas la devise, et Stripe ne
 l'accepte que d'un compte hors zone.
 
-### Stripe pilote le cycle
+### Paddle, marchand de référence
 
-[ADR-038](architecture/ADR-038-stripe-pilote-le-cycle.md). Stripe prélève
-chaque mois, relance et résilie ; la base décide de ce que l'organisation
-peut écrire.
+[ADR-054](architecture/ADR-054-paddle-marchand-de-reference.md), qui remplace
+l'ADR-038. Paddle est *Merchant of Record* : il encaisse, facture, gère la
+TVA, prélève, relance et rembourse. Paiement par carte uniquement, formules
+mensuelle et annuelle en euros ; les montants vivent chez Paddle et dans
+`plan_prices`.
 
-| Événement Stripe | Relu chez Stripe | Fonction appelée |
-| --- | --- | --- |
-| `checkout.session.completed` | l'abonnement | `sync_provider_subscription`, qui relie l'abonnement à l'organisation |
-| `invoice.paid`, facture de création | la facture | `settle_subscription_payment`, par la référence `WSN-` |
-| `invoice.paid`, renouvellement | la facture | `record_provider_renewal`, par l'abonnement |
-| `invoice.paid` à zéro (essai reporté) | l'abonnement | `sync_provider_subscription` |
-| `invoice.payment_failed`, `customer.subscription.*` | l'abonnement | `sync_provider_subscription` |
-| `charge.refunded` | le paiement, puis sa facture | `refund_subscription_payment` |
-| `checkout.session.expired` | rien | `fail_subscription_payment` |
-
-* **Sept jours de grâce** (`app.provider_grace()`) : un abonnement piloté
-  reste ouvert sept jours après son échéance, impayé compris. Un abonnement
-  manuel suspend comme avant.
-* **Un seul abonnement à la fois** : `start_subscription_checkout` refuse
-  une intention tant qu'un abonnement du même fournisseur court.
-* **Résilier** se fait dans le portail client (`billing-portal`) ;
-  `request_subscription_cancellation` refuse un abonnement piloté.
-* **Les prix sont hors taxe.** Stripe Tax ajoute la TVA due ; le montant
-  encaissé, TTC, est donc supérieur ou égal au tarif.
-* **Chaque tarif a son prix Stripe**, retrouvé par sa clé
-  `<plan>_<intervalle>_<devise>`. Un écart de montant entre Stripe et
-  `plan_prices` refuse la page de paiement.
+* **Checkout** : transaction créée côté serveur, Paddle.js en superposition
+  sur le Web, navigateur sur Android et iOS. L'organisation voyage dans
+  `customData`.
+* **Webhook `paddle-webhook`** : `--no-verify-jwt`, en-tête `Paddle-Signature`
+  (HMAC SHA-256, horodatage contrôlé), 401 sinon ; idempotence par
+  `event_id` ; seule `transaction.completed` avance la période.
+* **Statuts** : `active` et `trialing` tels quels, `past_due` avec sept jours
+  de grâce, `paused` vers `expired`, `canceled` vers `cancelled`.
+* **Accès** : `has_active_access(org_id)` est la seule source de vérité.
+  Sans accès : lecture seule, consultation et export possibles, rien de
+  supprimé. L'application et `whatsapp-webhook` passent par la même garde.
+* **Portail** : `billing-portal` renvoie le portail client Paddle (carte,
+  résiliation, factures).
+* **Prix hors taxe** ; la TVA est celle de Paddle.
+* Stripe, PayPal et Orange Money sortent après confirmation, par une
+  migration et un nettoyage séparés.
 
 ### L'offre a deux prix, parce qu'elle a deux publics
 

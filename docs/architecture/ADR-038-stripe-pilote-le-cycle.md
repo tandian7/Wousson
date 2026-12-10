@@ -1,6 +1,8 @@
 # ADR-038 : Stripe pilote le cycle, la base décide de l’accès
 
-**Statut** : acceptée
+> **Remplacée par l’[ADR-054](ADR-054-paddle-marchand-de-reference.md).** Paddle succède à Stripe ; le corps ci-dessous est conservé pour mémoire.
+
+**Statut** : remplacée par ADR-054
 **Date** : 2026-10-18
 **Complète** : [ADR-018](ADR-018-reglement-d-abonnement.md), [ADR-019](ADR-019-fournisseurs-de-paiement-interchangeables.md)
 

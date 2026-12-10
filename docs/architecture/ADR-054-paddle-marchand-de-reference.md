@@ -1,0 +1,187 @@
+# ADR-054 : Paddle, marchand de référence
+
+**Statut** : acceptée
+**Date** : 2026-12-10
+**Remplace** : [ADR-038](ADR-038-stripe-pilote-le-cycle.md)
+**Amende** : [ADR-018](ADR-018-reglement-d-abonnement.md), [ADR-019](ADR-019-fournisseurs-de-paiement-interchangeables.md)
+**Liée à** : [ADR-023](ADR-023-inscription-en-libre-service.md), [ADR-052](ADR-052-saisir-par-whatsapp.md)
+
+## Contexte
+
+L’ADR-038 confiait le cycle de l’abonnement à Stripe. Stripe est resté
+bloqué faute d’entreprise immatriculée : le compte ne s’ouvre pas, et
+Wousson aurait dû, une fois ouvert, déclarer et reverser lui-même la TVA
+de chaque pays où il vend.
+
+À ce jour, **aucun client n’a payé** : cinq organisations sont en essai,
+fournisseur `manual`, et aucun règlement n’a été encaissé. Changer de
+fournisseur ne migre donc aucun abonné ni aucun mandat de prélèvement.
+
+Paddle Billing est un *Merchant of Record* : il vend à la place de
+Wousson, encaisse, émet la facture, calcule et reverse la TVA, prélève
+chaque échéance, relance les échecs et rembourse. Wousson ne reçoit que
+son versement.
+
+## Décision
+
+**Paddle est l’unique moyen de paiement, par carte. Il encaisse, facture,
+relance et rembourse ; seul un webhook signé avance l’abonnement, et la
+base seule décide de ce que l’organisation peut écrire.**
+
+### Ce qui change, ce qui ne change pas
+
+* L’ADR-038 est remplacée : Stripe sort.
+* L’ADR-018 tient : le client ne prolonge rien lui-même, seul un
+  webhook signé avance la période.
+* L’ADR-019 tient : Paddle entre par un adaptateur `paddle.ts` et une
+  ligne dans `payment_providers`. **Le cœur ne nomme toujours aucun
+  fournisseur.** Stripe, PayPal et Orange Money sortent, en deux temps
+  (voir Nettoyage).
+* Sont réutilisés tels quels : `subscriptions`, `subscription_events`
+  (l’index `(provider, provider_event_id)` porte l’`event_id` Paddle),
+  `subscription_payments`, et les fonctions neutres
+  `settle_subscription_payment`, `fail_subscription_payment` et
+  `sync_provider_subscription`.
+
+### Formules et prix
+
+Deux formules : **mensuelle** et **annuelle**, cette dernière avec
+remise. Les prix sont en euros. Les montants vivent dans Paddle et dans
+`plan_prices`, jamais dans le code : le mensuel reste à 22 € HT, l’annuel
+sera fixé à la création des prix. Comme avant, l’adaptateur refuse
+d’ouvrir un paiement si le montant de Paddle diffère de `plan_prices`.
+Le client n’envoie ni montant ni devise.
+
+### Paiement
+
+Paddle.js ouvre le paiement en **superposition, sur le Web seulement**.
+Sur Android et iOS, le bouton ouvre le paiement dans le navigateur : ni
+carte saisie dans l’application, ni système de paiement des magasins
+contourné par un lien déguisé (règle de l’ADR-038, conservée).
+
+La transaction est **créée côté serveur** par `payments-checkout`.
+L’organisation voyage dans `customData`, l’adresse e-mail du responsable
+est préremplie. Le client token Paddle, les identifiants de prix et les
+clés viennent des variables d’environnement ou des secrets Supabase,
+d’abord en bac à sable, en production après confirmation. Aucune donnée
+de carte ne transite par Wousson.
+
+### Webhook `paddle-webhook`
+
+Déployé avec `--no-verify-jwt`, puisque Paddle n’a pas de jeton Supabase.
+Son authentification est la signature :
+
+* l’en-tête `Paddle-Signature` porte `ts;h1` ; `h1` est le HMAC SHA-256
+  de `ts:corps` avec `PADDLE_WEBHOOK_SECRET`, comparé en temps constant ;
+* l’horodatage est contrôlé : un message trop ancien ou du futur est
+  refusé, contre le rejeu ;
+* tout le reste reçoit **401** ; un secret absent reçoit 503 ;
+* **200 rapide** : l’événement est journalisé par `event_id`, l’index
+  unique arrête le doublon, un refus métier répond tout de même 200 ;
+* les journaux ne contiennent ni e-mail ni identifiant complet.
+
+Événements traités : `subscription.created`, `subscription.updated`,
+`subscription.activated`, `subscription.past_due`, `subscription.paused`,
+`subscription.canceled`, `transaction.completed`. Comme dans l’ADR-038,
+le message n’est qu’un signal : le webhook **relit** l’abonnement ou la
+transaction chez Paddle avant d’écrire. Deux événements arrivés à
+l’envers écrivent le même état.
+
+### Correspondance des statuts
+
+Aucune valeur nouvelle dans l’énumération : les cinq existantes suffisent.
+
+| Paddle | Wousson | Raison |
+| --- | --- | --- |
+| `trialing` | `trialing` | Wousson n’ouvre pas d’essai chez Paddle (voir Essais) ; la valeur est reprise si elle arrive |
+| `active` | `active` | |
+| `past_due` | `past_due` | Paddle relance ; la grâce de sept jours s’applique |
+| `paused` | `expired` | Une pause est un choix, pas un impayé : aucune relance en cours, donc aucune grâce due. Lecture seule tout de suite ; la reprise revient par webhook en `active` |
+| `active` avec résiliation programmée | `active`, `cancel_at` à la fin de période payée | Le client a payé jusqu’à l’échéance : l’accès court jusque-là |
+| `canceled` | `cancelled` | L’abonnement est terminé (échéance atteinte ou résiliation immédiate) : lecture seule |
+
+Seule une transaction **terminée** (`transaction.completed`) avance
+`current_period_end`, à la fin de période que Paddle facture. La
+synchronisation de l’abonnement écrit statut, formule et résiliation,
+jamais la période : c’est la règle de l’ADR-038, conservée.
+
+### Accès : `has_active_access(org_id)`
+
+Une fonction **mince** au-dessus de `app.organization_write_locked`, sans
+recopier sa logique : `has_active_access(org)` vaut
+`not organization_write_locked(org)`. Elle est la seule source de vérité
+de l’accès.
+
+* **Accès complet** : abonnement `active` ou `trialing` dans sa période,
+  ou `past_due` dans les **sept jours de grâce**. La condition sur
+  `provider_subscription_id` disparaît : un seul fournisseur, une seule
+  règle.
+* **Sinon, lecture seule** : consultation et export restent possibles,
+  les saisies sont refusées par la garde existante
+  (`app.require_active_subscription`). **Rien n’est supprimé.**
+
+L’application et `whatsapp-webhook` passent déjà par cette garde ;
+`whatsapp-webhook` écrit sous RLS, au nom du membre, et reçoit donc le
+même refus. Le message de refus renvoie au **portail Paddle**, pour
+mettre à jour la carte ou se réabonner.
+
+### Portail
+
+`billing-portal` renvoie un lien du portail client Paddle, généré côté
+serveur, à usage court : changement de carte, résiliation, factures. La
+résiliation en base seule reste refusée pour un abonnement piloté.
+
+### Essais
+
+L’ADR-023 ne change pas : fournisseur `manual`, `trialing`, quatorze
+jours, sans carte. Le premier paiement convertit l’essai en abonnement
+Paddle.
+
+### Pages légales
+
+Avant toute vente, le site public porte : des CGU qui nomment
+**Paddle.com comme revendeur et Merchant of Record** (le service client
+lié au paiement et les remboursements relèvent de lui), une politique de
+remboursement, et une page de tarifs publique. **Les textes sont montrés
+à l’utilisateur avant publication.**
+
+### Nettoyage, en second temps
+
+Après confirmation expresse, et seulement une fois Paddle validé en
+production : suppression des fonctions `stripe-webhook`, `paypal-webhook`
+et `orange-money-webhook` et des adaptateurs correspondants ; colonnes
+devenues inutiles retirées par **une migration séparée** ; liste des
+secrets Stripe, PayPal et Orange Money remise à l’utilisateur, qui les
+supprime lui-même. Rien de cela n’est fait dans la même étape que
+l’arrivée de Paddle.
+
+## Conséquences
+
+* Wousson ne calcule, ne déclare ni ne reverse plus la TVA : Paddle la
+  porte, et les prix affichés suivent sa règle. La section « TVA » de
+  l’ADR-038 tombe.
+* Les remboursements se décident chez Paddle ; le webhook en reçoit le
+  résultat et le journal le garde.
+* Paddle prélève sa commission sur chaque vente : la marge de l’offre se
+  recalcule sur le versement net.
+* Le bac à sable et la production sont deux jeux de secrets distincts ;
+  le passage en production est un geste confirmé.
+* `payment_providers` ne porte plus qu’une ligne active ; PayPal et
+  Orange Money restent masqués jusqu’au nettoyage.
+
+## Vérifications
+
+* `has_active_access` : actif, essai, `past_due` à 6 et 8 jours,
+  `active` avec `cancel_at` futur, `cancelled`, `expired`, sans abonnement ;
+  cohérence avec `organization_write_locked` sur chaque cas.
+* Signature : valide, mauvais secret, corps modifié, horodatage périmé
+  ou futur, en-tête absent : 401 hors du cas valide.
+* Idempotence : un même `event_id` rejoué n’écrit rien de plus ; deux
+  événements arrivés à l’envers donnent le même état.
+* `paused` et `canceled` mènent en lecture seule ; une résiliation
+  programmée garde l’accès jusqu’à la fin de période payée.
+* WhatsApp refuse poliment une saisie en lecture seule et renvoie au
+  portail ; consultation et export restent ouverts.
+* Scénario en bac à sable, avec les cartes de test Paddle : abonnement,
+  passage à l’annuel, échec de paiement, grâce puis lecture seule,
+  réactivation, résiliation.

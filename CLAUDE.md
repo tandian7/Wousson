@@ -54,7 +54,7 @@ Une fonctionnalité n'est pas terminée tant que les points pertinents ne sont p
 * Frontend traité comme couche de sécurité ou comme source de vérité d'un abonnement.
 * Dupliquer une feature parce que la plateforme change.
 * Modifier une migration déjà appliquée en production (créer une nouvelle migration).
-* Coupler le cœur métier directement à Stripe.
+* Coupler le cœur métier directement à un fournisseur de paiement.
 * Valeurs visuelles codées en dur dans les pages.
 * `if (user.role == '...')` dispersé dans le code.
 
@@ -158,7 +158,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-035](docs/architecture/ADR-035-accueil-personnalisable.md) | Le responsable choisit les cartes de son accueil et leur ordre. Le choix vit dans son compte, pas sur l’appareil |
 | [ADR-036](docs/architecture/ADR-036-l-achat-d-aliment-entre-en-stock.md) | L’achat d’aliment entre en stock par sa dépense, dans une transaction. Un mouvement se corrige ou s’annule par un mouvement lié, jamais en s’effaçant |
 | [ADR-037](docs/architecture/ADR-037-un-arrivage-se-corrige-s-annule-s-efface.md) | Un arrivage se modifie, s’annule (barré, hors calculs) ou s’efface. La mise en place se modifie seulement. PostgreSQL refuse tout geste qui fait passer l’effectif sous zéro |
-| [ADR-038](docs/architecture/ADR-038-stripe-pilote-le-cycle.md) | Stripe prélève, relance et résilie ; seule une facture payée avance la période. Sept jours de grâce, résiliation par le portail, paiement sur le Web seulement |
+| ~~[ADR-038](docs/architecture/ADR-038-stripe-pilote-le-cycle.md)~~ | *Remplacée par l’ADR-054.* Stripe prélève, relance et résilie ; seule une facture payée avance la période. Sept jours de grâce, résiliation par le portail, paiement sur le Web seulement |
 | [ADR-039](docs/architecture/ADR-039-le-compte-se-supprime-depuis-l-application.md) | Un membre ferme son compte depuis l’application : le nom reste sur ses saisies, le reste part. Une organisation supprimée à la demande emporte ses comptes |
 | [ADR-040](docs/architecture/ADR-040-pilotage-de-la-plateforme.md) | L’administrateur Wousson ouvre sur un tableau de bord : clients, abonnements, ventes, usage. Des comptages et ses propres encaissements, jamais une valeur de ferme |
 | [ADR-041](docs/architecture/ADR-041-une-alerte-se-supprime.md) | Chaque membre supprime une alerte, lue ou non. La ligne reste en base, masquée, pour que le calcul suivant ne la reproduise pas |
@@ -173,6 +173,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-050](docs/architecture/ADR-050-la-relance-part-du-telephone.md) | Le message part du téléphone de l’utilisateur, composé par Wousson. Chaque relance ouverte laisse une trace ; le montant vient du serveur |
 | [ADR-052](docs/architecture/ADR-052-saisir-par-whatsapp.md) | Le membre relie son numéro par un code qu’il renvoie lui-même ; la conversation est guidée et confirmée ; la fonction Edge écrit au nom du membre, sous RLS |
 | [ADR-053](docs/architecture/ADR-053-un-oeuf-est-bon-ou-casse.md) | Un œuf ramassé est bon ou cassé : les œufs sales disparaissent. Retrait en deux migrations, la colonne tombe une fois la nouvelle version en ligne |
+| [ADR-054](docs/architecture/ADR-054-paddle-marchand-de-reference.md) | Paddle, Merchant of Record, seul moyen de paiement (cartes). Seul un webhook signé avance la période ; `has_active_access` est la seule source de vérité de l’accès. Stripe, PayPal et Orange Money sortent en deux temps |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
