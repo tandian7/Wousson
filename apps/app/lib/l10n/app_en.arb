@@ -1746,5 +1746,41 @@
   },
   "waLinkedHelp": "Write to Wousson on WhatsApp to record the collection, deaths or feed used. Every entry is confirmed before it is recorded.",
   "waUnlink": "Unlink this number",
-  "waFailed": "The operation did not complete."
+  "waFailed": "The operation did not complete.",
+  "navWhatsapp": "WhatsApp",
+  "waDeskLoading": "Loading conversations",
+  "waDeskUnavailableTitle": "Conversations unavailable",
+  "waDeskUnavailable": "The WhatsApp conversations could not be read. Check your connection, then try again.",
+  "waDeskEmptyTitle": "No conversations",
+  "waDeskEmpty": "Messages received by the WhatsApp assistant will appear here.",
+  "waDeskStatusToHandle": "To handle",
+  "waDeskStatusAuto": "Automated",
+  "waDeskStatusClosed": "Closed",
+  "waDeskLinked": "Linked account",
+  "waDeskUnmatched": "{count, plural, one{{count} message not understood} other{{count} messages not understood}}",
+  "@waDeskUnmatched": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waDeskMessagesLoading": "Loading messages",
+  "waDeskMessagesUnavailableTitle": "Messages unavailable",
+  "waDeskMessagesUnavailable": "The messages could not be read. Check your connection, then try again.",
+  "waDeskMessagesEmpty": "No messages in this conversation.",
+  "waDeskNotFoundTitle": "Conversation not found",
+  "waDeskNotFound": "It may have been deleted: nothing is kept beyond 90 days.",
+  "waDeskSourceUser": "Contact",
+  "waDeskSourceBot": "Bot",
+  "waDeskSourceAdmin": "Wousson team",
+  "waDeskNotUnderstood": "Not understood",
+  "waDeskClose": "Close",
+  "waDeskCloseFailed": "The conversation could not be closed.",
+  "waDeskReplyLabel": "Your reply",
+  "waDeskSend": "Send",
+  "waDeskWindowClosed": "Window closed: the last message is more than 24 hours old. Reply by email.",
+  "waDeskReplyFailed": "The reply could not be sent.",
+  "waDeskReplyForbidden": "Reserved for the Wousson team.",
+  "waDeskReplySendFailed": "WhatsApp did not accept the message. Try again in a moment."
 }

@@ -264,6 +264,7 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'reserved for the organisation’s supervisor',
   ),
   ServerMessage('réservé à l’équipe Wousson', 'reserved for the Wousson team'),
+  ServerMessage('conversation introuvable', 'conversation not found'),
   ServerMessage(
     'Trop de demandes pour cette adresse. Patientez quelques minutes, puis réessayez.',
     'Too many requests for this address. Wait a few minutes, then try again.',

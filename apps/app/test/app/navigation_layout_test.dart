@@ -461,7 +461,7 @@ void main() {
           // n'appartient a aucune (ADR-004).
           '/platform/dashboard',
           '/organizations', '/platform/farms', '/support', '/subscriptions',
-          '/account',
+          '/platform/whatsapp', '/account',
         ],
       ),
     };

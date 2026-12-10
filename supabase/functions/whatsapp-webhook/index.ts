@@ -7,7 +7,9 @@
 // LA FONCTION ÉCRIT AU NOM DU MEMBRE. Une fois le numéro reconnu, elle
 // ouvre une transaction, endosse le rôle `authenticated` et l'identité du
 // membre, et passe par les mêmes policies que l'application. La clé
-// serveur ne sert qu'à savoir qui est derrière le numéro.
+// serveur ne sert qu'à savoir qui est derrière le numéro, et à tenir les
+// conversations du support (ADR-055), qui n'appartiennent à aucune
+// organisation.
 
 import postgres from 'npm:postgres@3.4.5';
 
@@ -22,7 +24,10 @@ import {
   type Inbound,
   type Outbound,
 } from '../_shared/whatsapp/meta.ts';
+import { providerError, safeError } from '../_shared/whatsapp/logs.ts';
+import { LINK_CODE, route } from '../_shared/whatsapp/support.ts';
 import { texts, type Locale } from '../_shared/whatsapp/texts.ts';
+import { handleSupport, loadSupportConversation, purgeSupport } from './support_desk.ts';
 
 const APP_SECRET = Deno.env.get('WHATSAPP_APP_SECRET');
 const VERIFY_TOKEN = Deno.env.get('WHATSAPP_VERIFY_TOKEN');
@@ -31,7 +36,6 @@ const PHONE_NUMBER_ID = Deno.env.get('WHATSAPP_PHONE_NUMBER_ID');
 const DB_URL = Deno.env.get('SUPABASE_DB_URL');
 
 const CONVERSATION_TTL_MS = 30 * 60 * 1000;
-const LINK_CODE = /^\s*WOUSSON\s+([A-Za-z2-9]{8})\s*$/i;
 
 const sql = DB_URL ? postgres(DB_URL, { prepare: false, max: 3 }) : null;
 
@@ -79,8 +83,8 @@ Deno.serve(async (request) => {
       await handle(message);
     } catch (error) {
       // Meta rejoue un webhook en échec : un 200 évite de traiter dix fois
-      // le même message. L'erreur, elle, est journalisée.
-      console.error('whatsapp-webhook :', error);
+      // le même message. L'erreur, elle, est journalisée, sans ses détails.
+      console.error('whatsapp-webhook :', { de: maskPhone(message.phone), ...safeError(error) });
     }
   }
   return new Response('ok', { status: 200 });
@@ -123,12 +127,13 @@ async function handle(message: Inbound): Promise<void> {
   });
   if (memberError) throw memberError;
   console.log('whatsapp-webhook : membre', { de: who, connu: Boolean(userId) });
+  await purgeSupport(admin);
+  const support = await loadSupportConversation(admin, message.phone);
   if (!userId) {
-    await send(message.phone, [{ kind: 'text', body: texts('fr').unknownNumber }]);
+    await handleSupport(admin, message, null, support, send);
     return;
   }
 
-  const ctx = await contextOf(userId);
   const { data: saved } = await admin
     .from('whatsapp_conversations')
     .select('step, draft, expires_at')
@@ -138,6 +143,19 @@ async function handle(message: Inbound): Promise<void> {
     saved && new Date(saved.expires_at).getTime() > Date.now()
       ? { step: saved.step, draft: saved.draft }
       : null;
+
+  const destination = route(message, {
+    linked: true,
+    entryInProgress: state !== null,
+    supportUntil: support?.support_until ? new Date(support.support_until) : null,
+    now: new Date(),
+  });
+  if (destination === 'support') {
+    await handleSupport(admin, message, userId, support, send);
+    return;
+  }
+
+  const ctx = await contextOf(userId);
 
   const turn = converse(message, state, ctx);
   const replies = [...turn.replies];
@@ -305,7 +323,7 @@ async function record(userId: string, ctx: MemberContext, a: Action): Promise<st
     // (`user_message.dart`).
     if (e.message && writtenForUser(e.message)) return t.refused(e.message);
     if (e.code === '42501') return t.refused(t.roleRefused);
-    console.error('whatsapp-webhook : saisie refusée', a.kind, error);
+    console.error('whatsapp-webhook : saisie refusée', a.kind, safeError(error));
     return t.failed;
   }
 }
@@ -322,7 +340,9 @@ function writtenForUser(message: string): boolean {
   ].some((p) => low.includes(p));
 }
 
-async function send(phone: string, messages: Outbound[]): Promise<void> {
+/** `true` si Meta a accepté chaque message. */
+async function send(phone: string, messages: Outbound[]): Promise<boolean> {
+  let all = true;
   for (const message of messages) {
     const response = await fetch(`https://graph.facebook.com/v23.0/${PHONE_NUMBER_ID}/messages`, {
       method: 'POST',
@@ -335,9 +355,9 @@ async function send(phone: string, messages: Outbound[]): Promise<void> {
     if (response.ok) {
       console.log('whatsapp-webhook : envoi accepté par Meta', { à: maskPhone(phone), genre: message.kind, http: response.status });
     } else {
-      // Le corps d'erreur de Meta décrit le refus (code, message, fbtrace_id) ;
-      // il ne contient ni le jeton ni le texte envoyé.
-      console.error('whatsapp-webhook : envoi refusé', response.status, await response.text());
+      console.error('whatsapp-webhook : envoi refusé', { à: maskPhone(phone), ...providerError(response.status, await response.text()) });
+      all = false;
     }
   }
+  return all;
 }

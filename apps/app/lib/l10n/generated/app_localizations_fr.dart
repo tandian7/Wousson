@@ -5361,4 +5361,105 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get waFailed => 'L’opération n’a pas abouti.';
+
+  @override
+  String get navWhatsapp => 'WhatsApp';
+
+  @override
+  String get waDeskLoading => 'Chargement des conversations';
+
+  @override
+  String get waDeskUnavailableTitle => 'Conversations indisponibles';
+
+  @override
+  String get waDeskUnavailable =>
+      'Les conversations WhatsApp n’ont pas pu être lues. Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String get waDeskEmptyTitle => 'Aucune conversation';
+
+  @override
+  String get waDeskEmpty =>
+      'Les messages reçus par l’assistant WhatsApp apparaîtront ici.';
+
+  @override
+  String get waDeskStatusToHandle => 'À traiter';
+
+  @override
+  String get waDeskStatusAuto => 'Assistant';
+
+  @override
+  String get waDeskStatusClosed => 'Close';
+
+  @override
+  String get waDeskLinked => 'Compte relié';
+
+  @override
+  String waDeskUnmatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count messages non compris',
+      one: '$count message non compris',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get waDeskMessagesLoading => 'Chargement des échanges';
+
+  @override
+  String get waDeskMessagesUnavailableTitle => 'Échanges indisponibles';
+
+  @override
+  String get waDeskMessagesUnavailable =>
+      'Les échanges n’ont pas pu être lus. Vérifiez votre connexion, puis réessayez.';
+
+  @override
+  String get waDeskMessagesEmpty => 'Aucun échange dans cette conversation.';
+
+  @override
+  String get waDeskNotFoundTitle => 'Conversation introuvable';
+
+  @override
+  String get waDeskNotFound =>
+      'Elle a pu être effacée : rien ne se garde au-delà de 90 jours.';
+
+  @override
+  String get waDeskSourceUser => 'Interlocuteur';
+
+  @override
+  String get waDeskSourceBot => 'Assistant';
+
+  @override
+  String get waDeskSourceAdmin => 'Équipe Wousson';
+
+  @override
+  String get waDeskNotUnderstood => 'Non compris';
+
+  @override
+  String get waDeskClose => 'Clore';
+
+  @override
+  String get waDeskCloseFailed => 'La conversation n’a pas pu être close.';
+
+  @override
+  String get waDeskReplyLabel => 'Votre réponse';
+
+  @override
+  String get waDeskSend => 'Envoyer';
+
+  @override
+  String get waDeskWindowClosed =>
+      'Fenêtre fermée : le dernier message date de plus de 24 heures. Répondez par e-mail.';
+
+  @override
+  String get waDeskReplyFailed => 'La réponse n’a pas pu être envoyée.';
+
+  @override
+  String get waDeskReplyForbidden => 'Réservé à l’équipe Wousson.';
+
+  @override
+  String get waDeskReplySendFailed =>
+      'WhatsApp n’a pas accepté le message. Réessayez dans un instant.';
 }
