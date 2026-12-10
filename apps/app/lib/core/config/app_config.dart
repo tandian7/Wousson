@@ -98,6 +98,14 @@ abstract final class AppConfig {
     defaultValue: 'https://app.wousson.com',
   );
 
+  /// Le numéro WhatsApp de Wousson, au format international (ADR-052).
+  ///
+  /// Vide tant que Meta ne l’a pas attribué : l’écran de liaison dit alors
+  /// que la saisie par WhatsApp n’est pas encore ouverte. Public par nature.
+  static const String whatsappNumber = String.fromEnvironment(
+    'WHATSAPP_NUMBER',
+  );
+
   /// Lien d'acceptation d'une invitation portant [token].
   static String acceptInvitationUrl(String token) =>
       '$appUrl/accept-invitation?token=$token';

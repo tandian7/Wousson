@@ -14,7 +14,7 @@ Les skills raisonnent sur cinq rôles canoniques. Ce fichier associe chaque rôl
 Quand un skill nomme un rôle (« poser le label prêt-pour-agent »), employer la
 chaîne de la colonne de droite.
 
-**Quatre de ces labels manquent sur `lansanacisse/Wousson`.** Seul `wontfix`
+**Quatre de ces labels manquent sur `tandian7/Wousson`.** Seul `wontfix`
 existe, hérité du jeu par défaut de GitHub.
 
 Et `/triage` **pose** les labels, il ne les crée jamais. Tant que les quatre

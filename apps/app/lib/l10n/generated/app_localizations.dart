@@ -9306,6 +9306,84 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Relancé {when} par {author}'**
   String remindLastBy(String when, String author);
+
+  /// No description provided for @waSection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisir par WhatsApp'**
+  String get waSection;
+
+  /// No description provided for @waNotOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'La saisie par WhatsApp n’est pas encore ouverte.'**
+  String get waNotOpen;
+
+  /// No description provided for @waUnreadable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de savoir si un numéro est relié. Réessayez plus tard.'**
+  String get waUnreadable;
+
+  /// No description provided for @waExplain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reliez votre numéro WhatsApp pour saisir la collecte en écrivant à Wousson, sans ouvrir l’application.'**
+  String get waExplain;
+
+  /// No description provided for @waLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relier mon WhatsApp'**
+  String get waLink;
+
+  /// No description provided for @waCodeShown.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre code : {code}'**
+  String waCodeShown(String code);
+
+  /// No description provided for @waCodeHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyez « WOUSSON » suivi du code depuis le WhatsApp à relier, dans les 15 minutes. Le bouton l’écrit pour vous.'**
+  String get waCodeHelp;
+
+  /// No description provided for @waOpen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir WhatsApp'**
+  String get waOpen;
+
+  /// No description provided for @waLinkedCheck.
+  ///
+  /// In fr, this message translates to:
+  /// **'J’ai envoyé le code'**
+  String get waLinkedCheck;
+
+  /// No description provided for @waLinkedTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relié au {phone}'**
+  String waLinkedTo(String phone);
+
+  /// No description provided for @waLinkedHelp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Écrivez à Wousson sur WhatsApp pour saisir la collecte. Chaque saisie se confirme avant d’être enregistrée.'**
+  String get waLinkedHelp;
+
+  /// No description provided for @waUnlink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Délier ce numéro'**
+  String get waUnlink;
+
+  /// No description provided for @waFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'L’opération n’a pas abouti.'**
+  String get waFailed;
 }
 
 class _AppLocalizationsDelegate

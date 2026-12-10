@@ -5322,4 +5322,51 @@ class AppLocalizationsFr extends AppLocalizations {
   String remindLastBy(String when, String author) {
     return 'Relancé $when par $author';
   }
+
+  @override
+  String get waSection => 'Saisir par WhatsApp';
+
+  @override
+  String get waNotOpen => 'La saisie par WhatsApp n’est pas encore ouverte.';
+
+  @override
+  String get waUnreadable =>
+      'Impossible de savoir si un numéro est relié. Réessayez plus tard.';
+
+  @override
+  String get waExplain =>
+      'Reliez votre numéro WhatsApp pour saisir la collecte en écrivant à Wousson, sans ouvrir l’application.';
+
+  @override
+  String get waLink => 'Relier mon WhatsApp';
+
+  @override
+  String waCodeShown(String code) {
+    return 'Votre code : $code';
+  }
+
+  @override
+  String get waCodeHelp =>
+      'Envoyez « WOUSSON » suivi du code depuis le WhatsApp à relier, dans les 15 minutes. Le bouton l’écrit pour vous.';
+
+  @override
+  String get waOpen => 'Ouvrir WhatsApp';
+
+  @override
+  String get waLinkedCheck => 'J’ai envoyé le code';
+
+  @override
+  String waLinkedTo(String phone) {
+    return 'Relié au $phone';
+  }
+
+  @override
+  String get waLinkedHelp =>
+      'Écrivez à Wousson sur WhatsApp pour saisir la collecte. Chaque saisie se confirme avant d’être enregistrée.';
+
+  @override
+  String get waUnlink => 'Délier ce numéro';
+
+  @override
+  String get waFailed => 'L’opération n’a pas abouti.';
 }
