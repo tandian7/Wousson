@@ -312,13 +312,17 @@ class SubscriptionState {
   /// dans son portail, et un impaye a droit au delai de grace.
   final bool managedByProvider;
 
+  /// Tout impayé a sept jours de grâce (ADR-054) ; un abonnement piloté par
+  /// un fournisseur les garde aussi, le temps du renouvellement.
+  bool get _graceApplies => managedByProvider || status == 'past_due';
+
   bool get _open => <String>{'trialing', 'active', 'past_due'}.contains(status);
 
   /// Derniere heure de saisie quand l'echeance est passee sans paiement,
   /// `null` hors delai de grace.
   DateTime? get graceEnd {
     final end = currentPeriodEnd;
-    if (!managedByProvider || !_open || end == null) return null;
+    if (!_graceApplies || !_open || end == null) return null;
     final now = DateTime.now();
     final grace = end.add(kProviderGrace);
     if (status != 'past_due' && end.isAfter(now)) return null;
@@ -330,10 +334,9 @@ class SubscriptionState {
   /// c'est le declencheur PostgreSQL qui refuse reellement l'ecriture.
   bool get isLocked {
     if (<String>{'cancelled', 'expired'}.contains(status)) return true;
-    if (status == 'past_due' && !managedByProvider) return true;
     final end = currentPeriodEnd;
     if (end == null || !_open) return false;
-    final limit = managedByProvider ? end.add(kProviderGrace) : end;
+    final limit = _graceApplies ? end.add(kProviderGrace) : end;
     return !limit.isAfter(DateTime.now());
   }
 }

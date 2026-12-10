@@ -41,9 +41,15 @@ void main() {
     });
   });
 
-  group('un abonnement manuel ne change pas', () {
-    test('un impayé posé par l’équipe suspend tout de suite', () {
-      final s = etat('past_due', const Duration(days: 30), pilote: false);
+  group('un abonnement manuel garde son échéance sèche', () {
+    test('un impayé sans fournisseur a aussi sept jours de grâce', () {
+      final s = etat('past_due', const Duration(days: -3), pilote: false);
+      expect(s.isLocked, isFalse);
+      expect(s.graceEnd, isNotNull);
+    });
+
+    test('huit jours après l’échéance, un impayé sans fournisseur suspend', () {
+      final s = etat('past_due', const Duration(days: -8), pilote: false);
       expect(s.isLocked, isTrue);
       expect(s.graceEnd, isNull);
     });

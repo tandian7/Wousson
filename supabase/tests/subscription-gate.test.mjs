@@ -114,7 +114,7 @@ export async function run(client) {
     // decide, pas l'etiquette. Sans cela, un abonnement jamais mis a jour
     // par un webhook resterait ouvert indefiniment.
     ['une periode depassee', 'active', -1],
-    ['un paiement en echec', 'past_due', 30],
+    ['un paiement en echec au-dela de la grace', 'past_due', -8],
     ['une resiliation', 'cancelled', 30],
     ['une expiration', 'expired', -1],
   ];
