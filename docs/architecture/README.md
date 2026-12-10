@@ -46,7 +46,7 @@ depart le jour ou la question se rouvre.
 | [ADR-035](ADR-035-accueil-personnalisable.md) | Le responsable compose son accueil, et le choix suit son compte | accepte |
 | [ADR-036](ADR-036-l-achat-d-aliment-entre-en-stock.md) | L’achat d’aliment entre en stock par la dépense, et un mouvement se corrige sans s’effacer | accepte |
 | [ADR-037](ADR-037-un-arrivage-se-corrige-s-annule-s-efface.md) | Un arrivage se corrige, s’annule ou s’efface, sans que l’effectif passe sous zéro | accepte |
-| [ADR-038](ADR-038-stripe-pilote-le-cycle.md) | Stripe pilote le cycle, la base décide de l’accès | accepte |
+| [ADR-038](ADR-038-stripe-pilote-le-cycle.md) | Stripe pilote le cycle, la base décide de l’accès | **remplacee par ADR-054** |
 | [ADR-039](ADR-039-le-compte-se-supprime-depuis-l-application.md) | Le compte se supprime depuis l’application | accepte |
 | [ADR-040](ADR-040-pilotage-de-la-plateforme.md) | L’équipe Wousson ouvre sur un tableau de bord | accepte |
 | [ADR-041](ADR-041-une-alerte-se-supprime.md) | Une alerte se supprime, lue ou non | accepte |
@@ -61,6 +61,7 @@ depart le jour ou la question se rouvre.
 | [ADR-050](ADR-050-la-relance-part-du-telephone.md) | La relance part du téléphone | accepte |
 | [ADR-052](ADR-052-saisir-par-whatsapp.md) | Saisir par WhatsApp | accepte |
 | [ADR-053](ADR-053-un-oeuf-est-bon-ou-casse.md) | Un œuf est bon ou cassé | accepte |
+| [ADR-054](ADR-054-paddle-marchand-de-reference.md) | Paddle, marchand de référence | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 
