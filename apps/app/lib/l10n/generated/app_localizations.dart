@@ -5744,6 +5744,102 @@ abstract class AppLocalizations {
   /// **'{price} HT par mois'**
   String billPerMonthExclTax(String price);
 
+  /// No description provided for @billIntervalTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir la formule'**
+  String get billIntervalTitle;
+
+  /// No description provided for @billIntervalMonth.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mensuelle'**
+  String get billIntervalMonth;
+
+  /// No description provided for @billIntervalYear.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuelle, deux mois offerts'**
+  String get billIntervalYear;
+
+  /// No description provided for @billMobileBrowserHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement s’ouvre dans le navigateur de votre téléphone, sur une page sécurisée.'**
+  String get billMobileBrowserHint;
+
+  /// No description provided for @billConfirmingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en cours de confirmation'**
+  String get billConfirmingTitle;
+
+  /// No description provided for @billConfirmingBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous attendons la confirmation du service de paiement. Votre abonnement sera mis à jour dès qu’elle sera arrivée, en général en quelques secondes.'**
+  String get billConfirmingBody;
+
+  /// No description provided for @billConfirmingLong.
+  ///
+  /// In fr, this message translates to:
+  /// **'La confirmation prend plus de temps que d’habitude. Vous pouvez quitter cet écran : l’abonnement se mettra à jour dès que le paiement sera confirmé.'**
+  String get billConfirmingLong;
+
+  /// No description provided for @billCheckAgain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérifier à nouveau'**
+  String get billCheckAgain;
+
+  /// No description provided for @billConfirmedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement confirmé'**
+  String get billConfirmedTitle;
+
+  /// No description provided for @billConfirmedBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre abonnement est à jour. La saisie est ouverte.'**
+  String get billConfirmedBody;
+
+  /// No description provided for @billOfflineTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion perdue'**
+  String get billOfflineTitle;
+
+  /// No description provided for @billOfflineBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous ne pouvons pas vérifier votre paiement : le réseau est coupé. S’il a été effectué, il n’est pas perdu. Vérifiez à nouveau une fois reconnecté.'**
+  String get billOfflineBody;
+
+  /// No description provided for @billOverlayUnavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'La page de paiement n’a pas pu s’ouvrir. Vérifiez votre connexion et désactivez un éventuel bloqueur de publicités, puis réessayez.'**
+  String get billOverlayUnavailable;
+
+  /// No description provided for @billDeclined.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n’a pas abouti. Vous pouvez réessayer.'**
+  String get billDeclined;
+
+  /// No description provided for @billDismiss.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fermer'**
+  String get billDismiss;
+
+  /// No description provided for @billPerYearExclTax.
+  ///
+  /// In fr, this message translates to:
+  /// **'{price} HT par an'**
+  String billPerYearExclTax(String price);
+
   /// No description provided for @billManage.
   ///
   /// In fr, this message translates to:
@@ -5773,12 +5869,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'La saisie reste ouverte jusqu’au {date}. Mettez à jour votre carte pour éviter la suspension.'**
   String billGraceUntil(String date);
-
-  /// No description provided for @billNotInMobileApp.
-  ///
-  /// In fr, this message translates to:
-  /// **'Le règlement de l’abonnement ne se fait pas dans l’application mobile.'**
-  String get billNotInMobileApp;
 
   /// No description provided for @billInvoice.
   ///

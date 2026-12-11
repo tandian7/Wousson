@@ -73,6 +73,16 @@ export interface WebhookEvent {
   readonly invoiceUrl?: string | null;
 }
 
+/**
+ * Ce que le navigateur doit connaitre pour ouvrir lui-meme la page de
+ * paiement en superposition. Public par conception : un jeton client
+ * n'autorise que l'ouverture d'un paiement deja cree cote serveur.
+ */
+export interface PublicCheckoutConfig {
+  readonly clientToken: string;
+  readonly environment: 'sandbox' | 'production';
+}
+
 /** Resultat de la verification de signature. */
 export type Verification = 'ok' | 'invalid' | 'unconfigured';
 
@@ -99,6 +109,14 @@ export interface PaymentProvider {
    * sa reference, et le rail marche sans integration.
    */
   createCheckout(intent: CheckoutIntent): Promise<HostedCheckout | null>;
+
+  /**
+   * Le jeton public qui permet au navigateur d'ouvrir la page de paiement
+   * en superposition, `null` si le fournisseur n'en a pas ou s'il est mal
+   * configure. Le serveur le rend avec l'intention, pour que le navigateur
+   * et la transaction parlent toujours du meme environnement.
+   */
+  publicCheckoutConfig?(): PublicCheckoutConfig | null;
 
   /**
    * La requete vient-elle bien du fournisseur ?

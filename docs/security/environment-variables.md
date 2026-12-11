@@ -55,6 +55,7 @@ ne savaient pas faire. Voir [deploiement.md](../deploiement.md), section 1.
 | `NEXT_PUBLIC_APP_URL` | publique | Lien vers l'application Flutter |
 | `NEXT_PUBLIC_SITE_URL` | publique | Base des URL canoniques et du plan du site |
 | `NEXT_PUBLIC_APP_ENV` | publique | `local`, `staging` ou `production` |
+| `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | publique | Jeton client Paddle de la page `/pay` (`test_` ou `live_`). Jamais la clé d’API |
 
 Le prefixe `NEXT_PUBLIC_` remplace la variable par sa valeur au moment du build,
 dans le code envoye au navigateur. Une variable sans prefixe reste cote serveur
@@ -90,6 +91,7 @@ A fournir, tous secrets :
 | `STRIPE_WEBHOOK_SECRET` | `stripe-webhook/` |
 | `PADDLE_API_KEY` | `payments-checkout/`, `paddle-webhook/`, `billing-portal/` |
 | `PADDLE_WEBHOOK_SECRET` | `paddle-webhook/` |
+| `PADDLE_CLIENT_TOKEN` | `payments-checkout/` : jeton client Paddle, **public par conception** (`test_` en bac à sable, `live_` en production). Rendu au navigateur avec la transaction, jamais compilé dans l’application ; un jeton d’un autre environnement que `PADDLE_ENVIRONMENT` n’est pas rendu |
 | `PADDLE_ENVIRONMENT` | `production` pour l’API de production ; absente, le bac à sable |
 | `PADDLE_PRICE_<PLAN>_<INTERVALLE>_<DEVISE>` | identifiant de prix Paddle, par exemple `PADDLE_PRICE_STANDARD_MONTH_EUR` |
 | `WHATSAPP_ACCESS_TOKEN` | `whatsapp-webhook/`, `whatsapp-support-reply/` (envoi des réponses, ADR-052, ADR-055) |

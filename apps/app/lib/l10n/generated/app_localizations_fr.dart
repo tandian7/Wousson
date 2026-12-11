@@ -3258,6 +3258,63 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get billIntervalTitle => 'Choisir la formule';
+
+  @override
+  String get billIntervalMonth => 'Mensuelle';
+
+  @override
+  String get billIntervalYear => 'Annuelle, deux mois offerts';
+
+  @override
+  String get billMobileBrowserHint =>
+      'Le paiement s’ouvre dans le navigateur de votre téléphone, sur une page sécurisée.';
+
+  @override
+  String get billConfirmingTitle => 'Paiement en cours de confirmation';
+
+  @override
+  String get billConfirmingBody =>
+      'Nous attendons la confirmation du service de paiement. Votre abonnement sera mis à jour dès qu’elle sera arrivée, en général en quelques secondes.';
+
+  @override
+  String get billConfirmingLong =>
+      'La confirmation prend plus de temps que d’habitude. Vous pouvez quitter cet écran : l’abonnement se mettra à jour dès que le paiement sera confirmé.';
+
+  @override
+  String get billCheckAgain => 'Vérifier à nouveau';
+
+  @override
+  String get billConfirmedTitle => 'Paiement confirmé';
+
+  @override
+  String get billConfirmedBody =>
+      'Votre abonnement est à jour. La saisie est ouverte.';
+
+  @override
+  String get billOfflineTitle => 'Connexion perdue';
+
+  @override
+  String get billOfflineBody =>
+      'Nous ne pouvons pas vérifier votre paiement : le réseau est coupé. S’il a été effectué, il n’est pas perdu. Vérifiez à nouveau une fois reconnecté.';
+
+  @override
+  String get billOverlayUnavailable =>
+      'La page de paiement n’a pas pu s’ouvrir. Vérifiez votre connexion et désactivez un éventuel bloqueur de publicités, puis réessayez.';
+
+  @override
+  String get billDeclined =>
+      'Le paiement n’a pas abouti. Vous pouvez réessayer.';
+
+  @override
+  String get billDismiss => 'Fermer';
+
+  @override
+  String billPerYearExclTax(String price) {
+    return '$price HT par an';
+  }
+
+  @override
   String get billManage => 'Gérer mon abonnement';
 
   @override
@@ -3275,10 +3332,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String billGraceUntil(String date) {
     return 'La saisie reste ouverte jusqu’au $date. Mettez à jour votre carte pour éviter la suspension.';
   }
-
-  @override
-  String get billNotInMobileApp =>
-      'Le règlement de l’abonnement ne se fait pas dans l’application mobile.';
 
   @override
   String get billInvoice => 'Facture';

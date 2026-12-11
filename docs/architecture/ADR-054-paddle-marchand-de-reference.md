@@ -66,6 +66,38 @@ clés viennent des variables d’environnement ou des secrets Supabase,
 d’abord en bac à sable, en production après confirmation. Aucune donnée
 de carte ne transite par Wousson.
 
+#### Précisions du 11 décembre 2026 : le checkout
+
+* **Périodicité** : le client envoie `month` ou `year`, rien d’autre.
+  `start_subscription_checkout` lit le tarif correspondant dans
+  `plan_prices` ; une intention ouverte ne se reprend qu’à périodicité
+  égale. Avant, la fonction prenait la périodicité de l’offre, donc
+  toujours le mensuel.
+* **Le jeton client vient du serveur**, pas de la configuration compilée :
+  `payments-checkout` rend `overlay { client_token, environment,
+  transaction_id }` avec l’intention. Le navigateur et la transaction
+  parlent ainsi du même environnement, et passer du bac à sable à la
+  production ne demande aucune recompilation. Le secret Supabase
+  `PADDLE_CLIENT_TOKEN` est public par nature ; le serveur refuse de le
+  rendre si son préfixe (`test_` ou `live_`) ne correspond pas à
+  `PADDLE_ENVIRONMENT`.
+* **Le cœur ne nomme toujours pas Paddle** : l’adaptateur expose
+  `publicCheckoutConfig()`, l’écran ne lit que `overlay`. Seul le fichier
+  d’interopérabilité Web charge `paddle.js`.
+* **Confirmation** : la fermeture de la page ne prouve rien. L’écran relit
+  les règlements du serveur et ne dit « confirmé » que lorsque le
+  webhook signé a réglé la référence ; en attendant, « paiement en cours de
+  confirmation » ; réseau coupé, il le dit.
+* **Lien de paiement par défaut** (réglage Paddle) : `https://wousson.com/pay/`.
+  Sans lien par défaut, Paddle ne rend pas `checkout.url` et l’adaptateur
+  refuse d’ouvrir le paiement. La page `/pay` (`/en/pay`) du site public est
+  statique, `noindex`, hors plan du site ; elle lit `_ptxn`, charge Paddle.js
+  avec le jeton client public posé à la construction
+  (`NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`, environnement déduit de son préfixe
+  `test_` ou `live_`), ouvre la transaction, puis renvoie vers l’application.
+  Le site n’appelle pas le backend (ADR-013) : d’où un jeton de construction
+  plutôt qu’un appel de fonction. Elle ne dit jamais « payé ».
+
 ### Webhook `paddle-webhook`
 
 Déployé avec `--no-verify-jwt`, puisque Paddle n’a pas de jeton Supabase.

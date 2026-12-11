@@ -170,9 +170,21 @@ TVA, prélève, relance et rembourse. Paiement par carte uniquement, formules
 mensuelle et annuelle en euros ; les montants vivent chez Paddle et dans
 `plan_prices`.
 
-* **Checkout** : transaction créée côté serveur, Paddle.js en superposition
-  sur le Web, navigateur sur Android et iOS. L'organisation voyage dans
-  `customData`.
+* **Checkout** : `payments-checkout` crée la transaction côté serveur, au tarif
+  que la base arrête pour la périodicité demandée (`month` ou `year`, le
+  client n'envoie jamais de montant). L'organisation voyage dans
+  `custom_data`. La réponse porte `overlay` : jeton client public, environnement
+  et identifiant de transaction. Sur le Web, Paddle.js s'ouvre en
+  superposition ; sur Android et iOS, le navigateur du système ouvre
+  `checkout_url`. Après la fermeture, l'écran relit `subscription_payments` :
+  « paiement en cours de confirmation » tant que le webhook n'est pas arrivé,
+  « confirmé » seulement quand le serveur le dit.
+* **Lien de paiement par défaut** (Paddle, Checkout settings) :
+  `https://wousson.com/pay/`. Paddle y ajoute `?_ptxn=txn_...` ; la page
+  statique `/pay` (et `/en/pay`, `noindex`, hors plan du site) charge Paddle.js,
+  ouvre la transaction et renvoie vers l'application, sans jamais dire « payé ».
+  Le domaine `wousson.com` doit être approuvé chez Paddle. Le jeton client
+  public est posé à la construction du site : `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`.
 * **Webhook `paddle-webhook`** : `--no-verify-jwt`, en-tête `Paddle-Signature`
   (HMAC SHA-256, horodatage contrôlé), 401 sinon ; idempotence par
   `event_id` ; seule `transaction.completed` avance la période.

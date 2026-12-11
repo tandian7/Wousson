@@ -11,6 +11,7 @@ import {
   type CheckoutIntent,
   type HostedCheckout,
   type PaymentProvider,
+  type PublicCheckoutConfig,
   requireEnv,
   type SubscriptionStatus,
   type Verification,
@@ -71,6 +72,23 @@ export function planFromPriceId(priceId: unknown, env: Record<string, string>): 
     if (match && value === priceId) return match[1].toLowerCase();
   }
   return null;
+}
+
+/**
+ * Le jeton client et l'environnement que Paddle.js doit employer. Un jeton
+ * `test_` ne sert qu'en bac a sable, un jeton `live_` qu'en production :
+ * un jeton d'un autre environnement que celui de la cle serveur ouvrirait
+ * une transaction que le navigateur ne retrouve pas, on ne le rend donc pas.
+ */
+export function publicConfig(env: {
+  token?: string;
+  environment?: string;
+}): PublicCheckoutConfig | null {
+  const token = env.token?.trim();
+  if (!token) return null;
+  const production = env.environment === 'production';
+  if (!token.startsWith(production ? 'live_' : 'test_')) return null;
+  return { clientToken: token, environment: production ? 'production' : 'sandbox' };
 }
 
 const texte = (valeur: unknown): string | null => (typeof valeur === 'string' ? valeur : null);
@@ -175,6 +193,12 @@ export const paddleProvider: PaymentProvider = {
   requiresHostedCheckout: true,
 
   missingForCheckout: () => requireEnv(['PADDLE_API_KEY']),
+
+  publicCheckoutConfig: () =>
+    publicConfig({
+      token: Deno.env.get('PADDLE_CLIENT_TOKEN'),
+      environment: Deno.env.get('PADDLE_ENVIRONMENT'),
+    }),
 
   async createCheckout(intent: CheckoutIntent): Promise<HostedCheckout | null> {
     const nom = priceEnvName(intent.planCode, intent.billingInterval, intent.currency);

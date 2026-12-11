@@ -50,6 +50,17 @@ enum PaymentStatus {
   bool get isOpen => this == pending || this == processing;
 }
 
+/// La periodicite que le client choisit. Il ne choisit rien d'autre : le
+/// tarif est lu en base par le serveur.
+enum BillingInterval {
+  month('month'),
+  year('year');
+
+  const BillingInterval(this.wireName);
+
+  final String wireName;
+}
+
 /// Un moyen de paiement propose, tel que la base le decrit.
 class PaymentMethodOption {
   const PaymentMethodOption({
@@ -125,8 +136,7 @@ class PlanOffer {
     final rows = (row['plan_prices'] as List<dynamic>? ?? <dynamic>[])
         .cast<Map<String, dynamic>>()
         .where((p) => p['is_active'] as bool? ?? true)
-        .map(PlanPrice.fromRow)
-        .where((p) => p.billingInterval == interval);
+        .map(PlanPrice.fromRow);
 
     return PlanOffer(
       code: row['code'] as String,
@@ -148,7 +158,12 @@ class PlanOffer {
   /// fournisseur la debite, sinon sa premiere devise qui a un tarif. C'est
   /// le serveur qui arrete le montant facture ; ici, il s'agit de ne pas
   /// envoyer quelqu'un payer sans lui avoir dit combien.
-  PlanPrice? priceFor(PaymentMethodOption method, {String? preferredCurrency}) {
+  PlanPrice? priceFor(
+    PaymentMethodOption method, {
+    String? preferredCurrency,
+    BillingInterval? interval,
+  }) {
+    final periode = interval?.wireName ?? billingInterval;
     final ordre = <String>[
       if (preferredCurrency != null &&
           method.currencies.contains(preferredCurrency))
@@ -157,7 +172,9 @@ class PlanOffer {
     ];
     for (final currency in ordre) {
       for (final price in prices) {
-        if (price.currency == currency) return price;
+        if (price.currency == currency && price.billingInterval == periode) {
+          return price;
+        }
       }
     }
     return null;
@@ -228,6 +245,37 @@ class SubscriptionPayment {
   bool get isExpired => expiresAt.isBefore(DateTime.now());
 }
 
+/// De quoi ouvrir la page de paiement en superposition dans le navigateur :
+/// le jeton PUBLIC du fournisseur et la transaction que le serveur a deja
+/// creee. Aucune cle, aucun montant.
+class CheckoutOverlay {
+  const CheckoutOverlay({
+    required this.clientToken,
+    required this.sandbox,
+    required this.transactionId,
+  });
+
+  static CheckoutOverlay? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final token = json['client_token'];
+    final transaction = json['transaction_id'];
+    if (token is! String || transaction is! String) return null;
+    if (token.isEmpty || transaction.isEmpty) return null;
+    return CheckoutOverlay(
+      clientToken: token,
+      sandbox: json['environment'] != 'production',
+      transactionId: transaction,
+    );
+  }
+
+  final String clientToken;
+
+  /// Le bac a sable et la production sont deux mondes : le serveur dit
+  /// lequel, pour que le navigateur n'en devine pas un autre.
+  final bool sandbox;
+  final String transactionId;
+}
+
 /// Ce que la creation d'une intention a rendu.
 class CheckoutIntent {
   const CheckoutIntent({
@@ -239,6 +287,7 @@ class CheckoutIntent {
     required this.expiresAt,
     required this.hosted,
     this.checkoutUrl,
+    this.overlay,
     this.providerUnreachable = false,
   });
 
@@ -252,6 +301,7 @@ class CheckoutIntent {
       expiresAt: DateTime.parse(json['expires_at'] as String),
       hosted: json['hosted'] as bool? ?? false,
       checkoutUrl: json['checkout_url'] as String?,
+      overlay: CheckoutOverlay.tryParse(json['overlay']),
       providerUnreachable: json['provider_unreachable'] as bool? ?? false,
     );
   }
@@ -266,6 +316,9 @@ class CheckoutIntent {
   /// Vrai quand une page de paiement attend le client.
   final bool hosted;
   final String? checkoutUrl;
+
+  /// Presente quand la page peut s'ouvrir en superposition (Web).
+  final CheckoutOverlay? overlay;
 
   /// Le fournisseur n'a pas repondu. LA REFERENCE RESTE VALIDE : elle est
   /// payable autrement, et c'est pourquoi ce n'est pas une erreur.
@@ -339,4 +392,38 @@ class SubscriptionState {
     final limit = _graceApplies ? end.add(kProviderGrace) : end;
     return !limit.isAfter(DateTime.now());
   }
+}
+
+/// Ou en est un reglement, vu du serveur.
+enum PaymentConfirmation {
+  /// Le serveur n'a pas encore recu l'accord du fournisseur.
+  pending,
+
+  /// Un webhook signe l'a enregistre.
+  confirmed,
+
+  /// Le fournisseur a refuse ou annule.
+  failed,
+}
+
+/// Ce que dit le serveur d'un reglement, jamais ce que dit le navigateur.
+///
+/// LA FERMETURE DE LA PAGE DE PAIEMENT NE PROUVE RIEN : seul le statut
+/// ecrit par le webhook signe vaut confirmation. Une reference absente de
+/// la liste reste en attente, jamais confirmee.
+PaymentConfirmation confirmationOf(
+  List<SubscriptionPayment> payments,
+  String reference,
+) {
+  for (final payment in payments) {
+    if (payment.reference != reference) continue;
+    return switch (payment.status) {
+      PaymentStatus.succeeded => PaymentConfirmation.confirmed,
+      PaymentStatus.failed ||
+      PaymentStatus.cancelled ||
+      PaymentStatus.expired => PaymentConfirmation.failed,
+      _ => PaymentConfirmation.pending,
+    };
+  }
+  return PaymentConfirmation.pending;
 }

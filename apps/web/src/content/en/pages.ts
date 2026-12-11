@@ -213,6 +213,26 @@ export const PAGES: PageTexts = {
     usersBody: 'Answers to the most common blockers.',
   },
 
+  pay: {
+    meta: {
+      title: 'Subscription payment',
+      description: 'Secure payment page for the Wousson subscription.',
+    },
+    title: 'Subscription payment',
+    lead: 'The secure payment page opens here. You have nothing to enter on this page itself.',
+    loading: 'Opening the payment page.',
+    missingTitle: 'No payment to open',
+    missingBody:
+      'This link does not point to a payment. Go back to the app and choose your plan from the Subscription screen.',
+    unavailableTitle: 'The payment page could not open',
+    unavailableBody:
+      'Check your connection and disable any ad blocker, then reload this page. No payment is confirmed from this page.',
+    doneTitle: 'Back to the app',
+    doneBody:
+      'This page confirms nothing. Reopen the app: your subscription status is read from our servers there, and confirmation can take a few moments.',
+    openApp: 'Open the app',
+  },
+
   pricing: {
     meta: {
       title: 'Pricing',
