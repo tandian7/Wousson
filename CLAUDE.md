@@ -210,7 +210,7 @@ Ces contrôles existent parce qu'une divergence entre deux couches ne se voit pa
 
 *`sync-contract.mjs` en était un aussi. Il comparait le vocabulaire de la file locale aux types PostgreSQL ; les deux côtés qu'il rapprochait n'existent plus qu'à un seul (ADR-008).*
 
-`npm run test:mutations` injecte douze failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose.
+`npm run test:mutations` injecte douze failles et exige que la suite les détecte, chacune sur un compteur remis à zéro. Une suite qui ne peut pas échouer ne prouve rien : si une mutation passe, réparer les tests avant toute autre chose. En CI, les mutations tournent chaque nuit sur `main` (3 h UTC) et à la demande, pas à chaque PR.
 
 ## Vérifier
 

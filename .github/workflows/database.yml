@@ -17,6 +17,9 @@ on:
       - 'supabase/**'
       - 'apps/app/lib/core/permissions/**'
       - '.github/workflows/database.yml'
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
 
 concurrency:
   # Une seule execution a la fois : les tests ouvrent une transaction
@@ -79,10 +82,12 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
         run: node audit-security.mjs
 
-      # Une suite qui ne peut pas echouer ne prouve rien. Sept failles sont
+      # Une suite qui ne peut pas echouer ne prouve rien. Douze failles sont
       # injectees et doivent toutes etre detectees, chacune sur un compteur
-      # remis a zero.
+      # remis a zero. Plus de 40 minutes : chaque nuit et a la demande, pas
+      # a chaque PR.
       - name: Les tests sont-ils capables d echouer ?
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         working-directory: supabase/tests
         env:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
