@@ -47,6 +47,7 @@ alter table public.whatsapp_voice_usage force row level security;
 
 revoke all on public.whatsapp_pending_entries from anon, authenticated;
 revoke all on public.whatsapp_voice_usage from anon, authenticated;
+revoke all on sequence public.whatsapp_voice_usage_id_seq from anon, authenticated;
 
 grant select, insert, update, delete on public.whatsapp_pending_entries to service_role;
 

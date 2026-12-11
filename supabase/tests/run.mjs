@@ -71,6 +71,7 @@ import { run as runTrialFeedbackTests } from './retours-essai.test.mjs';
 import { run as runGoodOrBrokenTests } from './oeufs-bons-ou-casses.test.mjs';
 import { run as runPaddleAccessTests } from './paddle-acces.test.mjs';
 import { run as runSupportWhatsappTests } from './support-whatsapp.test.mjs';
+import { run as runWhatsappVoiceTests } from './whatsapp-vocal.test.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const migrationsDir = join(here, '..', 'migrations');
@@ -154,6 +155,7 @@ try {
   await runGoodOrBrokenTests(client);
   await runPaddleAccessTests(client);
   await runSupportWhatsappTests(client);
+  await runWhatsappVoiceTests(client);
 
   // APRES LES NOTIFICATIONS, jamais avant : cette suite retire le second
   // gestionnaire de son organisation, et un compte sans appartenance ne

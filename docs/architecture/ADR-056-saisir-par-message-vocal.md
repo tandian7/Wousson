@@ -31,6 +31,10 @@ compris.
 * **Téléchargé par l’API Graph** : `GET /{media_id}` donne l’adresse, puis
   l’adresse se lit avec le même jeton que les envois. Formats acceptés :
   ceux que Whisper lit (Ogg Opus des vocaux WhatsApp, MP3, M4A, WAV, WebM).
+  Le jeton ne part qu’en HTTPS vers un hôte Meta (`graph.facebook.com`,
+  `lookaside.fbsbx.com`, `*.fbcdn.net`, `*.fbsbx.com`, `*.whatsapp.net`) ;
+  une redirection est un échec. Le téléchargement est borné à 2 Mo, lus en
+  flux, et à 10 secondes par appel.
 * **Traité en mémoire, jamais stocké** : ni Storage, ni base, ni journal.
   Seule la transcription vit, le temps de l’attente (30 minutes au plus).
 
@@ -42,15 +46,18 @@ reste du code ne connaît aucun fournisseur.
 * Par défaut, OpenAI `whisper-1`, langue `fr`, secret `STT_API_KEY`.
 * `STT_PROVIDER=groq` choisit un fournisseur compatible : même API, autre
   adresse, modèle `whisper-large-v3`. Un autre fournisseur s’ajoute par une
-  ligne.
+  ligne. **Le choisir en production demande d’abord de le nommer dans la
+  politique de confidentialité.**
 * **20 secondes au plus.** Un échec, un délai dépassé ou un texte vide
   répondent : « Je n’ai pas réussi à écouter votre message. Réessayez ou
   envoyez la saisie par écrit. »
 * **`VOICE_INPUT_ENABLED` coupe tout.** Sans `true`, ou sans clé, un vocal
   reçoit une réponse qui invite à écrire. Rien n’est téléchargé.
-* **20 vocaux au plus par numéro et par 24 heures.** Chaque vocal transcrit
+* **20 vocaux au plus par numéro et par 24 heures.** Chaque vocal
   laisse une ligne sans contenu dans `whatsapp_voice_usage`. Un verrou sur
   le numéro empêche deux vocaux simultanés de franchir ensemble la limite.
+  Le quota se prend avant le téléchargement : un vocal refusé ensuite (trop
+  long, format inconnu, transcription en échec) compte.
 
 **L’audio part chez un sous-traitant.** La politique de confidentialité du
 site public le dira avant l’ouverture : le fournisseur de transcription, ce
@@ -125,6 +132,8 @@ Répondez OUI pour enregistrer, NON pour annuler, ou renvoyez un vocal corrigé.
 * **OUI** : oui, ok, d’accord, valider, yes. **NON** : non, annuler, no.
   Après l’écriture : « Saisie enregistrée ✅ » et le récapitulatif.
 * **Un nouveau vocal ou un nouveau texte de saisie remplace l’attente.**
+* **Un vocal pendant une conversation guidée** (ADR-052) la remplace si la
+  saisie comprise passe en attente. Sinon, la conversation guidée reste.
 * **Une attente expirée** : « Cette saisie a expiré, renvoyez-la. »
 * **Une collecte par ferme et par jour**, comme aujourd’hui. Si elle existe,
   la confirmation le dit (« une collecte existe déjà : 230 œufs ; elle ne
@@ -147,6 +156,10 @@ La ration du jour suit la collecte comme depuis l’application (ADR-047).
   organisation, ferme (vide tant qu’elle n’est pas choisie), saisie
   comprise, transcription, source (`voice` ou `text`), expiration.
 * `whatsapp_voice_usage` : empreinte et heure, rien d’autre.
+
+L’empreinte SHA-256 du numéro sert de clé, ce n’est pas une anonymisation :
+un numéro connu se retrouve en recalculant son empreinte. Les deux tables
+sont réservées au service et vidées sous 24 heures.
 
 Aucun droit pour `anon` ni `authenticated`, RLS activée et forcée.
 `whatsapp_purge_pending()` efface les attentes expirées et les comptages de

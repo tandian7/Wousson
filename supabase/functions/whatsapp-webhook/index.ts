@@ -27,7 +27,11 @@ import {
 import { providerError, safeError } from '../_shared/whatsapp/logs.ts';
 import { LINK_CODE, route } from '../_shared/whatsapp/support.ts';
 import { texts, type Locale } from '../_shared/whatsapp/texts.ts';
+import { dateText } from '../_shared/whatsapp/parse-ponte.ts';
+import { audioMessages, type AudioMessage } from '../_shared/whatsapp/voice.ts';
+import type { WriteResult } from '../_shared/whatsapp/free-entry.ts';
 import { handleSupport, loadSupportConversation, purgeSupport } from './support_desk.ts';
+import { handleFreeEntry, loadPending, purgePending } from './voice_entry.ts';
 
 const APP_SECRET = Deno.env.get('WHATSAPP_APP_SECRET');
 const VERIFY_TOKEN = Deno.env.get('WHATSAPP_VERIFY_TOKEN');
@@ -76,11 +80,12 @@ Deno.serve(async (request) => {
   }
 
   const inbound = parseInbound(payload);
+  const audios = new Map(audioMessages(payload).map((a) => [a.wamid, a]));
   console.log('whatsapp-webhook : reçu', { ...describePayload(payload), lus: inbound.length });
 
   for (const message of inbound) {
     try {
-      await handle(message);
+      await handle(message, audios.get(message.wamid));
     } catch (error) {
       // Meta rejoue un webhook en échec : un 200 évite de traiter dix fois
       // le même message. L'erreur, elle, est journalisée, sans ses détails.
@@ -90,7 +95,7 @@ Deno.serve(async (request) => {
   return new Response('ok', { status: 200 });
 });
 
-async function handle(message: Inbound): Promise<void> {
+async function handle(message: Inbound, audio: AudioMessage | undefined): Promise<void> {
   const admin = serviceClient();
   const who = maskPhone(message.phone);
 
@@ -106,7 +111,7 @@ async function handle(message: Inbound): Promise<void> {
   const linkCode = message.text.match(LINK_CODE)?.[1];
   console.log('whatsapp-webhook : message', {
     de: who,
-    genre: message.choice ? (message.choice === '__unsupported' ? 'non pris en charge' : 'bouton') : 'texte',
+    genre: audio ? 'audio' : message.choice ? (message.choice === '__unsupported' ? 'non pris en charge' : 'bouton') : 'texte',
     longueur: message.text.length,
     code: linkCode ? 'détecté' : message.text.trim().toUpperCase().startsWith('WOUSSON') ? 'mal formé' : 'non',
   });
@@ -127,7 +132,10 @@ async function handle(message: Inbound): Promise<void> {
   });
   if (memberError) throw memberError;
   console.log('whatsapp-webhook : membre', { de: who, connu: Boolean(userId) });
+  // L'attente se lit avant la purge : une attente expirée doit pouvoir le dire.
+  const pending = userId ? await loadPending(admin, message.phone) : null;
   await purgeSupport(admin);
+  await purgePending(admin);
   const support = await loadSupportConversation(admin, message.phone);
   if (!userId) {
     await handleSupport(admin, message, null, support, send);
@@ -156,6 +164,27 @@ async function handle(message: Inbound): Promise<void> {
   }
 
   const ctx = await contextOf(userId);
+
+  const free = await handleFreeEntry(
+    { admin, asMember, write: (actions, day) => write(userId, ctx, actions, day), accessToken: ACCESS_TOKEN! },
+    message,
+    audio,
+    state !== null,
+    pending,
+    {
+      userId,
+      organizationId: ctx.organizationId,
+      locale: ctx.locale,
+      gestures: ctx.gestures,
+      farms: ctx.farms.map((f) => ({ id: f.id, name: f.name })),
+      today: ctx.today,
+    },
+  );
+  if (free.handled) {
+    if (free.replacesGuided && state) await admin.from('whatsapp_conversations').delete().eq('phone', message.phone);
+    await send(message.phone, free.replies);
+    return;
+  }
 
   const turn = converse(message, state, ctx);
   const replies = [...turn.replies];
@@ -274,57 +303,77 @@ type MemberContext = Awaited<ReturnType<typeof contextOf>>;
 
 /** Écrit la saisie au nom du membre ; rend la phrase à renvoyer. */
 async function record(userId: string, ctx: MemberContext, a: Action): Promise<string> {
+  const written = await write(userId, ctx, [a], ctx.today);
+  if (!written.ok) return written.text;
+  const t = texts(ctx.locale);
+  switch (a.kind) {
+    case 'mortality':
+      return t.savedMortality(a.farmName, ctx.todayLabel);
+    case 'feed':
+      return t.savedFeed(a.farmName, ctx.todayLabel);
+    case 'collection':
+      return t.saved(a.farmName, ctx.todayLabel);
+  }
+}
+
+/**
+ * Le seul chemin d'écriture de WhatsApp, menu guidé et saisie libre : une
+ * transaction au nom du membre, idempotente par `operation_id`.
+ */
+async function write(userId: string, ctx: MemberContext, actions: Action[], day: string): Promise<WriteResult> {
   const t = texts(ctx.locale);
   try {
-    await asMember(userId, (tx) => {
-      switch (a.kind) {
-        case 'mortality':
-          return tx`
-            insert into public.livestock_events
-              (organization_id, farm_id, category, event_type, quantity,
-               occurred_on, is_initial, operation_id, notes)
-            values
-              (${ctx.organizationId}, ${a.farmId}, ${a.category}::public.livestock_category,
-               'mortality', ${a.quantity}, ${ctx.today}::date, false, ${a.operationId}, ${a.cause})
-            on conflict (organization_id, operation_id) do nothing`;
-        case 'feed':
-          return tx`
-            insert into public.inventory_movements
-              (organization_id, farm_id, item_id, movement_type, quantity,
-               occurred_on, destination, operation_id)
-            values
-              (${ctx.organizationId}, ${a.farmId}, ${a.itemId}, 'consumption', ${a.quantity},
-               ${ctx.today}::date, ${a.destination}, ${a.operationId})
-            on conflict (organization_id, operation_id) do nothing`;
-        case 'collection':
-          return tx`
-            insert into public.egg_collections
-              (organization_id, farm_id, collection_date, trays, units, broken, operation_id)
-            values
-              (${ctx.organizationId}, ${a.farmId}, ${ctx.today}::date,
-               ${a.trays}, ${a.units}, ${a.broken}, ${a.operationId})
-            on conflict (organization_id, operation_id) do nothing`;
+    await asMember(userId, async (tx) => {
+      for (const a of actions) {
+        switch (a.kind) {
+          case 'mortality':
+            await tx`
+              insert into public.livestock_events
+                (organization_id, farm_id, category, event_type, quantity,
+                 occurred_on, is_initial, operation_id, notes)
+              values
+                (${ctx.organizationId}, ${a.farmId}, ${a.category}::public.livestock_category,
+                 'mortality', ${a.quantity}, ${day}::date, false, ${a.operationId}, ${a.cause})
+              on conflict (organization_id, operation_id) do nothing`;
+            break;
+          case 'feed':
+            await tx`
+              insert into public.inventory_movements
+                (organization_id, farm_id, item_id, movement_type, quantity,
+                 occurred_on, destination, operation_id)
+              values
+                (${ctx.organizationId}, ${a.farmId}, ${a.itemId}, 'consumption', ${a.quantity},
+                 ${day}::date, ${a.destination}, ${a.operationId})
+              on conflict (organization_id, operation_id) do nothing`;
+            break;
+          case 'collection':
+            await tx`
+              insert into public.egg_collections
+                (organization_id, farm_id, collection_date, trays, units, broken, operation_id)
+              values
+                (${ctx.organizationId}, ${a.farmId}, ${day}::date,
+                 ${a.trays}, ${a.units}, ${a.broken}, ${a.operationId})
+              on conflict (organization_id, operation_id) do nothing`;
+            break;
+        }
       }
     });
-    switch (a.kind) {
-      case 'mortality':
-        return t.savedMortality(a.farmName, ctx.todayLabel);
-      case 'feed':
-        return t.savedFeed(a.farmName, ctx.todayLabel);
-      case 'collection':
-        return t.saved(a.farmName, ctx.todayLabel);
-    }
+    return { ok: true };
   } catch (error) {
     const e = error as { code?: string; message?: string };
-    if (a.kind === 'collection' && e.code === '23505') return t.alreadySaved(a.farmName, ctx.todayLabel);
+    const collection = actions.find((a) => a.kind === 'collection');
+    const dayLabel = day === ctx.today ? ctx.todayLabel : dateText(day);
+    if (collection && e.code === '23505') {
+      return { ok: false, text: t.alreadySaved(collection.farmName, dayLabel), alreadySaved: true };
+    }
     // Un refus levé par une fonction PostgreSQL est écrit pour l'utilisateur
     // (stock insuffisant, effectif sous zéro, mois clos, abonnement échu) ;
     // celui de PostgreSQL lui-même ne l'est pas. Même règle que l'application
     // (`user_message.dart`).
-    if (e.message && writtenForUser(e.message)) return t.refused(e.message);
-    if (e.code === '42501') return t.refused(t.roleRefused);
-    console.error('whatsapp-webhook : saisie refusée', a.kind, safeError(error));
-    return t.failed;
+    if (e.message && writtenForUser(e.message)) return { ok: false, text: t.refused(e.message) };
+    if (e.code === '42501') return { ok: false, text: t.refused(t.roleRefused) };
+    console.error('whatsapp-webhook : saisie refusée', actions.map((a) => a.kind).join('+'), safeError(error));
+    return { ok: false, text: t.failed };
   }
 }
 

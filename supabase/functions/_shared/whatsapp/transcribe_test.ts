@@ -3,7 +3,9 @@
 //   cd supabase/tests && npm run test:functions
 
 import { transcriberFromEnv, TranscriptionFailed } from './transcribe.ts';
-import { audioMessages, downloadVoice, oggOpusSeconds, phoneHash, voiceInputEnabled } from './voice.ts';
+import { audioMessages, downloadVoice, oggOpusSeconds, phoneHash, VOICE_MAX_BYTES, voiceInputEnabled } from './voice.ts';
+
+const MEDIA_URL = 'https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=m1';
 
 function vrai(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
@@ -143,7 +145,7 @@ Deno.test('vocal : téléchargé en deux temps, refusé trop long ou trop lourd'
   const fichier = (bytes: Uint8Array, taille = bytes.length) =>
     simule(({ url }) =>
       url.startsWith('https://graph.facebook.com/')
-        ? Response.json({ url: 'https://cdn.example/m1', mime_type: 'audio/ogg', file_size: taille })
+        ? Response.json({ url: MEDIA_URL, mime_type: 'audio/ogg', file_size: taille })
         : new Response(bytes)
     );
 
@@ -158,3 +160,120 @@ Deno.test('vocal : téléchargé en deux temps, refusé trop long ou trop lourd'
   vrai((await downloadVoice('m1', 'j', lourd.doFetch)).kind === 'tooLong', 'plus de 2 Mo');
   vrai(lourd.appels.length === 1, 'le fichier trop lourd n’est pas téléchargé');
 });
+
+/** Graph rend `url`, puis `fichier` répond au téléchargement. */
+function media(url: string, fichier: (appel: Appel) => Response) {
+  return simule((appel) =>
+    appel.url.startsWith('https://graph.facebook.com/v23.0/')
+      ? Response.json({ url, mime_type: 'audio/ogg', file_size: 1000 })
+      : fichier(appel)
+  );
+}
+
+Deno.test('vocal : le jeton ne part qu’en HTTPS vers un hôte Meta', async () => {
+  for (const url of [
+    'https://cdn.example/m1',
+    'https://lookaside.fbsbx.com.example.org/m1',
+    'https://evilfbcdn.net/m1',
+    'http://lookaside.fbsbx.com/m1',
+    'ftp://lookaside.fbsbx.com/m1',
+    'pas une adresse',
+  ]) {
+    const s = media(url, () => new Response(ogg(48_000)));
+    const r = await downloadVoice('m1', 'jeton', s.doFetch);
+    vrai(r.kind === 'unsupported', `${url} : ${r.kind}`);
+    vrai(s.appels.length === 1, `${url} : aucun appel au fichier`);
+  }
+  for (const url of [
+    MEDIA_URL,
+    'https://graph.facebook.com/m1',
+    'https://scontent.xx.fbcdn.net/m1',
+    'https://mmg.whatsapp.net/m1',
+    'https://x.fbsbx.com/m1',
+  ]) {
+    const s = media(url, () => new Response(ogg(48_000)));
+    vrai((await downloadVoice('m1', 'jeton', s.doFetch)).kind === 'ok', url);
+  }
+});
+
+Deno.test('vocal : une redirection est refusée, et le fichier se demande sans la suivre', async () => {
+  const s = media(MEDIA_URL, () => new Response(null, { status: 302, headers: { location: 'https://ailleurs.example/' } }));
+  let erreur = '';
+  try {
+    await downloadVoice('m1', 'jeton', s.doFetch);
+  } catch (e) {
+    erreur = (e as Error).message;
+  }
+  vrai(erreur.includes('redirigé'), `erreur : ${erreur}`);
+  vrai(s.appels.length === 2 && s.appels[1].init?.redirect === 'manual', 'redirect manual');
+  vrai(s.appels.every((a) => a.init?.signal instanceof AbortSignal), 'délai sur les deux appels');
+});
+
+Deno.test('vocal : content-length au-delà de 2 Mo, refusé sans lire le corps', async () => {
+  let tire = 0;
+  const corps = new ReadableStream<Uint8Array>({
+    pull(c) {
+      tire++;
+      c.enqueue(new Uint8Array(1024));
+    },
+  });
+  const s = media(MEDIA_URL, () => new Response(corps, { headers: { 'content-length': String(VOICE_MAX_BYTES + 1) } }));
+  vrai((await downloadVoice('m1', 'j', s.doFetch)).kind === 'tooLong', 'trop lourd');
+  vrai(tire <= 1, `corps lu : ${tire}`);
+});
+
+Deno.test('vocal : un flux sans content-length est coupé dès 2 Mo', async () => {
+  let envoye = 0;
+  let annule = false;
+  const morceau = 256 * 1024;
+  const corps = new ReadableStream<Uint8Array>({
+    pull(c) {
+      envoye += morceau;
+      c.enqueue(new Uint8Array(morceau));
+    },
+    cancel() {
+      annule = true;
+    },
+  });
+  const s = media(MEDIA_URL, () => new Response(corps));
+  vrai((await downloadVoice('m1', 'j', s.doFetch)).kind === 'tooLong', 'trop lourd');
+  vrai(annule, 'flux annulé');
+  vrai(envoye <= VOICE_MAX_BYTES + 2 * morceau, `lu ${envoye} octets`);
+});
+
+Deno.test('vocal : délai dépassé, le téléchargement échoue', async () => {
+  const s = media(MEDIA_URL, ({ init }) => {
+    const corps = new ReadableStream<Uint8Array>({
+      start(c) {
+        init?.signal?.addEventListener('abort', () => c.error(new DOMException('délai', 'TimeoutError')));
+      },
+    });
+    return new Response(corps);
+  });
+  let echoue = false;
+  try {
+    await downloadVoice('m1', 'j', s.doFetch, { timeoutMs: 20 });
+  } catch {
+    echoue = true;
+  }
+  vrai(echoue, 'délai');
+});
+
+Deno.test('transcription : la requête ne porte ni numéro ni nom, seulement le fichier, le modèle, la langue', async () => {
+  const { appels, doFetch } = simule(() => Response.json({ text: 'x' }));
+  await transcriberFromEnv({ env: env({ STT_API_KEY: 'k' }), fetch: doFetch })(AUDIO, 'audio/ogg');
+  const init = appels[0].init!;
+  const corps = init.body as FormData;
+  egalListe([...corps.keys()].sort(), ['file', 'language', 'model', 'response_format']);
+  vrai(corps.get('response_format') === 'json', 'format');
+  vrai((corps.get('file') as File).name === 'vocal.ogg', 'nom de fichier fixe');
+  egalListe(Object.keys(init.headers as Record<string, string>), ['authorization']);
+  vrai(!appels[0].url.includes('?'), 'aucun paramètre dans l’adresse');
+  const champs = [...corps.entries()].map(([k, v]) => [k, typeof v === 'string' ? v : (v as File).name]);
+  const tout = JSON.stringify([appels[0].url, init.headers, champs]);
+  vrai(!/224|\+\d{6,}|Ferme|Kindia/.test(tout), tout);
+});
+
+function egalListe(obtenu: string[], attendu: string[]): void {
+  vrai(JSON.stringify(obtenu) === JSON.stringify(attendu), `${JSON.stringify(obtenu)} au lieu de ${JSON.stringify(attendu)}`);
+}

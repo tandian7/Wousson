@@ -5,6 +5,7 @@ import {
   PUBLISHER,
   REFUND_PATH,
   UPDATED_BILLING,
+  UPDATED_PRIVACY,
 } from '../legal';
 
 /**
@@ -148,7 +149,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   {
     slug: 'confidentialite',
     title: 'Privacy policy',
-    updated: UPDATED_BILLING,
+    updated: UPDATED_PRIVACY,
     intro:
       'Wousson only collects the information needed to create accounts, run ' +
       'the service and manage farms. This page explains what information is ' +
@@ -296,6 +297,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'storage',
               'sending emails',
               'subscription payments',
+              'transcribing voice messages',
             ],
           },
           {
@@ -341,6 +343,48 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'When you ask to speak to the team, your request and your ' +
               'latest messages are sent to it by email, through our email ' +
               'provider, Brevo.',
+          },
+        ],
+      },
+      {
+        title: 'Voice messages sent to the WhatsApp assistant',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'When your number is linked to a Wousson account, you can ' +
+              'dictate an entry as a voice message. This message is ' +
+              'transcribed into text by a transcription subprocessor: ' +
+              'OpenAI, with its Whisper service, or where applicable a ' +
+              'provider offering a compatible transcription service. Voice ' +
+              'messages from a number that is not linked to any account are ' +
+              'not sent to it.',
+          },
+          {
+            kind: 'text',
+            text:
+              'This subprocessor only receives the recording of your voice. ' +
+              'It receives neither your phone number, nor your name, nor ' +
+              'any other information from your account.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Wousson does not keep the audio recording: it is processed ' +
+              'in memory, for the time of the transcription, and is never ' +
+              'stored. Only the transcription is kept, while you confirm the ' +
+              'entry. It is deleted as soon as you reply. Without a reply, ' +
+              'it expires after 30 minutes and can no longer be used, then ' +
+              'it is deleted the next time the assistant runs. ' +
+              'Nothing is saved without your confirmation with YES.',
+          },
+          {
+            kind: 'text',
+            text:
+              'The transcription provider does not keep the recording ' +
+              'beyond what its contract provides. It may process the data ' +
+              'outside the European Union; this transfer is governed by the ' +
+              'contractual safeguards agreed with it.',
           },
         ],
       },

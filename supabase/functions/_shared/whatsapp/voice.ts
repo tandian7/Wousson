@@ -51,36 +51,93 @@ export type Download =
   | { kind: 'tooLong' }
   | { kind: 'unsupported' };
 
+export const VOICE_DOWNLOAD_TIMEOUT_MS = 10_000;
+
+const META_HOSTS = ['lookaside.fbsbx.com', 'graph.facebook.com'];
+const META_SUFFIXES = ['.fbcdn.net', '.fbsbx.com', '.whatsapp.net'];
+
+/** Le jeton Meta ne part qu'en HTTPS, vers un hôte Meta. */
+export function isMetaMediaUrl(raw: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== 'https:') return false;
+  const host = url.hostname.toLowerCase();
+  return META_HOSTS.includes(host) || META_SUFFIXES.some((s) => host.endsWith(s));
+}
+
+type DownloadOptions = { timeoutMs?: number; signal?: AbortSignal };
+
 /**
  * L'API Graph en deux temps : l'adresse du média, puis le fichier, avec le
- * même jeton. La taille se vérifie avant de télécharger, la durée après.
+ * même jeton. La taille se vérifie avant et pendant la lecture, la durée après.
  */
 export async function downloadVoice(
   mediaId: string,
   token: string,
   doFetch: typeof fetch = fetch,
+  options: DownloadOptions = {},
 ): Promise<Download> {
+  const timeoutMs = options.timeoutMs ?? VOICE_DOWNLOAD_TIMEOUT_MS;
+  const signal = () => {
+    const timeout = AbortSignal.timeout(timeoutMs);
+    return options.signal ? AbortSignal.any([timeout, options.signal]) : timeout;
+  };
   const auth = { authorization: `Bearer ${token}` };
-  const meta = await doFetch(`${GRAPH}/${encodeURIComponent(mediaId)}`, { headers: auth });
+  const meta = await doFetch(`${GRAPH}/${encodeURIComponent(mediaId)}`, { headers: auth, signal: signal() });
   if (!meta.ok) {
     await meta.body?.cancel();
     throw new Error(`média Meta illisible : ${meta.status}`);
   }
   const info = (await meta.json()) as { url?: string; mime_type?: string; file_size?: number };
   const mime = String(info.mime_type ?? 'audio/ogg');
-  if (!info.url || !isTranscribable(mime)) return { kind: 'unsupported' };
+  if (!info.url || !isTranscribable(mime) || !isMetaMediaUrl(info.url)) return { kind: 'unsupported' };
   if (Number(info.file_size ?? 0) > VOICE_MAX_BYTES) return { kind: 'tooLong' };
 
-  const file = await doFetch(info.url, { headers: auth });
+  // Une redirection emmènerait le jeton ailleurs : elle est un échec.
+  const file = await doFetch(info.url, { headers: auth, redirect: 'manual', signal: signal() });
   if (!file.ok) {
     await file.body?.cancel();
-    throw new Error(`média Meta non téléchargé : ${file.status}`);
+    const redirected = file.type === 'opaqueredirect' || (file.status >= 300 && file.status < 400);
+    throw new Error(redirected ? 'média Meta redirigé : refusé' : `média Meta non téléchargé : ${file.status}`);
   }
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bytes.byteLength > VOICE_MAX_BYTES) return { kind: 'tooLong' };
+  if (Number(file.headers.get('content-length') ?? 0) > VOICE_MAX_BYTES) {
+    await file.body?.cancel();
+    return { kind: 'tooLong' };
+  }
+  const bytes = await readAtMost(file.body, VOICE_MAX_BYTES);
+  if (!bytes) return { kind: 'tooLong' };
   const seconds = oggOpusSeconds(bytes);
   if (seconds !== null && seconds > VOICE_MAX_SECONDS) return { kind: 'tooLong' };
   return { kind: 'ok', bytes, mime };
+}
+
+/** Le corps, ou `null` dès qu'il dépasse `max` octets : le flux est alors annulé. */
+async function readAtMost(body: ReadableStream<Uint8Array> | null, max: number): Promise<Uint8Array | null> {
+  if (!body) return new Uint8Array(0);
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    out.set(c, offset);
+    offset += c.byteLength;
+  }
+  return out;
 }
 
 /**
