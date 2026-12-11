@@ -19,8 +19,9 @@
     // lui-meme, Workers seulement si on le lui dit.
     "not_found_handling": "single-page-application"
   },
-  "workers_dev": true,
-  // Previsualisation par pull request (`wrangler versions upload
-  // --preview-alias pr-<n>`), comme les branches `pr-<n>` de Pages.
-  "preview_urls": true
+  // Seul app.wousson.com repond. Ni adresse *.workers.dev, ni adresse de
+  // previsualisation : une adresse de test publique exposerait une version
+  // que personne n'a choisi de publier (ADR-057).
+  "workers_dev": false,
+  "preview_urls": false,
 }

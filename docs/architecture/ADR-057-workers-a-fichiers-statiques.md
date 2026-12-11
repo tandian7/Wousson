@@ -67,11 +67,13 @@ Pages. Vérifié avec `wrangler dev` sur le site construit : `/ressources`
 renvoie une 301 vers `/centre-aide/`, `X-Frame-Options: DENY` est servi,
 une adresse inconnue rend `404.html`.
 
-**Les prévisualisations par pull request** passent de `wrangler pages
-deploy --branch=pr-<n>` à `wrangler versions upload --preview-alias
-pr-<n>`. La version est téléversée sans être déployée : la production ne
-bouge pas. L'adresse se lit dans la sortie de wrangler et se poste en
-commentaire, comme avant.
+**Aucune adresse publique hors du domaine de production.** Les deux
+Workers ont `workers_dev: false` et `preview_urls: false` : ni
+`*.workers.dev`, ni adresse de prévisualisation par version ou par pull
+request. Une adresse de test ouverte à tous exposerait une version que
+personne n'a choisi de publier, avec le même backend Supabase que la
+production. Les jobs de prévisualisation de la CI sont retirés ; une pull
+request se relit en local, avec `wrangler dev` sur l'artefact construit.
 
 **La version de wrangler est épinglée** dans les deux workflows
 (`wranglerVersion`). Même raison que pour Flutter dans l'ADR-013 : un
@@ -89,10 +91,10 @@ domaine se rattache une fois, dans le tableau de bord.
 
 1. Les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` pointent
    vers le nouveau compte.
-2. La fusion de cette décision publie les deux Workers sur `workers.dev`.
-   Les anciens projets Pages servent toujours la production.
-3. On vérifie les deux surfaces sur `workers.dev` : connexion, saisie,
-   paiement.
+2. La fusion de cette décision publie les deux Workers. Les anciens
+   projets Pages servent toujours la production.
+3. On vérifie les deux surfaces : connexion, saisie, paiement. (Faite le
+   11 décembre 2026 sur `workers.dev`, fermé juste après : voir plus haut.)
 4. On rattache `wousson.com` et `app.wousson.com` aux Workers dans le
    nouveau compte.
 5. On change les serveurs de noms chez OVH. La production passe alors sur
