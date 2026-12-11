@@ -5522,4 +5522,110 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get waDeskReplySendFailed =>
       'WhatsApp n’a pas accepté le message. Réessayez dans un instant.';
+
+  @override
+  String get expExport => 'Exporter';
+
+  @override
+  String get expMonthlyReportPdf => 'Bilan du mois (PDF)';
+
+  @override
+  String get expMonthCsv => 'Écritures du mois (CSV)';
+
+  @override
+  String expYearCsv(int year) {
+    return 'Écritures de $year (CSV)';
+  }
+
+  @override
+  String get expFailed => 'L’export n’a pas pu être préparé.';
+
+  @override
+  String get expStatement => 'Relevé de compte';
+
+  @override
+  String expStatementAsOf(String date) {
+    return 'Au $date';
+  }
+
+  @override
+  String get expStatementHeading => 'RELEVÉ DE COMPTE';
+
+  @override
+  String get expStatementSales => 'Ventes non soldées';
+
+  @override
+  String get expStatementFile => 'releve';
+
+  @override
+  String get expMonthlyReportHeading => 'BILAN MENSUEL';
+
+  @override
+  String get expMonthlyReportFile => 'bilan';
+
+  @override
+  String get expLedgerFile => 'ecritures';
+
+  @override
+  String get expProvisional => 'Mois non clôturé, chiffres provisoires.';
+
+  @override
+  String get expMonthFigures => 'Chiffres du mois';
+
+  @override
+  String get expNotAvailable => 'Non disponible';
+
+  @override
+  String get expTotal => 'Total';
+
+  @override
+  String get expKindSale => 'Vente';
+
+  @override
+  String get expKindPayment => 'Encaissement';
+
+  @override
+  String get expKindExpense => 'Dépense';
+
+  @override
+  String get expColType => 'Type';
+
+  @override
+  String get expColDate => 'Date';
+
+  @override
+  String get expColFarm => 'Ferme';
+
+  @override
+  String get expColCategory => 'Catégorie';
+
+  @override
+  String get expColDescription => 'Désignation';
+
+  @override
+  String get expColParty => 'Client ou fournisseur';
+
+  @override
+  String get expColQuantity => 'Quantité';
+
+  @override
+  String get expColUnit => 'Unité';
+
+  @override
+  String get expColUnitPrice => 'Prix unitaire';
+
+  @override
+  String get expColAmount => 'Montant';
+
+  @override
+  String get expColCurrency => 'Devise';
+
+  @override
+  String get expColStatus => 'Statut';
+
+  @override
+  String get expColDocument => 'N° de pièce';
+
+  @override
+  String get expColMethod => 'Mode de règlement';
 }

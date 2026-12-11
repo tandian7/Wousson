@@ -3268,5 +3268,53 @@
   "waDeskWindowClosed": "Fenêtre fermée : le dernier message date de plus de 24 heures. Répondez par e-mail.",
   "waDeskReplyFailed": "La réponse n’a pas pu être envoyée.",
   "waDeskReplyForbidden": "Réservé à l’équipe Wousson.",
-  "waDeskReplySendFailed": "WhatsApp n’a pas accepté le message. Réessayez dans un instant."
+  "waDeskReplySendFailed": "WhatsApp n’a pas accepté le message. Réessayez dans un instant.",
+  "expExport": "Exporter",
+  "expMonthlyReportPdf": "Bilan du mois (PDF)",
+  "expMonthCsv": "Écritures du mois (CSV)",
+  "expYearCsv": "Écritures de {year} (CSV)",
+  "@expYearCsv": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "expFailed": "L’export n’a pas pu être préparé.",
+  "expStatement": "Relevé de compte",
+  "expStatementAsOf": "Au {date}",
+  "@expStatementAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "expStatementHeading": "RELEVÉ DE COMPTE",
+  "expStatementSales": "Ventes non soldées",
+  "expStatementFile": "releve",
+  "expMonthlyReportHeading": "BILAN MENSUEL",
+  "expMonthlyReportFile": "bilan",
+  "expLedgerFile": "ecritures",
+  "expProvisional": "Mois non clôturé, chiffres provisoires.",
+  "expMonthFigures": "Chiffres du mois",
+  "expNotAvailable": "Non disponible",
+  "expTotal": "Total",
+  "expKindSale": "Vente",
+  "expKindPayment": "Encaissement",
+  "expKindExpense": "Dépense",
+  "expColType": "Type",
+  "expColDate": "Date",
+  "expColFarm": "Ferme",
+  "expColCategory": "Catégorie",
+  "expColDescription": "Désignation",
+  "expColParty": "Client ou fournisseur",
+  "expColQuantity": "Quantité",
+  "expColUnit": "Unité",
+  "expColUnitPrice": "Prix unitaire",
+  "expColAmount": "Montant",
+  "expColCurrency": "Devise",
+  "expColStatus": "Statut",
+  "expColDocument": "N° de pièce",
+  "expColMethod": "Mode de règlement"
 }

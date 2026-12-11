@@ -8,6 +8,7 @@ import '../core/identity/user_context_repository.dart';
 import '../core/permissions/access_control.dart';
 import '../core/permissions/access_scope.dart';
 import '../features/contacts/data/contacts_repository.dart';
+import '../features/exports/data/exports_repository.dart';
 import '../features/farms/data/farms_repository.dart';
 import '../features/farms/domain/farm.dart';
 import '../features/finance/data/finance_repository.dart';
@@ -269,6 +270,10 @@ final contactsRepositoryProvider = Provider<ContactsRepository>((ref) {
 
 final whatsappLinkRepositoryProvider = Provider<WhatsappLinkRepository>((ref) {
   return WhatsappLinkRepository(ref.watch(supabaseClientProvider));
+});
+
+final exportsRepositoryProvider = Provider<ExportsRepository>((ref) {
+  return ExportsRepository(ref.watch(supabaseClientProvider));
 });
 
 // --- Suivi par periode --------------------------------------------------------

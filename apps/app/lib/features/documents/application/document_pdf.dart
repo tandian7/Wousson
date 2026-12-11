@@ -26,7 +26,7 @@ Future<Uint8List> buildDocumentPdf(BusinessDocument document) async {
     title: document.number,
     author: document.issuer.headerName,
     producer: 'Wousson',
-    theme: await _documentTheme(),
+    theme: await documentPdfTheme(),
   );
 
   pdf.addPage(
@@ -61,7 +61,8 @@ Future<pw.ThemeData>? _theme;
 
 /// Chargee une fois par session. Un echec n’est pas garde en cache : la
 /// piece suivante retente.
-Future<pw.ThemeData> _documentTheme() => _theme ??= _loadTheme();
+/// Inter, partagée par les pièces et les rapports (ADR-051).
+Future<pw.ThemeData> documentPdfTheme() => _theme ??= _loadTheme();
 
 Future<pw.ThemeData> _loadTheme() async {
   try {
@@ -86,9 +87,21 @@ const PdfColor _muted = PdfColor.fromInt(0xFF6B7280);
 const PdfColor _rule = PdfColor.fromInt(0xFFC0D9F6);
 const PdfColor _wash = PdfColor.fromInt(0xFFE9F1FC);
 
-pw.Widget _header(BusinessDocument document) {
-  final issuer = document.issuer;
+pw.Widget _header(BusinessDocument document) => issuerHeader(
+  issuer: document.issuer,
+  heading: document.kind.headingIn(currentL10n),
+  reference: document.number,
+  dateLine: currentL10n.docDateOn(formatDocumentDate(document.issuedOn)),
+);
 
+/// L’en-tête commun aux pièces et aux rapports : l’émetteur à gauche,
+/// le titre du document à droite.
+pw.Widget issuerHeader({
+  required LegalIdentity issuer,
+  required String heading,
+  required String dateLine,
+  String? reference,
+}) {
   return pw.Row(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: <pw.Widget>[
@@ -136,21 +149,26 @@ pw.Widget _header(BusinessDocument document) {
           crossAxisAlignment: pw.CrossAxisAlignment.end,
           children: <pw.Widget>[
             pw.Text(
-              document.kind.headingIn(currentL10n),
+              heading,
               style: pw.TextStyle(
                 fontSize: 12,
                 fontWeight: pw.FontWeight.bold,
                 color: _ink,
               ),
             ),
-            pw.SizedBox(height: 4),
-            pw.Text(
-              document.number,
-              style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold),
-            ),
+            if (reference != null) ...<pw.Widget>[
+              pw.SizedBox(height: 4),
+              pw.Text(
+                reference,
+                style: pw.TextStyle(
+                  fontSize: 13,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ],
             pw.SizedBox(height: 2),
             pw.Text(
-              currentL10n.docDateOn(formatDocumentDate(document.issuedOn)),
+              dateLine,
               style: const pw.TextStyle(fontSize: 9, color: _muted),
             ),
           ],

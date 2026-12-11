@@ -171,6 +171,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-048](docs/architecture/ADR-048-le-justificatif-suit-la-depense.md) | Le justificatif suit les droits de sa dépense, ferme comprise. Il s’ajoute toujours, se retire mois ouvert, cinq au plus, 3 Mo chacun. Une dépense annulée le garde |
 | [ADR-049](docs/architecture/ADR-049-le-carnet-des-partenaires.md) | Une fiche par partenaire, à l’organisation. La saisie rattache et copie ; une vente à crédit nomme son client ; rattacher se fait même mois clos |
 | [ADR-050](docs/architecture/ADR-050-la-relance-part-du-telephone.md) | Le message part du téléphone de l’utilisateur, composé par Wousson. Chaque relance ouverte laisse une trace ; le montant vient du serveur |
+| [ADR-051](docs/architecture/ADR-051-les-exports-du-responsable.md) | Le responsable exporte les écritures d’une période en CSV, le bilan du mois et le relevé d’un client en PDF. Tout se compose sur l’appareil |
 | [ADR-052](docs/architecture/ADR-052-saisir-par-whatsapp.md) | Le membre relie son numéro par un code qu’il renvoie lui-même ; la conversation est guidée et confirmée ; la fonction Edge écrit au nom du membre, sous RLS |
 | [ADR-053](docs/architecture/ADR-053-un-oeuf-est-bon-ou-casse.md) | Un œuf ramassé est bon ou cassé : les œufs sales disparaissent. Retrait en deux migrations, la colonne tombe une fois la nouvelle version en ligne |
 | [ADR-054](docs/architecture/ADR-054-paddle-marchand-de-reference.md) | Paddle, Merchant of Record, seul moyen de paiement (cartes). Seul un webhook signé avance la période ; `has_active_access` est la seule source de vérité de l’accès. Stripe, PayPal et Orange Money sortent en deux temps |
@@ -235,9 +236,11 @@ supabase db push                            # seulement une fois la preuve faite
 
 ## Dépendances
 
-Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `image_picker`, `pdf`, `printing`, `cupertino_icons`, `flutter_localizations`, `intl`, `shared_preferences`, `flutter_svg`. Dev : `flutter_lints`.
+Flutter : `uuid`, `go_router`, `flutter_riverpod`, `supabase_flutter`, `url_launcher`, `image_picker`, `pdf`, `printing`, `cupertino_icons`, `flutter_localizations`, `intl`, `shared_preferences`, `flutter_svg`, `share_plus`. Dev : `flutter_lints`.
 
 *`pdf` et `printing` emettent les pieces : facture, recu, bon d'entree, bon de sortie. Un document qui ne quitte pas l'ecran ne prouve rien a une banque ni a la DGI ; `printing` couvre Web, Android et iOS avec le meme appel.*
+
+*`share_plus` sort le CSV des écritures par la feuille de partage du téléphone (ADR-051). `printing` ne partage que du PDF ; sur le Web, le CSV se télécharge par `printing`.*
 
 *`flutter_svg` affiche les icônes métier (poule, sac d’aliment, caisse de poussins…) que Material n’a pas. Une seule porte : `WoussonIcon`, qui lit `assets/icons/`. Les originaux sont dans `icones_wousson/`.*
 

@@ -14,6 +14,7 @@ import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
+import '../../exports/presentation/export_actions.dart';
 import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/domain/period.dart';
 import '../../insights/domain/period_metrics.dart';
@@ -86,7 +87,12 @@ class _ReportBody extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.all(WoussonSpacing.lg),
         children: <Widget>[
-          const _MonthNavigator(),
+          Row(
+            children: <Widget>[
+              const Expanded(child: _MonthNavigator()),
+              MonthExportMenu(farmId: farmId, month: month),
+            ],
+          ),
           const SizedBox(height: WoussonSpacing.md),
 
           closures.when(
