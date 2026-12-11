@@ -208,6 +208,10 @@ remboursement, et une page de tarifs publique. **Les textes sont montrés
 
 ### Nettoyage, en second temps
 
+**Premier temps fait le 11 décembre 2026**, sur confirmation expresse de l’utilisateur : fonctions `stripe-webhook`, `paypal-webhook` et `orange-money-webhook`, adaptateurs, tests Deno et entrées de `config.toml` retirés du dépôt ; lignes `orange_money`, `paypal` et `stripe` de `payment_providers` désactivées (`is_active = false`) par la migration `20261211130000_retrait_stripe_paypal_orange_money.sql`, sans rien supprimer ; secrets listés dans `docs/security/environment-variables.md`, que l’utilisateur supprime lui-même. **Reste, second temps** : une migration séparée qui supprime ces trois lignes de `payment_providers` (et toute colonne devenue inutile), seulement si aucune ligne de `subscriptions`, `subscription_payments` ou `subscription_events` ne les cite encore, après lecture de la production ; les tests de base qui s’en servent comme fournisseurs d’essai (`subscription-payments`, `subscription-stripe`, `subscription-gate`, `permission-parity`) passent d’abord à Paddle. Un historique de paiement ne se supprime jamais : contre-passation seulement.
+
+Plan initial, conservé :
+
 Après confirmation expresse, et seulement une fois Paddle validé en
 production : suppression des fonctions `stripe-webhook`, `paypal-webhook`
 et `orange-money-webhook` et des adaptateurs correspondants ; colonnes

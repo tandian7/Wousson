@@ -291,7 +291,7 @@ function buildProbes() {
     // l'organisation.
     'billing.pay': {
       kind: 'write',
-      sql: `select public.start_subscription_checkout('standard', 'orange_money')`,
+      sql: `select public.start_subscription_checkout('standard', 'paddle')`,
       params: [],
     },
     'audit.read': {
@@ -391,11 +391,11 @@ export async function run(client) {
     rows: [{ is_client_selectable: proposeAvant }],
   } = await client.query(
     `select is_client_selectable from public.payment_providers
-     where code = 'orange_money'`,
+     where code = 'paddle'`,
   );
   await client.query(
     `update public.payment_providers set is_client_selectable = true
-     where code = 'orange_money'`,
+     where code = 'paddle'`,
   );
 
   // Sans poussins, la mise en ponte serait refusee pour la quantite, pas
@@ -467,7 +467,7 @@ export async function run(client) {
 
   await client.query(
     `update public.payment_providers set is_client_selectable = $1
-     where code = 'orange_money'`,
+     where code = 'paddle'`,
     [proposeAvant],
   );
   await client.query('delete from public.livestock_events where id = $1', [

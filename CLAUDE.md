@@ -189,7 +189,7 @@ Une décision structurante nouvelle s'écrit en ADR **avant** d'être implément
 | `apps/app/lib/features/insights/` | Suivi par période, branché sur les fonctions d'agrégat PostgreSQL |
 | `apps/app/lib/features/finance/` | Dépenses, ventes, encaissements, créances, bilan mensuel et clôture (ADR-016) |
 | `apps/app/lib/features/billing/` | Abonnement du client : référence de règlement, moyens de paiement, historique (ADR-019) |
-| `supabase/functions/_shared/payments/` | Le contrat `PaymentProvider` et ses trois adaptateurs. Le seul code qui nomme Stripe, PayPal ou Orange Money |
+| `supabase/functions/_shared/payments/` | Le contrat `PaymentProvider` et son adaptateur Paddle. Le seul code qui nomme un fournisseur de paiement |
 | `apps/app/lib/app/` | Thème, routeur, shell responsive, providers |
 | `apps/app/lib/app/shell/` | Registre des routes, onglets par rôle, groupes métier, sidebar Web |
 | `apps/app/lib/app/theme/` | Tokens : couleurs, espacements, rayons, seuils |

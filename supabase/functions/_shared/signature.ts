@@ -1,9 +1,9 @@
 // Verification des signatures de webhook.
 //
 // UN WEBHOOK NON SIGNE EST UNE PORTE OUVERTE SUR L'ABONNEMENT. Qui peut
-// poster sur `orange-money-webhook` se prolonge gratuitement : ces
-// fonctions tournent `verify_jwt = false`, un operateur telecom n'a pas
-// de session Supabase, et la signature est donc la SEULE autorisation.
+// poster sur `paddle-webhook` se prolonge gratuitement : cette
+// fonction tourne `verify_jwt = false`, Paddle n'a pas de session
+// Supabase, et la signature est donc la SEULE autorisation.
 
 /**
  * Comparaison a temps constant.
@@ -45,50 +45,6 @@ export async function hmacSha256Hex(
   return [...new Uint8Array(signature)]
     .map((b) => b.toString(16).padStart(2, '0'))
     .join('');
-}
-
-/** Le meme, en base64 : c'est la forme que plusieurs operateurs emploient. */
-export async function hmacSha256Base64(
-  secret: string,
-  payload: string,
-): Promise<string> {
-  const hex = await hmacSha256Hex(secret, payload);
-  const bytes = new Uint8Array(
-    hex.match(/.{2}/g)!.map((h) => parseInt(h, 16)),
-  );
-  return btoa(String.fromCharCode(...bytes));
-}
-
-/**
- * Signature Stripe : `t=<horodatage>,v1=<hmac>`.
- *
- * L'HORODATAGE FAIT PARTIE DE LA SIGNATURE, et sa verification aussi. Sans
- * la fenetre, une requete signee captee une fois se rejoue indefiniment ;
- * l'idempotence la rattraperait pour un evenement deja vu, mais pas pour
- * un evenement qu'on aurait choisi de retenir puis de relacher.
- */
-export async function verifyStripeSignature(
-  secret: string,
-  header: string,
-  body: string,
-  toleranceSeconds = 300,
-): Promise<boolean> {
-  const parts = header.split(',').map((p) => {
-    const i = p.indexOf('=');
-    return [p.slice(0, i).trim(), p.slice(i + 1).trim()] as const;
-  });
-
-  const timestamp = parts.find(([cle]) => cle === 't')?.[1];
-  // PLUSIEURS `v1` PENDANT UNE ROTATION DU SECRET : Stripe signe avec
-  // l'ancien et le nouveau. Une seule qui correspond suffit.
-  const signatures = parts.filter(([cle]) => cle === 'v1').map(([, v]) => v);
-  if (!timestamp || signatures.length === 0) return false;
-
-  const age = Math.abs(Date.now() / 1000 - Number(timestamp));
-  if (!Number.isFinite(age) || age > toleranceSeconds) return false;
-
-  const expected = await hmacSha256Hex(secret, `${timestamp}.${body}`);
-  return signatures.some((v1) => equalsConstantTime(expected, v1));
 }
 
 /**

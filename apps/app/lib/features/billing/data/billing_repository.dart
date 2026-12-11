@@ -5,10 +5,10 @@ import '../domain/billing.dart';
 
 /// Acces a l'abonnement et a son reglement.
 ///
-/// UNE SEULE PORTE POUR LES TROIS FOURNISSEURS. L'application demande
-/// « ouvre un reglement chez `orange_money` pour l'offre `standard` » et
+/// UNE SEULE PORTE, QUEL QUE SOIT LE FOURNISSEUR. L'application demande
+/// « ouvre un reglement chez `paddle` pour l'offre `standard` » et
 /// recoit une reference, un montant et parfois une adresse. Elle n'appelle
-/// jamais Stripe, PayPal ni Orange Money : ni cle, ni signature, ni SDK
+/// jamais le fournisseur : ni cle, ni signature, ni SDK
 /// n'entrent dans le binaire (ADR-019).
 ///
 /// LE MONTANT VIENT DU SERVEUR. Il n'y a volontairement aucun parametre de
@@ -150,8 +150,8 @@ class SupabaseBillingRepository implements BillingRepository {
 
     final json = Map<String, dynamic>.from(data);
 
-    // LE MESSAGE DU SERVEUR EST ECRIT POUR ETRE LU : « PayPal ne regle pas
-    // en GNF. Aucun tarif n'est publie dans une devise qu'il accepte. » Le
+    // LE MESSAGE DU SERVEUR EST ECRIT POUR ETRE LU : « Aucun tarif
+    // n'est publie dans une devise acceptee. » Le
     // remplacer par un texte generique priverait le responsable de la seule
     // information qui lui permette d'agir.
     if (response.status >= 400) {

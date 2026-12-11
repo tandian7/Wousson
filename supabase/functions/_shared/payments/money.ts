@@ -2,8 +2,7 @@
 //
 // LE GNF N'A PAS DE CENTIME, l'euro en a cent. Un montant nu ne veut donc
 // rien dire : 150000 vaut cent cinquante mille francs guineens, et mille
-// cinq cents euros. Stripe raisonne en plus petite unite, PayPal en unite
-// principale avec deux decimales. La conversion vit ici, une fois.
+// cinq cents euros. Paddle raisonne en plus petite unite. La conversion vit ici, une fois.
 
 /**
  * Devises sans subdivision.
@@ -35,17 +34,12 @@ export function decimals(currency: string): number {
   return SANS_DECIMALE.has(currency.toUpperCase()) ? 0 : 2;
 }
 
-/** Vers la plus petite unite : ce que Stripe attend. */
+/** Vers la plus petite unite : ce que Paddle attend. */
 export function toMinorUnits(amount: number, currency: string): number {
   return Math.round(amount * 10 ** decimals(currency));
 }
 
-/** Depuis la plus petite unite : ce que Stripe renvoie. */
+/** Depuis la plus petite unite : ce que Paddle renvoie. */
 export function fromMinorUnits(minor: number, currency: string): number {
   return minor / 10 ** decimals(currency);
-}
-
-/** Unite principale, en chaine : ce que PayPal attend. */
-export function toDecimalString(amount: number, currency: string): string {
-  return amount.toFixed(decimals(currency));
 }

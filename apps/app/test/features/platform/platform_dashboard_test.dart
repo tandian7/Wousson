@@ -64,7 +64,7 @@ Map<String, Object?> _payload({bool withRevenue = true}) => <String, Object?>{
             'organization': 'Ferme Alpha',
             'amount': 22,
             'currency': 'EUR',
-            'provider': 'stripe',
+            'provider': 'paddle',
             'settled_at': '2026-11-12T08:00:00Z',
           },
         ]

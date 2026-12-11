@@ -7,8 +7,8 @@
 
 ## Contexte
 
-Depuis l’inscription en libre-service (ADR-023) et le paiement par Stripe
-(ADR-038), les clients entrent et paient sans que l’équipe Wousson les
+Depuis l’inscription en libre-service (ADR-023) et le paiement par carte
+(ADR-038, remplacée par l’ADR-054), les clients entrent et paient sans que l’équipe Wousson les
 voie passer. Sa console liste les organisations, les fermes et les
 abonnements un par un ; elle ne dit nulle part combien de clients sont
 entrés ce mois-ci, combien ont commencé à saisir, ni ce que Wousson a

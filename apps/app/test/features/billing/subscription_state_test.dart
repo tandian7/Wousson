@@ -64,7 +64,7 @@ void main() {
 
   group('la carte se paie en euros', () {
     const carte = PaymentMethodOption(
-      code: 'stripe',
+      code: 'paddle',
       label: 'Carte bancaire',
       kind: 'card',
       currencies: <String>['EUR'],

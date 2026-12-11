@@ -1,10 +1,10 @@
-// Le corps commun des trois webhooks.
+// Le corps commun des webhooks de paiement.
 //
 // Les sept etapes de l'ADR-018 sont ici, une fois : verifier
 // l'authenticite, identifier l'evenement, verifier qu'il n'a pas deja ete
 // traite, l'enregistrer, mettre a jour, et repondre vite. Ce qui reste
-// dans `stripe-webhook/index.ts` et ses deux voisins tient en trois
-// lignes, l'adaptateur, et rien d'autre.
+// dans `paddle-webhook/index.ts` tient en trois lignes, l'adaptateur, et
+// rien d'autre.
 //
 // UN POINT D'ENTREE PAR FOURNISSEUR, ET NON UN SEUL PARTAGE. Un point
 // unique aurait du deviner de qui vient la requete AVANT d'avoir verifie
@@ -81,23 +81,19 @@ export async function handleWebhook(
     return json({ ok: true, ignored: true });
   }
 
-  // --- 2 bis. Le geste que le fournisseur attend de nous --------------
+  // --- 2 bis. La relecture chez le fournisseur ------------------------
   //
-  // PAYPAL EST LE SEUL DES TROIS A EN DEMANDER UN : un ordre approuve
-  // n'encaisse rien tant que le marchand ne le capture pas. Le faire ici
-  // plutot qu'au retour du navigateur est delibere : l'acheteur qui ferme
-  // son onglet apres avoir approuve doit etre encaisse quand meme.
-  //
-  // ELLE NE PROLONGE TOUJOURS RIEN. Elle rend l'evenement tel qu'il faut
-  // le consigner, et le reglement reste le fait de l'evenement
-  // d'encaissement, un seul chemin, un seul index unique.
+  // Le message n'est qu'un signal. L'etat ecrit est celui que le
+  // fournisseur rend a la relecture ; elle ne prolonge toujours rien : le
+  // reglement reste le fait de l'evenement d'encaissement, un seul chemin,
+  // un seul index unique.
   if (provider.finalize) {
     try {
       evenement = await provider.finalize(evenement);
     } catch (error) {
       // 503 : LE FOURNISSEUR DOIT REESSAYER. Un ordre approuve dont la
       // capture a echoue sur un incident reseau ne doit pas rester en
-      // plan ; PayPal rejoue, et la capture est idempotente.
+      // plan ; le fournisseur rejoue, et l'ecriture est idempotente.
       console.error(`[${provider.code}] finalisation impossible : ${error}`);
       return json({ error: 'finalisation impossible' }, 503);
     }

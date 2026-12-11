@@ -84,8 +84,7 @@ Failure describeFailure(Object error, {required String action}) {
     );
   }
 
-  // UNE EDGE FUNCTION DE CE PROJET ECRIT POUR ETRE LUE. « PayPal ne regle
-  // pas en GNF. Aucun tarif n'est publie dans une devise qu'il accepte. »
+  // UNE EDGE FUNCTION DE CE PROJET ECRIT POUR ETRE LUE. « Aucun tarif n'est publie dans une devise acceptee. »
   // Le remplacer par « Reessayez » priverait le responsable de la seule
   // information qui lui permette d'agir. Meme regle que pour les messages
   // ecrits par nos fonctions PostgreSQL : voir [_ecritParPostgres].

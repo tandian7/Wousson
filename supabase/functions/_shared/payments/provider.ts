@@ -131,24 +131,13 @@ export interface PaymentProvider {
   read(rawBody: string): WebhookEvent;
 
   /**
-   * Le geste sortant que certains fournisseurs exigent ENTRE l accord de
-   * l acheteur et le mouvement d argent.
+   * Relecture chez le fournisseur avant d'ecrire.
    *
-   * PAYPAL EN EST UN : un ordre approuve n est pas un ordre encaisse, et
-   * personne d autre que le marchand ne peut le capturer. Sans cet appel,
-   * l ordre expire, rien n est debite, et le client croit avoir paye.
-   *
-   * ELLE NE PROLONGE RIEN. Elle rend l evenement tel qu il faut le
-   * consigner ; le reglement reste le fait de l evenement d encaissement,
-   * donc d un seul chemin et d un seul index unique.
-   *
-   * STRIPE EN EST UN AUTRE : il relit chez lui la facture, l abonnement
-   * ou le remboursement que l evenement designe. L etat ecrit est celui du
-   * fournisseur au moment de la lecture, pas celui de la charge utile, ce
-   * qui rend l ordre d arrivee indifferent.
-   *
-   * Absente chez qui n en a pas besoin : Orange Money notifie un mouvement
-   * deja fait.
+   * Le message n'est qu'un signal : l'etat ecrit est celui du fournisseur
+   * au moment de la lecture, pas celui de la charge utile, ce qui rend
+   * l'ordre d'arrivee indifferent. ELLE NE PROLONGE RIEN : le reglement
+   * reste le fait de l'evenement d'encaissement, d'un seul chemin et d'un
+   * seul index unique. Absente chez qui n'en a pas besoin.
    */
   finalize?(event: WebhookEvent): Promise<WebhookEvent>;
 

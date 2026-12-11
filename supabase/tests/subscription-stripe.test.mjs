@@ -92,7 +92,8 @@ export async function run(client) {
   await client.query('savepoint suite_stripe');
 
   await client.query(
-    `update public.payment_providers set is_client_selectable = true
+    `update public.payment_providers
+     set is_client_selectable = true, is_active = true
      where code = 'stripe'`,
   );
   await client.query(

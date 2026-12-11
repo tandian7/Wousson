@@ -107,12 +107,12 @@ corrige apres coup contredirait tout ce qui est sorti avant.
 
 ### Ce qui reste a ecrire
 
-Les comptes marchands. Le rail de paiement existe -- reference, adaptateurs,
-webhooks signes, trois fournisseurs interchangeables ([ADR-019](docs/architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md))
--- mais aucun contrat n'est ouvert et aucun secret n'est pose. Orange Money
-encaisse des la premiere notification signee ; PayPal et Stripe aussi,
-depuis qu'un tarif en euros est publie -- ni l'un ni l'autre ne facture en
-francs guineens.
+Le compte marchand. Le rail de paiement existe -- reference, adaptateur,
+webhook signe ([ADR-019](docs/architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md))
+-- et Paddle, Merchant of Record, en est l'unique fournisseur
+([ADR-054](docs/architecture/ADR-054-paddle-marchand-de-reference.md)).
+Stripe, PayPal et Orange Money sont retires. Le compte Paddle de production
+reste a ouvrir et ses secrets a poser.
 
 La relance avant echeance : personne n'est prevenu que sa periode finit
 dans cinq jours.
@@ -193,7 +193,7 @@ remplis de valeurs factices, sont versionnes.
 
 Tout ce qui entre dans un client est lisible par n'importe quel utilisateur :
 un APK se decompile, un bundle Web se lit dans le navigateur. La
-`service_role key` Supabase, les cles Stripe et les secrets mobile money
+`service_role key` Supabase, les cles Paddle
 vivent uniquement dans les Edge Functions.
 
 Regles completes : [docs/security/environment-variables.md](docs/security/environment-variables.md).
