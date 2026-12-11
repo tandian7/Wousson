@@ -125,7 +125,8 @@ export async function run(client) {
       avant.subscriptions.active +
       avant.subscriptions.past_due +
       avant.subscriptions.locked +
-      avant.subscriptions.none,
+      avant.subscriptions.none +
+      avant.subscriptions.exempt,
     avant.customers.total,
   );
   expectEqual('douze mois, vides compris', avant.months.length, 12);
