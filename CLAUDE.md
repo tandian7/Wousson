@@ -175,6 +175,8 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-052](docs/architecture/ADR-052-saisir-par-whatsapp.md) | Le membre relie son numéro par un code qu’il renvoie lui-même ; la conversation est guidée et confirmée ; la fonction Edge écrit au nom du membre, sous RLS |
 | [ADR-053](docs/architecture/ADR-053-un-oeuf-est-bon-ou-casse.md) | Un œuf ramassé est bon ou cassé : les œufs sales disparaissent. Retrait en deux migrations, la colonne tombe une fois la nouvelle version en ligne |
 | [ADR-054](docs/architecture/ADR-054-paddle-marchand-de-reference.md) | Paddle, Merchant of Record, seul moyen de paiement (cartes). Seul un webhook signé avance la période ; `has_active_access` est la seule source de vérité de l’accès. Stripe, PayPal et Orange Money sortent en deux temps |
+| [ADR-055](docs/architecture/ADR-055-le-robot-whatsapp-repond-aux-inconnus.md) | Le robot WhatsApp répond aux inconnus avec un menu et des mots-clés, et passe la main à l’équipe |
+| [ADR-056](docs/architecture/ADR-056-saisir-par-message-vocal.md) | Le membre peut saisir par message vocal ; la saisie comprise attend sa confirmation |
 | [ADR-057](docs/architecture/ADR-057-workers-a-fichiers-statiques.md) | Les deux surfaces passent de Pages à deux Workers sans script, qui ne servent que des fichiers. La CI vérifie toujours avant de publier ; les domaines se rattachent hors du jeton |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
