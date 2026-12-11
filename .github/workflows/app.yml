@@ -238,12 +238,13 @@ jobs:
       # defauts de livraison a disparu avec la dependance.
 
   # Deploiement. Voir docs/architecture/ADR-013-deploiement-cloudflare.md
+  # et docs/architecture/ADR-057-workers-a-fichiers-statiques.md
   #
   # `needs: build` enchaine sur `needs: verify` : analyse, tests et build
   # sont passes. Le filtrage par chemin en tete de fichier evite de
   # redeployer l'application quand seul le site public a bouge.
   deploy:
-    name: Cloudflare Pages
+    name: Cloudflare Workers
     runs-on: ubuntu-latest
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -259,7 +260,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: web-release
-          path: web-release
+          # L'emplacement que `apps/app/wrangler.jsonc` publie.
+          path: apps/app/build/web
 
       - name: Les jetons Cloudflare sont-ils poses ?
         env:
@@ -278,7 +280,9 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy web-release --project-name=wousson-app --branch=main
+          wranglerVersion: '4.173.1'
+          workingDirectory: apps/app
+          command: deploy
 
   # Previsualisation par pull request. Meme artefact que la production :
   # ce qu'on relit dans le navigateur est ce qui partira.
@@ -313,7 +317,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: web-release
-          path: web-release
+          path: apps/app/build/web
 
       - name: Publier la previsualisation
         id: publication
@@ -322,20 +326,33 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.173.1'
+          workingDirectory: apps/app
+          # Une version televersee mais pas deployee : la production ne
+          # bouge pas, l'alias donne une adresse stable par pull request.
           command: >-
-            pages deploy web-release --project-name=wousson-app
-            --branch=pr-${{ github.event.pull_request.number }}
+            versions upload
+            --preview-alias pr-${{ github.event.pull_request.number }}
 
       - name: Donner l'adresse dans la pull request
         if: steps.jeton.outputs.pret == 'oui'
         uses: actions/github-script@v7
         env:
-          URL: ${{ steps.publication.outputs.deployment-url }}
+          SORTIE: ${{ steps.publication.outputs.command-output }}
+          ALIAS: pr-${{ github.event.pull_request.number }}
         with:
           script: |
+            // L'adresse d'alias se lit dans la sortie de wrangler. Si elle
+            // n'y est pas, on le dit plutot que de poster une adresse vide.
+            const adresses = process.env.SORTIE.match(/https:\/\/\S+\.workers\.dev/g) || [];
+            const url = adresses.find((a) => a.includes(`//${process.env.ALIAS}-`)) || adresses[0];
+            if (!url) {
+              core.warning("Adresse de previsualisation introuvable dans la sortie de wrangler.");
+              return;
+            }
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: `Application previsualisee : ${process.env.URL}`,
+              body: `Application previsualisee : ${url}`,
             });

@@ -91,3 +91,6 @@ supabase/.temp/
 # couche Dart et les politiques RLS, regenere a chaque execution.
 supabase/tests/generated/
 tools/brand/.svg/
+
+# Etat local de `wrangler dev` (ADR-057)
+.wrangler/

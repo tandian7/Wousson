@@ -1,0 +1,26 @@
+// Application Flutter Web : un Worker sans script, qui ne sert que des
+// fichiers. Voir docs/architecture/ADR-057-workers-a-fichiers-statiques.md
+//
+// La CI compile et verifie `build/web`, le conserve comme artefact, puis le
+// redepose a cet emplacement avant `wrangler deploy` : ce qui part est ce
+// qui a ete teste, jamais une recompilation.
+//
+// Les domaines (`app.wousson.com`) ne sont PAS declares ici. Le jeton de la
+// CI ne porte aucune permission DNS (docs/deploiement.md, section 5) : le
+// domaine se rattache une fois, dans le tableau de bord.
+{
+  "$schema": "https://unpkg.com/wrangler@4.173.1/config-schema.json",
+  "name": "wousson-app",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build/web",
+    // go_router decide des chemins dans le navigateur. Recharger
+    // `/ponte` doit rendre `index.html`, pas une 404 : Pages le faisait de
+    // lui-meme, Workers seulement si on le lui dit.
+    "not_found_handling": "single-page-application"
+  },
+  "workers_dev": true,
+  // Previsualisation par pull request (`wrangler versions upload
+  // --preview-alias pr-<n>`), comme les branches `pr-<n>` de Pages.
+  "preview_urls": true
+}

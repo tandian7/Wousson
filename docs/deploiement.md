@@ -386,11 +386,14 @@ s'ouvrent depuis la console plateforme, par un compte `platform_admin`.
    que Cloudflare indique à l'ajout du domaine. La propagation prend de
    quelques minutes à 24 h.
 2. **Cloudflare → SSL/TLS** : mode **Full (strict)**.
-3. Créer les deux projets Pages, **sans les connecter à GitHub** — la CI
-   pousse les artefacts elle-même (ADR-013).
-4. Dans chaque projet : **Custom domains** → **Set up a custom domain**.
-   Cloudflare pose l'enregistrement lui-même puisque la zone est chez lui —
-   un CNAME pour `app`, aplati par CNAME flattening sur l'apex.
+3. Les deux Workers `wousson-site` et `wousson-app` naissent au premier
+   `wrangler deploy` de la CI (ADR-057). Rien à créer à la main, et rien à
+   connecter à GitHub : la CI pousse les fichiers elle-même.
+4. Dans chaque Worker : **Settings** → **Domains & Routes** → **Add** →
+   **Custom domain** (`wousson.com` pour `wousson-site`, `app.wousson.com`
+   pour `wousson-app`). Cloudflare pose l'enregistrement lui-même puisque la
+   zone est chez lui. Un CNAME ou un A déjà présent sur ce nom bloque
+   l'ajout : le supprimer d'abord, **jamais les MX**.
 
 ### L'apex porte déjà des enregistrements
 
@@ -412,7 +415,7 @@ parking.
 
 | Secret | Sert à |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | publier sur Pages. Permission **Cloudflare Pages : Edit**, rien d'autre |
+| `CLOUDFLARE_API_TOKEN` | publier les deux Workers (ADR-057). Permission de compte **Workers Scripts : Edit**, rien d'autre |
 | `CLOUDFLARE_ACCOUNT_ID` | identifier le compte |
 | `SUPABASE_URL` | build client et suites de tests |
 | `SUPABASE_PUBLISHABLE_KEY` | clé embarquée dans le build livré |
@@ -617,8 +620,8 @@ vrai paiement de 22 € remboursé avant d'annoncer quoi que ce soit.
 Rien à lancer à la main. Un `push` sur `main` déclenche la surface
 concernée, et **seulement elle** :
 
-- `apps/web/**` → vérifie puis publie `wousson-site`
-- `apps/app/**` → vérifie, construit, puis publie `wousson-app`
+- `apps/web/**` → vérifie puis publie le Worker `wousson-site`
+- `apps/app/**` → vérifie, construit, puis publie le Worker `wousson-app`
 - `supabase/**` → joue les suites, sans rien déployer
 
 Le job de déploiement dépend du job de vérification. Un build rouge ne

@@ -1,0 +1,30 @@
+// Site public : un Worker sans script, qui ne sert que des fichiers.
+// Voir docs/architecture/ADR-057-workers-a-fichiers-statiques.md
+//
+// La CI construit `out/` (`output: 'export'`), le verifie, puis publie ce
+// dossier avec `wrangler deploy`. Aucune ligne de code ne tourne chez
+// Cloudflare : `_headers` et `_redirects`, copies de `public/` par
+// `next build`, sont lus par la plateforme comme sous Pages.
+//
+// Les domaines (`wousson.com`) ne sont PAS declares ici. Le jeton de la CI
+// ne porte aucune permission DNS (docs/deploiement.md, section 5) : le
+// domaine se rattache une fois, dans le tableau de bord.
+{
+  "$schema": "https://unpkg.com/wrangler@4.173.1/config-schema.json",
+  "name": "wousson-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    // `trailingSlash: true` dans next.config.ts : `/guide/` sert
+    // `guide/index.html`, et `/guide` y redirige. C'est le comportement
+    // par defaut, ecrit ici pour qu'il ne change pas en silence.
+    "html_handling": "auto-trailing-slash",
+    // Pages trouvait seul `404.html`. Workers ne devine rien : sans cette
+    // ligne, une adresse inconnue repondrait par une 404 vide.
+    "not_found_handling": "404-page",
+  },
+  "workers_dev": true,
+  // Previsualisation par pull request (`wrangler versions upload
+  // --preview-alias pr-<n>`), comme les branches `pr-<n>` de Pages.
+  "preview_urls": true,
+}
