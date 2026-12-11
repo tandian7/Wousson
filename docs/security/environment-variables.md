@@ -171,7 +171,7 @@ dans *Settings, Secrets and variables, Actions*.
 | `SUPABASE_ACCESS_TOKEN` | authentifier le CLI |
 | `SUPABASE_DB_PASSWORD` | appliquer les migrations |
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | build Flutter |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | publier sur Cloudflare Pages |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | publier les deux Workers Cloudflare (ADR-057) |
 | `SENTRY_DSN`, `POSTHOG_API_KEY` | observabilite des builds livres |
 
 Une variable non secrete, comme `SUPABASE_PROJECT_REF` ou `APP_ENV`, se pose en

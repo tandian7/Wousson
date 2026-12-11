@@ -1,6 +1,6 @@
 # ADR-013 — Deux surfaces statiques sur Cloudflare, un seul backend
 
-**Statut** : acceptée
+**Statut** : acceptée. L'hébergement sur Pages est remplacé par l'[ADR-057](ADR-057-workers-a-fichiers-statiques.md) ; le reste tient.
 **Date** : 2026-09-03
 **Remplace** : rien
 **Liée à** : [ADR-001](ADR-001-monorepo.md), [ADR-008](ADR-008-supabase-source-unique.md)

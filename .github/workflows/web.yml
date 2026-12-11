@@ -76,13 +76,14 @@ jobs:
           fi
 
   # Deploiement. Voir docs/architecture/ADR-013-deploiement-cloudflare.md
+  # et docs/architecture/ADR-057-workers-a-fichiers-statiques.md
   #
   # `needs: verify` est le garde-fou : format, lint, types et build doivent
   # passer avant qu'une ligne atteigne un client. Le filtrage par chemin en
   # tete de fichier fait le reste -- un commit qui ne touche pas apps/web ne
   # redeploie pas le site.
   deploy:
-    name: Cloudflare Pages
+    name: Cloudflare Workers
     runs-on: ubuntu-latest
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -125,8 +126,9 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.173.1'
           workingDirectory: apps/web
-          command: pages deploy out --project-name=wousson-site --branch=main
+          command: deploy
 
   # Previsualisation par pull request.
   #
@@ -183,21 +185,33 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4.173.1'
           workingDirectory: apps/web
+          # Une version televersee mais pas deployee : la production ne
+          # bouge pas, l'alias donne une adresse stable par pull request.
           command: >-
-            pages deploy out --project-name=wousson-site
-            --branch=pr-${{ github.event.pull_request.number }}
+            versions upload
+            --preview-alias pr-${{ github.event.pull_request.number }}
 
       - name: Donner l'adresse dans la pull request
         if: steps.jeton.outputs.pret == 'oui'
         uses: actions/github-script@v7
         env:
-          URL: ${{ steps.publication.outputs.deployment-url }}
+          SORTIE: ${{ steps.publication.outputs.command-output }}
+          ALIAS: pr-${{ github.event.pull_request.number }}
         with:
           script: |
+            // L'adresse d'alias se lit dans la sortie de wrangler. Si elle
+            // n'y est pas, on le dit plutot que de poster une adresse vide.
+            const adresses = process.env.SORTIE.match(/https:\/\/\S+\.workers\.dev/g) || [];
+            const url = adresses.find((a) => a.includes(`//${process.env.ALIAS}-`)) || adresses[0];
+            if (!url) {
+              core.warning("Adresse de previsualisation introuvable dans la sortie de wrangler.");
+              return;
+            }
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: `Site public previsualise : ${process.env.URL}`,
+              body: `Site public previsualise : ${url}`,
             });

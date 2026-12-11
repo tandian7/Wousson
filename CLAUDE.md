@@ -134,7 +134,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-010](docs/architecture/ADR-010-suivi-par-periode.md) | Jour, mois, année. Agrégats calculés, jamais stockés |
 | ~~[ADR-011](docs/architecture/ADR-011-le-responsable-saisit-la-collecte.md)~~ | *Abandonnee.* La collecte n'est pas partagee avec le responsable |
 | [ADR-012](docs/architecture/ADR-012-alertes-calculees-a-la-demande.md) | Alertes produites par le client, pour lui seul. Un seul canal : l'application |
-| [ADR-013](docs/architecture/ADR-013-deploiement-cloudflare.md) | Deux surfaces statiques sur Cloudflare Pages, publiées par la CI. Supabase reste le seul backend |
+| [ADR-013](docs/architecture/ADR-013-deploiement-cloudflare.md) | Deux surfaces statiques sur Cloudflare, publiées par la CI. Supabase reste le seul backend. Hébergement Pages remplacé par l'ADR-057 |
 | [ADR-014](docs/architecture/ADR-014-reinitialisation-sans-session.md) | Le mot de passe se change côté serveur. Un lien de courriel n'ouvre plus de session |
 | [ADR-015](docs/architecture/ADR-015-saisie-sans-limite-vers-le-passe.md) | La saisie remonte sans limite vers le passé. Seule une date future est refusée |
 | [ADR-016](docs/architecture/ADR-016-cloture-mensuelle.md) | La clôture mensuelle fige la période, pas le statut. Aucune réouverture |
@@ -174,6 +174,7 @@ Le socle est posé. Ne pas le réinventer : le prolonger.
 | [ADR-052](docs/architecture/ADR-052-saisir-par-whatsapp.md) | Le membre relie son numéro par un code qu’il renvoie lui-même ; la conversation est guidée et confirmée ; la fonction Edge écrit au nom du membre, sous RLS |
 | [ADR-053](docs/architecture/ADR-053-un-oeuf-est-bon-ou-casse.md) | Un œuf ramassé est bon ou cassé : les œufs sales disparaissent. Retrait en deux migrations, la colonne tombe une fois la nouvelle version en ligne |
 | [ADR-054](docs/architecture/ADR-054-paddle-marchand-de-reference.md) | Paddle, Merchant of Record, seul moyen de paiement (cartes). Seul un webhook signé avance la période ; `has_active_access` est la seule source de vérité de l’accès. Stripe, PayPal et Orange Money sortent en deux temps |
+| [ADR-057](docs/architecture/ADR-057-workers-a-fichiers-statiques.md) | Les deux surfaces passent de Pages à deux Workers sans script, qui ne servent que des fichiers. La CI vérifie toujours avant de publier ; les domaines se rattachent hors du jeton |
 
 Une décision structurante nouvelle s'écrit en ADR **avant** d'être implémentée.
 
