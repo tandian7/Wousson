@@ -5840,6 +5840,18 @@ abstract class AppLocalizations {
   /// **'{price} HT par an'**
   String billPerYearExclTax(String price);
 
+  /// No description provided for @billExemptTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accès offert'**
+  String get billExemptTitle;
+
+  /// No description provided for @billExemptBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre organisation bénéficie d’un accès offert par l’équipe Wousson. Aucun paiement n’est demandé et la saisie reste ouverte.'**
+  String get billExemptBody;
+
   /// No description provided for @billManage.
   ///
   /// In fr, this message translates to:

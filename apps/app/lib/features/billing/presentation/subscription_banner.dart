@@ -31,7 +31,7 @@ class SubscriptionBanner extends ConsumerWidget {
     if (!access.scope.isActiveMember) return const SizedBox.shrink();
 
     final state = ref.watch(subscriptionStateProvider).value;
-    if (state == null) return const SizedBox.shrink();
+    if (state == null || state.exempt) return const SizedBox.shrink();
 
     final l = context.l10n;
     final canPay = access.can(Permissions.billingPay);
@@ -82,7 +82,7 @@ class SubscriptionBanner extends ConsumerWidget {
         message: days <= 1
             ? l.subBannerTrialLastDay
             : l.subBannerTrialDaysLeft(days.ceil()),
-        action: access.can(Permissions.billingRead)
+        action: canPay
             ? WoussonButton.secondary(
                 label: l.subBannerSeeSubscription,
                 onPressed: () => context.go('/subscription'),

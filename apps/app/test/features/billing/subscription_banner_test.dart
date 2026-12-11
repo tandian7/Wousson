@@ -9,6 +9,7 @@ import 'package:wousson/features/billing/domain/billing.dart';
 import 'package:wousson/features/billing/presentation/billing_providers.dart';
 import 'package:wousson/features/billing/presentation/subscription_banner.dart';
 import 'package:wousson/l10n/generated/app_localizations.dart';
+import 'package:wousson/shared/widgets/wousson_notification.dart';
 
 /// La fin d'essai se dit avant qu'une saisie echoue (ADR-023).
 void main() {
@@ -112,5 +113,33 @@ void main() {
     expect(find.text('Le dernier paiement a été refusé'), findsOneWidget);
     expect(find.textContaining('Mettez à jour votre carte'), findsOneWidget);
     expect(find.text('Voir l’abonnement'), findsOneWidget);
+  });
+
+  testWidgets('accès offert : rien de restrictif, même avec un essai échu', (
+    tester,
+  ) async {
+    final echu = SubscriptionState(
+      status: 'trialing',
+      currentPeriodEnd: DateTime.now().subtract(const Duration(days: 30)),
+    );
+    expect(echu.isLocked, isTrue);
+
+    final offert = SubscriptionState.exempted(echu);
+    expect(offert.isLocked, isFalse);
+    expect(offert.graceEnd, isNull);
+
+    await pump(tester, state: offert);
+    expect(find.byType(WoussonNotification), findsNothing);
+  });
+
+  testWidgets('dernier jour d’essai : le gestionnaire n’a pas de bouton', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      state: essai(const Duration(hours: 12)),
+      role: OrgRole.farmOperator,
+    );
+    expect(find.text('Voir l’abonnement'), findsNothing);
   });
 }

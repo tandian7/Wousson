@@ -99,7 +99,11 @@ class SupabaseBillingRepository implements BillingRepository {
         )
         .maybeSingle();
 
-    return row == null ? null : SubscriptionState.fromRow(row);
+    final state = row == null ? null : SubscriptionState.fromRow(row);
+
+    // L'ACCES OFFERT SE LIT DU SERVEUR, jamais d'une date recalculee ici.
+    final exempt = await _client.rpc<bool>('organization_billing_exempt');
+    return exempt == true ? SubscriptionState.exempted(state) : state;
   }
 
   @override

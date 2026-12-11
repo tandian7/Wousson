@@ -3315,6 +3315,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get billExemptTitle => 'Accès offert';
+
+  @override
+  String get billExemptBody =>
+      'Votre organisation bénéficie d’un accès offert par l’équipe Wousson. Aucun paiement n’est demandé et la saisie reste ouverte.';
+
+  @override
   String get billManage => 'Gérer mon abonnement';
 
   @override

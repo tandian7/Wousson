@@ -1926,6 +1926,8 @@
       }
     }
   },
+  "billExemptTitle": "Accès offert",
+  "billExemptBody": "Votre organisation bénéficie d’un accès offert par l’équipe Wousson. Aucun paiement n’est demandé et la saisie reste ouverte.",
   "billManage": "Gérer mon abonnement",
   "billManageHint": "Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.",
   "billPortalFailedAction": "La page de gestion n’a pas pu être ouverte.",

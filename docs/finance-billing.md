@@ -164,6 +164,8 @@ l'accepte que d'un compte hors zone.
 
 ### Paddle, marchand de référence
 
+*Accès offert : la table `billing_exemptions` (sans policy, posée par migration) lève le verrou d'une organisation ; voir l'ADR-054.*
+
 [ADR-054](architecture/ADR-054-paddle-marchand-de-reference.md), qui remplace
 l'ADR-038. Paddle est *Merchant of Record* : il encaisse, facture, gère la
 TVA, prélève, relance et rembourse. Paiement par carte uniquement, formules

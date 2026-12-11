@@ -3293,6 +3293,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get billExemptTitle => 'Complimentary access';
+
+  @override
+  String get billExemptBody =>
+      'Your organisation has complimentary access granted by the Wousson team. No payment is requested and data entry stays open.';
+
+  @override
   String get billManage => 'Manage my subscription';
 
   @override

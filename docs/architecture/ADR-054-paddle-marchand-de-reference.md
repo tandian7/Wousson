@@ -98,6 +98,35 @@ de carte ne transite par Wousson.
   Le site n’appelle pas le backend (ADR-013) : d’où un jeton de construction
   plutôt qu’un appel de fonction. Elle ne dit jamais « payé ».
 
+#### Accès offert, 11 décembre 2026
+
+Une organisation peut avoir un **accès offert** : le non-paiement ne la
+restreint jamais. Premier cas : la ferme de test de l’équipe Wousson.
+
+* **Mécanisme** : la table `billing_exemptions` (une ligne par
+  organisation). RLS forcée, **aucune policy** : ni un membre, ni un
+  administrateur de la plateforme ne la lit ni ne l’écrit ; seuls le
+  `service_role` et une migration le peuvent. Les poses et retraits sont
+  tracés dans `audit_log`. Une table et non une colonne d’`organizations` :
+  cette table s’écrit par `update_organization_settings` et par la
+  policy de la plateforme.
+* `app.organization_write_locked` renvoie `false` pour une organisation
+  exemptée ; `has_active_access` et la garde des saisies (donc
+  `whatsapp-webhook`) suivent, sans autre changement. Aucune fausse ligne
+  d’abonnement « active » : le tableau de bord de la plateforme
+  (ADR-040) compte ces organisations à part, sous `exempt`.
+* L’application lit l’état du serveur (`organization_billing_exempt()`) :
+  ni bannière, ni verrou, ni essai échu pour une organisation exemptée.
+* **Qui la pose** : l’équipe Wousson, par migration. Retirer l’accès offert
+  est une migration, avec confirmation.
+* **Première organisation** : `ffa95825-480b-409d-a2d7-af63fa1993cc`
+  (nommée « Lamine CISSE », elle porte la ferme « Tandian Badiar Farm »).
+  Aucune donnée métier n’est touchée.
+* **Facturation et rôles** : la rubrique Facturation des Paramètres et le
+  bouton de la bannière d’essai exigent `billing.pay` (responsable seul) ;
+  le gestionnaire garde `billing.read`, qui lui vaut le message « prévenez
+  votre responsable ».
+
 ### Webhook `paddle-webhook`
 
 Déployé avec `--no-verify-jwt`, puisque Paddle n’a pas de jeton Supabase.
