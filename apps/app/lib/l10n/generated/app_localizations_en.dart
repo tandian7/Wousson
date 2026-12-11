@@ -3236,6 +3236,63 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get billIntervalTitle => 'Choose a plan';
+
+  @override
+  String get billIntervalMonth => 'Monthly';
+
+  @override
+  String get billIntervalYear => 'Yearly, two months free';
+
+  @override
+  String get billMobileBrowserHint =>
+      'Payment opens in your phone’s browser, on a secure page.';
+
+  @override
+  String get billConfirmingTitle => 'Payment awaiting confirmation';
+
+  @override
+  String get billConfirmingBody =>
+      'We are waiting for the payment service to confirm. Your subscription will update as soon as it arrives, usually within a few seconds.';
+
+  @override
+  String get billConfirmingLong =>
+      'Confirmation is taking longer than usual. You can leave this screen: the subscription will update as soon as the payment is confirmed.';
+
+  @override
+  String get billCheckAgain => 'Check again';
+
+  @override
+  String get billConfirmedTitle => 'Payment confirmed';
+
+  @override
+  String get billConfirmedBody =>
+      'Your subscription is up to date. Data entry is open.';
+
+  @override
+  String get billOfflineTitle => 'Connection lost';
+
+  @override
+  String get billOfflineBody =>
+      'We cannot check your payment: the network is down. If it went through, it is not lost. Check again once you are back online.';
+
+  @override
+  String get billOverlayUnavailable =>
+      'The payment page could not open. Check your connection and disable any ad blocker, then try again.';
+
+  @override
+  String get billDeclined =>
+      'The payment did not go through. You can try again.';
+
+  @override
+  String get billDismiss => 'Close';
+
+  @override
+  String billPerYearExclTax(String price) {
+    return '$price excl. VAT per year';
+  }
+
+  @override
   String get billManage => 'Manage my subscription';
 
   @override
@@ -3253,10 +3310,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String billGraceUntil(String date) {
     return 'Data entry stays open until $date. Update your card to avoid suspension.';
   }
-
-  @override
-  String get billNotInMobileApp =>
-      'The subscription is not paid in the mobile app.';
 
   @override
   String get billInvoice => 'Invoice';

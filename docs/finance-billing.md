@@ -170,9 +170,15 @@ TVA, prélève, relance et rembourse. Paiement par carte uniquement, formules
 mensuelle et annuelle en euros ; les montants vivent chez Paddle et dans
 `plan_prices`.
 
-* **Checkout** : transaction créée côté serveur, Paddle.js en superposition
-  sur le Web, navigateur sur Android et iOS. L'organisation voyage dans
-  `customData`.
+* **Checkout** : `payments-checkout` crée la transaction côté serveur, au tarif
+  que la base arrête pour la périodicité demandée (`month` ou `year`, le
+  client n'envoie jamais de montant). L'organisation voyage dans
+  `custom_data`. La réponse porte `overlay` : jeton client public, environnement
+  et identifiant de transaction. Sur le Web, Paddle.js s'ouvre en
+  superposition ; sur Android et iOS, le navigateur du système ouvre
+  `checkout_url`. Après la fermeture, l'écran relit `subscription_payments` :
+  « paiement en cours de confirmation » tant que le webhook n'est pas arrivé,
+  « confirmé » seulement quand le serveur le dit.
 * **Webhook `paddle-webhook`** : `--no-verify-jwt`, en-tête `Paddle-Signature`
   (HMAC SHA-256, horodatage contrôlé), 401 sinon ; idempotence par
   `event_id` ; seule `transaction.completed` avance la période.

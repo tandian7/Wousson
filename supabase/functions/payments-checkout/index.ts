@@ -5,6 +5,9 @@
 //
 //     { "provider": "orange_money", "plan_code": "standard" }
 //
+// Plus, pour une formule annuelle, `"billing_interval": "year"` (`month` par
+// defaut) : une periodicite, jamais un montant.
+//
 // Ni montant, ni devise, ni statut. Il n'a aucun moyen d'en proposer : le
 // tarif est lu dans `plan_prices`, la devise deduite de ce que le
 // fournisseur accepte, et les deux sont arretes par la base.
@@ -43,6 +46,7 @@ interface Intention {
   idempotency_key: string;
   expires_at: string;
   plan_name: string;
+  provider_payment_id: string | null;
   provider_customer_id: string | null;
   trial_end: string | null;
   reused: boolean;
@@ -84,7 +88,7 @@ Deno.serve(async (request) => {
     return fail(Code.unauthorized, 'Session requise.', 401);
   }
 
-  let charge: { provider?: string; plan_code?: string };
+  let charge: { provider?: string; plan_code?: string; billing_interval?: string };
   try {
     charge = await request.json();
   } catch {
@@ -93,6 +97,11 @@ Deno.serve(async (request) => {
 
   const codeFournisseur = charge.provider?.trim();
   const codePlan = charge.plan_code?.trim();
+
+  const periodicite = charge.billing_interval?.trim() || null;
+  if (periodicite !== null && periodicite !== 'month' && periodicite !== 'year') {
+    return fail(Code.invalidRequest, 'Périodicité inconnue.', 400);
+  }
 
   if (!codeFournisseur || !codePlan) {
     return fail(
@@ -107,6 +116,7 @@ Deno.serve(async (request) => {
   const { data, error } = await appelant.rpc('start_subscription_checkout', {
     p_plan_code: codePlan,
     p_provider: codeFournisseur,
+    p_billing_interval: periodicite,
   });
 
   if (error) {
@@ -134,11 +144,28 @@ Deno.serve(async (request) => {
   // DEJA CONNUE : ON NE LA RECREE PAS. Une reprise d'intention porte son
   // adresse ; en redemander une seconde a Stripe laisserait deux sessions
   // ouvertes sur un seul du.
-  if (intention.checkout_url) {
-    return json({ ...intention, hosted: true });
-  }
-
   const adaptateur = providerFor(intention.provider);
+
+  // POUR OUVRIR LA PAGE EN SUPERPOSITION, le navigateur a besoin du jeton
+  // public du fournisseur et de l'identifiant de la transaction deja creee.
+  // Rien d'autre : ni cle, ni montant.
+  const superposition = (transactionId: string | null) => {
+    const config = adaptateur?.publicCheckoutConfig?.();
+    if (!config || !transactionId) return null;
+    return {
+      client_token: config.clientToken,
+      environment: config.environment,
+      transaction_id: transactionId,
+    };
+  };
+
+  if (intention.checkout_url) {
+    return json({
+      ...intention,
+      hosted: true,
+      overlay: superposition(intention.provider_payment_id),
+    });
+  }
 
   // UNE CARTE NE SE PAIE PAS AU GUICHET. Sans page de paiement, une
   // reference ne servirait a rien : on le dit au lieu de la rendre.
@@ -230,5 +257,6 @@ Deno.serve(async (request) => {
     ...intention,
     checkout_url: page.checkoutUrl,
     hosted: true,
+    overlay: superposition(page.providerPaymentId),
   });
 });

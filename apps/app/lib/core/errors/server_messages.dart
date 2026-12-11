@@ -243,6 +243,8 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'The payment page could not be opened. Try again in a moment.',
   ),
   ServerMessage('offre inconnue : %', 'unknown plan: %'),
+  ServerMessage('périodicité inconnue : %', 'unknown billing interval: %'),
+  ServerMessage('Périodicité inconnue.', 'Unknown billing interval.'),
   ServerMessage('organisation inconnue', 'unknown organisation'),
   ServerMessage('organisation introuvable', 'organisation not found'),
   ServerMessage('plan inconnu : %', 'unknown plan: %'),

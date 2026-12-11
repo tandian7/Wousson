@@ -70,6 +70,7 @@ import { run as runAccountClosureTests } from './fermeture-de-compte.test.mjs';
 import { run as runTrialFeedbackTests } from './retours-essai.test.mjs';
 import { run as runGoodOrBrokenTests } from './oeufs-bons-ou-casses.test.mjs';
 import { run as runPaddleAccessTests } from './paddle-acces.test.mjs';
+import { run as runPaddleCheckoutTests } from './paddle-checkout.test.mjs';
 import { run as runSupportWhatsappTests } from './support-whatsapp.test.mjs';
 import { run as runWhatsappVoiceTests } from './whatsapp-vocal.test.mjs';
 
@@ -154,6 +155,7 @@ try {
   await runTrialFeedbackTests(client);
   await runGoodOrBrokenTests(client);
   await runPaddleAccessTests(client);
+  await runPaddleCheckoutTests(client);
   await runSupportWhatsappTests(client);
   await runWhatsappVoiceTests(client);
 

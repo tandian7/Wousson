@@ -1903,6 +1903,29 @@
       }
     }
   },
+  "billIntervalTitle": "Choisir la formule",
+  "billIntervalMonth": "Mensuelle",
+  "billIntervalYear": "Annuelle, deux mois offerts",
+  "billMobileBrowserHint": "Le paiement s’ouvre dans le navigateur de votre téléphone, sur une page sécurisée.",
+  "billConfirmingTitle": "Paiement en cours de confirmation",
+  "billConfirmingBody": "Nous attendons la confirmation du service de paiement. Votre abonnement sera mis à jour dès qu’elle sera arrivée, en général en quelques secondes.",
+  "billConfirmingLong": "La confirmation prend plus de temps que d’habitude. Vous pouvez quitter cet écran : l’abonnement se mettra à jour dès que le paiement sera confirmé.",
+  "billCheckAgain": "Vérifier à nouveau",
+  "billConfirmedTitle": "Paiement confirmé",
+  "billConfirmedBody": "Votre abonnement est à jour. La saisie est ouverte.",
+  "billOfflineTitle": "Connexion perdue",
+  "billOfflineBody": "Nous ne pouvons pas vérifier votre paiement : le réseau est coupé. S’il a été effectué, il n’est pas perdu. Vérifiez à nouveau une fois reconnecté.",
+  "billOverlayUnavailable": "La page de paiement n’a pas pu s’ouvrir. Vérifiez votre connexion et désactivez un éventuel bloqueur de publicités, puis réessayez.",
+  "billDeclined": "Le paiement n’a pas abouti. Vous pouvez réessayer.",
+  "billDismiss": "Fermer",
+  "billPerYearExclTax": "{price} HT par an",
+  "@billPerYearExclTax": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "billManage": "Gérer mon abonnement",
   "billManageHint": "Carte bancaire, factures, changement de formule et résiliation se gèrent sur une page de paiement sécurisée.",
   "billPortalFailedAction": "La page de gestion n’a pas pu être ouverte.",
@@ -1915,7 +1938,6 @@
       }
     }
   },
-  "billNotInMobileApp": "Le règlement de l’abonnement ne se fait pas dans l’application mobile.",
   "billInvoice": "Facture",
   "billTrialUntil": "Essai jusqu’au {date}",
   "@billTrialUntil": {

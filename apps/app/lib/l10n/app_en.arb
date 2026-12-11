@@ -982,6 +982,29 @@
       }
     }
   },
+  "billIntervalTitle": "Choose a plan",
+  "billIntervalMonth": "Monthly",
+  "billIntervalYear": "Yearly, two months free",
+  "billMobileBrowserHint": "Payment opens in your phone’s browser, on a secure page.",
+  "billConfirmingTitle": "Payment awaiting confirmation",
+  "billConfirmingBody": "We are waiting for the payment service to confirm. Your subscription will update as soon as it arrives, usually within a few seconds.",
+  "billConfirmingLong": "Confirmation is taking longer than usual. You can leave this screen: the subscription will update as soon as the payment is confirmed.",
+  "billCheckAgain": "Check again",
+  "billConfirmedTitle": "Payment confirmed",
+  "billConfirmedBody": "Your subscription is up to date. Data entry is open.",
+  "billOfflineTitle": "Connection lost",
+  "billOfflineBody": "We cannot check your payment: the network is down. If it went through, it is not lost. Check again once you are back online.",
+  "billOverlayUnavailable": "The payment page could not open. Check your connection and disable any ad blocker, then try again.",
+  "billDeclined": "The payment did not go through. You can try again.",
+  "billDismiss": "Close",
+  "billPerYearExclTax": "{price} excl. VAT per year",
+  "@billPerYearExclTax": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
   "billManage": "Manage my subscription",
   "billManageHint": "Card, invoices, plan changes and cancellation are managed on a secure payment page.",
   "billPortalFailedAction": "The management page could not be opened.",
@@ -994,7 +1017,6 @@
       }
     }
   },
-  "billNotInMobileApp": "The subscription is not paid in the mobile app.",
   "billInvoice": "Invoice",
   "billTrialUntil": "Trial until {date}",
   "@billTrialUntil": {

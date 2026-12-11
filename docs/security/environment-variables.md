@@ -90,6 +90,7 @@ A fournir, tous secrets :
 | `STRIPE_WEBHOOK_SECRET` | `stripe-webhook/` |
 | `PADDLE_API_KEY` | `payments-checkout/`, `paddle-webhook/`, `billing-portal/` |
 | `PADDLE_WEBHOOK_SECRET` | `paddle-webhook/` |
+| `PADDLE_CLIENT_TOKEN` | `payments-checkout/` : jeton client Paddle, **public par conception** (`test_` en bac à sable, `live_` en production). Rendu au navigateur avec la transaction, jamais compilé dans l’application ; un jeton d’un autre environnement que `PADDLE_ENVIRONMENT` n’est pas rendu |
 | `PADDLE_ENVIRONMENT` | `production` pour l’API de production ; absente, le bac à sable |
 | `PADDLE_PRICE_<PLAN>_<INTERVALLE>_<DEVISE>` | identifiant de prix Paddle, par exemple `PADDLE_PRICE_STANDARD_MONTH_EUR` |
 | `WHATSAPP_ACCESS_TOKEN` | `whatsapp-webhook/`, `whatsapp-support-reply/` (envoi des réponses, ADR-052, ADR-055) |
