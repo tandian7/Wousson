@@ -52,6 +52,8 @@ export type LegalDocument = {
 const UPDATED = '2026-08-31';
 /** Date des textes revus pour le paiement par Paddle (ADR-054). */
 export const UPDATED_BILLING = '2026-12-10';
+/** Date de la politique de confidentialité revue pour les vocaux (ADR-056). */
+export const UPDATED_PRIVACY = '2026-12-11';
 const CONTACT = 'contact@wousson.com';
 /** Téléphone et WhatsApp de l’éditeur, tel qu’il se lit. */
 export const PHONE_DISPLAY = '+33 7 53 03 94 97';
@@ -192,7 +194,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
   {
     slug: 'confidentialite',
     title: 'Politique de confidentialité',
-    updated: UPDATED_BILLING,
+    updated: UPDATED_PRIVACY,
     intro:
       'Wousson collecte uniquement les informations nécessaires à la ' +
       'création des comptes, au fonctionnement du service et à la gestion ' +
@@ -349,6 +351,7 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'le stockage',
               'l’envoi de courriels',
               'le paiement des abonnements',
+              'la transcription des messages vocaux',
             ],
           },
           {
@@ -397,6 +400,50 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
               'vos derniers messages lui sont transmis par courriel, par ' +
               'l’intermédiaire de notre prestataire d’envoi de courriels, ' +
               'Brevo.',
+          },
+        ],
+      },
+      {
+        title: 'Messages vocaux envoyés à l’assistant WhatsApp',
+        blocks: [
+          {
+            kind: 'text',
+            text:
+              'Lorsque votre numéro est relié à un compte Wousson, vous ' +
+              'pouvez dicter une saisie par message vocal. Ce message est ' +
+              'transcrit en texte par un sous-traitant de transcription : ' +
+              'OpenAI, avec son service Whisper, ou le cas échéant un ' +
+              'fournisseur offrant un service de transcription compatible. ' +
+              'Les messages vocaux d’un numéro qui n’est relié à aucun ' +
+              'compte ne lui sont pas transmis.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Ce sous-traitant reçoit uniquement l’enregistrement de votre ' +
+              'voix. Il ne reçoit ni votre numéro de téléphone, ni votre ' +
+              'nom, ni aucune autre information de votre compte.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Wousson ne conserve pas l’enregistrement audio : il est ' +
+              'traité en mémoire, le temps de la transcription, et n’est ' +
+              'jamais stocké. Seule la transcription est conservée, le temps ' +
+              'que vous confirmiez la saisie. Elle est effacée dès votre ' +
+              'réponse. Sans réponse, elle expire au bout de 30 minutes et ' +
+              'ne peut plus servir, puis elle est effacée lors du traitement ' +
+              'suivant de l’assistant. Rien n’est enregistré sans votre ' +
+              'confirmation par OUI.',
+          },
+          {
+            kind: 'text',
+            text:
+              'Le fournisseur de transcription ne conserve pas ' +
+              'l’enregistrement au-delà de ce que prévoit son contrat. Il ' +
+              'peut traiter les données hors de l’Union européenne ; ce ' +
+              'transfert est encadré par les garanties contractuelles ' +
+              'prévues avec lui.',
           },
         ],
       },

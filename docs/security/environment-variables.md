@@ -99,6 +99,9 @@ A fournir, tous secrets :
 | `BREVO_API_KEY` | `whatsapp-webhook/` (courriel d’escalade du support à contact@wousson.com, ADR-055). Absente : l’escalade reste visible dans l’application, aucun courriel ne part |
 | `SUPPORT_EMAIL_FROM` | `whatsapp-webhook/` (expéditeur du courriel d’escalade, pas un secret ; défaut `noreply@wousson.com`, adresse d’un domaine validé chez Brevo) |
 | `SUPPORT_BOT_ENABLED` | `whatsapp-webhook/` (pas un secret ; `false` coupe l’assistant support : une phrase fixe et escalade directe, ADR-055) |
+| `VOICE_INPUT_ENABLED` | `whatsapp-webhook/` (pas un secret ; seul `true` ouvre la saisie par message vocal, ADR-056. Absente, ou sans `STT_API_KEY` : un vocal reçoit une invitation à écrire, rien n’est téléchargé. Ne passe à `true` qu’une fois la politique de confidentialité à jour) |
+| `STT_API_KEY` | `whatsapp-webhook/` (clé du fournisseur de transcription des vocaux, ADR-056). Interdite dans un build client |
+| `STT_PROVIDER` | `whatsapp-webhook/` (pas un secret ; `openai` par défaut, `whisper-1`, ou `groq`, `whisper-large-v3`) |
 
 `BREVO_API_KEY` est une clé d’API transactionnelle, distincte de
 `BREVO_SMTP_KEY` que GoTrue emploie pour les courriels d’authentification.

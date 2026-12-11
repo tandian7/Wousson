@@ -149,6 +149,8 @@ abstract final class AppConfig {
     'PADDLE_API_KEY',
     'PADDLE_WEBHOOK_SECRET',
     'BREVO_API_KEY',
+    // Cle du fournisseur de transcription des vocaux WhatsApp (ADR-056).
+    'STT_API_KEY',
     // Un jeu de secrets par fournisseur (ADR-019). `MOBILE_MONEY_*` a
     // disparu avec le webhook generique qu'il servait : Orange Money a son
     // propre adaptateur, et les deux autres n'ont jamais partage de cle.
@@ -181,6 +183,7 @@ abstract final class AppConfig {
     'PADDLE_API_KEY': _paddleApiKey,
     'PADDLE_WEBHOOK_SECRET': _paddleWebhookSecret,
     'BREVO_API_KEY': _brevoApiKey,
+    'STT_API_KEY': _sttApiKey,
     'PAYPAL_CLIENT_SECRET': _paypalClientSecret,
     'ORANGE_CLIENT_SECRET': _orangeClientSecret,
     'ORANGE_MERCHANT_KEY': _orangeMerchantKey,
@@ -243,6 +246,7 @@ abstract final class AppConfig {
     'PADDLE_WEBHOOK_SECRET',
   );
   static const String _brevoApiKey = String.fromEnvironment('BREVO_API_KEY');
+  static const String _sttApiKey = String.fromEnvironment('STT_API_KEY');
   static const String _paypalClientSecret = String.fromEnvironment(
     'PAYPAL_CLIENT_SECRET',
   );
