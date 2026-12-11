@@ -169,7 +169,9 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             const SizedBox(height: WoussonSpacing.lg),
           ],
 
-          if (pilote)
+          if (abonnement != null && abonnement.exempt)
+            const SizedBox.shrink()
+          else if (pilote)
             WoussonCard(
               title: context.l10n.billManage,
               child: Column(
@@ -478,6 +480,12 @@ class _EtatCard extends StatelessWidget {
     }
 
     final etat = state!;
+    if (etat.exempt) {
+      return WoussonCard(
+        title: context.l10n.billExemptTitle,
+        child: Text(context.l10n.billExemptBody),
+      );
+    }
     final grace = etat.graceEnd;
     return WoussonCard(
       title: etat.planName ?? context.l10n.billSubscription,

@@ -101,25 +101,30 @@ void main() {
     );
   });
 
-  // LA FACTURATION SUIT `billing.read`, QUE LES DEUX ROLES CLIENTS ONT.
-  // Le responsable regle l'abonnement (`billing.pay`), le gestionnaire le
-  // consulte seulement, c'est le panneau qui distingue les deux, pas sa
-  // presence dans la colonne.
+  // LA FACTURATION SUIT `billing.pay` : le responsable seul. Le gestionnaire
+  // garde `billing.read` (la banniere lui dit de prevenir son responsable),
+  // mais ne voit pas la rubrique.
   //
   // Ce test avait un role sans `billing.read` a lui opposer : l'agent
   // terrain, retire par l'ADR-020. C'est `operations`, ci-dessus, qui porte
   // desormais la preuve qu'une rubrique sans permission disparait.
-  test('la facturation demande billing.read', () {
-    for (final access in <AccessControl>[manager, gestionnaire]) {
-      expect(access.can(Permissions.billingRead), isTrue);
-      expect(
-        SettingsTab.visibleTo(access, withSidebar: true),
-        contains(SettingsTab.billing),
-      );
-    }
-
+  test('la facturation demande billing.pay : le responsable seul', () {
     expect(manager.can(Permissions.billingPay), isTrue);
+    expect(
+      SettingsTab.visibleTo(manager, withSidebar: true),
+      contains(SettingsTab.billing),
+    );
+
+    expect(gestionnaire.can(Permissions.billingRead), isTrue);
     expect(gestionnaire.can(Permissions.billingPay), isFalse);
+    expect(
+      SettingsTab.visibleTo(gestionnaire, withSidebar: true),
+      isNot(contains(SettingsTab.billing)),
+    );
+    expect(
+      SettingsTab.resolve('facturation', gestionnaire, withSidebar: true),
+      isNot(SettingsTab.billing),
+    );
   });
 
   // ===================================================================

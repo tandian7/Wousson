@@ -1005,6 +1005,8 @@
       }
     }
   },
+  "billExemptTitle": "Complimentary access",
+  "billExemptBody": "Your organisation has complimentary access granted by the Wousson team. No payment is requested and data entry stays open.",
   "billManage": "Manage my subscription",
   "billManageHint": "Card, invoices, plan changes and cancellation are managed on a secure payment page.",
   "billPortalFailedAction": "The management page could not be opened.",

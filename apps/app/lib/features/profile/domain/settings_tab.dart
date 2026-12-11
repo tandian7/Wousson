@@ -31,7 +31,7 @@ enum SettingsTab {
   billing(
     'facturation',
     Icons.credit_card_outlined,
-    permission: Permissions.billingRead,
+    permission: Permissions.billingPay,
   );
 
   const SettingsTab(
@@ -59,7 +59,9 @@ enum SettingsTab {
 
   /// `null` quand la rubrique s'ouvre a tout le monde.
   ///
-  /// SEULE LA FACTURATION EN PORTE UNE : `billing.read`.
+  /// LA FACTURATION EN PORTE UNE : `billing.pay`, le responsable seul. Le
+  /// gestionnaire ne voit pas la facturation ; l'equipe Wousson a sa propre
+  /// console `/subscriptions`.
   final String? permission;
 
   /// Vraie pour la seule rubrique Profil.

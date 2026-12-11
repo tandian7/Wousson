@@ -341,7 +341,17 @@ class SubscriptionState {
     this.currentPeriodEnd,
     this.cancelAtPeriodEnd = false,
     this.managedByProvider = false,
+    this.exempt = false,
   });
+
+  /// Acces offert par l'equipe Wousson : le serveur dit que rien ne
+  /// restreint cette organisation, quelle que soit sa ligne d'abonnement.
+  factory SubscriptionState.exempted(SubscriptionState? row) =>
+      SubscriptionState(
+        status: 'exempt',
+        planName: row?.planName,
+        exempt: true,
+      );
 
   factory SubscriptionState.fromRow(Map<String, dynamic> row) {
     final plan = row['plans'] as Map<String, dynamic>?;
@@ -365,6 +375,10 @@ class SubscriptionState {
   /// dans son portail, et un impaye a droit au delai de grace.
   final bool managedByProvider;
 
+  /// Vrai quand l'acces est offert : ni verrou, ni grace, ni essai echu.
+  /// LU DU SERVEUR (`organization_billing_exempt`), jamais deduit ici.
+  final bool exempt;
+
   /// Tout impayé a sept jours de grâce (ADR-054) ; un abonnement piloté par
   /// un fournisseur les garde aussi, le temps du renouvellement.
   bool get _graceApplies => managedByProvider || status == 'past_due';
@@ -375,7 +389,7 @@ class SubscriptionState {
   /// `null` hors delai de grace.
   DateTime? get graceEnd {
     final end = currentPeriodEnd;
-    if (!_graceApplies || !_open || end == null) return null;
+    if (exempt || !_graceApplies || !_open || end == null) return null;
     final now = DateTime.now();
     final grace = end.add(kProviderGrace);
     if (status != 'past_due' && end.isAfter(now)) return null;
@@ -386,6 +400,7 @@ class SubscriptionState {
   /// `app.organization_write_locked`, mais POUR L'AFFICHAGE SEULEMENT :
   /// c'est le declencheur PostgreSQL qui refuse reellement l'ecriture.
   bool get isLocked {
+    if (exempt) return false;
     if (<String>{'cancelled', 'expired'}.contains(status)) return true;
     final end = currentPeriodEnd;
     if (end == null || !_open) return false;
