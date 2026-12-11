@@ -78,6 +78,20 @@ export type PageTexts = {
     readonly usersTitle: string;
     readonly usersBody: string;
   };
+  /** La page que Paddle ouvre pour une transaction : elle n’est pas indexée. */
+  readonly pay: {
+    readonly meta: Meta;
+    readonly title: string;
+    readonly lead: string;
+    readonly loading: string;
+    readonly missingTitle: string;
+    readonly missingBody: string;
+    readonly unavailableTitle: string;
+    readonly unavailableBody: string;
+    readonly doneTitle: string;
+    readonly doneBody: string;
+    readonly openApp: string;
+  };
   readonly pricing: {
     readonly meta: Meta;
     readonly title: string;
@@ -375,6 +389,26 @@ export const PAGES: PageTexts = {
     emailBody: 'Pour un document ou une demande écrite.',
     usersTitle: 'Vous utilisez déjà Wousson',
     usersBody: 'Les réponses aux blocages les plus courants.',
+  },
+
+  pay: {
+    meta: {
+      title: 'Paiement de l’abonnement',
+      description: 'Page de paiement sécurisée de l’abonnement Wousson.',
+    },
+    title: 'Paiement de l’abonnement',
+    lead: 'La page de paiement sécurisée s’ouvre ici. Vous n’avez rien à saisir sur cette page elle-même.',
+    loading: 'Ouverture de la page de paiement en cours.',
+    missingTitle: 'Aucun paiement à ouvrir',
+    missingBody:
+      'Ce lien ne désigne aucun paiement. Retournez dans l’application et choisissez votre formule depuis l’écran Abonnement.',
+    unavailableTitle: 'La page de paiement n’a pas pu s’ouvrir',
+    unavailableBody:
+      'Vérifiez votre connexion et désactivez un éventuel bloqueur de publicités, puis rechargez cette page. Aucun paiement n’est confirmé depuis cette page.',
+    doneTitle: 'Retour dans l’application',
+    doneBody:
+      'Cette page ne confirme rien. Rouvrez l’application : l’état de votre abonnement y est lu sur nos serveurs, et la confirmation peut prendre quelques instants.',
+    openApp: 'Ouvrir l’application',
   },
 
   pricing: {

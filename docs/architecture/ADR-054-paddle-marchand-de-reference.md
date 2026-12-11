@@ -88,9 +88,15 @@ de carte ne transite par Wousson.
   les règlements du serveur et ne dit « confirmé » que lorsque le
   webhook signé a réglé la référence ; en attendant, « paiement en cours de
   confirmation » ; réseau coupé, il le dit.
-* **Lien de paiement par défaut** (réglage Paddle) : il doit pointer vers une
-  page qui charge Paddle.js, sinon Paddle ne rend pas `checkout.url` et
-  l’adaptateur refuse d’ouvrir le paiement.
+* **Lien de paiement par défaut** (réglage Paddle) : `https://wousson.com/pay/`.
+  Sans lien par défaut, Paddle ne rend pas `checkout.url` et l’adaptateur
+  refuse d’ouvrir le paiement. La page `/pay` (`/en/pay`) du site public est
+  statique, `noindex`, hors plan du site ; elle lit `_ptxn`, charge Paddle.js
+  avec le jeton client public posé à la construction
+  (`NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`, environnement déduit de son préfixe
+  `test_` ou `live_`), ouvre la transaction, puis renvoie vers l’application.
+  Le site n’appelle pas le backend (ADR-013) : d’où un jeton de construction
+  plutôt qu’un appel de fonction. Elle ne dit jamais « payé ».
 
 ### Webhook `paddle-webhook`
 

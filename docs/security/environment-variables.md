@@ -55,6 +55,7 @@ ne savaient pas faire. Voir [deploiement.md](../deploiement.md), section 1.
 | `NEXT_PUBLIC_APP_URL` | publique | Lien vers l'application Flutter |
 | `NEXT_PUBLIC_SITE_URL` | publique | Base des URL canoniques et du plan du site |
 | `NEXT_PUBLIC_APP_ENV` | publique | `local`, `staging` ou `production` |
+| `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | publique | Jeton client Paddle de la page `/pay` (`test_` ou `live_`). Jamais la clé d’API |
 
 Le prefixe `NEXT_PUBLIC_` remplace la variable par sa valeur au moment du build,
 dans le code envoye au navigateur. Une variable sans prefixe reste cote serveur
