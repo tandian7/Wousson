@@ -161,7 +161,7 @@ export async function run(client) {
   check('et la base reste vide', (await etat(client)) === null);
 
   // ===================================================================
-  group('Stripe : souscrire pendant l essai garde l essai');
+  group('Stripe : l essai reste a Wousson, le premier paiement le remplace');
   // ===================================================================
 
   const finEssai = dans(10);
@@ -181,16 +181,17 @@ export async function run(client) {
     finEssai.getTime(),
   );
 
+  // L'essai est celui de Wousson (ADR-023, ADR-054) : un essai que le
+  // fournisseur dirait avoir ouvert ne relie rien et n'annule rien.
   const lien = await synchroniser(client, 'evt_t_1', 'trialing', {
     reference,
     client: 'cus_test_1',
   });
-  check('Checkout termine relie l abonnement', lien.value?.applied === true, lien.value?.reason ?? lien.message ?? '');
+  expectEqual('un essai du fournisseur est ignore', lien.value?.reason, 'provider_trial_ignored');
 
   const apresLien = await etat(client);
   expectEqual('toujours en essai', apresLien?.status, 'trialing');
-  expectEqual('relie a Stripe', apresLien?.provider_subscription_id, 'sub_test_1');
-  expectEqual('client enregistre', apresLien?.provider_customer_id, 'cus_test_1');
+  expectEqual('rien n est relie', apresLien?.provider_subscription_id, null);
   expectEqual(
     'la fin d essai n a pas bouge',
     apresLien?.current_period_end?.getTime(),
@@ -201,7 +202,25 @@ export async function run(client) {
     'select status, failure_reason from public.subscription_payments where reference = $1',
     [reference],
   );
-  expectEqual('l intention a fait son office', intention[0]?.failure_reason, 'trial_carried_over');
+  expectEqual('l intention reste ouverte', intention[0]?.status, 'pending');
+
+  // Le premier paiement : l'abonnement commence ce jour-la, les jours
+  // d'essai restants ne se reportent pas (option A).
+  const finPremier = dans(30);
+  const premierPaiement = await regler(
+    client, 'evt_t_2', reference, 'in_test_t', finPremier, 'sub_test_1',
+  );
+  check('le premier paiement est regle', premierPaiement.value?.applied === true, premierPaiement.value?.reason ?? premierPaiement.message ?? '');
+  const apresPaiementInitial = await etat(client);
+  expectEqual('actif', apresPaiementInitial?.status, 'active');
+  expectEqual('relie au fournisseur', apresPaiementInitial?.provider_subscription_id, 'sub_test_1');
+  expectEqual(
+    'la periode est celle du fournisseur, pas l essai prolonge',
+    apresPaiementInitial?.current_period_end?.getTime(),
+    finPremier.getTime(),
+  );
+  await synchroniser(client, 'evt_t_3', 'active', { client: 'cus_test_1' });
+  expectEqual('client enregistre', (await etat(client))?.provider_customer_id, 'cus_test_1');
 
   // ===================================================================
   group('Stripe : un seul abonnement a la fois');

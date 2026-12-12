@@ -168,6 +168,18 @@ Deno.test('transaction : un renouvellement ne porte jamais la référence', () =
   egal([t.outcome, t.reference], ['succeeded', null], 'renouvellement');
 });
 
+Deno.test('transaction : créée par l’API puis payée en superposition, c’est un premier paiement', () => {
+  const t = readTransaction(evenement('succeeded'), transaction({ origin: 'api' }));
+  egal([t.outcome, t.reference], ['succeeded', 'WSN-1'], 'origine api');
+});
+
+Deno.test('transaction : à zéro (essai ou coupon), journalisée et ignorée', () => {
+  const t = readTransaction(evenement('succeeded'), transaction({
+    details: { totals: { subtotal: '0', tax: '0', total: '0', grand_total: '0' } },
+  }));
+  egal([t.outcome, t.reason], ['ignored', 'transaction à zéro'], 'transaction à zéro');
+});
+
 Deno.test('transaction : inachevée ou hors abonnement, rien n’avance', () => {
   egal(readTransaction(evenement('succeeded'), transaction({ status: 'paid' })).outcome, 'ignored', 'pas terminée');
   egal(readTransaction(evenement('succeeded'), transaction({ subscription_id: null })).outcome, 'ignored', 'hors abonnement');
