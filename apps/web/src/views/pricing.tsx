@@ -29,8 +29,8 @@ const LINK =
 /**
  * Tarifs publics (ADR-054).
  *
- * DEUX FORMULES, LES MÊMES FONCTIONNALITÉS. Les montants viennent de
- * `PRICE`, tenus égaux à `plan_prices` et au catalogue Paddle ; la page ne
+ * UN SEUL ABONNEMENT, MENSUEL (ADR-058). Le montant viennent de
+ * `PRICE`, tenu égal à `plan_prices` et au catalogue Paddle ; la page ne
  * calcule rien, elle affiche.
  */
 export function PricingPage({ locale }: { locale: Locale }) {
@@ -38,44 +38,27 @@ export function PricingPage({ locale }: { locale: Locale }) {
   const t = c.pages.pricing;
   const l = (path: string) => localePath(locale, path);
 
-  const plans = [
-    {
-      name: t.monthlyName,
-      price: PRICE.eur,
-      unit: t.perMonth,
-      note: t.monthlyNote,
-    },
-    {
-      name: t.yearlyName,
-      price: PRICE.yearEur,
-      unit: t.perYear,
-      note: t.yearlyNote,
-    },
-  ];
-
   return (
     <>
       <PageHeader title={t.title} lead={t.lead} />
 
       <Section>
-        <div className="grid gap-8 md:grid-cols-2">
-          {plans.map((plan) => (
-            <Card as="article" key={plan.name}>
-              <h2 className="text-2xl font-bold">{plan.name}</h2>
-              <p className="mt-4">
-                <span className="inline-block animate-pop text-4xl font-bold tracking-tight [animation-delay:150ms]">
-                  {plan.price}
-                </span>{' '}
-                <span className="text-blue-primary/80">{plan.unit}</span>
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-blue-primary/80">
-                {plan.note}
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <ActionLink href={c.trialUrl}>{t.cta}</ActionLink>
-              </div>
-            </Card>
-          ))}
+        <div className="mx-auto max-w-md">
+          <Card as="article">
+            <h2 className="text-2xl font-bold">{t.monthlyName}</h2>
+            <p className="mt-4">
+              <span className="inline-block animate-pop text-4xl font-bold tracking-tight [animation-delay:150ms]">
+                {PRICE.eur}
+              </span>{' '}
+              <span className="text-blue-primary/80">{t.perMonth}</span>
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-blue-primary/80">
+              {t.monthlyNote}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <ActionLink href={c.trialUrl}>{t.cta}</ActionLink>
+            </div>
+          </Card>
         </div>
         <p className="mt-6 text-sm leading-relaxed text-blue-primary/80">
           {t.vatNote}

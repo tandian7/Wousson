@@ -237,24 +237,21 @@ export const PAGES: PageTexts = {
     meta: {
       title: 'Pricing',
       description:
-        'Wousson monthly at €22 excl. VAT or yearly at €220 excl. VAT, ' +
+        'Wousson monthly subscription at €22 excl. VAT, ' +
         'everything included, with a fourteen-day free trial and no card. ' +
         'Payment secured by Paddle.',
     },
     title: 'Pricing',
     lead:
-      'Online software to manage your laying hen farm. Two plans, the same ' +
-      'features.',
+      'Online software to manage your laying hen farm. One monthly ' +
+      'subscription, with every feature.',
     monthlyName: 'Monthly',
     perMonth: 'excl. VAT, per month',
     monthlyNote: 'That is €26.40 incl. VAT per month for a customer in France.',
-    yearlyName: 'Yearly',
-    perYear: 'excl. VAT, per year',
-    yearlyNote: 'Two months free compared with the monthly plan.',
     vatNote:
       'Applicable VAT is calculated according to the customer’s country at ' +
       'the time of payment.',
-    includedTitle: 'What both plans include',
+    includedTitle: 'What the subscription includes',
     included: [
       'Daily laying records',
       'Feed stock and consumption',

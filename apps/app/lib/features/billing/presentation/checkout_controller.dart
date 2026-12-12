@@ -109,11 +109,7 @@ class CheckoutController extends Notifier<CheckoutState> {
   @override
   CheckoutState build() => const CheckoutState();
 
-  Future<void> start({
-    required String provider,
-    required BillingInterval interval,
-    required String locale,
-  }) async {
+  Future<void> start({required String provider, required String locale}) async {
     if (state.busy) return;
     state = const CheckoutState(phase: CheckoutPhase.preparing);
 
@@ -121,11 +117,7 @@ class CheckoutController extends Notifier<CheckoutState> {
     try {
       intent = await ref
           .read(billingRepositoryProvider)
-          .startCheckout(
-            planCode: kDefaultPlanCode,
-            provider: provider,
-            interval: interval,
-          );
+          .startCheckout(planCode: kDefaultPlanCode, provider: provider);
     } on Object catch (error) {
       final failure = describeFailure(
         error,

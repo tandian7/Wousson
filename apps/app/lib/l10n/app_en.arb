@@ -981,9 +981,6 @@
       }
     }
   },
-  "billIntervalTitle": "Choose a plan",
-  "billIntervalMonth": "Monthly",
-  "billIntervalYear": "Yearly, two months free",
   "billMobileBrowserHint": "Payment opens in your phone’s browser, on a secure page.",
   "billConfirmingTitle": "Payment awaiting confirmation",
   "billConfirmingBody": "We are waiting for the payment service to confirm. Your subscription will update as soon as it arrives, usually within a few seconds.",
@@ -996,14 +993,6 @@
   "billOverlayUnavailable": "The payment page could not open. Check your connection and disable any ad blocker, then try again.",
   "billDeclined": "The payment did not go through. You can try again.",
   "billDismiss": "Close",
-  "billPerYearExclTax": "{price} excl. VAT per year",
-  "@billPerYearExclTax": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "billExemptTitle": "Complimentary access",
   "billExemptBody": "Your organisation has complimentary access granted by the Wousson team. No payment is requested and data entry stays open.",
   "billManage": "Manage my subscription",

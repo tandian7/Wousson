@@ -746,7 +746,6 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'list',
             items: [
               'Formule mensuelle : 22 € HT par mois.',
-              'Formule annuelle : 220 € HT par an, soit deux mois offerts.',
               'La TVA applicable est calculée selon le pays du client au ' +
                 'moment du paiement.',
               'Toute organisation qui crée son compte bénéficie de quatorze ' +
@@ -754,9 +753,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
                 'l’essai, la saisie est suspendue tant qu’aucun abonnement ' +
                 'n’est souscrit ; les données restent consultables.',
               'L’abonnement est sans engagement. Il se renouvelle ' +
-                'automatiquement à la fin de chaque période, mensuelle ou ' +
-                'annuelle, par prélèvement sur le moyen de paiement ' +
-                'enregistré.',
+                'automatiquement à la fin de chaque période mensuelle, par ' +
+                'prélèvement sur le moyen de paiement enregistré.',
               'L’abonnement se résilie à tout moment depuis l’espace client. ' +
                 'La résiliation prend effet à la fin de la période en cours, ' +
                 'déjà payée.',

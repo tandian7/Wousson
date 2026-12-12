@@ -5738,24 +5738,6 @@ abstract class AppLocalizations {
   /// **'{price} HT par mois'**
   String billPerMonthExclTax(String price);
 
-  /// No description provided for @billIntervalTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Choisir la formule'**
-  String get billIntervalTitle;
-
-  /// No description provided for @billIntervalMonth.
-  ///
-  /// In fr, this message translates to:
-  /// **'Mensuelle'**
-  String get billIntervalMonth;
-
-  /// No description provided for @billIntervalYear.
-  ///
-  /// In fr, this message translates to:
-  /// **'Annuelle, deux mois offerts'**
-  String get billIntervalYear;
-
   /// No description provided for @billMobileBrowserHint.
   ///
   /// In fr, this message translates to:
@@ -5827,12 +5809,6 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Fermer'**
   String get billDismiss;
-
-  /// No description provided for @billPerYearExclTax.
-  ///
-  /// In fr, this message translates to:
-  /// **'{price} HT par an'**
-  String billPerYearExclTax(String price);
 
   /// No description provided for @billExemptTitle.
   ///

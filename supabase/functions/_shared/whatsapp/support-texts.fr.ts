@@ -19,7 +19,7 @@ export const supportTexts = {
   notUnderstood: 'Je n’ai pas compris votre demande.',
 
   pricing: withFooter(
-    'Wousson coûte 22 € HT par mois ou 220 € HT par an (2 mois offerts), TVA selon ' +
+    'Wousson coûte 22 € HT par mois, TVA selon ' +
       'votre pays. Vous avez 14 jours d’essai gratuit, sans engagement. Paiement par ' +
       'carte bancaire via Paddle. Détails : https://wousson.com/tarifs',
   ),

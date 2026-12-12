@@ -68,7 +68,7 @@ export function priceEnvName(planCode: string, interval: string, currency: strin
 export function planFromPriceId(priceId: unknown, env: Record<string, string>): string | null {
   if (typeof priceId !== 'string') return null;
   for (const [name, value] of Object.entries(env)) {
-    const match = name.match(/^PADDLE_PRICE_(.+)_(MONTH|YEAR)_[A-Z]{3}$/);
+    const match = name.match(/^PADDLE_PRICE_(.+)_MONTH_[A-Z]{3}$/);
     if (match && value === priceId) return match[1].toLowerCase();
   }
   return null;
