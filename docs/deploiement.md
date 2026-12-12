@@ -2,15 +2,16 @@
 
 Ce que le dépôt ne peut pas contenir : les valeurs de tableau de bord, les
 enregistrements DNS et les jetons. L'architecture qui les justifie est dans
-[ADR-013](architecture/ADR-013-deploiement-cloudflare.md).
+[ADR-013](architecture/ADR-013-deploiement-cloudflare.md), et son hébergement dans
+[ADR-057](architecture/ADR-057-workers-a-fichiers-statiques.md).
 
 ```
 OVHcloud  wousson.com
     │
     ▼
 Cloudflare   DNS · CDN · SSL · protection
-    ├── wousson.com      → Pages « wousson-site »  (apps/web, export statique)
-    └── app.wousson.com  → Pages « wousson-app »   (apps/app, Flutter Web)
+    ├── wousson.com      → Worker « wousson-site »  (apps/web, export statique)
+    └── app.wousson.com  → Worker « wousson-app »   (apps/app, Flutter Web)
                                    │
                                    ▼
                               Supabase   Auth · PostgreSQL · Storage
@@ -138,7 +139,7 @@ Trois réglages ferment les deux, et ils vivent dans le dépôt :
 | --- | --- |
 | `.github/workflows/app.yml` | `flutter build web --pwa-strategy=none`, puis la remise en place de `web/flutter_service_worker.js` |
 | `.github/workflows/app.yml` | l'étape « Horodater les points d'entrée » |
-| `apps/app/web/_headers` | des règles `no-cache` — **sans effet sur Pages**, voir plus bas |
+| `apps/app/web/_headers` | des règles `no-cache`, restées sans effet sous Pages : voir plus bas |
 
 `--pwa-strategy=none` écrase `flutter_service_worker.js` par un fichier
 **vide**, et un fichier vide ne suffit pas : il cesse bien d'intercepter, mais
@@ -147,10 +148,11 @@ l'onglet ouvert. Celui du dépôt vide les caches, se désenregistre et renvoie
 les onglets à leur propre adresse. La CI échoue si ce fichier arrive vide dans
 le build.
 
-**`_headers` ne coupe pas le cache du CDN, et c'est vérifié.** Le fichier est
-bien consommé par Pages — `/_headers` ne se télécharge pas, la bascule SPA
-répond à sa place — mais `main.dart.js` continue de sortir en
-`max-age=14400` : Pages garde la main sur le `Cache-Control` de ses assets.
+**Sous Pages, `_headers` ne coupait pas le cache du CDN, et c’était vérifié.**
+Le fichier était bien consommé (`/_headers` ne se téléchargeait pas, la bascule SPA
+répondait à sa place), mais `main.dart.js` sortait toujours en
+`max-age=14400` : Pages gardait la main sur le `Cache-Control` de ses assets.
+Ce n’est pas revérifié depuis le passage aux Workers (ADR-057).
 Le fichier reste en place pour documenter la limite et porter une sonde
 (`X-Wousson-Cache`), qui dira le jour où ce comportement change.
 
@@ -192,9 +194,9 @@ sur chaque surface :
 statique Next n'a pas de `headers()`, et Flutter Web encore moins. `_headers`
 est le seul endroit où les poser.
 
-**Ils prennent effet, contrairement au `Cache-Control` ci-dessus.** Pages ne
-se réserve que le cache de ses propres assets ; il sert les autres en-têtes
-tels quels. À vérifier après chaque publication :
+**Ils prennent effet**, sous Pages comme sous Workers (ADR-057, vérifié avec
+`wrangler dev`). Pages ne se réservait que le cache de ses propres assets et
+servait les autres en-têtes tels quels. À vérifier après chaque publication :
 
 ```bash
 curl -sI https://wousson.com/     | grep -iE 'x-frame-options|frame-ancestors'

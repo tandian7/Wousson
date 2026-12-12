@@ -11,7 +11,6 @@ node create-platform-admin.mjs adresse@exemple.com ["note"]
 node repair-auth-user.mjs adresse@exemple.com
 node check-platform-admin.mjs adresse@exemple.com
 node clear-email-change.mjs [adresse@exemple.com | --tous]
-node purge-cheptel.mjs [<ferme> ... [--effacer]]
 ```
 
 Les trois premiers s'enchainent : creer, reparer, verifier. La reparation n'est pas
@@ -55,26 +54,3 @@ qu'alarmer.
 Sans argument, le script **liste** et n'ecrit rien. Un argument declenche
 l'ecriture : une adresse pour un seul compte, `--tous` pour tous ceux que
 la liste vient de montrer.
-
-## `purge-cheptel.mjs`
-
-Efface le cheptel de fermes nommees, pour le ressaisir en deux categories
-(ADR-021). A lancer **apres** `supabase db push` : le script refuse tant
-que la migration du cheptel n'est pas appliquee.
-
-Efface `livestock_events` et `period_closures` des fermes donnees, rien
-d'autre. Les clotures partent avec, sans quoi la ressaisie serait refusee
-sur chaque mois clos. C'est une reouverture : le declencheur d'audit la
-consigne dans `audit_log`.
-
-Plus prudent que les autres, parce que rien ne se rattrape :
-
-| Commande | Effet |
-| --- | --- |
-| sans argument | liste les fermes, leurs evenements, leurs mois clos |
-| `<ferme> ...` | montre ce qui partirait, n'ecrit rien |
-| `<ferme> ... --effacer` | efface, en une seule transaction |
-
-Une ferme se designe par son identifiant. Le script refuse si un transfert
-relie une ferme nommee a une ferme qui ne l'est pas : effacer un seul cote
-laisserait des poules arrivees de nulle part.
