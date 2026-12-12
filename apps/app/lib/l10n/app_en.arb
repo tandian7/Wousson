@@ -126,6 +126,8 @@
   "commonClose": "Close",
   "commonDecrease": "Decrease",
   "commonIncrease": "Increase",
+  "commonCounterAtMost": "Brought down to {maximum}, the most allowed here.",
+  "commonCounterAtLeast": "Brought up to {minimum}, the least allowed here.",
   "commonPercent": "{value}%",
   "commonSignOut": "Sign out",
   "routerUnknownTitle": "Unknown address",

@@ -322,6 +322,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonIncrease => 'Augmenter';
 
   @override
+  String commonCounterAtMost(int maximum) {
+    return 'Ramené à $maximum, le maximum possible ici.';
+  }
+
+  @override
+  String commonCounterAtLeast(int minimum) {
+    return 'Ramené à $minimum, le minimum possible ici.';
+  }
+
+  @override
   String commonPercent(int value) {
     return '$value %';
   }

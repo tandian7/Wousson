@@ -16,12 +16,11 @@
 //   node run.mjs                 tests contre le schema deja en place
 //   node run.mjs --with-pending  applique d'abord les migrations locales
 //                                non encore poussees, puis teste
+//
+// --with-pending refuse de verrouiller une table de production (voir
+// applyPendingMigrations) ; --verrouiller-la-production passe outre.
 
-import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-import { connect, report } from './harness.mjs';
+import { applyPendingMigrations, connect, report } from './harness.mjs';
 import { seed } from './fixtures.mjs';
 import { run as runRlsTests } from './rls.test.mjs';
 import { run as runParityTests } from './permission-parity.mjs';
@@ -76,21 +75,10 @@ import { run as runAccesOffertTests } from './acces-offert.test.mjs';
 import { run as runSupportWhatsappTests } from './support-whatsapp.test.mjs';
 import { run as runWhatsappVoiceTests } from './whatsapp-vocal.test.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const migrationsDir = join(here, '..', 'migrations');
-
 const applyPending = process.argv.includes('--with-pending');
-
-async function pendingMigrations(client) {
-  const applied = await client.query(
-    'select version from supabase_migrations.schema_migrations',
-  );
-  const known = new Set(applied.rows.map((r) => r.version));
-  return readdirSync(migrationsDir)
-    .filter((name) => name.endsWith('.sql'))
-    .sort()
-    .filter((name) => !known.has(name.split('_')[0]));
-}
+const allowProductionLocks = process.argv.includes(
+  '--verrouiller-la-production',
+);
 
 const client = await connect();
 let failures = 1;
@@ -99,17 +87,12 @@ try {
   await client.query('begin');
 
   if (applyPending) {
-    const pending = await pendingMigrations(client);
-    if (pending.length === 0) {
-      console.log('Aucune migration en attente.');
-    } else {
-      console.log(`Application de ${pending.length} migration(s) en attente :`);
-      for (const name of pending) {
-        process.stdout.write(`  ${name} ... `);
-        await client.query(readFileSync(join(migrationsDir, name), 'utf8'));
-        console.log('ok');
-      }
-    }
+    console.log('Migrations en attente :');
+    const pending = await applyPendingMigrations(client, {
+      allowProductionLocks,
+      log: (name) => console.log(`  ${name}`),
+    });
+    if (pending.length === 0) console.log('  aucune');
   }
 
   await seed(client);

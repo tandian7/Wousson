@@ -692,6 +692,18 @@ abstract class AppLocalizations {
   /// **'Augmenter'**
   String get commonIncrease;
 
+  /// No description provided for @commonCounterAtMost.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ramené à {maximum}, le maximum possible ici.'**
+  String commonCounterAtMost(int maximum);
+
+  /// No description provided for @commonCounterAtLeast.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ramené à {minimum}, le minimum possible ici.'**
+  String commonCounterAtLeast(int minimum);
+
   /// No description provided for @commonPercent.
   ///
   /// In fr, this message translates to:

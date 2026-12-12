@@ -140,6 +140,22 @@
   "commonClose": "Fermer",
   "commonDecrease": "Diminuer",
   "commonIncrease": "Augmenter",
+  "commonCounterAtMost": "Ramené à {maximum}, le maximum possible ici.",
+  "@commonCounterAtMost": {
+    "placeholders": {
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
+  "commonCounterAtLeast": "Ramené à {minimum}, le minimum possible ici.",
+  "@commonCounterAtLeast": {
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      }
+    }
+  },
   "commonPercent": "{value} %",
   "@commonPercent": {
     "placeholders": {
