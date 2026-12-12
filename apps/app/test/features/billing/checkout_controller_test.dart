@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import 'package:wousson/features/billing/data/billing_repository.dart';
 import 'package:wousson/features/billing/data/hosted_overlay.dart';
 import 'package:wousson/features/billing/domain/billing.dart';
@@ -228,6 +229,37 @@ void main() {
       expect(state.phase, CheckoutPhase.offline);
       expect(state.message, isNotEmpty);
     });
+  });
+
+  group('échec d’ouverture : un message, jamais une référence', () {
+    test('le serveur répond 502 : le paiement n’a pas pu s’ouvrir', () async {
+      repo = FakeRepository(intent: intent())
+        ..startError = const supabase.FunctionException(
+          status: 502,
+          details: <String, dynamic>{'error': 'indisponible'},
+        );
+      final c = container(FakeOverlay(OverlayOutcome.completed));
+
+      await start(c);
+
+      final state = c.read(checkoutControllerProvider);
+      expect(state.phase, CheckoutPhase.failed);
+      expect(state.problem, CheckoutProblem.openFailed);
+    });
+
+    test(
+      'réponse sans page de paiement : échec dit, pas de retour muet',
+      () async {
+        repo = FakeRepository(intent: intent(overlay: false));
+        final c = container(FakeOverlay(OverlayOutcome.completed));
+
+        await start(c);
+
+        final state = c.read(checkoutControllerProvider);
+        expect(state.phase, CheckoutPhase.failed);
+        expect(state.problem, CheckoutProblem.openFailed);
+      },
+    );
   });
 
   group('Android et iOS : le navigateur, jamais la carte dans l’appli', () {

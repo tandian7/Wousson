@@ -192,6 +192,7 @@ class SubscriptionPayment {
     required this.currency,
     required this.createdAt,
     required this.expiresAt,
+    this.billingInterval,
     this.checkoutUrl,
     this.settledAt,
     this.failureReason,
@@ -210,6 +211,7 @@ class SubscriptionPayment {
       currency: (row['currency'] as String).trim(),
       createdAt: DateTime.parse(row['created_at'] as String),
       expiresAt: DateTime.parse(row['expires_at'] as String),
+      billingInterval: row['billing_interval'] as String?,
       checkoutUrl: row['checkout_url'] as String?,
       settledAt: row['settled_at'] == null
           ? null
@@ -233,6 +235,9 @@ class SubscriptionPayment {
   final DateTime createdAt;
   final DateTime expiresAt;
 
+  /// `month` ou `year`, la formule payee.
+  final String? billingInterval;
+
   /// Page du fournisseur, quand il en ouvre une.
   final String? checkoutUrl;
 
@@ -243,6 +248,13 @@ class SubscriptionPayment {
   final String? invoiceUrl;
 
   bool get isExpired => expiresAt.isBefore(DateTime.now());
+
+  /// Ce que le client doit voir dans son historique : un reglement abouti ou
+  /// refuse. Une intention en attente ou abandonnee reste interne.
+  bool get isSettledOrDeclined =>
+      status == PaymentStatus.succeeded ||
+      status == PaymentStatus.failed ||
+      status == PaymentStatus.refunded;
 }
 
 /// De quoi ouvrir la page de paiement en superposition dans le navigateur :

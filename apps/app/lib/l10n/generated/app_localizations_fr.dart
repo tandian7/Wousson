@@ -3219,10 +3219,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get billPrepareFailedAction => 'Le règlement n’a pas pu être préparé.';
 
   @override
-  String get billAbandonFailedAction =>
-      'La référence n’a pas pu être abandonnée.';
-
-  @override
   String get billLoading => 'Chargement de l’abonnement';
 
   @override
@@ -3383,26 +3379,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vos données restent consultables. Réglez pour rouvrir la saisie.';
 
   @override
-  String get billPendingTitle => 'Règlement en attente';
-
-  @override
-  String billReferenceHint(String date) {
-    return 'Indiquez cette référence avec votre paiement. Elle vaut jusqu’au $date.';
-  }
-
-  @override
-  String get billCopy => 'Copier';
-
-  @override
-  String get billAbandon => 'Abandonner';
-
-  @override
   String get billHistory => 'Historique';
-
-  @override
-  String billPaymentOn(String reference, String date) {
-    return '$reference, le $date';
-  }
 
   @override
   String get docInvoice => 'Facture';
@@ -5628,4 +5605,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get expColMethod => 'Mode de règlement';
+
+  @override
+  String billPayPrice(String price) {
+    return 'Payer $price';
+  }
+
+  @override
+  String get billOpenFailed =>
+      'Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.';
+
+  @override
+  String billPaymentLine(String date, String formula) {
+    return '$formula, le $date';
+  }
+
+  @override
+  String get billFormulaMonthly => 'Mensuelle';
+
+  @override
+  String get billFormulaYearly => 'Annuelle';
+
+  @override
+  String get subBannerLockedPayOnline =>
+      'Vos données restent consultables. Réglez votre abonnement pour reprendre la saisie.';
 }

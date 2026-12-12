@@ -1869,7 +1869,6 @@
   "payStatusExpired": "Expiré",
   "billPrepareFailed": "Le paiement n’a pas pu être préparé.",
   "billPrepareFailedAction": "Le règlement n’a pas pu être préparé.",
-  "billAbandonFailedAction": "La référence n’a pas pu être abandonnée.",
   "billLoading": "Chargement de l’abonnement",
   "billUnavailableTitle": "Abonnement indisponible",
   "billUnavailableDescription": "L’état de votre abonnement n’a pas pu être lu. Vérifiez votre connexion, puis réessayez.",
@@ -1972,29 +1971,7 @@
   },
   "billNoRenewal": "Vous avez demandé à ne pas renouveler. La période en cours va à son terme.",
   "billDataReadable": "Vos données restent consultables. Réglez pour rouvrir la saisie.",
-  "billPendingTitle": "Règlement en attente",
-  "billReferenceHint": "Indiquez cette référence avec votre paiement. Elle vaut jusqu’au {date}.",
-  "@billReferenceHint": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "billCopy": "Copier",
-  "billAbandon": "Abandonner",
   "billHistory": "Historique",
-  "billPaymentOn": "{reference}, le {date}",
-  "@billPaymentOn": {
-    "placeholders": {
-      "reference": {
-        "type": "String"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "docInvoice": "Facture",
   "docReceipt": "Reçu",
   "docEntryVoucher": "Bon d’entrée",
@@ -3316,5 +3293,28 @@
   "expColCurrency": "Devise",
   "expColStatus": "Statut",
   "expColDocument": "N° de pièce",
-  "expColMethod": "Mode de règlement"
+  "expColMethod": "Mode de règlement",
+  "billPayPrice": "Payer {price}",
+  "@billPayPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billOpenFailed": "Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.",
+  "billPaymentLine": "{formula}, le {date}",
+  "@billPaymentLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "formula": {
+        "type": "String"
+      }
+    }
+  },
+  "billFormulaMonthly": "Mensuelle",
+  "billFormulaYearly": "Annuelle",
+  "subBannerLockedPayOnline": "Vos données restent consultables. Réglez votre abonnement pour reprendre la saisie."
 }

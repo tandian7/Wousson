@@ -36,15 +36,3 @@ final subscriptionPaymentsProvider = FutureProvider<List<SubscriptionPayment>>((
 ) {
   return ref.watch(billingRepositoryProvider).payments();
 });
-
-/// Le reglement ouvert, s'il y en a un.
-///
-/// C'est ce que l'ecran montre en premier : une reference deja tiree se
-/// reprend, elle ne se redemande pas.
-final openPaymentProvider = FutureProvider<SubscriptionPayment?>((ref) async {
-  final payments = await ref.watch(subscriptionPaymentsProvider.future);
-  for (final payment in payments) {
-    if (payment.status.isOpen && !payment.isExpired) return payment;
-  }
-  return null;
-});

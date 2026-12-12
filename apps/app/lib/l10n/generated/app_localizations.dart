@@ -5684,12 +5684,6 @@ abstract class AppLocalizations {
   /// **'Le règlement n’a pas pu être préparé.'**
   String get billPrepareFailedAction;
 
-  /// No description provided for @billAbandonFailedAction.
-  ///
-  /// In fr, this message translates to:
-  /// **'La référence n’a pas pu être abandonnée.'**
-  String get billAbandonFailedAction;
-
   /// No description provided for @billLoading.
   ///
   /// In fr, this message translates to:
@@ -5948,41 +5942,11 @@ abstract class AppLocalizations {
   /// **'Vos données restent consultables. Réglez pour rouvrir la saisie.'**
   String get billDataReadable;
 
-  /// No description provided for @billPendingTitle.
-  ///
-  /// In fr, this message translates to:
-  /// **'Règlement en attente'**
-  String get billPendingTitle;
-
-  /// No description provided for @billReferenceHint.
-  ///
-  /// In fr, this message translates to:
-  /// **'Indiquez cette référence avec votre paiement. Elle vaut jusqu’au {date}.'**
-  String billReferenceHint(String date);
-
-  /// No description provided for @billCopy.
-  ///
-  /// In fr, this message translates to:
-  /// **'Copier'**
-  String get billCopy;
-
-  /// No description provided for @billAbandon.
-  ///
-  /// In fr, this message translates to:
-  /// **'Abandonner'**
-  String get billAbandon;
-
   /// No description provided for @billHistory.
   ///
   /// In fr, this message translates to:
   /// **'Historique'**
   String get billHistory;
-
-  /// No description provided for @billPaymentOn.
-  ///
-  /// In fr, this message translates to:
-  /// **'{reference}, le {date}'**
-  String billPaymentOn(String reference, String date);
 
   /// No description provided for @docInvoice.
   ///
@@ -9852,6 +9816,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Mode de règlement'**
   String get expColMethod;
+
+  /// No description provided for @billPayPrice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer {price}'**
+  String billPayPrice(String price);
+
+  /// No description provided for @billOpenFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le paiement n’a pas pu s’ouvrir. Réessayez dans un instant.'**
+  String get billOpenFailed;
+
+  /// No description provided for @billPaymentLine.
+  ///
+  /// In fr, this message translates to:
+  /// **'{formula}, le {date}'**
+  String billPaymentLine(String date, String formula);
+
+  /// No description provided for @billFormulaMonthly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mensuelle'**
+  String get billFormulaMonthly;
+
+  /// No description provided for @billFormulaYearly.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuelle'**
+  String get billFormulaYearly;
+
+  /// No description provided for @subBannerLockedPayOnline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos données restent consultables. Réglez votre abonnement pour reprendre la saisie.'**
+  String get subBannerLockedPayOnline;
 }
 
 class _AppLocalizationsDelegate

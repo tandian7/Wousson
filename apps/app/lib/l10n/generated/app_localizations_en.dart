@@ -3198,9 +3198,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billPrepareFailedAction => 'The payment could not be prepared.';
 
   @override
-  String get billAbandonFailedAction => 'The reference could not be abandoned.';
-
-  @override
   String get billLoading => 'Loading the subscription';
 
   @override
@@ -3361,26 +3358,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your data stays available. Pay to reopen data entry.';
 
   @override
-  String get billPendingTitle => 'Payment pending';
-
-  @override
-  String billReferenceHint(String date) {
-    return 'Give this reference with your payment. It is valid until $date.';
-  }
-
-  @override
-  String get billCopy => 'Copy';
-
-  @override
-  String get billAbandon => 'Abandon';
-
-  @override
   String get billHistory => 'History';
-
-  @override
-  String billPaymentOn(String reference, String date) {
-    return '$reference, on $date';
-  }
 
   @override
   String get docInvoice => 'Invoice';
@@ -5593,4 +5571,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expColMethod => 'Payment method';
+
+  @override
+  String billPayPrice(String price) {
+    return 'Pay $price';
+  }
+
+  @override
+  String get billOpenFailed =>
+      'The payment could not be opened. Try again in a moment.';
+
+  @override
+  String billPaymentLine(String date, String formula) {
+    return '$formula, on $date';
+  }
+
+  @override
+  String get billFormulaMonthly => 'Monthly';
+
+  @override
+  String get billFormulaYearly => 'Yearly';
+
+  @override
+  String get subBannerLockedPayOnline =>
+      'Your data stays readable. Pay your subscription to resume data entry.';
 }

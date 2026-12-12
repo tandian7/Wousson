@@ -965,7 +965,6 @@
   "payStatusExpired": "Expired",
   "billPrepareFailed": "The payment could not be prepared.",
   "billPrepareFailedAction": "The payment could not be prepared.",
-  "billAbandonFailedAction": "The reference could not be abandoned.",
   "billLoading": "Loading the subscription",
   "billUnavailableTitle": "Subscription unavailable",
   "billUnavailableDescription": "Your subscription status could not be read. Check your connection, then try again.",
@@ -1037,12 +1036,7 @@
   "billValidUntil": "Valid until {date}",
   "billNoRenewal": "You asked not to renew. The current period runs to its end.",
   "billDataReadable": "Your data stays available. Pay to reopen data entry.",
-  "billPendingTitle": "Payment pending",
-  "billReferenceHint": "Give this reference with your payment. It is valid until {date}.",
-  "billCopy": "Copy",
-  "billAbandon": "Abandon",
   "billHistory": "History",
-  "billPaymentOn": "{reference}, on {date}",
   "docInvoice": "Invoice",
   "docReceipt": "Receipt",
   "docEntryVoucher": "Goods received note",
@@ -1854,5 +1848,28 @@
   "expColCurrency": "Currency",
   "expColStatus": "Status",
   "expColDocument": "Document no.",
-  "expColMethod": "Payment method"
+  "expColMethod": "Payment method",
+  "billPayPrice": "Pay {price}",
+  "@billPayPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "billOpenFailed": "The payment could not be opened. Try again in a moment.",
+  "billPaymentLine": "{formula}, on {date}",
+  "@billPaymentLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "formula": {
+        "type": "String"
+      }
+    }
+  },
+  "billFormulaMonthly": "Monthly",
+  "billFormulaYearly": "Yearly",
+  "subBannerLockedPayOnline": "Your data stays readable. Pay your subscription to resume data entry."
 }
