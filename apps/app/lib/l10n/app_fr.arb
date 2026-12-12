@@ -8,7 +8,7 @@
   "settingsTabSecurity": "Sécurité",
   "settingsTabNotifications": "Notifications",
   "settingsTabOperations": "Exploitation",
-  "settingsTabBilling": "Facturation",
+  "settingsTabBilling": "Abonnement",
   "emailLabel": "Adresse e-mail",
   "emailRequired": "Saisissez votre adresse.",
   "emailInvalid": "Cette adresse ne semble pas valide.",

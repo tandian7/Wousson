@@ -370,7 +370,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'etat-abonnement',
         question: 'Où voir l’état de mon abonnement',
         answer: [
-          'Paramètres, rubrique Facturation : la période en cours et l’état ' +
+          'Paramètres, rubrique Abonnement : la période en cours et l’état ' +
             'du compte y sont lisibles.',
           'Le paiement se fait par carte, de façon sécurisée par Paddle, ' +
             'revendeur officiel de Wousson. L’abonnement se renouvelle ' +

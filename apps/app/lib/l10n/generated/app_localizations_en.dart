@@ -34,7 +34,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTabOperations => 'Farm settings';
 
   @override
-  String get settingsTabBilling => 'Billing';
+  String get settingsTabBilling => 'Subscription';
 
   @override
   String get emailLabel => 'Email address';

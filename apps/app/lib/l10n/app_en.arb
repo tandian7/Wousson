@@ -8,7 +8,7 @@
   "settingsTabSecurity": "Security",
   "settingsTabNotifications": "Notifications",
   "settingsTabOperations": "Farm settings",
-  "settingsTabBilling": "Billing",
+  "settingsTabBilling": "Subscription",
   "emailLabel": "Email address",
   "emailRequired": "Enter your email address.",
   "emailInvalid": "This address does not look valid.",

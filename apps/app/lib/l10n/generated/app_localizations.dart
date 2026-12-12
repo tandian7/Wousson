@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTabBilling.
   ///
   /// In fr, this message translates to:
-  /// **'Facturation'**
+  /// **'Abonnement'**
   String get settingsTabBilling;
 
   /// No description provided for @emailLabel.
