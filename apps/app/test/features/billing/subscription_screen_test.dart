@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/providers.dart';
 import 'package:wousson/features/billing/domain/billing.dart';
 import 'package:wousson/features/billing/presentation/billing_providers.dart';
+import 'package:wousson/features/billing/presentation/billing_summary.dart';
+import 'package:wousson/features/billing/presentation/subscription_history_screen.dart';
 import 'package:wousson/features/billing/presentation/subscription_screen.dart';
 import 'package:wousson/l10n/generated/app_localizations.dart';
 
@@ -47,6 +49,8 @@ void main() {
     WidgetTester tester, {
     List<PaymentMethodOption> moyens = const <PaymentMethodOption>[carte],
     List<SubscriptionPayment> paiements = const <SubscriptionPayment>[],
+    SubscriptionState? abonnement,
+    Widget ecran = const SubscriptionScreen(),
   }) async {
     await tester.binding.setSurfaceSize(const Size(1000, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -54,12 +58,14 @@ void main() {
       ProviderScope(
         overrides: [
           subscriptionStateProvider.overrideWith(
-            (ref) async => SubscriptionState(
-              status: 'trialing',
-              currentPeriodEnd: DateTime.now().subtract(
-                const Duration(days: 1),
-              ),
-            ),
+            (ref) async =>
+                abonnement ??
+                SubscriptionState(
+                  status: 'trialing',
+                  currentPeriodEnd: DateTime.now().subtract(
+                    const Duration(days: 1),
+                  ),
+                ),
           ),
           paymentMethodsProvider.overrideWith((ref) async => moyens),
           planOfferProvider.overrideWith((ref) async => offre),
@@ -70,7 +76,7 @@ void main() {
           locale: const Locale('fr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(body: SubscriptionScreen()),
+          home: Scaffold(body: ecran),
         ),
       ),
     );
@@ -122,12 +128,57 @@ void main() {
         reglement('WSN-CCCCCC', PaymentStatus.succeeded, interval: 'year'),
         reglement('WSN-DDDDDD', PaymentStatus.failed),
       ],
+      ecran: const SubscriptionHistoryScreen(),
     );
 
-    expect(find.text('Historique'), findsOneWidget);
     expect(find.text('Annuelle, le 11/12/2026'), findsOneWidget);
     expect(find.text('Mensuelle, le 11/12/2026'), findsOneWidget);
+    expect(find.text('Réglé'), findsOneWidget);
     expect(find.textContaining('WSN-'), findsNothing);
+  });
+
+  testWidgets('sans paiement, l’historique le dit', (tester) async {
+    await pump(tester, ecran: const SubscriptionHistoryScreen());
+
+    expect(find.text('Aucun paiement'), findsOneWidget);
+  });
+
+  group('le résumé : régler ou gérer, jamais les deux', () {
+    testWidgets('rien de réglé : Régler, pas Gérer', (tester) async {
+      await pump(tester, ecran: const BillingSummary());
+
+      expect(find.text('Régler l’abonnement'), findsOneWidget);
+      expect(find.text('Gérer mon abonnement'), findsNothing);
+      expect(find.text('Historique des paiements'), findsOneWidget);
+    });
+
+    testWidgets('réglé en ligne : Gérer, pas Régler', (tester) async {
+      await pump(
+        tester,
+        ecran: const BillingSummary(),
+        abonnement: SubscriptionState(
+          status: 'active',
+          currentPeriodEnd: DateTime(2099, 1, 12),
+          managedByProvider: true,
+        ),
+      );
+
+      expect(find.text('Gérer mon abonnement'), findsOneWidget);
+      expect(find.text('Régler l’abonnement'), findsNothing);
+      expect(find.text('Valable jusqu’au 12/01/2099'), findsOneWidget);
+      expect(find.text('Historique des paiements'), findsOneWidget);
+    });
+
+    testWidgets('accès offert : ni l’un ni l’autre', (tester) async {
+      await pump(
+        tester,
+        ecran: const BillingSummary(),
+        abonnement: SubscriptionState.exempted(null),
+      );
+
+      expect(find.text('Gérer mon abonnement'), findsNothing);
+      expect(find.text('Régler l’abonnement'), findsNothing);
+    });
   });
 
   testWidgets('plusieurs moyens : le choix reste proposé', (tester) async {

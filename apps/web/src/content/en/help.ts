@@ -337,7 +337,7 @@ export const HELP_CATEGORIES: readonly HelpCategory[] = [
         slug: 'etat-abonnement',
         question: 'Where do I see the status of my subscription',
         answer: [
-          'Settings, Billing section: the current period and the account ' +
+          'Settings, Subscription section: the current period and the account ' +
             'status are shown there.',
           'Payment is made by card, secured by Paddle, the official ' +
             'reseller of Wousson. The subscription renews automatically and ' +

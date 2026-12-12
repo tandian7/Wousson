@@ -1,26 +1,23 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/providers.dart' show workingCurrencyProvider;
 import '../../../app/shell/navigation_layout.dart' show NavLabel, SiteEntry;
-import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
-import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/links/public_site.dart';
-import '../../../shared/widgets/wousson_badge.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_error_state.dart';
 import '../../../shared/widgets/wousson_loader.dart';
-import '../../../shared/widgets/wousson_notification.dart';
 import '../../../shared/widgets/wousson_site_link.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../domain/billing.dart';
 import 'billing_providers.dart';
 import 'checkout_controller.dart';
+import 'manage_subscription_button.dart';
+import 'subscription_status_card.dart';
 
 /// L'abonnement, vu par le responsable qui le paie.
 ///
@@ -51,30 +48,6 @@ class SubscriptionScreen extends ConsumerStatefulWidget {
 
 class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
   BillingInterval _interval = BillingInterval.month;
-
-  bool _portailEnCours = false;
-
-  Future<void> _gerer() async {
-    setState(() => _portailEnCours = true);
-    try {
-      final url = await ref.read(billingRepositoryProvider).portalUrl();
-      await launchUrl(url, webOnlyWindowName: '_self');
-    } on Object catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            describeFailure(
-              error,
-              action: context.l10n.billPortalFailedAction,
-            ).message,
-          ),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _portailEnCours = false);
-    }
-  }
 
   Future<void> _payer(String provider) {
     return ref
@@ -114,14 +87,6 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final devise = ref.watch(workingCurrencyProvider);
     final abonnement = etat.value;
 
-    // Un abonnement pilote en cours se gere dans le portail : un second
-    // Checkout serait refuse par la base.
-    // Un essai ne se gere jamais chez le fournisseur : on peut y payer.
-    final pilote =
-        abonnement != null &&
-        abonnement.managedByProvider &&
-        (abonnement.status == 'active' || abonnement.status == 'past_due');
-
     return RefreshIndicator(
       onRefresh: () async {
         ref
@@ -134,7 +99,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
       child: ListView(
         padding: const EdgeInsets.all(WoussonSpacing.lg),
         children: <Widget>[
-          _EtatCard(state: etat.value),
+          SubscriptionStatusCard(state: abonnement),
           const SizedBox(height: WoussonSpacing.lg),
 
           if (paiement.phase != CheckoutPhase.idle &&
@@ -146,7 +111,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
 
           if (abonnement != null && abonnement.exempt)
             const SizedBox.shrink()
-          else if (pilote)
+          else if (abonnement != null && abonnement.managedOnline)
             WoussonCard(
               title: context.l10n.billManage,
               child: Column(
@@ -155,20 +120,12 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                 children: <Widget>[
                   Text(context.l10n.billManageHint),
                   const SizedBox(height: WoussonSpacing.md),
-                  WoussonButton.primary(
-                    label: context.l10n.billManage,
-                    icon: Icons.open_in_new,
-                    loading: _portailEnCours,
-                    onPressed: _portailEnCours ? null : _gerer,
-                  ),
+                  const ManageSubscriptionButton(),
                 ],
               ),
             )
           else
             ..._paiement(context, moyens, offre.value, devise, paiement),
-
-          const SizedBox(height: WoussonSpacing.lg),
-          const _HistoriqueSection(),
         ],
       ),
     );
@@ -433,148 +390,3 @@ class _BoutonMoyen extends StatelessWidget {
     );
   }
 }
-
-class _EtatCard extends StatelessWidget {
-  const _EtatCard({required this.state});
-
-  final SubscriptionState? state;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    // AUCUN ABONNEMENT N'EST PAS UN IMPAYE. Une organisation qui n'a jamais
-    // rien souscrit ecrit normalement : le dire evite qu'elle croie devoir
-    // payer pour continuer.
-    if (state == null) {
-      return WoussonCard(
-        title: context.l10n.billNoneTitle,
-        child: Text(context.l10n.billNoneDescription),
-      );
-    }
-
-    final etat = state!;
-    if (etat.exempt) {
-      return WoussonCard(
-        title: context.l10n.billExemptTitle,
-        child: Text(context.l10n.billExemptBody),
-      );
-    }
-    final grace = etat.graceEnd;
-    return WoussonCard(
-      title: etat.planName ?? context.l10n.billSubscription,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          WoussonBadge(
-            label: etat.isLocked
-                ? context.l10n.billEntrySuspended
-                : grace != null
-                ? context.l10n.billPastDue
-                : context.l10n.billActive,
-            tone: etat.isLocked
-                ? WoussonBadgeTone.critical
-                : grace != null
-                ? WoussonBadgeTone.pending
-                : WoussonBadgeTone.positive,
-          ),
-          if (grace != null) ...<Widget>[
-            const SizedBox(height: WoussonSpacing.sm),
-            WoussonNotification(
-              message: context.l10n.billGraceUntil(_jour(grace)),
-            ),
-          ] else if (etat.currentPeriodEnd != null) ...<Widget>[
-            const SizedBox(height: WoussonSpacing.sm),
-            Text(
-              etat.isLocked
-                  ? context.l10n.billPeriodEnded(_jour(etat.currentPeriodEnd!))
-                  : etat.status == 'trialing'
-                  ? context.l10n.billTrialUntil(_jour(etat.currentPeriodEnd!))
-                  : context.l10n.billValidUntil(_jour(etat.currentPeriodEnd!)),
-              style: theme.textTheme.bodyMedium,
-            ),
-          ],
-          if (etat.cancelAtPeriodEnd) ...<Widget>[
-            const SizedBox(height: WoussonSpacing.sm),
-            WoussonNotification(message: context.l10n.billNoRenewal),
-          ],
-          if (etat.isLocked) ...<Widget>[
-            const SizedBox(height: WoussonSpacing.sm),
-            Text(
-              context.l10n.billDataReadable,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: WoussonColors.textMuted,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _HistoriqueSection extends ConsumerWidget {
-  const _HistoriqueSection();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final paiements = ref.watch(subscriptionPaymentsProvider);
-    // SEULS LES REGLEMENTS ABOUTIS OU REFUSES : une intention en attente est
-    // interne, elle ne se montre pas.
-    final liste = (paiements.value ?? <SubscriptionPayment>[])
-        .where((p) => p.isSettledOrDeclined)
-        .toList(growable: false);
-    if (liste.isEmpty) return const SizedBox.shrink();
-
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Text(context.l10n.billHistory, style: theme.textTheme.titleMedium),
-        const SizedBox(height: WoussonSpacing.sm),
-        for (final paiement in liste)
-          Padding(
-            padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
-            child: WoussonCard(
-              title: formatAmount(paiement.amount, paiement.currency),
-              subtitle: context.l10n.billPaymentLine(
-                _jour(paiement.createdAt),
-                paiement.billingInterval == BillingInterval.year.wireName
-                    ? context.l10n.billFormulaYearly
-                    : context.l10n.billFormulaMonthly,
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (paiement.invoiceUrl != null) ...<Widget>[
-                    TextButton.icon(
-                      icon: const Icon(Icons.receipt_long_outlined),
-                      label: Text(context.l10n.billInvoice),
-                      onPressed: () => launchUrl(
-                        Uri.parse(paiement.invoiceUrl!),
-                        mode: LaunchMode.externalApplication,
-                      ),
-                    ),
-                    const SizedBox(width: WoussonSpacing.sm),
-                  ],
-                  WoussonBadge(
-                    label: paiement.status.labelIn(context.l10n),
-                    tone: paiement.status == PaymentStatus.succeeded
-                        ? WoussonBadgeTone.positive
-                        : WoussonBadgeTone.critical,
-                  ),
-                ],
-              ),
-              child: const SizedBox.shrink(),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-String _jour(DateTime date) =>
-    '${date.day.toString().padLeft(2, '0')}/'
-    '${date.month.toString().padLeft(2, '0')}/${date.year}';

@@ -369,6 +369,7 @@ void main() {
         // invisible a qui ne l'a pas, c'est ce que `AccountSections`,
         // qui ne filtre rien, ne saurait pas faire.
         '/subscription',
+        '/subscription/history',
       };
 
       // UNE FICHE DE DETAIL N'EST PAS UN ORPHELIN. `/organizations/:id`

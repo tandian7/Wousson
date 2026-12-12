@@ -34,7 +34,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTabOperations => 'Farm settings';
 
   @override
-  String get settingsTabBilling => 'Billing';
+  String get settingsTabBilling => 'Subscription';
 
   @override
   String get emailLabel => 'Email address';
@@ -3359,6 +3359,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billHistory => 'History';
+
+  @override
+  String get billSeeHistory => 'Payment history';
+
+  @override
+  String get billHistoryEmptyTitle => 'No payments';
+
+  @override
+  String get billHistoryEmptyBody =>
+      'Your subscription payments will appear here.';
+
+  @override
+  String get navSubscriptionHistory => 'Payment history';
 
   @override
   String get docInvoice => 'Invoice';

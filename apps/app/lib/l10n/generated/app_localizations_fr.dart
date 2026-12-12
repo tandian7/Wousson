@@ -34,7 +34,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsTabOperations => 'Exploitation';
 
   @override
-  String get settingsTabBilling => 'Facturation';
+  String get settingsTabBilling => 'Abonnement';
 
   @override
   String get emailLabel => 'Adresse e-mail';
@@ -3380,6 +3380,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get billHistory => 'Historique';
+
+  @override
+  String get billSeeHistory => 'Historique des paiements';
+
+  @override
+  String get billHistoryEmptyTitle => 'Aucun paiement';
+
+  @override
+  String get billHistoryEmptyBody =>
+      'Vos paiements d’abonnement apparaîtront ici.';
+
+  @override
+  String get navSubscriptionHistory => 'Historique des paiements';
 
   @override
   String get docInvoice => 'Facture';
