@@ -38,10 +38,30 @@ tout mouvement (ADR-036).
 ## Conséquences
 
 * Les poussins ne ramassent pas d’œufs : leur aliment reste en saisie manuelle.
-* Supprimer une collecte (ADR-028) ne rend pas la ration : la sortie se corrige
-  depuis la fiche du mouvement.
+* ~~Supprimer une collecte (ADR-028) ne rend pas la ration~~ : amendé le
+  12 décembre 2026, voir plus bas.
 * Un jour sans collecte n’a pas de déduction. L’alerte « Collecte non saisie »
   le signale déjà.
+
+## Amendement du 12 décembre 2026 (recette)
+
+* **Le plafond est le stock de la date**, pas celui d’aujourd’hui : le point
+  bas du stock à partir du jour de la collecte. Une collecte de rattrapage ne
+  sort rien d’un aliment acheté après elle, et ne rend négatif aucun stock déjà
+  lu plus tard.
+* **Effacer une collecte rend sa ration**, dans la même transaction : chaque
+  ration automatique du jour reçoit son annulation liée
+  (`reverses_movement_id`, ADR-036), datée du jour de l’effacement. La sortie
+  d’origine reste, barrée. Une ration déjà annulée à la main ne l’est pas deux
+  fois.
+* Une consommation annulée (effet net nul) ne compte plus comme « déjà
+  saisie » : une collecte effacée puis ressaisie sort de nouveau sa ration.
+* Les pondeuses comptées sont l’effectif de pondeuses de la date, événements
+  du jour compris : une mise en ponte du jour compte le jour même
+  (`layers_counted_on` = `farm_population_at`), au taux de ponte comme ici.
+
+Migrations `20261212170000`, `20261212171000` et `20261212172000` ;
+vérifications dans `supabase/tests/retours-recette.test.mjs`.
 
 ## Vérifications
 

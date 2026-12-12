@@ -67,6 +67,7 @@ depart le jour ou la question se rouvre.
 | [ADR-056](ADR-056-saisir-par-message-vocal.md) | Saisir par message vocal | accepte |
 | [ADR-057](ADR-057-workers-a-fichiers-statiques.md) | Les deux surfaces passent de Pages à Workers | accepte |
 | [ADR-058](ADR-058-abonnement-mensuel-seulement.md) | Abonnement mensuel seulement, plus de formule annuelle | accepte |
+| [ADR-059](ADR-059-annuler-une-vente-payee.md) | Annuler une vente annule ses règlements | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 

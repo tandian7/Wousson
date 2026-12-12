@@ -60,10 +60,10 @@ void main() {
   test('en anglais, le message est traduit et ses valeurs reportées', () {
     expect(
       translateServerMessage(
-        'ce règlement porterait le total encaissé à 1500000 pour une vente de 1400000',
+        'Ce règlement porterait le total encaissé à 1500000 pour une vente de 1400000',
         en,
       ),
-      'this payment would bring the total collected to 1500000 for a sale of 1400000',
+      'This payment would bring the total collected to 1500000 for a sale of 1400000',
     );
     expect(
       translateServerMessage('Stock bas : Aliment ponte', en),

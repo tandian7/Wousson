@@ -127,7 +127,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
     required DateTime initial,
     required ValueChanged<DateTime> onPicked,
   }) async {
-    final picked = await showDatePicker(
+    final picked = await showWoussonDatePicker(
       context: context,
       initialDate: initial,
       // AUCUNE LIMITE VERS LE PASSE. Une ferme qui reprend son cahier
@@ -136,6 +136,7 @@ class _InitialArrivalSheetState extends ConsumerState<InitialArrivalSheet> {
       // impossible a dater.
       firstDate: woussonCalendarFloor,
       lastDate: DateTime.now(),
+      errorInvalidText: context.l10n.dateInFutureRefused,
     );
     if (picked != null) onPicked(productionDay(picked));
   }

@@ -47,10 +47,12 @@ class SubscriptionStatusCard extends StatelessWidget {
                 ? context.l10n.billEntrySuspended
                 : grace != null
                 ? context.l10n.billPastDue
+                : etat.isTrial
+                ? context.l10n.billTrial
                 : context.l10n.billActive,
             tone: etat.isLocked
                 ? WoussonBadgeTone.critical
-                : grace != null
+                : grace != null || etat.isTrial
                 ? WoussonBadgeTone.pending
                 : WoussonBadgeTone.positive,
           ),
@@ -66,7 +68,7 @@ class SubscriptionStatusCard extends StatelessWidget {
                   ? context.l10n.billPeriodEnded(
                       formatDay(etat.currentPeriodEnd!),
                     )
-                  : etat.status == 'trialing'
+                  : etat.isTrial
                   ? context.l10n.billTrialUntil(
                       formatDay(etat.currentPeriodEnd!),
                     )

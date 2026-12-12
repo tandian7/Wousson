@@ -92,6 +92,12 @@ On divise le total d'œufs de la période par la somme des **pondeuses**
 présentes chaque jour saisi — c'est-à-dire le nombre d'œufs qu'une poule a
 réellement pondu en moyenne, ce que l'éleveur veut savoir.
 
+Les pondeuses présentes un jour sont celles de cette date, **événements du
+jour compris** : une mise en ponte, un arrivage, une mortalité ou une réforme
+du jour comptent le jour même. Le formulaire de collecte, Ponte et l'accueil
+lisent la même fonction, `layers_counted_on` (amendement du 12 décembre 2026 à
+l'[ADR-021](architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md)).
+
 Les poussins ne sont jamais au dénominateur ([ADR-021](architecture/ADR-021-le-cheptel-se-compte-en-deux-categories.md)).
 Les y laisser ferait tomber le taux de moitié le jour d'un arrivage de
 poussins, sans qu'une seule pondeuse ait changé.

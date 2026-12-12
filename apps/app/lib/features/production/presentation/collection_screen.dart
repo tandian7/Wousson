@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../shared/utils/list_date.dart';
 import '../../../shared/widgets/wousson_card.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_notification.dart';
@@ -150,7 +151,7 @@ class _RecentCollections extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       SizedBox(
-                        width: 72,
+                        width: 88,
                         child: Text(
                           _shortDate(collection.collectionDate),
                           style: theme.textTheme.bodySmall?.copyWith(
@@ -199,7 +200,5 @@ class _RecentCollections extends ConsumerWidget {
     );
   }
 
-  static String _shortDate(DateTime date) =>
-      '${date.day.toString().padLeft(2, '0')}/'
-      '${date.month.toString().padLeft(2, '0')}';
+  static String _shortDate(DateTime date) => formatListDate(date);
 }

@@ -95,7 +95,9 @@ class _CompanyPanelState extends ConsumerState<CompanyPanel> {
             phone: _phone.text,
             contactEmail: _email.text,
           );
-      _loadedFor = null;
+      // Les champs portent deja ce qui vient d'etre enregistre. Les
+      // recharger relirait l'ancienne fiche, que le provider sert encore
+      // pendant sa relecture : le formulaire se viderait.
       ref.invalidate(legalIdentityProvider);
       if (!mounted) return;
       setState(() {

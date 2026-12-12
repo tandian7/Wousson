@@ -72,6 +72,22 @@ qu'elle installe tiennent, sans avoir rien modifie sur le serveur.
 
 C'est ce qui permet de ne pousser qu'une fois la preuve faite.
 
+**Une table verrouillée par la passe ne répond plus aux clients.** Un
+`alter table` prend un verrou que la transaction garde jusqu'au rollback,
+donc pendant toute la passe. Le 12 décembre 2026, une passe figée a tenu
+`egg_collections` quarante minutes : plus aucune collecte en production.
+Depuis, `test:pending` et `test:mutations` refusent de continuer si une
+migration en attente verrouille une table existante de la production, et
+nomment la table. Deux issues :
+
+* jouer la passe contre la pile locale : `SUPABASE_DB_URL=... npm run test:pending` ;
+* ou ajouter `-- --verrouiller-la-production`, en sachant que ces tables ne
+  répondront plus pendant toute la passe. À faire hors des heures de saisie.
+
+Chaque connexion de test est aussi coupée après deux minutes d'inactivité
+en transaction, et une migration qui attend un verrou plus de cinq secondes
+échoue au lieu de faire attendre les lectures derrière elle.
+
 ## `test:mutations`, ou tester les tests
 
 Une suite qui ne peut pas echouer ne prouve rien. Ce script introduit

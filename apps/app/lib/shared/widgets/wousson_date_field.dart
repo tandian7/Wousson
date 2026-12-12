@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/wousson_colors.dart';
 import '../../app/theme/wousson_theme.dart';
+import '../../core/i18n/l10n.dart';
 import '../../features/livestock/domain/livestock_event.dart'
     show productionDay;
 
@@ -12,6 +13,29 @@ import '../../features/livestock/domain/livestock_event.dart'
 /// voir ADR-015, mais la borne d'un widget, posee assez loin pour qu'aucun
 /// cahier de ferme ne la rencontre.
 final DateTime woussonCalendarFloor = DateTime(2000);
+
+/// Le calendrier d'une saisie. Le seul chemin vers `showDatePicker`.
+///
+/// LE CHAMP QUI AVAIT LA MAIN LA RENDAIT AVANT D'OUVRIR. Sinon le
+/// calendrier, en se fermant, la lui rendait : sur le Web, le clic suivant
+/// dans un autre champ servait a la lui reprendre, et il fallait cliquer
+/// deux fois pour saisir.
+Future<DateTime?> showWoussonDatePicker({
+  required BuildContext context,
+  required DateTime initialDate,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  String? errorInvalidText,
+}) {
+  FocusManager.instance.primaryFocus?.unfocus();
+  return showDatePicker(
+    context: context,
+    initialDate: initialDate,
+    firstDate: firstDate,
+    lastDate: lastDate,
+    errorInvalidText: errorInvalidText,
+  );
+}
 
 /// Le jour d'une saisie.
 ///
@@ -65,7 +89,7 @@ class WoussonDateField extends StatelessWidget {
   }
 
   Future<void> _pick(BuildContext context) async {
-    final picked = await showDatePicker(
+    final picked = await showWoussonDatePicker(
       context: context,
       initialDate: value,
       // AUCUNE LIMITE VERS LE PASSE : une ferme arrive avec le cahier
@@ -75,6 +99,7 @@ class WoussonDateField extends StatelessWidget {
       // ferait apparaitre une vente dans un mois qui n'a pas commence.
       // Le declencheur `enforce_not_in_future` refuse la meme chose.
       lastDate: productionDay(DateTime.now()),
+      errorInvalidText: context.l10n.dateInFutureRefused,
     );
     if (picked != null) onPicked(productionDay(picked));
   }

@@ -13,7 +13,9 @@ import 'package:wousson/l10n/generated/app_localizations.dart';
 void main() {
   late ProviderContainer container;
 
-  Future<void> pump(WidgetTester tester, {double width = 360}) async {
+  // Grand ecran par defaut : les trois controles y sont a l'ecran. Le
+  // telephone a ses propres tests, en fin de fichier.
+  Future<void> pump(WidgetTester tester, {double width = 1300}) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -118,14 +120,21 @@ void main() {
   ) async {
     for (final width in <double>[360, 1300]) {
       await pump(tester, width: width);
+      if (width < WoussonLayout.tabletBreakpoint) {
+        await tester.tap(find.byType(PeriodOptionsButton));
+        await tester.pumpAndSettle();
+      }
       final widths = <double>{
         for (final label in <String>['Jour', 'Mois', 'Année'])
           tester
               .getSize(
-                find.ancestor(
-                  of: find.text(label),
-                  matching: find.byType(AnimatedContainer),
-                ),
+                // Le plus proche : la feuille du telephone en est un aussi.
+                find
+                    .ancestor(
+                      of: find.text(label),
+                      matching: find.byType(AnimatedContainer),
+                    )
+                    .first,
               )
               .width,
       };
@@ -184,19 +193,61 @@ void main() {
     }
   });
 
-  testWidgets('sur téléphone, les contrôles s empilent sur toute la largeur', (
+  // Recette du 12 décembre : à 419 px, les trois contrôles empilés ne
+  // laissaient qu'environ 80 px à la liste.
+  testWidgets('sur téléphone, le filtre tient sur une ligne', (tester) async {
+    for (final width in <double>[360, 419, 620]) {
+      await pump(tester, width: width);
+
+      expect(
+        tester.getSize(find.byType(PeriodFilterBar)).height,
+        lessThanOrEqualTo(
+          WoussonTheme.controlHeight + WoussonSpacing.md * 2 + 1,
+        ),
+        reason: 'à $width px',
+      );
+      expect(find.byType(PeriodNavigator), findsOneWidget);
+      expect(find.byType(PeriodOptionsButton), findsOneWidget);
+      expect(find.byType(PeriodDropdown), findsNothing);
+      expect(find.byType(ViewModeToggle), findsNothing);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('sur téléphone, la maille se choisit dans une feuille, que le '
+      'choix referme', (tester) async {
+    await pump(tester, width: 360);
+
+    await tester.tap(find.byType(PeriodOptionsButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(PeriodDropdown), findsOneWidget);
+
+    await tester.tap(find.text('Année'));
+    await tester.pumpAndSettle();
+
+    expect(container.read(selectedPeriodProvider).grain, PeriodGrain.year);
+    expect(find.byType(ViewModeToggle), findsNothing);
+    expect(find.text('Année ${DateTime.now().year}'), findsOneWidget);
+  });
+
+  testWidgets('sur téléphone, un raccourci se choisit dans la feuille', (
     tester,
   ) async {
-    await pump(tester);
+    await pump(tester, width: 360);
 
-    final dropdown = tester.getRect(find.byType(PeriodDropdown));
-    final toggle = tester.getRect(find.byType(ViewModeToggle));
-    final navigator = tester.getRect(find.byType(PeriodNavigator));
+    await tester.tap(find.byType(PeriodOptionsButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PeriodDropdown));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mois dernier'));
+    await tester.pumpAndSettle();
 
-    expect(dropdown.bottom, lessThanOrEqualTo(toggle.top));
-    expect(toggle.bottom, lessThanOrEqualTo(navigator.top));
-    expect(toggle.width, dropdown.width);
-    expect(navigator.width, dropdown.width);
-    expect(tester.takeException(), isNull);
+    final now = DateTime.now();
+    expect(
+      container.read(selectedPeriodProvider).start,
+      DateTime(now.year, now.month - 1),
+    );
+    expect(find.byType(PeriodDropdown), findsNothing);
+    expect(find.byIcon(Icons.close), findsOneWidget);
   });
 }

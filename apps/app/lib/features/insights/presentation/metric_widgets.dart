@@ -141,11 +141,26 @@ class PeriodBars extends StatelessWidget {
 
     final theme = Theme.of(context);
     final peak = values.fold<double>(0, (a, b) => a > b ? a : b);
+    final labelStyle = theme.textTheme.labelSmall?.copyWith(
+      color: WoussonColors.textMuted,
+    );
 
-    // UN LIBELLE SUR N AU-DELA DE DOUZE BARRES. Trente « 14/09 » sous
-    // trente barres de dix pixels ne se lisent pas ; six, espaces, oui.
-    final step = values.length > 12 ? (values.length / 6).ceil() : 1;
-    const labelWidth = 44.0;
+    // La largeur reelle du libelle le plus long, a la taille de texte
+    // choisie par l'utilisateur : une largeur supposee laissait deux
+    // dates se chevaucher sur un telephone.
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    var widest = 0.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: labelStyle),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
 
     return Column(
       children: <Widget>[
@@ -183,26 +198,25 @@ class PeriodBars extends StatelessWidget {
         LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final bar = width / values.length;
+            final labelWidth = widest.ceilToDouble().clamp(0.0, width);
             return SizedBox(
-              height: 16,
+              height: 16 * scaler.scale(1),
               child: Stack(
                 children: <Widget>[
-                  for (var i = 0; i < values.length; i += step)
+                  for (final slot in placeBarLabels(
+                    count: values.length,
+                    width: width,
+                    labelWidth: labelWidth,
+                  ))
                     Positioned(
-                      left: (i * bar + bar / 2 - labelWidth / 2).clamp(
-                        0,
-                        (width - labelWidth).clamp(0, double.infinity),
-                      ),
+                      left: slot.left,
                       width: labelWidth,
                       child: Text(
-                        labels[i],
+                        labels[slot.index],
                         maxLines: 1,
                         textAlign: TextAlign.center,
                         overflow: TextOverflow.clip,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: WoussonColors.textMuted,
-                        ),
+                        style: labelStyle,
                       ),
                     ),
                 ],
@@ -213,6 +227,37 @@ class PeriodBars extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Les libelles poses sous [count] barres : leur indice et leur bord gauche.
+///
+/// UN LIBELLE SUR N, ET N DEPEND DE LA LARGEUR. Au-dela de douze barres,
+/// six libelles au plus : trente « 14/09 » ne se lisent pas. Et jamais deux
+/// libelles a moins de [gap] l'un de l'autre, y compris le dernier, que le
+/// bord droit repousse vers son voisin.
+List<({int index, double left})> placeBarLabels({
+  required int count,
+  required double width,
+  required double labelWidth,
+  double gap = WoussonSpacing.sm,
+}) {
+  if (count <= 0 || width <= 0) return const <({int index, double left})>[];
+
+  final bar = width / count;
+  final fit = ((labelWidth + gap) / bar).ceil();
+  final sparse = count > 12 ? (count / 6).ceil() : 1;
+  final step = fit > sparse ? fit : sparse;
+  final maxLeft = width > labelWidth ? width - labelWidth : 0.0;
+
+  final placed = <({int index, double left})>[];
+  var right = double.negativeInfinity;
+  for (var i = 0; i < count; i += step) {
+    final left = (i * bar + bar / 2 - labelWidth / 2).clamp(0.0, maxLeft);
+    if (left < right + gap) continue;
+    placed.add((index: i, left: left));
+    right = left + labelWidth;
+  }
+  return placed;
 }
 
 /// Libelle court d'une periode, adapte a sa maille.

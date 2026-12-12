@@ -185,7 +185,7 @@ class _ReceivableTable extends StatelessWidget {
           // La largeur du tableau aligne : client, deux montants, duree.
           final wide =
               constraints.maxWidth >=
-              _clientWidth + _amountWidth * 2 + _ageWidth;
+              _clientWidth + _amountWidth * 2 + _ageWidth + _actionWidth;
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,6 +394,9 @@ const double _clientWidth = 150;
 const double _amountWidth = 110;
 const double _ageWidth = 90;
 
+/// La relance (ADR-050) : une cible tactile, a toutes les largeurs.
+const double _actionWidth = 48;
+
 class _TableHeader extends StatelessWidget {
   const _TableHeader();
 
@@ -433,6 +436,7 @@ class _TableHeader extends StatelessWidget {
             textAlign: TextAlign.end,
           ),
         ),
+        const SizedBox(width: _actionWidth),
       ],
     );
   }
@@ -545,6 +549,12 @@ class _ReceivableRow extends StatelessWidget {
                       : WoussonColors.textMuted,
                 ),
               ),
+            ),
+            SizedBox(
+              width: _actionWidth,
+              child: sale?.contactId == null
+                  ? null
+                  : ReminderButton(contactId: sale!.contactId!, compact: true),
             ),
           ],
         ),

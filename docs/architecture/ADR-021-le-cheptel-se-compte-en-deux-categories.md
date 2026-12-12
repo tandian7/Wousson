@@ -307,3 +307,18 @@ pondeuses sont deux `layer`, et leur taux de ponte moyen masquerait les deux
 réalités — exactement ce que l'ADR-009 avait déjà nommé comme sa propre perte.
 Ce jour-là, la question est celle de la cohorte, pas celle de la catégorie, et
 elle s'écrira à son tour.
+
+## Amendement du 12 décembre 2026 : les pondeuses d’un jour
+
+« Pondeuses présentes » se lit **à la date, événements du jour compris** :
+arrivage, mise en ponte, mortalité, réforme et transfert de ce jour comptent ce
+jour-là. Une seule définition, `layers_counted_on`, égale à
+`farm_population_at(ferme, date, 'layer')`, sert au taux de ponte, à la lecture
+par période, au formulaire de collecte et à la ration (ADR-047).
+
+La migration `20261119160000`, écrite après l’essai du 18 novembre, retirait du
+dénominateur les bêtes mises en ponte le jour même. Aucune ADR ne la portait.
+La recette du 12 décembre a montré son coût : deux taux pour une même collecte,
+87,6 % dans le formulaire et 96,8 % sur Ponte et l’accueil. Elle est remplacée
+par `20261212170000`. Le prix, assumé : mettre des poussins en ponte après la
+collecte du jour fait baisser le taux de ce jour.

@@ -178,6 +178,50 @@ class PeriodDropdown extends StatelessWidget {
   }
 }
 
+/// Sur telephone, les raccourcis et la maille derriere un seul bouton
+/// carre. Son icone est celle du raccourci actif, comme dans la liste.
+class PeriodOptionsButton extends StatelessWidget {
+  const PeriodOptionsButton({
+    required this.focus,
+    required this.onPressed,
+    super.key,
+  });
+
+  final PeriodFocus focus;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = PeriodShortcut.matching(focus);
+
+    return SizedBox.square(
+      dimension: WoussonTheme.controlHeight,
+      child: Material(
+        color: WoussonColors.white,
+        shape: const RoundedRectangleBorder(
+          side: _outline,
+          borderRadius: BorderRadius.all(Radius.circular(WoussonRadius.sheet)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Tooltip(
+          message: context.l10n.periodOptions,
+          child: InkWell(
+            onTap: onPressed,
+            hoverColor: WoussonColors.blueLightest,
+            child: Center(
+              child: Icon(
+                active?.icon ?? Icons.event_outlined,
+                size: 20,
+                color: WoussonColors.bluePrimary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ShortcutItem extends StatelessWidget {
   const _ShortcutItem({
     required this.shortcut,

@@ -16,12 +16,11 @@
 //   node run.mjs                 tests contre le schema deja en place
 //   node run.mjs --with-pending  applique d'abord les migrations locales
 //                                non encore poussees, puis teste
+//
+// --with-pending refuse de verrouiller une table de production (voir
+// applyPendingMigrations) ; --verrouiller-la-production passe outre.
 
-import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-import { connect, report } from './harness.mjs';
+import { applyPendingMigrations, connect, report } from './harness.mjs';
 import { seed } from './fixtures.mjs';
 import { run as runRlsTests } from './rls.test.mjs';
 import { run as runParityTests } from './permission-parity.mjs';
@@ -68,6 +67,8 @@ import { run as runCurrencyTests } from './devise.test.mjs';
 import { run as runDeletionRequestTests } from './suppression-demandee.test.mjs';
 import { run as runAccountClosureTests } from './fermeture-de-compte.test.mjs';
 import { run as runTrialFeedbackTests } from './retours-essai.test.mjs';
+import { run as runAcceptanceFeedbackTests } from './retours-recette.test.mjs';
+import { run as runSaleCancellationTests } from './annuler-une-vente.test.mjs';
 import { run as runGoodOrBrokenTests } from './oeufs-bons-ou-casses.test.mjs';
 import { run as runPaddleAccessTests } from './paddle-acces.test.mjs';
 import { run as runPaddleCheckoutTests } from './paddle-checkout.test.mjs';
@@ -76,21 +77,10 @@ import { run as runAccesOffertTests } from './acces-offert.test.mjs';
 import { run as runSupportWhatsappTests } from './support-whatsapp.test.mjs';
 import { run as runWhatsappVoiceTests } from './whatsapp-vocal.test.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const migrationsDir = join(here, '..', 'migrations');
-
 const applyPending = process.argv.includes('--with-pending');
-
-async function pendingMigrations(client) {
-  const applied = await client.query(
-    'select version from supabase_migrations.schema_migrations',
-  );
-  const known = new Set(applied.rows.map((r) => r.version));
-  return readdirSync(migrationsDir)
-    .filter((name) => name.endsWith('.sql'))
-    .sort()
-    .filter((name) => !known.has(name.split('_')[0]));
-}
+const allowProductionLocks = process.argv.includes(
+  '--verrouiller-la-production',
+);
 
 const client = await connect();
 let failures = 1;
@@ -99,17 +89,12 @@ try {
   await client.query('begin');
 
   if (applyPending) {
-    const pending = await pendingMigrations(client);
-    if (pending.length === 0) {
-      console.log('Aucune migration en attente.');
-    } else {
-      console.log(`Application de ${pending.length} migration(s) en attente :`);
-      for (const name of pending) {
-        process.stdout.write(`  ${name} ... `);
-        await client.query(readFileSync(join(migrationsDir, name), 'utf8'));
-        console.log('ok');
-      }
-    }
+    console.log('Migrations en attente :');
+    const pending = await applyPendingMigrations(client, {
+      allowProductionLocks,
+      log: (name) => console.log(`  ${name}`),
+    });
+    if (pending.length === 0) console.log('  aucune');
   }
 
   await seed(client);
@@ -155,6 +140,8 @@ try {
   await runDeletionRequestTests(client);
   await runAccountClosureTests(client);
   await runTrialFeedbackTests(client);
+  await runAcceptanceFeedbackTests(client);
+  await runSaleCancellationTests(client);
   await runGoodOrBrokenTests(client);
   await runPaddleAccessTests(client);
   await runPaddleCheckoutTests(client);
@@ -178,6 +165,12 @@ try {
   console.error('\nErreur pendant les tests :');
   console.error(`  ${error.code ?? ''} ${error.message}`);
   if (error.where) console.error(`  ${error.where}`);
+  if (error.code === '25P03' || /terminat/i.test(error.message)) {
+    console.error(
+      '  Connexion coupee : une transaction inactive plus de deux minutes ' +
+        'est fermee par le harnais (idle_in_transaction_session_timeout).',
+    );
+  }
 } finally {
   // Toujours annuler, y compris apres une erreur.
   await client.query('rollback');

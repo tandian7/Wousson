@@ -322,6 +322,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get commonIncrease => 'Augmenter';
 
   @override
+  String commonCounterAtMost(int maximum) {
+    return 'Ramené à $maximum, le maximum possible ici.';
+  }
+
+  @override
+  String commonCounterAtLeast(int minimum) {
+    return 'Ramené à $minimum, le minimum possible ici.';
+  }
+
+  @override
   String commonPercent(int value) {
     return '$value %';
   }
@@ -994,12 +1004,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notifSettings => 'Régler mes alertes';
 
   @override
-  String get notifMarkOneRead => 'Marquer la seule non lue';
+  String get notifMarkOneRead => 'Marquer comme lue';
 
   @override
-  String notifMarkAllRead(int count) {
-    return 'Marquer les $count non lues';
-  }
+  String get notifMarkAllRead => 'Tout marquer comme lu';
 
   @override
   String notifUnreadTooltip(int count) {
@@ -1048,6 +1056,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get periodPick => 'Choisir une période précise';
+
+  @override
+  String get periodOptions => 'Raccourcis, jour, mois ou année';
 
   @override
   String get periodLastMonth => 'Mois dernier';
@@ -1815,8 +1826,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get invNoneFem => 'Aucune';
 
   @override
-  String feedExitSaved(String quantity, String unit, String item) {
-    return 'Sortie de $quantity $unit de $item enregistrée.';
+  String feedExitSaved(
+    String quantity,
+    String unit,
+    String item,
+    String elision,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(elision, {
+      'vowel': ' d’',
+      'other': ' de ',
+    });
+    return 'Sortie de $quantity $unit$_temp0$item enregistrée.';
   }
 
   @override
@@ -2722,7 +2742,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get finCancelSaleExplanation =>
-      'Elle sortira du chiffre d’affaires et des créances. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.';
+      'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.';
 
   @override
   String get finSaleUpdateFailedAction => 'La vente n’a pas pu être modifiée.';
@@ -5002,7 +5022,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get finEggStockExceeded =>
-      'Cette vente dépasse les œufs ramassés : PostgreSQL la refusera. Enregistrez d’abord la collecte.';
+      'Cette vente dépasse les œufs ramassés : elle ne peut pas être enregistrée. Réduisez la quantité ou enregistrez d’abord la collecte.';
 
   @override
   String get stkOriginAuto => 'Ration automatique';
@@ -5628,4 +5648,26 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get subBannerLockedPayOnline =>
       'Vos données restent consultables. Réglez votre abonnement pour reprendre la saisie.';
+
+  @override
+  String get finExpContactNotLinked =>
+      'Dépense enregistrée. Elle n’a pas pu être rattachée à la fiche du fournisseur : reprenez-la depuis la liste des dépenses.';
+
+  @override
+  String get billTrial => 'Essai';
+
+  @override
+  String get dateInFutureRefused => 'Une date future n’est pas acceptée.';
+
+  @override
+  String get invNoEntryYet => 'Aucune entrée';
+
+  @override
+  String get lsNoteHintCulling => 'Acheteur, motif de la réforme.';
+
+  @override
+  String get lsNoteHintOther => 'Observations.';
+
+  @override
+  String get remindNothingDueYet => 'Rien à relancer : ce client ne doit rien.';
 }

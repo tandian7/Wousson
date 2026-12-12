@@ -181,12 +181,12 @@ void main() {
     expect(find.text('1 poussin'), findsOneWidget);
   });
 
-  testWidgets('le matin, le taux d’hier se compare à la semaine d’avant', (
+  testWidgets('le matin, le taux d’hier se compare à sa veille', (
     tester,
   ) async {
     await pumpHome(tester, insights: _Insights(morning: true));
 
-    // 87 hier contre 80 sept jours plus tôt.
+    // 87 hier contre 80 la veille.
     expect(find.textContaining('+8,8 %'), findsOneWidget);
     expect(find.text(formatInteger(1240)), findsOneWidget);
   });
@@ -378,7 +378,7 @@ class _Insights implements InsightsRepository {
           collectionDays: i > last ? 0 : 1,
           layingRatePercent: i > last
               ? null
-              : i == last - 7
+              : i == last - 1
               ? 80
               : 87,
         ),

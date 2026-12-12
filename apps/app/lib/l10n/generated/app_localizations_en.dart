@@ -321,6 +321,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonIncrease => 'Increase';
 
   @override
+  String commonCounterAtMost(int maximum) {
+    return 'Brought down to $maximum, the most allowed here.';
+  }
+
+  @override
+  String commonCounterAtLeast(int minimum) {
+    return 'Brought up to $minimum, the least allowed here.';
+  }
+
+  @override
   String commonPercent(int value) {
     return '$value%';
   }
@@ -981,12 +991,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifSettings => 'Set my alerts';
 
   @override
-  String get notifMarkOneRead => 'Mark the only unread one';
+  String get notifMarkOneRead => 'Mark as read';
 
   @override
-  String notifMarkAllRead(int count) {
-    return 'Mark the $count unread';
-  }
+  String get notifMarkAllRead => 'Mark all as read';
 
   @override
   String notifUnreadTooltip(int count) {
@@ -1035,6 +1043,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get periodPick => 'Choose a specific period';
+
+  @override
+  String get periodOptions => 'Shortcuts, day, month or year';
 
   @override
   String get periodLastMonth => 'Last month';
@@ -1798,8 +1809,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invNoneFem => 'None';
 
   @override
-  String feedExitSaved(String quantity, String unit, String item) {
-    return '$quantity $unit of $item handed out.';
+  String feedExitSaved(
+    String quantity,
+    String unit,
+    String item,
+    String elision,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(elision, {'other': ' of '});
+    return '$quantity $unit$_temp0$item handed out.';
   }
 
   @override
@@ -2703,7 +2720,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finCancelSaleExplanation =>
-      'It will be removed from revenue and receivables. It will stay visible in the list: a sale is never erased, and its invoice number stays issued.';
+      'It will be removed from revenue and receivables, and its payments will be cancelled with it. It will stay visible in the list: a sale is never erased, and its invoice number stays issued.';
 
   @override
   String get finSaleUpdateFailedAction => 'The sale could not be updated.';
@@ -4969,7 +4986,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finEggStockExceeded =>
-      'This sale exceeds the eggs collected: it will be refused. Record the collection first.';
+      'This sale exceeds the eggs collected: it cannot be saved. Reduce the quantity or record the collection first.';
 
   @override
   String get stkOriginAuto => 'Automatic ration';
@@ -5594,4 +5611,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get subBannerLockedPayOnline =>
       'Your data stays readable. Pay your subscription to resume data entry.';
+
+  @override
+  String get finExpContactNotLinked =>
+      'Expense saved. It could not be linked to the supplier’s contact: edit it from the expense list.';
+
+  @override
+  String get billTrial => 'Trial';
+
+  @override
+  String get dateInFutureRefused => 'A future date is not accepted.';
+
+  @override
+  String get invNoEntryYet => 'No entry yet';
+
+  @override
+  String get lsNoteHintCulling => 'Buyer, reason for culling.';
+
+  @override
+  String get lsNoteHintOther => 'Remarks.';
+
+  @override
+  String get remindNothingDueYet =>
+      'Nothing to chase: this customer owes nothing.';
 }

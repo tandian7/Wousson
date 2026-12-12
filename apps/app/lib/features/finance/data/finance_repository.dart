@@ -666,14 +666,20 @@ class FinanceRepository {
     return Sale.fromRow(updated);
   }
 
-  /// Sort une vente des comptes sans l'effacer. Voir [cancelExpense].
-  ///
-  /// Une vente deja encaissee est refusee par le serveur : l'argent recu
-  /// se retrouverait rattache a une vente que plus aucun total ne compte.
-  /// Il faut contre-passer les reglements d'abord.
-  Future<Sale> cancelSale(Sale sale) =>
-      _setSaleStatus(sale.id, FinancialStatus.cancelled);
+  /// Sort une vente des comptes sans l'effacer, avec ses reglements
+  /// (ADR-059). Le serveur annule les deux dans une transaction ; un second
+  /// appel sur une vente deja annulee ne fait rien.
+  Future<Sale> cancelSale(Sale sale) async {
+    await _client.rpc<dynamic>(
+      'cancel_sale',
+      params: <String, Object?>{'p_sale_id': sale.id},
+    );
+    final row = await _client.from('sales').select().eq('id', sale.id).single();
+    return Sale.fromRow(row);
+  }
 
+  /// Remet la vente dans les comptes, sans ses reglements : elle redevient
+  /// due, et l'argent recu se ressaisit (ADR-059).
   Future<Sale> restoreSale(Sale sale) =>
       _setSaleStatus(sale.id, FinancialStatus.confirmed);
 

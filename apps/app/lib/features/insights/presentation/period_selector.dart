@@ -14,8 +14,8 @@ import 'period_controls.dart';
 ///
 /// [ Periode ] [ Ce mois-ci ] [ Jour | Mois | Annee ] [ < Septembre > ]
 ///
-/// Sur une ligne des la tablette ; empile sur telephone, chaque controle
-/// sur toute la largeur. Les trois controles ecrivent la meme periode
+/// Sur une ligne des la tablette ; sur telephone, le navigateur seul et un
+/// bouton qui ouvre le reste. Les trois controles ecrivent la meme periode
 /// partagee (ADR-010) : ils ne peuvent pas se contredire.
 class PeriodFilter extends ConsumerWidget {
   const PeriodFilter({
@@ -53,16 +53,6 @@ class PeriodFilter extends ConsumerWidget {
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= WoussonLayout.tabletBreakpoint;
 
-        final dropdown = PeriodDropdown(
-          focus: focus,
-          onChanged: period.select,
-          width: wide ? PeriodControlWidth.dropdown : null,
-        );
-        final toggle = ViewModeToggle(
-          grain: focus.grain,
-          onChanged: (grain) => period.select(withGrain(focus, grain)),
-          width: wide ? PeriodControlWidth.viewMode : null,
-        );
         final navigator = PeriodNavigator(
           focus: focus,
           label: periodLabel(focus, context.l10n),
@@ -78,8 +68,11 @@ class PeriodFilter extends ConsumerWidget {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: <Widget>[
               const _Label(),
-              dropdown,
-              toggle,
+              PeriodDropdown(focus: focus, onChanged: period.select),
+              ViewModeToggle(
+                grain: focus.grain,
+                onChanged: (grain) => period.select(withGrain(focus, grain)),
+              ),
               navigator,
               ...extra,
               ?trailing,
@@ -88,37 +81,51 @@ class PeriodFilter extends ConsumerWidget {
           );
         }
 
+        // SUR TELEPHONE, UNE LIGNE. Les trois controles empiles prenaient
+        // plus de deux cents pixels, et la liste n'en gardait que quatre-
+        // vingts sous la barre basse. Le navigateur reste a portee ; les
+        // raccourcis et la maille passent dans une feuille.
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Row(
               children: <Widget>[
-                const Expanded(child: _Label()),
-                ?trailing,
+                PeriodOptionsButton(
+                  focus: focus,
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    showDragHandle: true,
+                    builder: (_) => const _OptionsSheet(),
+                  ),
+                ),
+                const SizedBox(width: WoussonSpacing.sm),
+                Expanded(child: navigator),
                 ?reset,
               ],
             ),
-            const SizedBox(height: WoussonSpacing.sm),
-            dropdown,
-            const SizedBox(height: WoussonSpacing.sm),
-            toggle,
-            const SizedBox(height: WoussonSpacing.sm),
-            navigator,
-            if (extra.isNotEmpty) ...<Widget>[
+            if (extra.isNotEmpty || trailing != null) ...<Widget>[
               const SizedBox(height: WoussonSpacing.sm),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: <Widget>[
-                    for (final filter in extra)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          right: WoussonSpacing.sm,
-                        ),
-                        child: filter,
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: <Widget>[
+                          for (final filter in extra)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                right: WoussonSpacing.sm,
+                              ),
+                              child: filter,
+                            ),
+                        ],
                       ),
-                  ],
-                ),
+                    ),
+                  ),
+                  ?trailing,
+                ],
               ),
             ],
           ],
@@ -221,6 +228,47 @@ String periodLabel(PeriodFocus focus, AppLocalizations l) =>
 
 String _capitalized(String text) =>
     text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// Raccourcis et maille, sur telephone. Un choix ferme la feuille.
+class _OptionsSheet extends ConsumerWidget {
+  const _OptionsSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final focus = ref.watch(selectedPeriodProvider);
+
+    void apply(PeriodFocus next) {
+      ref.read(selectedPeriodProvider.notifier).select(next);
+      Navigator.of(context).pop();
+    }
+
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          WoussonSpacing.lg,
+          0,
+          WoussonSpacing.lg,
+          WoussonSpacing.lg,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            const _Label(),
+            const SizedBox(height: WoussonSpacing.md),
+            PeriodDropdown(focus: focus, onChanged: apply, width: null),
+            const SizedBox(height: WoussonSpacing.sm),
+            ViewModeToggle(
+              grain: focus.grain,
+              onChanged: (grain) => apply(withGrain(focus, grain)),
+              width: null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Le choix precis, a la maille en cours : un jour dans le calendrier, un
 /// mois dans la grille, une annee dans la liste.

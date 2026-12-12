@@ -27,10 +27,19 @@ enum _ArrivalAction { edit, cancel, delete }
 /// ABSENT d'un mois clos, d'une ligne annulee et sans le droit : le
 /// serveur refuserait. La mise en place se modifie seulement.
 class ArrivalActions extends ConsumerStatefulWidget {
-  const ArrivalActions({required this.event, required this.farmId, super.key});
+  const ArrivalActions({
+    required this.event,
+    required this.farmId,
+    this.onChanged,
+    super.key,
+  });
 
   final LivestockEvent event;
   final String farmId;
+
+  /// Appele une fois l'arrivage modifie, annule ou supprime : l'ecran
+  /// retire ce qu'il disait de la saisie precedente.
+  final VoidCallback? onChanged;
 
   @override
   ConsumerState<ArrivalActions> createState() => _ArrivalActionsState();
@@ -106,6 +115,7 @@ class _ArrivalActionsState extends ConsumerState<ArrivalActions> {
           builder: (_) => ArrivalEditSheet(event: event, farmId: widget.farmId),
         );
         if (saved ?? false) {
+          widget.onChanged?.call();
           messenger.showSnackBar(SnackBar(content: Text(l.lsArrivalUpdated)));
         }
       case _ArrivalAction.cancel:
@@ -166,6 +176,7 @@ class _ArrivalActionsState extends ConsumerState<ArrivalActions> {
     try {
       await call();
       invalidateLivestock(ref, widget.farmId);
+      widget.onChanged?.call();
       messenger.showSnackBar(SnackBar(content: Text(done)));
     } on Object catch (error) {
       messenger.showSnackBar(

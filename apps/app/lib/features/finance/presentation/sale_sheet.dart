@@ -23,6 +23,7 @@ import '../../insights/presentation/metric_widgets.dart' show formatAmountValue;
 import '../../livestock/presentation/livestock_providers.dart';
 import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/amount_entry.dart';
+import '../domain/egg_stock.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
 import 'finance_providers.dart';
@@ -122,6 +123,13 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
   double get _unitPrice => _parse(_priceController) ?? 0;
   double get _paid => _parse(_paidController) ?? 0;
   int? get _culled => int.tryParse(_culledController.text.trim());
+
+  /// Les œufs demandés, `null` dans une unité qui ne s'y ramène pas.
+  int? get _requestedEggs => switch (MeasurementUnit.fromWire(_unit)) {
+    MeasurementUnit.tray => (_quantity * 30).round(),
+    MeasurementUnit.piece => _quantity.round(),
+    _ => null,
+  };
   bool get _isCull => _type == SaleType.cullHens;
 
   /// Recopie la quantite dans le nombre de betes, tant qu'elle se compte
@@ -318,6 +326,22 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
         .watch(closureCalendarProvider(widget.farmId))
         .isClosed(_occurredOn);
 
+    // Comme la sortie d'aliment : au-delà des œufs ramassés, on n'envoie pas.
+    final checksEggStock = _type == SaleType.eggs && !_isEditing;
+    final overEggStock =
+        checksEggStock &&
+        exceedsEggStock(
+          requested: _requestedEggs,
+          stock: ref
+              .watch(
+                eggStockProvider((
+                  farmId: widget.farmId,
+                  day: DateUtils.dateOnly(_occurredOn),
+                )),
+              )
+              .value,
+        );
+
     return Padding(
       padding: EdgeInsets.only(
         left: WoussonSpacing.lg,
@@ -398,15 +422,11 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               ],
             ),
             const SizedBox(height: WoussonSpacing.md),
-            if (_type == SaleType.eggs && !_isEditing)
+            if (checksEggStock)
               _EggStockHint(
                 farmId: widget.farmId,
                 day: _occurredOn,
-                requestedEggs: switch (MeasurementUnit.fromWire(_unit)) {
-                  MeasurementUnit.tray => (_quantity * 30).round(),
-                  MeasurementUnit.piece => _quantity.round(),
-                  _ => null,
-                },
+                exceeded: overEggStock,
               ),
             if (_isCull) ...<Widget>[
               WoussonTextField.number(
@@ -567,7 +587,8 @@ class _SaleSheetState extends ConsumerState<SaleSheet> {
               icon: Icons.check,
               expanded: true,
               loading: _submitting,
-              onPressed: _submitting || _quantity <= 0 || closedMonth
+              onPressed:
+                  _submitting || _quantity <= 0 || closedMonth || overEggStock
                   ? null
                   : _submit,
             ),
@@ -602,12 +623,12 @@ class _EggStockHint extends ConsumerWidget {
   const _EggStockHint({
     required this.farmId,
     required this.day,
-    required this.requestedEggs,
+    required this.exceeded,
   });
 
   final String farmId;
   final DateTime day;
-  final int? requestedEggs;
+  final bool exceeded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -617,7 +638,6 @@ class _EggStockHint extends ConsumerWidget {
     if (stock == null) return const SizedBox.shrink();
 
     final available = stock < 0 ? 0 : stock;
-    final exceeded = requestedEggs != null && requestedEggs! > available;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: WoussonSpacing.md),

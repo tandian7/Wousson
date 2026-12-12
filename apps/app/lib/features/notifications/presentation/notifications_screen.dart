@@ -79,7 +79,7 @@ class _List extends ConsumerWidget {
               child: WoussonButton.secondary(
                 label: unread == 1
                     ? context.l10n.notifMarkOneRead
-                    : context.l10n.notifMarkAllRead(unread),
+                    : context.l10n.notifMarkAllRead,
                 icon: Icons.done_all,
                 onPressed: () async {
                   await ref.read(notificationsRepositoryProvider).markRead();

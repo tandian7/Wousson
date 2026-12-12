@@ -83,7 +83,7 @@ class OrganizationsScreen extends ConsumerWidget {
             await ref.read(platformOrganizationsProvider.future);
           },
           child: ListView(
-            padding: const EdgeInsets.all(WoussonSpacing.lg),
+            padding: WoussonInsets.listUnderFloatingButton,
             children: <Widget>[
               Text(
                 organizations.length > 1

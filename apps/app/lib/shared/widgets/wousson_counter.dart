@@ -74,6 +74,9 @@ class _WoussonCounterState extends State<WoussonCounter> {
   );
   final FocusNode _focus = FocusNode();
 
+  /// Borne a laquelle la derniere frappe a ete ramenee, sinon null.
+  int? _clampedTo;
+
   @override
   void initState() {
     super.initState();
@@ -121,7 +124,23 @@ class _WoussonCounterState extends State<WoussonCounter> {
     if (parsed == null) return;
 
     final clamped = parsed.clamp(widget.minimum, widget.maximum);
+    // Hors bornes, le champ affiche tout de suite la valeur retenue et dit
+    // pourquoi. Laisser « 1000 » a l'ecran quand 495 part au serveur a fait
+    // declarer tout un cheptel mort en recette.
+    if (clamped != parsed) {
+      final text = '$clamped';
+      _controller.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    }
+    setState(() => _clampedTo = clamped != parsed ? clamped : null);
     if (clamped != widget.value) widget.onChanged(clamped);
+  }
+
+  void _step(int value) {
+    setState(() => _clampedTo = null);
+    widget.onChanged(value);
   }
 
   @override
@@ -150,7 +169,7 @@ class _WoussonCounterState extends State<WoussonCounter> {
               semanticLabel:
                   '${context.l10n.commonDecrease}${w.label == null ? '' : ' ${w.label}'}',
               onPressed: w.enabled && w.value - w.step >= w.minimum
-                  ? () => w.onChanged(w.value - w.step)
+                  ? () => _step(w.value - w.step)
                   : null,
             ),
             Expanded(
@@ -187,11 +206,22 @@ class _WoussonCounterState extends State<WoussonCounter> {
               semanticLabel:
                   '${context.l10n.commonIncrease}${w.label == null ? '' : ' ${w.label}'}',
               onPressed: w.enabled && w.value + w.step <= w.maximum
-                  ? () => w.onChanged(w.value + w.step)
+                  ? () => _step(w.value + w.step)
                   : null,
             ),
           ],
         ),
+        if (_clampedTo != null) ...<Widget>[
+          const SizedBox(height: WoussonSpacing.xs),
+          Text(
+            _clampedTo == w.maximum
+                ? context.l10n.commonCounterAtMost(w.maximum)
+                : context.l10n.commonCounterAtLeast(w.minimum),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: WoussonColors.redAccent,
+            ),
+          ),
+        ],
       ],
     );
   }

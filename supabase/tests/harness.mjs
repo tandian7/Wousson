@@ -10,6 +10,10 @@
 // politiques RLS sont donc evaluees dans les memes conditions qu'un appel
 // reel de l'application.
 
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import pg from 'pg';
 import {
   buildConfig,
@@ -17,22 +21,32 @@ import {
   POOLER_HOSTS,
 } from './connect.mjs';
 
+// Un client qui se fige en pleine transaction garde ses verrous jusqu'a ce
+// que PostgreSQL le coupe. Le 12 decembre 2026, une passe figee a tenu
+// `egg_collections` quarante minutes : plus aucune collecte en production.
+const IDLE_IN_TRANSACTION_TIMEOUT = '2min';
+
+async function opened(client) {
+  await client.connect();
+  await client.query(
+    `set idle_in_transaction_session_timeout = '${IDLE_IN_TRANSACTION_TIMEOUT}'`,
+  );
+  return client;
+}
+
 export async function connect() {
   // Une base nommee a la main court-circuite la recherche de pooler :
   // c'est le seul cas ou les tests ne visent pas le projet lie.
   const dediee = explicitDatabaseUrl();
   if (dediee) {
-    const client = new pg.Client(dediee);
-    await client.connect();
-    return client;
+    return opened(new pg.Client(dediee));
   }
 
   let lastError;
   for (const host of POOLER_HOSTS) {
     const client = new pg.Client({ ...buildConfig(), host });
     try {
-      await client.connect();
-      return client;
+      return await opened(client);
     } catch (error) {
       lastError = error;
       try {
@@ -43,6 +57,110 @@ export async function connect() {
     }
   }
   throw lastError;
+}
+
+const migrationsDir = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'migrations',
+);
+
+// Modes qui bloquent les ecritures (RowExclusive) ou les lectures
+// (AccessShare) des autres sessions.
+const BLOCKING_MODES = [
+  'ShareLock',
+  'ShareRowExclusiveLock',
+  'ExclusiveLock',
+  'AccessExclusiveLock',
+];
+
+// Seule une base locale echappe au refus : une SUPABASE_DB_URL qui viserait
+// la production ne doit pas le desarmer.
+function isLocalDatabase() {
+  const named = explicitDatabaseUrl();
+  return (
+    named !== null &&
+    ['localhost', '127.0.0.1', '::1', 'host.docker.internal'].includes(
+      named.host,
+    )
+  );
+}
+
+export async function pendingMigrations(client) {
+  const applied = await client.query(
+    'select version from supabase_migrations.schema_migrations',
+  );
+  const known = new Set(applied.rows.map((r) => r.version));
+  return readdirSync(migrationsDir)
+    .filter((name) => name.endsWith('.sql'))
+    .sort()
+    .filter((name) => !known.has(name.split('_')[0]));
+}
+
+/**
+ * Joue les migrations en attente dans la transaction ouverte de `client`.
+ *
+ * Un verrou pris ici tient jusqu'au rollback, donc toute la passe. Sur la
+ * production, une table verrouillee cesse de repondre aux clients pendant
+ * des minutes : la fonction refuse, sauf base nommee (`SUPABASE_DB_URL`) ou
+ * `allowProductionLocks`.
+ */
+export async function applyPendingMigrations(
+  client,
+  { allowProductionLocks = false, log = () => {} } = {},
+) {
+  const pending = await pendingMigrations(client);
+  if (pending.length === 0) return pending;
+
+  const existing = await client.query(
+    `select c.oid
+       from pg_class c
+       join pg_namespace n on n.oid = c.relnamespace
+      where c.relkind in ('r', 'p', 'v', 'm')
+        and n.nspname not in ('pg_catalog', 'information_schema', 'pg_toast')`,
+  );
+
+  // Une migration qui attend un verrou fait attendre derriere elle toutes
+  // les lectures de la table : mieux vaut echouer vite.
+  await client.query(`set local lock_timeout = '5s'`);
+  for (const name of pending) {
+    log(name);
+    await client.query(readFileSync(join(migrationsDir, name), 'utf8'));
+  }
+  await client.query('reset lock_timeout');
+
+  const locked = await client.query(
+    `select distinct l.relation::regclass::text as relation, l.mode
+       from pg_locks l
+      where l.pid = pg_backend_pid()
+        and l.granted
+        and l.mode = any($1)
+        and l.relation = any($2::oid[])
+      order by 1, 2`,
+    [BLOCKING_MODES, existing.rows.map((r) => r.oid)],
+  );
+
+  if (locked.rowCount > 0 && !isLocalDatabase()) {
+    const list = locked.rows
+      .map((r) => `  ${r.relation} (${r.mode})`)
+      .join('\n');
+    if (!allowProductionLocks) {
+      const error = new Error(
+        'Les migrations en attente verrouillent des tables de PRODUCTION ' +
+          'pour toute la duree de la passe :\n' +
+          list +
+          '\nLancer la passe contre la pile locale (SUPABASE_DB_URL), ou ' +
+          'ajouter --verrouiller-la-production en sachant que ces tables ' +
+          'ne repondront plus aux clients jusqu a la fin.',
+      );
+      error.code = 'VERROU';
+      throw error;
+    }
+    console.warn(
+      `\nATTENTION : tables de production verrouillees jusqu a la fin de la passe :\n${list}\n`,
+    );
+  }
+  return pending;
 }
 
 /**

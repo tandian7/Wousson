@@ -8,6 +8,7 @@ import '../../../core/errors/user_message.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../core/permissions/permissions.dart';
 import '../../../shared/utils/french_number.dart';
+import '../../../shared/utils/list_date.dart';
 import '../../../shared/widgets/wousson_button.dart';
 import '../../../shared/widgets/wousson_counter.dart';
 import '../../../shared/widgets/wousson_date_field.dart';
@@ -111,6 +112,17 @@ class _LivestockMovementSheetState
     LivestockEventType.mortality => context.l10n.lsHintMortality,
     LivestockEventType.layingStartOut ||
     LivestockEventType.layingStartIn => context.l10n.lsHintLayingStart,
+  };
+
+  /// Ce que la note peut porter, selon le geste.
+  String get _noteHint => switch (widget.type) {
+    LivestockEventType.arrival ||
+    LivestockEventType.transferIn => context.l10n.lsNoteHintIn,
+    LivestockEventType.transferOut => context.l10n.lsNoteHintOut,
+    LivestockEventType.culling => context.l10n.lsNoteHintCulling,
+    LivestockEventType.mortality ||
+    LivestockEventType.layingStartOut ||
+    LivestockEventType.layingStartIn => context.l10n.lsNoteHintOther,
   };
 
   Future<void> _submit() async {
@@ -281,9 +293,7 @@ class _LivestockMovementSheetState
             const SizedBox(height: WoussonSpacing.md),
             WoussonTextField(
               label: context.l10n.lsNote,
-              helper: _isTransfer
-                  ? context.l10n.lsNoteHintOut
-                  : context.l10n.lsNoteHintIn,
+              helper: _noteHint,
               controller: _notesController,
               enabled: !_submitting,
             ),
@@ -433,11 +443,12 @@ class _DateField extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final today = productionDay(DateTime.now());
-    final picked = await showDatePicker(
+    final picked = await showWoussonDatePicker(
       context: context,
       initialDate: value,
       firstDate: woussonCalendarFloor,
       lastDate: today,
+      errorInvalidText: context.l10n.dateInFutureRefused,
     );
     if (picked != null) onPicked(productionDay(picked));
   }
@@ -585,6 +596,7 @@ class _LivestockEventListState extends ConsumerState<LivestockEventList> {
                         withCategory:
                             (population?.hasLayerHistory ?? false) &&
                             (population?.hasChickHistory ?? false),
+                        onChanged: () => setState(() => _confirmation = null),
                       ),
                   ],
                 );
@@ -643,11 +655,13 @@ class _EventRow extends StatelessWidget {
     required this.event,
     required this.farmId,
     required this.withCategory,
+    this.onChanged,
   });
 
   final LivestockEvent event;
   final String farmId;
   final bool withCategory;
+  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -667,10 +681,10 @@ class _EventRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           SizedBox(
-            width: 72,
+            // Assez large pour l'annee, qu'une date ancienne porte.
+            width: 88,
             child: Text(
-              '${event.occurredOn.day.toString().padLeft(2, '0')}/'
-              '${event.occurredOn.month.toString().padLeft(2, '0')}',
+              formatListDate(event.occurredOn),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: WoussonColors.textMuted,
               ),
@@ -715,7 +729,7 @@ class _EventRow extends StatelessWidget {
                 )
                 .merge(strike),
           ),
-          ArrivalActions(event: event, farmId: farmId),
+          ArrivalActions(event: event, farmId: farmId, onChanged: onChanged),
         ],
       ),
     );

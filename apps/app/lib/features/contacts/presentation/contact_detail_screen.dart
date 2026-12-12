@@ -295,25 +295,35 @@ class _CustomerSection extends ConsumerWidget {
           loading: () => const WoussonLoader.inline(),
           error: (_, _) =>
               WoussonNotification.error(message: l.ctcUnavailableDescription),
-          data: (farms) => farms.isEmpty
-              ? Text(
-                  l.ctcNoSales,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: WoussonColors.textMuted,
+          data: (farms) {
+            // Sans vente, le reste dû vaut zéro et la relance reste
+            // visible, éteinte : rien à réclamer (ADR-050).
+            final due = farms.any((f) => f.outstanding > 0);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                if (farms.isEmpty) ...<Widget>[
+                  Text(
+                    l.ctcNoSales,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: WoussonColors.textMuted,
+                    ),
                   ),
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    for (final f in farms) _FarmSummaryCard(summary: f),
-                    if (farms.any((f) => f.outstanding > 0)) ...<Widget>[
-                      ReminderButton(contactId: contactId),
-                      LastReminderLine(contactId: contactId),
-                    ],
-                    if (farms.any((f) => f.outstanding > 0))
-                      _StatementAction(contactId: contactId),
-                  ],
-                ),
+                  _Fact(
+                    label: l.ctcOutstanding,
+                    value: formatAmount(0, ref.watch(workingCurrencyProvider)),
+                  ),
+                  const SizedBox(height: WoussonSpacing.sm),
+                ],
+                for (final f in farms) _FarmSummaryCard(summary: f),
+                ReminderButton(contactId: contactId, nothingDue: !due),
+                if (due) ...<Widget>[
+                  LastReminderLine(contactId: contactId),
+                  _StatementAction(contactId: contactId),
+                ],
+              ],
+            );
+          },
         ),
         const SizedBox(height: WoussonSpacing.md),
         ...sales.when(

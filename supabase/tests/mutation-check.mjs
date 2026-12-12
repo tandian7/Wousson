@@ -1,9 +1,12 @@
 // Verification de la suite elle-meme : on introduit volontairement trois
 // failles, et on exige que les tests les detectent. Une suite qui reste
 // verte face a une faille ne prouve rien.
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { connect, report, reset } from './harness.mjs';
+import {
+  applyPendingMigrations,
+  connect,
+  report,
+  reset,
+} from './harness.mjs';
 import { seed } from './fixtures.mjs';
 import { run } from './rls.test.mjs';
 import { run as runParity } from './permission-parity.mjs';
@@ -111,24 +114,12 @@ const MUTATIONS = [
     to authenticated;`],
 ];
 
-// Toutes les migrations EN ATTENTE, et non un nombre fige.
-//
-// Ce nombre etait code en dur a deux. Le jour ou trois migrations
-// attendent, la plus ancienne n'est pas appliquee : les mutations
-// s'executent alors sur un schema qui n'existe nulle part, et le
-// resultat ne prouve rien. On lit ce que la base sait deja avoir.
-const migrations = join(process.cwd(), '..', 'migrations');
-
-async function pendingMigrations(client) {
-  const applied = await client.query(
-    'select version from supabase_migrations.schema_migrations',
-  );
-  const known = new Set(applied.rows.map((r) => r.version));
-  return readdirSync(migrations)
-    .filter((name) => name.endsWith('.sql'))
-    .sort()
-    .filter((name) => !known.has(name.split('_')[0]));
-}
+// Toutes les migrations EN ATTENTE, et non un nombre fige : un nombre code
+// en dur a laisse un jour les mutations tourner sur un schema qui n'existait
+// nulle part. Le refus de verrouiller la production vaut ici aussi.
+const allowProductionLocks = process.argv.includes(
+  '--verrouiller-la-production',
+);
 
 // `MUTATION=texte npm run test:mutations` ne rejoue que les failles dont le
 // libelle contient ce texte : pour verifier une faille sans attendre les
@@ -137,6 +128,7 @@ const only = process.env.MUTATION;
 const selected = MUTATIONS.filter(([label]) => !only || label.includes(only));
 
 let allDetected = selected.length > 0;
+let refusal = null;
 for (const [label, sql] of selected) {
   const c = await connect();
   await c.query('begin');
@@ -149,9 +141,7 @@ for (const [label, sql] of selected) {
     // controler, en silence.
     reset();
 
-    for (const m of await pendingMigrations(c)) {
-      await c.query(readFileSync(join(migrations, m), 'utf8'));
-    }
+    await applyPendingMigrations(c, { allowProductionLocks });
     await c.query(sql);
     await seed(c);
     await run(c);
@@ -167,9 +157,15 @@ for (const [label, sql] of selected) {
     console.log = originalLog;
   } catch (e) {
     failures = -1;
+    // Un refus du harnais n'est pas une faille detectee.
+    refusal = e.code === 'VERROU' ? e : null;
   } finally {
     await c.query('rollback');
     await c.end();
+  }
+  if (refusal) {
+    console.error(`\n${refusal.message}`);
+    process.exit(1);
   }
   const detected = failures !== 0;
   allDetected &&= detected;

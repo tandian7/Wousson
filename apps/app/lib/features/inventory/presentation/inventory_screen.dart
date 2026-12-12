@@ -387,10 +387,13 @@ class _Indicators extends ConsumerWidget {
       ),
       _Indicator(
         label: context.l10n.stocksRecentExitsCount,
+        // Une relecture garde le dernier compte : apres une saisie, la page
+        // relit tout, et le chiffre ne devient pas « Inconnu » pour autant.
         // Illisible n'est pas zero : « Inconnu » dit qu'on ne sait pas.
         value: switch (recent) {
-          AsyncData(:final value) => '${value.length}',
-          _ => context.l10n.invUnknown,
+          AsyncError() => context.l10n.invUnknown,
+          AsyncValue(:final value?) => '${value.length}',
+          _ => context.l10n.commonLoading,
         },
       ),
     ];
@@ -1289,22 +1292,34 @@ class _Quantity extends StatelessWidget {
     return Text.rich(
       TextSpan(
         children: <InlineSpan>[
-          TextSpan(
-            // Un stock pas encore lu n'est pas un stock vide.
-            text: quantity == null
-                ? context.l10n.invUnknown
-                : formatStockAmount(quantity),
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: low ? WoussonColors.redAccent : WoussonColors.bluePrimary,
+          // Sans niveau, l'article n'a encore aucun mouvement : ni vide, ni
+          // illisible.
+          if (quantity == null)
+            TextSpan(
+              text: context.l10n.invNoEntryYet,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: WoussonColors.textMuted,
+              ),
+            )
+          else ...<InlineSpan>[
+            TextSpan(
+              text: formatStockAmount(quantity),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: low
+                    ? WoussonColors.redAccent
+                    : WoussonColors.bluePrimary,
+              ),
             ),
-          ),
-          TextSpan(
-            text: ' ${stockUnitLabel(line.item.unit, context.l10n)}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: low ? WoussonColors.redAccent : WoussonColors.bluePrimary,
+            TextSpan(
+              text: ' ${stockUnitLabel(line.item.unit, context.l10n)}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: low
+                    ? WoussonColors.redAccent
+                    : WoussonColors.bluePrimary,
+              ),
             ),
-          ),
+          ],
         ],
       ),
       textAlign: align,

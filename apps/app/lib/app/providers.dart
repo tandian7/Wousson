@@ -189,9 +189,11 @@ final accessibleFarmsProvider = FutureProvider<List<Farm>>((ref) async {
 /// pour qui n'a qu'une ferme, ce qui est le cas de la plupart des
 /// gestionnaires.
 ///
-/// Par defaut, la premiere ferme du perimetre resolu par le serveur. Un
-/// choix hors perimetre n'ouvrirait rien de toute facon : RLS refuserait
-/// les donnees.
+/// Par defaut, la plus ancienne ferme active du perimetre
+/// ([defaultFarmId]) : le meme compte ouvre la meme ferme a chaque
+/// chargement. Tant que la liste des fermes se lit, `null` : la garde de
+/// ferme courante patiente. Un choix hors perimetre n'ouvrirait rien de
+/// toute facon : RLS refuserait les donnees.
 class CurrentFarm extends Notifier<String?> {
   @override
   String? build() {
@@ -203,7 +205,15 @@ class CurrentFarm extends Notifier<String?> {
     final chosen = stateOrNull;
     if (chosen != null && farms.contains(chosen)) return chosen;
 
-    return farms.first;
+    if (farms.length == 1) return farms.single;
+
+    // Liste illisible : l'identifiant le plus petit, stable lui aussi.
+    final fallback = (farms.toList()..sort()).first;
+    return switch (ref.watch(accessibleFarmsProvider)) {
+      AsyncData(:final value) => defaultFarmId(value, farms) ?? fallback,
+      AsyncError() => fallback,
+      _ => null,
+    };
   }
 
   void select(String farmId) => state = farmId;

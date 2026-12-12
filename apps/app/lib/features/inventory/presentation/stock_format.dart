@@ -1,6 +1,7 @@
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/models/measurement_unit.dart';
 import '../../../shared/utils/french_number.dart';
+import '../../../shared/utils/list_date.dart';
 
 /// Un niveau de stock sans son unite : « 340 », « 12,50 ».
 ///
@@ -27,8 +28,8 @@ String formatStockDate(DateTime date) =>
 String formatStockDateTime(DateTime moment) =>
     '${formatStockDate(moment)} ${_pad(moment.hour)}:${_pad(moment.minute)}';
 
-/// « 02/09 », pour une colonne etroite.
-String formatShortDate(DateTime date) =>
-    '${_pad(date.day)}/${_pad(date.month)}';
+/// « 02/09 », pour une colonne etroite ; l'annee s'ajoute quand ce n'est
+/// pas celle en cours.
+String formatShortDate(DateTime date) => formatListDate(date);
 
 String _pad(int value) => value.toString().padLeft(2, '0');

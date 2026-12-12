@@ -238,6 +238,28 @@ export async function run(client) {
     );
     check('une depense liee annulee directement : refusee', refuse(annulDirecte, DENIED), raison(annulDirecte));
 
+    // Rattacher au fournisseur ne touche ni montant ni quantite (ADR-049).
+    const fournisseur = (await client.query(
+      `insert into public.contacts
+         (organization_id, name, is_customer, is_supplier, operation_id)
+       values ($1, 'Moulin de Kindia', false, true, gen_random_uuid())
+       returning id`,
+      [ids.orgA],
+    )).rows[0].id;
+    const rattache = await tenter(
+      client,
+      'update public.expenses set contact_id = $2 where id = $1',
+      [depense, fournisseur],
+    );
+    check('une depense liee rattachee a son fournisseur : acceptee', rattache.ok, raison(rattache));
+    const rattacheEtMontant = await tenter(
+      client,
+      'update public.expenses set contact_id = null, amount = 1 where id = $1',
+      [depense],
+    );
+    check('rattacher et changer le montant ensemble : refuse',
+      refuse(rattacheEtMontant, DENIED), raison(rattacheEtMontant));
+
     // UNE ANCIENNE DEPENSE NE DEVIENT PAS UN ACHAT.
     const ancienne = await tenter(
       client,
