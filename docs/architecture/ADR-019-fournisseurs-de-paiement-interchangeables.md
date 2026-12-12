@@ -5,6 +5,9 @@
 **Remplace** : rien
 **Liée à** : [ADR-018](ADR-018-reglement-d-abonnement.md), [ADR-013](ADR-013-deploiement-cloudflare.md)
 **Complétée par** : [ADR-038](ADR-038-stripe-pilote-le-cycle.md), qui confie le cycle de l'abonnement à Stripe
+**Amendée par** : [ADR-054](ADR-054-paddle-marchand-de-reference.md)
+
+> **Note du 11 décembre 2026.** Orange Money, PayPal et Stripe sont retirés ; Paddle est le seul adaptateur. Le principe (un adaptateur, une ligne, un cœur qui ne nomme aucun fournisseur) tient. Le contexte ci-dessous décrit l'état d'origine.
 
 ## Contexte
 

@@ -429,8 +429,8 @@ class _BoutonMoyen extends StatelessWidget {
     final tarif = prix;
 
     // SANS TARIF PUBLIE DANS SA DEVISE, LE BOUTON EST ETEINT ET LE DIT.
-    // Le serveur refuserait de toute facon, ni PayPal ni Stripe ne
-    // facturent en francs guineens, mais un bouton vif menant a un refus
+    // Le serveur refuserait de toute facon (le fournisseur ne
+    // facture pas dans cette devise), mais un bouton vif menant a un refus
     // vaut moins qu'un bouton mort qui explique.
     if (tarif == null) {
       return WoussonButton.secondary(
@@ -543,8 +543,7 @@ class _EtatCard extends StatelessWidget {
 /// La reference, et ce qu'on en fait.
 ///
 /// ELLE EST FAITE POUR ETRE DICTEE. L'alphabet exclut `O`, `I`, `0` et `1`,
-/// et l'affichage l'espace largement : elle se lit au telephone a un agent
-/// Orange Money.
+/// et l'affichage l'espace largement : elle se lit ou se dicte sans ambiguite.
 class _ReferenceCard extends StatelessWidget {
   const _ReferenceCard({required this.payment, required this.onCancel});
 

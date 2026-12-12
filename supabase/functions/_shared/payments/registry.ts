@@ -6,16 +6,10 @@
 // Flutter, ni `payments-checkout` ne changent.
 
 import type { PaymentProvider } from './provider.ts';
-import { orangeMoneyProvider } from './orange_money.ts';
 import { paddleProvider } from './paddle.ts';
-import { paypalProvider } from './paypal.ts';
-import { stripeProvider } from './stripe.ts';
 
 const ADAPTATEURS: readonly PaymentProvider[] = [
-  orangeMoneyProvider,
   paddleProvider,
-  paypalProvider,
-  stripeProvider,
 ];
 
 export const PROVIDERS: ReadonlyMap<string, PaymentProvider> = new Map(

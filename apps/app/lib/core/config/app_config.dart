@@ -8,8 +8,8 @@
 /// Un APK se decompile, un bundle Web se lit dans le navigateur. Seules des
 /// valeurs publiques par conception transitent par cette classe.
 ///
-/// La `service_role key` Supabase, la cle secrete Stripe et les secrets
-/// mobile money n'ont leur place que dans les Edge Functions.
+/// La `service_role key` Supabase, la cle API et le secret de webhook
+/// Paddle n'ont leur place que dans les Edge Functions.
 library;
 
 /// Environnement de deploiement.
@@ -151,9 +151,8 @@ abstract final class AppConfig {
     'BREVO_API_KEY',
     // Cle du fournisseur de transcription des vocaux WhatsApp (ADR-056).
     'STT_API_KEY',
-    // Un jeu de secrets par fournisseur (ADR-019). `MOBILE_MONEY_*` a
-    // disparu avec le webhook generique qu'il servait : Orange Money a son
-    // propre adaptateur, et les deux autres n'ont jamais partage de cle.
+    // Anciens fournisseurs (retires, ADR-054) : tant que leurs secrets
+    // existent dans un projet, ils restent interdits dans un build client.
     'PAYPAL_CLIENT_SECRET',
     'ORANGE_CLIENT_SECRET',
     'ORANGE_MERCHANT_KEY',

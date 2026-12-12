@@ -94,12 +94,10 @@ Abstraction obligatoire, posée par
 
 ```
 PaymentProvider                     supabase/functions/_shared/payments/
-├── OrangeMoneyProvider             orange_money.ts
-├── PayPalProvider                  paypal.ts
-└── StripeProvider                  stripe.ts
+└── PaddleProvider                  paddle.ts
 ```
 
-Le domaine métier ne dépend jamais directement des APIs Stripe. Le cœur — des
+Le domaine métier ne dépend jamais directement de l'API d'un fournisseur. Le cœur — des
 fonctions PostgreSQL — ne reçoit que cinq valeurs neutres : fournisseur,
 identifiant d'événement, référence, montant, devise.
 
@@ -121,16 +119,10 @@ rejouables :
 
 ### Approuvé n'est pas encaissé
 
-PayPal est le seul des trois à demander un geste entre l'accord de l'acheteur
-et le mouvement d'argent : un ordre approuvé n'est capturé que par le
-marchand, et un ordre jamais capturé expire en silence — le client croit
-avoir payé, rien n'a bougé.
-
-La capture part **du webhook**, sur `CHECKOUT.ORDER.APPROVED`, jamais du
-retour du navigateur : un acheteur qui ferme son onglet après avoir approuvé
-doit être encaissé quand même. Elle ne prolonge rien — c'est
-`PAYMENT.CAPTURE.COMPLETED` qui règle, comme chez les autres, et le rail
-garde un seul chemin de règlement.
+La fermeture de la page de paiement ne prouve rien, et un message de webhook
+n'est qu'un signal : l'adaptateur **relit** l'abonnement ou la transaction
+chez le fournisseur avant d'écrire. Seul l'événement d'encaissement
+(`transaction.completed`) règle, et le rail garde un seul chemin de règlement.
 
 ### Le montant ne vient jamais du client
 
@@ -158,9 +150,8 @@ L’organisation compte dans une seule devise : GNF, XOF, XAF, EUR ou USD. Le re
 
 Cette devise n’est pas celle de l’abonnement, qui se déduit des tarifs publiés (ci-dessous).
 
-Ce n'est pas une précaution théorique côté abonnement : **ni Stripe ni PayPal
-ne facturent en GNF.** PayPal ne connaît pas la devise, et Stripe ne
-l'accepte que d'un compte hors zone.
+Ce n'est pas une précaution théorique côté abonnement : **Paddle ne facture
+pas en GNF.** L'abonnement se paie en euros.
 
 ### Paddle, marchand de référence
 
@@ -198,18 +189,20 @@ mensuelle et annuelle en euros ; les montants vivent chez Paddle et dans
 * **Portail** : `billing-portal` renvoie le portail client Paddle (carte,
   résiliation, factures).
 * **Prix hors taxe** ; la TVA est celle de Paddle.
-* Stripe, PayPal et Orange Money sortent après confirmation, par une
-  migration et un nettoyage séparés.
+* Stripe, PayPal et Orange Money sont retirés (confirmation du 11 décembre
+  2026) : fonctions, adaptateurs et secrets en premier temps, lignes
+  désactivées dans `payment_providers` (historiques conservés). Les lignes
+  elles-mêmes tombent dans un second temps ; voir l'ADR-054.
 
 ### L'offre a deux prix, parce qu'elle a deux publics
 
 | Devise | Montant mensuel, hors taxe | Réglé par |
 | --- | --- | --- |
-| GNF | 150 000 | Orange Money (masqué) |
-| EUR | 22 | carte bancaire, PayPal (masqué) |
+| GNF | 150 000 | aucun moyen de paiement en ligne (prix de référence) |
+| EUR | 22 | carte bancaire, par Paddle |
 
 La carte bancaire ne débite que l'euro : une organisation qui compte en
-GNF paie 22 € HT (ADR-038).
+GNF paie 22 € HT (ADR-054).
 
 Le propriétaire d'une ferme guinéenne vit souvent en Europe : il paie
 l'abonnement, sa famille ou son gérant tient l'exploitation. Sans tarif en

@@ -80,15 +80,6 @@ A fournir, tous secrets :
 
 | Variable | Utilisee par |
 | --- | --- |
-| `ORANGE_CLIENT_ID` | `payments-checkout/` |
-| `ORANGE_CLIENT_SECRET` | `payments-checkout/` |
-| `ORANGE_MERCHANT_KEY` | `payments-checkout/` |
-| `ORANGE_WEBHOOK_SECRET` | `orange-money-webhook/` |
-| `PAYPAL_CLIENT_ID` | `payments-checkout/`, `paypal-webhook/` |
-| `PAYPAL_CLIENT_SECRET` | `payments-checkout/`, `paypal-webhook/` |
-| `PAYPAL_WEBHOOK_ID` | `paypal-webhook/` |
-| `STRIPE_SECRET_KEY` | `payments-checkout/` |
-| `STRIPE_WEBHOOK_SECRET` | `stripe-webhook/` |
 | `PADDLE_API_KEY` | `payments-checkout/`, `paddle-webhook/`, `billing-portal/` |
 | `PADDLE_WEBHOOK_SECRET` | `paddle-webhook/` |
 | `PADDLE_CLIENT_TOKEN` | `payments-checkout/` : jeton client Paddle, **public par conception** (`test_` en bac à sable, `live_` en production). Rendu au navigateur avec la transaction, jamais compilé dans l’application ; un jeton d’un autre environnement que `PADDLE_ENVIRONMENT` n’est pas rendu |
@@ -111,17 +102,21 @@ A fournir, tous secrets :
 Un fournisseur s'ajoute par une ligne dans `payment_providers`, un adaptateur
 et un jeu de secrets a lui
 ([ADR-019](../architecture/ADR-019-fournisseurs-de-paiement-interchangeables.md)).
-Aucune de ces variables n'est partagee entre deux fournisseurs.
+Paddle est le seul en service ([ADR-054](../architecture/ADR-054-paddle-marchand-de-reference.md)).
+
+**Anciens secrets a supprimer par l'utilisateur** (Stripe, PayPal et Orange Money
+sont retires du code ; rien ne les lit plus) : `STRIPE_SECRET_KEY`,
+`STRIPE_WEBHOOK_SECRET`, `STRIPE_AUTOMATIC_TAX`, `PAYPAL_CLIENT_ID`,
+`PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_API_BASE`, `ORANGE_CLIENT_ID`,
+`ORANGE_CLIENT_SECRET`, `ORANGE_MERCHANT_KEY`, `ORANGE_WEBHOOK_SECRET`,
+`ORANGE_WEBHOOK_SIGNATURE_HEADER`, `ORANGE_API_BASE`. Commande :
+`supabase secrets unset NOM …`, apres verification par `supabase secrets list`.
 
 Les secrets de webhook servent a verifier la signature de chaque appel entrant.
 Sans cette verification, n'importe qui peut appeler l'URL du webhook et
 declarer un abonnement comme paye. **Un secret absent produit un 503**, jamais
 un passage : le jour d'une erreur de deploiement, une fonction ouverte
 prolongerait un abonnement gratuitement.
-
-Les trois premieres variables Orange sont facultatives. Sans elles, le rail
-fonctionne toujours : le client repart avec sa reference et la compose
-lui-meme. `ORANGE_WEBHOOK_SECRET`, lui, ne l'est pas.
 
 `SUPABASE_SERVICE_ROLE_KEY` contourne RLS. Une Edge Function ne l'utilise que
 lorsqu'elle agit hors du contexte d'un utilisateur : webhook de paiement, tache
@@ -155,7 +150,6 @@ dependance n'est necessaire pour cela.
 ```bash
 supabase secrets set --env-file supabase/functions/.env
 supabase secrets list     # affiche les noms, jamais les valeurs
-supabase secrets unset STRIPE_SECRET_KEY
 ```
 
 Les secrets sont stockes chez Supabase et injectes a l'execution. Ils ne
@@ -186,8 +180,9 @@ pas masquee. Ne jamais afficher un secret, meme partiellement.
 
 `apps/app/test/core/config/no_server_secrets_test.dart` echoue si un build
 Flutter recoit `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_URL`,
-`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `PAYPAL_CLIENT_SECRET`,
-`ORANGE_CLIENT_SECRET`, `ORANGE_MERCHANT_KEY` ou `ORANGE_WEBHOOK_SECRET`.
+`PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET` ou l'un des anciens secrets de
+paiement (`STRIPE_*`, `PAYPAL_CLIENT_SECRET`, `ORANGE_*`), gardes interdits
+tant qu'ils existent dans un projet.
 
 Le test ne rapporte que le **nom** de la variable fautive. Une valeur secrete
 n'atteint jamais un log, un rapport de test ou un message d'erreur.
@@ -214,7 +209,7 @@ Ordre a retenir : revoquer d'abord, nettoyer ensuite.
 * `SUPABASE_SERVICE_ROLE_KEY` n'entre jamais dans Flutter, ni dans un
   `--dart-define`, ni dans du code navigateur.
 * Aucune variable `NEXT_PUBLIC_` ne contient de secret.
-* Les cles Stripe et mobile money vivent uniquement dans les Edge Functions.
+* Les cles Paddle vivent uniquement dans les Edge Functions.
 * Aucune vraie valeur dans un `.env.example`.
 * Aucun secret dans un log, meme tronque.
 * Un secret expose est un secret revoque.

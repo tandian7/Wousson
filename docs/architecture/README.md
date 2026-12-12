@@ -63,6 +63,9 @@ depart le jour ou la question se rouvre.
 | [ADR-052](ADR-052-saisir-par-whatsapp.md) | Saisir par WhatsApp | accepte |
 | [ADR-053](ADR-053-un-oeuf-est-bon-ou-casse.md) | Un œuf est bon ou cassé | accepte |
 | [ADR-054](ADR-054-paddle-marchand-de-reference.md) | Paddle, marchand de référence | accepte |
+| [ADR-055](ADR-055-le-robot-whatsapp-repond-aux-inconnus.md) | Le robot WhatsApp répond aux inconnus, et passe la main à l’équipe | accepte |
+| [ADR-056](ADR-056-saisir-par-message-vocal.md) | Saisir par message vocal | accepte |
+| [ADR-057](ADR-057-workers-a-fichiers-statiques.md) | Les deux surfaces passent de Pages à Workers | accepte |
 
 Statuts possibles : `propose`, `accepte`, `remplacee par ADR-xxx`, `abandonne`.
 

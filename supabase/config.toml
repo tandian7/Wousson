@@ -194,28 +194,19 @@ verify_jwt = false
 
 
 # =====================================================================
-# Webhooks de paiement (ADR-018, ADR-019)
+# Webhook de paiement (ADR-018, ADR-054)
 #
-# LES TROIS SONT OUVERTS SANS JETON, et ils n'ont pas le choix : un
-# operateur telecom, Stripe et PayPal n'ont pas de session Supabase. La
-# SIGNATURE est donc la seule autorisation.
+# OUVERT SANS JETON, et il n'a pas le choix : Paddle n'a pas de session
+# Supabase. La SIGNATURE (`Paddle-Signature`) est donc la seule
+# autorisation.
 #
-# C'est pourquoi aucun des trois n'accepte une requete non signee, SECRET
-# ABSENT COMPRIS : dans ce cas ils repondent 503 plutot que d'ouvrir une
-# porte le jour d'une erreur de deploiement. Qui pourrait poster sur
-# `orange-money-webhook` se prolongerait un abonnement gratuitement.
+# Il n'accepte aucune requete non signee, SECRET ABSENT COMPRIS : dans ce
+# cas il repond 503 plutot que d'ouvrir une porte le jour d'une erreur de
+# deploiement. Qui pourrait poster sur `paddle-webhook` se prolongerait un
+# abonnement gratuitement.
 # =====================================================================
 
-[functions.stripe-webhook]
-verify_jwt = false
-
 [functions.paddle-webhook]
-verify_jwt = false
-
-[functions.paypal-webhook]
-verify_jwt = false
-
-[functions.orange-money-webhook]
 verify_jwt = false
 
 # Meta n'a pas de session non plus : `X-Hub-Signature-256` est la seule

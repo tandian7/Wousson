@@ -66,7 +66,7 @@ l'endroit où une erreur silencieuse coûte le plus cher.
 
 **Paiement**
 
-Abstrait derrière une couche de service. Stripe possible, moyens de paiement locaux d'Afrique de l'Ouest prévus. Le domaine métier ne dépend jamais directement des APIs Stripe.
+Abstrait derrière une couche de service. Paddle (Merchant of Record, cartes) est le seul fournisseur en service (ADR-054). Le domaine métier ne dépend jamais directement de l'API d'un fournisseur.
 
 ## Structure Flutter
 

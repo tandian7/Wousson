@@ -94,7 +94,8 @@ export async function run(client) {
   // La suite verifie le rail lui-meme : on le rouvre, dans la transaction
   // annulee, comme le fera le jour de la relance.
   await client.query(
-    `update public.payment_providers set is_client_selectable = true
+    `update public.payment_providers
+     set is_client_selectable = true, is_active = true
      where code in ('orange_money', 'paypal', 'stripe')`,
   );
 

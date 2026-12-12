@@ -1,9 +1,9 @@
-// L'API interne de paiement : un seul point d'entree pour les trois
-// fournisseurs.
+// L'API interne de paiement : un seul point d'entree, quel que soit
+// le fournisseur (aujourd'hui Paddle).
 //
 // CE QUE LE CLIENT ENVOIE, EN ENTIER :
 //
-//     { "provider": "orange_money", "plan_code": "standard" }
+//     { "provider": "paddle", "plan_code": "standard" }
 //
 // Plus, pour une formule annuelle, `"billing_interval": "year"` (`month` par
 // defaut) : une periodicite, jamais un montant.
@@ -123,7 +123,7 @@ Deno.serve(async (request) => {
     console.error(`start_subscription_checkout : ${error.code} ${error.message}`);
     // `42501` vient du controle de role, `22023` d'une offre ou d'un
     // fournisseur qui ne convient pas, et son message est ecrit pour
-    // etre lu : « PayPal ne regle pas en GNF. »
+    // etre lu.
     if (error.code === '42501') {
       return fail(Code.forbidden, error.message, 403);
     }
@@ -142,7 +142,7 @@ Deno.serve(async (request) => {
   // --- 2. La page de paiement, si le fournisseur en a une ----------------
   //
   // DEJA CONNUE : ON NE LA RECREE PAS. Une reprise d'intention porte son
-  // adresse ; en redemander une seconde a Stripe laisserait deux sessions
+  // adresse ; en redemander une seconde au fournisseur laisserait deux sessions
   // ouvertes sur un seul du.
   const adaptateur = providerFor(intention.provider);
 
@@ -180,9 +180,8 @@ Deno.serve(async (request) => {
     );
   }
 
-  // SANS ADAPTATEUR OU SANS CONTRAT MARCHAND, LA REFERENCE SUFFIT. C'est
-  // le cas Orange Money tant que le contrat n'existe pas : le client part
-  // avec `WSN-4F7K2P`, la compose, et le webhook fait le reste.
+  // SANS ADAPTATEUR OU SANS CONTRAT MARCHAND, LA REFERENCE SUFFIT. Le
+  // client part avec `WSN-4F7K2P` et le webhook fait le reste.
   if (
     !adaptateur || !intention.hosted_checkout ||
     adaptateur.missingForCheckout().length > 0

@@ -15,6 +15,8 @@
 > quel opérateur venait la requête avant d'avoir vérifié sa signature.
 > Tout le reste de cette décision tient tel quel.
 
+> **Note du 11 décembre 2026.** Les fonctions `orange-money-webhook`, `stripe-webhook` et `paypal-webhook` citées plus bas sont retirées du dépôt ; seul `paddle-webhook` reste (ADR-054). La règle, un webhook signé seul avance la période, tient.
+
 ## Contexte
 
 Le produit est payant et sait déjà refuser l'écriture à une organisation dont
