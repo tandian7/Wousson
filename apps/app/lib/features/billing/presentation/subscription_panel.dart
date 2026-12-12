@@ -49,14 +49,11 @@ class SubscriptionPanel extends ConsumerStatefulWidget {
 }
 
 class _SubscriptionPanelState extends ConsumerState<SubscriptionPanel> {
-  BillingInterval _interval = BillingInterval.month;
-
   Future<void> _payer(String provider) {
     return ref
         .read(checkoutControllerProvider.notifier)
         .start(
           provider: provider,
-          interval: _interval,
           locale: Localizations.localeOf(context).languageCode,
         );
   }
@@ -141,41 +138,12 @@ class _SubscriptionPanelState extends ConsumerState<SubscriptionPanel> {
     String devise,
     CheckoutState paiement,
   ) {
-    final annuelPublie = (offre?.prices ?? <PlanPrice>[]).any(
-      (p) => p.billingInterval == BillingInterval.year.wireName,
-    );
-
     final unique = moyens.length == 1;
 
     return <Widget>[
       if (moyens.isEmpty)
         const _ReglementParContact()
       else ...<Widget>[
-        if (annuelPublie) ...<Widget>[
-          Text(
-            context.l10n.billIntervalTitle,
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: WoussonSpacing.sm),
-          SegmentedButton<BillingInterval>(
-            showSelectedIcon: false,
-            segments: <ButtonSegment<BillingInterval>>[
-              ButtonSegment<BillingInterval>(
-                value: BillingInterval.month,
-                label: Text(context.l10n.billIntervalMonth),
-              ),
-              ButtonSegment<BillingInterval>(
-                value: BillingInterval.year,
-                label: Text(context.l10n.billIntervalYear),
-              ),
-            ],
-            selected: <BillingInterval>{_interval},
-            onSelectionChanged: paiement.busy
-                ? null
-                : (choix) => setState(() => _interval = choix.first),
-          ),
-          const SizedBox(height: WoussonSpacing.md),
-        ],
         // UN SEUL MOYEN : RIEN A CHOISIR, un bouton suffit.
         if (!unique) ...<Widget>[
           Text(
@@ -199,11 +167,7 @@ class _SubscriptionPanelState extends ConsumerState<SubscriptionPanel> {
             // LE PRIX SUR LE BOUTON, ET NON APRES LA REDIRECTION.
             // Personne ne doit decouvrir le montant sur la page du
             // fournisseur.
-            prix: offre?.priceFor(
-              methode,
-              preferredCurrency: devise,
-              interval: _interval,
-            ),
+            prix: offre?.priceFor(methode, preferredCurrency: devise),
             enCours:
                 paiement.phase == CheckoutPhase.preparing ||
                 paiement.phase == CheckoutPhase.paying,
@@ -370,9 +334,7 @@ class _BoutonMoyen extends StatelessWidget {
     }
 
     final montant = formatAmount(tarif.amount, tarif.currency);
-    final prixDit = tarif.billingInterval == BillingInterval.year.wireName
-        ? context.l10n.billPerYearExclTax(montant)
-        : context.l10n.billPerMonthExclTax(montant);
+    final prixDit = context.l10n.billPerMonthExclTax(montant);
 
     if (unique) {
       return WoussonButton.primary(

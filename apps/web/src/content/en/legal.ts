@@ -671,7 +671,6 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
             kind: 'list',
             items: [
               'Monthly plan: €22 excl. VAT per month.',
-              'Annual plan: €220 excl. VAT per year, two months free.',
               'Applicable VAT is calculated according to the customer’s ' +
                 'country at the time of payment.',
               'Every organisation that creates its account gets a ' +
@@ -679,8 +678,8 @@ export const LEGAL_DOCUMENTS: readonly LegalDocument[] = [
                 'data entry is suspended until a subscription is taken out; ' +
                 'the data stays readable.',
               'The subscription has no commitment. It renews automatically ' +
-                'at the end of each period, monthly or annual, by charging ' +
-                'the saved payment method.',
+                'at the end of each monthly period, by charging the saved ' +
+                'payment method.',
               'The subscription can be cancelled at any time from the ' +
                 'customer area. Cancellation takes effect at the end of the ' +
                 'current period, already paid.',

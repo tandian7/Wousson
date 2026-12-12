@@ -3233,15 +3233,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get billIntervalTitle => 'Choose a plan';
-
-  @override
-  String get billIntervalMonth => 'Monthly';
-
-  @override
-  String get billIntervalYear => 'Yearly, two months free';
-
-  @override
   String get billMobileBrowserHint =>
       'Payment opens in your phone’s browser, on a secure page.';
 
@@ -3283,11 +3274,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get billDismiss => 'Close';
-
-  @override
-  String billPerYearExclTax(String price) {
-    return '$price excl. VAT per year';
-  }
 
   @override
   String get billExemptTitle => 'Complimentary access';

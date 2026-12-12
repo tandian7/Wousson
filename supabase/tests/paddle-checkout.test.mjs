@@ -1,9 +1,9 @@
-// Le paiement Paddle : formule mensuelle ou annuelle (ADR-054).
+// Le paiement Paddle : abonnement mensuel seulement (ADR-054, ADR-058).
 //
-// Ce qui est vérifié : le client ne choisit que la périodicité, jamais le
-// montant ; le tarif vient de plan_prices ; deux périodicités ouvrent deux
-// intentions, une même périodicité reprend la sienne ; l'identifiant de
-// transaction du fournisseur est rendu quand il existe.
+// Ce qui est vérifié : le client n'envoie jamais de montant ; le tarif vient
+// de plan_prices ; l'annuel est refusé et ne s'ouvre pas ; une intention
+// ouverte se reprend ; l'identifiant de transaction du fournisseur est rendu
+// quand il existe.
 //
 // Tout tourne sous un point de sauvegarde annulé : l'organisation B ressort
 // dans l'état où elle est entrée.
@@ -53,7 +53,7 @@ export async function run(client) {
   );
 
   // ===================================================================
-  group('Paddle : le client choisit la périodicité, la base lit le tarif');
+  group('Paddle : la base lit le tarif mensuel');
   // ===================================================================
 
   const mensuel = await ouvrir(client, 'month');
@@ -67,16 +67,21 @@ export async function run(client) {
   check('sans périodicité : la même intention est reprise', sans.value?.reference === mensuel.value?.reference);
 
   const annuel = await ouvrir(client, 'year');
-  check('l’annuel s’ouvre', annuel.ok, annuel.message ?? '');
-  expectEqual('annuel : 220', Number(annuel.value?.amount), 220);
-  expectEqual('annuel : périodicité', annuel.value?.billing_interval, 'year');
+  check('l’annuel est refusé', !annuel.ok && annuel.code === INVALID, annuel.code);
   check(
-    'l’annuel ouvre sa propre intention',
-    annuel.value?.reference !== mensuel.value?.reference,
+    'le refus est écrit en français',
+    annuel.message === 'Wousson ne propose que l’abonnement mensuel.',
+    annuel.message,
   );
+  const intentions = await client.query(
+    `select count(*)::int as n from public.subscription_payments
+      where organization_id = $1 and billing_interval = 'year'`,
+    [ids.orgB],
+  );
+  expectEqual('aucune intention annuelle n’est ouverte', intentions.rows[0].n, 0);
 
-  const reprise = await ouvrir(client, 'year');
-  check('l’annuel se reprend', reprise.value?.reference === annuel.value?.reference);
+  const reprise = await ouvrir(client, 'month');
+  check('le mensuel se reprend', reprise.value?.reference === mensuel.value?.reference);
   expectEqual('reprise signalée', reprise.value?.reused, true);
 
   const inconnue = await ouvrir(client, 'week');
@@ -88,7 +93,7 @@ export async function run(client) {
 
   expectEqual(
     'sans page de paiement, aucun identifiant',
-    annuel.value?.provider_payment_id,
+    mensuel.value?.provider_payment_id,
     null,
   );
 
@@ -97,9 +102,9 @@ export async function run(client) {
         set provider_payment_id = 'txn_test_1',
             checkout_url = 'https://pay.example.test/?_ptxn=txn_test_1'
       where reference = $1`,
-    [annuel.value.reference],
+    [mensuel.value.reference],
   );
-  const apres = await ouvrir(client, 'year');
+  const apres = await ouvrir(client, 'month');
   expectEqual('l’identifiant est rendu à la reprise', apres.value?.provider_payment_id, 'txn_test_1');
   expectEqual('et l’adresse aussi', apres.value?.checkout_url, 'https://pay.example.test/?_ptxn=txn_test_1');
 
@@ -110,7 +115,7 @@ export async function run(client) {
   const intrus = await asUser(client, ids.aManager, () =>
     tenter(
       client,
-      `select public.start_subscription_checkout('standard', 'paddle', $1, 'year') as r`,
+      `select public.start_subscription_checkout('standard', 'paddle', $1, 'month') as r`,
       [ids.orgB],
     ),
   );

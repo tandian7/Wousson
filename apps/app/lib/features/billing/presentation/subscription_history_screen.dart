@@ -75,7 +75,7 @@ class _Reglement extends StatelessWidget {
       title: formatAmount(paiement.amount, paiement.currency),
       subtitle: context.l10n.billPaymentLine(
         formatDay(paiement.createdAt),
-        paiement.billingInterval == BillingInterval.year.wireName
+        paiement.billingInterval == 'year'
             ? context.l10n.billFormulaYearly
             : context.l10n.billFormulaMonthly,
       ),

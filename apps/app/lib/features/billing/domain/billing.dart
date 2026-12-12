@@ -50,17 +50,6 @@ enum PaymentStatus {
   bool get isOpen => this == pending || this == processing;
 }
 
-/// La periodicite que le client choisit. Il ne choisit rien d'autre : le
-/// tarif est lu en base par le serveur.
-enum BillingInterval {
-  month('month'),
-  year('year');
-
-  const BillingInterval(this.wireName);
-
-  final String wireName;
-}
-
 /// Un moyen de paiement propose, tel que la base le decrit.
 class PaymentMethodOption {
   const PaymentMethodOption({
@@ -158,12 +147,8 @@ class PlanOffer {
   /// fournisseur la debite, sinon sa premiere devise qui a un tarif. C'est
   /// le serveur qui arrete le montant facture ; ici, il s'agit de ne pas
   /// envoyer quelqu'un payer sans lui avoir dit combien.
-  PlanPrice? priceFor(
-    PaymentMethodOption method, {
-    String? preferredCurrency,
-    BillingInterval? interval,
-  }) {
-    final periode = interval?.wireName ?? billingInterval;
+  PlanPrice? priceFor(PaymentMethodOption method, {String? preferredCurrency}) {
+    final periode = billingInterval;
     final ordre = <String>[
       if (preferredCurrency != null &&
           method.currencies.contains(preferredCurrency))

@@ -566,9 +566,10 @@ dont le préfixe (`test_` ou `live_`) ne suit pas `PADDLE_ENVIRONMENT`.
 
 ### Côté Paddle (à faire par l'utilisateur)
 
-* Produit Wousson et deux prix en euros, hors taxe : mensuel (22 €) et
-  annuel. Leurs identifiants vont dans `PADDLE_PRICE_STANDARD_MONTH_EUR` et
-  `PADDLE_PRICE_STANDARD_YEAR_EUR` ; les montants doivent égaler `plan_prices`.
+* Produit Wousson et un prix mensuel en euros, hors taxe (22 €).
+  Son identifiant va dans `PADDLE_PRICE_STANDARD_MONTH_EUR` ; le montant doit
+  égaler `plan_prices`. Un éventuel prix annuel est archivé, et le secret
+  `PADDLE_PRICE_STANDARD_YEAR_EUR` retiré (ADR-058).
 * Lien de paiement par défaut : `https://wousson.com/pay/` (domaine approuvé).
 * Destination de webhook : `https://<projet>.supabase.co/functions/v1/paddle-webhook`,
   événements `subscription.created`, `subscription.updated`,

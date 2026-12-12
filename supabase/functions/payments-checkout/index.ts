@@ -5,8 +5,8 @@
 //
 //     { "provider": "paddle", "plan_code": "standard" }
 //
-// Plus, pour une formule annuelle, `"billing_interval": "year"` (`month` par
-// defaut) : une periodicite, jamais un montant.
+// Un seul abonnement, mensuel (ADR-058) : `"billing_interval": "month"` est
+// accepte mais facultatif. Aucune autre periodicite.
 //
 // Ni montant, ni devise, ni statut. Il n'a aucun moyen d'en proposer : le
 // tarif est lu dans `plan_prices`, la devise deduite de ce que le
@@ -99,8 +99,8 @@ Deno.serve(async (request) => {
   const codePlan = charge.plan_code?.trim();
 
   const periodicite = charge.billing_interval?.trim() || null;
-  if (periodicite !== null && periodicite !== 'month' && periodicite !== 'year') {
-    return fail(Code.invalidRequest, 'Périodicité inconnue.', 400);
+  if (periodicite !== null && periodicite !== 'month') {
+    return fail(Code.invalidRequest, 'Wousson ne propose que l’abonnement mensuel.', 400);
   }
 
   if (!codeFournisseur || !codePlan) {

@@ -89,8 +89,8 @@ export async function run(client) {
     paddle.rows[0]?.is_client_selectable === true,
   );
 
-  // Les deux formules, aux prix que Paddle porte aussi : l'adaptateur refuse
-  // d'ouvrir un paiement si la base et Paddle diffèrent.
+  // Le seul tarif proposable, au prix que Paddle porte aussi : l'adaptateur
+  // refuse d'ouvrir un paiement si la base et Paddle diffèrent (ADR-058).
   const prix = await client.query(
     `select pp.billing_interval::text as intervalle, pp.amount::numeric as montant
        from public.plan_prices pp join public.plans p on p.id = pp.plan_id
@@ -98,9 +98,9 @@ export async function run(client) {
       order by 1`,
   );
   expectEqual(
-    'standard en euros : mensuel 22, annuel 220',
+    'standard en euros : mensuel 22 seulement',
     prix.rows.map((r) => `${r.intervalle}=${Number(r.montant)}`).join(','),
-    'month=22,year=220',
+    'month=22',
   );
 
   // ===================================================================

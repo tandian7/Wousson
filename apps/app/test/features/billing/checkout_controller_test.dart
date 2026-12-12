@@ -26,7 +26,6 @@ class FakeRepository implements BillingRepository {
 
   CheckoutIntent intent;
   Exception? startError;
-  BillingInterval? requestedInterval;
 
   /// Ce que le serveur repond, lecture apres lecture ; la derniere se repete.
   List<Object> readings = <Object>[];
@@ -36,9 +35,7 @@ class FakeRepository implements BillingRepository {
   Future<CheckoutIntent> startCheckout({
     required String planCode,
     required String provider,
-    BillingInterval interval = BillingInterval.month,
   }) async {
-    requestedInterval = interval;
     if (startError case final Exception error) throw error;
     return intent;
   }
@@ -122,13 +119,9 @@ void main() {
     return c;
   }
 
-  Future<void> start(ProviderContainer c, {BillingInterval? interval}) => c
+  Future<void> start(ProviderContainer c) => c
       .read(checkoutControllerProvider.notifier)
-      .start(
-        provider: 'paddle',
-        interval: interval ?? BillingInterval.month,
-        locale: 'fr',
-      );
+      .start(provider: 'paddle', locale: 'fr');
 
   group('le paiement ne se dit confirmé que par le serveur', () {
     test('page fermée après paiement : attente, puis confirmation', () async {
@@ -143,9 +136,8 @@ void main() {
       final overlay = FakeOverlay(OverlayOutcome.completed);
       final c = container(overlay);
 
-      await start(c, interval: BillingInterval.year);
+      await start(c);
 
-      expect(repo.requestedInterval, BillingInterval.year);
       expect(overlay.opened?.transactionId, 'txn_1');
       expect(phases, <CheckoutPhase>[
         CheckoutPhase.preparing,

@@ -14,7 +14,7 @@ SubscriptionPayment paiement(String reference, PaymentStatus status) =>
     );
 
 void main() {
-  group('le tarif suit la périodicité choisie', () {
+  group('un seul tarif : le mensuel', () {
     const carte = PaymentMethodOption(
       code: 'paddle',
       label: 'Carte bancaire',
@@ -37,20 +37,18 @@ void main() {
           'currency': 'EUR',
           'amount': 220,
           'billing_interval': 'year',
-          'is_active': true,
+          'is_active': false,
         },
       ],
     });
 
-    test('sans choix, le mensuel de l’offre', () {
+    test('le mensuel de l’offre', () {
       expect(offre.priceFor(carte)!.amount, 22);
     });
 
-    test('annuel : 220', () {
-      expect(
-        offre.priceFor(carte, interval: BillingInterval.year)!.amount,
-        220,
-      );
+    test('un tarif annuel désactivé n’est pas proposé', () {
+      expect(offre.prices, hasLength(1));
+      expect(offre.prices.single.billingInterval, 'month');
     });
   });
 

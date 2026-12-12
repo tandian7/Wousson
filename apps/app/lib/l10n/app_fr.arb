@@ -1902,9 +1902,6 @@
       }
     }
   },
-  "billIntervalTitle": "Choisir la formule",
-  "billIntervalMonth": "Mensuelle",
-  "billIntervalYear": "Annuelle, deux mois offerts",
   "billMobileBrowserHint": "Le paiement s’ouvre dans le navigateur de votre téléphone, sur une page sécurisée.",
   "billConfirmingTitle": "Paiement en cours de confirmation",
   "billConfirmingBody": "Nous attendons la confirmation du service de paiement. Votre abonnement sera mis à jour dès qu’elle sera arrivée, en général en quelques secondes.",
@@ -1917,14 +1914,6 @@
   "billOverlayUnavailable": "La page de paiement n’a pas pu s’ouvrir. Vérifiez votre connexion et désactivez un éventuel bloqueur de publicités, puis réessayez.",
   "billDeclined": "Le paiement n’a pas abouti. Vous pouvez réessayer.",
   "billDismiss": "Fermer",
-  "billPerYearExclTax": "{price} HT par an",
-  "@billPerYearExclTax": {
-    "placeholders": {
-      "price": {
-        "type": "String"
-      }
-    }
-  },
   "billExemptTitle": "Accès offert",
   "billExemptBody": "Votre organisation bénéficie d’un accès offert par l’équipe Wousson. Aucun paiement n’est demandé et la saisie reste ouverte.",
   "billManage": "Gérer mon abonnement",

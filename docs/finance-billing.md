@@ -159,24 +159,24 @@ pas en GNF.** L'abonnement se paie en euros.
 
 [ADR-054](architecture/ADR-054-paddle-marchand-de-reference.md), qui remplace
 l'ADR-038. Paddle est *Merchant of Record* : il encaisse, facture, gère la
-TVA, prélève, relance et rembourse. Paiement par carte uniquement, formules
-mensuelle et annuelle en euros ; les montants vivent chez Paddle et dans
-`plan_prices`.
+TVA, prélève, relance et rembourse. Paiement par carte uniquement, abonnement
+mensuel seul (22 € HT, [ADR-058](architecture/ADR-058-abonnement-mensuel-seulement.md)) ;
+le montant vit chez Paddle et dans `plan_prices`. Le tarif annuel est
+désactivé en base et `year` est refusé au checkout.
 
 * **Checkout** : `payments-checkout` crée la transaction côté serveur, au tarif
-  que la base arrête pour la périodicité demandée (`month` ou `year`, le
-  client n'envoie jamais de montant). L'organisation voyage dans
+  que la base arrête (mensuel ; `year` est refusé, le client n'envoie
+  jamais de montant). L'organisation voyage dans
   `custom_data`. La réponse porte `overlay` : jeton client public, environnement
   et identifiant de transaction. Sur le Web, Paddle.js s'ouvre en
   superposition ; sur Android et iOS, le navigateur du système ouvre
   `checkout_url`. Après la fermeture, l'écran relit `subscription_payments` :
   « paiement en cours de confirmation » tant que le webhook n'est pas arrivé,
   « confirmé » seulement quand le serveur le dit.
-* **Écran Abonnement** (12 décembre 2026) : statut, formule, un seul bouton
-  « Payer … HT par mois / par an » (montant lu de `plan_prices`). Un seul
+* **Écran Abonnement** (12 décembre 2026) : statut, un seul bouton
+  « Payer … HT par mois » (montant lu de `plan_prices`). Un seul
   moyen proposable : pas de choix de moyen ; plusieurs : la liste revient. La
   référence `WSN-…` reste interne, jamais montrée pour un paiement hébergé ;
-  changer de formule ouvre une nouvelle intention, l'ancienne expire d'elle-même.
   Échec d'ouverture : message unique, sans référence. L'historique ne montre
   que les règlements aboutis ou refusés (date, montant, formule). La bannière de
   fin d'essai invite le responsable à régler en ligne.

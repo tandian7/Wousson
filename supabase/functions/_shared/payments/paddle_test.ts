@@ -116,10 +116,10 @@ Deno.test('read : chaque événement utile garde son identifiant et son event_id
 // --- Statuts --------------------------------------------------------------
 
 Deno.test('statuts : la correspondance de l’ADR-054', () => {
-  const env = { PADDLE_PRICE_STANDARD_MONTH_EUR: 'pri_m', PADDLE_PRICE_STANDARD_YEAR_EUR: 'pri_y' };
+  const env = { PADDLE_PRICE_STANDARD_MONTH_EUR: 'pri_m' };
   const lu = (status: string, extra: Record<string, unknown> = {}) =>
     readSubscription(evenement('subscription'), {
-      id: 'sub_1', status, customer_id: 'ctm_1', items: [{ price: { id: 'pri_y' } }], ...extra,
+      id: 'sub_1', status, customer_id: 'ctm_1', items: [{ price: { id: 'pri_m' } }], ...extra,
     }, env);
 
   egal(lu('active').subscriptionStatus, 'active', 'actif');

@@ -99,9 +99,6 @@ export type PageTexts = {
     readonly monthlyName: string;
     readonly perMonth: string;
     readonly monthlyNote: string;
-    readonly yearlyName: string;
-    readonly perYear: string;
-    readonly yearlyNote: string;
     readonly vatNote: string;
     readonly includedTitle: string;
     readonly included: readonly string[];
@@ -415,24 +412,21 @@ export const PAGES: PageTexts = {
     meta: {
       title: 'Tarifs',
       description:
-        'Wousson en formule mensuelle à 22 € HT ou annuelle à 220 € HT, ' +
+        'Wousson en abonnement mensuel à 22 € HT, ' +
         'tout compris, avec quatorze jours d’essai gratuit sans carte ' +
         'bancaire. Paiement sécurisé par Paddle.',
     },
     title: 'Tarifs',
     lead:
       'Un logiciel en ligne pour gérer votre élevage de poules pondeuses. ' +
-      'Deux formules, les mêmes fonctionnalités.',
+      'Un seul abonnement, mensuel, avec toutes les fonctionnalités.',
     monthlyName: 'Mensuel',
     perMonth: 'HT par mois',
     monthlyNote: 'Soit 26,40 € TTC par mois pour un client en France.',
-    yearlyName: 'Annuel',
-    perYear: 'HT par an',
-    yearlyNote: 'Soit deux mois offerts par rapport à la formule mensuelle.',
     vatNote:
       'La TVA applicable est calculée selon le pays du client au moment du ' +
       'paiement.',
-    includedTitle: 'Ce que comprennent les deux formules',
+    includedTitle: 'Ce que comprend l’abonnement',
     included: [
       'La saisie de la ponte, chaque jour',
       'Le stock et la consommation d’aliment',

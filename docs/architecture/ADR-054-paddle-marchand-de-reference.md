@@ -45,6 +45,10 @@ base seule décide de ce que l’organisation peut écrire.**
 
 ### Formules et prix
 
+> **Note du 12 décembre 2026** : la formule annuelle est abandonnée,
+> Wousson ne vend que le mensuel. Voir [ADR-058](ADR-058-abonnement-mensuel-seulement.md).
+> Le texte ci-dessous est l'historique de la décision d'origine.
+
 Deux formules : **mensuelle** et **annuelle**, cette dernière avec
 remise. Les prix sont en euros. Les montants vivent dans Paddle et dans
 `plan_prices`, jamais dans le code : le mensuel reste à 22 € HT, l’annuel

@@ -38,7 +38,6 @@ abstract interface class BillingRepository {
   Future<CheckoutIntent> startCheckout({
     required String planCode,
     required String provider,
-    BillingInterval interval = BillingInterval.month,
   });
 
   /// Abandonne une intention non reglee.
@@ -125,7 +124,6 @@ class SupabaseBillingRepository implements BillingRepository {
   Future<CheckoutIntent> startCheckout({
     required String planCode,
     required String provider,
-    BillingInterval interval = BillingInterval.month,
   }) async {
     // PAR L'EDGE FUNCTION, ET NON PAR UN `rpc` DIRECT. La fonction SQL
     // ouvre l'intention ; c'est l'adaptateur, cote serveur, qui demande sa
@@ -133,11 +131,7 @@ class SupabaseBillingRepository implements BillingRepository {
     // d'ici rendrait une reference sans jamais ouvrir de page.
     final response = await _client.functions.invoke(
       'payments-checkout',
-      body: <String, Object?>{
-        'provider': provider,
-        'plan_code': planCode,
-        'billing_interval': interval.wireName,
-      },
+      body: <String, Object?>{'provider': provider, 'plan_code': planCode},
     );
 
     final data = response.data;

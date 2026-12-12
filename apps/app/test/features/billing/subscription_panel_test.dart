@@ -25,7 +25,6 @@ void main() {
     billingInterval: 'month',
     prices: <PlanPrice>[
       PlanPrice(currency: 'EUR', amount: 22, billingInterval: 'month'),
-      PlanPrice(currency: 'EUR', amount: 220, billingInterval: 'year'),
     ],
   );
 
@@ -96,11 +95,8 @@ void main() {
     expect(find.textContaining('HT par mois'), findsOneWidget);
     expect(find.text('Choisir un moyen de paiement'), findsNothing);
     expect(find.textContaining('Carte bancaire'), findsNothing);
-
-    await tester.tap(find.text('Annuelle, deux mois offerts'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Payer 220'), findsOneWidget);
-    expect(find.textContaining('HT par an'), findsOneWidget);
+    expect(find.text('Annuelle, deux mois offerts'), findsNothing);
+    expect(find.textContaining('HT par an'), findsNothing);
   });
 
   testWidgets('une intention en attente ne montre ni référence ni bouton', (
