@@ -11,7 +11,7 @@ import '../../../../core/permissions/permissions.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_icon.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
-import '../../../billing/presentation/billing_summary.dart';
+import '../../../billing/presentation/subscription_panel.dart';
 import '../../../notifications/domain/app_notification.dart';
 import '../../../notifications/presentation/notifications_providers.dart';
 import 'settings_shared.dart';
@@ -176,7 +176,7 @@ class BillingPanel extends ConsumerWidget {
         // organisation ; `billing.manage` ouvre la console Wousson, qui liste
         // ceux de tous les clients. Les deux permissions ne se croisent chez
         // personne. Ce qui s'affiche sert à LIRE : le serveur décide.
-        if (access.can(Permissions.billingPay)) const BillingSummary(),
+        if (access.can(Permissions.billingPay)) const SubscriptionPanel(),
 
         if (access.can(Permissions.billingManage)) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),

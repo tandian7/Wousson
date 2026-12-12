@@ -237,15 +237,14 @@ void main() {
         // sur chaque ecran et aux deux dispositions. Leur donner en plus
         // une ligne de menu ferait deux portes vers la meme piece.
         '/notifications',
-        // Le reglement de l'abonnement s'ouvre depuis Parametres >
-        // Facturation, ou le responsable lit deja l'etat de son compte.
+        // L'historique de l'abonnement s'ouvre depuis Parametres >
+        // Abonnement, ou le responsable lit deja l'etat de son compte.
         //
         // PAS UN ONGLET, ET PAS UNE LIGNE DU MENU COMPTE. Un onglet
         // prendrait une des quatre places de l'ADR-005 pour un geste qui
         // revient une fois par mois ; et `AccountSections` n'est pas
         // filtre par permission, l'entree apparaitrait au gestionnaire,
         // qui n'a pas `billing.pay` et tomberait sur un refus.
-        '/subscription',
         '/subscription/history',
       };
 

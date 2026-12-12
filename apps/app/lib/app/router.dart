@@ -11,6 +11,8 @@ import '../core/permissions/access_control.dart';
 import '../features/auth/presentation/confirm_email_screen.dart';
 import '../features/auth/presentation/new_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
+import '../features/billing/presentation/billing_providers.dart'
+    show kSubscriptionLocation;
 import '../features/onboarding/presentation/confirm_signup_screen.dart';
 import '../features/onboarding/presentation/create_organization_screen.dart';
 import '../features/onboarding/presentation/legal_acceptance_screen.dart';
@@ -288,6 +290,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       // L'ancien ecran Aliment vit dans Stocks (ADR-034). Un favori qui y
       // menait arrive sur la page qui l'a remplace.
       GoRoute(path: '/feed', redirect: (context, state) => '/inventory'),
+      // L'abonnement vit dans Paramètres. `/subscription` reste l'adresse de
+      // retour donnée au fournisseur de paiement : elle y mène.
+      GoRoute(
+        path: '/subscription',
+        redirect: (context, state) => kSubscriptionLocation,
+      ),
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),
         routes: <RouteBase>[

@@ -36,3 +36,9 @@ final subscriptionPaymentsProvider = FutureProvider<List<SubscriptionPayment>>((
 ) {
   return ref.watch(billingRepositoryProvider).payments();
 });
+
+/// Où se lit et se règle l'abonnement : la rubrique Abonnement de Paramètres.
+///
+/// `/subscription` y redirige : c'est l'adresse de retour que le serveur
+/// donne au fournisseur après un paiement.
+const String kSubscriptionLocation = '/parametres?tab=abonnement';

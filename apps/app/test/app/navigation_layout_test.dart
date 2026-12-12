@@ -364,11 +364,9 @@ void main() {
         // sont pas orphelines, elles sont atteignables de partout.
         '/notifications',
 
-        // LE PANNEAU FACTURATION EN EST UNE CINQUIEME. Le bouton
-        // « Regler l abonnement » y est gate sur `billing.pay`, donc
-        // invisible a qui ne l'a pas, c'est ce que `AccountSections`,
+        // LE PANNEAU ABONNEMENT EN EST UNE CINQUIEME. Son lien vers
+        // l'historique est gate sur `billing.pay`, ce que `AccountSections`,
         // qui ne filtre rien, ne saurait pas faire.
-        '/subscription',
         '/subscription/history',
       };
 

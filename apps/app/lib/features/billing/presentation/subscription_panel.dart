@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../app/providers.dart' show workingCurrencyProvider;
 import '../../../app/shell/navigation_layout.dart' show NavLabel, SiteEntry;
@@ -19,7 +20,8 @@ import 'checkout_controller.dart';
 import 'manage_subscription_button.dart';
 import 'subscription_status_card.dart';
 
-/// L'abonnement, vu par le responsable qui le paie.
+/// L'abonnement, vu par le responsable qui le paie : la rubrique Abonnement
+/// de Paramètres. Une seule page : état, paiement ou gestion, historique.
 ///
 /// A NE PAS CONFONDRE AVEC `/subscriptions`, la console de l'equipe
 /// Wousson qui liste les abonnements de tous les clients. Deux publics,
@@ -39,14 +41,14 @@ import 'subscription_status_card.dart';
 ///
 /// LA LOGIQUE VIT DANS `CheckoutController`. Cet ecran ne dit « confirme »
 /// que lorsque le serveur l'a dit.
-class SubscriptionScreen extends ConsumerStatefulWidget {
-  const SubscriptionScreen({super.key});
+class SubscriptionPanel extends ConsumerStatefulWidget {
+  const SubscriptionPanel({super.key});
 
   @override
-  ConsumerState<SubscriptionScreen> createState() => _SubscriptionScreenState();
+  ConsumerState<SubscriptionPanel> createState() => _SubscriptionPanelState();
 }
 
-class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
+class _SubscriptionPanelState extends ConsumerState<SubscriptionPanel> {
   BillingInterval _interval = BillingInterval.month;
 
   Future<void> _payer(String provider) {
@@ -87,47 +89,48 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     final devise = ref.watch(workingCurrencyProvider);
     final abonnement = etat.value;
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        ref
-          ..invalidate(subscriptionStateProvider)
-          ..invalidate(subscriptionPaymentsProvider)
-          ..invalidate(paymentMethodsProvider)
-          ..invalidate(planOfferProvider);
-        await ref.read(subscriptionStateProvider.future);
-      },
-      child: ListView(
-        padding: const EdgeInsets.all(WoussonSpacing.lg),
-        children: <Widget>[
-          SubscriptionStatusCard(state: abonnement),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        SubscriptionStatusCard(state: abonnement),
+        const SizedBox(height: WoussonSpacing.lg),
+
+        if (paiement.phase != CheckoutPhase.idle &&
+            paiement.phase != CheckoutPhase.preparing &&
+            paiement.phase != CheckoutPhase.paying) ...<Widget>[
+          _PaiementCard(state: paiement),
           const SizedBox(height: WoussonSpacing.lg),
-
-          if (paiement.phase != CheckoutPhase.idle &&
-              paiement.phase != CheckoutPhase.preparing &&
-              paiement.phase != CheckoutPhase.paying) ...<Widget>[
-            _PaiementCard(state: paiement),
-            const SizedBox(height: WoussonSpacing.lg),
-          ],
-
-          if (abonnement != null && abonnement.exempt)
-            const SizedBox.shrink()
-          else if (abonnement != null && abonnement.managedOnline)
-            WoussonCard(
-              title: context.l10n.billManage,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Text(context.l10n.billManageHint),
-                  const SizedBox(height: WoussonSpacing.md),
-                  const ManageSubscriptionButton(),
-                ],
-              ),
-            )
-          else
-            ..._paiement(context, moyens, offre.value, devise, paiement),
         ],
-      ),
+
+        // RÉGLER OU GÉRER, JAMAIS LES DEUX. Un accès offert n'a ni l'un ni
+        // l'autre.
+        if (abonnement != null && abonnement.exempt)
+          const SizedBox.shrink()
+        else if (abonnement != null && abonnement.managedOnline)
+          WoussonCard(
+            title: context.l10n.billManage,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(context.l10n.billManageHint),
+                const SizedBox(height: WoussonSpacing.md),
+                const ManageSubscriptionButton(),
+              ],
+            ),
+          )
+        else
+          ..._paiement(context, moyens, offre.value, devise, paiement),
+
+        const SizedBox(height: WoussonSpacing.lg),
+        WoussonButton.secondary(
+          label: context.l10n.billSeeHistory,
+          icon: Icons.receipt_long_outlined,
+          expanded: true,
+          onPressed: () => context.go('/subscription/history'),
+        ),
+      ],
     );
   }
 

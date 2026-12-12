@@ -14,6 +14,12 @@ import '../../../core/permissions/permissions.dart';
 /// rechargement : `/parametres?tab=securite` ouvre la securite, pas la
 /// premiere rubrique.
 enum SettingsTab {
+  // EN TÊTE : le responsable ouvre Paramètres sur son abonnement.
+  billing(
+    'abonnement',
+    Icons.credit_card_outlined,
+    permission: Permissions.billingPay,
+  ),
   profile('profil', Icons.person_outline, hiddenWithSidebar: true),
   security('securite', Icons.lock_outline),
   notifications('notifications', Icons.notifications_outlined),
@@ -27,11 +33,6 @@ enum SettingsTab {
     'entreprise',
     Icons.business_outlined,
     permission: Permissions.organizationsSettings,
-  ),
-  billing(
-    'facturation',
-    Icons.credit_card_outlined,
-    permission: Permissions.billingPay,
   );
 
   const SettingsTab(
@@ -59,8 +60,8 @@ enum SettingsTab {
 
   /// `null` quand la rubrique s'ouvre a tout le monde.
   ///
-  /// LA FACTURATION EN PORTE UNE : `billing.pay`, le responsable seul. Le
-  /// gestionnaire ne voit pas la facturation ; l'equipe Wousson a sa propre
+  /// L'ABONNEMENT EN PORTE UNE : `billing.pay`, le responsable seul. Le
+  /// gestionnaire ne voit pas l'abonnement ; l'equipe Wousson a sa propre
   /// console `/subscriptions`.
   final String? permission;
 

@@ -71,7 +71,7 @@ class SubscriptionBanner extends ConsumerWidget {
           action: canPay
               ? WoussonButton.secondary(
                   label: l.subBannerSeeSubscription,
-                  onPressed: () => context.go('/subscription'),
+                  onPressed: () => context.go(kSubscriptionLocation),
                 )
               : null,
         ),
@@ -93,7 +93,7 @@ class SubscriptionBanner extends ConsumerWidget {
         action: canPay
             ? WoussonButton.secondary(
                 label: l.subBannerSeeSubscription,
-                onPressed: () => context.go('/subscription'),
+                onPressed: () => context.go(kSubscriptionLocation),
               )
             : null,
       ),
@@ -132,7 +132,7 @@ class _ContactActions extends StatelessWidget {
         WoussonButton.primary(
           label: l.subBannerSeeSubscription,
           icon: Icons.credit_card_outlined,
-          onPressed: () => context.go('/subscription'),
+          onPressed: () => context.go(kSubscriptionLocation),
         ),
         WoussonButton.secondary(
           label: l.subBannerWhatsapp,
