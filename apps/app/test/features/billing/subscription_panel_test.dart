@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wousson/app/providers.dart';
 import 'package:wousson/features/billing/domain/billing.dart';
 import 'package:wousson/features/billing/presentation/billing_providers.dart';
-import 'package:wousson/features/billing/presentation/billing_summary.dart';
+import 'package:wousson/features/billing/presentation/manage_subscription_button.dart';
 import 'package:wousson/features/billing/presentation/subscription_history_screen.dart';
-import 'package:wousson/features/billing/presentation/subscription_screen.dart';
+import 'package:wousson/features/billing/presentation/subscription_panel.dart';
 import 'package:wousson/l10n/generated/app_localizations.dart';
 
 /// Un seul bouton pour payer, aucune référence montrée au client.
@@ -50,7 +50,7 @@ void main() {
     List<PaymentMethodOption> moyens = const <PaymentMethodOption>[carte],
     List<SubscriptionPayment> paiements = const <SubscriptionPayment>[],
     SubscriptionState? abonnement,
-    Widget ecran = const SubscriptionScreen(),
+    Widget? ecran,
   }) async {
     await tester.binding.setSurfaceSize(const Size(1000, 1600));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -76,7 +76,11 @@ void main() {
           locale: const Locale('fr'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: ecran),
+          home: Scaffold(
+            body:
+                ecran ??
+                ListView(children: const <Widget>[SubscriptionPanel()]),
+          ),
         ),
       ),
     );
@@ -143,19 +147,19 @@ void main() {
     expect(find.text('Aucun paiement'), findsOneWidget);
   });
 
-  group('le résumé : régler ou gérer, jamais les deux', () {
-    testWidgets('rien de réglé : Régler, pas Gérer', (tester) async {
-      await pump(tester, ecran: const BillingSummary());
+  group('régler ou gérer, jamais les deux', () {
+    testWidgets('rien de réglé : Payer, pas Gérer', (tester) async {
+      await pump(tester);
 
-      expect(find.text('Régler l’abonnement'), findsOneWidget);
-      expect(find.text('Gérer mon abonnement'), findsNothing);
+      expect(find.textContaining('Payer'), findsOneWidget);
+      expect(find.byType(ManageSubscriptionButton), findsNothing);
       expect(find.text('Historique des paiements'), findsOneWidget);
     });
 
-    testWidgets('réglé en ligne : Gérer, pas Régler', (tester) async {
+    testWidgets('réglé en ligne : Gérer, pas Payer', (tester) async {
       await pump(
         tester,
-        ecran: const BillingSummary(),
+
         abonnement: SubscriptionState(
           status: 'active',
           currentPeriodEnd: DateTime(2099, 1, 12),
@@ -163,21 +167,17 @@ void main() {
         ),
       );
 
-      expect(find.text('Gérer mon abonnement'), findsOneWidget);
-      expect(find.text('Régler l’abonnement'), findsNothing);
+      expect(find.byType(ManageSubscriptionButton), findsOneWidget);
+      expect(find.textContaining('Payer'), findsNothing);
       expect(find.text('Valable jusqu’au 12/01/2099'), findsOneWidget);
       expect(find.text('Historique des paiements'), findsOneWidget);
     });
 
     testWidgets('accès offert : ni l’un ni l’autre', (tester) async {
-      await pump(
-        tester,
-        ecran: const BillingSummary(),
-        abonnement: SubscriptionState.exempted(null),
-      );
+      await pump(tester, abonnement: SubscriptionState.exempted(null));
 
-      expect(find.text('Gérer mon abonnement'), findsNothing);
-      expect(find.text('Régler l’abonnement'), findsNothing);
+      expect(find.byType(ManageSubscriptionButton), findsNothing);
+      expect(find.textContaining('Payer'), findsNothing);
     });
   });
 

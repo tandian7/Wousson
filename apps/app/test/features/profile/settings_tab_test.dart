@@ -49,15 +49,15 @@ void main() {
   test('un slug inconnu ou absent retombe sur la première rubrique', () {
     expect(
       SettingsTab.resolve(null, manager, withSidebar: true),
-      SettingsTab.security,
+      SettingsTab.billing,
     );
     expect(
       SettingsTab.resolve('', manager, withSidebar: true),
-      SettingsTab.security,
+      SettingsTab.billing,
     );
     expect(
       SettingsTab.resolve('rubrique-disparue', manager, withSidebar: true),
-      SettingsTab.security,
+      SettingsTab.billing,
     );
   });
 
@@ -143,27 +143,35 @@ void main() {
     );
   });
 
-  // SUR TELEPHONE, LES PARAMETRES S OUVRENT SUR LE PROFIL. C'est le seul
-  // endroit ou modifier son nom : l'onglet Compte n'en montre qu'une
-  // fiche en lecture, et il n'y a pas de menu du profil.
-  test('sans sidebar, le profil vient en premier', () {
+  // LE RESPONSABLE OUVRE PARAMETRES SUR SON ABONNEMENT. Les autres, sur
+  // telephone, sur leur profil : c'est le seul endroit ou modifier son
+  // nom, l'onglet Compte n'en montre qu'une fiche en lecture.
+  test('sans sidebar, l’abonnement puis le profil viennent en premier', () {
     expect(
-      SettingsTab.visibleTo(manager, withSidebar: false).first,
-      SettingsTab.profile,
+      SettingsTab.visibleTo(manager, withSidebar: false).take(2),
+      <SettingsTab>[SettingsTab.billing, SettingsTab.profile],
     );
     expect(
       SettingsTab.resolve(null, manager, withSidebar: false),
+      SettingsTab.billing,
+    );
+    expect(
+      SettingsTab.resolve(null, gestionnaire, withSidebar: false),
       SettingsTab.profile,
+    );
+    expect(
+      SettingsTab.resolve(null, gestionnaire, withSidebar: true),
+      SettingsTab.security,
     );
   });
 
   // UN LIEN PARTAGE D UN TELEPHONE VERS UN ORDINATEUR ne doit pas tomber
   // dans le vide : `?tab=profil` ouvre alors la premiere rubrique
   // disponible, pas un panneau que la disposition ne porte pas.
-  test('sur grand écran, ?tab=profil retombe sur la sécurité', () {
+  test('sur grand écran, ?tab=profil retombe sur la première rubrique', () {
     expect(
       SettingsTab.resolve('profil', manager, withSidebar: true),
-      SettingsTab.security,
+      SettingsTab.billing,
     );
   });
 
