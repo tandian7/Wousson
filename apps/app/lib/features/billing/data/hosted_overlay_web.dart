@@ -36,7 +36,11 @@ extension type _InitOptions._(JSObject _) implements JSObject {
 }
 
 extension type _Settings._(JSObject _) implements JSObject {
-  external factory _Settings({String displayMode, String locale});
+  external factory _Settings({
+    String displayMode,
+    String variant,
+    String locale,
+  });
 }
 
 extension type _OpenOptions._(JSObject _) implements JSObject {
@@ -140,7 +144,11 @@ class _WebOverlay implements HostedOverlay {
       paddle.checkout.open(
         _OpenOptions(
           transactionId: overlay.transactionId,
-          settings: _Settings(displayMode: 'overlay', locale: locale),
+          settings: _Settings(
+            displayMode: 'overlay',
+            variant: 'one-page',
+            locale: locale,
+          ),
         ),
       );
       return await current.future;
