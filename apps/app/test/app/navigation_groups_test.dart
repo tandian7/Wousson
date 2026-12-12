@@ -246,6 +246,7 @@ void main() {
         // filtre par permission, l'entree apparaitrait au gestionnaire,
         // qui n'a pas `billing.pay` et tomberait sur un refus.
         '/subscription',
+        '/subscription/history',
       };
 
       final inGroups = <String>{

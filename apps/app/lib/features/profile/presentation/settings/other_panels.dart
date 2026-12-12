@@ -11,6 +11,7 @@ import '../../../../core/permissions/permissions.dart';
 import '../../../../shared/widgets/wousson_button.dart';
 import '../../../../shared/widgets/wousson_icon.dart';
 import '../../../../shared/widgets/wousson_notification.dart';
+import '../../../billing/presentation/billing_summary.dart';
 import '../../../notifications/domain/app_notification.dart';
 import '../../../notifications/presentation/notifications_providers.dart';
 import 'settings_shared.dart';
@@ -171,23 +172,11 @@ class BillingPanel extends ConsumerWidget {
       children: <Widget>[
         PanelHeader(title: context.l10n.settingsTabBilling),
 
-        // LE FRONTEND N'EST JAMAIS SOURCE DE VERITE D'UN ABONNEMENT.
-        // `CLAUDE.md` l'interdit nommement : ce qui s'affiche ici sert a
-        // LIRE, jamais a decider qu'une fonctionnalite s'ouvre.
-        ReadOnlyField(label: context.l10n.billingState, value: null),
-
-        // DEUX ECRANS, DEUX PUBLICS. `billing.pay` mene a l'abonnement de
-        // SON organisation, avec de quoi le regler ; `billing.manage` a la
-        // console Wousson, qui liste ceux de tous les clients. Les deux
-        // permissions ne se croisent chez personne.
-        if (access.can(Permissions.billingPay)) ...<Widget>[
-          const SizedBox(height: WoussonSpacing.lg),
-          WoussonButton.secondary(
-            label: context.l10n.billingPay,
-            icon: Icons.credit_card_outlined,
-            onPressed: () => context.go('/subscription'),
-          ),
-        ],
+        // DEUX PUBLICS. `billing.pay` lit et règle l'abonnement de SON
+        // organisation ; `billing.manage` ouvre la console Wousson, qui liste
+        // ceux de tous les clients. Les deux permissions ne se croisent chez
+        // personne. Ce qui s'affiche sert à LIRE : le serveur décide.
+        if (access.can(Permissions.billingPay)) const BillingSummary(),
 
         if (access.can(Permissions.billingManage)) ...<Widget>[
           const SizedBox(height: WoussonSpacing.lg),

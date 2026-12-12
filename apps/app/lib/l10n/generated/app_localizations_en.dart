@@ -3361,6 +3361,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billHistory => 'History';
 
   @override
+  String get billSeeHistory => 'Payment history';
+
+  @override
+  String get billHistoryEmptyTitle => 'No payments';
+
+  @override
+  String get billHistoryEmptyBody =>
+      'Your subscription payments will appear here.';
+
+  @override
+  String get navSubscriptionHistory => 'Payment history';
+
+  @override
   String get docInvoice => 'Invoice';
 
   @override

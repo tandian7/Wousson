@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../core/permissions/permissions.dart';
+import '../../features/billing/presentation/subscription_history_screen.dart';
 import '../../features/billing/presentation/subscription_screen.dart';
 import '../../features/contacts/presentation/contact_detail_screen.dart';
 import '../../features/contacts/presentation/contacts_screen.dart';
@@ -149,6 +150,12 @@ final List<ShellRouteSpec> shellRoutes = <ShellRouteSpec>[
     title: NavLabel.subscription,
     permission: Permissions.billingPay,
     builder: SubscriptionScreen.new,
+  ),
+  ShellRouteSpec(
+    path: '/subscription/history',
+    title: NavLabel.subscriptionHistory,
+    permission: Permissions.billingPay,
+    builder: SubscriptionHistoryScreen.new,
   ),
   // `organizations.manage` et non `audit.read` : le responsable client
   // possede lui aussi `audit.read`, pour lire le journal de SA ferme. Cet

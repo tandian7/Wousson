@@ -5948,6 +5948,30 @@ abstract class AppLocalizations {
   /// **'Historique'**
   String get billHistory;
 
+  /// No description provided for @billSeeHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des paiements'**
+  String get billSeeHistory;
+
+  /// No description provided for @billHistoryEmptyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun paiement'**
+  String get billHistoryEmptyTitle;
+
+  /// No description provided for @billHistoryEmptyBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos paiements d’abonnement apparaîtront ici.'**
+  String get billHistoryEmptyBody;
+
+  /// No description provided for @navSubscriptionHistory.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique des paiements'**
+  String get navSubscriptionHistory;
+
   /// No description provided for @docInvoice.
   ///
   /// In fr, this message translates to:

@@ -399,6 +399,14 @@ class SubscriptionState {
 
   bool get _open => <String>{'trialing', 'active', 'past_due'}.contains(status);
 
+  /// Réglé en ligne et en cours : il se gère dans le portail du fournisseur,
+  /// et un second paiement serait refusé par la base. Un essai, lui, se
+  /// paie : il n'est jamais chez le fournisseur.
+  bool get managedOnline =>
+      !exempt &&
+      managedByProvider &&
+      (status == 'active' || status == 'past_due');
+
   /// Derniere heure de saisie quand l'echeance est passee sans paiement,
   /// `null` hors delai de grace.
   DateTime? get graceEnd {
