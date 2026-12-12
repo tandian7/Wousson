@@ -238,6 +238,18 @@ l’arrivée de Paddle.
 
 Paddle est proposable (`is_client_selectable = true`, migration `20261212090000`). L'écran Abonnement ne garde plus rien de l'ADR-018 : statut, formule (mensuelle ou annuelle), puis un seul bouton « Payer 22 € HT par mois » (ou « 220 € HT par an »), le montant étant lu du serveur. Un seul fournisseur proposable : aucune étape « moyen de paiement ». La référence `WSN-XXXXXX` reste interne (idempotence, rattachement du webhook) : ni bloc « Règlement en attente », ni Copier, ni Abandonner ; une intention en attente est reprise au clic suivant, à formule égale. Une ouverture qui échoue (502, 503, réponse sans page) dit « Le paiement n'a pas pu s'ouvrir. Réessayez dans un instant. ». L'historique ne montre que les règlements aboutis ou refusés. La bannière de fin d'essai invite le responsable à régler en ligne.
 
+## Note du 12 décembre 2026 : un encaissement est toujours réglé
+
+Constat en bac à sable : une carte de test débitée côté Paddle, et en base une intention `cancelled`, un abonnement resté `trialing` sur son ancien essai, aucun règlement. Cause : des prix Paddle portaient une période d'essai ; l'abonnement Paddle naissait `trialing` pour 0 €, et `sync_provider_subscription` annulait l'intention ouverte (« essai reporté », héritage de l'ADR-038), sans événement, en reliant l'abonnement au fournisseur. L'essai restait relié, donc couvert par les sept jours de grâce. Règles retenues (migration `20261212120000`) :
+
+* **L'essai est à Wousson seul** (ADR-023), sans carte. Un `trialing` venu de Paddle est ignoré (`provider_trial_ignored`) : il ne relie rien, n'annule aucune intention, ne touche aucune période ni aucun statut. Les prix Paddle n'ont plus de période d'essai, et l'adaptateur ne transmet pas de fin d'essai.
+* **Un encaissement l'emporte sur un abandon.** `settle_subscription_payment` règle une intention `cancelled`, `expired` ou `failed` (l'argent est chez Paddle) ; l'événement garde `previous_status`. Seuls `succeeded` et `refunded` restent fermés, l'idempotence est inchangée. Le client ne peut plus abandonner une intention déjà rattachée à une transaction Paddle (`cancel_subscription_checkout`).
+* **Premier paiement** : l'abonnement commence le jour du paiement (option A). Un abonnement en essai passe `active` avec la fin de période de Paddle (jour + 1 mois ou 1 an) ; les jours d'essai restants ne se reportent pas. Ensuite une facture rejouée tard ne raccourcit jamais la période.
+* **Qui est un premier paiement** : une transaction d'origine `web` ou `api` (ouverte par `payments-checkout`, payée en superposition) porte la référence ; avant, seule `web` la portait et un premier paiement était traité en renouvellement, perdu si `transaction.completed` précédait `subscription.created`. Les origines `subscription_*` sont des renouvellements.
+* **Transaction à 0 €** (essai, coupon à 100 %) : journalisée et ignorée, elle ne prolonge ni n'annule rien.
+* **Ordre des webhooks** : `subscription.*` avant l'encaissement relie l'abonnement mais laisse le statut et la période tels quels jusqu'au règlement ; l'encaissement avant `subscription.*` règle et relie. Même état final.
+* **Le verrou** : la grâce de sept jours ne vaut que pour un `past_due` et un `active` piloté. Un `trialing` échu verrouille, relié ou non. Un essai ne bloque plus un nouveau paiement (`start_subscription_checkout`), et l'écran ne l'envoie plus vers le portail.
+
 ## Vérifications
 
 * `has_active_access` : actif, essai, `past_due` à 6 et 8 jours,

@@ -155,12 +155,26 @@ export function readTransaction(event: WebhookEvent, transaction: Objet): Webhoo
   const periode = (transaction.billing_period ?? {}) as Objet;
   const donnees = (transaction.custom_data ?? {}) as Record<string, unknown>;
 
+  // UNE TRANSACTION A ZERO N'EST PAS UN ENCAISSEMENT : un essai de Paddle
+  // (les prix n'en portent plus, l'essai est celui de Wousson), ou un
+  // coupon de 100 %. Elle ne prolonge rien et n'annule rien.
+  const total = Number(totaux.grand_total ?? totaux.total);
+  if (Number.isFinite(total) && total <= 0) {
+    return { ...event, outcome: 'ignored', reason: 'transaction à zéro' };
+  }
+
+  // Une transaction que Wousson a ouverte (`api`, puis payée en
+  // superposition : `web`) est un premier paiement et porte la référence ;
+  // celles que Paddle crée lui-même (`subscription_recurring`,
+  // `subscription_charge`...) héritent du custom_data mais sont des
+  // renouvellements : l'abonnement désigne l'organisation.
+  const origine = String(transaction.origin ?? '');
+  const premier = origine === 'web' || origine === 'api';
+
   return {
     ...event,
     outcome: 'succeeded',
-    // Le premier paiement porte la référence ouverte par la base ; un
-    // renouvellement n'en a pas, l'abonnement désigne l'organisation.
-    reference: transaction.origin === 'web' ? texte(donnees.reference) : null,
+    reference: premier ? texte(donnees.reference) : null,
     providerPaymentId: texte(transaction.id),
     providerSubscriptionId: abonnement,
     providerCustomerId: texte(transaction.customer_id),

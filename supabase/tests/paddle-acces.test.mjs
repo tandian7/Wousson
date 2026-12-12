@@ -113,6 +113,7 @@ export async function run(client) {
     ['active dans sa période, pilotée par Paddle', 'active', 10, true, true],
     ['trialing dans sa période', 'trialing', 5, false, true],
     ['trialing échu', 'trialing', -1, false, false],
+    ['trialing échu, piloté par Paddle (aucune grâce)', 'trialing', -3, true, false],
     ['past_due à J+3 sans provider_subscription_id', 'past_due', -3, false, true],
     ['past_due à J+3 avec provider_subscription_id', 'past_due', -3, true, true],
     ['past_due à J+8 sans provider_subscription_id', 'past_due', -8, false, false],
