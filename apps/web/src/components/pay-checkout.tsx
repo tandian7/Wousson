@@ -10,7 +10,9 @@ type Paddle = {
   Initialize: (options: {
     token: string;
     eventCallback: (event: { name?: string }) => void;
-    checkout: { settings: { displayMode: string; locale: string } };
+    checkout: {
+      settings: { displayMode: string; variant: string; locale: string };
+    };
   }) => void;
   Checkout: { open: (options: { transactionId: string }) => void };
 };
@@ -109,7 +111,9 @@ export function PayCheckout({
             }
             if (event.name === 'checkout.error') setStep('unavailable');
           },
-          checkout: { settings: { displayMode: 'overlay', locale } },
+          checkout: {
+            settings: { displayMode: 'overlay', variant: 'one-page', locale },
+          },
         });
         // Paddle.js ouvre seul la transaction de `_ptxn` ; sinon, on la demande.
         timer = setTimeout(() => {

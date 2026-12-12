@@ -85,8 +85,8 @@ export async function run(client) {
   expectEqual('en euros', JSON.stringify(paddle.rows[0]?.devises), '["EUR"]');
   check('active', paddle.rows[0]?.is_active === true);
   check(
-    'non proposée au client tant que le paiement n’existe pas',
-    paddle.rows[0]?.is_client_selectable === false,
+    'proposée au client, seul moyen de paiement',
+    paddle.rows[0]?.is_client_selectable === true,
   );
 
   // Les deux formules, aux prix que Paddle porte aussi : l'adaptateur refuse

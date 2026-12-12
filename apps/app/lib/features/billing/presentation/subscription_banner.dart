@@ -35,6 +35,10 @@ class SubscriptionBanner extends ConsumerWidget {
 
     final l = context.l10n;
     final canPay = access.can(Permissions.billingPay);
+    // Regler en ligne n'a de sens que si un moyen de paiement est propose.
+    final online =
+        canPay &&
+        (ref.watch(paymentMethodsProvider).value?.isNotEmpty ?? false);
     final trial = state.status == 'trialing';
 
     if (state.isLocked) {
@@ -42,7 +46,11 @@ class SubscriptionBanner extends ConsumerWidget {
         child: WoussonNotification(
           tone: WoussonNotificationTone.warning,
           title: trial ? l.subBannerTrialOverTitle : l.subBannerLapsedTitle,
-          message: canPay ? l.subBannerLockedPay : l.subBannerLockedTellManager,
+          message: online
+              ? l.subBannerLockedPayOnline
+              : canPay
+              ? l.subBannerLockedPay
+              : l.subBannerLockedTellManager,
           action: canPay ? const _ContactActions() : null,
         ),
       );
@@ -110,8 +118,7 @@ class _Frame extends StatelessWidget {
   );
 }
 
-/// WhatsApp et appel. Le message nomme ce qu'on demande, pour que
-/// l'editeur n'ait pas a le deviner.
+/// Regler en ligne d'abord ; WhatsApp et appel restent en secours.
 class _ContactActions extends StatelessWidget {
   const _ContactActions();
 

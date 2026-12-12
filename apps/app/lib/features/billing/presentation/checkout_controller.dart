@@ -38,6 +38,10 @@ enum CheckoutProblem {
   /// La page de paiement n'a pas pu s'ouvrir.
   overlayUnavailable,
 
+  /// Le serveur n'a rendu aucune page a ouvrir, ou le fournisseur a
+  /// repondu par une erreur : message unique, jamais une reference.
+  openFailed,
+
   /// Le fournisseur a refuse le paiement.
   declined,
 }
@@ -127,12 +131,14 @@ class CheckoutController extends Notifier<CheckoutState> {
         error,
         action: currentL10n.billPrepareFailedAction,
       );
+      // 502 et 503 : la page de paiement n'a pas pu s'ouvrir.
+      final serveur = failure.kind == FailureKind.server;
       state = CheckoutState(
         phase: failure.kind == FailureKind.network
             ? CheckoutPhase.offline
             : CheckoutPhase.failed,
-        problem: CheckoutProblem.prepare,
-        message: failure.message,
+        problem: serveur ? CheckoutProblem.openFailed : CheckoutProblem.prepare,
+        message: serveur ? null : failure.message,
       );
       return;
     }
@@ -176,8 +182,13 @@ class CheckoutController extends Notifier<CheckoutState> {
       return;
     }
 
-    // Pas de page de paiement : la reference seule, montree par l'ecran.
-    state = const CheckoutState();
+    // PAS DE PAGE A OUVRIR : on le dit. La reference reste interne, le
+    // client n'a rien a dicter ni a recopier.
+    state = CheckoutState(
+      phase: CheckoutPhase.failed,
+      reference: reference,
+      problem: CheckoutProblem.openFailed,
+    );
   }
 
   /// Android et iOS : le navigateur du systeme, jamais un paiement dans

@@ -234,6 +234,10 @@ l’arrivée de Paddle.
 * `payment_providers` ne porte plus qu’une ligne active ; PayPal et
   Orange Money restent masqués jusqu’au nettoyage.
 
+## Note du 12 décembre 2026 : écran simplifié
+
+Paddle est proposable (`is_client_selectable = true`, migration `20261212090000`). L'écran Abonnement ne garde plus rien de l'ADR-018 : statut, formule (mensuelle ou annuelle), puis un seul bouton « Payer 22 € HT par mois » (ou « 220 € HT par an »), le montant étant lu du serveur. Un seul fournisseur proposable : aucune étape « moyen de paiement ». La référence `WSN-XXXXXX` reste interne (idempotence, rattachement du webhook) : ni bloc « Règlement en attente », ni Copier, ni Abandonner ; une intention en attente est reprise au clic suivant, à formule égale. Une ouverture qui échoue (502, 503, réponse sans page) dit « Le paiement n'a pas pu s'ouvrir. Réessayez dans un instant. ». L'historique ne montre que les règlements aboutis ou refusés. La bannière de fin d'essai invite le responsable à régler en ligne.
+
 ## Vérifications
 
 * `has_active_access` : actif, essai, `past_due` à 6 et 8 jours,

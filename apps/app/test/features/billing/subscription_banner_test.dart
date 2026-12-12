@@ -17,11 +17,25 @@ void main() {
     WidgetTester tester, {
     required SubscriptionState? state,
     OrgRole role = OrgRole.farmManager,
+    bool onlinePayment = true,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           subscriptionStateProvider.overrideWith((ref) async => state),
+          paymentMethodsProvider.overrideWith(
+            (ref) async => onlinePayment
+                ? const <PaymentMethodOption>[
+                    PaymentMethodOption(
+                      code: 'paddle',
+                      label: 'Carte',
+                      kind: 'card',
+                      currencies: <String>['EUR'],
+                      hostedCheckout: true,
+                    ),
+                  ]
+                : const <PaymentMethodOption>[],
+          ),
           accessProvider.overrideWithValue(
             AccessControl(
               AccessScope(
@@ -57,6 +71,29 @@ void main() {
     expect(find.text('Votre essai est terminé'), findsOneWidget);
     expect(find.text('Écrire sur WhatsApp'), findsOneWidget);
     expect(find.text('Appeler'), findsOneWidget);
+  });
+
+  testWidgets('essai échu : le responsable est invité à régler en ligne', (
+    tester,
+  ) async {
+    await pump(tester, state: essai(const Duration(hours: -1)));
+    expect(
+      find.textContaining('Réglez votre abonnement pour reprendre la saisie'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('écrivez-nous'), findsNothing);
+    expect(find.text('Voir l’abonnement'), findsOneWidget);
+  });
+
+  testWidgets('essai échu sans paiement en ligne : écrire ou appeler', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      state: essai(const Duration(hours: -1)),
+      onlinePayment: false,
+    );
+    expect(find.textContaining('écrivez-nous ou appelez-nous'), findsOneWidget);
   });
 
   testWidgets('essai échu : le gestionnaire prévient son responsable', (

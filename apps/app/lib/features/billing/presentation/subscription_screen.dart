@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -87,31 +86,11 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         );
   }
 
-  Future<void> _annuler(String reference) async {
-    try {
-      await ref.read(billingRepositoryProvider).cancelCheckout(reference);
-      ref.invalidate(subscriptionPaymentsProvider);
-    } on Object catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            describeFailure(
-              error,
-              action: context.l10n.billAbandonFailedAction,
-            ).message,
-          ),
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final etat = ref.watch(subscriptionStateProvider);
     final methodes = ref.watch(paymentMethodsProvider);
     final offre = ref.watch(planOfferProvider);
-    final ouvert = ref.watch(openPaymentProvider);
     final paiement = ref.watch(checkoutControllerProvider);
 
     if (etat.isLoading || methodes.isLoading || offre.isLoading) {
@@ -142,10 +121,6 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         abonnement.managedByProvider &&
         abonnement.status != 'cancelled' &&
         abonnement.status != 'expired';
-
-    // Une page de paiement se reprend par son bouton ; seule une reference
-    // a dicter merite sa carte.
-    final reference = ouvert.value?.checkoutUrl == null ? ouvert.value : null;
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -190,14 +165,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               ),
             )
           else
-            ..._paiement(
-              context,
-              moyens,
-              offre.value,
-              devise,
-              reference,
-              paiement,
-            ),
+            ..._paiement(context, moyens, offre.value, devise, paiement),
 
           const SizedBox(height: WoussonSpacing.lg),
           const _HistoriqueSection(),
@@ -211,25 +179,15 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
     List<PaymentMethodOption> moyens,
     PlanOffer? offre,
     String devise,
-    SubscriptionPayment? reference,
     CheckoutState paiement,
   ) {
     final annuelPublie = (offre?.prices ?? <PlanPrice>[]).any(
       (p) => p.billingInterval == BillingInterval.year.wireName,
     );
 
-    return <Widget>[
-      // UNE REFERENCE DEJA TIREE SE REPREND. L'afficher avant les
-      // boutons evite qu'un client en demande une seconde, paie contre
-      // l'une, et laisse l'autre en attente pour toujours.
-      if (reference != null) ...<Widget>[
-        _ReferenceCard(
-          payment: reference,
-          onCancel: () => _annuler(reference.reference),
-        ),
-        const SizedBox(height: WoussonSpacing.lg),
-      ],
+    final unique = moyens.length == 1;
 
+    return <Widget>[
       if (moyens.isEmpty)
         const _ReglementParContact()
       else ...<Widget>[
@@ -258,11 +216,14 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
           ),
           const SizedBox(height: WoussonSpacing.md),
         ],
-        Text(
-          context.l10n.billChooseMethod,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: WoussonSpacing.sm),
+        // UN SEUL MOYEN : RIEN A CHOISIR, un bouton suffit.
+        if (!unique) ...<Widget>[
+          Text(
+            context.l10n.billChooseMethod,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: WoussonSpacing.sm),
+        ],
         if (!kIsWeb) ...<Widget>[
           Text(context.l10n.billMobileBrowserHint),
           const SizedBox(height: WoussonSpacing.sm),
@@ -274,6 +235,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
           padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
           child: _BoutonMoyen(
             methode: methode,
+            unique: unique,
             // LE PRIX SUR LE BOUTON, ET NON APRES LA REDIRECTION.
             // Personne ne doit decouvrir le montant sur la page du
             // fournisseur.
@@ -320,6 +282,7 @@ class _PaiementCard extends ConsumerWidget {
         l10n.billPayTitle,
         switch (state.problem) {
           CheckoutProblem.overlayUnavailable => l10n.billOverlayUnavailable,
+          CheckoutProblem.openFailed => l10n.billOpenFailed,
           CheckoutProblem.declined => l10n.billDeclined,
           _ => state.message ?? l10n.billPrepareFailed,
         },
@@ -414,12 +377,17 @@ IconData _icone(String kind) => switch (kind) {
 class _BoutonMoyen extends StatelessWidget {
   const _BoutonMoyen({
     required this.methode,
+    required this.unique,
     required this.prix,
     required this.enCours,
     required this.onPressed,
   });
 
   final PaymentMethodOption methode;
+
+  /// Seul moyen propose : le bouton ne nomme pas le fournisseur, il dit
+  /// seulement ce qui sera paye.
+  final bool unique;
   final PlanPrice? prix;
   final bool enCours;
   final VoidCallback? onPressed;
@@ -441,17 +409,23 @@ class _BoutonMoyen extends StatelessWidget {
       );
     }
 
+    final montant = formatAmount(tarif.amount, tarif.currency);
+    final prixDit = tarif.billingInterval == BillingInterval.year.wireName
+        ? context.l10n.billPerYearExclTax(montant)
+        : context.l10n.billPerMonthExclTax(montant);
+
+    if (unique) {
+      return WoussonButton.primary(
+        label: context.l10n.billPayPrice(prixDit),
+        icon: _icone(methode.kind),
+        expanded: true,
+        loading: enCours,
+        onPressed: onPressed,
+      );
+    }
+
     return WoussonButton.secondary(
-      label: context.l10n.billMethodPrice(
-        methode.label,
-        tarif.billingInterval == BillingInterval.year.wireName
-            ? context.l10n.billPerYearExclTax(
-                formatAmount(tarif.amount, tarif.currency),
-              )
-            : context.l10n.billPerMonthExclTax(
-                formatAmount(tarif.amount, tarif.currency),
-              ),
-      ),
+      label: context.l10n.billMethodPrice(methode.label, prixDit),
       icon: _icone(methode.kind),
       expanded: true,
       loading: enCours,
@@ -540,76 +514,17 @@ class _EtatCard extends StatelessWidget {
   }
 }
 
-/// La reference, et ce qu'on en fait.
-///
-/// ELLE EST FAITE POUR ETRE DICTEE. L'alphabet exclut `O`, `I`, `0` et `1`,
-/// et l'affichage l'espace largement : elle se lit ou se dicte sans ambiguite.
-class _ReferenceCard extends StatelessWidget {
-  const _ReferenceCard({required this.payment, required this.onCancel});
-
-  final SubscriptionPayment payment;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return WoussonCard(
-      title: context.l10n.billPendingTitle,
-      subtitle: formatAmount(payment.amount, payment.currency),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          SelectableText(
-            payment.reference,
-            style: theme.textTheme.headlineSmall?.copyWith(
-              letterSpacing: 3,
-              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
-            ),
-          ),
-          const SizedBox(height: WoussonSpacing.sm),
-          Text(
-            context.l10n.billReferenceHint(_jour(payment.expiresAt)),
-            style: theme.textTheme.bodyMedium,
-          ),
-          const SizedBox(height: WoussonSpacing.md),
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: WoussonButton.secondary(
-                  label: context.l10n.billCopy,
-                  icon: Icons.copy_outlined,
-                  onPressed: () async {
-                    await Clipboard.setData(
-                      ClipboardData(text: payment.reference),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(width: WoussonSpacing.sm),
-              Expanded(
-                child: WoussonButton.secondary(
-                  label: context.l10n.billAbandon,
-                  icon: Icons.close,
-                  onPressed: onCancel,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _HistoriqueSection extends ConsumerWidget {
   const _HistoriqueSection();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final paiements = ref.watch(subscriptionPaymentsProvider);
-    final liste = paiements.value ?? <SubscriptionPayment>[];
+    // SEULS LES REGLEMENTS ABOUTIS OU REFUSES : une intention en attente est
+    // interne, elle ne se montre pas.
+    final liste = (paiements.value ?? <SubscriptionPayment>[])
+        .where((p) => p.isSettledOrDeclined)
+        .toList(growable: false);
     if (liste.isEmpty) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
@@ -624,9 +539,11 @@ class _HistoriqueSection extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: WoussonSpacing.sm),
             child: WoussonCard(
               title: formatAmount(paiement.amount, paiement.currency),
-              subtitle: context.l10n.billPaymentOn(
-                paiement.reference,
+              subtitle: context.l10n.billPaymentLine(
                 _jour(paiement.createdAt),
+                paiement.billingInterval == BillingInterval.year.wireName
+                    ? context.l10n.billFormulaYearly
+                    : context.l10n.billFormulaMonthly,
               ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -644,12 +561,9 @@ class _HistoriqueSection extends ConsumerWidget {
                   ],
                   WoussonBadge(
                     label: paiement.status.labelIn(context.l10n),
-                    tone: switch (paiement.status) {
-                      PaymentStatus.succeeded => WoussonBadgeTone.positive,
-                      PaymentStatus.pending ||
-                      PaymentStatus.processing => WoussonBadgeTone.pending,
-                      _ => WoussonBadgeTone.critical,
-                    },
+                    tone: paiement.status == PaymentStatus.succeeded
+                        ? WoussonBadgeTone.positive
+                        : WoussonBadgeTone.critical,
                   ),
                 ],
               ),

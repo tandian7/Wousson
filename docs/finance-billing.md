@@ -172,6 +172,14 @@ mensuelle et annuelle en euros ; les montants vivent chez Paddle et dans
   `checkout_url`. Après la fermeture, l'écran relit `subscription_payments` :
   « paiement en cours de confirmation » tant que le webhook n'est pas arrivé,
   « confirmé » seulement quand le serveur le dit.
+* **Écran Abonnement** (12 décembre 2026) : statut, formule, un seul bouton
+  « Payer … HT par mois / par an » (montant lu de `plan_prices`). Un seul
+  moyen proposable : pas de choix de moyen ; plusieurs : la liste revient. La
+  référence `WSN-…` reste interne, jamais montrée pour un paiement hébergé ;
+  changer de formule ouvre une nouvelle intention, l'ancienne expire d'elle-même.
+  Échec d'ouverture : message unique, sans référence. L'historique ne montre
+  que les règlements aboutis ou refusés (date, montant, formule). La bannière de
+  fin d'essai invite le responsable à régler en ligne.
 * **Lien de paiement par défaut** (Paddle, Checkout settings) :
   `https://wousson.com/pay/`. Paddle y ajoute `?_ptxn=txn_...` ; la page
   statique `/pay` (et `/en/pay`, `noindex`, hors plan du site) charge Paddle.js,
