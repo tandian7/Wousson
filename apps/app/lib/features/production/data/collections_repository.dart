@@ -85,6 +85,21 @@ class CollectionsRepository {
     return row == null ? null : EggCollection.fromRow(row);
   }
 
+  /// Pondeuses comptees au taux de ponte de ce jour, lues sur le serveur.
+  ///
+  /// La meme fonction que Ponte et l'accueil (`layers_counted_on`) : un
+  /// rattrapage divise par l'effectif de sa date, pas par celui du jour.
+  Future<int> layersOn(String farmId, DateTime day) async {
+    final result = await _client.rpc<dynamic>(
+      'layers_counted_on',
+      params: <String, Object?>{
+        'p_farm_id': farmId,
+        'p_on_date': asDate(productionDay(day)),
+      },
+    );
+    return (result as num?)?.toInt() ?? 0;
+  }
+
   /// Enregistre la collecte du jour.
   ///
   /// Refuse si la ferme a deja la sienne. La regle est portee cote serveur

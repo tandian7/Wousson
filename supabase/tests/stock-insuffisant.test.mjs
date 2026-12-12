@@ -70,7 +70,7 @@ export async function run(client) {
     expectEqual(
       'le message dit ce qui reste et ce qui etait demande',
       vide.message,
-      'stock insuffisant : 0 disponible, 1 demandé',
+      'Stock insuffisant : 0 disponible, 1 demandé',
     );
 
     const achat = await mouvement(client, item, 'adjustment_in', 100);

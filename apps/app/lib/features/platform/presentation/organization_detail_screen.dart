@@ -94,7 +94,7 @@ class _Detail extends ConsumerWidget {
           await ref.read(platformOrganizationsProvider.future);
         },
         child: ListView(
-          padding: const EdgeInsets.all(WoussonSpacing.lg),
+          padding: WoussonInsets.listUnderFloatingButton,
           children: <Widget>[
             _IdentityCard(organization: organization),
             const SizedBox(height: WoussonSpacing.lg),

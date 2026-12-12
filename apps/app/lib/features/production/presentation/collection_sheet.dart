@@ -19,7 +19,6 @@ import '../../finance/presentation/finance_providers.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../inventory/presentation/inventory_providers.dart'
     show invalidateStock;
-import '../../livestock/presentation/livestock_providers.dart';
 import '../data/collections_repository.dart';
 import '../domain/egg_collection.dart';
 import 'collection_labels.dart';
@@ -256,7 +255,7 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
             // Le taux de ponte, tout de suite. C'est le seul chiffre qui
             // dise si la journee est normale, 907 oeufs ne veut
             // rien dire, 85 % si.
-            _LayingRate(farmId: widget.farmId, eggs: _total),
+            _LayingRate(farmId: widget.farmId, day: _day, eggs: _total),
           ],
         ),
       ),
@@ -293,22 +292,29 @@ class _CollectionSheetState extends ConsumerState<CollectionSheet> {
   }
 }
 
-/// Taux de ponte de la saisie en cours.
+/// Taux de ponte de la saisie en cours, sur les pondeuses de la date saisie.
 class _LayingRate extends ConsumerWidget {
-  const _LayingRate({required this.farmId, required this.eggs});
+  const _LayingRate({
+    required this.farmId,
+    required this.day,
+    required this.eggs,
+  });
 
   final String farmId;
+  final DateTime day;
   final int eggs;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (eggs == 0) return const SizedBox.shrink();
 
-    final population = ref.watch(farmPopulationProvider(farmId)).value;
-    final rate = population?.layingRate(eggs);
+    final layers = ref
+        .watch(layersOnDayProvider(CollectionDay(farmId, day)))
+        .value;
+    final rate = layers == null || layers <= 0 ? null : eggs / layers * 100;
 
     // Sans pondeuse, pas de taux ; la collecte s'enregistre quand meme.
-    if (population != null && population.layers == 0) {
+    if (layers != null && layers <= 0) {
       return Padding(
         padding: const EdgeInsets.only(top: WoussonSpacing.xs),
         child: Text(
@@ -330,7 +336,7 @@ class _LayingRate extends ConsumerWidget {
       child: Text(
         context.l10n.prodLayingRateOf(
           formatDecimal(rate, 1),
-          formatInteger(population!.layers),
+          formatInteger(layers!),
         ),
         style: Theme.of(
           context,
@@ -417,11 +423,12 @@ class _DayPicker extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final today = productionDay(DateTime.now());
-    final picked = await showDatePicker(
+    final picked = await showWoussonDatePicker(
       context: context,
       initialDate: day,
       firstDate: woussonCalendarFloor,
       lastDate: today,
+      errorInvalidText: context.l10n.dateInFutureRefused,
     );
     if (picked != null) onPicked(productionDay(picked));
   }

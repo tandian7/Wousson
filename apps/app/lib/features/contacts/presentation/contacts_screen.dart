@@ -100,7 +100,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                 await ref.read(contactsProvider.future);
               },
               child: ListView(
-                padding: const EdgeInsets.all(WoussonSpacing.lg),
+                padding: WoussonInsets.listUnderFloatingButton,
                 children: <Widget>[
                   WoussonTextField.search(
                     label: l.ctcSearch,

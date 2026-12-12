@@ -1859,14 +1859,14 @@ abstract class AppLocalizations {
   /// No description provided for @notifMarkOneRead.
   ///
   /// In fr, this message translates to:
-  /// **'Marquer la seule non lue'**
+  /// **'Marquer comme lue'**
   String get notifMarkOneRead;
 
   /// No description provided for @notifMarkAllRead.
   ///
   /// In fr, this message translates to:
-  /// **'Marquer les {count} non lues'**
-  String notifMarkAllRead(int count);
+  /// **'Tout marquer comme lu'**
+  String get notifMarkAllRead;
 
   /// No description provided for @notifUnreadTooltip.
   ///
@@ -1957,6 +1957,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisir une période précise'**
   String get periodPick;
+
+  /// No description provided for @periodOptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raccourcis, jour, mois ou année'**
+  String get periodOptions;
 
   /// No description provided for @periodLastMonth.
   ///
@@ -3281,8 +3287,13 @@ abstract class AppLocalizations {
   /// No description provided for @feedExitSaved.
   ///
   /// In fr, this message translates to:
-  /// **'Sortie de {quantity} {unit} de {item} enregistrée.'**
-  String feedExitSaved(String quantity, String unit, String item);
+  /// **'Sortie de {quantity} {unit}{elision, select, vowel{ d’} other{ de }}{item} enregistrée.'**
+  String feedExitSaved(
+    String quantity,
+    String unit,
+    String item,
+    String elision,
+  );
 
   /// No description provided for @feedExitFailedAction.
   ///
@@ -4859,7 +4870,7 @@ abstract class AppLocalizations {
   /// No description provided for @finCancelSaleExplanation.
   ///
   /// In fr, this message translates to:
-  /// **'Elle sortira du chiffre d’affaires et des créances. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.'**
+  /// **'Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.'**
   String get finCancelSaleExplanation;
 
   /// No description provided for @finSaleUpdateFailedAction.
@@ -8788,7 +8799,7 @@ abstract class AppLocalizations {
   /// No description provided for @finEggStockExceeded.
   ///
   /// In fr, this message translates to:
-  /// **'Cette vente dépasse les œufs ramassés : PostgreSQL la refusera. Enregistrez d’abord la collecte.'**
+  /// **'Cette vente dépasse les œufs ramassés : elle ne peut pas être enregistrée. Réduisez la quantité ou enregistrez d’abord la collecte.'**
   String get finEggStockExceeded;
 
   /// No description provided for @stkOriginAuto.
@@ -9864,6 +9875,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Vos données restent consultables. Réglez votre abonnement pour reprendre la saisie.'**
   String get subBannerLockedPayOnline;
+
+  /// No description provided for @finExpContactNotLinked.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépense enregistrée. Elle n’a pas pu être rattachée à la fiche du fournisseur : reprenez-la depuis la liste des dépenses.'**
+  String get finExpContactNotLinked;
+
+  /// No description provided for @billTrial.
+  ///
+  /// In fr, this message translates to:
+  /// **'Essai'**
+  String get billTrial;
+
+  /// No description provided for @dateInFutureRefused.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une date future n’est pas acceptée.'**
+  String get dateInFutureRefused;
+
+  /// No description provided for @invNoEntryYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune entrée'**
+  String get invNoEntryYet;
+
+  /// No description provided for @lsNoteHintCulling.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acheteur, motif de la réforme.'**
+  String get lsNoteHintCulling;
+
+  /// No description provided for @lsNoteHintOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Observations.'**
+  String get lsNoteHintOther;
+
+  /// No description provided for @remindNothingDueYet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rien à relancer : ce client ne doit rien.'**
+  String get remindNothingDueYet;
 }
 
 class _AppLocalizationsDelegate

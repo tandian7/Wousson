@@ -21,7 +21,7 @@ class FarmsRepository {
   Future<List<Farm>> accessibleFarms(String organizationId) async {
     final rows = await _client
         .from('farms')
-        .select('id, name, location, is_active')
+        .select('id, name, location, is_active, created_at')
         .eq('organization_id', organizationId)
         .eq('is_active', true)
         .order('name');

@@ -5,6 +5,7 @@ import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/errors/user_message.dart';
+import '../../../core/i18n/french_elision.dart';
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
 import '../../../shared/widgets/wousson_button.dart';
@@ -157,6 +158,7 @@ class _FeedExitSheetState extends ConsumerState<FeedExitSheet> {
           '$_quantity',
           stockUnitLabel(line.item.unit, context.l10n),
           line.item.name,
+          elisionBefore(line.item.name),
         ),
       );
     } on Object catch (error) {
@@ -401,7 +403,7 @@ class _AvailableStock extends StatelessWidget {
               // Un stock pas encore lu n'est pas un stock vide. « 0 »
               // ferait croire a une rupture.
               quantity == null
-                  ? context.l10n.invUnknown
+                  ? context.l10n.invNoEntryYet
                   : formatInteger(quantity),
               style: theme.textTheme.headlineMedium?.copyWith(
                 color: low

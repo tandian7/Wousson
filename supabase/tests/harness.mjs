@@ -74,6 +74,18 @@ const BLOCKING_MODES = [
   'AccessExclusiveLock',
 ];
 
+// Seule une base locale echappe au refus : une SUPABASE_DB_URL qui viserait
+// la production ne doit pas le desarmer.
+function isLocalDatabase() {
+  const named = explicitDatabaseUrl();
+  return (
+    named !== null &&
+    ['localhost', '127.0.0.1', '::1', 'host.docker.internal'].includes(
+      named.host,
+    )
+  );
+}
+
 export async function pendingMigrations(client) {
   const applied = await client.query(
     'select version from supabase_migrations.schema_migrations',
@@ -128,7 +140,7 @@ export async function applyPendingMigrations(
     [BLOCKING_MODES, existing.rows.map((r) => r.oid)],
   );
 
-  if (locked.rowCount > 0 && !explicitDatabaseUrl()) {
+  if (locked.rowCount > 0 && !isLocalDatabase()) {
     const list = locked.rows
       .map((r) => `  ${r.relation} (${r.mode})`)
       .join('\n');

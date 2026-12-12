@@ -1,5 +1,6 @@
 import '../../../core/i18n/l10n.dart';
 import '../../../shared/utils/french_number.dart';
+import '../../../shared/utils/list_date.dart';
 import '../domain/egg_collection.dart';
 
 /// « 12 alvéoles et 4 œufs, 3 cassés ».
@@ -18,9 +19,7 @@ String eggCount(int eggs, AppLocalizations l) =>
     l.prodEggs(formatInteger(eggs));
 
 /// « 02/09 ». Jour, puis mois : l'ordre est le même en anglais britannique.
-String shortDate(DateTime date) =>
-    '${date.day.toString().padLeft(2, '0')}/'
-    '${date.month.toString().padLeft(2, '0')}';
+String shortDate(DateTime date) => formatListDate(date);
 
 /// « Septembre 2026 » : un titre commence par une majuscule, même quand
 /// le mois français n'en porte pas.

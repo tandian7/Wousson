@@ -67,6 +67,8 @@ import { run as runCurrencyTests } from './devise.test.mjs';
 import { run as runDeletionRequestTests } from './suppression-demandee.test.mjs';
 import { run as runAccountClosureTests } from './fermeture-de-compte.test.mjs';
 import { run as runTrialFeedbackTests } from './retours-essai.test.mjs';
+import { run as runAcceptanceFeedbackTests } from './retours-recette.test.mjs';
+import { run as runSaleCancellationTests } from './annuler-une-vente.test.mjs';
 import { run as runGoodOrBrokenTests } from './oeufs-bons-ou-casses.test.mjs';
 import { run as runPaddleAccessTests } from './paddle-acces.test.mjs';
 import { run as runPaddleCheckoutTests } from './paddle-checkout.test.mjs';
@@ -138,6 +140,8 @@ try {
   await runDeletionRequestTests(client);
   await runAccountClosureTests(client);
   await runTrialFeedbackTests(client);
+  await runAcceptanceFeedbackTests(client);
+  await runSaleCancellationTests(client);
   await runGoodOrBrokenTests(client);
   await runPaddleAccessTests(client);
   await runPaddleCheckoutTests(client);
@@ -161,6 +165,12 @@ try {
   console.error('\nErreur pendant les tests :');
   console.error(`  ${error.code ?? ''} ${error.message}`);
   if (error.where) console.error(`  ${error.where}`);
+  if (error.code === '25P03' || /terminat/i.test(error.message)) {
+    console.error(
+      '  Connexion coupee : une transaction inactive plus de deux minutes ' +
+        'est fermee par le harnais (idle_in_transaction_session_timeout).',
+    );
+  }
 } finally {
   // Toujours annuler, y compris apres une erreur.
   await client.query('rollback');

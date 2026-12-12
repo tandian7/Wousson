@@ -13,6 +13,8 @@ import '../features/auth/presentation/new_password_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/billing/presentation/billing_providers.dart'
     show kSubscriptionLocation;
+import '../features/insights/presentation/insights_providers.dart'
+    show selectedPeriodProvider;
 import '../features/onboarding/presentation/confirm_signup_screen.dart';
 import '../features/onboarding/presentation/create_organization_screen.dart';
 import '../features/onboarding/presentation/legal_acceptance_screen.dart';
@@ -21,6 +23,7 @@ import '../features/users/presentation/accept_invitation_screen.dart';
 import '../shared/widgets/wousson_empty_state.dart';
 import 'providers.dart';
 import 'shell/app_shell.dart';
+import 'shell/browser_back.dart';
 import 'shell/navigation_layout.dart';
 import 'shell/shell_routes.dart';
 
@@ -87,7 +90,18 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..listen(passwordRecoveryProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
-  return GoRouter(
+  final rootNavigator = GlobalKey<NavigatorState>(debugLabel: 'racine');
+  final shellNavigator = GlobalKey<NavigatorState>(debugLabel: 'coquille');
+  late final GoRouter router;
+  ref.onDispose(
+    installBrowserBack(
+      router: () => router,
+      navigators: <GlobalKey<NavigatorState>>[rootNavigator, shellNavigator],
+    ),
+  );
+
+  router = GoRouter(
+    navigatorKey: rootNavigator,
     initialLocation: AppRoutes.signIn,
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -297,6 +311,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         redirect: (context, state) => kSubscriptionLocation,
       ),
       ShellRoute(
+        navigatorKey: shellNavigator,
         builder: (context, state, child) => AppShell(child: child),
         routes: <RouteBase>[
           for (final route in shellRoutes)
@@ -310,6 +325,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  // Chaque ecran repart du mois en cours, sauf periode transmise. Apres
+  // la navigation, jamais pendant : un provider ne change pas en cours de
+  // construction.
+  var disposed = false;
+  void followScreen() {
+    final path = router.routerDelegate.currentConfiguration.uri.path;
+    Future<void>.microtask(() {
+      if (!disposed) {
+        ref.read(selectedPeriodProvider.notifier).enterScreen(path);
+      }
+    });
+  }
+
+  router.routerDelegate.addListener(followScreen);
+  ref.onDispose(() {
+    disposed = true;
+    router.routerDelegate.removeListener(followScreen);
+  });
+
+  return router;
 });
 
 /// Message a poser sur l'ecran de connexion, ou `null`.

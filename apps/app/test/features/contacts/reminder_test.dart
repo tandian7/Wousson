@@ -105,6 +105,7 @@ void main() {
       required Contact contact,
       OrgRole role = OrgRole.farmManager,
       ReceivableReminder? last,
+      bool nothingDue = false,
     }) async {
       await tester.pumpWidget(
         ProviderScope(
@@ -132,7 +133,7 @@ void main() {
             home: Scaffold(
               body: Column(
                 children: <Widget>[
-                  ReminderButton(contactId: contact.id),
+                  ReminderButton(contactId: contact.id, nothingDue: nothingDue),
                   LastReminderLine(contactId: contact.id),
                 ],
               ),
@@ -162,6 +163,25 @@ void main() {
         expect(button.onPressed, isNull);
         expect(
           find.text('Ajoutez un numéro à la fiche pour relancer ce client.'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'rien de dû : le bouton reste visible, éteint, et dit pourquoi',
+      (tester) async {
+        await pump(
+          tester,
+          contact: client(phone: '+224622000000'),
+          nothingDue: true,
+        );
+        final button = tester.widget<OutlinedButton>(
+          find.byType(OutlinedButton),
+        );
+        expect(button.onPressed, isNull);
+        expect(
+          find.text('Rien à relancer : ce client ne doit rien.'),
           findsOneWidget,
         );
       },

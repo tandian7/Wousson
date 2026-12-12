@@ -114,7 +114,7 @@ class _ExpensesBodyState extends ConsumerState<_ExpensesBody> {
                 await ref.read(expensesProvider(query).future);
               },
               child: ListView(
-                padding: const EdgeInsets.all(WoussonSpacing.lg),
+                padding: WoussonInsets.listUnderFloatingButton,
                 children: <Widget>[
                   ...header,
                   ...expenses.when(

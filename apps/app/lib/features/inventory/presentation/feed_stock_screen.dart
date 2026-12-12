@@ -141,7 +141,7 @@ class _FeedLine extends StatelessWidget {
       title: name,
       trailing: Text(
         quantity == null
-            ? context.l10n.invUnknown
+            ? context.l10n.invNoEntryYet
             : '${formatStockAmount(quantity!)} $unit',
         style: theme.textTheme.titleMedium?.copyWith(
           color: urgent ? WoussonColors.redAccent : WoussonColors.bluePrimary,

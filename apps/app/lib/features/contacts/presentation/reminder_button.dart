@@ -23,10 +23,14 @@ class ReminderButton extends ConsumerStatefulWidget {
   const ReminderButton({
     required this.contactId,
     this.compact = false,
+    this.nothingDue = false,
     super.key,
   });
 
   final String contactId;
+
+  /// Aucun montant dû : le bouton reste visible, éteint, et dit pourquoi.
+  final bool nothingDue;
 
   /// Icône seule, pour une ligne de l'écran Créances.
   final bool compact;
@@ -54,8 +58,13 @@ class _ReminderButtonState extends ConsumerState<ReminderButton> {
     // Visible mais désactivé : un bouton absent passerait pour un droit
     // manquant.
     final noPhone = contact.phone == null;
-    final onPressed = _busy || noPhone ? null : () => _remind(contact);
-    final tooltip = noPhone ? l.remindNoPhone : l.remindAction;
+    final reason = widget.nothingDue
+        ? l.remindNothingDueYet
+        : noPhone
+        ? l.remindNoPhone
+        : null;
+    final onPressed = _busy || reason != null ? null : () => _remind(contact);
+    final tooltip = reason ?? l.remindAction;
 
     if (widget.compact) {
       return IconButton(
@@ -79,9 +88,9 @@ class _ReminderButtonState extends ConsumerState<ReminderButton> {
           icon: const Icon(Icons.campaign_outlined, size: 18),
           label: Text(_busy ? l.remindPreparing : l.remindAction),
         ),
-        if (noPhone)
+        if (reason != null)
           Text(
-            l.remindNoPhone,
+            reason,
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: WoussonColors.textMuted),

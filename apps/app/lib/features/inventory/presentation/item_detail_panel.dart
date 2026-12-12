@@ -217,9 +217,9 @@ class _ItemDetail extends ConsumerWidget {
                   label: l.invCurrentStock,
                   // Un stock pas encore lu n'est pas un stock vide.
                   value: quantity == null
-                      ? l.invUnknown
+                      ? l.invNoEntryYet
                       : formatStockAmount(quantity),
-                  unit: unit,
+                  unit: quantity == null ? '' : unit,
                   tone: low
                       ? WoussonColors.redAccent
                       : WoussonColors.bluePrimary,

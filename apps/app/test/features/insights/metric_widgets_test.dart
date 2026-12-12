@@ -109,7 +109,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('trente barres portent six libellés, sans débordement', (
+  testWidgets('trente barres portent six libellés au plus, sans débordement', (
     tester,
   ) async {
     await pumpTile(
@@ -121,21 +121,82 @@ void main() {
       width: 312,
     );
 
-    expect(find.textContaining('j'), findsNWidgets(6));
+    expect(find.textContaining('j').evaluate().length, inInclusiveRange(2, 6));
     expect(find.text('j1'), findsOneWidget);
     expect(find.text('j2'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('douze barres gardent tous leurs libellés', (tester) async {
+  testWidgets('douze barres gardent tous leurs libellés quand ils tiennent', (
+    tester,
+  ) async {
     await pumpTile(
       tester,
       PeriodBars(
         values: List<double>.filled(12, 1),
         labels: List<String>.generate(12, (i) => 'm${i + 1}'),
       ),
-      width: 312,
+      width: 700,
     );
     expect(find.textContaining('m'), findsNWidgets(12));
+  });
+
+  // Recette du 12 décembre : vue mois de Ponte à 419 px, les dates sous
+  // l'axe se chevauchaient.
+  testWidgets('trente et un jours : aucun libellé n’en chevauche un autre', (
+    tester,
+  ) async {
+    for (final width in <double>[280, 339, 371, 560]) {
+      await pumpTile(
+        tester,
+        PeriodBars(
+          values: List<double>.filled(31, 1),
+          labels: List<String>.generate(
+            31,
+            (i) => '${(i + 1).toString().padLeft(2, '0')}/12',
+          ),
+        ),
+        width: width,
+      );
+
+      final labels = find.textContaining('/12');
+      final rects = <Rect>[
+        for (var i = 0; i < labels.evaluate().length; i++)
+          tester.getRect(labels.at(i)),
+      ]..sort((a, b) => a.left.compareTo(b.left));
+      expect(rects.length, greaterThan(1), reason: 'à $width px');
+      for (var i = 1; i < rects.length; i++) {
+        expect(
+          rects[i].left,
+          greaterThanOrEqualTo(rects[i - 1].right),
+          reason: 'à $width px, libellés ${i - 1} et $i',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  test('placeBarLabels espace les libellés, le dernier compris', () {
+    for (final count in <int>[7, 12, 30, 31]) {
+      for (final width in <double>[200, 339, 600]) {
+        const labelWidth = 40.0;
+        final slots = placeBarLabels(
+          count: count,
+          width: width,
+          labelWidth: labelWidth,
+        );
+        expect(slots.first.index, 0);
+        for (var i = 1; i < slots.length; i++) {
+          expect(
+            slots[i].left - slots[i - 1].left,
+            greaterThanOrEqualTo(labelWidth + WoussonSpacing.sm),
+            reason: '$count barres sur $width px',
+          );
+        }
+        for (final slot in slots) {
+          expect(slot.left + labelWidth, lessThanOrEqualTo(width));
+        }
+      }
+    }
   });
 }

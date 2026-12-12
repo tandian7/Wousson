@@ -515,15 +515,8 @@
   "notifEmptyTitle": "Rien à signaler",
   "notifEmptyDescription": "Wousson vous préviendra d’un stock sous son seuil, d’une créance en retard ou d’une collecte non saisie.",
   "notifSettings": "Régler mes alertes",
-  "notifMarkOneRead": "Marquer la seule non lue",
-  "notifMarkAllRead": "Marquer les {count} non lues",
-  "@notifMarkAllRead": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "notifMarkOneRead": "Marquer comme lue",
+  "notifMarkAllRead": "Tout marquer comme lu",
   "notifUnreadTooltip": "{count} alerte(s) non lue(s)",
   "@notifUnreadTooltip": {
     "placeholders": {
@@ -546,6 +539,7 @@
   "periodFilterTitle": "Période",
   "periodCustom": "Période personnalisée",
   "periodPick": "Choisir une période précise",
+  "periodOptions": "Raccourcis, jour, mois ou année",
   "periodLastMonth": "Mois dernier",
   "periodLastYear": "Année dernière",
   "periodYearLabel": "Année {year}",
@@ -1027,7 +1021,7 @@
   "invWithoutThreshold": "Sans seuil",
   "invNone": "Aucun",
   "invNoneFem": "Aucune",
-  "feedExitSaved": "Sortie de {quantity} {unit} de {item} enregistrée.",
+  "feedExitSaved": "Sortie de {quantity} {unit}{elision, select, vowel{ d’} other{ de }}{item} enregistrée.",
   "@feedExitSaved": {
     "placeholders": {
       "quantity": {
@@ -1037,6 +1031,9 @@
         "type": "String"
       },
       "item": {
+        "type": "String"
+      },
+      "elision": {
         "type": "String"
       }
     }
@@ -1600,7 +1597,7 @@
   },
   "finCancelSale": "Annuler la vente",
   "finCancelSaleQuestion": "Annuler cette vente ?",
-  "finCancelSaleExplanation": "Elle sortira du chiffre d’affaires et des créances. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.",
+  "finCancelSaleExplanation": "Elle sortira du chiffre d’affaires et des créances, et ses encaissements seront annulés avec elle. Elle restera visible dans la liste : une vente ne s’efface pas, et son numéro de facture reste émis.",
   "finSaleUpdateFailedAction": "La vente n’a pas pu être modifiée.",
   "finBadgeDraft": "Brouillon",
   "finBadgePaid": "Payée",
@@ -2946,7 +2943,7 @@
       }
     }
   },
-  "finEggStockExceeded": "Cette vente dépasse les œufs ramassés : PostgreSQL la refusera. Enregistrez d’abord la collecte.",
+  "finEggStockExceeded": "Cette vente dépasse les œufs ramassés : elle ne peut pas être enregistrée. Réduisez la quantité ou enregistrez d’abord la collecte.",
   "stkOriginAuto": "Ration automatique",
   "finBadgeCancelled": "Annulée",
   "finProofTitle": "Justificatifs",
@@ -3325,5 +3322,12 @@
   },
   "billFormulaMonthly": "Mensuelle",
   "billFormulaYearly": "Annuelle",
-  "subBannerLockedPayOnline": "Vos données restent consultables. Réglez votre abonnement pour reprendre la saisie."
+  "subBannerLockedPayOnline": "Vos données restent consultables. Réglez votre abonnement pour reprendre la saisie.",
+  "finExpContactNotLinked": "Dépense enregistrée. Elle n’a pas pu être rattachée à la fiche du fournisseur : reprenez-la depuis la liste des dépenses.",
+  "billTrial": "Essai",
+  "dateInFutureRefused": "Une date future n’est pas acceptée.",
+  "invNoEntryYet": "Aucune entrée",
+  "lsNoteHintCulling": "Acheteur, motif de la réforme.",
+  "lsNoteHintOther": "Observations.",
+  "remindNothingDueYet": "Rien à relancer : ce client ne doit rien."
 }

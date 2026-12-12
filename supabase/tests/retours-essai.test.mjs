@@ -360,7 +360,10 @@ async function parcours(client) {
     Number(cout.operating_margin), Number(cout.sales) - 370000);
 
   // ===================================================================
-  group('Essai : une mise en ponte compte a partir du lendemain');
+  // Recette du 12 decembre 2026 : la regle du lendemain (20261119160000)
+  // donnait deux taux pour un meme jour. Les pondeuses d'un jour comptent
+  // tous les evenements de ce jour, mise en ponte comprise.
+  group('Recette : une mise en ponte compte le jour meme');
   // ===================================================================
 
   await client.query(
@@ -391,18 +394,20 @@ async function parcours(client) {
     [ids.orgA, FERME_Y]);
 
   const apres = await taux();
-  expectEqual('les betes mises en ponte le jour meme ne comptent pas',
-    Number(apres.hens_present), 100);
-  expectEqual('le taux de la collecte deja faite ne bouge pas', Number(apres.rate), 90);
+  expectEqual('les betes mises en ponte le jour meme comptent',
+    Number(apres.hens_present), 150);
+  expectEqual('90 oeufs pour 150 pondeuses : 60 %', Number(apres.rate), 60);
 
   const periode = await asUser(client, ids.aManager, () => one(client,
     `select laying_rate_percent::numeric as rate
        from public.production_by_period($1, 'day', ${jour(1)}, ${jour(1)})`, [FERME_Y]));
-  expectEqual('la lecture par periode suit la meme regle', Number(periode.rate), 90);
+  expectEqual('la lecture par periode suit la meme regle', Number(periode.rate), 60);
 
-  const lendemain = await one(client,
-    `select public.layers_counted_on($1, ${jour(0)}) as n`, [FERME_Y]);
-  expectEqual('le lendemain, elles comptent', lendemain.n, 150);
+  const effectif = await one(client,
+    `select public.layers_counted_on($1, ${jour(1)}) as n,
+            public.farm_population_at($1, ${jour(1)}, 'layer') as present`, [FERME_Y]);
+  expectEqual('une seule definition : l effectif de pondeuses du jour',
+    effectif.n, effectif.present);
   // ===================================================================
   group('Essai : on ne vend pas plus d oeufs qu il n en a ete ramasse (ADR-046)');
   // ===================================================================

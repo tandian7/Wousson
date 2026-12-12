@@ -9,7 +9,15 @@ import '../domain/period_metrics.dart';
 ///
 /// EN MEMOIRE, comme le reste (ADR-008). On repart a chaque lancement du
 /// mois en cours, la maille a laquelle une ferme se pilote.
+///
+/// LA PERIODE NE SUIT PAS L'UTILISATEUR D'UN ECRAN A L'AUTRE. Le 6 decembre
+/// choisi sur Ponte s'appliquait encore aux Ventes, qui annoncaient « Aucune
+/// vente » pour le mois. Changer d'ecran revient au mois en cours, sauf
+/// quand l'ecran quitte la transmet lui-meme ([carry]).
 class SelectedPeriod extends Notifier<PeriodFocus> {
+  String? _screen;
+  bool _carried = false;
+
   @override
   PeriodFocus build() => PeriodFocus.current(PeriodGrain.month);
 
@@ -20,6 +28,25 @@ class SelectedPeriod extends Notifier<PeriodFocus> {
 
   /// Le reglage par defaut : le mois en cours.
   void reset() => state = PeriodFocus.current(PeriodGrain.month);
+
+  /// Choisit [focus] pour l'ecran qu'on s'apprete a ouvrir : la carte
+  /// touchee et la liste qu'elle ouvre montrent les memes chiffres.
+  void carry(PeriodFocus focus) {
+    select(focus);
+    _carried = true;
+  }
+
+  /// L'ecran affiche est desormais [path]. Le routeur l'appelle a chaque
+  /// navigation ; une requete ou un retour sur le meme ecran n'y change rien.
+  void enterScreen(String path) {
+    if (path == _screen) return;
+    _screen = path;
+    if (_carried) {
+      _carried = false;
+      return;
+    }
+    if (!state.isDefault()) reset();
+  }
 }
 
 final selectedPeriodProvider = NotifierProvider<SelectedPeriod, PeriodFocus>(

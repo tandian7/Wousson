@@ -23,6 +23,7 @@ import '../../farms/presentation/current_farm_guard.dart';
 import '../../insights/presentation/insights_providers.dart';
 import '../../insights/presentation/metric_widgets.dart' show formatAmount;
 import '../../insights/presentation/period_selector.dart';
+import '../../livestock/presentation/livestock_providers.dart';
 import '../../notifications/presentation/notifications_providers.dart';
 import '../domain/finance.dart';
 import '../domain/period_closure.dart';
@@ -142,7 +143,7 @@ class _SalesBody extends ConsumerWidget {
                 await ref.read(periodSalesProvider(query).future);
               },
               child: ListView(
-                padding: const EdgeInsets.all(WoussonSpacing.lg),
+                padding: WoussonInsets.listUnderFloatingButton,
                 children: <Widget>[
                   PeriodTotal(totals: totals),
                   const SizedBox(height: WoussonSpacing.md),
@@ -450,6 +451,11 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
     setState(() => _busy = true);
 
     final repository = ref.read(financeRepositoryProvider);
+    // PRIS AVANT L'APPEL. La recette du 12 decembre a vu une annulation
+    // refusee sans un mot : la ligne peut etre reconstruite pendant la
+    // requete, et un refus ne doit pas se perdre avec elle.
+    final messenger = ScaffoldMessenger.of(context);
+    final failedAction = context.l10n.finSaleUpdateFailedAction;
 
     try {
       await switch (action) {
@@ -463,18 +469,15 @@ class _SaleMenuState extends ConsumerState<_SaleMenu> {
         ..invalidate(financeMetricsProvider)
         ..invalidate(saleBalancesProvider(widget.farmId))
         ..invalidate(receivablesProvider(widget.farmId))
+        // Annuler une reforme rend les betes, la retablir les ressort.
+        ..invalidate(farmPopulationProvider(widget.farmId))
+        ..invalidate(livestockEventsProvider(widget.farmId))
         ..invalidate(notificationsProvider);
     } on Object catch (error) {
-      if (!mounted) return;
-      setState(() => _busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) setState(() => _busy = false);
+      messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            describeFailure(
-              error,
-              action: context.l10n.finSaleUpdateFailedAction,
-            ).message,
-          ),
+          content: Text(describeFailure(error, action: failedAction).message),
         ),
       );
     }

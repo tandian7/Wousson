@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/providers.dart';
 import '../../../app/theme/wousson_colors.dart';
 import '../../../app/theme/wousson_theme.dart';
 import '../../../core/i18n/l10n.dart';
+import '../../../core/permissions/permissions.dart';
 import '../../../shared/widgets/wousson_loader.dart';
 import '../../../shared/widgets/wousson_text_field.dart';
 import '../domain/inventory.dart';
@@ -210,6 +212,7 @@ const int _reasonFlex = 7;
 const int _quantityFlex = 5;
 const int _originFlex = 4;
 const int _authorFlex = 5;
+const double _actionsWidth = 40;
 
 class _DirectionPill extends StatelessWidget {
   const _DirectionPill({
@@ -303,6 +306,7 @@ class _HeaderRow extends StatelessWidget {
           const SizedBox(width: WoussonSpacing.md),
           cell(l.stkOrigin, flex: _originFlex),
           cell(l.stkAuthor, flex: _authorFlex),
+          const SizedBox(width: _actionsWidth),
         ],
       ),
     );
@@ -311,7 +315,12 @@ class _HeaderRow extends StatelessWidget {
 
 /// Un mouvement. Un appui ouvre son detail : montants, fournisseur,
 /// conditionnement, note, corrections, et les gestes Corriger et Annuler.
-class HistoryRow extends StatelessWidget {
+///
+/// LES GESTES SONT AUSSI SUR LA LIGNE. La recette du 12 decembre n'a pas
+/// trouve « Corriger » sur une sortie manuelle, et l'a compensee par une
+/// correction en hausse separee : le stock etait juste, la consommation
+/// fausse (ADR-036).
+class HistoryRow extends ConsumerWidget {
   const HistoryRow({
     required this.farmId,
     required this.movement,
@@ -336,11 +345,36 @@ class HistoryRow extends StatelessWidget {
   final bool table;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final theme = Theme.of(context);
     final m = movement;
     final entry = m.type.isEntry;
+    final adjustable =
+        item != null &&
+        m.isAdjustable &&
+        ref.watch(accessProvider).can(Permissions.inventoryUpdate);
+    final actions = _RowActions(
+      onDetail: () => showMovementDetailSheet(
+        context,
+        farmId: farmId,
+        movement: m,
+        item: item,
+        authorName: author,
+      ),
+      onAdjust: adjustable
+          ? (cancel) => showModalBottomSheet<bool>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => AdjustMovementSheet(
+                farmId: farmId,
+                original: m,
+                item: item,
+                cancel: cancel,
+              ),
+            )
+          : null,
+    );
     final cancelled = m.status == MovementStatus.cancelled;
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: WoussonColors.textMuted,
@@ -471,6 +505,7 @@ class HistoryRow extends StatelessWidget {
                       style: author == null ? muted : theme.textTheme.bodySmall,
                     ),
                   ),
+                  SizedBox(width: _actionsWidth, child: actions),
                 ],
               )
             : Row(
@@ -490,9 +525,49 @@ class HistoryRow extends StatelessWidget {
                   ),
                   const SizedBox(width: WoussonSpacing.sm),
                   quantity,
+                  SizedBox(width: _actionsWidth, child: actions),
                 ],
               ),
       ),
+    );
+  }
+}
+
+/// Le detail, et pour un mouvement manuel encore actif, Corriger et Annuler.
+class _RowActions extends StatelessWidget {
+  const _RowActions({required this.onDetail, required this.onAdjust});
+
+  final VoidCallback onDetail;
+
+  /// Nul : rien a corriger, ou pas le droit. `true` annule.
+  final void Function(bool cancel)? onAdjust;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final adjust = onAdjust;
+
+    return PopupMenuButton<void>(
+      tooltip: l.invActions,
+      padding: EdgeInsets.zero,
+      icon: const Icon(
+        Icons.more_vert,
+        size: 20,
+        color: WoussonColors.textMuted,
+      ),
+      itemBuilder: (context) => <PopupMenuEntry<void>>[
+        PopupMenuItem<void>(onTap: onDetail, child: Text(l.stkSeeDetail)),
+        if (adjust != null) ...<PopupMenuEntry<void>>[
+          PopupMenuItem<void>(
+            onTap: () => adjust(false),
+            child: Text(l.stkCorrect),
+          ),
+          PopupMenuItem<void>(
+            onTap: () => adjust(true),
+            child: Text(l.stkCancel),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -384,6 +384,10 @@ class SubscriptionState {
 
   bool get _open => <String>{'trialing', 'active', 'past_due'}.contains(status);
 
+  /// L'essai de quatorze jours (ADR-023) : il se dit comme tel, jamais
+  /// « Actif », pour qu'on ne le croie pas réglé.
+  bool get isTrial => !exempt && status == 'trialing';
+
   /// Réglé en ligne et en cours : il se gère dans le portail du fournisseur,
   /// et un second paiement serait refusé par la base. Un essai, lui, se
   /// paie : il n'est jamais chez le fournisseur.

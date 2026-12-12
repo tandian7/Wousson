@@ -62,8 +62,8 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'this payment can no longer be cancelled',
   ),
   ServerMessage(
-    'ce règlement porterait le total encaissé à % pour une vente de %',
-    'this payment would bring the total collected to % for a sale of %',
+    'Ce règlement porterait le total encaissé à % pour une vente de %',
+    'This payment would bring the total collected to % for a sale of %',
   ),
   ServerMessage(
     'cette adresse est déjà membre de l’organisation',
@@ -86,12 +86,12 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'this organisation must keep at least one active supervisor',
   ),
   ServerMessage(
-    'cette vente porte % déjà encaissé : contre-passer les règlements avant de la sortir des comptes',
-    'this sale already has % collected: reverse the payments before removing it from the accounts',
+    'Cette vente porte % déjà encaissé : contre-passer les règlements avant de la sortir des comptes',
+    'This sale already has % collected: reverse the payments before removing it from the accounts',
   ),
   ServerMessage(
-    'cette vente tomberait à % alors que % a déjà été encaissé',
-    'this sale would drop to % although % has already been collected',
+    'Cette vente tomberait à % alors que % a déjà été encaissé',
+    'This sale would drop to % although % has already been collected',
   ),
   ServerMessage(
     'cinq justificatifs au plus par dépense : retirez-en un avant d’en joindre un autre',
@@ -361,8 +361,8 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ),
   ServerMessage('statut d’échec inattendu : %', 'unexpected failure status: %'),
   ServerMessage(
-    'stock insuffisant : % disponible, % demandé',
-    'insufficient stock: % available, % requested',
+    'Stock insuffisant : % disponible, % demandé',
+    'Insufficient stock: % available, % requested',
   ),
   ServerMessage(
     'un compte de l’équipe ne se ferme pas depuis l’application',
@@ -459,90 +459,96 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
 
   // --- Achats d'aliment et mouvements de stock (ADR-036) -----------------
   ServerMessage(
-    'ce mouvement est annulé : il ne se corrige plus',
-    'this movement is cancelled: it can no longer be corrected',
+    'Ce mouvement est annulé : il ne se corrige plus',
+    'This movement is cancelled: it can no longer be corrected',
   ),
   ServerMessage(
-    'ce mouvement est déjà annulé',
-    'this movement is already cancelled',
+    'Ce mouvement est déjà annulé',
+    'This movement is already cancelled',
   ),
   ServerMessage(
-    'ce mouvement vient d’une dépense : le corriger ou l’annuler depuis Dépenses',
-    'this movement comes from an expense: correct or cancel it from Expenses',
+    'Ce mouvement vient d’une dépense : le corriger ou l’annuler depuis Dépenses',
+    'This movement comes from an expense: correct or cancel it from Expenses',
   ),
   ServerMessage(
-    'cet article a déjà un stock : enregistrer une correction en hausse',
-    'this item already has stock: record an upward correction',
+    'Cet article a déjà un stock : enregistrer une correction en hausse',
+    'This item already has stock: record an upward correction',
   ),
   ServerMessage(
     'cette dépense a fait entrer de l’aliment en stock : la corriger ou l’annuler depuis sa feuille',
     'this expense brought feed into stock: correct or cancel it from its form',
   ),
   ServerMessage(
-    'cette dépense est déjà annulée',
-    'this expense is already cancelled',
+    'Cette dépense est déjà annulée',
+    'This expense is already cancelled',
   ),
   ServerMessage(
-    'cette dépense n’a pas fait entrer d’aliment en stock',
-    'this expense did not bring any feed into stock',
+    'Cette dépense n’a pas fait entrer d’aliment en stock',
+    'This expense did not bring any feed into stock',
   ),
   ServerMessage(
-    'choisir un article d’aliment de cette ferme',
-    'choose a feed item from this farm',
+    'Choisir un article d’aliment de cette ferme',
+    'Choose a feed item from this farm',
   ),
   ServerMessage(
-    'conversion impossible : % ne se convertit pas en %',
-    'conversion impossible: % cannot be converted into %',
+    'Conversion impossible : % ne se convertit pas en %',
+    'Conversion impossible: % cannot be converted into %',
   ),
   ServerMessage(
-    'corriger le mouvement d’origine, pas sa correction',
-    'correct the original movement, not its correction',
+    'Corriger le mouvement d’origine, pas sa correction',
+    'Correct the original movement, not its correction',
   ),
-  ServerMessage('dépense introuvable', 'expense not found'),
+  ServerMessage('Dépense introuvable', 'Expense not found'),
   ServerMessage(
-    'la quantité achetée doit être positive',
-    'the purchased quantity must be positive',
+    'La quantité achetée doit être positive',
+    'The purchased quantity must be positive',
   ),
   ServerMessage(
-    'la quantité corrigée doit être positive : pour l’effacer, annuler le mouvement',
-    'the corrected quantity must be positive: to remove it, cancel the movement',
+    'La quantité corrigée doit être positive : pour l’effacer, annuler le mouvement',
+    'The corrected quantity must be positive: to remove it, cancel the movement',
   ),
-  ServerMessage('mouvement introuvable', 'movement not found'),
+  ServerMessage('Mouvement introuvable', 'Movement not found'),
+  // --- Annuler une vente (ADR-059) ----------------------------------------
+  ServerMessage('Vente introuvable', 'Sale not found'),
   ServerMessage(
-    'un achat d’aliment s’enregistre dans Dépenses',
-    'a feed purchase is recorded in Expenses',
+    'Cette vente est contre-passée : elle ne s’annule plus',
+    'This sale has been reversed: it can no longer be cancelled',
+  ),
+  ServerMessage(
+    'Un achat d’aliment s’enregistre dans Dépenses',
+    'A feed purchase is recorded in Expenses',
   ),
   ServerMessage(
     'un achat d’aliment s’enregistre par la feuille Dépense',
     'a feed purchase is recorded through the expense form',
   ),
   ServerMessage(
-    'un article porte déjà ce nom dans cette ferme',
-    'an item already has this name on this farm',
+    'Un article porte déjà ce nom dans cette ferme',
+    'An item already has this name on this farm',
   ),
   ServerMessage(
-    'une correction ou une annulation passe par la fiche du mouvement',
-    'a correction or cancellation goes through the movement details',
+    'Une correction ou une annulation passe par la fiche du mouvement',
+    'A correction or cancellation goes through the movement details',
   ),
   ServerMessage(
-    'une dépense annulée ne se corrige plus',
-    'a cancelled expense can no longer be corrected',
+    'Une dépense annulée ne se corrige plus',
+    'A cancelled expense can no longer be corrected',
   ),
   ServerMessage(
     'une dépense existante ne devient pas un achat d’aliment',
     'an existing expense does not become a feed purchase',
   ),
   ServerMessage(
-    'une dépense porte un montant strictement positif',
-    'an expense carries a strictly positive amount',
+    'Une dépense porte un montant strictement positif',
+    'An expense carries a strictly positive amount',
   ),
-  ServerMessage('une justification est obligatoire', 'a reason is required'),
+  ServerMessage('Une justification est obligatoire', 'A reason is required'),
 
   // --- Retours de l'essai du 18 novembre 2026 ---------------------------
   ServerMessage('votre nom est obligatoire', 'your name is required'),
   ServerMessage(
-    'stock d’œufs insuffisant : % œufs disponibles le %, la vente en demande %',
-    'not enough eggs: % eggs available on %, the sale requires %',
+    'Stock d’œufs insuffisant : % œufs disponibles le %, la vente en demande %',
+    'Not enough eggs: % eggs available on %, the sale requires %',
   ),
   ServerMessage('ferme inaccessible', 'farm not accessible'),
   ServerMessage(
@@ -588,12 +594,12 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
   ),
   // Le carnet des partenaires (ADR-049).
   ServerMessage(
-    'une vente à crédit nomme son client : choisissez ou créez sa fiche',
-    'a credit sale names its customer: choose or create their contact',
+    'Une vente à crédit nomme son client : choisissez ou créez sa fiche',
+    'A credit sale names its customer: choose or create their contact',
   ),
   ServerMessage(
-    'cette fiche n’appartient pas à votre organisation',
-    'this contact does not belong to your organisation',
+    'Cette fiche n’appartient pas à votre organisation',
+    'This contact does not belong to your organisation',
   ),
   ServerMessage(
     'seul le responsable archive une fiche',
@@ -620,8 +626,8 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'a contact cannot be merged with itself',
   ),
   ServerMessage(
-    'un règlement n’est jamais négatif',
-    'a payment is never negative',
+    'Un règlement n’est jamais négatif',
+    'A payment is never negative',
   ),
 ];
 

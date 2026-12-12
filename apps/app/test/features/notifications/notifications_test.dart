@@ -264,7 +264,9 @@ void main() {
       expect(find.text('Régler mes alertes'), findsOneWidget);
     });
 
-    testWidgets('le bouton de marquage compte les non lues', (tester) async {
+    testWidgets('un bouton marque toutes les alertes comme lues', (
+      tester,
+    ) async {
       final repository = FakeNotificationsRepository(
         items: <AppNotification>[
           _alert(
@@ -287,14 +289,14 @@ void main() {
       );
       await pump(tester, repository);
 
-      expect(find.text('Marquer les 2 non lues'), findsOneWidget);
+      expect(find.text('Tout marquer comme lu'), findsOneWidget);
 
-      await tester.tap(find.text('Marquer les 2 non lues'));
+      await tester.tap(find.text('Tout marquer comme lu'));
       await tester.pumpAndSettle();
 
       // Liste vide : le serveur marque tout ce qui reste non lu.
       expect(repository.marked, <List<String>>[<String>[]]);
-      expect(find.textContaining('non lue'), findsNothing);
+      expect(find.textContaining('comme lu'), findsNothing);
     });
 
     testWidgets('toucher une alerte ne marque que celle-là', (tester) async {

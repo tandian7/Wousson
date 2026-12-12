@@ -107,7 +107,7 @@ T? _inCurrency<T>(List<T>? rows, String? currency, String Function(T) of) =>
 void _open(BuildContext context, WidgetRef ref, String path, {DateTime? day}) {
   ref
       .read(selectedPeriodProvider.notifier)
-      .select(
+      .carry(
         day == null
             ? PeriodFocus.current(ref.read(homeGrainProvider))
             : PeriodFocus(PeriodGrain.day, day),
@@ -718,7 +718,7 @@ class _EggsOfDay extends ConsumerWidget {
 }
 
 /// Le taux de ponte de la periode. En jour : celui du dernier jour
-/// collecte, compare au meme jour une semaine plus tot.
+/// collecte, compare a la veille, comme les oeufs de la carte voisine.
 class _LayingKpi extends ConsumerWidget {
   const _LayingKpi({required this.farmId});
 
@@ -788,15 +788,15 @@ class _LayingOfDay extends ConsumerWidget {
           _open(context, ref, '/production', day: _collectedDay(rows.value, i)),
       data: rows.whenData((r) {
         final rate = i == null ? null : r[i].layingRatePercent;
-        final weekBefore = i != null && i >= 7
-            ? r[i - 7].layingRatePercent
+        final dayBefore = i != null && i > 0 && r[i - 1].collectionDays > 0
+            ? r[i - 1].layingRatePercent
             : null;
         return (
           value: rate == null ? null : '${formatDecimal(rate, 1)} %',
           caption: null,
           negative: false,
-          change: relativeChange(rate, weekBefore),
-          comparison: l.homeVsWeekBefore,
+          change: relativeChange(rate, dayBefore),
+          comparison: l.homeVsDayBefore,
           // Un jour sans collecte reste a zero : un trou doit se voir.
         );
       }),

@@ -49,8 +49,13 @@ class CurrentFarmGuard extends ConsumerWidget {
         onRetry: () => ref.invalidate(userContextProvider),
       ),
 
-      data: (_) {
+      data: (resolved) {
         final farmId = ref.watch(currentFarmIdProvider);
+
+        // Plusieurs fermes : le choix par defaut attend leur liste.
+        if (farmId == null && resolved.farmIds.isNotEmpty) {
+          return WoussonLoader(message: context.l10n.farmScopeLoading);
+        }
 
         return farmId == null
             ? WoussonEmptyState(

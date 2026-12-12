@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/providers.dart';
+import '../../livestock/presentation/livestock_providers.dart';
 import '../domain/egg_collection.dart';
 
 /// Collectes recentes d'une ferme.
@@ -88,6 +89,22 @@ final collectionOnDayProvider = FutureProvider.autoDispose
       return ref
           .watch(collectionsRepositoryProvider)
           .collectionOn(query.farmId, query.day);
+    });
+
+/// Pondeuses comptees au taux de ponte de ce jour-la, lues sur le serveur.
+///
+/// UNE SEULE DEFINITION. Le formulaire calculait son taux sur l'effectif
+/// d'aujourd'hui : un rattrapage du 9 se divisait par les pondeuses du 12,
+/// et Ponte affichait un autre chiffre pour la meme collecte.
+final layersOnDayProvider = FutureProvider.autoDispose
+    .family<int, CollectionDay>((ref, query) {
+      // Une mise en ponte ou une mortalite saisie entre-temps invalide
+      // l'effectif : le taux suit sans rouvrir la feuille.
+      ref.watch(farmPopulationProvider(query.farmId));
+
+      return ref
+          .watch(collectionsRepositoryProvider)
+          .layersOn(query.farmId, query.day);
     });
 
 /// Collecte du jour courant. Raccourci pour les ecrans qui ne proposent pas

@@ -250,13 +250,21 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
 
       // Le rattachement ne change aucun montant : il suit l'enregistrement,
       // y compris pour l'achat d'aliment, que sa fonction ecrit seule.
+      // La dépense est déjà écrite : un rattachement raté ne doit pas se
+      // lire comme un échec, sinon l'utilisateur ressaisit l'achat.
       final savedId = created?.id ?? existing?.id;
       final contactId = _supplierContact?.id;
+      var unlinked = false;
       if (savedId != null && contactId != existing?.contactId) {
-        await ref
-            .read(contactsRepositoryProvider)
-            .linkExpense(savedId, contactId);
-        invalidateContacts(ref, contactId: contactId ?? existing?.contactId);
+        try {
+          await ref
+              .read(contactsRepositoryProvider)
+              .linkExpense(savedId, contactId);
+          invalidateContacts(ref, contactId: contactId ?? existing?.contactId);
+        } on Object catch (error) {
+          debugPrint('Rattachement non enregistré : ${error.runtimeType}');
+          unlinked = true;
+        }
       }
 
       ref
@@ -289,9 +297,12 @@ class _ExpenseSheetState extends ConsumerState<ExpenseSheet> {
       if (!mounted) return;
       final messenger = ScaffoldMessenger.of(context);
       final unsentMessage = context.l10n.finProofUnsent(unsent);
+      final unlinkedMessage = context.l10n.finExpContactNotLinked;
       Navigator.of(context).pop();
       if (unsent > 0) {
         messenger.showSnackBar(SnackBar(content: Text(unsentMessage)));
+      } else if (unlinked) {
+        messenger.showSnackBar(SnackBar(content: Text(unlinkedMessage)));
       }
     } on FinanceEntryLocked catch (locked) {
       if (!mounted) return;
