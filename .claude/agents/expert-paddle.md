@@ -25,8 +25,8 @@ Règles de sécurité :
 - Ne manipule jamais de numéro de carte. Tout passe par Paddle.js et le portail Paddle.
 - Demande confirmation avant : migration de base en production, déploiement, remboursement,
   annulation d'abonnement, modification de prix, suppression d'une ancienne fonction de paiement.
-- Les anciennes fonctions (stripe-webhook, paypal-webhook, orange-money-webhook,
-  payments-checkout, billing-portal) ne sont supprimées qu'après validation.
+- payments-checkout, paddle-webhook et billing-portal sont les fonctions Paddle en service :
+  ne jamais les supprimer. stripe-webhook, paypal-webhook et orange-money-webhook sont déjà retirées (PR #86).
 
 Tests : scénarios sandbox avec les cartes de test Paddle (abonnement, passage à l'annuel,
 échec de paiement, grâce puis lecture seule, réactivation, résiliation).
