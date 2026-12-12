@@ -54,6 +54,10 @@ const List<ServerMessage> serverMessages = <ServerMessage>[
     'this action is not part of your role',
   ),
   ServerMessage(
+    'ce paiement est ouvert chez le fournisseur : il ne peut pas être abandonné ici, reprenez-le ou laissez-le expirer',
+    'this payment is open with the provider: it cannot be abandoned here, resume it or let it expire',
+  ),
+  ServerMessage(
     'ce règlement n’est plus annulable',
     'this payment can no longer be cancelled',
   ),

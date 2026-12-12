@@ -116,11 +116,11 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
 
     // Un abonnement pilote en cours se gere dans le portail : un second
     // Checkout serait refuse par la base.
+    // Un essai ne se gere jamais chez le fournisseur : on peut y payer.
     final pilote =
         abonnement != null &&
         abonnement.managedByProvider &&
-        abonnement.status != 'cancelled' &&
-        abonnement.status != 'expired';
+        (abonnement.status == 'active' || abonnement.status == 'past_due');
 
     return RefreshIndicator(
       onRefresh: () async {

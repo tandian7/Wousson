@@ -391,9 +391,11 @@ class SubscriptionState {
   /// LU DU SERVEUR (`organization_billing_exempt`), jamais deduit ici.
   final bool exempt;
 
-  /// Tout impayé a sept jours de grâce (ADR-054) ; un abonnement piloté par
-  /// un fournisseur les garde aussi, le temps du renouvellement.
-  bool get _graceApplies => managedByProvider || status == 'past_due';
+  /// Tout impayé a sept jours de grâce (ADR-054) ; un abonnement actif piloté
+  /// par un fournisseur les garde aussi, le temps du renouvellement. Un essai
+  /// n'en a jamais : il est à Wousson, et échu il suspend.
+  bool get _graceApplies =>
+      status == 'past_due' || (managedByProvider && status == 'active');
 
   bool get _open => <String>{'trialing', 'active', 'past_due'}.contains(status);
 

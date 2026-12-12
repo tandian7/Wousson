@@ -41,6 +41,18 @@ void main() {
     });
   });
 
+  group('un essai n’a jamais de grâce, même relié au fournisseur', () {
+    test('échu depuis trois jours, il est suspendu', () {
+      final s = etat('trialing', const Duration(days: -3));
+      expect(s.isLocked, isTrue);
+      expect(s.graceEnd, isNull);
+    });
+
+    test('en cours, il laisse écrire', () {
+      expect(etat('trialing', const Duration(days: 3)).isLocked, isFalse);
+    });
+  });
+
   group('un abonnement manuel garde son échéance sèche', () {
     test('un impayé sans fournisseur a aussi sept jours de grâce', () {
       final s = etat('past_due', const Duration(days: -3), pilote: false);
